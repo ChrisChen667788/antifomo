@@ -87,6 +87,7 @@ async function checkWorkspace() {
   env.NEXT_PUBLIC_API_BASE_URL = api;
   env.COMMERCIAL_CORS_ORIGINS = web;
   const candidateJourneys = process.argv.includes("--r7-journeys-redesign");
+  const visualAssets = process.argv.includes("--visual-assets");
   const r8 = process.argv.includes("--r8");
   const stableR8 = r8 && process.env.R8_BROWSER_LAYOUT === "stable";
   if (r8) env.ANTIFOMO_R8_FIXTURE = "1";
@@ -94,7 +95,7 @@ async function checkWorkspace() {
     delete env.NEXT_PUBLIC_COMMERCIAL_REDESIGN_SPACES;
     delete env.NEXT_PUBLIC_COMMERCIAL_PILOT_SPACES;
     delete env.NEXT_PUBLIC_COMMERCIAL_LAYOUT;
-  } else if (r8 || candidateJourneys || process.argv.includes("--r7-redesign")) {
+  } else if (visualAssets || r8 || candidateJourneys || process.argv.includes("--r7-redesign")) {
     env.NEXT_PUBLIC_COMMERCIAL_REDESIGN_SPACES = "*";
   }
   const production=process.env.R7_BROWSER_BUILD==="production";
@@ -191,6 +192,14 @@ async function checkWorkspace() {
     await target.dispose();
   }
   await page.goto(web + "/commercial", { waitUntil: "networkidle2" });
+  if (visualAssets) {
+    const { verifyCommercialVisualAssets } = await import("./r8_visual_assets_browser.mjs");
+    const report = await verifyCommercialVisualAssets({page, web, api, fixture, receipt, production});
+    assert.deepEqual(pageErrors, []);
+    await fs.writeFile(receipt, JSON.stringify({...report, page_errors: 0}, null, 2) + "\n");
+    console.log("Verified commercial visual assets:", receipt);
+    return;
+  }
   if (r8) {
     const { verifyR8 } = await import("./r8_workspace_browser.mjs");
     const report = await verifyR8({page, fixture, web, api, click, downloads, downloaded, production, stableR8});

@@ -19,6 +19,7 @@ import { buttonClass, secondaryClass } from "./ui";
 import { useWorkspaceNavigation } from "./workspace-navigation";
 import { ProjectOverview, ProjectHistory } from "./project-overview";
 import { useCommercialRedesign } from "./workbench-edition";
+import { CommercialIcon } from "./icons";
 import "./project-workspace.css";
 
 export interface ProjectProps extends AuthBoundary {
@@ -34,10 +35,10 @@ export interface ProjectProps extends AuthBoundary {
   assignees: Assignee[];
 }
 const groups = [
-  { id: "overview", label: "概览与行动" },
-  { id: "presales", label: "售前与投标" },
-  { id: "delivery", label: "交付与服务" },
-  { id: "history", label: "资料与历史" },
+  { id: "overview", label: "概览与行动", icon: "board" },
+  { id: "presales", label: "售前与投标", icon: "review" },
+  { id: "delivery", label: "交付与服务", icon: "handoff" },
+  { id: "history", label: "资料与历史", icon: "folder" },
 ] as const;
 
 const sections = [
@@ -71,6 +72,7 @@ export function ProjectTools(props: ProjectProps) {
         : "";
   const requested = sections.find((item) => item.id === (route.tool || nestedTool));
   const group = route.section ?? requested?.group ?? "overview";
+  const activeGroup = groups.find((item) => item.id === group);
   const grouped = sections.filter((item) => item.group === group);
   const nestedAllowed =
     !nestedTool ||
@@ -116,10 +118,19 @@ export function ProjectTools(props: ProjectProps) {
       {modern ? (
         <>
           <div className="cu-project-bar">
-            {candidate && <select className="cu-mobile-section" aria-label="选择商机分区" value={group}
-              onChange={event => go({section:event.target.value,tool:undefined,...clearTarget})}>
-              {groups.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
-            </select>}
+            {candidate && (
+              <div className="cu-section-choice">
+                {activeGroup && <CommercialIcon name={activeGroup.icon} size={16} />}
+                <select
+                  className="cu-mobile-section"
+                  aria-label="选择商机分区"
+                  value={group}
+                  onChange={(event) => go({ section: event.target.value, tool: undefined, ...clearTarget })}
+                >
+                  {groups.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+                </select>
+              </div>
+            )}
             <nav className="cu-project-tabs" aria-label="商机分区">
               {groups.map((item) => (
                 <button
@@ -129,6 +140,7 @@ export function ProjectTools(props: ProjectProps) {
                   data-return-focus={"group-" + item.id}
                   onClick={() => go({ section: item.id, tool: undefined, ...clearTarget })}
                 >
+                  <CommercialIcon name={item.icon} size={16} />
                   {item.label}
                 </button>
               ))}

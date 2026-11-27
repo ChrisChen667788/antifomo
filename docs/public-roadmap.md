@@ -1,5 +1,7 @@
 # Anti-FOMO Public Roadmap
 
+The **2.46.3 visual update** comes between business milestone 2.46 and the next feature release. It adds a consistent workspace mark, project navigation icons and an illustrated empty queue. [Implementation and screenshots](r8/2.46.3/README.md)
+
 > **R8 implementation · 2.37–2.46.** The seven themes below now have ten local business milestones and twenty testable increments in the authenticated workbench. [Scope and sequence](r8/iteration-plan.md) · [Engineering verification and field acceptance](r8/README.md)
 
 > **2026-11-27 · Commercial workbench layouts** — The R8 milestones use the [2.36.1 stable layout](r7/2.36.1/implementation.md) and the [2.36.2 opt-in layout](r7/2.36.2/implementation.md). [Earlier R6 evidence](r6/README.md) · [Outstanding field acceptance](r6/20261124-backlog-closure.md).

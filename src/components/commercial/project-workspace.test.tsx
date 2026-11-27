@@ -152,9 +152,18 @@ it("does not mount a mismatched cross-section deep link and exposes all legacy t
     <ProjectTools {...props} />,
   );
   await screen.findByText(/对象与当前分区不匹配/);
-  expect(
-    screen.getByRole("navigation", { name: "商机分区" }).querySelectorAll("button"),
-  ).toHaveLength(4);
+  const groupNav = within(screen.getByRole("navigation", { name: "商机分区" }));
+  const labels = ["概览与行动", "售前与投标", "交付与服务", "资料与历史"];
+  expect(groupNav.getAllByRole("button")).toHaveLength(labels.length);
+  const glyphs = labels.map((name) => {
+    const button = groupNav.getByRole("button", { name, exact: true });
+    const glyph = button.querySelector("svg");
+    expect(glyph).toHaveAttribute("aria-hidden", "true");
+    expect(glyph).toHaveAttribute("focusable", "false");
+    return glyph?.querySelector("path")?.getAttribute("d");
+  });
+  expect(new Set(glyphs).size).toBe(labels.length);
+  expect(groupNav.getByRole("button", { name: "资料与历史" })).toHaveAttribute("aria-current", "page");
   fireEvent.click(screen.getByText("全部工具"));
   const index = screen.getByText("全部工具").closest("details")!;
   expect(within(index).getAllByRole("button")).toHaveLength(12);

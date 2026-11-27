@@ -11,6 +11,7 @@ import { useReturnState } from "./workspace-navigation";
 import { FollowupReasons } from "./followup-priority";
 import { stageLabels } from "./business-shared";
 import { Notice } from "./ui";
+import { isWorkQueueEmpty, WorkQueueEmpty } from "./work-queue-empty";
 import "./compact-work.css";
 
 type Group = QueueFilters["view"];
@@ -136,6 +137,7 @@ export function CompactWorkQueue(props: Props) {
     (t) => t.owner_id === userId && t.status === "open",
   );
   const filtered = Boolean(owner || due !== "all" || sort !== "due");
+  const showEmptyQueue = !error && !filtered && group === "all" && isWorkQueueEmpty(today);
   const reset = () => {
     updateFilters({...defaultQueueFilters, view: group});
   };
@@ -211,7 +213,8 @@ export function CompactWorkQueue(props: Props) {
       </div>
       <Notice error={error} />
       {!today && !error && <p role="status">正在读取当前空间的商机…</p>}
-      {today && !rows.length && (
+      {showEmptyQueue && <WorkQueueEmpty onOpenRadar={onNavigate && (() => onNavigate("intelligence"))} />}
+      {today && !error && !showEmptyQueue && !rows.length && (
         <p role="status">
           {filtered ? "当前筛选没有匹配的商机。" : "当前视图没有可见商机。"}
           {onNavigate && !filtered && (

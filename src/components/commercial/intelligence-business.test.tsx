@@ -7,6 +7,7 @@ import { MemoryApi, MemoryRecord } from "@/lib/api/commercial-memory";
 import { SourcePanel, WatchlistPanel } from "./source-panels";
 import { IntelligencePanel, signalEvidence } from "./intelligence-panel";
 import { BusinessPanel, TodayPanel } from "./business-panel";
+import { WorkbenchEditionProvider } from "./workbench-edition";
 import { DiagnosticPanel } from "./diagnostic-panel";
 import { ProcurementPanel } from "./procurement-panel";
 import { MemoryPanel } from "./memory-panel";
@@ -109,6 +110,29 @@ describe("business decisions and evidence", () => {
     const api = business(); render(<ProcurementPanel api={api} token="t" opportunity={opportunity} signals={[signal]} editable {...auth()} />);
     await screen.findByText(/截止状态未知/); fireEvent.change(screen.getByLabelText("截止原文"), { target: { value: signal.spans[0].text } }); fireEvent.click(screen.getByLabelText(signal.spans[0].text)); fireEvent.click(screen.getByRole("button", { name: "保存截止证据" }));
     await waitFor(() => expect(api.addDeadline).toHaveBeenCalled()); const body = vi.mocked(api.addDeadline).mock.calls[0][2]; expect(body.at).toBeUndefined(); expect(body.evidence).toEqual(signalEvidence(signal)[0]);
+  });
+  it.each([false, true])("offers the radar on a genuinely empty queue in candidate=%s", async (candidate) => {
+    const api = business();
+    vi.mocked(api.today).mockResolvedValue({
+      actionable: [], evidence_needed: [], exploration: [], closed: [], policy_version: "v1",
+    });
+    const navigate = vi.fn();
+    const { container } = render(
+      <WorkbenchEditionProvider value={candidate}>
+        <TodayPanel api={api} token="t" space={space} onOpen={vi.fn()} onNavigate={navigate} {...auth()} />
+      </WorkbenchEditionProvider>,
+    );
+    expect(container.querySelector("[data-work-queue-empty]")).toBeNull();
+    await screen.findByRole("heading", { name: "当前还没有可见商机" });
+    const illustration = container.querySelector("[data-work-queue-empty] img");
+    expect(illustration).toHaveAttribute("alt", "");
+    fireEvent.click(screen.getByRole("button", { name: "查看情报雷达" }));
+    expect(navigate).toHaveBeenCalledWith("intelligence");
+    if (candidate) {
+      fireEvent.change(screen.getByLabelText("跟进日期"), { target: { value: "week" } });
+      expect(screen.getByText("当前筛选没有匹配的商机。")).toBeVisible();
+      expect(container.querySelector("[data-work-queue-empty]")).toBeNull();
+    }
   });
   it("keeps high unknown upper bounds in the evidence queue and opens the exact opportunity", async () => {
     const api = business(); const open = vi.fn(); vi.mocked(api.today).mockResolvedValue({ actionable: [], evidence_needed: [{ ...opportunity, priority }], exploration: [], closed: [], policy_version: "v1" }); render(<TodayPanel api={api} token="t" space={space} onOpen={open} {...auth()} />);

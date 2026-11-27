@@ -20,6 +20,7 @@ import { ProfilePanel } from "./profile-panel";
 import { buttonClass, Field, fieldClass, Notice, roleLabel } from "./ui";
 
 import { isNewLayoutEnabled, preferredSpace, useNavigationSession, useWorkspaceNavigation, WorkspaceNavigationProvider } from "./workspace-navigation";
+import Image from "next/image";
 import { CommercialIcon, CommercialIconName } from "./icons";
 import { WorkbenchEditionProvider, redesignEnabled } from "./workbench-edition";
 import { EvidenceDirectory } from "./evidence-directory";
@@ -226,7 +227,7 @@ function WorkspaceBody({ api = commercialApi, intelligenceApi = defaultIntellige
     setMenuOpen(false);
     requestAnimationFrame(() => navigationToggleRef.current?.focus());
   }
-  const brand = <><span className="cu-brand-mark"><CommercialIcon name="brand" size={23} /></span><span>Anti-FOMO</span></>;
+  const brand = <><Image src="/icon.svg" width={32} height={32} alt="" aria-hidden="true" className="shrink-0" unoptimized /><span>Anti-FOMO</span></>;
   return <WorkbenchEditionProvider value={candidate}><div className="commercial-shell" data-commercial-milestone={session && space && !blocked && !previewMode ? "2.46" : undefined} data-workbench={candidate ? "2.36.2" : nav.modern ? "2.36.1" : undefined}>
     <a className="cu-skip" href="#commercial-content" tabIndex={drawerOpen ? -1 : undefined}>跳到主要内容</a>
     {previewMode && <div className="cu-preview-bar" inert={drawerOpen}><span><strong>R3 · 交互预览</strong>　合成资料 · 操作仅保留在当前页面 · 不连接外部服务</span><div className="flex gap-2"><button onClick={() => window.location.reload()}>重置预览</button><a href="/commercial">进入真实工作台</a></div></div>}

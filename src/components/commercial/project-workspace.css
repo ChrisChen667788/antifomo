@@ -65,7 +65,34 @@ button.cu-text-action:hover {
   cursor: pointer;
 }
 .cu-project-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   border-bottom: 2px solid transparent;
+}
+.cu-project-tabs button svg {
+  flex: none;
+}
+.cu-section-choice {
+  display: none;
+}
+@media (max-width: 800px) {
+  [data-workbench="2.36.2"] .cu-section-choice {
+    display: flex;
+    align-items: center;
+    position: relative;
+    max-width: 65%;
+    color: var(--work-accent);
+  }
+  [data-workbench="2.36.2"] .cu-section-choice > svg {
+    position: absolute;
+    inset-inline-start: 4px;
+    pointer-events: none;
+  }
+  [data-workbench="2.36.2"] .cu-section-choice .cu-mobile-section {
+    max-width: 100%;
+    padding-inline-start: 26px;
+  }
 }
 .cu-project-tabs button[aria-current="page"] {
   color: var(--work-accent);
@@ -284,6 +311,10 @@ button.cu-project-tool[aria-current="page"] {
     gap: 0;
   }
   .cu-project-tabs button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-height: 44px;
     text-align: center;
     line-height: 1.4;
     font-size: 13px;

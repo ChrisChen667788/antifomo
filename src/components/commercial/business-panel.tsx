@@ -12,6 +12,7 @@ import { DiagnosticPanel } from "./diagnostic-panel";
 import { ProcurementPanel } from "./procurement-panel";
 import { TodayOpportunityRow } from "./today-opportunity-row";
 import { CompactWorkQueue } from "./compact-work-queue";
+import { isWorkQueueEmpty, WorkQueueEmpty } from "./work-queue-empty";
 import { useCommercialRedesign } from "./workbench-edition";
 import { ProjectTools } from "./project-tools";
 import { CommercialIcon } from "./icons";
@@ -58,6 +59,7 @@ export function TodayPanel({ api, token, space, userId, onOpen, onNavigate, onEx
     { key: "closed", title: "已结束或停止推进", hint: "保留历史，不再推荐投标", icon: "check" },
   ] as const;
   const list = today?.[selected] ?? [];
+  const showEmptyQueue = !action.error && selected === "actionable" && isWorkQueueEmpty(today);
   const myTasks = (today?.assignments ?? []).filter((task) => task.owner_id === userId && task.status === "open");
   const focus = selectedId ? list.find(item => item.id === selectedId) : list[0];
   const next = focus && list[list.indexOf(focus) + 1];
@@ -69,13 +71,14 @@ export function TodayPanel({ api, token, space, userId, onOpen, onNavigate, onEx
     {!modern && <div className="cu-stat-grid" aria-label="工作队列统计">{groups.map((group) => <button className="cu-stat" key={group.key} aria-pressed={selected === group.key} onClick={() => { setSelected(group.key); selectId(""); }}><span className="cu-stat-top">{group.title}<CommercialIcon name={group.icon} size={17} /></span><span className="cu-stat-number">{today ? today[group.key].length.toString().padStart(2, "0") : "—"}</span><small>{group.hint}</small></button>)}</div>}
     <div className="cu-dashboard"><section className="cu-list-panel" aria-label="今日行动队列"><div className="cu-list-heading"><h2>{modern ? "商机工作队列" : "把机会推进一步"}</h2><button className={secondaryClass} disabled={action.busy} onClick={() => void refresh()}>刷新今日工作</button></div><div className="cu-list-tabs" aria-label="选择工作队列">{groups.map((group) => <button key={group.key} aria-pressed={selected === group.key} onClick={() => { setSelected(group.key); selectId(""); }}>{group.title}{today && <span className="ml-1.5 text-[10px] opacity-70">{today[group.key].length}</span>}</button>)}</div>
       {!today && !action.error && <div role="status" aria-label="正在加载今日工作"><div className="cu-skeleton" /><div className="cu-skeleton" /><p className="cu-empty">正在读取当前可见的工作队列…</p></div>}
-      {today && !list.length && <div className="cu-empty"><CommercialIcon name="check" size={26} style={{ margin: "0 auto 10px", color: "#a1a7bb" }} /><strong>{selected === "actionable" ? "暂时没有满足条件的优先行动" : selected === "closed" ? "暂无已结束条目" : "当前没有待补证条目"}</strong><p>{selected === "actionable" ? "可以先核实待补证机会，或从情报雷达发现新的变化。" : "这里仅统计当前权限下可见的商机。"}</p>{onNavigate && selected === "actionable" && <button className={secondaryClass + " mt-4"} onClick={() => onNavigate("intelligence")}>查看情报雷达<CommercialIcon name="arrow" size={14} /></button>}</div>}
+      {showEmptyQueue && <WorkQueueEmpty onOpenRadar={onNavigate && (() => onNavigate("intelligence"))} />}
+      {today && !action.error && !showEmptyQueue && !list.length && <div className="cu-empty"><CommercialIcon name="check" size={26} style={{ margin: "0 auto 10px", color: "#a1a7bb" }} /><strong>{selected === "actionable" ? "暂时没有满足条件的优先行动" : selected === "closed" ? "暂无已结束条目" : "当前没有待补证条目"}</strong><p>{selected === "actionable" ? "可以先核实待补证机会，或从情报雷达发现新的变化。" : "这里仅统计当前权限下可见的商机。"}</p>{onNavigate && selected === "actionable" && <button className={secondaryClass + " mt-4"} onClick={() => onNavigate("intelligence")}>查看情报雷达<CommercialIcon name="arrow" size={14} /></button>}</div>}
       {list.map(item=><TodayOpportunityRow key={item.id} item={item} modern={modern} group={selected}
         focused={focus?.id===item.id} onSelect={selectId} onOpen={onOpen}
         editable={canReview(space.role) && selected!=="closed"} token={token} refresh={refresh}
         onExpired={onExpired} onForbidden={onForbidden}/>)}
     </section>
-    <aside><section className="cu-side-section cu-focus"><h2>{modern ? "当前商机摘要" : "把下一步说清楚"}</h2>{focus ? <><p className="font-medium text-slate-800">{focus.title}</p><p>{focus.next_action}</p><button className={buttonClass + " mt-4 w-full"} data-return-focus={"summary-"+focus.id} onClick={() => onOpen(focus.id)}>查看并处理商机<CommercialIcon name="arrow" size={14} /></button>{modern && next && <button className="cu-text-action" onClick={() => selectId(next.id)}>处理下一条</button>}</> : <><p>{list.length ? "原选中商机已不可见。请选择当前队列中的一条记录。" : "当前分组没有可查看的商机。"}</p>{onNavigate && <button className={secondaryClass + " mt-4"} onClick={() => onNavigate("intelligence")}>查看情报雷达</button>}</>}</section>
+    <aside><section className="cu-side-section cu-focus"><h2>{modern ? "当前商机摘要" : "把下一步说清楚"}</h2>{focus ? <><p className="font-medium text-slate-800">{focus.title}</p><p>{focus.next_action}</p><button className={buttonClass + " mt-4 w-full"} data-return-focus={"summary-"+focus.id} onClick={() => onOpen(focus.id)}>查看并处理商机<CommercialIcon name="arrow" size={14} /></button>{modern && next && <button className="cu-text-action" onClick={() => selectId(next.id)}>处理下一条</button>}</> : <><p>{list.length ? "原选中商机已不可见。请选择当前队列中的一条记录。" : "当前分组没有可查看的商机。"}</p>{onNavigate && !showEmptyQueue && <button className={secondaryClass + " mt-4"} onClick={() => onNavigate("intelligence")}>查看情报雷达</button>}</>}</section>
     <section className="cu-side-section"><div className="flex items-center justify-between"><h2>有限探索</h2><span className="cu-pill">{today?.exploration.length ?? "—"}</span></div>{today?.exploration.map((item) => <button key={item.id} className="cu-exploration" data-return-focus={"explore-"+item.id} onClick={() => onOpen(item.id)}><strong>{item.title}</strong><small>条件尚未充分 · 值得一次针对性核实</small></button>)}{today && !today.exploration.length && <p>当前没有探索候选。</p>}<p className="cu-inline-note">探索项目来自待补证队列，不重复计入商机总数。</p></section>
     {onNavigate && <button className={secondaryClass + " w-full justify-between"} onClick={() => onNavigate("drafts")}>查看草稿与审阅<CommercialIcon name="arrow" size={15} /></button>}
     </aside></div>
