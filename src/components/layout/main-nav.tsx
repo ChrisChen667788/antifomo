@@ -8,6 +8,7 @@ import { AppIcon } from "@/components/ui/app-icon";
 
 const navItems = [
   { href: "/", labelKey: "nav.feed", fallback: "首页", icon: "home" as const },
+  { href: "/commercial", labelKey: "nav.commercial", fallback: "商业工作台", icon: "knowledge" as const },
   { href: "/inbox", labelKey: "nav.inbox", fallback: "Solution Intelligence", icon: "inbox" as const },
   { href: "/research", labelKey: "nav.research", fallback: "商机情报", icon: "spark" as const },
   { href: "/competitive", labelKey: "nav.competitive", fallback: "竞品策略", icon: "spark" as const },
@@ -36,6 +37,10 @@ export function MainNav() {
     const activeItem = navRef.current?.querySelector<HTMLElement>("[data-active='true']");
     activeItem?.scrollIntoView({ block: "nearest", inline: "center" });
   }, [pathname]);
+
+  if (pathname === "/commercial" || pathname.startsWith("/commercial/")) {
+    return null; // Commercial routes own their responsive workspace navigation.
+  }
 
   return (
     <header className="sticky top-0 z-40 px-3 pt-3 md:px-6 md:pt-4">

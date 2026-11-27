@@ -70,7 +70,7 @@ describe("ResearchIndustryKnowledgeRetrievalEvidenceOperationsSection", () => {
 
     expect(await screen.findByTestId("research-industry-knowledge-retrieval-evidence-operations-section")).toBeInTheDocument();
     expect(screen.getByText("Evidence Operations")).toBeInTheDocument();
-    expect(screen.getByText("生产默认")).toBeInTheDocument();
+    expect(await screen.findByText("生产默认")).toBeInTheDocument();
     expect(screen.getByText("受控运营状态")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "导出运营模板" })).toBeInTheDocument();
     expect(screen.queryByText(/hidden prompt|chain of thought/i)).not.toBeInTheDocument();

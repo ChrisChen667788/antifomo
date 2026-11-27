@@ -1,0 +1,50 @@
+{
+  "verified_at": "2026-11-27T10:06:31.820Z",
+  "milestone": "2.46",
+  "workbench": "2.36.2",
+  "scope": "radar",
+  "build": "production",
+  "environment": "authenticated loopback, disposable SQLite, headless Chrome",
+  "checks": {
+    "2.37.1": {
+      "authorized_hits": 1,
+      "filters": [
+        "buyer",
+        "region",
+        "industry",
+        "kind"
+      ]
+    },
+    "2.37.2": {
+      "personal_view": "华东智能制造采购",
+      "reapplied_hits": 1,
+      "revision": 1
+    },
+    "2.38.1": {
+      "matched_lot": "02",
+      "matched_revision": 1,
+      "items": 1,
+      "obligation": "技术要求"
+    },
+    "2.38.2": {
+      "role": "sa",
+      "revision": 1,
+      "disposition": "adjusted",
+      "draft_after_tab_return": true
+    },
+    "2.39.1": {
+      "claims": 2,
+      "with_citation": 1,
+      "unverified": 1,
+      "draft_after_tab_return": true
+    },
+    "2.39.2": {
+      "independent_reviewer": "sa",
+      "revision": 2,
+      "download": "txt",
+      "with_original_url": true,
+      "unknown_preserved": true
+    }
+  },
+  "page_errors": 0
+}

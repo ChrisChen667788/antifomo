@@ -1,0 +1,76 @@
+{
+  "verified_files": 1528,
+  "snapshot_commit": "bfec2590616f1461a67a755bc0ffb4cc8aaee515",
+  "archive_sha256": "00289e9cf67ab6b4e2b81c30d9c69e5680fd04b72b261f3e2510ed307c2b7749",
+  "mode": "Restored original 2.21 revision 1 bundle, clean locked interpreter on this computer",
+  "human_receivers": 0,
+  "role_walkthrough": {
+    "milestone": "2.14.x",
+    "scope": "scripted multi-role HTTP readback using packaged synthetic source texts",
+    "participant_count": 0,
+    "cases": [
+      {
+        "case": "AI 项目售前",
+        "http_calls_by_role": {
+          "manager": 7,
+          "sales": 6,
+          "sa": 7
+        },
+        "elapsed_seconds": 0.288,
+        "stale_update_blocked": true,
+        "qualification_unknown_continuation_blocked": true,
+        "manager_readback": true,
+        "assignment_visible_to_assignee": true,
+        "focus_and_today_same_id": true
+      },
+      {
+        "case": "常规数字化采购",
+        "http_calls_by_role": {
+          "manager": 7,
+          "sales": 6,
+          "sa": 7
+        },
+        "elapsed_seconds": 0.267,
+        "stale_update_blocked": true,
+        "qualification_unknown_continuation_blocked": true,
+        "manager_readback": true,
+        "assignment_visible_to_assignee": true,
+        "focus_and_today_same_id": true
+      },
+      {
+        "case": "资格待补",
+        "http_calls_by_role": {
+          "manager": 7,
+          "sales": 6,
+          "sa": 7
+        },
+        "elapsed_seconds": 0.298,
+        "stale_update_blocked": true,
+        "qualification_unknown_continuation_blocked": true,
+        "manager_readback": true,
+        "assignment_visible_to_assignee": true,
+        "focus_and_today_same_id": true
+      }
+    ],
+    "isolated_synthetic_report_controls": {
+      "formal": {
+        "mode": "formal",
+        "types": [
+          "buyer_entry",
+          "solution_differentiation",
+          "project_timing",
+          "visit_sequence",
+          "ecosystem_bridge",
+          "two_week_attack_plan"
+        ]
+      },
+      "recovery": {
+        "mode": "recovery",
+        "types": [
+          "evidence_recovery"
+        ]
+      }
+    },
+    "role_timing": "Automated request time on this machine; excludes human reading, preparation and deliberation."
+  }
+}

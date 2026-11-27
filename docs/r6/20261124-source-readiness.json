@@ -1,0 +1,48 @@
+{
+  "at": "2026-11-24T08:35:28.771192+00:00",
+  "scope": "local configured legacy SQLite and repository-root copy, read only",
+  "databases": {
+    "repository_root": {
+      "schema_version": null,
+      "source_registry_exists": false,
+      "http_attempts_table_exists": false,
+      "import_receipts_table_exists": false
+    },
+    "backend_default": {
+      "schema_version": "20260906_0035",
+      "source_registry_exists": false,
+      "http_attempts_table_exists": false,
+      "import_receipts_table_exists": false
+    }
+  },
+  "test_subscriptions_created": 0,
+  "scheduled_runs_started": 0,
+  "per_site": {
+    "ccgp": {
+      "local_grant_found": false,
+      "expected_notices": null,
+      "scheduled_success_rate": null,
+      "reason": "no registered operating period in examined databases"
+    },
+    "ggzy": {
+      "local_grant_found": false,
+      "expected_notices": null,
+      "scheduled_success_rate": null,
+      "reason": "no registered operating period in examined databases"
+    },
+    "gov_policy": {
+      "local_grant_found": false,
+      "expected_notices": null,
+      "scheduled_success_rate": null,
+      "reason": "no registered operating period in examined databases"
+    }
+  },
+  "historical_sixth_attachment": {
+    "host": "zcy-gov-open-doc.oss-cn-north-2-gov-1.aliyuncs.com",
+    "robots_http": 200,
+    "robots_allows_selected_docx": false,
+    "attachment_requested": false,
+    "current_byte_verification": false,
+    "prior_receipt": "../r5/2.13-material-replay.json"
+  }
+}

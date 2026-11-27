@@ -1,0 +1,12 @@
+{
+  "revision": "R4",
+  "date": "2026-11-02",
+  "source": "src/components/commercial/r4/r4.css",
+  "colors": {"canvas": "#f5f6f2", "surface": "#ffffff", "ink": "#19332f", "primary": "#24573f", "muted": "#61716d", "secondaryText": "#626e5a", "border": "#dfe5e0", "warningBackground": "#fbf6e9", "warningText": "#886830", "infoBackground": "#eaf0f4", "infoText": "#3a5c71"},
+  "layout": {"desktopSidebar": 222, "desktopGutter": 36, "mobileGutter": 20, "topbar": 64, "maxContent": 1530, "cardGap": 18, "mobileBreakpoint": 800, "tabletBreakpoint": 1150},
+  "radii": {"button": 6, "note": 7, "card": 9},
+  "typePx": {"desktopHeading": 32, "mobileHeading": 26, "section": 20, "card": 16, "body": [12, 14], "caption": [10, 12], "mobileInput": 16},
+  "accessibility": {"visibleFocus": "3px #40947a", "mobilePrimaryTarget": 44, "modal": "Native dialog; Escape and focus restoration", "reducedMotion": true, "statusUsesText": true},
+  "assets": {"externalFonts": false, "generatedImages": false, "figmaNativeFile": false},
+  "authority": "Code is the rendered prototype. Tokens describe its design, not a standalone runtime theme API."
+}

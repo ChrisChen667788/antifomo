@@ -1,0 +1,38 @@
+{
+  "milestone": "2.21",
+  "test": "headless Chromium, synthetic team accounts, isolated workspace, actual browser ZIP download and offline member readback",
+  "page_errors": 0,
+  "participants": 4,
+  "observations": 4,
+  "decision": "revise",
+  "restored": {
+    "digest": "0d02f5f26203de5d6477c6f4934bd7c1983dfe64d7313327799c31677aab2f74",
+    "verified_member_views": 1088,
+    "verified_references": 2572,
+    "service_records": 16,
+    "quality_records": 2,
+    "pilot_versions": 10,
+    "service_member_read_baseline_in_browser": true,
+    "role_confirmations": [
+      "delivery",
+      "sa",
+      "sales",
+      "service"
+    ],
+    "insufficient_case_has_original_qualification_evidence": false,
+    "quality_gate": "insufficient",
+    "quality_gate_reasons": [
+      "observations",
+      "completed_duration",
+      "citation_labels",
+      "participant_trial"
+    ],
+    "missing_cost_observations": {
+      "model": 1,
+      "human": 1
+    }
+  },
+  "manifest_verified_header": true,
+  "scope": "rehearsal",
+  "human_signoffs": 0
+}

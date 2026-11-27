@@ -1,0 +1,108 @@
+{
+  "milestone": "2.26 revision 2",
+  "verified_on": "2026-11-24",
+  "scope": "independent macOS arm64 checkout, isolated engineering and scripted roles",
+  "python": "Python 3.11.2",
+  "node": "v22.22.2",
+  "node_lock_sha256": "4f8d2b353c0142c70f13d8762d10d1086fbae815b68556480e2ba4f4436e3e08",
+  "python_lock_sha256": "766e89029153d01b2690642f2b739c03c386045ba7713b535a5263535790832d",
+  "fresh_install": {
+    "node_packages": 519,
+    "python_locked_packages": 98,
+    "method": "npm ci --offline and uv pip install --offline into a new venv"
+  },
+  "postgres": "16.15, fresh ephemeral database",
+  "steps": [
+    {
+      "command": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "exit_code": 0,
+      "seconds": 36.97
+    },
+    {
+      "command": [
+        "npx",
+        "vitest",
+        "run",
+        "src/components/commercial/preview-fixtures.test.ts",
+        "src/components/inbox/inbox-form-model.test.ts"
+      ],
+      "exit_code": 0,
+      "seconds": 21.31
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "competitive:monitor:test"
+      ],
+      "exit_code": 0,
+      "seconds": 0.66
+    },
+    {
+      "command": [
+        "node",
+        "--test",
+        "scripts/public_url_guard.test.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.33
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "exit_code": 0,
+      "seconds": 31.19
+    },
+    {
+      "command": [
+        "backend/.venv311/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_api_stability_smoke.py"
+      ],
+      "exit_code": 0,
+      "seconds": 533.01
+    }
+  ],
+  "backend": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "916",
+    "time": "526.249",
+    "timestamp": "2026-11-24T17:04:30.843976+08:00"
+  },
+  "frontend": {
+    "numTotalTests": 133,
+    "numPassedTests": 133,
+    "numFailedTests": 0,
+    "numPendingTests": 0
+  },
+  "node_test_groups_passed": [
+    4,
+    5
+  ],
+  "excluded_test_files": 33,
+  "excluded_node_groups": [
+    "collector:state:test",
+    "miniapp:data-source-state:test"
+  ],
+  "authenticated_headless_browser": {
+    "receipt": "20261124-four-role-browser.json",
+    "page_errors": 0
+  },
+  "actual_human_participants": 0,
+  "real_customer_signoff": false,
+  "target_capacity_accepted": false,
+  "continuous_24h": "deferred by user",
+  "wechat_or_desktop_input_tests": "deferred by user"
+}

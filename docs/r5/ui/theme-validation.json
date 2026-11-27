@@ -1,0 +1,74 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-11-18T09:46:38.921Z",
+  "checks": [
+    {
+      "route": "/commercial",
+      "light": {
+        "page": "rgb(242, 248, 255)",
+        "surface": "rgb(255, 255, 255)",
+        "text": "rgb(15, 23, 42)",
+        "scheme": "light"
+      },
+      "dark": {
+        "page": "rgb(12, 17, 24)",
+        "surface": "rgb(17, 24, 34)",
+        "text": "rgb(245, 249, 255)",
+        "scheme": "dark"
+      },
+      "explicitLightPassed": true,
+      "explicitDarkPassed": true
+    },
+    {
+      "route": "/commercial/preview",
+      "light": {
+        "page": "rgb(242, 248, 255)",
+        "surface": "rgb(255, 255, 255)",
+        "text": "rgb(15, 23, 42)",
+        "scheme": "light"
+      },
+      "dark": {
+        "page": "rgb(12, 17, 24)",
+        "surface": "rgb(17, 24, 34)",
+        "text": "rgb(245, 249, 255)",
+        "scheme": "dark"
+      },
+      "explicitLightPassed": true,
+      "explicitDarkPassed": true
+    },
+    {
+      "route": "/commercial/preview/r4",
+      "light": {
+        "page": "rgb(242, 248, 255)",
+        "surface": "rgb(255, 255, 255)",
+        "text": "rgb(15, 23, 42)",
+        "scheme": "light"
+      },
+      "dark": {
+        "page": "rgb(12, 17, 24)",
+        "surface": "rgb(17, 24, 34)",
+        "text": "rgb(245, 249, 255)",
+        "scheme": "dark"
+      },
+      "explicitLightPassed": true,
+      "explicitDarkPassed": true
+    },
+    {
+      "route": "/commercial/preview/r5",
+      "light": {
+        "page": "rgb(242, 248, 255)",
+        "surface": "rgb(255, 255, 255)",
+        "text": "rgb(15, 23, 42)",
+        "scheme": "light"
+      },
+      "dark": {
+        "page": "rgb(12, 17, 24)",
+        "surface": "rgb(17, 24, 34)",
+        "text": "rgb(245, 249, 255)",
+        "scheme": "dark"
+      },
+      "explicitLightPassed": true,
+      "explicitDarkPassed": true
+    }
+  ]
+}

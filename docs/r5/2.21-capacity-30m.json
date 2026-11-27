@@ -1,0 +1,72 @@
+{
+  "kind": "synthetic_local",
+  "status": "passed",
+  "target_seconds": 1800,
+  "continuous_observed_seconds": 1800.18,
+  "max_heartbeat_gap_seconds": 30,
+  "updated_at": "2026-11-18T12:26:24.060032+00:00",
+  "segment_started_at": "2026-11-18T11:56:23.879936+00:00",
+  "total_cycles": 361,
+  "continuous_cycles": 361,
+  "jobs": 1444,
+  "successful_jobs": 1353,
+  "injected_failures": 61,
+  "verified_cancellations": 30,
+  "other_workspace_progress": true,
+  "peak_queued": 4,
+  "duration_ms": {
+    "duration_ms": {
+      "p50": 115.52,
+      "p95": 199.5
+    },
+    "queue_ms": {
+      "p50": 8.67,
+      "p95": 20.01
+    },
+    "db_create_ms": {
+      "p50": 5.09,
+      "p95": 11.7
+    },
+    "parse_ms": {
+      "p50": 0.81,
+      "p95": 3.11
+    },
+    "recovery_ms": {
+      "p50": 1096.18,
+      "p95": 1182.23
+    }
+  },
+  "max_rss_native_units": 154877952,
+  "cpu_seconds_process": 52.623,
+  "parser_input_bytes": 79548416,
+  "real_model_latency_ms": null,
+  "deployment": {
+    "kind": "synthetic_local",
+    "duration_seconds": 1800,
+    "interval_seconds": 5.0,
+    "workers": 4,
+    "max_gap_seconds": 30,
+    "file_hashes": {
+      "r5_capacity_trial.py": "dab583199c7ca67b7ef8bdf1f8b670b856027743292b6f68e195153120816998",
+      "commercial_runtime.py": "966ac65aceff4161a2f8f45789ec15d86d0263f77562d74224651a1741a8ea0d",
+      "commercial_pilot.py": "eeff168c781dea8d998d3252640a76c7c8e9aaeb05ece9cdfb96318c305ad398",
+      "commercial_source_parsers.py": "4b1f94edea72c706369aee8aa9c71f5957ba977294655fde1f6683367cfa8f09"
+    },
+    "python": "3.11.2",
+    "sqlite": "3.39.4",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "cpus": 10,
+    "input_bytes": [
+      4096,
+      32768,
+      131072
+    ],
+    "external_requests": 0,
+    "model_calls": 0,
+    "acceptance": {
+      "unexpected_failures": 0,
+      "other_space_progress": true
+    },
+    "frozen_manifest_sha256": "aaa71d44eb68ae9cc9a6819c46d4f80f61356f0fefccb5f3b0ecbc5d661de6fd"
+  }
+}

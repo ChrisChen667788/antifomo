@@ -1,0 +1,207 @@
+{
+  "experiment": "章节标题与自然段词法重排，小型离线可行性验证",
+  "date": "2026-11-18",
+  "sources": "已获准的一套公开公文中的3篇采购公告、2篇政策。复用已有来源，不作跨机构外推。",
+  "reference_budget": {
+    "max_references": 2,
+    "max_chars_per_reference": 350,
+    "all_arms_identical": true
+  },
+  "candidate": {
+    "signals": "相邻原文片段、完整自然段、按编号解析的上级章节；按文档内词项稀有度计权。",
+    "weights": {
+      "local_lexical": 0.58,
+      "paragraph_context": 0.28,
+      "heading_context": 0.14
+    },
+    "gates": "两个候选都保留基线无答案、已识别元数据问法和显式时态问法。谨慎候选再要求基线已给多页复核提示。",
+    "labels_or_document_specific_rules": false,
+    "external_model_calls": 0
+  },
+  "evaluation_design": {
+    "previous_35": "这些题已用于此前版本的诊断和验收，包括已知的服务题；本轮视为回归及开发材料。",
+    "extra_20": "首次运行前冻结20道新问法。其中9道是已有事实的同义问法、6道新可答条款、5道新无据问题，仍用同一批文档。",
+    "tuning": "固定稀有度计算、三项权重、两引文预算和基线复核门槛，没有按题调数值。首轮发现章节标题误读到下一行，修正为物理行后重跑，分组命中数未变。新增题也经历了这一解析修正，不是独立盲测或陌生客户数据。",
+    "human_raters": 0
+  },
+  "results": {
+    "原四岗题": {
+      "已交付版": {
+        "correct": 34,
+        "total": 35,
+        "gain_vs_base": 0,
+        "loss_vs_base": 0,
+        "regression_labels": []
+      },
+      "全部符合条件的查询重排": {
+        "correct": 33,
+        "total": 35,
+        "gain_vs_base": 0,
+        "loss_vs_base": 1,
+        "regression_labels": [
+          "保证金更正时限"
+        ]
+      },
+      "仅多页引用待复核时重排": {
+        "correct": 34,
+        "total": 35,
+        "gain_vs_base": 0,
+        "loss_vs_base": 0,
+        "regression_labels": []
+      }
+    },
+    "新增同义问法": {
+      "已交付版": {
+        "correct": 6,
+        "total": 9,
+        "gain_vs_base": 0,
+        "loss_vs_base": 0,
+        "regression_labels": []
+      },
+      "全部符合条件的查询重排": {
+        "correct": 5,
+        "total": 9,
+        "gain_vs_base": 0,
+        "loss_vs_base": 1,
+        "regression_labels": [
+          "保证金改期同义问法"
+        ]
+      },
+      "仅多页引用待复核时重排": {
+        "correct": 6,
+        "total": 9,
+        "gain_vs_base": 0,
+        "loss_vs_base": 0,
+        "regression_labels": []
+      }
+    },
+    "新增可答条款": {
+      "已交付版": {
+        "correct": 6,
+        "total": 6,
+        "gain_vs_base": 0,
+        "loss_vs_base": 0,
+        "regression_labels": []
+      },
+      "全部符合条件的查询重排": {
+        "correct": 4,
+        "total": 6,
+        "gain_vs_base": 0,
+        "loss_vs_base": 2,
+        "regression_labels": [
+          "公告期限工作日",
+          "减税专项行动名称"
+        ]
+      },
+      "仅多页引用待复核时重排": {
+        "correct": 6,
+        "total": 6,
+        "gain_vs_base": 0,
+        "loss_vs_base": 0,
+        "regression_labels": []
+      }
+    },
+    "新增无据问题": {
+      "已交付版": {
+        "correct": 3,
+        "total": 5,
+        "gain_vs_base": 0,
+        "loss_vs_base": 0,
+        "regression_labels": []
+      },
+      "全部符合条件的查询重排": {
+        "correct": 3,
+        "total": 5,
+        "gain_vs_base": 0,
+        "loss_vs_base": 0,
+        "regression_labels": []
+      },
+      "仅多页引用待复核时重排": {
+        "correct": 3,
+        "total": 5,
+        "gain_vs_base": 0,
+        "loss_vs_base": 0,
+        "regression_labels": []
+      }
+    },
+    "新增合计": {
+      "已交付版": {
+        "correct": 15,
+        "total": 20,
+        "gain_vs_base": 0,
+        "loss_vs_base": 0,
+        "regression_labels": []
+      },
+      "全部符合条件的查询重排": {
+        "correct": 12,
+        "total": 20,
+        "gain_vs_base": 0,
+        "loss_vs_base": 3,
+        "regression_labels": [
+          "公告期限工作日",
+          "保证金改期同义问法",
+          "减税专项行动名称"
+        ]
+      },
+      "仅多页引用待复核时重排": {
+        "correct": 15,
+        "total": 20,
+        "gain_vs_base": 0,
+        "loss_vs_base": 0,
+        "regression_labels": []
+      }
+    }
+  },
+  "known_service_failure": {
+    "existing_question": "企业服务方式",
+    "reworded_question": "公共服务平台的开展方式",
+    "automatic_hit": {
+      "已交付版": false,
+      "全部符合条件的查询重排": false,
+      "仅多页引用待复核时重排": false
+    },
+    "reason": "相同企业称谓和服务措辞出现在金融支持与公共服务两章。章节级词项加权仍把两条引文给了金融支持，未覆盖有关服务形式的条款。",
+    "existing_human_review_available": true
+  },
+  "new_negative_false_answers": {
+    "labels": [
+      "合同最终验收签字人",
+      "运输碳排放系数"
+    ],
+    "baseline_count": 2,
+    "candidates_count_each": 2,
+    "scope": "本批5道新无据问题；不可沿用前次8/8来概括泛化表现。"
+  },
+  "latency": {
+    "unit": "ms",
+    "scope": "本地CPU纯检索。共有55题，轮换调用序，每种方法660次。候选先计算基线，再根据条件重排；索引构建单列。",
+    "by_method": {
+      "已交付版": {
+        "p50": 0.327,
+        "p95": 4.335,
+        "n": 660
+      },
+      "全部符合条件的查询重排": {
+        "p50": 0.427,
+        "p95": 5.79,
+        "n": 660
+      },
+      "仅多页引用待复核时重排": {
+        "p50": 0.327,
+        "p95": 5.657,
+        "n": 660
+      }
+    },
+    "source_count": 5,
+    "index_build_median": 0.838,
+    "index_build_min": 0.338,
+    "index_build_max": 5.829
+  },
+  "recommendation": "下一补丁保留现有检索与跨页人工复核。全面重排造成时限等退步，选择性重排未增加命中。下一轮应让候选能区分服务任务类型及章节中的适用主体，扩大新文件、同义改写、无据问题的测量。",
+  "promotion_requirements": [
+    "在新增来源的公共服务/金融支持混淆题上出现可重复的新命中",
+    "原期限、版本区别及无依据补证不退步",
+    "保留同等引用预算，另报取证耗时与误引样本"
+  ],
+  "artifact_scope": "只含聚合数、去标识任务短名及方法说明；无正文、原题、令牌和本机位置。"
+}

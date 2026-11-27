@@ -1,0 +1,175 @@
+{
+  "url": "http://127.0.0.1:3048/commercial/preview/r5",
+  "started": "2026-11-18T02:39:40.240Z",
+  "synthetic": true,
+  "headless": true,
+  "physical_mouse": false,
+  "excluded": [
+    "微信 / 公众号"
+  ],
+  "checks": [
+    "同一会话切换系统外观，五个桌面页面与手机首屏在两种配色下均无整页水平溢出",
+    "两种主题下选中任务标题、详情字段名、主按钮三组文字对比度均达到4.5:1",
+    "按负责人筛选及选中任务同步详情",
+    "完成一条任务后在已完成视图回读",
+    "拜访提交形成带负责人和客户答复的跟进记录，导航后可重读",
+    "未关联客户的政策保留待确认且禁用商机跳转",
+    "业务API、外部网络请求、浏览器异常及控制台错误均为零",
+    "离线图册日夜选择、手机图与原图弹窗"
+  ],
+  "captures": [
+    {
+      "name": "r5-desktop-light-inbox.png",
+      "tab": "inbox",
+      "theme": "light",
+      "mobile": false,
+      "width": 1440,
+      "scroll": 1440,
+      "height": 1000
+    },
+    {
+      "name": "r5-desktop-light-coach.png",
+      "tab": "coach",
+      "theme": "light",
+      "mobile": false,
+      "width": 1440,
+      "scroll": 1440,
+      "height": 1525
+    },
+    {
+      "name": "r5-desktop-light-bid.png",
+      "tab": "bid",
+      "theme": "light",
+      "mobile": false,
+      "width": 1440,
+      "scroll": 1440,
+      "height": 1535
+    },
+    {
+      "name": "r5-desktop-light-delivery.png",
+      "tab": "delivery",
+      "theme": "light",
+      "mobile": false,
+      "width": 1440,
+      "scroll": 1440,
+      "height": 1413
+    },
+    {
+      "name": "r5-desktop-light-service.png",
+      "tab": "service",
+      "theme": "light",
+      "mobile": false,
+      "width": 1440,
+      "scroll": 1440,
+      "height": 1283
+    },
+    {
+      "name": "r5-mobile-light-inbox.png",
+      "tab": "inbox",
+      "theme": "light",
+      "mobile": true,
+      "width": 390,
+      "scroll": 390,
+      "height": 1292
+    },
+    {
+      "name": "r5-desktop-dark-inbox.png",
+      "tab": "inbox",
+      "theme": "dark",
+      "mobile": false,
+      "width": 1440,
+      "scroll": 1440,
+      "height": 1000
+    },
+    {
+      "name": "r5-desktop-dark-coach.png",
+      "tab": "coach",
+      "theme": "dark",
+      "mobile": false,
+      "width": 1440,
+      "scroll": 1440,
+      "height": 1525
+    },
+    {
+      "name": "r5-desktop-dark-bid.png",
+      "tab": "bid",
+      "theme": "dark",
+      "mobile": false,
+      "width": 1440,
+      "scroll": 1440,
+      "height": 1535
+    },
+    {
+      "name": "r5-desktop-dark-delivery.png",
+      "tab": "delivery",
+      "theme": "dark",
+      "mobile": false,
+      "width": 1440,
+      "scroll": 1440,
+      "height": 1413
+    },
+    {
+      "name": "r5-desktop-dark-service.png",
+      "tab": "service",
+      "theme": "dark",
+      "mobile": false,
+      "width": 1440,
+      "scroll": 1440,
+      "height": 1283
+    },
+    {
+      "name": "r5-mobile-dark-inbox.png",
+      "tab": "inbox",
+      "theme": "dark",
+      "mobile": true,
+      "width": 390,
+      "scroll": 390,
+      "height": 1292
+    }
+  ],
+  "page_errors": [],
+  "external_or_api": [],
+  "console_errors": [],
+  "light_contrast": [
+    {
+      "selector": ".r5-task strong",
+      "fg": "rgb(15, 23, 42)",
+      "bg": "rgb(233, 241, 255)",
+      "contrast": 15.71945150835576
+    },
+    {
+      "selector": ".r5-context dt",
+      "fg": "rgb(82, 101, 128)",
+      "bg": "rgb(255, 255, 255)",
+      "contrast": 5.945736867434516
+    },
+    {
+      "selector": ".r5-context .primary",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(38, 94, 213)",
+      "contrast": 5.762400574794188
+    }
+  ],
+  "dark_contrast": [
+    {
+      "selector": ".r5-task strong",
+      "fg": "rgb(245, 249, 255)",
+      "bg": "rgb(25, 46, 75)",
+      "contrast": 12.959734834426193
+    },
+    {
+      "selector": ".r5-context dt",
+      "fg": "rgb(167, 182, 203)",
+      "bg": "rgb(17, 24, 34)",
+      "contrast": 8.658929145695595
+    },
+    {
+      "selector": ".r5-context .primary",
+      "fg": "rgb(10, 23, 41)",
+      "bg": "rgb(132, 175, 249)",
+      "contrast": 8.120890769957553
+    }
+  ],
+  "status": "passed",
+  "finished": "2026-11-18T02:39:49.456Z"
+}

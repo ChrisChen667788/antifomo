@@ -1,0 +1,34 @@
+{
+  "environment": "local synthetic team API; independent loopback HTTP with separate SQLite ledger",
+  "remote_product_or_tenant": null,
+  "writes_before_recovery": 1,
+  "local_status_after_timeout": "unknown",
+  "local_duplicate_and_new_send_remote_writes": 0,
+  "new_listener_same_ledger": true,
+  "original_request_lookups_after_restart": 2,
+  "full_receipt_identifier_characters": 327,
+  "mismatched_record_receipt_status": "unknown",
+  "settled_via": "lookup",
+  "stale_external_revision_result": "rejected",
+  "external_status_retained": "closed",
+  "unique_receipts": 2,
+  "replayed_remote_request_new_receipts": 0,
+  "manual_conflict_after_new_snapshot": true,
+  "live_customer_records": 0,
+  "immediate_success_then_lookup": {
+    "initial_receipt_length": 327,
+    "verified_receipt_length": 327,
+    "failed_lookup_variants_preserving_write": 5,
+    "main_request_remote_write_count": 1,
+    "idempotent_lookup_retry_additional_reads": 0,
+    "stale_import_promoted": false
+  },
+  "legacy_truncated_then_lookup": {
+    "initial_receipt_length": 240,
+    "verified_receipt_length": 327,
+    "failed_lookup_variants_preserving_write": 5,
+    "main_request_remote_write_count": 1,
+    "idempotent_lookup_retry_additional_reads": 0,
+    "stale_import_promoted": false
+  }
+}

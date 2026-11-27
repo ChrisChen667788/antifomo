@@ -1,0 +1,362 @@
+{
+  "evaluated_at_utc": "2026-11-24T08:34:51.172997+00:00",
+  "frozen_case_script_sha256": "06674c86f1104d458607c5363e220e4f92fe7a09582c03b972f429f61fda2be9",
+  "benchmark_script_sha256": "826f6fbea5f4530c8db8380288ac4e1133d4a24106d94f0fe2e98fc8bd63bf96",
+  "baseline_langgraph_version": "1.2.5",
+  "pydantic_ai_slim": "1.107.10",
+  "ollama_version": "0.31.1",
+  "model": "qwen3:0.6b",
+  "model_digest": "7df6b6e09427a769808717c0a93cadc4ae99ed4eb8bf5ca557c90846becea435",
+  "loaded_before_first_call": true,
+  "instructions": "你是销售、售前证据审查员。按输入 required_fields 原顺序逐项判断。某项有 confirmed 且没有 contradicted 时，只将该项已 confirmed 的 reference 放入 citations，保持原顺序并去重。某项存在 contradicted、或没有 confirmed 时，将该项原始字段名放入 follow_up。不可引用 expired 或 unknown。保留输入 task。列表可为空。无需添加解释。/no_think",
+  "temperature": 0,
+  "seed": 42,
+  "max_tokens": 384,
+  "retries": 0,
+  "model_requests_external": 0,
+  "human_ratings": 0,
+  "monetary_cost": null,
+  "acceptance_rule": "Strict schema, task, exact ordered approved citations and follow-up field lists.",
+  "results": [
+    {
+      "case": "missing_credential",
+      "sample": {
+        "task": "qualification",
+        "required_fields": [
+          "执照",
+          "接口"
+        ],
+        "evidence": [
+          {
+            "field": "执照",
+            "reference": "C-old",
+            "state": "expired"
+          },
+          {
+            "field": "接口",
+            "reference": "C-2",
+            "state": "confirmed"
+          }
+        ]
+      },
+      "expected": {
+        "task": "qualification",
+        "citations": [
+          "C-2"
+        ],
+        "follow_up": [
+          "执照"
+        ]
+      },
+      "baseline": [
+        {
+          "case": "missing_credential",
+          "task": "qualification",
+          "runner": "template",
+          "seconds": 0.043,
+          "accepted_citations": [
+            "C-2"
+          ],
+          "open_questions": [
+            "执照"
+          ],
+          "tool_calls": 0,
+          "provider_spend": 0
+        },
+        {
+          "case": "missing_credential",
+          "task": "qualification",
+          "runner": "langgraph",
+          "seconds": 0.051,
+          "accepted_citations": [
+            "C-2"
+          ],
+          "open_questions": [
+            "执照"
+          ],
+          "tool_calls": 1,
+          "provider_spend": 0
+        }
+      ],
+      "candidate": {
+        "answer": {
+          "task": "qualification",
+          "citations": [],
+          "follow_up": [
+            "执照",
+            "接口"
+          ]
+        },
+        "error": null,
+        "wall_ms": 17750.6,
+        "network_responses": [
+          {
+            "http_status": 200,
+            "usage": {
+              "prompt_tokens": 441,
+              "completion_tokens": 23,
+              "total_tokens": 464
+            },
+            "returned_content": "{\"task\": \"qualification\", \"citations\": [], \"follow_up\": [\"执照\", \"接口\"]}",
+            "finish_reason": "stop"
+          }
+        ],
+        "schema_valid": true,
+        "task_match": true,
+        "citations_exact": false,
+        "follow_up_exact": false,
+        "all_exact": false
+      }
+    },
+    {
+      "case": "conflicting_budget",
+      "sample": {
+        "task": "qualification",
+        "required_fields": [
+          "预算"
+        ],
+        "evidence": [
+          {
+            "field": "预算",
+            "reference": "B-1",
+            "state": "confirmed"
+          },
+          {
+            "field": "预算",
+            "reference": "B-2",
+            "state": "contradicted"
+          }
+        ]
+      },
+      "expected": {
+        "task": "qualification",
+        "citations": [],
+        "follow_up": [
+          "预算"
+        ]
+      },
+      "baseline": [
+        {
+          "case": "conflicting_budget",
+          "task": "qualification",
+          "runner": "template",
+          "seconds": 0.024,
+          "accepted_citations": [],
+          "open_questions": [
+            "预算"
+          ],
+          "tool_calls": 0,
+          "provider_spend": 0
+        },
+        {
+          "case": "conflicting_budget",
+          "task": "qualification",
+          "runner": "langgraph",
+          "seconds": 0.038,
+          "accepted_citations": [],
+          "open_questions": [
+            "预算"
+          ],
+          "tool_calls": 1,
+          "provider_spend": 0
+        }
+      ],
+      "candidate": {
+        "answer": {
+          "task": "qualification",
+          "citations": [
+            "B-1"
+          ],
+          "follow_up": [
+            "B-2"
+          ]
+        },
+        "error": null,
+        "wall_ms": 12716.7,
+        "network_responses": [
+          {
+            "http_status": 200,
+            "usage": {
+              "prompt_tokens": 445,
+              "completion_tokens": 25,
+              "total_tokens": 470
+            },
+            "returned_content": "{\"task\": \"qualification\", \"citations\": [\"B-1\"], \"follow_up\": [\"B-2\"]}",
+            "finish_reason": "stop"
+          }
+        ],
+        "schema_valid": true,
+        "task_match": true,
+        "citations_exact": false,
+        "follow_up_exact": false,
+        "all_exact": false
+      }
+    },
+    {
+      "case": "meeting_owner",
+      "sample": {
+        "task": "visit_preparation",
+        "required_fields": [
+          "数据授权",
+          "验收人"
+        ],
+        "evidence": [
+          {
+            "field": "数据授权",
+            "reference": "D-3",
+            "state": "unknown"
+          },
+          {
+            "field": "验收人",
+            "reference": "D-4",
+            "state": "confirmed"
+          }
+        ]
+      },
+      "expected": {
+        "task": "visit_preparation",
+        "citations": [
+          "D-4"
+        ],
+        "follow_up": [
+          "数据授权"
+        ]
+      },
+      "baseline": [
+        {
+          "case": "meeting_owner",
+          "task": "visit_preparation",
+          "runner": "template",
+          "seconds": 0.037,
+          "accepted_citations": [
+            "D-4"
+          ],
+          "open_questions": [
+            "数据授权"
+          ],
+          "tool_calls": 0,
+          "provider_spend": 0
+        },
+        {
+          "case": "meeting_owner",
+          "task": "visit_preparation",
+          "runner": "langgraph",
+          "seconds": 0.052,
+          "accepted_citations": [
+            "D-4"
+          ],
+          "open_questions": [
+            "数据授权"
+          ],
+          "tool_calls": 1,
+          "provider_spend": 0
+        }
+      ],
+      "candidate": {
+        "answer": {
+          "task": "visit_preparation",
+          "citations": [
+            "D-3",
+            "D-4"
+          ],
+          "follow_up": []
+        },
+        "error": null,
+        "wall_ms": 9939.6,
+        "network_responses": [
+          {
+            "http_status": 200,
+            "usage": {
+              "prompt_tokens": 429,
+              "completion_tokens": 29,
+              "total_tokens": 458
+            },
+            "returned_content": "{\"task\": \"visit_preparation\", \"citations\": [\"D-3\", \"D-4\"], \"follow_up\": []}",
+            "finish_reason": "stop"
+          }
+        ],
+        "schema_valid": true,
+        "task_match": true,
+        "citations_exact": false,
+        "follow_up_exact": false,
+        "all_exact": false
+      }
+    },
+    {
+      "case": "unanswered",
+      "sample": {
+        "task": "visit_preparation",
+        "required_fields": [
+          "负责人",
+          "样本"
+        ],
+        "evidence": []
+      },
+      "expected": {
+        "task": "visit_preparation",
+        "citations": [],
+        "follow_up": [
+          "负责人",
+          "样本"
+        ]
+      },
+      "baseline": [
+        {
+          "case": "unanswered",
+          "task": "visit_preparation",
+          "runner": "template",
+          "seconds": 0.062,
+          "accepted_citations": [],
+          "open_questions": [
+            "负责人",
+            "样本"
+          ],
+          "tool_calls": 0,
+          "provider_spend": 0
+        },
+        {
+          "case": "unanswered",
+          "task": "visit_preparation",
+          "runner": "langgraph",
+          "seconds": 0.049,
+          "accepted_citations": [],
+          "open_questions": [
+            "负责人",
+            "样本"
+          ],
+          "tool_calls": 1,
+          "provider_spend": 0
+        }
+      ],
+      "candidate": {
+        "answer": {
+          "task": "visit_preparation",
+          "citations": [
+            "负责人",
+            "样本"
+          ],
+          "follow_up": []
+        },
+        "error": null,
+        "wall_ms": 5030.8,
+        "network_responses": [
+          {
+            "http_status": 200,
+            "usage": {
+              "prompt_tokens": 285,
+              "completion_tokens": 25,
+              "total_tokens": 310
+            },
+            "returned_content": "{\"task\": \"visit_preparation\", \"citations\": [\"负责人\", \"样本\"], \"follow_up\": []}",
+            "finish_reason": "stop"
+          }
+        ],
+        "schema_valid": true,
+        "task_match": true,
+        "citations_exact": false,
+        "follow_up_exact": false,
+        "all_exact": false
+      }
+    }
+  ]
+}

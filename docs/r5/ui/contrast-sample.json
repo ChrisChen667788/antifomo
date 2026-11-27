@@ -1,0 +1,248 @@
+{
+  "device": "headless Chromium; 1440x950 desktop CSS viewport",
+  "scope": "Rendered visible non-disabled DOM text against the composite CSS background; sample includes login fields/labels, CRM tab details and design preview. Icons, imagery, gradients, other states, and physical devices were not audited. This is a text contrast sample.",
+  "minimum_observed": 5.24,
+  "samples": 1298,
+  "screens": [
+    {
+      "mode": "light",
+      "route": "/commercial",
+      "tab": "",
+      "fails": [],
+      "min": {
+        "text": "登录团队空间，查看采购公告",
+        "cls": "",
+        "ratio": 5.54
+      },
+      "sampled": 14
+    },
+    {
+      "mode": "light",
+      "route": "/commercial/preview",
+      "tab": "",
+      "fails": [],
+      "min": {
+        "text": "当前工作空间AI 与数字化",
+        "cls": "cu-label",
+        "ratio": 5.54
+      },
+      "sampled": 69
+    },
+    {
+      "mode": "light",
+      "route": "/commercial/preview",
+      "tab": "情报雷达",
+      "fails": [],
+      "min": {
+        "text": "待业务判断",
+        "cls": "text-slate-500",
+        "ratio": 5.53
+      },
+      "sampled": 121
+    },
+    {
+      "mode": "light",
+      "route": "/commercial/preview",
+      "tab": "客户与商机",
+      "fails": [],
+      "min": {
+        "text": "当前工作空间AI 与数字化",
+        "cls": "cu-label",
+        "ratio": 5.54
+      },
+      "sampled": 51
+    },
+    {
+      "mode": "light",
+      "route": "/commercial/preview",
+      "tab": "草稿与审阅",
+      "fails": [],
+      "min": {
+        "text": "当前工作空间AI 与数字化",
+        "cls": "cu-label",
+        "ratio": 5.54
+      },
+      "sampled": 54
+    },
+    {
+      "mode": "light",
+      "route": "/commercial/preview",
+      "tab": "上下文与经验",
+      "fails": [],
+      "min": {
+        "text": "当前工作空间AI 与数字化",
+        "cls": "cu-label",
+        "ratio": 5.54
+      },
+      "sampled": 53
+    },
+    {
+      "mode": "light",
+      "route": "/commercial/preview/r4",
+      "tab": "",
+      "fails": [],
+      "min": {
+        "text": "1",
+        "cls": "",
+        "ratio": 5.24
+      },
+      "sampled": 66
+    },
+    {
+      "mode": "light",
+      "route": "/commercial/preview/r4",
+      "tab": "商机作战室",
+      "fails": [],
+      "min": {
+        "text": "1",
+        "cls": "",
+        "ratio": 5.24
+      },
+      "sampled": 109
+    },
+    {
+      "mode": "light",
+      "route": "/commercial/preview/r4",
+      "tab": "知识与智囊",
+      "fails": [],
+      "min": {
+        "text": "1",
+        "cls": "",
+        "ratio": 5.24
+      },
+      "sampled": 65
+    },
+    {
+      "mode": "light",
+      "route": "/commercial/preview/r4",
+      "tab": "审阅中心",
+      "fails": [],
+      "min": {
+        "text": "示例数据 · 仅保留本次操",
+        "cls": "",
+        "ratio": 5.24
+      },
+      "sampled": 47
+    },
+    {
+      "mode": "dark",
+      "route": "/commercial",
+      "tab": "",
+      "fails": [],
+      "min": {
+        "text": "使用管理员创建的账号进入工",
+        "cls": "mt-3 text-sm leading-6 text-slate-500",
+        "ratio": 7.14
+      },
+      "sampled": 14
+    },
+    {
+      "mode": "dark",
+      "route": "/commercial/preview",
+      "tab": "",
+      "fails": [],
+      "min": {
+        "text": "今日工作",
+        "cls": "",
+        "ratio": 6.8
+      },
+      "sampled": 69
+    },
+    {
+      "mode": "dark",
+      "route": "/commercial/preview",
+      "tab": "情报雷达",
+      "fails": [],
+      "min": {
+        "text": "待业务判断",
+        "cls": "text-slate-500",
+        "ratio": 5.72
+      },
+      "sampled": 121
+    },
+    {
+      "mode": "dark",
+      "route": "/commercial/preview",
+      "tab": "客户与商机",
+      "fails": [],
+      "min": {
+        "text": "澄川制造（虚构） · 需求",
+        "cls": "mt-1 block text-xs text-slate-500",
+        "ratio": 6.72
+      },
+      "sampled": 51
+    },
+    {
+      "mode": "dark",
+      "route": "/commercial/preview",
+      "tab": "草稿与审阅",
+      "fails": [],
+      "min": {
+        "text": "需求发现提纲 · 第 2 ",
+        "cls": "mt-1 block text-xs text-slate-500",
+        "ratio": 6.72
+      },
+      "sampled": 54
+    },
+    {
+      "mode": "dark",
+      "route": "/commercial/preview",
+      "tab": "上下文与经验",
+      "fails": [],
+      "min": {
+        "text": "外部提供者：未配置（使用本",
+        "cls": "mt-2 text-xs leading-6 text-slate-500",
+        "ratio": 6.61
+      },
+      "sampled": 53
+    },
+    {
+      "mode": "dark",
+      "route": "/commercial/preview/r4",
+      "tab": "",
+      "fails": [],
+      "min": {
+        "text": "1",
+        "cls": "",
+        "ratio": 6.65
+      },
+      "sampled": 66
+    },
+    {
+      "mode": "dark",
+      "route": "/commercial/preview/r4",
+      "tab": "商机作战室",
+      "fails": [],
+      "min": {
+        "text": "1",
+        "cls": "",
+        "ratio": 6.65
+      },
+      "sampled": 109
+    },
+    {
+      "mode": "dark",
+      "route": "/commercial/preview/r4",
+      "tab": "知识与智囊",
+      "fails": [],
+      "min": {
+        "text": "1",
+        "cls": "",
+        "ratio": 6.65
+      },
+      "sampled": 65
+    },
+    {
+      "mode": "dark",
+      "route": "/commercial/preview/r4",
+      "tab": "审阅中心",
+      "fails": [],
+      "min": {
+        "text": "示例数据 · 仅保留本次操",
+        "cls": "",
+        "ratio": 6.65
+      },
+      "sampled": 47
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "edition": "2.36",
+  "database": "disposable SQLite over authenticated loopback HTTP",
+  "checks": {
+    "service": [],
+    "outcomes": [],
+    "objection": [
+      "独立复核通过 → 展开源引文 → 撤回依据和来源权限 → 重新读取；逐项检查原问、答复与引文"
+    ],
+    "revoked_dom_matches": {
+      "reply": [],
+      "question": [],
+      "quotation": [
+        "SPAN · 业务痛点与价值已明确的原文依据",
+        "SPAN · 购买或变化触发已明确的原文依据",
+        "SPAN · 负责人及推进路径已明确的原文依据",
+        "SPAN · 数据使用已获授权的原文依据",
+        "SPAN · 组织批准能力与需求适配的原文依据"
+      ]
+    }
+  },
+  "page_errors": 0
+}

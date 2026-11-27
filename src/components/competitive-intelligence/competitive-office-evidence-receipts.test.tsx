@@ -96,7 +96,7 @@ describe("CompetitiveOfficeEvidenceReceipts", () => {
 
     expect(await screen.findByTestId("competitive-office-evidence-receipts")).toBeInTheDocument();
     expect(screen.getByText("HOLD · blocked")).toBeInTheDocument();
-    expect(screen.getByText("anti-fomo-review.docx")).toBeInTheDocument();
+    expect(await screen.findByText("anti-fomo-review.docx")).toBeInTheDocument();
     expect(screen.getByText("结构 pass")).toBeInTheDocument();
     expect(screen.getByText("roundtrip passed")).toBeInTheDocument();
     expect(screen.getByText("人工验收缺失")).toBeInTheDocument();

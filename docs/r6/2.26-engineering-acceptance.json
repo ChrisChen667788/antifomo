@@ -1,0 +1,52 @@
+{
+  "milestone": "2.26",
+  "scope": "local engineering and isolated rehearsal",
+  "human_business_participants": 0,
+  "live_provider_calls": 0,
+  "postgres": "postgres (PostgreSQL) 16.15",
+  "cold_restore": true,
+  "independent_install": {
+    "node_major": 22,
+    "npm_ci_packages": 519,
+    "node_lock_sha256": "4f8d2b353c0142c70f13d8762d10d1086fbae815b68556480e2ba4f4436e3e08",
+    "python": "3.11",
+    "python_lock_sha256": "766e89029153d01b2690642f2b739c03c386045ba7713b535a5263535790832d"
+  },
+  "checked_files": {
+    "count": 1443,
+    "sha256": "23d24e139b920c5193187dd9125c991880709193deb4aa14e5d6330c45002a5b",
+    "scope": "source handoff inventory except Markdown and docs/r6 receipts"
+  },
+  "frontend_tests": {
+    "numTotalTests": 130,
+    "numPassedTests": 130,
+    "numFailedTests": 0,
+    "numPendingTests": 0
+  },
+  "backend_tests": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "905",
+    "time": "214.113",
+    "timestamp": "2026-11-19T21:29:52.346070+08:00"
+  },
+  "node_tests": {
+    "competitive_monitor": 4,
+    "public_url_guard": 5
+  },
+  "radar_writes": 5,
+  "field_correction_stale_rows": 2,
+  "lint": true,
+  "production_build": true,
+  "isolated_authenticated_browser_page_errors": 0,
+  "excluded_files": 33,
+  "raw_regression": "2.26-non-wechat.json",
+  "withheld": [
+    "24h stability",
+    "WeChat and desktop",
+    "production business acceptance",
+    "live integrations"
+  ]
+}

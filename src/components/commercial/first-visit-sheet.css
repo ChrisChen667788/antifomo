@@ -1,0 +1,16 @@
+.r7-first-visit {max-width:58rem;min-width:0;overflow-wrap:anywhere;color:var(--work-text)}
+.r7-first-visit h2 {font-size:1.25rem;font-weight:650;margin-bottom:6px}
+.r7-visit-role {display:flex;align-items:center;flex-wrap:wrap;gap:3px;border-bottom:1px solid var(--work-border);padding:3px 0 8px}
+.r7-visit-role .cu-button {border:0;background:transparent;border-radius:4px}
+.r7-visit-role .cu-button[aria-pressed=true] {background:var(--work-selected);color:var(--work-accent);box-shadow:inset 0 -2px var(--work-accent)}
+.r7-visit-role .cu-button:last-of-type {margin-inline-start:auto}
+.r7-first-visit blockquote {color:var(--work-body)}
+.r7-first-visit .cu-project-form fieldset {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.r7-first-visit .cu-project-form fieldset>div {grid-column:auto;min-width:0}
+.r7-first-visit .cu-project-form fieldset>div:has([name=next_action]) {grid-column:1/-1}
+.r7-first-visit .cu-project-form textarea {min-height:4rem;height:4rem;resize:vertical}
+.r7-first-visit summary {color:var(--work-body);cursor:pointer}
+@media(max-width:680px) {
+  .r7-first-visit .cu-project-form fieldset {grid-template-columns:minmax(0,1fr)}
+  .r7-visit-role .cu-button,.r7-first-visit summary {min-height:44px}
+}

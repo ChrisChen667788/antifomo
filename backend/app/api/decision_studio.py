@@ -4,7 +4,7 @@ import base64
 import binascii
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -129,14 +129,19 @@ from app.services.decision_studio.validation import (
     validation_specs_payload,
 )
 from app.services.user_context import ensure_demo_user
+from app.services.commercial_identity import principal_from_request, reject_legacy_team_route
 
 
-router = APIRouter(prefix="/api/decision-studio", tags=["decision-studio"])
+router = APIRouter(prefix="/api/decision-studio", tags=["decision-studio"], dependencies=[Depends(reject_legacy_team_route)])
 settings = get_settings()
 
 
-def _actor_id(x_anti_fomo_actor_id: str | None = Header(default=None)) -> str:
-    return (x_anti_fomo_actor_id or str(settings.single_user_id)).strip()
+def _actor_id(request: Request, db: Session = Depends(get_db)) -> str:
+    if request.headers.get("authorization") or get_settings().commercial_team_mode:
+        return str(principal_from_request(request, db).user_id)
+    if request.headers.get("x-anti-fomo-actor-id"):
+        raise HTTPException(401, "Actor headers are not authentication; use a bearer session.")
+    return str(settings.single_user_id)
 
 
 def _actor_user(db: Session, actor_id: str) -> User:

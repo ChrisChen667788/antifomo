@@ -1,0 +1,96 @@
+{
+  "at": "2026-11-24T08:17:55.606040+00:00",
+  "scope": "one public detail per portal, at most one validated same-record static continuation",
+  "transport": "direct",
+  "subscriptions_enabled": 0,
+  "scheduled_fetches": 0,
+  "results": [
+    {
+      "adapter": "ccgp",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202610/t20261016_27507704.htm",
+      "fetched": true,
+      "parsed": true,
+      "pages": [
+        {
+          "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202610/t20261016_27507704.htm",
+          "http": 200,
+          "content_type": "text/html",
+          "bytes": 20595,
+          "sha256": "a4a733c3cc10fbbe60d70f4bc06c6e2ab9d1c8fd965104e46d105cb8cf59d54a"
+        }
+      ],
+      "stage": "parse",
+      "robots_http": 404,
+      "http": 200,
+      "content_type": "text/html",
+      "bytes": 20595,
+      "page_sha256": "a4a733c3cc10fbbe60d70f4bc06c6e2ab9d1c8fd965104e46d105cb8cf59d54a",
+      "outcome": "detail_read",
+      "document_url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202610/t20261016_27507704.htm",
+      "title": "综合档案室采购项目公开招标公告",
+      "text_characters": 2223,
+      "total_bytes": 20595
+    },
+    {
+      "adapter": "ggzy",
+      "url": "https://www.ggzy.gov.cn/information/deal/html/a/620000/0201/20261014/00625a645e8a4599459386c2d5c8a920c03e.html",
+      "fetched": true,
+      "parsed": true,
+      "pages": [
+        {
+          "url": "https://www.ggzy.gov.cn/information/deal/html/a/620000/0201/20261014/00625a645e8a4599459386c2d5c8a920c03e.html",
+          "http": 200,
+          "content_type": "text/plain;charset=UTF-8",
+          "bytes": 3032,
+          "sha256": "144d929fd8996ece185873542918aef078b84b8f83ca1e0bba61f5a790512220"
+        },
+        {
+          "url": "https://www.ggzy.gov.cn/information/deal/html/b/620000/0201/20261014/00625a645e8a4599459386c2d5c8a920c03e.html",
+          "http": 200,
+          "content_type": "text/plain;charset=UTF-8",
+          "bytes": 33031,
+          "sha256": "85b2cc37ac62203bd6735bbbf5909e190653691f5fb015129f1d135f076f6b2a"
+        }
+      ],
+      "stage": "parse",
+      "robots_http": 404,
+      "http": 200,
+      "content_type": "text/plain;charset=UTF-8",
+      "bytes": 3032,
+      "page_sha256": "144d929fd8996ece185873542918aef078b84b8f83ca1e0bba61f5a790512220",
+      "outcome": "detail_read",
+      "document_url": "https://www.ggzy.gov.cn/information/deal/html/b/620000/0201/20261014/00625a645e8a4599459386c2d5c8a920c03e.html",
+      "title": "甘南州非物质文化遗产数据库建设项目公告",
+      "text_characters": 2486,
+      "total_bytes": 36063,
+      "project_number": "GNJYSL-ZC-2026-246",
+      "buyer": "甘南藏族自治州文化广电和旅游局"
+    },
+    {
+      "adapter": "gov_policy",
+      "url": "https://www.gov.cn/zhengce/content/202508/content_7037861.htm",
+      "fetched": true,
+      "parsed": true,
+      "pages": [
+        {
+          "url": "https://www.gov.cn/zhengce/content/202508/content_7037861.htm",
+          "http": 200,
+          "content_type": "text/html",
+          "bytes": 44822,
+          "sha256": "17ee3b0a3332119263c2a23e195e6a688d8e593861175ad23afdfeba709f0c49"
+        }
+      ],
+      "stage": "parse",
+      "robots_http": 200,
+      "http": 200,
+      "content_type": "text/html",
+      "bytes": 44822,
+      "page_sha256": "17ee3b0a3332119263c2a23e195e6a688d8e593861175ad23afdfeba709f0c49",
+      "outcome": "detail_read",
+      "document_url": "https://www.gov.cn/zhengce/content/202508/content_7037861.htm",
+      "title": "国务院关于深入实施“人工智能+”行动的意见_科技_中国政府网",
+      "text_characters": 4996,
+      "total_bytes": 44822
+    }
+  ]
+}

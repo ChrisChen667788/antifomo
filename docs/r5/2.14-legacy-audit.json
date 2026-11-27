@@ -1,0 +1,22 @@
+{
+  "scope": "owner-selected legacy SQLite, read-only, aggregate output",
+  "milestone": "2.14.x",
+  "counts": {
+    "knowledge_entries": 194,
+    "reports_seen": 4,
+    "schema_readable": 3,
+    "formal_rejected": 3,
+    "legacy_rule_recovery_only": 1,
+    "legacy_rule_six_cards": 2,
+    "missing_payload": 1,
+    "missing_all_linked_artifacts": 1,
+    "formal_allowed": 0
+  },
+  "formal_blocker_counts": {
+    "citation": 3,
+    "evidence": 3,
+    "readiness": 1
+  },
+  "writes": 0,
+  "human_signoff": false
+}

@@ -1,0 +1,46 @@
+{
+  "status": "passed",
+  "method": "Signed HTTP workflow; scripted reviewer receives manual gold labels, not an automatic answer score.",
+  "cases": [
+    {
+      "case": "D1-1",
+      "status": "confirmed",
+      "expected_answerable": true
+    },
+    {
+      "case": "D1-2",
+      "status": "confirmed",
+      "expected_answerable": true
+    },
+    {
+      "case": "D1-3",
+      "status": "needs_evidence",
+      "expected_answerable": false
+    },
+    {
+      "case": "D1-4",
+      "status": "confirmed",
+      "expected_answerable": true
+    },
+    {
+      "case": "D2-1",
+      "status": "confirmed",
+      "expected_answerable": true
+    },
+    {
+      "case": "D2-2",
+      "status": "needs_evidence",
+      "expected_answerable": false
+    },
+    {
+      "case": "D2-3",
+      "status": "confirmed",
+      "expected_answerable": true
+    },
+    {
+      "case": "D2-4",
+      "status": "needs_evidence",
+      "expected_answerable": false
+    }
+  ]
+}

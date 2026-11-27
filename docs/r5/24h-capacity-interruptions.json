@@ -1,0 +1,175 @@
+{
+  "observed_until": "2026-11-19T11:49:10+08:00",
+  "rule": "A heartbeat gap above 125 s starts a new continuous segment. Past segments and elapsed times are preserved independently.",
+  "source": "durable SQLite cycle observations from each frozen deployment",
+  "profiles": {
+    "2.20": {
+      "status": "deferred_by_user",
+      "segments": 15,
+      "longest_finished_segment_seconds": 35225.35,
+      "gaps": [
+        {
+          "previous_heartbeat": "2026-11-18T21:30:11+08:00",
+          "next_heartbeat": "2026-11-18T21:46:54+08:00",
+          "gap_seconds": 1002.87
+        },
+        {
+          "previous_heartbeat": "2026-11-18T21:46:54+08:00",
+          "next_heartbeat": "2026-11-18T22:27:01+08:00",
+          "gap_seconds": 2406.63
+        },
+        {
+          "previous_heartbeat": "2026-11-18T22:27:01+08:00",
+          "next_heartbeat": "2026-11-18T22:44:18+08:00",
+          "gap_seconds": 1037.77
+        },
+        {
+          "previous_heartbeat": "2026-11-18T22:44:18+08:00",
+          "next_heartbeat": "2026-11-18T22:46:58+08:00",
+          "gap_seconds": 159.18
+        },
+        {
+          "previous_heartbeat": "2026-11-18T22:46:58+08:00",
+          "next_heartbeat": "2026-11-18T22:54:44+08:00",
+          "gap_seconds": 466.79
+        },
+        {
+          "previous_heartbeat": "2026-11-18T22:54:44+08:00",
+          "next_heartbeat": "2026-11-18T23:00:35+08:00",
+          "gap_seconds": 351.13
+        },
+        {
+          "previous_heartbeat": "2026-11-18T23:01:44+08:00",
+          "next_heartbeat": "2026-11-18T23:04:14+08:00",
+          "gap_seconds": 149.63
+        },
+        {
+          "previous_heartbeat": "2026-11-19T08:51:19+08:00",
+          "next_heartbeat": "2026-11-19T08:55:36+08:00",
+          "gap_seconds": 256.76
+        },
+        {
+          "previous_heartbeat": "2026-11-19T08:55:36+08:00",
+          "next_heartbeat": "2026-11-19T09:04:54+08:00",
+          "gap_seconds": 557.49
+        },
+        {
+          "previous_heartbeat": "2026-11-19T09:04:54+08:00",
+          "next_heartbeat": "2026-11-19T09:08:49+08:00",
+          "gap_seconds": 235.74
+        },
+        {
+          "previous_heartbeat": "2026-11-19T09:11:32+08:00",
+          "next_heartbeat": "2026-11-19T09:50:10+08:00",
+          "gap_seconds": 2318.15
+        },
+        {
+          "previous_heartbeat": "2026-11-19T09:52:10+08:00",
+          "next_heartbeat": "2026-11-19T10:11:27+08:00",
+          "gap_seconds": 1157.03
+        },
+        {
+          "previous_heartbeat": "2026-11-19T10:11:27+08:00",
+          "next_heartbeat": "2026-11-19T10:32:27+08:00",
+          "gap_seconds": 1259.92
+        },
+        {
+          "previous_heartbeat": "2026-11-19T11:34:28+08:00",
+          "next_heartbeat": "2026-11-19T11:43:35+08:00",
+          "gap_seconds": 547.48
+        }
+      ],
+      "most_recent_segment": "2026-11-19T11:43:35+08:00",
+      "earliest_possible_finish_from_observed_start": null,
+      "latest_observed_seconds": 240.01,
+      "latest_segment_cycles": 5
+    },
+    "2.21": {
+      "status": "deferred_by_user",
+      "segments": 16,
+      "longest_finished_segment_seconds": 35225.26,
+      "gaps": [
+        {
+          "previous_heartbeat": "2026-11-18T21:29:30+08:00",
+          "next_heartbeat": "2026-11-18T21:46:30+08:00",
+          "gap_seconds": 1020.39
+        },
+        {
+          "previous_heartbeat": "2026-11-18T21:46:30+08:00",
+          "next_heartbeat": "2026-11-18T22:26:36+08:00",
+          "gap_seconds": 2405.59
+        },
+        {
+          "previous_heartbeat": "2026-11-18T22:26:36+08:00",
+          "next_heartbeat": "2026-11-18T22:29:13+08:00",
+          "gap_seconds": 156.84
+        },
+        {
+          "previous_heartbeat": "2026-11-18T22:29:13+08:00",
+          "next_heartbeat": "2026-11-18T22:44:55+08:00",
+          "gap_seconds": 941.73
+        },
+        {
+          "previous_heartbeat": "2026-11-18T22:44:55+08:00",
+          "next_heartbeat": "2026-11-18T22:54:21+08:00",
+          "gap_seconds": 566.88
+        },
+        {
+          "previous_heartbeat": "2026-11-18T22:55:20+08:00",
+          "next_heartbeat": "2026-11-18T23:01:12+08:00",
+          "gap_seconds": 351.27
+        },
+        {
+          "previous_heartbeat": "2026-11-18T23:01:12+08:00",
+          "next_heartbeat": "2026-11-18T23:03:50+08:00",
+          "gap_seconds": 158.64
+        },
+        {
+          "previous_heartbeat": "2026-11-19T08:50:56+08:00",
+          "next_heartbeat": "2026-11-19T08:55:12+08:00",
+          "gap_seconds": 256.61
+        },
+        {
+          "previous_heartbeat": "2026-11-19T08:55:12+08:00",
+          "next_heartbeat": "2026-11-19T09:04:30+08:00",
+          "gap_seconds": 557.76
+        },
+        {
+          "previous_heartbeat": "2026-11-19T09:05:41+08:00",
+          "next_heartbeat": "2026-11-19T09:10:03+08:00",
+          "gap_seconds": 262.17
+        },
+        {
+          "previous_heartbeat": "2026-11-19T09:11:09+08:00",
+          "next_heartbeat": "2026-11-19T09:14:55+08:00",
+          "gap_seconds": 226.94
+        },
+        {
+          "previous_heartbeat": "2026-11-19T09:14:55+08:00",
+          "next_heartbeat": "2026-11-19T09:50:46+08:00",
+          "gap_seconds": 2150.66
+        },
+        {
+          "previous_heartbeat": "2026-11-19T09:51:47+08:00",
+          "next_heartbeat": "2026-11-19T10:10:18+08:00",
+          "gap_seconds": 1111.74
+        },
+        {
+          "previous_heartbeat": "2026-11-19T10:10:18+08:00",
+          "next_heartbeat": "2026-11-19T10:32:05+08:00",
+          "gap_seconds": 1306.17
+        },
+        {
+          "previous_heartbeat": "2026-11-19T11:34:05+08:00",
+          "next_heartbeat": "2026-11-19T11:43:12+08:00",
+          "gap_seconds": 546.78
+        }
+      ],
+      "most_recent_segment": "2026-11-19T11:43:12+08:00",
+      "earliest_possible_finish_from_observed_start": null,
+      "latest_observed_seconds": 240.06,
+      "latest_segment_cycles": 5
+    }
+  },
+  "disposition": "Paused at user request during travel. The next acceptance run requires one uninterrupted 24-hour window."
+}

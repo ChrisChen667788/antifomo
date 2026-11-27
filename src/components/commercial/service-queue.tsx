@@ -1,0 +1,331 @@
+"use client";
+import { useEffect, useState } from "react";
+import type { CommercialSpace } from "@/lib/api/commercial";
+import {
+  casesApi,
+  caseStates,
+  serviceDuration,
+  type ServiceCase,
+} from "@/lib/api/commercial-service-cases";
+import { AuthBoundary, useCommercialAction } from "./use-commercial-action";
+import { buttonClass, Notice, secondaryClass, WorkStatus } from "./ui";
+import { useCommercialRedesign } from "./workbench-edition";
+import { ContractClock, NextVisit } from "./fulfillment-record";
+import styles from "./fulfillment-record.module.css";
+import { useReturnState } from "./workspace-navigation";
+
+export function CaseClock({
+  data,
+  clocks,
+}: Pick<ServiceCase, "data" | "clocks">) {
+  const candidate = useCommercialRedesign();
+  if (candidate) return <ContractClock data={data} clocks={clocks} />;
+  const remaining = clocks.remaining_minutes;
+  const paused =
+    (data.contract || data.sla_minutes != null) &&
+    data.state === "waiting" &&
+    data.pause_while_waiting;
+  const waitNote =
+    paused &&
+    data.events?.filter((event) => event.action === "wait").at(-1)?.note;
+  const duration =
+    remaining == null ? null : serviceDuration(Math.abs(remaining));
+  const clockLabel = clocks.overdue ? "已超时 " : "剩余 ";
+  const label =
+    duration === null
+      ? "时限待核"
+      : (data.state === "closed" ? "关闭时" : "") + clockLabel + duration;
+  return (
+    <div className="cu-clock">
+      {!data.contract ? (
+        <>
+          <WorkStatus tone="attention">合同计时待核</WorkStatus>
+          {duration !== null && <span>人工登记 · {label}</span>}
+        </>
+      ) : (
+        <WorkStatus
+          tone={clocks.overdue ? "terminal" : paused ? "attention" : "active"}
+        >
+          {label}
+        </WorkStatus>
+      )}
+      {paused && (
+        <span>暂停 · 等待客户反馈{waitNote ? " · " + waitNote : ""}</span>
+      )}
+    </div>
+  );
+}
+
+const filters = {
+  mine: "我的未结工单",
+  team: "团队未结",
+  overdue: "已超期",
+  closed: "已关闭",
+  sales: "待我领取的续约或扩展",
+};
+type Filter = keyof typeof filters;
+type Props = AuthBoundary & {
+  token: string;
+  space: CommercialSpace;
+  userId: string;
+  onOpen: (project: string, ticket: string) => void;
+};
+
+export function ServiceQueue({ token, space, userId, onOpen, ...auth }: Props) {
+  const candidate = useCommercialRedesign();
+  const [filter, setFilter] = useReturnState<Filter>("service-filter", "mine");
+
+  const [pages, setPages] = useReturnState<string[]>("service-pages", [""]);
+  const [selected, setSelected] = useReturnState("service-selected", "");
+  const cursor = pages[pages.length - 1];
+  const [refresh, setRefresh] = useState(0);
+  const { perform, busy, error } = useCommercialAction(auth);
+  const [response, setResponse] = useState<{
+    scope: string;
+    items: ServiceCase[];
+    next: string | null;
+  } | null>(null);
+  const scope = JSON.stringify([
+    space.space_id,
+    userId,
+    token,
+    refresh,
+    filter,
+    cursor,
+    candidate,
+  ]);
+  const loaded = response?.scope === scope;
+  const items = loaded ? response.items : [];
+  const next = loaded ? response.next : null;
+  useEffect(() => {
+    let active = true;
+    void perform(() =>
+      casesApi.queue(token, space.space_id, {
+        view: filter === "overdue" && candidate ? "contract_overdue" : filter,
+        limit: 25,
+        cursor,
+      }),
+    ).then((result) => {
+      if (active) {
+        setResponse(
+          result
+            ? {
+                scope,
+                items: result.value.items,
+                next: result.value.next_cursor ?? null,
+              }
+            : null,
+        );
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [
+    perform,
+    token,
+    space.space_id,
+    refresh,
+    filter,
+    cursor,
+    scope,
+    candidate,
+  ]);
+  const rows = items.filter(({ data, clocks }) => {
+    if (filter === "sales")
+      return data.expansions?.some(
+        (x) => x.status === "proposed" && x.owner_id === userId,
+      );
+    if (filter === "closed") return data.state === "closed";
+    return (
+      data.state !== "closed" &&
+      (filter === "team" ||
+        (filter === "overdue"
+          ? clocks.overdue === true && (!candidate || Boolean(data.contract))
+          : data.owner_id === userId))
+    );
+  });
+  return (
+    <section aria-label="跨项目服务队列" className="cu-queue-surface">
+      <div
+        className="cu-filter-bar mb-4 flex flex-wrap gap-2"
+        role="group"
+        aria-label="工单范围"
+      >
+        {Object.entries(filters).map(([key, label]) => (
+          <button
+            key={key}
+            className={filter === key ? buttonClass : secondaryClass}
+            aria-pressed={filter === key}
+            onClick={() => {
+              setPages([""]);
+              setFilter(key as Filter);
+              setSelected("");
+            }}
+          >
+            {label}
+          </button>
+        ))}
+        <button
+          className={secondaryClass}
+          disabled={busy}
+          onClick={() => {
+            setPages([""]);
+            setRefresh((n) => n + 1);
+          }}
+        >
+          刷新工单
+        </button>
+      </div>
+      <Notice error={error} />
+      {!loaded && !error && (
+        <p role="status" className="cu-state-line">
+          正在读取工单…
+        </p>
+      )}
+      {loaded && !rows.length && (
+        <div className="cu-state-line">
+          <p>当前筛选下没有工单。</p>
+          {filter !== "team" && (
+            <button
+              type="button"
+              className={secondaryClass}
+              onClick={() => {
+                setPages([""]);
+                setFilter("team");
+                setSelected("");
+              }}
+            >
+              查看团队未结工单
+            </button>
+          )}
+        </div>
+      )}
+      {loaded && selected && !rows.some((r) => r.id === selected) && (
+        <p role="status" className="cu-state-line">
+          之前查看的工单已不在当前列表。
+        </p>
+      )}
+      {candidate && rows.length > 0 && (
+        <table className={styles.table} aria-label="服务工单">
+          <thead>
+            <tr>
+              {["工单与项目", "处理状态", "合同计时", "下次回访"].map(
+                (label) => (
+                  <th scope="col" key={label}>
+                    {label}
+                  </th>
+                ),
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.id} aria-current={selected === row.id || undefined}>
+                <td>
+                  <button
+                    type="button"
+                    data-return-focus={"case-" + row.id}
+                    onClick={() => {
+                      setSelected(row.id);
+                      onOpen(row.opportunity_id, row.id);
+                    }}
+                  >
+                    {row.data.title}
+                  </button>
+                  <small className={styles.muted}>
+                    {row.opportunity_title} · {row.baseline.item} 第{" "}
+                    {row.baseline.revision} 版
+                  </small>
+                </td>
+                <td data-label="处理状态">
+                  {caseStates[row.data.state] ?? "状态待核"}
+                </td>
+                <td data-label="合同计时">
+                  <ContractClock {...row} />
+                </td>
+                <td data-label="下次回访">
+                  <NextVisit
+                    data={row.data}
+                    overdue={row.next_visit_status === "overdue"}
+                  />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {!candidate && rows.length > 0 && (
+        <div className="cu-case-columns" aria-hidden="true">
+          <span>工单与交付依据</span>
+          <span>处理状态</span>
+          <span>合同时钟</span>
+        </div>
+      )}
+      {!candidate && (
+        <ul className="cu-case-list">
+          {rows.map(
+            ({
+              id,
+              data,
+              baseline,
+              clocks,
+              opportunity_id,
+              opportunity_title,
+            }) => (
+              <li key={id} data-selected={selected === id}>
+                <div className="cu-case-object">
+                  <button
+                    className="cu-object-link text-left font-semibold underline"
+                    data-return-focus={"case-" + id}
+                    onClick={() => {
+                      setSelected(id);
+                      onOpen(opportunity_id, id);
+                    }}
+                  >
+                    {data.title}
+                  </button>
+                  <p>
+                    {opportunity_title} · {baseline.item}（第{" "}
+                    {baseline.revision} 版）
+                  </p>
+                </div>
+                <div>
+                  <WorkStatus
+                    tone={data.state === "closed" ? "confirmed" : "neutral"}
+                  >
+                    {caseStates[data.state] ?? "状态待核"}
+                  </WorkStatus>
+                  <p>
+                    处理 {serviceDuration(clocks.work_minutes)} · 等待{" "}
+                    {serviceDuration(clocks.waiting_minutes)}
+                  </p>
+                </div>
+                <CaseClock data={data} clocks={clocks} />
+              </li>
+            ),
+          )}
+        </ul>
+      )}
+      {(next || pages.length > 1) && (
+        <nav aria-label="工单分页" className="cu-pager">
+          <button
+            className={secondaryClass}
+            disabled={busy || pages.length === 1}
+            onClick={() => setPages((prev) => prev.slice(0, -1))}
+          >
+            上一页
+          </button>
+          <span>第 {pages.length} 页</span>
+          <button
+            className={secondaryClass}
+            disabled={busy || !next}
+            onClick={() => next && setPages((prev) => [...prev, next])}
+          >
+            下一页
+          </button>
+        </nav>
+      )}
+    </section>
+  );
+}

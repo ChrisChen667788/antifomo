@@ -62,14 +62,14 @@ git tag --list
 Create a safety mirror before rewrite:
 
 ```bash
-cd /Users/chenhaorui/PyCharmMiscProject/.idea
+cd <project-parent>
 git clone --mirror anti-fomo-demo anti-fomo-demo-history-backup.git
 ```
 
 Rewrite historical sensitive values with a replacement file:
 
 ```bash
-cd /Users/chenhaorui/PyCharmMiscProject/.idea/anti-fomo-demo
+cd .
 cat > /tmp/antifomo-secret-replacements.txt <<'REPLACEMENTS'
 # Add exact exposed values locally. Do not commit this file.
 # Example format:

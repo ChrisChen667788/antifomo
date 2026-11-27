@@ -1,0 +1,2611 @@
+{
+  "date": "2026-11-24",
+  "scope": "One macOS arm64 host, independent temporary PostgreSQL 16.15 instances, authenticated synthetic service requests.",
+  "baseline": "Delivered 2.26 source archive, extracted without edits.",
+  "source_sha256": {
+    "baseline": {
+      "commercial_identity.py": "cd6ef35c0f906be791f2a760804369a1d5bb58c20b8785a9bbe36095c6fb3506",
+      "commercial_business.py": "97a3e58b13d0ff99e55e01c8e65c70e32bbe3d2b16030d219102951d7499fb0a",
+      "commercial_intelligence.py": "ae6a38f8cef35655a02988fa6c809d482edabc012011f0a07c5c8602d0340fc9"
+    },
+    "revised": {
+      "commercial_identity.py": "41f057d0070b339b2d620127a6c5e3688c678f2f173c5bf570734203ec273f63",
+      "commercial_business.py": "060ed4f16496c230b40f74e50c1485687d91527aee0b14f0eba19a79d0d16032",
+      "commercial_intelligence.py": "ca72e24709f04eba9c0fd35597c097e1fb5b930e580d4a88b1c5550bdc6acc37"
+    }
+  },
+  "excluded": [
+    "Continuous 24h acceptance (deferred by owner)",
+    "Real target deployment load",
+    "WeChat public account"
+  ],
+  "frozen_tree_checks": {
+    "2.20": {
+      "file_count": 378,
+      "output": "2.20: verified 378 frozen source files",
+      "manifest_sha256": "c7946e83e5426c0832197760c7fd4f429cf95b57fdfd1107e50773f10b954619"
+    },
+    "2.21": {
+      "file_count": 628,
+      "output": "2.21: verified 628 frozen source files",
+      "manifest_sha256": "aaa71d44eb68ae9cc9a6819c46d4f80f61356f0fefccb5f3b0ecbc5d661de6fd"
+    }
+  },
+  "runs": {
+    "baseline_2_26_page": {
+      "receipt_sha256": "e56c9fd2d76dbcbf798964e22f025869163698f4ba0f0c4ba115ca169ad44939",
+      "receipt": {
+        "completed_at_utc": "2026-11-24T08:20:33.051930+00:00",
+        "source_commit": null,
+        "service_module_sha256": {
+          "commercial_service_cases.py": "45605d7fddf5f4ff30075373b7572433dd944acb65af07a86d870ac871c7f20d",
+          "commercial_delivery.py": "74d8bc4830f722f56205b920f2471ed661b8b7b9d46f79e8be6dc260d20e6602"
+        },
+        "postgres": "postgres (PostgreSQL) 16.15",
+        "python": "3.11.2",
+        "method": "120 synthetic cases per database; 12 authenticated HTTP reads per endpoint per concurrency mode; nearest-rank P95 is the largest of 12. Each four-reader wave verifies overlapping SQL intervals on four distinct PostgreSQL backends.",
+        "timing": "Elapsed wall time includes local HTTP, authentication and JSON decode. Instrumented SQL excludes pool ping, connection startup and the pg_backend_pid probe.",
+        "authorization": "First of the independently approved knowledge entries is revoked after measurement. All four users' next reads of both endpoints recheck order, scope, surviving IDs and counts.",
+        "performance_requests": 96,
+        "post_withdrawal_requests": 16,
+        "post_cold_restore_requests": 16,
+        "postgres_stopped": true,
+        "workloads": [
+          {
+            "deal_count": 1,
+            "revisions_per_deal": 1,
+            "readable_scopes": 1,
+            "initial_authorized_cases": 120,
+            "retained_after_withdrawal": 0,
+            "cases_created_by_api": 1,
+            "cases_created_as_revision_seeds": 119,
+            "all_status_counts_and_order_asserted": true,
+            "page_size": 25,
+            "initial_full_pages_each": [
+              5,
+              5,
+              5,
+              5
+            ],
+            "withdrawn_full_pages_each": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "post_withdrawal": {
+              "service-cases": {
+                "readers": 4,
+                "visible_each": 0,
+                "all_outputs_verified": true,
+                "distinct_overlapping_backends": 4,
+                "overlap_ms": 149.2
+              },
+              "quality": {
+                "readers": 4,
+                "visible_each": 0,
+                "all_outputs_verified": true,
+                "distinct_overlapping_backends": 4,
+                "overlap_ms": 195.7
+              }
+            },
+            "measurements": {
+              "1": {
+                "service-cases": {
+                  "requests": 12,
+                  "median_ms": 66.3,
+                  "p95_nearest_rank_ms": 76.5,
+                  "min_sql": 93,
+                  "max_sql": 93,
+                  "sample_values": [
+                    {
+                      "time_ms": 64.8,
+                      "sql": 93
+                    },
+                    {
+                      "time_ms": 62.6,
+                      "sql": 93
+                    },
+                    {
+                      "time_ms": 70.5,
+                      "sql": 93
+                    },
+                    {
+                      "time_ms": 69.4,
+                      "sql": 93
+                    },
+                    {
+                      "time_ms": 62.7,
+                      "sql": 93
+                    },
+                    {
+                      "time_ms": 55.6,
+                      "sql": 93
+                    },
+                    {
+                      "time_ms": 53.0,
+                      "sql": 93
+                    },
+                    {
+                      "time_ms": 61.9,
+                      "sql": 93
+                    },
+                    {
+                      "time_ms": 67.9,
+                      "sql": 93
+                    },
+                    {
+                      "time_ms": 71.3,
+                      "sql": 93
+                    },
+                    {
+                      "time_ms": 72.5,
+                      "sql": 93
+                    },
+                    {
+                      "time_ms": 76.5,
+                      "sql": 93
+                    }
+                  ],
+                  "wave_evidence": [
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 59.1
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 56.4
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 64.4
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 63.2
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 56.5
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 49.9
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 47.4
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 55.8
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 61.9
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 65.0
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 65.9
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 70.1
+                    }
+                  ]
+                },
+                "quality": {
+                  "requests": 12,
+                  "median_ms": 85.2,
+                  "p95_nearest_rank_ms": 191.5,
+                  "min_sql": 118,
+                  "max_sql": 118,
+                  "sample_values": [
+                    {
+                      "time_ms": 97.9,
+                      "sql": 118
+                    },
+                    {
+                      "time_ms": 85.5,
+                      "sql": 118
+                    },
+                    {
+                      "time_ms": 83.2,
+                      "sql": 118
+                    },
+                    {
+                      "time_ms": 85.2,
+                      "sql": 118
+                    },
+                    {
+                      "time_ms": 84.6,
+                      "sql": 118
+                    },
+                    {
+                      "time_ms": 83.2,
+                      "sql": 118
+                    },
+                    {
+                      "time_ms": 85.1,
+                      "sql": 118
+                    },
+                    {
+                      "time_ms": 87.7,
+                      "sql": 118
+                    },
+                    {
+                      "time_ms": 87.2,
+                      "sql": 118
+                    },
+                    {
+                      "time_ms": 84.1,
+                      "sql": 118
+                    },
+                    {
+                      "time_ms": 84.4,
+                      "sql": 118
+                    },
+                    {
+                      "time_ms": 191.5,
+                      "sql": 118
+                    }
+                  ],
+                  "wave_evidence": [
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 94.0
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 81.9
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 79.4
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 81.5
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 81.2
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 79.6
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 81.8
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 84.3
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 83.7
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 80.5
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 80.7
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 188.1
+                    }
+                  ]
+                }
+              },
+              "4": {
+                "service-cases": {
+                  "requests": 12,
+                  "median_ms": 182.6,
+                  "p95_nearest_rank_ms": 195.3,
+                  "min_sql": 93,
+                  "max_sql": 93,
+                  "sample_values": [
+                    {
+                      "time_ms": 165.9,
+                      "sql": 93
+                    },
+                    {
+                      "time_ms": 172.3,
+                      "sql": 93
+                    },
+                    {
+                      "time_ms": 172.6,
+                      "sql": 93
+                    },
+                    {
+                      "time_ms": 148.7,
+                      "sql": 93
+                    },
+                    {
+                      "time_ms": 194.1,
+                      "sql": 93
+                    },
+                    {
+                      "time_ms": 191.3,
+                      "sql": 93
+                    },
+                    {
+                      "time_ms": 190.6,
+                      "sql": 93
+                    },
+                    {
+                      "time_ms": 195.3,
+                      "sql": 93
+                    },
+                    {
+                      "time_ms": 183.3,
+                      "sql": 93
+                    },
+                    {
+                      "time_ms": 181.6,
+                      "sql": 93
+                    },
+                    {
+                      "time_ms": 181.9,
+                      "sql": 93
+                    },
+                    {
+                      "time_ms": 183.4,
+                      "sql": 93
+                    }
+                  ],
+                  "wave_evidence": [
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 130.9
+                    },
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 172.7
+                    },
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 160.2
+                    }
+                  ]
+                },
+                "quality": {
+                  "requests": 12,
+                  "median_ms": 234.6,
+                  "p95_nearest_rank_ms": 258.3,
+                  "min_sql": 118,
+                  "max_sql": 118,
+                  "sample_values": [
+                    {
+                      "time_ms": 253.6,
+                      "sql": 118
+                    },
+                    {
+                      "time_ms": 248.4,
+                      "sql": 118
+                    },
+                    {
+                      "time_ms": 258.3,
+                      "sql": 118
+                    },
+                    {
+                      "time_ms": 247.3,
+                      "sql": 118
+                    },
+                    {
+                      "time_ms": 226.9,
+                      "sql": 118
+                    },
+                    {
+                      "time_ms": 229.7,
+                      "sql": 118
+                    },
+                    {
+                      "time_ms": 229.6,
+                      "sql": 118
+                    },
+                    {
+                      "time_ms": 235.4,
+                      "sql": 118
+                    },
+                    {
+                      "time_ms": 231.6,
+                      "sql": 118
+                    },
+                    {
+                      "time_ms": 231.3,
+                      "sql": 118
+                    },
+                    {
+                      "time_ms": 236.9,
+                      "sql": 118
+                    },
+                    {
+                      "time_ms": 233.8,
+                      "sql": 118
+                    }
+                  ],
+                  "wave_evidence": [
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 224.5
+                    },
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 214.6
+                    },
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 218.2
+                    }
+                  ]
+                }
+              }
+            },
+            "pg_version": "16.15",
+            "verified_after_cold_restore": {
+              "full_pages_each": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "service-cases": {
+                "readers": 4,
+                "visible_each": 0,
+                "all_outputs_verified": true,
+                "distinct_overlapping_backends": 4,
+                "overlap_ms": 139.8
+              },
+              "quality": {
+                "readers": 4,
+                "visible_each": 0,
+                "all_outputs_verified": true,
+                "distinct_overlapping_backends": 4,
+                "overlap_ms": 462.2
+              }
+            }
+          },
+          {
+            "deal_count": 6,
+            "revisions_per_deal": 4,
+            "readable_scopes": 24,
+            "initial_authorized_cases": 120,
+            "retained_after_withdrawal": 100,
+            "cases_created_by_api": 24,
+            "cases_created_as_revision_seeds": 96,
+            "all_status_counts_and_order_asserted": true,
+            "page_size": 25,
+            "initial_full_pages_each": [
+              5,
+              5,
+              5,
+              5
+            ],
+            "withdrawn_full_pages_each": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "post_withdrawal": {
+              "service-cases": {
+                "readers": 4,
+                "visible_each": 100,
+                "all_outputs_verified": true,
+                "distinct_overlapping_backends": 4,
+                "overlap_ms": 1089.6
+              },
+              "quality": {
+                "readers": 4,
+                "visible_each": 100,
+                "all_outputs_verified": true,
+                "distinct_overlapping_backends": 4,
+                "overlap_ms": 987.1
+              }
+            },
+            "measurements": {
+              "1": {
+                "service-cases": {
+                  "requests": 12,
+                  "median_ms": 348.5,
+                  "p95_nearest_rank_ms": 473.9,
+                  "min_sql": 523,
+                  "max_sql": 523,
+                  "sample_values": [
+                    {
+                      "time_ms": 362.6,
+                      "sql": 523
+                    },
+                    {
+                      "time_ms": 453.1,
+                      "sql": 523
+                    },
+                    {
+                      "time_ms": 307.5,
+                      "sql": 523
+                    },
+                    {
+                      "time_ms": 327.5,
+                      "sql": 523
+                    },
+                    {
+                      "time_ms": 473.9,
+                      "sql": 523
+                    },
+                    {
+                      "time_ms": 300.4,
+                      "sql": 523
+                    },
+                    {
+                      "time_ms": 355.9,
+                      "sql": 523
+                    },
+                    {
+                      "time_ms": 388.0,
+                      "sql": 523
+                    },
+                    {
+                      "time_ms": 341.0,
+                      "sql": 523
+                    },
+                    {
+                      "time_ms": 335.7,
+                      "sql": 523
+                    },
+                    {
+                      "time_ms": 341.2,
+                      "sql": 523
+                    },
+                    {
+                      "time_ms": 356.0,
+                      "sql": 523
+                    }
+                  ],
+                  "wave_evidence": [
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 355.3
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 446.3
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 300.9
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 321.0
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 467.0
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 293.7
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 348.6
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 379.9
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 334.6
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 329.0
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 334.4
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 348.8
+                    }
+                  ]
+                },
+                "quality": {
+                  "requests": 12,
+                  "median_ms": 388.2,
+                  "p95_nearest_rank_ms": 408.8,
+                  "min_sql": 578,
+                  "max_sql": 578,
+                  "sample_values": [
+                    {
+                      "time_ms": 364.9,
+                      "sql": 578
+                    },
+                    {
+                      "time_ms": 346.4,
+                      "sql": 578
+                    },
+                    {
+                      "time_ms": 330.2,
+                      "sql": 578
+                    },
+                    {
+                      "time_ms": 375.1,
+                      "sql": 578
+                    },
+                    {
+                      "time_ms": 383.4,
+                      "sql": 578
+                    },
+                    {
+                      "time_ms": 408.8,
+                      "sql": 578
+                    },
+                    {
+                      "time_ms": 405.4,
+                      "sql": 578
+                    },
+                    {
+                      "time_ms": 396.1,
+                      "sql": 578
+                    },
+                    {
+                      "time_ms": 402.0,
+                      "sql": 578
+                    },
+                    {
+                      "time_ms": 391.7,
+                      "sql": 578
+                    },
+                    {
+                      "time_ms": 399.9,
+                      "sql": 578
+                    },
+                    {
+                      "time_ms": 384.7,
+                      "sql": 578
+                    }
+                  ],
+                  "wave_evidence": [
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 361.0
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 342.7
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 326.7
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 371.2
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 379.8
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 405.3
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 401.4
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 392.2
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 397.6
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 387.9
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 396.4
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 381.3
+                    }
+                  ]
+                }
+              },
+              "4": {
+                "service-cases": {
+                  "requests": 12,
+                  "median_ms": 901.0,
+                  "p95_nearest_rank_ms": 944.0,
+                  "min_sql": 523,
+                  "max_sql": 523,
+                  "sample_values": [
+                    {
+                      "time_ms": 900.8,
+                      "sql": 523
+                    },
+                    {
+                      "time_ms": 875.8,
+                      "sql": 523
+                    },
+                    {
+                      "time_ms": 893.6,
+                      "sql": 523
+                    },
+                    {
+                      "time_ms": 867.2,
+                      "sql": 523
+                    },
+                    {
+                      "time_ms": 888.8,
+                      "sql": 523
+                    },
+                    {
+                      "time_ms": 907.6,
+                      "sql": 523
+                    },
+                    {
+                      "time_ms": 896.2,
+                      "sql": 523
+                    },
+                    {
+                      "time_ms": 901.2,
+                      "sql": 523
+                    },
+                    {
+                      "time_ms": 938.9,
+                      "sql": 523
+                    },
+                    {
+                      "time_ms": 931.1,
+                      "sql": 523
+                    },
+                    {
+                      "time_ms": 944.0,
+                      "sql": 523
+                    },
+                    {
+                      "time_ms": 931.0,
+                      "sql": 523
+                    }
+                  ],
+                  "wave_evidence": [
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 845.8
+                    },
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 873.3
+                    },
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 916.0
+                    }
+                  ]
+                },
+                "quality": {
+                  "requests": 12,
+                  "median_ms": 965.0,
+                  "p95_nearest_rank_ms": 1067.3,
+                  "min_sql": 578,
+                  "max_sql": 578,
+                  "sample_values": [
+                    {
+                      "time_ms": 977.1,
+                      "sql": 578
+                    },
+                    {
+                      "time_ms": 967.8,
+                      "sql": 578
+                    },
+                    {
+                      "time_ms": 962.0,
+                      "sql": 578
+                    },
+                    {
+                      "time_ms": 962.1,
+                      "sql": 578
+                    },
+                    {
+                      "time_ms": 1062.4,
+                      "sql": 578
+                    },
+                    {
+                      "time_ms": 1066.5,
+                      "sql": 578
+                    },
+                    {
+                      "time_ms": 1067.3,
+                      "sql": 578
+                    },
+                    {
+                      "time_ms": 1057.1,
+                      "sql": 578
+                    },
+                    {
+                      "time_ms": 930.1,
+                      "sql": 578
+                    },
+                    {
+                      "time_ms": 931.9,
+                      "sql": 578
+                    },
+                    {
+                      "time_ms": 932.4,
+                      "sql": 578
+                    },
+                    {
+                      "time_ms": 937.0,
+                      "sql": 578
+                    }
+                  ],
+                  "wave_evidence": [
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 948.4
+                    },
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 1042.6
+                    },
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 915.1
+                    }
+                  ]
+                }
+              }
+            },
+            "pg_version": "16.15",
+            "verified_after_cold_restore": {
+              "full_pages_each": [
+                4,
+                4,
+                4,
+                4
+              ],
+              "service-cases": {
+                "readers": 4,
+                "visible_each": 100,
+                "all_outputs_verified": true,
+                "distinct_overlapping_backends": 4,
+                "overlap_ms": 1093.9
+              },
+              "quality": {
+                "readers": 4,
+                "visible_each": 100,
+                "all_outputs_verified": true,
+                "distinct_overlapping_backends": 4,
+                "overlap_ms": 1138.2
+              }
+            }
+          }
+        ],
+        "queue_page_size": 25
+      }
+    },
+    "revised_page": {
+      "receipt_sha256": "ad34ee15d0e54578c1d9c5bcd1edb99842412c949776f3b00bab6e9f91cdde38",
+      "receipt": {
+        "completed_at_utc": "2026-11-24T08:26:37.509597+00:00",
+        "source_commit": "2c6770a5ee73c48ef747c20cc7e46bfd5533f807",
+        "service_module_sha256": {
+          "commercial_service_cases.py": "45605d7fddf5f4ff30075373b7572433dd944acb65af07a86d870ac871c7f20d",
+          "commercial_delivery.py": "74d8bc4830f722f56205b920f2471ed661b8b7b9d46f79e8be6dc260d20e6602"
+        },
+        "postgres": "postgres (PostgreSQL) 16.15",
+        "python": "3.11.2",
+        "method": "120 synthetic cases per database; 12 authenticated HTTP reads per endpoint per concurrency mode; nearest-rank P95 is the largest of 12. Each four-reader wave verifies overlapping SQL intervals on four distinct PostgreSQL backends.",
+        "timing": "Elapsed wall time includes local HTTP, authentication and JSON decode. Instrumented SQL excludes pool ping, connection startup and the pg_backend_pid probe.",
+        "authorization": "First of the independently approved knowledge entries is revoked after measurement. All four users' next reads of both endpoints recheck order, scope, surviving IDs and counts.",
+        "performance_requests": 96,
+        "post_withdrawal_requests": 16,
+        "post_cold_restore_requests": 16,
+        "postgres_stopped": true,
+        "workloads": [
+          {
+            "deal_count": 1,
+            "revisions_per_deal": 1,
+            "readable_scopes": 1,
+            "initial_authorized_cases": 120,
+            "retained_after_withdrawal": 0,
+            "cases_created_by_api": 1,
+            "cases_created_as_revision_seeds": 119,
+            "all_status_counts_and_order_asserted": true,
+            "page_size": 25,
+            "initial_full_pages_each": [
+              5,
+              5,
+              5,
+              5
+            ],
+            "withdrawn_full_pages_each": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "post_withdrawal": {
+              "service-cases": {
+                "readers": 4,
+                "visible_each": 0,
+                "all_outputs_verified": true,
+                "distinct_overlapping_backends": 4,
+                "overlap_ms": 201.0
+              },
+              "quality": {
+                "readers": 4,
+                "visible_each": 0,
+                "all_outputs_verified": true,
+                "distinct_overlapping_backends": 4,
+                "overlap_ms": 178.1
+              }
+            },
+            "measurements": {
+              "1": {
+                "service-cases": {
+                  "requests": 12,
+                  "median_ms": 46.6,
+                  "p95_nearest_rank_ms": 106.2,
+                  "min_sql": 49,
+                  "max_sql": 49,
+                  "sample_values": [
+                    {
+                      "time_ms": 45.9,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 47.2,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 60.2,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 45.9,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 47.0,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 45.4,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 41.9,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 41.8,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 49.1,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 48.6,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 106.2,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 46.2,
+                      "sql": 49
+                    }
+                  ],
+                  "wave_evidence": [
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 39.3
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 40.6
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 53.7
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 39.8
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 40.0
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 39.4
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 35.9
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 35.7
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 42.2
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 41.0
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 70.9
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 40.0
+                    }
+                  ]
+                },
+                "quality": {
+                  "requests": 12,
+                  "median_ms": 85.0,
+                  "p95_nearest_rank_ms": 339.0,
+                  "min_sql": 66,
+                  "max_sql": 66,
+                  "sample_values": [
+                    {
+                      "time_ms": 82.3,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 80.8,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 70.6,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 70.3,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 64.1,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 73.7,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 87.7,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 139.2,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 250.2,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 114.7,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 114.0,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 339.0,
+                      "sql": 66
+                    }
+                  ],
+                  "wave_evidence": [
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 77.8
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 77.2
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 66.1
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 66.3
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 60.6
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 69.7
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 79.0
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 134.7
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 241.4
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 109.7
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 107.9
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 329.4
+                    }
+                  ]
+                }
+              },
+              "4": {
+                "service-cases": {
+                  "requests": 12,
+                  "median_ms": 296.4,
+                  "p95_nearest_rank_ms": 460.0,
+                  "min_sql": 49,
+                  "max_sql": 49,
+                  "sample_values": [
+                    {
+                      "time_ms": 286.1,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 276.4,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 306.6,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 332.1,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 438.6,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 460.0,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 455.3,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 417.2,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 194.2,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 222.5,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 214.5,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 267.2,
+                      "sql": 49
+                    }
+                  ],
+                  "wave_evidence": [
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 234.3
+                    },
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 385.9
+                    },
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 72.3
+                    }
+                  ]
+                },
+                "quality": {
+                  "requests": 12,
+                  "median_ms": 211.9,
+                  "p95_nearest_rank_ms": 221.1,
+                  "min_sql": 66,
+                  "max_sql": 66,
+                  "sample_values": [
+                    {
+                      "time_ms": 208.6,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 218.8,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 210.5,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 214.2,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 219.7,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 221.1,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 220.8,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 204.1,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 211.3,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 209.3,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 210.3,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 212.6,
+                      "sql": 66
+                    }
+                  ],
+                  "wave_evidence": [
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 193.0
+                    },
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 190.3
+                    },
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 192.0
+                    }
+                  ]
+                }
+              }
+            },
+            "pg_version": "16.15",
+            "verified_after_cold_restore": {
+              "full_pages_each": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "service-cases": {
+                "readers": 4,
+                "visible_each": 0,
+                "all_outputs_verified": true,
+                "distinct_overlapping_backends": 4,
+                "overlap_ms": 81.5
+              },
+              "quality": {
+                "readers": 4,
+                "visible_each": 0,
+                "all_outputs_verified": true,
+                "distinct_overlapping_backends": 4,
+                "overlap_ms": 146.1
+              }
+            }
+          },
+          {
+            "deal_count": 6,
+            "revisions_per_deal": 4,
+            "readable_scopes": 24,
+            "initial_authorized_cases": 120,
+            "retained_after_withdrawal": 100,
+            "cases_created_by_api": 24,
+            "cases_created_as_revision_seeds": 96,
+            "all_status_counts_and_order_asserted": true,
+            "page_size": 25,
+            "initial_full_pages_each": [
+              5,
+              5,
+              5,
+              5
+            ],
+            "withdrawn_full_pages_each": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "post_withdrawal": {
+              "service-cases": {
+                "readers": 4,
+                "visible_each": 100,
+                "all_outputs_verified": true,
+                "distinct_overlapping_backends": 4,
+                "overlap_ms": 691.9
+              },
+              "quality": {
+                "readers": 4,
+                "visible_each": 100,
+                "all_outputs_verified": true,
+                "distinct_overlapping_backends": 4,
+                "overlap_ms": 702.5
+              }
+            },
+            "measurements": {
+              "1": {
+                "service-cases": {
+                  "requests": 12,
+                  "median_ms": 230.9,
+                  "p95_nearest_rank_ms": 283.1,
+                  "min_sql": 269,
+                  "max_sql": 269,
+                  "sample_values": [
+                    {
+                      "time_ms": 265.0,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 283.1,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 232.3,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 236.2,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 260.0,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 229.6,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 218.8,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 221.0,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 222.3,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 262.5,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 216.9,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 221.8,
+                      "sql": 269
+                    }
+                  ],
+                  "wave_evidence": [
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 256.6
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 276.2
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 225.4
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 227.8
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 252.8
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 222.5
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 211.8
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 214.1
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 215.5
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 255.2
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 210.1
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 214.9
+                    }
+                  ]
+                },
+                "quality": {
+                  "requests": 12,
+                  "median_ms": 283.5,
+                  "p95_nearest_rank_ms": 384.1,
+                  "min_sql": 306,
+                  "max_sql": 306,
+                  "sample_values": [
+                    {
+                      "time_ms": 302.5,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 286.1,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 286.4,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 270.2,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 280.9,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 252.8,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 384.1,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 361.8,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 250.0,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 288.7,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 265.4,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 273.6,
+                      "sql": 306
+                    }
+                  ],
+                  "wave_evidence": [
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 296.6
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 282.1
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 282.7
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 265.8
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 276.9
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 248.9
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 380.1
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 357.4
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 244.9
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 284.7
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 261.4
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 269.5
+                    }
+                  ]
+                }
+              },
+              "4": {
+                "service-cases": {
+                  "requests": 12,
+                  "median_ms": 672.4,
+                  "p95_nearest_rank_ms": 750.3,
+                  "min_sql": 269,
+                  "max_sql": 269,
+                  "sample_values": [
+                    {
+                      "time_ms": 668.6,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 685.6,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 676.2,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 664.5,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 749.8,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 735.1,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 750.3,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 742.0,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 584.8,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 577.8,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 588.8,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 579.1,
+                      "sql": 269
+                    }
+                  ],
+                  "wave_evidence": [
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 639.4
+                    },
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 721.7
+                    },
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 561.2
+                    }
+                  ]
+                },
+                "quality": {
+                  "requests": 12,
+                  "median_ms": 692.0,
+                  "p95_nearest_rank_ms": 703.6,
+                  "min_sql": 306,
+                  "max_sql": 306,
+                  "sample_values": [
+                    {
+                      "time_ms": 673.5,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 661.7,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 661.2,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 667.9,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 697.9,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 702.1,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 691.1,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 703.6,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 703.3,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 683.7,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 702.2,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 692.9,
+                      "sql": 306
+                    }
+                  ],
+                  "wave_evidence": [
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 647.8
+                    },
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 676.9
+                    },
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 672.8
+                    }
+                  ]
+                }
+              }
+            },
+            "pg_version": "16.15",
+            "verified_after_cold_restore": {
+              "full_pages_each": [
+                4,
+                4,
+                4,
+                4
+              ],
+              "service-cases": {
+                "readers": 4,
+                "visible_each": 100,
+                "all_outputs_verified": true,
+                "distinct_overlapping_backends": 4,
+                "overlap_ms": 502.8
+              },
+              "quality": {
+                "readers": 4,
+                "visible_each": 100,
+                "all_outputs_verified": true,
+                "distinct_overlapping_backends": 4,
+                "overlap_ms": 590.8
+              }
+            }
+          }
+        ],
+        "queue_page_size": 25
+      }
+    },
+    "revised_compatibility_full": {
+      "receipt_sha256": "04b546355d6639b44105a928e74ea638e99bf7a7d55938241d3d43aafd465b17",
+      "receipt": {
+        "completed_at_utc": "2026-11-24T08:28:25.843663+00:00",
+        "source_commit": "2c6770a5ee73c48ef747c20cc7e46bfd5533f807",
+        "service_module_sha256": {
+          "commercial_service_cases.py": "45605d7fddf5f4ff30075373b7572433dd944acb65af07a86d870ac871c7f20d",
+          "commercial_delivery.py": "74d8bc4830f722f56205b920f2471ed661b8b7b9d46f79e8be6dc260d20e6602"
+        },
+        "postgres": "postgres (PostgreSQL) 16.15",
+        "python": "3.11.2",
+        "method": "120 synthetic cases per database; 12 authenticated HTTP reads per endpoint per concurrency mode; nearest-rank P95 is the largest of 12. Each four-reader wave verifies overlapping SQL intervals on four distinct PostgreSQL backends.",
+        "timing": "Elapsed wall time includes local HTTP, authentication and JSON decode. Instrumented SQL excludes pool ping, connection startup and the pg_backend_pid probe.",
+        "authorization": "First of the independently approved knowledge entries is revoked after measurement. All four users' next reads of both endpoints recheck order, scope, surviving IDs and counts.",
+        "performance_requests": 96,
+        "post_withdrawal_requests": 16,
+        "post_cold_restore_requests": 16,
+        "postgres_stopped": true,
+        "workloads": [
+          {
+            "deal_count": 1,
+            "revisions_per_deal": 1,
+            "readable_scopes": 1,
+            "initial_authorized_cases": 120,
+            "retained_after_withdrawal": 0,
+            "cases_created_by_api": 1,
+            "cases_created_as_revision_seeds": 119,
+            "all_status_counts_and_order_asserted": true,
+            "post_withdrawal": {
+              "service-cases": {
+                "readers": 4,
+                "visible_each": 0,
+                "all_outputs_verified": true,
+                "distinct_overlapping_backends": 4,
+                "overlap_ms": 92.1
+              },
+              "quality": {
+                "readers": 4,
+                "visible_each": 0,
+                "all_outputs_verified": true,
+                "distinct_overlapping_backends": 4,
+                "overlap_ms": 121.4
+              }
+            },
+            "measurements": {
+              "1": {
+                "service-cases": {
+                  "requests": 12,
+                  "median_ms": 54.6,
+                  "p95_nearest_rank_ms": 61.6,
+                  "min_sql": 49,
+                  "max_sql": 49,
+                  "sample_values": [
+                    {
+                      "time_ms": 61.6,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 53.0,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 51.9,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 52.2,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 52.8,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 51.4,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 51.5,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 56.3,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 57.4,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 57.0,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 59.1,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 58.0,
+                      "sql": 49
+                    }
+                  ],
+                  "wave_evidence": [
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 44.9
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 37.6
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 37.1
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 36.8
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 37.7
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 36.7
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 36.7
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 40.7
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 41.8
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 41.0
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 43.1
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 42.5
+                    }
+                  ]
+                },
+                "quality": {
+                  "requests": 12,
+                  "median_ms": 62.5,
+                  "p95_nearest_rank_ms": 74.8,
+                  "min_sql": 66,
+                  "max_sql": 66,
+                  "sample_values": [
+                    {
+                      "time_ms": 74.8,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 62.2,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 62.6,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 60.7,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 62.5,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 64.7,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 61.6,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 61.4,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 67.2,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 67.2,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 61.0,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 63.3,
+                      "sql": 66
+                    }
+                  ],
+                  "wave_evidence": [
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 70.6
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 58.8
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 59.0
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 57.7
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 58.7
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 60.8
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 58.2
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 57.9
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 63.4
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 63.3
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 57.4
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 59.4
+                    }
+                  ]
+                }
+              },
+              "4": {
+                "service-cases": {
+                  "requests": 12,
+                  "median_ms": 173.8,
+                  "p95_nearest_rank_ms": 278.2,
+                  "min_sql": 49,
+                  "max_sql": 49,
+                  "sample_values": [
+                    {
+                      "time_ms": 278.2,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 225.9,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 277.3,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 264.2,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 174.7,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 134.4,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 172.9,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 176.5,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 168.7,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 157.3,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 153.7,
+                      "sql": 49
+                    },
+                    {
+                      "time_ms": 170.7,
+                      "sql": 49
+                    }
+                  ],
+                  "wave_evidence": [
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 192.6
+                    },
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 110.0
+                    },
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 108.3
+                    }
+                  ]
+                },
+                "quality": {
+                  "requests": 12,
+                  "median_ms": 166.2,
+                  "p95_nearest_rank_ms": 167.5,
+                  "min_sql": 66,
+                  "max_sql": 66,
+                  "sample_values": [
+                    {
+                      "time_ms": 166.9,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 159.9,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 167.5,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 165.8,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 166.7,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 166.6,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 167.4,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 166.8,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 165.9,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 165.4,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 165.7,
+                      "sql": 66
+                    },
+                    {
+                      "time_ms": 164.6,
+                      "sql": 66
+                    }
+                  ],
+                  "wave_evidence": [
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 149.0
+                    },
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 152.0
+                    },
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 149.0
+                    }
+                  ]
+                }
+              }
+            },
+            "pg_version": "16.15",
+            "verified_after_cold_restore": {
+              "service-cases": {
+                "readers": 4,
+                "visible_each": 0,
+                "all_outputs_verified": true,
+                "distinct_overlapping_backends": 4,
+                "overlap_ms": 201.7
+              },
+              "quality": {
+                "readers": 4,
+                "visible_each": 0,
+                "all_outputs_verified": true,
+                "distinct_overlapping_backends": 4,
+                "overlap_ms": 153.5
+              }
+            }
+          },
+          {
+            "deal_count": 6,
+            "revisions_per_deal": 4,
+            "readable_scopes": 24,
+            "initial_authorized_cases": 120,
+            "retained_after_withdrawal": 100,
+            "cases_created_by_api": 24,
+            "cases_created_as_revision_seeds": 96,
+            "all_status_counts_and_order_asserted": true,
+            "post_withdrawal": {
+              "service-cases": {
+                "readers": 4,
+                "visible_each": 100,
+                "all_outputs_verified": true,
+                "distinct_overlapping_backends": 4,
+                "overlap_ms": 589.4
+              },
+              "quality": {
+                "readers": 4,
+                "visible_each": 100,
+                "all_outputs_verified": true,
+                "distinct_overlapping_backends": 4,
+                "overlap_ms": 1165.1
+              }
+            },
+            "measurements": {
+              "1": {
+                "service-cases": {
+                  "requests": 12,
+                  "median_ms": 206.4,
+                  "p95_nearest_rank_ms": 298.8,
+                  "min_sql": 269,
+                  "max_sql": 269,
+                  "sample_values": [
+                    {
+                      "time_ms": 224.0,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 219.4,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 207.7,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 205.4,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 205.8,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 209.3,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 205.6,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 196.9,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 196.3,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 298.8,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 207.1,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 203.1,
+                      "sql": 269
+                    }
+                  ],
+                  "wave_evidence": [
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 207.9
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 203.1
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 192.0
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 189.1
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 190.4
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 193.6
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 189.5
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 181.1
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 180.8
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 185.5
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 191.1
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 187.4
+                    }
+                  ]
+                },
+                "quality": {
+                  "requests": 12,
+                  "median_ms": 237.2,
+                  "p95_nearest_rank_ms": 320.9,
+                  "min_sql": 306,
+                  "max_sql": 306,
+                  "sample_values": [
+                    {
+                      "time_ms": 237.1,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 320.9,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 273.1,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 231.8,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 237.3,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 234.4,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 235.6,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 229.7,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 248.8,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 239.5,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 240.1,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 225.6,
+                      "sql": 306
+                    }
+                  ],
+                  "wave_evidence": [
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 233.3
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 317.5
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 269.4
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 227.7
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 234.0
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 231.3
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 232.1
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 226.6
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 245.3
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 236.2
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 236.2
+                    },
+                    {
+                      "distinct_overlapping_backends": 1,
+                      "overlap_ms": 222.2
+                    }
+                  ]
+                }
+              },
+              "4": {
+                "service-cases": {
+                  "requests": 12,
+                  "median_ms": 595.2,
+                  "p95_nearest_rank_ms": 619.6,
+                  "min_sql": 269,
+                  "max_sql": 269,
+                  "sample_values": [
+                    {
+                      "time_ms": 602.3,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 574.0,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 601.0,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 546.2,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 583.3,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 587.4,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 601.6,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 603.3,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 619.6,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 605.3,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 589.5,
+                      "sql": 269
+                    },
+                    {
+                      "time_ms": 570.9,
+                      "sql": 269
+                    }
+                  ],
+                  "wave_evidence": [
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 513.2
+                    },
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 538.4
+                    },
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 548.0
+                    }
+                  ]
+                },
+                "quality": {
+                  "requests": 12,
+                  "median_ms": 747.3,
+                  "p95_nearest_rank_ms": 834.2,
+                  "min_sql": 306,
+                  "max_sql": 306,
+                  "sample_values": [
+                    {
+                      "time_ms": 652.6,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 644.0,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 644.0,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 646.1,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 747.3,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 736.4,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 747.4,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 757.4,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 833.1,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 824.9,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 834.2,
+                      "sql": 306
+                    },
+                    {
+                      "time_ms": 828.7,
+                      "sql": 306
+                    }
+                  ],
+                  "wave_evidence": [
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 629.2
+                    },
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 726.7
+                    },
+                    {
+                      "distinct_overlapping_backends": 4,
+                      "overlap_ms": 810.8
+                    }
+                  ]
+                }
+              }
+            },
+            "pg_version": "16.15",
+            "verified_after_cold_restore": {
+              "service-cases": {
+                "readers": 4,
+                "visible_each": 100,
+                "all_outputs_verified": true,
+                "distinct_overlapping_backends": 4,
+                "overlap_ms": 605.0
+              },
+              "quality": {
+                "readers": 4,
+                "visible_each": 100,
+                "all_outputs_verified": true,
+                "distinct_overlapping_backends": 4,
+                "overlap_ms": 740.5
+              }
+            }
+          }
+        ],
+        "queue_page_size": null
+      }
+    }
+  }
+}

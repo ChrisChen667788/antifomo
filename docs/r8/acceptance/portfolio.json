@@ -1,0 +1,30 @@
+{
+  "milestone": "2.46",
+  "scope": "portfolio",
+  "build": "production",
+  "environment": "authenticated loopback, disposable SQLite, headless Chrome",
+  "checks": {
+    "2.45.1": {
+      "distinct_accounts": 1,
+      "projects": 1,
+      "occurrences": 1,
+      "citation_revision": 1
+    },
+    "2.45.2": {
+      "decision": "schedule",
+      "rationale_read_back": true,
+      "unsaved_draft_survived_scope_recheck": true,
+      "next_review": "2031-03-02"
+    },
+    "2.46.1": {
+      "authorized_project_in_drill": true,
+      "business_day_timezone": "Asia/Shanghai"
+    },
+    "2.46.2": {
+      "restored_checkpoint": true,
+      "matched": 31,
+      "verified_change": "overdue"
+    }
+  },
+  "page_errors": 0
+}

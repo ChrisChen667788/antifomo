@@ -1,165 +1,65 @@
-# Anti-FOMO
+# Anti-FOMO · 销售、售前与交付的 AI 商业工作台
 
-[English](./README.md) · [简体中文](./README.zh-CN.md)
+[English](./README.en.md) · [团队版启动指南](./docs/r5/team-quickstart.md) · [工作台实机与版本说明](./docs/r8/README.md) · [MIT 许可证](./LICENSE)
 
-<p align="center">
-  <img src="./docs/assets/github-hero-20260910.png" alt="Anti-FOMO：散落的信息通过透镜形成有据可循的研究" width="1200" />
-</p>
+客户转来一份招标更正。销售要判断值不值得跟，售前要弄清改了哪个包、首次拜访该问什么，交付最后要知道团队到底答应了什么。Anti-FOMO 是为企业 AI、软件与数字化项目团队开发的开源工作台。它把公告原文、客户答复、方案判断、责任人和交付条件留在同一笔商机上，让每个接手的人都能查到**判断的依据、尚未确认的问题和自己要完成的下一步**。
 
-**从微信收藏，到有出处的方案判断。**
+[![商业工作台实机截图导览：销售筛选线索、准备首访，售前核对标包更正，交付签收材料](./docs/media/commercial-team-workflow.gif)](./docs/media/commercial-team-workflow.mp4)
 
-Anti-FOMO 是面向解决方案架构师、行业顾问和售前团队的开源研究与方案工作台。把网页、微信文章和文件带进来，沿着证据整理研报、准备架构讨论，再落到下一步行动。
+*合成项目的实机截图导览，依次呈现线索筛选、拜访议程、标包更正和交付签收。* [打开可暂停、放大的 MP4](./docs/media/commercial-team-workflow.mp4)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![CI](https://github.com/ChrisChen667788/antifomo/actions/workflows/ci.yml/badge.svg)](https://github.com/ChrisChen667788/antifomo/actions/workflows/ci.yml)
-[![Next.js](https://img.shields.io/badge/Next.js-16-black)](./package.json)
-[![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688)](./backend/README.md)
-[![GitHub stars](https://img.shields.io/github/stars/ChrisChen667788/antifomo?style=social)](https://github.com/ChrisChen667788/antifomo/stargazers)
+## 跟一单项目，团队如何分工
 
-[快速开始](#快速开始) · [产品演示](#产品演示) · [架构与流程](#这些能力如何连起来) · [WorkBuddy 对比](./docs/workbuddy-deep-dive-2026-09-18.md) · [路线图](./docs/public-roadmap.md)
+| 到了哪一步 | 谁来办、怎么办 | 下一位同事能拿到什么 |
+|---|---|---|
+| 找商机 | 销售在获准来源里按采购主体、地区和行业词找公告，保存自己的检索条件。遇到政策线索，逐项核对适用条件和缺项。 | 有来源、有项目归属的商机，以及值得向客户确认的问题。 |
+| 做首访 | 销售和售前从行动卡中编排本次议题，分别准备客户问题和验证材料。会后逐项登记答复。 | 已确认的事实，以及带责任人、期限的待办。没有回答的问题可以原样留下。 |
+| 决定如何投标 | 售前核对标包、资格和技术条款，比较更正前后的要求。简报中的每项判断可引用修订和段落，另一位成员负责复核。 | 可回查原文的投标简报、待补材料，以及每项变更如何处置。 |
+| 把方案交给实施 | 售前从冻结的范围中选取具体条目，列出配套材料、未决条件。交付逐项核对，可退回补正或签收。 | 双方认可的交接版本、每轮修改意见，以及还需客户确认的条件。 |
+| 服务与续约 | 服务从工单核对合同、回访日期和客户反馈，销售和服务分别登记本人进展。负责人按客户数、商机数和出现次数看重复需求。 | 销售可接续跟进。产品负责人可回到具体项目，判断需求应验证、排期还是暂缓。 |
 
-> **当前状态：**本地优先的开发原型。开发进展、证据覆盖与尚待完成的验收统一维护在[当前产品状态](./docs/current-product-status.md)。现阶段没有可对外承诺的客户收益数据或生产服务等级。
+[看标包更正处置](./docs/r8/acceptance/screens/lot-impact.png) · [看交付材料签收](./docs/r8/acceptance/screens/delivery-manifest.png) · [看续约准备清单](./docs/r8/acceptance/screens/renewal-readiness.png)
 
-## 你要完成的工作
+## 新人第一单怎么练
 
-看到一篇文章，觉得“这个可能对客户有用”，先收藏起来。等到下一场会议前，仍然要回答：**发生了什么变化，依据在哪里，接下来该做什么？**
+可让新销售、新售前和新交付分别用自己的账号练同一个项目。以工作台里的合成采购案例为例，01 包已终止，02 包还缺拟投产品授权书。三个岗位有各自的交卷标准。
 
-Anti-FOMO 把这些步骤放在同一条工作流里：
+1. **新销售能组织一次有目的的首访。** 打开 02 包的原文，先明确这次拜访要确认哪项资格、应问哪个岗位。六张行动卡覆盖甲方建联、方案差异、入场时机、拜访顺序、生态协作和两周计划。选出本次议题即可。会后让售前从自己的账号找到销售记录的客户答复、责任人和日期。[拜访议程实机](./docs/r8/acceptance/screens/visit-agenda.png)
+2. **新售前能说清一句话有多少依据。** 对“拟投产品是否满足授权要求”，从对应标包引用原段，记录现有材料与缺口。竞品异议可留待举证。另一位成员能够顺着简报核实每个有据判断，也能一眼看出哪些问题仍要问客户。[标包与首访案例](./docs/r7/2.36.2/implementation.md) · [竞品异议实机](./docs/r7/screens/competitor-objection.png)
+3. **新交付能判断一件材料能否签收。** 在同一商机查看已冻结的实施范围，核对移交材料、前置条件与未决事项。条件不足时写明缺什么、退给谁。补正后再次签收，后来者能还原售前承诺与交付接收的版本。[交接与签收说明](./docs/r8/revenue.md)
 
-`采集 → 检查来源 → 研究 → 对比 → 准备判断 → 跟进行动`
+工作台的「新人演练」会列出首访漏问项。新人或带教人可选中一项，写下原本该怎么问、接下来向谁核实，并给负责人定一个期限。责任人在自己的行动清单里接续处理。[新人演练与带教操作](./docs/r7/2.30-2.32-sales.md)
 
-| 你的任务 | 带进来的材料 | 带到下一场讨论的结果 |
-| --- | --- | --- |
-| 准备客户方案研讨 | 客户背景、公开证据、已知约束 | 研报草稿、架构选项、集成风险与待核实问题 |
-| 判断该跟进哪个项目 | 招采公告、政策、行业和客户信号 | 带来源的机会背景、缺失事实与跟进动作 |
-| 持续更新竞品判断 | 官方产品页面与关注清单 | 有日期的变化摘要、过期提示与可复核的产品决策 |
+团队试点时，可按岗位记录同类任务独立完成的用时、复核退回原因和遗漏项，保留没有节时的样本。这样才看得出新人在哪一步真正能独立办单。[岗位成效的统计方式](./docs/r7/README.md)
 
-期望价值是减少重复找资料和补上下文的时间，让研究更顺畅地进入交付。这些收益目前是**需要试点验证的目标**，不是已经取得的客户结果。测量办法见[价值与验收地图](./docs/value-map.md)。
+## AI 在哪几步帮忙
 
-## 产品演示
-
-<p align="center">
-  <a href="./docs/assets/marketing/antifomo-overview.mp4">
-    <img src="./docs/assets/marketing/antifomo-overview.gif" alt="Anti-FOMO 产品概览：来源采集、证据核查、方案准备与后续行动" width="100%" />
-  </a>
-</p>
-
-[观看 15 秒静音概览](./docs/assets/marketing/antifomo-overview.mp4) · [宣传海报](./docs/assets/marketing/poster.png) · [演示脚本与素材来源](./docs/marketing/DEMO-SCRIPT.md)
-
-概览由 v1.9.1 历史本地 Demo 截图剪辑而成，运镜与字幕用于解释产品思路；它不是当前版本的端到端实录，也不能证明 2.11.8 已通过验收。页首透镜图为品牌概念设计。
-
-### 1. 让收藏有一个下一步
-
-把微信收藏导出的文件或链接导入，先预览、去重，再在首页队列中收藏或忽略。未处理批次、失败条目和采集源健康状态都能查看，方便回来继续处理。
-
-### 2. 让结论带着出处
-
-限定研究问题，检查来源和检索诊断，通过主题历史与对比页查看变化。缺失证据会成为待补问题。方案输出把假设、依赖、决策标准和验证动作带到客户讨论中。
-
-### 3. 带走一份可以继续审阅的材料
-
-准备研报、方案纲要、可研或项目建议书草稿、行动卡和专注会话总结。Decision Studio 与产品策略工作区补充来源修订、交付物差异和复核记录。文件导出成功与客户认可，分别记录。
-
-<table>
-  <tr>
-    <td width="50%"><img src="./docs/assets/screenshots/home-signal-dashboard.png" alt="包含微信收藏导入与可恢复处理队列的首页" /><br /><strong>先把输入理顺</strong><br />预览、去重、收藏，回来接着处理未完成条目。</td>
-    <td width="50%"><img src="./docs/assets/screenshots/research-compare-workspace.png" alt="展示研究版本和证据上下文的对比工作区" /><br /><strong>看清这次改了什么</strong><br />在沿用结论之前，对照研究版本和新增证据。</td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="./docs/assets/screenshots/knowledge-commercial-hub.png" alt="展示账户、机会与后续动作的知识库商业工作区" /><br /><strong>为客户跟进做准备</strong><br />把研究放回账户背景、机会判断与下一次沟通。</td>
-    <td width="50%"><img src="./docs/assets/screenshots/collector-operations-workspace.png" alt="展示按来源诊断与恢复提示的采集器工作区" /><br /><strong>找到具体失效的来源</strong><br />检查采集健康状态，按提示恢复。</td>
-  </tr>
-</table>
-
-上述为 [v1.9.1 历史截图集](./docs/assets/screenshots/screenshot-manifest.json)，不代表当前全部功能界面。[完整截图集](./docs/feature-screenshot-coverage.md)与[当前状态](./docs/current-product-status.md)保留采集日期和覆盖范围。
-
-## 这些能力如何连起来
-
-前端使用 Next.js 与 TypeScript；FastAPI 负责采集、研究、知识、任务和交付。本地 Demo 使用 SQLite。研究工作流通过框架中立协议接入 LangGraph，并保留 deterministic 引擎作为编排回退路径。
-
-<p align="center"><img src="./docs/assets/antifomo-control-plane.svg" alt="Anti-FOMO 架构：输入入口、业务服务、研究与证据存储，以及外部适配边界" width="100%" /></p>
-
-[架构图源文件](./docs/diagrams/architecture.mmd) · [界面与代码地图](./docs/product-surface-map.md)
-
-<p align="center"><img src="./docs/assets/dataflow.svg" alt="数据流：采集资料经过研究和证据修订，形成可复核交付物" width="100%" /></p>
-
-<p align="center"><img src="./docs/assets/workflow.svg" alt="研究工作流：来源检查、证据不足时的恢复、审阅与交付" width="100%" /></p>
-
-图中的路径表示当前代码和数据关系，后续执行控制单独标为计划项；它们不是实时监控。[数据流源文件](./docs/diagrams/dataflow.mmd) · [工作流源文件](./docs/diagrams/research-delivery.mmd)。
-
-**接入边界也写清楚：**现有 WorkBuddy 兼容 webhook 能执行支持的导出任务，并向配置的地址回调；未配置 webhook secret 时会跳过签名校验。Focus 委派可调用本机 CodeBuddy CLI。这些历史路径没有统一的人工批准门禁，也不等于已完成腾讯 WorkBuddy 原生互通。[后续接入方案](./docs/workbuddy-integration-plan-2026-09-18.md)会先补齐这些边界，再扩展功能。
-
-## 为什么适合这个领域
-
-- **贴近中文商业输入：**微信文章、公开招采和政策信号，以及围绕客户的研究上下文。
-- **方便审阅推理过程：**来源版本、证据缺口、研报对比和交付物记录，让复核者知道从哪里查起。
-- **衔接方案准备：**架构选项、干系人问题、集成依赖和验证动作，让研究进入咨询与售前交付。
-- **实现可以检查和改造：**本地数据、可配置模型和可追踪的模块边界，方便开发者参与。
-
-WorkBuddy 的通用办公执行与 Anti-FOMO 的垂直证据工作流各有适用场景。具体优劣势、官方来源与待验证项见 [WorkBuddy 深度对标](./docs/workbuddy-deep-dive-2026-09-18.md)；拟吸收功能、交付顺序与验收要求见[可执行迭代方案](./docs/workbuddy-integration-plan-2026-09-18.md)。
+- **准备客户沟通。** 配置研究模型后，可用授权资料起草研究与方案材料，对照候选路线、证据和待验证问题。达到资料门槛的正式报告可作为行动卡来源，供销售和售前选择本次安排。证据不足时先补证。[研究与团队工作台的实现范围](./docs/current-product-status.md)
+- **找到本岗位该查的条款。** 在商机内运行岗位建议，工作台展示使用的工具、所依据的原段和建议事项。当前执行器用一至两个本地固定工具步骤，先读商机，再按岗位找相关条款。本人核实后可以取消或采纳，采纳一次产生一条有期限的跟进事项。[岗位建议与运行边界](./docs/r8/materials.md)
+- **把个人判断交给团队复用。** 项目简报区分有引文的判断和待核问题。主管或同事可复核、退回或批准导出。试用中，销售从一封两段邮件核准第一段，售前检回该信号，销售建商机并起草简报，售前再复核。下载文件保留原文网址与修订，未选段落没有进入简报。[打开实际导出的简报样本](./docs/r8/acceptance/brief-example.txt)
 
 ## 快速开始
 
-准备 **Node.js 20+** 与 **Python 3.11**，确保终端能找到 `python3.11`。
+<a id="quick-start"></a>
 
-```bash
+使用 Node.js 22、Python 3.11 和 npm。在独立目录安装依赖。
+
+```sh
 git clone https://github.com/ChrisChen667788/antifomo.git
 cd antifomo
-npm run demo:setup
-npm run demo:start
+python3.11 -m venv backend/.venv311
+backend/.venv311/bin/python -m pip install -r backend/requirements.txt
+npm ci
 ```
 
-打开 Web **http://localhost:3010**，后端 **http://localhost:8000**。安装脚本会准备依赖，并在缺失时创建 `backend/.env`。
+按启动指南建立试用数据库、迁移表、创建空间及分岗账号并启动前后端，随后打开 `http://127.0.0.1:3010/commercial`。新空间从空库开始，可先用一份合成采购材料完成“登记来源 → 建商机 → 分岗跟进”。需要直接查看效果的读者可先打开导览或简报样本。[团队版完整启动命令](./docs/r5/team-quickstart.md) · [研究模型与可选服务配置](./backend/README.md)
 
-示例配置的主 LLM 使用 mock。完整研究、可选嵌入模型、策略模型和外部服务仍需分别配置，见[后端说明](./backend/README.md)和[环境变量示例](./backend/.env.example)。本地启动成功不表示所有外部服务已接通。
+## 工程与验收
 
-先用一条公开或合成样例走一遍：
+前端使用 Next.js 和 TypeScript，后端使用 FastAPI。研究任务支持 LangGraph 编排，团队工作流用 SQL 保存商机、材料修订、人工处置和任务回执。访问原文、导出简报及历史归档时重新检查来源权限。可选 MemOS 与 Memmy 适配器承接个人召回及审阅后的经验共享。[工程结构](./docs/product-surface-map.md) · [当前功能边界](./docs/current-product-status.md)
 
-1. 打开 `/inbox`，添加你有权使用的链接或文本。
-2. 查看条目及来源状态，把值得保留的材料存入工作区。
-3. 配置研究模型后，围绕一个范围明确的问题生成研究，导出前先看缺口。
-4. 进入 `/research`、`/knowledge/accounts`、`/studio`、`/competitive` 查看相关复核界面。
+本仓库收录 2.37–2.46 十个业务里程碑，共 20 个小版本。默认和候选两套界面均已在隔离环境中从登录走完 20 项操作。商业回归通过后端 954 项、前端 194 项和两组 Node 测试共 9 项。上面展示的是合成项目的工程验收。真实团队的新人上手时间、节时和赢单率仍待现场验证。[版本任务与截图](./docs/r8/README.md) · [登录回放回执](./docs/r8/acceptance/stable-r8.json) · [回归记录](./docs/r8/acceptance/commercial-regression.json)
 
-```bash
-npm run demo:stop        # 停止本地服务
-npm run check            # Lint、测试、监测逻辑与构建
-npm run demo:smoke       # API 冒烟检查；需要后端运行
-```
+[迭代路线图](./docs/public-roadmap.md) · [R5 商机与交付](./docs/r5/README.md) · [R6 岗位协作](./docs/r6/README.md) · [R7 新人辅导与履约](./docs/r7/README.md) · [贡献指南](./CONTRIBUTING.zh-CN.md) · [安全反馈](./SECURITY.md)
 
-[浏览器扩展](./browser-extension/README.md)、[微信小程序](./miniapp/README.md)和[采集入口说明](./docs/product-surface-map.md)提供其他使用路径。
-
-## 你可以核验的证据
-
-| 证据 | 能支持的判断 | 不能据此推导 |
-| --- | --- | --- |
-| [CI 与测试](https://github.com/ChrisChen667788/antifomo/actions/workflows/ci.yml) | 对应提交上的代码检查可重复执行 | 客户已验收、生产可用率已达标 |
-| [采集器基准](./docs/wechat-collector-reliability-benchmark.md) | 小规模确定性合成样本上的去重行为 | 真实微信采集成功率、客户节省时间 |
-| [浏览器捕获清单](./docs/assets/competitive-evidence/competitive-evidence-manifest.json) | 有日期的本地浏览器与模拟移动视口记录 | 物理真机覆盖、生产 SLA |
-| [Office 证据收据](./docs/office-evidence-receipts-v2.10.5.md) | 文件、修订和渲染结果可追溯 | 内容已独立复核、客户已签收 |
-
-如何设计试点、验收指标，以及如何区分目标与实测结果，见[产品白皮书](./docs/product-whitepaper.md)和[价值地图](./docs/value-map.md)。
-
-## 一起把它做得更好
-
-欢迎从工作中一个具体卡点开始：抓不到的来源、说不清的引用、不好用的导出，或重复操作太多的步骤。附上可复现的小样例和你期望看到的结果，会更容易推进。
-
-- [中文贡献指南](./CONTRIBUTING.zh-CN.md) · [开放 Issue](https://github.com/ChrisChen667788/antifomo/issues) · [社区讨论](https://github.com/ChrisChen667788/antifomo/discussions)
-- [公开路线图](./docs/public-roadmap.md) · [贡献者待办](./docs/open-source-backlog.md)
-- [宣发素材包](./docs/open-source-launch-kit.md) · [可复制文案](./docs/open-source-growth-copy.md)
-- [版本与功能历史](./docs/release-history-and-feature-map.md) · [安全反馈](./SECURITY.md)
-
-公开贡献前请去除私有材料、令牌、本地数据库和客户标识。项目采用 [MIT 许可证](./LICENSE)。
-
-如果这也是你正在处理的问题，欢迎试一个小任务，告诉我们哪一步没有接上。可复现的 Issue 和范围明确的 PR 都很有帮助。
-
-## Star 趋势
-
-<a href="https://www.star-history.com/?repos=ChrisChen667788%2Fantifomo&amp;type=date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=ChrisChen667788/antifomo&amp;type=Date&amp;theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=ChrisChen667788/antifomo&amp;type=Date" />
-    <img alt="Anti-FOMO GitHub Star 趋势图" src="https://api.star-history.com/svg?repos=ChrisChen667788/antifomo&amp;type=Date" width="800" />
-  </picture>
-</a>
-
-图表由 Star History 提供，可用性与刷新时间取决于该服务。
+源码镜像 · [GitHub](https://github.com/ChrisChen667788/antifomo) · [ModelScope](https://modelscope.cn/models/haozi667788/antifomo)

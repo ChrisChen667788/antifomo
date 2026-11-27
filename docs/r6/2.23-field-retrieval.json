@@ -1,0 +1,1028 @@
+{
+  "status": "measured",
+  "method": "Unchanged lexical-v3, two citations; 2.23 adds explicit human field review. Neither the labels nor reviewer registrations were given to the retriever.",
+  "scope": {
+    "official_assets": 4,
+    "official_bodies": 5,
+    "independent_synthetic_contracts": 2,
+    "human_raters": 0,
+    "model_calls": 0
+  },
+  "independent_fixture_sha256": "8c73b820dece505f51dea1f7f8a1fc4ad98716afee3876db9f14fe08dcc7693b",
+  "summary": {
+    "original35": {
+      "answerable": {
+        "n": 27,
+        "outcomes": {
+          "grounded_answer": 26,
+          "incomplete_citation": 1
+        }
+      },
+      "unsupported": {
+        "n": 8,
+        "outcomes": {
+          "correct_abstention": 8
+        }
+      }
+    },
+    "additional20": {
+      "answerable": {
+        "n": 15,
+        "outcomes": {
+          "missed_answer": 2,
+          "grounded_answer": 12,
+          "incomplete_citation": 1
+        }
+      },
+      "unsupported": {
+        "n": 5,
+        "outcomes": {
+          "unsupported_answer": 2,
+          "correct_abstention": 3
+        }
+      }
+    },
+    "unseen8": {
+      "answerable": {
+        "n": 5,
+        "outcomes": {
+          "grounded_answer": 5
+        }
+      },
+      "unsupported": {
+        "n": 3,
+        "outcomes": {
+          "unsupported_answer": 3
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "group": "original35",
+      "case": "o-budget",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 338,
+          "end": 377,
+          "page": null,
+          "text_sha256": "2196483b0c7b96133305c4fa172c1d0ec270937e0ccd4a669c0047f9e260cdae"
+        },
+        {
+          "start": 198,
+          "end": 221,
+          "page": null,
+          "text_sha256": "4e807c875e1069164916096a17551bd494df392a9fd5627ce2d854078f035dea"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "o-limit",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 222,
+          "end": 249,
+          "page": null,
+          "text_sha256": "e4eb1fc87973145791413bb866da2ca9f14c3276b3bd92b0fb259925ee19714b"
+        },
+        {
+          "start": 338,
+          "end": 377,
+          "page": null,
+          "text_sha256": "2196483b0c7b96133305c4fa172c1d0ec270937e0ccd4a669c0047f9e260cdae"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "o-delivery",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 491,
+          "end": 523,
+          "page": null,
+          "text_sha256": "363705c7e0297d03fec40b1f1724cec0e09982f7720c051987809647caf34ff7"
+        },
+        {
+          "start": 569,
+          "end": 608,
+          "page": null,
+          "text_sha256": "7c575e11698fc6c16bbfc3bc769fcb042310a1fa25444944b32bf2f66fd086b4"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "o-where",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 525,
+          "end": 542,
+          "page": null,
+          "text_sha256": "7564c1d7afc23b165fab5b4540ec45640419b93a88ad421c44cd8045673a39fb"
+        },
+        {
+          "start": 569,
+          "end": 608,
+          "page": null,
+          "text_sha256": "7c575e11698fc6c16bbfc3bc769fcb042310a1fa25444944b32bf2f66fd086b4"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "o-all",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 281,
+          "end": 328,
+          "page": null,
+          "text_sha256": "f6a4d5ce2a29d6ee50981ab013d04eba6dce075d42231163d9f4c733a48ff631"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "o-sla",
+      "answerable": false,
+      "outcome": "correct_abstention",
+      "references": []
+    },
+    {
+      "group": "additional20",
+      "case": "additional-1",
+      "answerable": true,
+      "outcome": "missed_answer",
+      "references": []
+    },
+    {
+      "group": "additional20",
+      "case": "additional-2",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 525,
+          "end": 542,
+          "page": null,
+          "text_sha256": "7564c1d7afc23b165fab5b4540ec45640419b93a88ad421c44cd8045673a39fb"
+        }
+      ]
+    },
+    {
+      "group": "additional20",
+      "case": "additional-10",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 1440,
+          "end": 1446,
+          "page": null,
+          "text_sha256": "5562795f3656219dfb08ade2d02ce5cdd8e8648001fbfcefba797290595606a7"
+        },
+        {
+          "start": 1447,
+          "end": 1461,
+          "page": null,
+          "text_sha256": "c2dfd14f1094f8dc0016eacf38db509d47dad60c252f4110baf7fcb648a8ecfc"
+        }
+      ]
+    },
+    {
+      "group": "additional20",
+      "case": "additional-11",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 687,
+          "end": 705,
+          "page": null,
+          "text_sha256": "f9e470ec0b704a3a53aa326ac04779e8025cecfd5d1f37defc7b162af77f24e1"
+        }
+      ]
+    },
+    {
+      "group": "additional20",
+      "case": "additional-16",
+      "answerable": false,
+      "outcome": "unsupported_answer",
+      "references": [
+        {
+          "start": 5,
+          "end": 150,
+          "page": null,
+          "text_sha256": "c3b5803f32677af554d409febae615cff77384493a0e86a76e38e8148ff515db"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "c-deadline",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 526,
+          "end": 572,
+          "page": null,
+          "text_sha256": "a5dd32907df427be5ddd60c57a679ed9bc77a5d7ff433ec08f62a9d103f993fa"
+        },
+        {
+          "start": 355,
+          "end": 375,
+          "page": null,
+          "text_sha256": "2520f30b142ae5a04f030284a66df8517696345b0542598a388bea74b607c08e"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "c-first",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 58,
+          "end": 76,
+          "page": null,
+          "text_sha256": "873f24bcf7d367a1e1bbfd5eb13ffd794f99cc408caada77c7f83780cc29c76e"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "c-testing",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 247,
+          "end": 353,
+          "page": null,
+          "text_sha256": "8205f52261662bc4b31356922ed08550de6ddb5b08f4a7a7d606c89536b3b390"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "c-open",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 446,
+          "end": 508,
+          "page": null,
+          "text_sha256": "41015c5da5ecfd49a04ebcf1a5dacbc9167dbc62989a4a6f358264e8cc5b8b4c"
+        },
+        {
+          "start": 652,
+          "end": 690,
+          "page": null,
+          "text_sha256": "186ef107f26f9390aa2c1f5f048a02d80a131e516ca472fe58a7d0326b86b3ec"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "c-sla",
+      "answerable": false,
+      "outcome": "correct_abstention",
+      "references": []
+    },
+    {
+      "group": "original35",
+      "case": "c-cost",
+      "answerable": false,
+      "outcome": "correct_abstention",
+      "references": []
+    },
+    {
+      "group": "additional20",
+      "case": "additional-3",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 247,
+          "end": 353,
+          "page": null,
+          "text_sha256": "8205f52261662bc4b31356922ed08550de6ddb5b08f4a7a7d606c89536b3b390"
+        }
+      ]
+    },
+    {
+      "group": "additional20",
+      "case": "additional-12",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 573,
+          "end": 610,
+          "page": null,
+          "text_sha256": "4bc94032abac382fb556ec2965351fae8437b09f1ffb7c89e78c918285e79ed2"
+        },
+        {
+          "start": 376,
+          "end": 444,
+          "page": null,
+          "text_sha256": "f2eb8798b15dfbe88fabee00771901e63f8c11562f6c3d57e9a0ae4957359b06"
+        }
+      ]
+    },
+    {
+      "group": "additional20",
+      "case": "additional-17",
+      "answerable": false,
+      "outcome": "correct_abstention",
+      "references": []
+    },
+    {
+      "group": "original35",
+      "case": "a-key",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 11,
+          "end": 49,
+          "page": null,
+          "text_sha256": "b6b9078ead9fc5644deabe070a790aeb8ae85907e92499cf3b0eea2033e0fd3c"
+        },
+        {
+          "start": 50,
+          "end": 82,
+          "page": null,
+          "text_sha256": "919353552b6b171e971ac319fc5f2990d1ca9df28b1f9c941e1c712eed92e2af"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "a-deadline",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 223,
+          "end": 271,
+          "page": null,
+          "text_sha256": "9aff70fd1ef09a9db26f1036f1986e0ac11db23a8c3d514cb4a6fb5e6574df0a"
+        },
+        {
+          "start": 144,
+          "end": 171,
+          "page": null,
+          "text_sha256": "775538ca24d2bcdac8bd9f0ac0dadee181ee44b3c32e9ce52a16d792884de90e"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "a-history",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 173,
+          "end": 221,
+          "page": null,
+          "text_sha256": "751e90548f320e212e74c2d8c1b1a8282147584e12473a5c4216dff8558fc336"
+        },
+        {
+          "start": 144,
+          "end": 171,
+          "page": null,
+          "text_sha256": "775538ca24d2bcdac8bd9f0ac0dadee181ee44b3c32e9ce52a16d792884de90e"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "a-price",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 507,
+          "end": 530,
+          "page": null,
+          "text_sha256": "38b5419f30cc8dbbe8ac718ee54ca89f2db3348b84c14442a2aa91468f5b6dac"
+        },
+        {
+          "start": 531,
+          "end": 591,
+          "page": null,
+          "text_sha256": "5fc9ada7d782a537440202802c9dd75290c98de7a5cfae74f3bf03a680130aa6"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "a-deposit",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 223,
+          "end": 271,
+          "page": null,
+          "text_sha256": "9aff70fd1ef09a9db26f1036f1986e0ac11db23a8c3d514cb4a6fb5e6574df0a"
+        },
+        {
+          "start": 144,
+          "end": 171,
+          "page": null,
+          "text_sha256": "775538ca24d2bcdac8bd9f0ac0dadee181ee44b3c32e9ce52a16d792884de90e"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "a-maint",
+      "answerable": false,
+      "outcome": "correct_abstention",
+      "references": []
+    },
+    {
+      "group": "additional20",
+      "case": "additional-4",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 223,
+          "end": 271,
+          "page": null,
+          "text_sha256": "9aff70fd1ef09a9db26f1036f1986e0ac11db23a8c3d514cb4a6fb5e6574df0a"
+        },
+        {
+          "start": 144,
+          "end": 171,
+          "page": null,
+          "text_sha256": "775538ca24d2bcdac8bd9f0ac0dadee181ee44b3c32e9ce52a16d792884de90e"
+        }
+      ]
+    },
+    {
+      "group": "additional20",
+      "case": "additional-13",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 1125,
+          "end": 1181,
+          "page": null,
+          "text_sha256": "a86d513374ca4b11788bc255379a47acc8b40378c32b6a9816facef33c252144"
+        },
+        {
+          "start": 273,
+          "end": 300,
+          "page": null,
+          "text_sha256": "933200697dd26949e43667c09848af0424e080aad817051c0416ea3014c56ff6"
+        }
+      ]
+    },
+    {
+      "group": "additional20",
+      "case": "additional-18",
+      "answerable": false,
+      "outcome": "unsupported_answer",
+      "references": [
+        {
+          "start": 592,
+          "end": 660,
+          "page": null,
+          "text_sha256": "f660a39aa5993c318a999897cf4f7f529968e23419eda527fb9d221ba8883b0d"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "p-no",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 43,
+          "end": 56,
+          "page": 67,
+          "text_sha256": "11a92bf13ac1fe9a3820f70993a4a9d6571090be0222c03fdfc31ffba4eb33b9"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "p-issued",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 151,
+          "end": 163,
+          "page": 67,
+          "text_sha256": "22793167753bae0d4320fc22076d6f32f578fee5d26301a969a3492a93fe13d1"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "p-priority",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 1460,
+          "end": 1488,
+          "page": 70,
+          "text_sha256": "29be83144ee011076dcaab143af70002c3fbde29bab7e3a0aa9176913b9c4f3c"
+        },
+        {
+          "start": 1489,
+          "end": 1498,
+          "page": 70,
+          "text_sha256": "cd30a4af637e58a346ca0890eebb8e5f42dd0febe2b98103661b39a1b9e258a7"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "p-exclude",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 1411,
+          "end": 1431,
+          "page": 70,
+          "text_sha256": "406143080be04b273e2e7117fc8239522d279d846f6c1c639b8e8312ec3fa3e9"
+        },
+        {
+          "start": 1382,
+          "end": 1410,
+          "page": 70,
+          "text_sha256": "866bffb2357df1498e49ed40a7fdcf646d259bf946a66c406b02c77034661ca5"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "p-fund",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 1528,
+          "end": 1546,
+          "page": 70,
+          "text_sha256": "8b1373e4a7199c54e09427acab6b063fad71217937c608cd01cc0c2051f02cc9"
+        },
+        {
+          "start": 1547,
+          "end": 1557,
+          "page": 70,
+          "text_sha256": "98ae410722393d86bea11593951f84aaaa2d23a1280d835169a23b4a6d27d0f1"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "p-cloud",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 669,
+          "end": 699,
+          "page": 68,
+          "text_sha256": "874c4ea42feb375c8c75fdecf6e7b410f743359a3548171931eaadcee6b24780"
+        },
+        {
+          "start": 707,
+          "end": 716,
+          "page": 69,
+          "text_sha256": "cf09ec418528218756ec078307a58b537abbf8e6976dacfb22f64fbceb33a375"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "p-date",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 1593,
+          "end": 1604,
+          "page": 70,
+          "text_sha256": "9cdcb9252a95a4c6d9db35ea04137ef23c9cf35856af33ecb02ede1035c65492"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "p-sla",
+      "answerable": false,
+      "outcome": "correct_abstention",
+      "references": []
+    },
+    {
+      "group": "original35",
+      "case": "p-published",
+      "answerable": false,
+      "outcome": "correct_abstention",
+      "references": []
+    },
+    {
+      "group": "additional20",
+      "case": "additional-5",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 669,
+          "end": 699,
+          "page": 68,
+          "text_sha256": "874c4ea42feb375c8c75fdecf6e7b410f743359a3548171931eaadcee6b24780"
+        },
+        {
+          "start": 707,
+          "end": 716,
+          "page": 69,
+          "text_sha256": "cf09ec418528218756ec078307a58b537abbf8e6976dacfb22f64fbceb33a375"
+        }
+      ]
+    },
+    {
+      "group": "additional20",
+      "case": "additional-6",
+      "answerable": true,
+      "outcome": "missed_answer",
+      "references": []
+    },
+    {
+      "group": "additional20",
+      "case": "additional-14",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 1433,
+          "end": 1458,
+          "page": 70,
+          "text_sha256": "1b693c3d5c8f6bd7c3a26dd8093385aba6b69ff96fae49cf6c4a14e97149e6ae"
+        }
+      ]
+    },
+    {
+      "group": "additional20",
+      "case": "additional-19",
+      "answerable": false,
+      "outcome": "correct_abstention",
+      "references": []
+    },
+    {
+      "group": "original35",
+      "case": "s-no",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 43,
+          "end": 56,
+          "page": 71,
+          "text_sha256": "80ed0d8f6ec699351e878484a57d4bb4471f3b09ec0aa58a650950809240c8cd"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "s-date",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 152,
+          "end": 163,
+          "page": 71,
+          "text_sha256": "a57a7bb4d3544c537ae7a2436fdcc9c613390bfe6138f5f359311e7e204e70df"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "s-target",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 600,
+          "end": 631,
+          "page": 72,
+          "text_sha256": "9c765954282c7610961aad40335b1672069958b325a22e7ab52547afc054e2f4"
+        },
+        {
+          "start": 632,
+          "end": 663,
+          "page": 72,
+          "text_sha256": "ae9742759fd4c80483d9e18fe6bb28484c954e9a12330d0fd3aa50923dbd8542"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "s-incentive",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 1060,
+          "end": 1090,
+          "page": 73,
+          "text_sha256": "f98f122fa68e4b7e53b615daaf61fa7129f954109ecb77eb9418513b3869e14b"
+        },
+        {
+          "start": 1091,
+          "end": 1109,
+          "page": 73,
+          "text_sha256": "493f4ac795c9014e62e9a92f85c3cfe9de980b673e669fe10a53f61a5f017c93"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "s-track",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 830,
+          "end": 848,
+          "page": 73,
+          "text_sha256": "a43b193fd35778f17384d3515976a8baf9f1d5872f3e3f13f286fe18b1b81258"
+        },
+        {
+          "start": 849,
+          "end": 866,
+          "page": 73,
+          "text_sha256": "79fd78d0ae09445481ab187781c839b4a6dd204bca85e61aeb507712c3bba4af"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "s-service",
+      "answerable": true,
+      "outcome": "incomplete_citation",
+      "references": [
+        {
+          "start": 2352,
+          "end": 2380,
+          "page": 75,
+          "text_sha256": "21c9164fb9444eb44a310ff7f1a66102509ab459b04d3db0971337d29dbd01bf"
+        },
+        {
+          "start": 2381,
+          "end": 2393,
+          "page": 75,
+          "text_sha256": "fecc18fee35d989811d539d3f4f8ace9572a7240f5cbc13339967b931e0175b6"
+        }
+      ]
+    },
+    {
+      "group": "original35",
+      "case": "s-contract",
+      "answerable": false,
+      "outcome": "correct_abstention",
+      "references": []
+    },
+    {
+      "group": "original35",
+      "case": "s-reopen",
+      "answerable": false,
+      "outcome": "correct_abstention",
+      "references": []
+    },
+    {
+      "group": "additional20",
+      "case": "additional-7",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 830,
+          "end": 848,
+          "page": 73,
+          "text_sha256": "a43b193fd35778f17384d3515976a8baf9f1d5872f3e3f13f286fe18b1b81258"
+        },
+        {
+          "start": 849,
+          "end": 866,
+          "page": 73,
+          "text_sha256": "79fd78d0ae09445481ab187781c839b4a6dd204bca85e61aeb507712c3bba4af"
+        }
+      ]
+    },
+    {
+      "group": "additional20",
+      "case": "additional-8",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 1060,
+          "end": 1090,
+          "page": 73,
+          "text_sha256": "f98f122fa68e4b7e53b615daaf61fa7129f954109ecb77eb9418513b3869e14b"
+        },
+        {
+          "start": 1091,
+          "end": 1109,
+          "page": 73,
+          "text_sha256": "493f4ac795c9014e62e9a92f85c3cfe9de980b673e669fe10a53f61a5f017c93"
+        }
+      ]
+    },
+    {
+      "group": "additional20",
+      "case": "additional-9",
+      "answerable": true,
+      "outcome": "incomplete_citation",
+      "references": [
+        {
+          "start": 2293,
+          "end": 2321,
+          "page": 75,
+          "text_sha256": "193363f377eb1c51e82bcc42af777e5724c650fa16062ecfdcff720c5a72d06c"
+        },
+        {
+          "start": 2322,
+          "end": 2337,
+          "page": 75,
+          "text_sha256": "42d4b7461901a27a488813921801013e1831278a9138fc872d7242769645981c"
+        }
+      ]
+    },
+    {
+      "group": "additional20",
+      "case": "additional-15",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 1853,
+          "end": 1863,
+          "page": 75,
+          "text_sha256": "c1281954d187843d24f8c33cb292570830af2887febd2b7992e2d61bda5fa6ae"
+        },
+        {
+          "start": 1864,
+          "end": 1880,
+          "page": 75,
+          "text_sha256": "6649d0ca19634ff3783ffdb3cbfabcd77f4bdbe8c29de10a2528a590d7d60f47"
+        }
+      ]
+    },
+    {
+      "group": "additional20",
+      "case": "additional-20",
+      "answerable": false,
+      "outcome": "correct_abstention",
+      "references": []
+    },
+    {
+      "group": "unseen8",
+      "case": "D1-1",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 78,
+          "end": 111,
+          "text_sha256": "b3cf91e59509f1d58c717d8e859654019512bc4e97ff32c3cfdeb602aaf53735"
+        }
+      ]
+    },
+    {
+      "group": "unseen8",
+      "case": "D1-2",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 136,
+          "end": 160,
+          "text_sha256": "0a1d165254c82ced7c10bf32644b954f078fcf986c160c183d7b3a37042f64fc"
+        }
+      ]
+    },
+    {
+      "group": "unseen8",
+      "case": "D1-3",
+      "answerable": false,
+      "outcome": "unsupported_answer",
+      "references": [
+        {
+          "start": 186,
+          "end": 221,
+          "text_sha256": "a2b4ad462211f2bf812b808fc8d8a22fe0a411cf7b5e710fc0c3f8426b9ba043"
+        }
+      ]
+    },
+    {
+      "group": "unseen8",
+      "case": "D1-4",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 245,
+          "end": 262,
+          "text_sha256": "0cd93c0edaaccc47738189c9f974a8753666f4be581e3e3f580fa7c42f87e901"
+        },
+        {
+          "start": 0,
+          "end": 18,
+          "text_sha256": "1f16b8c49a5456b7f268d2dd8efdfd06b781780996efe2e16515e5d82ad4d43f"
+        }
+      ]
+    },
+    {
+      "group": "unseen8",
+      "case": "D2-1",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 69,
+          "end": 92,
+          "text_sha256": "9b59c2196ce3b7c8bca23ff3736db294130f6887f4b94bb109a41384cff826d2"
+        }
+      ]
+    },
+    {
+      "group": "unseen8",
+      "case": "D2-2",
+      "answerable": false,
+      "outcome": "unsupported_answer",
+      "references": [
+        {
+          "start": 69,
+          "end": 92,
+          "text_sha256": "9b59c2196ce3b7c8bca23ff3736db294130f6887f4b94bb109a41384cff826d2"
+        },
+        {
+          "start": 93,
+          "end": 115,
+          "text_sha256": "caebd3685516bdeaf072c1e1ab8a12c93ed5a19f9d8b7bd807cf29fc0568cb96"
+        }
+      ]
+    },
+    {
+      "group": "unseen8",
+      "case": "D2-3",
+      "answerable": true,
+      "outcome": "grounded_answer",
+      "references": [
+        {
+          "start": 144,
+          "end": 201,
+          "text_sha256": "c376bd78b3cc56cdd5b1af265e5544f7692c447b7b3e40f85abe29c780db448d"
+        },
+        {
+          "start": 14,
+          "end": 49,
+          "text_sha256": "cd84e8f3afce1547200bd8c9cf86ba802ef0f863368d57e102b71edd6c623bda"
+        }
+      ]
+    },
+    {
+      "group": "unseen8",
+      "case": "D2-4",
+      "answerable": false,
+      "outcome": "unsupported_answer",
+      "references": [
+        {
+          "start": 232,
+          "end": 248,
+          "text_sha256": "ec9b215abbd26599dbf26c7b0c93b32541573099cba7f3126f0cd51f7785a697"
+        }
+      ]
+    }
+  ]
+}

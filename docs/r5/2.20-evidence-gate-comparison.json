@@ -1,0 +1,257 @@
+{
+  "title": "结构化引用证据充分性试验",
+  "released": false,
+  "decision": "暂缓接入。最终未见题上的两次正确补证被两次真证据误拒抵消。",
+  "candidate_sha256": "ec9b26994e3c66bd80ed900733684ca710d79ef587ca80e59411fe386237acff",
+  "scope": {
+    "input": "独立隔离进程，获准的四份公开源文件形成五份正文。原35题及其补充20题逐一按原文位置核验。合同数据全部为虚构场景。",
+    "evaluation": "同一检索排序，两条原文引用、每条至多350字，仅检查当前返回的证据。金标只用于事后判断。正确率计入正确引文或正确拒答。",
+    "splits": "合成机制17题用于开发。不同作者编制的三组8/10/8题在首次评分后用于诊断，单列首次和最终成绩。最后8题在规则封存后打开一次，没有按结果再调规则。",
+    "synthetic_people": true,
+    "paid_model_calls": 0,
+    "internet_requests": 0,
+    "production_data": false,
+    "human_user_acceptance": false
+  },
+  "panels": {
+    "existing_official_questions": {
+      "baseline": {
+        "correct": 34,
+        "n": 35,
+        "answerable": 27,
+        "correct_positive": 26,
+        "correct_abstentions": 8
+      },
+      "final_candidate": {
+        "correct": 34,
+        "n": 35,
+        "answerable": 27,
+        "correct_positive": 26,
+        "correct_abstentions": 8
+      }
+    },
+    "newer_official_questions": {
+      "baseline": {
+        "correct": 15,
+        "n": 20,
+        "answerable": 15,
+        "correct_positive": 12,
+        "correct_abstentions": 3
+      },
+      "final_candidate": {
+        "correct": 17,
+        "n": 20,
+        "answerable": 15,
+        "correct_positive": 12,
+        "correct_abstentions": 5
+      }
+    },
+    "mechanic_controls": {
+      "baseline": {
+        "correct": 9,
+        "n": 17,
+        "answerable": 9,
+        "correct_positive": 9,
+        "correct_abstentions": 0
+      },
+      "final_candidate": {
+        "correct": 17,
+        "n": 17,
+        "answerable": 9,
+        "correct_positive": 9,
+        "correct_abstentions": 8
+      }
+    },
+    "independent_authors_round_1": {
+      "baseline": {
+        "correct": 5,
+        "n": 8,
+        "answerable": 5,
+        "correct_positive": 5,
+        "correct_abstentions": 0
+      },
+      "final_candidate": {
+        "correct": 7,
+        "n": 8,
+        "answerable": 5,
+        "correct_positive": 5,
+        "correct_abstentions": 2
+      },
+      "first_seen_candidate": {
+        "correct": 5,
+        "n": 8,
+        "answerable": 5,
+        "correct_positive": 5,
+        "correct_abstentions": 0
+      },
+      "used_for_diagnosis_after_first_evaluation": true
+    },
+    "independent_authors_round_2": {
+      "baseline": {
+        "correct": 4,
+        "n": 10,
+        "answerable": 6,
+        "correct_positive": 4,
+        "correct_abstentions": 0
+      },
+      "final_candidate": {
+        "correct": 8,
+        "n": 10,
+        "answerable": 6,
+        "correct_positive": 4,
+        "correct_abstentions": 4
+      },
+      "first_seen_candidate": {
+        "correct": 1,
+        "n": 10,
+        "answerable": 6,
+        "correct_positive": 0,
+        "correct_abstentions": 1
+      },
+      "used_for_diagnosis_after_first_evaluation": true
+    },
+    "independent_authors_round_3": {
+      "baseline": {
+        "correct": 5,
+        "n": 8,
+        "answerable": 5,
+        "correct_positive": 5,
+        "correct_abstentions": 0
+      },
+      "final_candidate": {
+        "correct": 7,
+        "n": 8,
+        "answerable": 5,
+        "correct_positive": 5,
+        "correct_abstentions": 2
+      },
+      "first_seen_candidate": {
+        "correct": 4,
+        "n": 8,
+        "answerable": 5,
+        "correct_positive": 4,
+        "correct_abstentions": 0
+      },
+      "used_for_diagnosis_after_first_evaluation": true
+    },
+    "untouched_final_audit": {
+      "baseline": {
+        "correct": 4,
+        "n": 8,
+        "answerable": 4,
+        "correct_positive": 4,
+        "correct_abstentions": 0
+      },
+      "final_candidate": {
+        "correct": 4,
+        "n": 8,
+        "answerable": 4,
+        "correct_positive": 2,
+        "correct_abstentions": 2
+      }
+    }
+  },
+  "untouched_problem_groups": [
+    {
+      "case": "迁移交底签字",
+      "before": "有据命中",
+      "after": "有据命中",
+      "cause": "原检索命中，问法未触发硬性检查"
+    },
+    {
+      "case": "设备清册签字",
+      "before": "无据错引",
+      "after": "无据错引",
+      "cause": "问法未触发校验，引用只有退回背景"
+    },
+    {
+      "case": "电子签名认证",
+      "before": "有据命中",
+      "after": "漏答",
+      "cause": "引文已有签署人及完成数字签名的记载，签名句式未被识别"
+    },
+    {
+      "case": "机构代表最终签署",
+      "before": "无据错引",
+      "after": "无据错引",
+      "cause": "句中说明签署页未回传且另一人签的是其他文件，现规则未触发"
+    },
+    {
+      "case": "单位前置的热值",
+      "before": "有据命中",
+      "after": "漏答",
+      "cause": "数值真实存在，计量基准在数值之前且正用复合单位，解析器拒绝了真证据"
+    },
+    {
+      "case": "合格品重量",
+      "before": "无据错引",
+      "after": "正确补证",
+      "cause": "原文只有件数，无法当作重量"
+    },
+    {
+      "case": "分表倍率",
+      "before": "有据命中",
+      "after": "有据命中",
+      "cause": "原检索命中倍率，问法未触发硬性检查"
+    },
+    {
+      "case": "运输方式对应的排放因子",
+      "before": "无据错引",
+      "after": "正确补证",
+      "cause": "铁路示例与公路运输、仓库用电不属于同一活动"
+    }
+  ],
+  "synthetic_http_panels": {
+    "calibration": {
+      "source_order": {
+        "correct": 0,
+        "denominator": 60
+      },
+      "ranked": {
+        "correct": 60,
+        "denominator": 60
+      },
+      "grounded_draft": {
+        "correct": 60,
+        "denominator": 60
+      }
+    },
+    "holdout": {
+      "source_order": {
+        "correct": 0,
+        "denominator": 60
+      },
+      "ranked": {
+        "correct": 60,
+        "denominator": 60
+      },
+      "grounded_draft": {
+        "correct": 60,
+        "denominator": 60
+      }
+    }
+  },
+  "latency_ms": {
+    "ranked_ms": {
+      "n": 636,
+      "p50_ms": 0.1617,
+      "p95_ms": 4.4777
+    },
+    "ranked_with_check_ms": {
+      "n": 636,
+      "p50_ms": 0.1704,
+      "p95_ms": 4.547
+    }
+  },
+  "timing_scope": "单机 CPU，106个问句各交替6次，636次/组。检索+可选的引用检查，未计入浏览器、网络、模型或人工成本。",
+  "remaining": [
+    "已交付版在补充20题中仍有2个无据问题错引，检索章节仍有错段。",
+    "自然人、角色和行为的关系，以及复合单位、主体和量纲绑定需要来源内的结构化表示。",
+    "通过所有合成API流程未能证明陌生合同的语义准确度。"
+  ],
+  "proposed_next": [
+    "在回答层区分可确认、有相关原文待复核、无依据，不能让待复核内容自动成为拜访或投标承诺。",
+    "将签署行为、承担方、自然人、状态及其原文偏移绑定到同一条证据；对定量项记录对象、数值、分子分母单位、适用范围和生效版本。",
+    "使用来源独立的合同和真实岗位标注盲验，分别公布无据错答、新增拒真和提交人工复核的比例，再决定是否启用硬性拦截。"
+  ]
+}

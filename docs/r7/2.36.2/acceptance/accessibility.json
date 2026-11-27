@@ -1,0 +1,44 @@
+{
+  "accessibility_tree": {
+    "table": "标包核查",
+    "column_headers": 4,
+    "lot_row_and_source_button": true,
+    "lot_cells_in_document_order": true,
+    "named_modal": true
+  },
+  "contrast": {
+    "dark": {
+      "lot": 14.35,
+      "gap": 7.93,
+      "source": 9.3,
+      "state": 10.42,
+      "primary": 9.11
+    },
+    "light": {
+      "lot": 15.15,
+      "gap": 6.24,
+      "source": 7.59,
+      "state": 6.68,
+      "primary": 7.31
+    }
+  },
+  "zoom": {
+    "method": "actual Chrome 200% default zoom on a disposable profile; restored",
+    "css_width": 640,
+    "screen_layout_width": 640,
+    "device_scale": 2,
+    "focused": true,
+    "visible_focus": true,
+    "uncovered": true
+  },
+  "dialog_keyboard_return": true,
+  "printed_revision": {
+    "physical_format": "A4",
+    "lot": "02",
+    "version": 1,
+    "quote_source_and_locator": true,
+    "workbench_controls_absent": true,
+    "pdf_bytes": 121299
+  },
+  "page_errors": 0
+}

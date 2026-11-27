@@ -1,0 +1,14 @@
+{
+  "pause_minutes_before": 360,
+  "pause_minutes_after": 360,
+  "visit_before": "2030-12-02",
+  "visit_after": "2030-12-04",
+  "missing_contract_view": true,
+  "independent_verification": "confirmed",
+  "renewal_history": [
+    "returned",
+    "accepted"
+  ],
+  "linked_opportunity_return": true,
+  "page_errors": 0
+}

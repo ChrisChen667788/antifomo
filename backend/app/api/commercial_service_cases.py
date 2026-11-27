@@ -1,0 +1,105 @@
+from uuid import UUID
+
+from fastapi import APIRouter, Request, Query
+from typing import Literal
+from app.services import commercial_service_queue as case_queue
+
+from app.api.commercial_service_pack import DB, Actor
+from app.schemas.commercial_service_cases import (
+    CreateCase,
+    Contract,
+    CaseEvent,
+    CaseReview,
+    Expansion,
+    CrmImport,
+    CrmSync,
+)
+from app.services import commercial_service_cases as service
+from app.services.commercial_business import _opportunity
+from app.services import commercial_service_sync as sync
+
+router = APIRouter(prefix="/api/commercial", tags=["commercial-service-cases"])
+base = "/opportunities/{oid}/service-cases"
+
+
+@router.get("/spaces/{space_id}/service-cases")
+def queue(
+    space_id: UUID,
+    db: DB,
+    actor: Actor,
+    request: Request,
+    limit: int | None = Query(None, ge=1, le=100),
+    cursor: str | None = Query(None, max_length=300),
+    view: Literal["all", "team", "mine", "overdue", "contract_overdue", "closed", "sales"] = "all",
+):
+    return {
+        **case_queue.page(db, actor, space_id, limit=limit, cursor=cursor, filter_by=view),
+        "crm_write_enabled": sync.eligible(getattr(request.app.state, "service_crm_adapter", None), space_id),
+    }
+
+
+@router.get(base)
+def listing(oid: UUID, db: DB, actor: Actor, request: Request):
+    opp = _opportunity(db, actor, oid)
+    return {
+        "items": service.cases(db, actor, opp.space_id, oid),
+        "crm_write_enabled": sync.eligible(
+            getattr(request.app.state, "service_crm_adapter", None), opp.space_id
+        ),
+    }
+
+
+@router.get("/opportunities/{oid}/service-contracts")
+def contracts(oid: UUID, db: DB, actor: Actor):
+    return {"items": service.contracts(db, actor, oid)}
+
+
+@router.post("/opportunities/{oid}/service-contracts")
+def save_contract(oid: UUID, cmd: Contract, db: DB, actor: Actor):
+    return service.save_contract(db, actor, oid, cmd)
+
+
+@router.post(base)
+def create(oid: UUID, cmd: CreateCase, db: DB, actor: Actor):
+    return service.create(db, actor, oid, cmd)
+
+
+@router.get(base + "/{cid}")
+def get(oid: UUID, cid: UUID, db: DB, actor: Actor):
+    return service.get(db, actor, oid, cid)
+
+
+@router.post(base + "/{cid}/events")
+def event(oid: UUID, cid: UUID, cmd: CaseEvent, db: DB, actor: Actor):
+    return service.write(db, actor, oid, cid, cmd, service.event)
+
+
+@router.post(base + "/{cid}/reviews")
+def review(oid: UUID, cid: UUID, cmd: CaseReview, db: DB, actor: Actor):
+    return service.write(db, actor, oid, cid, cmd, service.review)
+
+
+@router.post(base + "/{cid}/expansions")
+def expansion(oid: UUID, cid: UUID, cmd: Expansion, db: DB, actor: Actor):
+    return service.submit_candidate(db, actor, oid, cid, cmd)
+
+
+@router.post(base + "/{cid}/crm")
+def crm(
+    oid: UUID,
+    cid: UUID,
+    cmd: CrmImport | CrmSync,
+    db: DB,
+    actor: Actor,
+    request: Request,
+):
+    if isinstance(cmd, CrmSync):
+        return sync.sync(
+            db,
+            actor,
+            oid,
+            cid,
+            cmd,
+            getattr(request.app.state, "service_crm_adapter", None),
+        )
+    return service.write(db, actor, oid, cid, cmd, service.crm_import)

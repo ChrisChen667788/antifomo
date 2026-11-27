@@ -1,0 +1,394 @@
+"use client";
+
+import {
+  createContext,
+  Dispatch,
+  ReactNode,
+  SetStateAction,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+
+import { validQueueParam } from "./queue-preferences";
+
+const tabs = [
+  "today",
+  "intelligence",
+  "evidence",
+  "business",
+  "service",
+  "drafts",
+  "memory",
+  "profile",
+  "members",
+  "runs",
+  "migration",
+  "quality",
+  "outcomes",
+  "portfolio",
+  "pilot",
+];
+const sections = ["overview", "presales", "delivery", "history"];
+const tools = [
+  "plan",
+  "meetings",
+  "decision",
+  "library",
+  "memory",
+  "review",
+  "competitors",
+  "bid",
+  "delivery",
+  "service",
+  "fulfillment",
+  "coaching",
+];
+const ids = [
+  "opportunityId",
+  "assignmentId",
+  "caseId",
+  "bidId",
+  "rowId",
+  "signalId",
+] as const;
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export type WorkspaceRoute = {
+  tab: string;
+  section?: string;
+  tool?: string;
+} & Partial<Record<(typeof ids)[number], string>>;
+type Patch = Partial<WorkspaceRoute>;
+type Entry = {
+  route: WorkspaceRoute;
+  values: Map<string, unknown>;
+  focus?: string;
+  scroll: number;
+};
+const home: WorkspaceRoute = { tab: "today" };
+const message = "有尚未保存的修改。离开将放弃修改，取消可继续编辑。";
+function url() {
+  return new URL(window.location.href);
+}
+export function preferredSpace(allowed: string[]) {
+  const requested =
+    typeof window !== "undefined" && url().searchParams.get("space");
+  return (
+    (requested && allowed.includes(requested) && requested) || allowed[0] || ""
+  );
+}
+export function isNewLayoutEnabled(
+  space: string,
+  classic: boolean,
+  pilotSpaces: string | undefined,
+) {
+  const allowed = pilotSpaces
+    ?.split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return !classic && (!allowed?.length || allowed.includes(space));
+}
+function sanitize(input: Patch): WorkspaceRoute {
+  const out: WorkspaceRoute = {
+    tab: tabs.includes(input.tab ?? "") ? input.tab! : "today",
+  };
+  if (out.tab === "intelligence" && input.signalId)
+    out.signalId = input.signalId;
+  if (out.tab !== "business" || !input.opportunityId) return out;
+  for (const key of ids)
+    if (key !== "signalId" && input[key]) out[key] = input[key];
+  if (sections.includes(input.section ?? "")) out.section = input.section;
+  if (tools.includes(input.tool ?? "")) out.tool = input.tool;
+  return out;
+}
+function routeFromUrl(space: string) {
+  const params = url().searchParams;
+  if (params.has("space") && params.get("space") !== space) return home;
+  const route: Patch = {
+    tab:
+      params.get("tab") ??
+      (params.has("radar_view") ? "intelligence" : "today"),
+    section: params.get("section") ?? undefined,
+    tool: params.get("tool") ?? undefined,
+  };
+  for (const key of ids) {
+    const value = params.get(key);
+    if (value && uuid.test(value)) route[key] = value;
+  }
+  return sanitize(route);
+}
+function fresh(route: WorkspaceRoute): Entry {
+  return { route, values: new Map(), scroll: 0 };
+}
+const defaultEntry = fresh(home);
+class Navigation {
+  entry = defaultEntry;
+  space = "";
+  modern = false;
+  private epoch = "";
+  private index = 0;
+  private entries: Entry[] = [];
+  private listeners = new Set<() => void>();
+  readonly dirty = new Set<symbol>();
+  subscribe = (fn: () => void) => {
+    this.listeners.add(fn);
+    return () => {
+      this.listeners.delete(fn);
+    };
+  };
+  snapshot = () => this.entry;
+  private publish(entry: Entry) {
+    this.entry = entry;
+    for (const fn of this.listeners) fn();
+  }
+  canLeave = () => !this.dirty.size || window.confirm(message);
+  private write(mode: "push" | "replace", route: WorkspaceRoute) {
+    const location = url(),
+      params = location.searchParams;
+    const sameSpace = this.space && (!params.has("space") || params.get("space") === this.space);
+    for (const key of [...params.keys()])
+      if (
+        !(sameSpace && route.tab === "today" && params.getAll(key).length === 1 && validQueueParam(key, params.get(key))) &&
+        !(key === "layout" && ["classic", "stable"].includes(params.get(key) ?? "")) &&
+        !(
+          key === "radar_view" &&
+          route.tab === "intelligence" &&
+          ["all", "mine", "due", "stopped"].includes(params.get(key) ?? "")
+        )
+      )
+        params.delete(key);
+    if (uuid.test(this.space)) params.set("space", this.space);
+    params.set("tab", route.tab);
+    for (const key of ["section", "tool", ...ids] as const) {
+      const value = route[key];
+      if (value && (key === "section" || key === "tool" || uuid.test(value)))
+        params.set(key, value);
+    }
+    const state = {
+      ...window.history.state,
+      commercialEntry: { epoch: this.epoch, index: this.index },
+    };
+    window.history[mode === "push" ? "pushState" : "replaceState"](
+      state,
+      "",
+      location,
+    );
+  }
+  reset(space: string, modern: boolean, restore = false, route = home) {
+    if (this.modern && (!space || !modern)) {
+      this.space = "";
+      this.write("replace", home);
+    }
+    this.space = space;
+    this.modern = modern;
+    this.dirty.clear();
+    this.epoch = crypto.randomUUID();
+    this.index = 0;
+    this.repairPop = false;
+    const next = fresh(modern && restore ? routeFromUrl(space) : route);
+    this.entries = [next];
+    if (modern && space) this.write("replace", next.route);
+    this.publish(next);
+  }
+  private capture() {
+    this.entry.scroll = window.scrollY;
+    const key = document.activeElement?.closest<HTMLElement>(
+      "[data-return-focus]",
+    )?.dataset.returnFocus;
+    if (key) this.entry.focus = key;
+  }
+  private restore(entry: Entry) {
+    if (typeof requestAnimationFrame === "undefined") return;
+    let frames = 0;
+    const apply = () => {
+      if (this.entry !== entry) return;
+      const target =
+        entry.focus &&
+        [...document.querySelectorAll<HTMLElement>("[data-return-focus]")].find(
+          (node) => node.dataset.returnFocus === entry.focus,
+        );
+      if (!target && entry.focus && ++frames < 90) {
+        requestAnimationFrame(apply);
+        return;
+      }
+      (target || document.getElementById("commercial-content"))?.focus({
+        preventScroll: true,
+      });
+      if (window.scrollY !== entry.scroll) window.scrollTo(0, entry.scroll);
+    };
+    requestAnimationFrame(apply);
+  }
+  go = (patch: Patch, mode: "push" | "replace" = "push") => {
+    if (!this.modern || !this.space) return;
+    const prev = this.entry.route;
+    const changedTab = patch.tab !== undefined && patch.tab !== prev.tab;
+    const changedProject =
+      "opportunityId" in patch && patch.opportunityId !== prev.opportunityId;
+    const next = sanitize({
+      ...(changedTab || changedProject ? { tab: prev.tab } : prev),
+      ...patch,
+    });
+    if (JSON.stringify(prev) === JSON.stringify(next) || !this.canLeave())
+      return;
+    this.capture();
+    this.dirty.clear();
+    if (mode === "push") {
+      this.entries.splice(++this.index);
+    }
+    const entry = fresh(next);
+    // The radar shows its list beside the selected notice. Keep those controls
+    // for the new selection as well as the original Back entry.
+    if (prev.tab === "intelligence" && next.tab === prev.tab && next.signalId) {
+      for (const name of ["radar-section", "radar-kind", "radar-filter"]) {
+        if (this.entry.values.has(name))
+          entry.values.set(name, this.entry.values.get(name));
+      }
+    }
+    this.entries[this.index] = entry;
+    this.write(mode, next);
+    this.publish(entry);
+    this.restore(entry);
+  };
+  back = () => {
+    if (this.modern && this.index > 0) window.history.back();
+  };
+  backToQueue = () => {
+    const current = this.entry.route.opportunityId;
+    for (let i = this.index - 1; i >= 0; i--) {
+      if (!current || this.entries[i].route.opportunityId !== current) {
+        window.history.go(i - this.index);
+        return;
+      }
+    }
+    this.go({ tab: "business", opportunityId: undefined }, "replace");
+  };
+  get canBack() {
+    return this.index > 0;
+  }
+  private repairPop = false;
+  onPop = (event: PopStateEvent) => {
+    if (!this.modern || !this.space) return;
+    if (this.repairPop) {
+      this.repairPop = false;
+      return;
+    }
+    const marker = event.state?.commercialEntry;
+    if (marker?.epoch !== this.epoch || !this.entries[marker.index]) {
+      this.write("replace", this.entry.route);
+      return;
+    }
+    if (marker.index === this.index) return;
+    if (!this.canLeave()) {
+      this.repairPop = true;
+      window.history.go(this.index - marker.index);
+      return;
+    }
+    this.capture();
+    this.dirty.clear();
+    this.index = marker.index;
+    const entry = this.entries[this.index];
+    this.publish(entry);
+    this.restore(entry);
+  };
+}
+const Context = createContext<Navigation | null>(null);
+export function WorkspaceNavigationProvider({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const [store] = useState(() => new Navigation());
+  useEffect(() => {
+    const unload = (event: BeforeUnloadEvent) => {
+      if (store.dirty.size) {
+        event.preventDefault();
+        event.returnValue = "";
+      }
+    };
+    window.addEventListener("popstate", store.onPop);
+    window.addEventListener("beforeunload", unload);
+    return () => {
+      window.removeEventListener("popstate", store.onPop);
+      window.removeEventListener("beforeunload", unload);
+    };
+  }, [store]);
+  return <Context.Provider value={store}>{children}</Context.Provider>;
+}
+const noop = () => {};
+const emptySubscribe = () => noop;
+const emptySnapshot = () => defaultEntry;
+export function useWorkspaceNavigation() {
+  const store = useContext(Context);
+  const entry = useSyncExternalStore(
+    store?.subscribe ?? emptySubscribe,
+    store?.snapshot ?? emptySnapshot,
+    emptySnapshot,
+  );
+  return {
+    backToQueue: store?.backToQueue ?? noop,
+    canLeave: store?.canLeave ?? (() => true),
+    modern: store?.modern ?? false,
+    route: entry.route,
+    go: store?.go ?? noop,
+    back: store?.back ?? noop,
+    canBack: store?.canBack ?? false,
+  };
+}
+export function useNavigationSession() {
+  const store = useContext(Context);
+  if (!store) throw new Error("WorkspaceNavigationProvider required");
+  return store;
+}
+export function useReturnState<T>(
+  name: string,
+  initial: T | (() => T),
+): [T, Dispatch<SetStateAction<T>>] {
+  const store = useContext(Context);
+  const entry = useSyncExternalStore(
+    store?.subscribe ?? emptySubscribe,
+    store?.snapshot ?? emptySnapshot,
+    emptySnapshot,
+  );
+  const [local, setLocal] = useState<T>(initial);
+  const [, render] = useState(0);
+  const value =
+    store?.modern && entry.values.has(name)
+      ? (entry.values.get(name) as T)
+      : local;
+  const set = useCallback<Dispatch<SetStateAction<T>>>(
+    (update) => {
+      if (!store?.modern) {
+        setLocal(update);
+        return;
+      }
+      if (store.entry !== entry) return;
+      const previous = entry.values.has(name)
+        ? (entry.values.get(name) as T)
+        : local;
+      entry.values.set(
+        name,
+        typeof update === "function"
+          ? (update as (v: T) => T)(previous)
+          : update,
+      );
+      render((v) => v + 1);
+    },
+    [entry, local, name, store],
+  );
+  return [value, set];
+}
+export function useWorkspaceUnsaved(dirty: boolean) {
+  const store = useContext(Context),
+    key = useRef(Symbol());
+  useEffect(() => {
+    if (!store?.modern || !dirty) return;
+    const token = key.current;
+    store.dirty.add(token);
+    return () => {
+      store.dirty.delete(token);
+    };
+  }, [store, dirty]);
+}

@@ -1,0 +1,243 @@
+{
+  "environment": "authenticated disposable loopback",
+  "role_access": {
+    "seller": [
+      {
+        "tool": "plan",
+        "status": 200,
+        "read": "商机行动卡"
+      },
+      {
+        "tool": "meetings",
+        "status": 200,
+        "read": "会前准备"
+      },
+      {
+        "tool": "decision",
+        "status": 200,
+        "read": "基础投标决策单"
+      },
+      {
+        "tool": "library",
+        "status": 200,
+        "read": "方案资料"
+      },
+      {
+        "tool": "memory",
+        "status": 200,
+        "read": "上下文与已审阅经验"
+      },
+      {
+        "tool": "review",
+        "status": 200,
+        "read": "项目会审"
+      },
+      {
+        "tool": "competitors",
+        "status": 200,
+        "read": "客户竞品异议"
+      },
+      {
+        "tool": "bid",
+        "status": 200,
+        "read": "标包投标决策"
+      },
+      {
+        "tool": "delivery",
+        "status": 200,
+        "read": "交付项目"
+      },
+      {
+        "tool": "service",
+        "status": 200,
+        "read": "工单与回访"
+      },
+      {
+        "tool": "fulfillment",
+        "status": 200,
+        "read": "履约与续约"
+      }
+    ],
+    "delivery": [
+      {
+        "tool": "plan",
+        "status": 200,
+        "read": "商机行动卡"
+      },
+      {
+        "tool": "meetings",
+        "status": 200,
+        "read": "会前准备"
+      },
+      {
+        "tool": "decision",
+        "status": 200,
+        "read": "基础投标决策单"
+      },
+      {
+        "tool": "library",
+        "status": 200,
+        "read": "方案资料"
+      },
+      {
+        "tool": "memory",
+        "status": 200,
+        "read": "上下文与已审阅经验"
+      },
+      {
+        "tool": "review",
+        "status": 200,
+        "read": "项目会审"
+      },
+      {
+        "tool": "competitors",
+        "status": 200,
+        "read": "客户竞品异议"
+      },
+      {
+        "tool": "bid",
+        "status": 200,
+        "read": "标包投标决策"
+      },
+      {
+        "tool": "delivery",
+        "status": 200,
+        "read": "交付项目"
+      },
+      {
+        "tool": "service",
+        "status": 200,
+        "read": "工单与回访"
+      },
+      {
+        "tool": "fulfillment",
+        "status": 200,
+        "read": "履约与续约"
+      }
+    ],
+    "service": [
+      {
+        "tool": "plan",
+        "status": 200,
+        "read": "商机行动卡"
+      },
+      {
+        "tool": "meetings",
+        "status": 200,
+        "read": "会前准备"
+      },
+      {
+        "tool": "decision",
+        "status": 200,
+        "read": "基础投标决策单"
+      },
+      {
+        "tool": "library",
+        "status": 200,
+        "read": "方案资料"
+      },
+      {
+        "tool": "memory",
+        "status": 200,
+        "read": "上下文与已审阅经验"
+      },
+      {
+        "tool": "review",
+        "status": 200,
+        "read": "项目会审"
+      },
+      {
+        "tool": "competitors",
+        "status": 200,
+        "read": "客户竞品异议"
+      },
+      {
+        "tool": "bid",
+        "status": 200,
+        "read": "标包投标决策"
+      },
+      {
+        "tool": "delivery",
+        "status": 200,
+        "read": "交付项目"
+      },
+      {
+        "tool": "service",
+        "status": 200,
+        "read": "工单与回访"
+      },
+      {
+        "tool": "fulfillment",
+        "status": 200,
+        "read": "履约与续约"
+      }
+    ],
+    "sa": [
+      {
+        "tool": "plan",
+        "status": 200,
+        "read": "商机行动卡"
+      },
+      {
+        "tool": "meetings",
+        "status": 200,
+        "read": "会前准备"
+      },
+      {
+        "tool": "decision",
+        "status": 200,
+        "read": "基础投标决策单"
+      },
+      {
+        "tool": "library",
+        "status": 200,
+        "read": "方案资料"
+      },
+      {
+        "tool": "memory",
+        "status": 200,
+        "read": "上下文与已审阅经验"
+      },
+      {
+        "tool": "review",
+        "status": 200,
+        "read": "项目会审"
+      },
+      {
+        "tool": "competitors",
+        "status": 200,
+        "read": "客户竞品异议"
+      },
+      {
+        "tool": "bid",
+        "status": 200,
+        "read": "标包投标决策"
+      },
+      {
+        "tool": "delivery",
+        "status": 200,
+        "read": "交付项目"
+      },
+      {
+        "tool": "service",
+        "status": 200,
+        "read": "工单与回访"
+      },
+      {
+        "tool": "fulfillment",
+        "status": 200,
+        "read": "履约与续约"
+      }
+    ]
+  },
+  "practice": {
+    "package": "02",
+    "role": "sa",
+    "pinned_clause": true,
+    "gaps": 3,
+    "debrief_and_assignment_readback": true,
+    "same_command_replay": true,
+    "matching_assignments": 1
+  },
+  "page_errors": 0
+}

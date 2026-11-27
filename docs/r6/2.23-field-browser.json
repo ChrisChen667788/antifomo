@@ -1,0 +1,11 @@
+{
+  "scope": "Isolated signed-in Chromium, programmatic source publication, synthetic accounts and sources",
+  "signed_in_role": "assigned bid reviewer",
+  "quote_from_initial_source": "200万元",
+  "paragraph": 4,
+  "confirmed_fields": 1,
+  "requested_fields": 1,
+  "stale_after_external_correction": 2,
+  "production_identity": false,
+  "wechat_touched": false
+}

@@ -1,0 +1,342 @@
+{
+  "status": "passed",
+  "date": "2026-11-01T16:51:08.901Z",
+  "url": "http://127.0.0.1:3038/commercial/preview/r4",
+  "synthetic": true,
+  "headless": true,
+  "desktop_mouse_used": false,
+  "development_overlay_hidden_for_capture": true,
+  "external_service_validation": false,
+  "wechat": "deferred by user",
+  "checks": [
+    {
+      "name": "radar no-results clears stale detail and reset restores signals",
+      "status": "passed"
+    },
+    {
+      "name": "research-only feedback visible and preserved across navigation",
+      "status": "passed"
+    },
+    {
+      "name": "all six preserved action cards appear",
+      "status": "passed"
+    },
+    {
+      "name": "sales and presales coaching differs in concrete questions",
+      "status": "passed"
+    },
+    {
+      "name": "preparation checklist persists across navigation",
+      "status": "passed"
+    },
+    {
+      "name": "action queue deduplicates and can be read from Today",
+      "status": "passed"
+    },
+    {
+      "name": "amendment keeps clarification deadline distinct from bid deadline",
+      "status": "passed"
+    },
+    {
+      "name": "native evidence dialog traps focus and Escape restores invoker",
+      "status": "passed"
+    },
+    {
+      "name": "delivery change draft does not overwrite unapproved baseline",
+      "status": "passed"
+    },
+    {
+      "name": "service reflection draft persists across navigation without publishing",
+      "status": "passed"
+    },
+    {
+      "name": "memory re-review updates visible status and preserves private boundary",
+      "status": "passed"
+    },
+    {
+      "name": "review return requires reason and acceptance remains internal",
+      "status": "passed"
+    },
+    {
+      "name": "all 12 mobile pages have no document horizontal overflow at 390 px",
+      "status": "passed"
+    },
+    {
+      "name": "all four mobile tables have named focusable regions, visible scroll hints and ArrowRight scrolling",
+      "status": "passed"
+    },
+    {
+      "name": "five key pages have no document horizontal overflow at 800 px",
+      "status": "passed"
+    },
+    {
+      "name": "five key pages have no document horizontal overflow at 1024 px",
+      "status": "passed"
+    },
+    {
+      "name": "refresh resets all prototype state",
+      "status": "passed"
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "01-today-desktop.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "height": 1213
+    },
+    {
+      "name": "02-radar-desktop.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "height": 1050
+    },
+    {
+      "name": "03-six-action-cards-desktop.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "height": 1576
+    },
+    {
+      "name": "04-sales-coach-desktop.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "height": 1596
+    },
+    {
+      "name": "05-presales-coach-desktop.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "height": 1596
+    },
+    {
+      "name": "06-bid-strategy-desktop.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "height": 1958
+    },
+    {
+      "name": "07-delivery-desktop.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "height": 1670
+    },
+    {
+      "name": "08-service-desktop.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "height": 1446
+    },
+    {
+      "name": "09-knowledge-desktop.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "height": 1086
+    },
+    {
+      "name": "10-council-desktop.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "height": 1050
+    },
+    {
+      "name": "11-memory-desktop.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "height": 1050
+    },
+    {
+      "name": "12-review-desktop.png",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "height": 1050
+    },
+    {
+      "name": "13-today-mobile.png",
+      "width": 390,
+      "scrollWidth": 390,
+      "height": 2159
+    },
+    {
+      "name": "14-radar-mobile.png",
+      "width": 390,
+      "scrollWidth": 390,
+      "height": 1699
+    },
+    {
+      "name": "15-six-action-cards-mobile.png",
+      "width": 390,
+      "scrollWidth": 390,
+      "height": 3083
+    },
+    {
+      "name": "16-sales-coach-mobile.png",
+      "width": 390,
+      "scrollWidth": 390,
+      "height": 2517
+    },
+    {
+      "name": "17-presales-coach-mobile.png",
+      "width": 390,
+      "scrollWidth": 390,
+      "height": 2501
+    },
+    {
+      "name": "18-bid-strategy-mobile.png",
+      "width": 390,
+      "scrollWidth": 390,
+      "height": 3285
+    },
+    {
+      "name": "19-delivery-mobile.png",
+      "width": 390,
+      "scrollWidth": 390,
+      "height": 2746
+    },
+    {
+      "name": "20-service-mobile.png",
+      "width": 390,
+      "scrollWidth": 390,
+      "height": 2717
+    },
+    {
+      "name": "21-knowledge-mobile.png",
+      "width": 390,
+      "scrollWidth": 390,
+      "height": 1800
+    },
+    {
+      "name": "22-council-mobile.png",
+      "width": 390,
+      "scrollWidth": 390,
+      "height": 1368
+    },
+    {
+      "name": "23-memory-mobile.png",
+      "width": 390,
+      "scrollWidth": 390,
+      "height": 1135
+    },
+    {
+      "name": "24-review-mobile.png",
+      "width": 390,
+      "scrollWidth": 390,
+      "height": 1446
+    }
+  ],
+  "responsive_checks": [
+    {
+      "page": "今日推进",
+      "width": 800,
+      "scrollWidth": 800,
+      "status": "passed"
+    },
+    {
+      "page": "新人作战手册",
+      "width": 800,
+      "scrollWidth": 800,
+      "status": "passed"
+    },
+    {
+      "page": "投标策略",
+      "width": 800,
+      "scrollWidth": 800,
+      "status": "passed"
+    },
+    {
+      "page": "交付与验收",
+      "width": 800,
+      "scrollWidth": 800,
+      "status": "passed"
+    },
+    {
+      "page": "服务与复盘",
+      "width": 800,
+      "scrollWidth": 800,
+      "status": "passed"
+    },
+    {
+      "page": "今日推进",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "status": "passed"
+    },
+    {
+      "page": "新人作战手册",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "status": "passed"
+    },
+    {
+      "page": "投标策略",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "status": "passed"
+    },
+    {
+      "page": "交付与验收",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "status": "passed"
+    },
+    {
+      "page": "服务与复盘",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "status": "passed"
+    }
+  ],
+  "mobile_table_checks": [
+    {
+      "name": "two-week plan",
+      "role": "region",
+      "label": "可横向滚动的数据表",
+      "tabIndex": 0,
+      "focused": true,
+      "clientWidth": 312,
+      "scrollWidth": 360,
+      "hint": "\"横向滑动查看完整表格 →\"",
+      "arrow_right_scroll_left": 3,
+      "status": "passed"
+    },
+    {
+      "name": "qualification matrix",
+      "role": "region",
+      "label": "可横向滚动的数据表",
+      "tabIndex": 0,
+      "focused": true,
+      "clientWidth": 312,
+      "scrollWidth": 386,
+      "hint": "\"横向滑动查看完整表格 →\"",
+      "arrow_right_scroll_left": 2,
+      "status": "passed"
+    },
+    {
+      "name": "delivery responsibility matrix",
+      "role": "region",
+      "label": "可横向滚动的数据表",
+      "tabIndex": 0,
+      "focused": true,
+      "clientWidth": 312,
+      "scrollWidth": 370,
+      "hint": "\"横向滑动查看完整表格 →\"",
+      "arrow_right_scroll_left": 3,
+      "status": "passed"
+    },
+    {
+      "name": "competitive comparison",
+      "role": "region",
+      "label": "可横向滚动的数据表",
+      "tabIndex": 0,
+      "focused": true,
+      "clientWidth": 312,
+      "scrollWidth": 370,
+      "hint": "\"横向滑动查看完整表格 →\"",
+      "arrow_right_scroll_left": 3,
+      "status": "passed"
+    }
+  ],
+  "page_errors": [],
+  "blocked_requests": [],
+  "finished_at": "2026-11-01T16:51:18.432Z"
+}

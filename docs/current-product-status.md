@@ -1,18 +1,31 @@
 # Anti-FOMO Current Product Status
 
-Updated: 2026-10-02
+> **2026-11-27 · Commercial workbench R8** connects authorized intake and search with project research, visits, delivery, renewal, product decisions and portfolio review. [Ten business milestones and local verification](r8/README.md).
+
+Updated: 2026-11-27
 
 This is the canonical status page for public documentation. The repository is an active local-first development prototype. A working route, test result, preview, or generated artifact does not by itself establish production readiness, customer acceptance, or a signed commercial deployment.
 
 ## Current line
 
-- **Implemented development scope:** `2.10.3–2.11.8-development`, plus the `2.12.0` PR-A schema/state subset.
-- **2.12.0 status:** The Task Envelope PR-A schema/state subset is implemented as `local_implementation` in [GitHub PR #12](https://github.com/ChrisChen667788/antifomo/pull/12). The GitHub PR state records its merge outcome; source integration does not make 2.12.0 complete or released. The execution flag defaults off, and PR-A has no executor or callback sender.
+- **Current business milestones** — R8 adds 2.37.1 through 2.46.2 in ten pairs. Use the authenticated workbench and a permitted team space. The 2.36.1/2.36.2 labels identify visual layouts. [Milestones, release boundaries and test evidence](r8/README.md).
+
+- **Implemented workbench** — The authenticated workspace reached 2.36.1 locally. The previous milestone records isolated role, accessibility, permission and workflow checks. [Implementation, screenshots and limits](r7/2.36.1/implementation.md).
+- **Current workbench candidate** — 2.36.2 is implemented behind an explicit space rollout on the signed-in route. The local engineering and browser evidence, stable/classic rollback and outstanding participant acceptance are recorded in the [implementation log](r7/2.36.2/implementation.md). [Design](r7/2.36.2/README.md) · [Tasks and field criteria](r7/2.36.2/delivery.md).
+- **Iteration plans** — The [R8 plan](r8/iteration-plan.md) defines the next twenty increments. The [R7 plan](r7/iteration-plan.md) defines ten milestones from 2.27 to 2.36. The [R6 plan](r6/iteration-plan.md) adds fifteen items across 2.22–2.26. The [R5 iteration plan](./r5/iteration-plan.md) assigns 41 tasks across 2.12–2.21. The [legacy capability contract](./r4/legacy-capability-contract.md) carries forward the six action cards, newcomer visit preparation, bid strategy and two-week plan. The original 44 R4 packages are mapped in [the task register](./r5/tasks.json).
+- **Current UI** — The team entry at `/commercial` and both generations of preview use blue/white or night black according to the active theme. The synthetic [R5 walkthrough](./r5/README.md) at `/commercial/preview/r5` demonstrates follow-up assignment from a meeting, queue filtering and task completion within one page session. `/commercial/preview/r4` is a compatibility route. The R3 preview is at `/commercial/preview`. See [R5 checks](./r5/ui/r5-ui-check.json) and [historical R4 progress](./r4/development-progress.json).
+
+- **Current local development** — The working tree on `codex/r3-commercial-212-214` implements the business milestones through 2.46.2 with the stable 2.36.1 layout and opt-in 2.36.2 candidate. [R8 engineering evidence](r8/README.md). [R7 engineering evidence](r7/README.md) · [Prior engineering and rehearsal evidence](r6/README.md) · [Unresolved field acceptance](r6/historical-backlog.md). [Cross-role results and open field acceptance](./r5/2.18-2.21-core-feedback.md). The authenticated route is `/commercial` and the migration head is `20261118_0048`. [Engineering and role acceptance evidence](./r5/development-status.md) · [Operator quickstart](./r5/team-quickstart.md).
+- **2.12 scope:** trusted identity/space ACL, organization profiles, reviewed drafts and durable CommercialRun stages with SQL LangGraph checkpoints. This new runtime reuses TaskEnvelope receipts. Legacy single-user queues are retained; unported legacy execution endpoints are denied in team mode. This is an explicit R3 migration boundary, not a claim that every historical queue was rebuilt.
+- **2.13–2.14 scope:** bounded registered sources, revision/span evidence, policy/procurement views, stable customer accounts, human-owned opportunities/actions, evidence-linked diagnosis, explainable priority intervals, procurement deadline correction and today's queue. Three static official-site templates have synthetic contract tests; live availability remains separate.
+- **MemOS/Memmy:** optional adapters, private recall, approved shared experience and source/review revocation are implemented. Export is disabled by default. Protocol fixtures are not real-provider acceptance or measured sales-quality uplift.
+- **Source distribution.** The commercial R8 workbench uses business milestones 2.37–2.46. The package manifest remains at `2.9.5`. Source, README media and synthetic acceptance evidence are distributed through the [GitHub repository](https://github.com/ChrisChen667788/antifomo) and the [ModelScope mirror](https://modelscope.cn/models/haozi667788/antifomo).
+- **WeChat test policy:** from 2026-10-30, all WeChat-related tests are deferred at the user's request; the desktop agent stays disabled. Use `npm run check:commercial` for the recorded non-WeChat check selection. Deferred coverage is not a pass.
 - **Release baseline:** `baseline_hybrid`.
 - **Release promotion:** `blocked` until independent retrieval review, human review/qrels, expert calibration, blind evaluation, customer acceptance, production Skill/connector governance, and final Office/visual/security/performance/recovery evidence are complete.
 - **Evidence control plane and launch kit:** [PR #11](https://github.com/ChrisChen667788/antifomo/pull/11). Its GitHub status records the merge outcome; source-code integration into `main` is separate from release or production approval.
 - **Source-monitor snapshot:** The [2026-09-22 review packet](./competitive-source-review-2026-09-22.md) records 12 successful local captures, one failed capture and the remaining source-by-source assessment in [issue #10](https://github.com/ChrisChen667788/antifomo/issues/10). Fresh source observations do not accept historical claims or changed comparison baselines.
-- **Verified CI snapshot:** [Run 35721207545](https://github.com/ChrisChen667788/antifomo/actions/runs/35721207545) passed `check`, `smoke`, and `focus-e2e` for commit `42bfd23`. Consult the PR checks for later commits; this result does not approve a release.
+- **Historical verified CI snapshot (not revalidated for R3-M1):** [Run 35721207545](https://github.com/ChrisChen667788/antifomo/actions/runs/35721207545) passed `check`, `smoke`, and `focus-e2e` for commit `42bfd23`. Consult the PR checks for later commits; this result does not approve a release.
 
 ## Evidence legend
 
@@ -20,6 +33,7 @@ This is the canonical status page for public documentation. The repository is an
 | --- | --- |
 | `local_implementation` | Code exists in this checkout and has a reproducible test or inspection path. |
 | `demo` | A local route, fixture, screenshot, animation, or preview demonstrates a path. |
+| `design_preview` | A synthetic interactive UI illustrates a target workflow; planned backend behavior and business acceptance remain separate. |
 | `synthetic_benchmark` | A fixed or generated dataset/benchmark result; it is not a customer or production metric. |
 | `vendor_claim` | A product/vendor page or investor communication claim. |
 | `human_acceptance` | An attributable reviewer accepted a specific version and artifact. |
@@ -32,12 +46,18 @@ Marketing pages must name the highest applicable label beside every metric or ou
 
 | Surface | Status | Evidence boundary |
 | --- | --- | --- |
+| R5 commercial lifecycle preview | `demo` / `design_preview` | The task queue and guided visit flow run against synthetic local state. Bid, delivery and service illustrate the proposed journey. See [screens and test scope](./r5/README.md). |
+| R6 authenticated commercial workbench | `local_implementation` + `synthetic_benchmark` | Tender correction and field review, source-bound sales prep, fixed service contracts, and separate capability assessments. [Engineering and rehearsal evidence](r6/README.md). |
+| R5 authenticated commercial workbench | `local_implementation` | Project-scoped playbooks, assignments, visits, knowledge, review, bidding, delivery and Word/Markdown service handover. The [current test evidence](./r5/development-status.md) includes SQLite and PostgreSQL exercises. Real customer sign-off and provider quality are pending. |
+| R3 commercial workbench | `local_implementation` + `synthetic_benchmark` | Identity/ACL, durable stages, sources/evidence, opportunity and draft-review flow. See dated R3 receipts; no human UAT or production acceptance is inferred. |
+| Optional MemOS / Memmy adapters | `local_implementation` | Scoped protocol fixtures and revocation tests; real-provider quality/cost/latency and four-arm comparison remain unmeasured. |
 | WeChat/web/file intake and source diagnostics | `local_implementation` + `demo` | Collector fixtures, tests, and local screenshots; third-party source availability varies. |
+| WeChat incremental source/evidence foundation (`WX-0`/`WX-A`) | `local_implementation` on development branch | The branch makes access-limited/needs-body and model-degraded states explicit; defaults external reader proxy off; separates exact raw assets from cleaned Item projections; canonicalizes persisted WeChat URLs; adds refreshable desktop checkpoints; and records source identity, retained-immutable raw/revision/span/transform receipts. Parent deletion remains available for governed erasure. It has no official personal-Favorites API, enterprise WeChat connector PoC, stage-job queue, strict claim-to-span Card Factory v2, merge/release, or external acceptance. |
 | Retrieval, evidence ledger, compare and report workflow | `local_implementation` + `demo` | Local tests and evidence receipts; independent retrieval/customer review remains open. |
 | Architecture readiness and solution architect workbench | `local_implementation` + `demo` | Generated blueprints and UI paths; not a customer-approved architecture. |
 | Office/visual evidence receipts | `local_implementation` | Local hashes and render receipts; they do not replace named human/customer acceptance. |
-| Task Envelope PR-A schema/state subset | `local_implementation` | Proposal, frozen digest, budget/scope digest binding, append-only approval/receipt, revocation and model-profile contracts exist in the local API. PR-A has no executor; the reserved execution flag defaults off but does not gate proposal/control calls. Approver, actor and scope values are caller-supplied strings without a trusted identity or permission policy, so an `approved` record is not proof of human authorization. |
-| WorkBuddy bridge | `local_implementation` | Local compatibility webhook and CodeBuddy CLI bridge. Signature checking is conditional: an empty secret bypasses it. The webhook directly executes supported export task types and can send a result to a request-supplied or configured callback URL. There is no universal human-approval gate; health/CLI detection does not prove native Tencent WorkBuddy interoperability. |
+| Legacy Task Envelope PR-A schema/state subset | `local_implementation` | Proposal, frozen digest, budget/scope digest binding, append-only approval/receipt, revocation and model-profile contracts exist in the local API. PR-A has no executor; the reserved execution flag defaults off but does not gate proposal/control calls. Approver, actor and scope values are caller-supplied strings without a trusted identity or permission policy, so an `approved` record is not proof of human authorization. |
+| Legacy WorkBuddy bridge (denied in team mode) | `local_implementation` | Local compatibility webhook and CodeBuddy CLI bridge. Signature checking is conditional: an empty secret bypasses it. The webhook directly executes supported export task types and can send a result to a request-supplied or configured callback URL. There is no universal human-approval gate; health/CLI detection does not prove native Tencent WorkBuddy interoperability. |
 | Animated marketing assets | `demo` | Conceptual SVG plus a historical local-UI screenshot montage. Asset manifests identify source version and render provenance; neither is live telemetry or evidence of the current release's behavior. |
 
 ## Visual evidence status
@@ -48,4 +68,4 @@ Marketing pages must name the highest applicable label beside every metric or ou
 
 ## Next decision
 
-The next implementation step is PR-B: adapt the WorkBuddy webhook, `POST /api/tasks`, and Focus Assistant action path to create proposals, register callback intent without secrets, and fail closed until a current approval passes an authenticated permission policy. PR-C then updates the Web surfaces for proposal/review/receipt states. The [ten-version engineering plan](./workbuddy-integration-plan-2026-09-18.md) and [WorkBuddy research report](./workbuddy-deep-dive-2026-09-18.md) remain the governing scope. New planner, connector, scheduler and desktop-action paths must remain read-only proposal or fail-closed until their version gates pass. The legacy export paths still retain direct execution, and WorkBuddy retains its conditional signature check and callback behavior, so PR-A and 2.12.0 as a whole are not complete.
+Use the [R5 role walkthrough](./r5/team-quickstart.md) for the real sales, presales, delivery and service pilot. Register actual results in the [acceptance sheet](./r5/2.14-岗位验收.md). Service cases, follow-up and renewal candidates are available. The 2.20 quality board and 2.21 pilot archive use real workspace permissions. See the [source handoff](./r5/2.21-ai-handoff.md). Live provider comparison and production promotion have separate acceptance gates.

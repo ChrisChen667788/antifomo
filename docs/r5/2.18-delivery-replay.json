@@ -1,0 +1,51 @@
+{
+  "milestone": "2.18",
+  "architecture_scenarios": 30,
+  "selected_routes": {
+    "process": 10,
+    "data": 10,
+    "ai": 10
+  },
+  "measurements_without_observations": 30,
+  "unsupported_measurement_http": 422,
+  "three_role_handoff": "passed",
+  "initial_stage": "first deal set to won in isolated fixture after testing pre-win rejection",
+  "handover_checks": [
+    "return and resubmit one item",
+    "accept handoff",
+    "approve scope change",
+    "freeze internal baseline",
+    "reject customer export of internal data",
+    "only designated service owner can accept open issue"
+  ],
+  "export": {
+    "formats": [
+      "Markdown",
+      "DOCX"
+    ],
+    "same_snapshot_digest": true,
+    "deterministic_docx": true,
+    "shared_content": [
+      "rollback",
+      "metric unit",
+      "open issue",
+      "commitment",
+      "digest"
+    ],
+    "render_tool": "headless LibreOffice",
+    "pdf_text_readback": true,
+    "pdf_pages": 1,
+    "document_profile_pdf_pages": {
+      "solution": 1,
+      "poc": 1,
+      "acceptance": 1,
+      "operations": 1
+    },
+    "document_profile_digests_distinct": true,
+    "historical_revision_export_verified": true,
+    "service_pack_revision": 2
+  },
+  "human_signatories": 0,
+  "measured_customer_pocs": 0,
+  "customer_acceptance": "pending"
+}

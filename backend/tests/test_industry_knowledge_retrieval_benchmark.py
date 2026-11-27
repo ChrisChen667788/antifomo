@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from types import SimpleNamespace
 
 from app.services import industry_knowledge_retrieval_benchmark as benchmark
 
@@ -191,7 +192,15 @@ def test_completed_human_review_and_real_rerank_can_promote_candidate(tmp_path, 
     )
     _configure_ready_knowledge_base(tmp_path, monkeypatch)
 
+    # This fixture exercises the promotion rules. Time its synthetic queries in
+    # simulated seconds so scheduler jitter cannot rank a pair of dict lookups.
+    elapsed_seconds = 0.0
+    latency_ms = {"baseline_hybrid": 10, "prefilter_weighted_hybrid": 12, "prefilter_weighted_rerank": 20}
+    monkeypatch.setattr(benchmark, "time", SimpleNamespace(perf_counter=lambda: elapsed_seconds))
+
     def fake_search(_library_dir, *, query, strategy, **_kwargs):
+        nonlocal elapsed_seconds
+        elapsed_seconds += latency_ms[strategy] / 1000
         document_id = "doc-a" if "政务" in query else "doc-b"
         snippet = query if strategy != "baseline_hybrid" else query.split(" ")[0]
         return {
@@ -213,6 +222,22 @@ def test_completed_human_review_and_real_rerank_can_promote_candidate(tmp_path, 
     assert result["promotion"]["decision"] == "promote"
     assert result["promotion"]["candidate_strategy"] == "prefilter_weighted_rerank"
     assert result["promotion"]["completed_human_review_case_count"] == 6
+    assert {arm["strategy"]: benchmark._metric_map(arm)["latency_ms"] for arm in result["arms"]} == latency_ms
+
+    # The same judgments and retrieval results must lose to the other eligible
+    # candidate once the reranker exceeds twice the baseline, even by 1 µs.
+    latency_ms["prefilter_weighted_rerank"] = 20.001
+    slower = benchmark.run_industry_knowledge_retrieval_benchmark(
+        dataset_path=dataset_path,
+        artifact_path=tmp_path / "result.json",
+        review_path=review_path,
+        persist=False,
+    )
+    assert slower["benchmark_digest"] == result["benchmark_digest"]
+    assert slower["promotion"]["completed_human_review_case_count"] == 6
+    assert slower["promotion"]["decision"] == "promote"
+    assert slower["promotion"]["candidate_strategy"] == "prefilter_weighted_hybrid"
+    assert {arm["strategy"]: benchmark._metric_map(arm)["latency_ms"] for arm in slower["arms"]} == latency_ms
 
 
 def test_completed_scores_without_report_artifacts_cannot_be_promoted(tmp_path, monkeypatch) -> None:

@@ -1,0 +1,51 @@
+{
+  "decision": "deferred_by_user",
+  "recorded_at": "2026-11-19T11:49:10+08:00",
+  "reason": "出差期间电脑需要合盖。由项目负责人另行确定恢复日期。",
+  "reconfirmed_on": "2026-11-24",
+  "restart_at": null,
+  "automatic_restart_scheduled": false,
+  "checks": {
+    "both_trial_processes_stopped": true,
+    "both_archive_processes_stopped": true,
+    "both_process_scoped_power_assertions_released": true,
+    "automatic_recovery_monitor_stopped": true
+  },
+  "profiles": {
+    "2.20": {
+      "status": "deferred_by_user",
+      "target_seconds": 86400,
+      "last_checkpoint_at": "2026-11-19T03:47:35.943831+00:00",
+      "archived_cycles_all_segments": 829,
+      "historical_segments": 15,
+      "last_segment_seconds": 240.01,
+      "longest_continuous_seconds": 35225.35,
+      "checkpoint_sqlite_quick_check": {
+        "observations.sqlite": "ok",
+        "runtime.sqlite": "ok"
+      },
+      "checkpoint_slot": "b",
+      "runtime_when_stopped": "interrupted",
+      "terminal_24h_receipt_present": false,
+      "prior_30m_status": "passed"
+    },
+    "2.21": {
+      "status": "deferred_by_user",
+      "target_seconds": 86400,
+      "last_checkpoint_at": "2026-11-19T03:47:12.136238+00:00",
+      "archived_cycles_all_segments": 766,
+      "historical_segments": 16,
+      "last_segment_seconds": 240.06,
+      "longest_continuous_seconds": 35225.26,
+      "checkpoint_sqlite_quick_check": {
+        "observations.sqlite": "ok",
+        "runtime.sqlite": "ok"
+      },
+      "checkpoint_slot": "b",
+      "runtime_when_stopped": "interrupted",
+      "terminal_24h_receipt_present": false,
+      "prior_30m_status": "passed"
+    }
+  },
+  "resume": "Return to the same frozen version. Demand 86400 consecutive real seconds with a 125-second maximum heartbeat gap. Earlier segments remain historical evidence."
+}

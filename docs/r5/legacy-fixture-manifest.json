@@ -1,0 +1,68 @@
+{
+  "milestone": "2.12",
+  "sample_scope": "Synthetic report and personal Focus records. Screens compare the repository historical Focus UI and the R4 synthetic commercial preview. No customer files or model calls.",
+  "compiler": "app.services.research.action_cards.build_research_action_cards",
+  "runtime": {
+    "python": "3.11.2",
+    "pydantic": "2.12.5",
+    "sqlalchemy": "2.0.48",
+    "alembic": "1.18.4"
+  },
+  "samples": [
+    {
+      "sample": "formal",
+      "path": "backend/tests/fixtures/commercial_legacy/formal-report.json",
+      "sha256": "d32b4afb3c846aaf7b635628c3244961b7a7b777fc83562555871e9ba7ff5cd2",
+      "formal_allowed": true,
+      "card_types": [
+        "buyer_entry",
+        "solution_differentiation",
+        "project_timing",
+        "visit_sequence",
+        "ecosystem_bridge",
+        "two_week_attack_plan"
+      ],
+      "compiled_sha256": "5b1dce16007d461ed4676a1d7b8118b778a008a25f8a6816a2b90d3de15bdf88"
+    },
+    {
+      "sample": "recovery",
+      "path": "backend/tests/fixtures/commercial_legacy/recovery-report.json",
+      "sha256": "94da7145697ec3815ca5c534061c3d22b3a2c9fc6742cd0ce9215ca0e8433bd6",
+      "formal_allowed": false,
+      "card_types": [
+        "evidence_recovery"
+      ],
+      "compiled_sha256": "9bf51e2888c024f2b785a574a00d0103aa3c12c72238fe5de2217b82e07a607d"
+    },
+    {
+      "sample": "focus",
+      "path": "backend/tests/fixtures/commercial_legacy/focus-reference.json",
+      "sha256": "575d04e05130b10bfe1c92861e5a046318caf755953a03702c0d39e0cd4c26fb"
+    },
+    {
+      "sample": "legacy_focus_screen",
+      "path": "docs/assets/screenshots/focus-session-workspace.png",
+      "sha256": "3b3d1e9297520b2af613e8a83f126eac7bc1e93480a1bbeb7bc4498707041d69"
+    },
+    {
+      "sample": "six_card_screen",
+      "path": "docs/r4/ux/evidence/03-six-action-cards-desktop.png",
+      "sha256": "22251eac8e88c79187f2f6df2f0149408df323fb85d0bdb3d56ecbe91dcbd1b3"
+    },
+    {
+      "sample": "sales_visit_screen",
+      "path": "docs/r4/ux/evidence/04-sales-coach-desktop.png",
+      "sha256": "080734692d3e8b483df720216859287c608362a8a94084d54d2230f81192e9b4"
+    },
+    {
+      "sample": "presales_visit_screen",
+      "path": "docs/r4/ux/evidence/05-presales-coach-desktop.png",
+      "sha256": "aacf92dc8435a87ab1ad5426839acc43cf1c0445d0b45905fb7825a9e34a290f"
+    },
+    {
+      "sample": "bid_screen",
+      "path": "docs/r4/ux/evidence/06-bid-strategy-desktop.png",
+      "sha256": "faf083d710ca89aeb42be0887796e6e0472bf117a67272cdce5c1e7977d1c882"
+    }
+  ]
+}

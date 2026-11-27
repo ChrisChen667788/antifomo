@@ -1,0 +1,66 @@
+{
+  "scope": "final source rerun using independently migrated, local synthetic workspaces, two panels concurrent",
+  "source_sha256": {
+    "backend/app/services/commercial_quality.py": "b49455495ea76b27ff258c1ed152deb9ff75e473faaee5222b3c87c70624b074",
+    "backend/app/schemas/commercial_quality.py": "f58830a35dd0c717c591a10507c0495cc0439c77b357810c7a6df2e3653642dd",
+    "scripts/r5_quality_replay.py": "be1cf888c574f07d1f1ad67ef46aa23f620c95a12258f6b5b3b598fe16af36b3"
+  },
+  "panels": [
+    {
+      "name": "calibration",
+      "customers": 15,
+      "case_count": 60,
+      "citation_scores_match_previous_receipt": true,
+      "scores": {
+        "source_order": {
+          "correct": 0,
+          "denominator": 60
+        },
+        "ranked": {
+          "correct": 60,
+          "denominator": 60
+        },
+        "grounded_draft": {
+          "correct": 60,
+          "denominator": 60
+        }
+      },
+      "double_runs_per_method": true,
+      "gates": "insufficient",
+      "missing": [
+        "participant_trial"
+      ],
+      "http_p95_ms": 25.5475,
+      "human_raters": 0,
+      "model_calls": 0
+    },
+    {
+      "name": "holdout",
+      "customers": 15,
+      "case_count": 60,
+      "citation_scores_match_previous_receipt": true,
+      "scores": {
+        "source_order": {
+          "correct": 0,
+          "denominator": 60
+        },
+        "ranked": {
+          "correct": 60,
+          "denominator": 60
+        },
+        "grounded_draft": {
+          "correct": 60,
+          "denominator": 60
+        }
+      },
+      "double_runs_per_method": true,
+      "gates": "insufficient",
+      "missing": [
+        "participant_trial"
+      ],
+      "http_p95_ms": 24.40275,
+      "human_raters": 0,
+      "model_calls": 0
+    }
+  ]
+}

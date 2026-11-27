@@ -1,0 +1,37 @@
+name: Commercial foundation
+on:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  migrations-and-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: sqlite:////tmp/commercial-ci-import.sqlite
+      COMMERCIAL_TEST_POSTGRES_URL: postgresql+pg8000://postgres@localhost:5432/postgres
+      PENDING_ITEM_RECOVERY_ENABLED: "false"
+      RESEARCH_JOB_WORKER_ENABLED: "false"
+      WECHAT_AGENT_AUTO_START: "false"
+      LANGCHAIN_TRACING_V2: "false"
+      LANGSMITH_TRACING: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install backend dependencies
+        run: pip install -r backend/requirements.txt
+      - name: Validate commercial contracts and migrations
+        run: python -m pytest -q backend/tests/test_commercial_*.py

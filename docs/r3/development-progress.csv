@@ -1,0 +1,19 @@
+﻿id,version,name,status,scope_note
+R2-212-01,2.12,组织、主题配置与私有范围,engineering_gate_passed,"Organization/domain revisions, CAS and three memory policy switches; no implicit supplier capability approval."
+R2-212-02,2.12,可信身份与全链ACL,engineering_gate_passed,"Principal/session ACL, team allowlist and downstream source revocation."
+R2-212-03,2.12,统一任务与批准入口,engineering_gate_passed,"Shared TaskEnvelope authority; system read policy is labelled, external write tools denied."
+R2-212-04,2.12,LangGraph持久阶段,engineering_gate_passed,New CommercialRun SQL LangGraph checkpoint runtime; legacy ResearchJob is outside the durability guarantee.
+R2-212-05,2.12,最小人审与运行工作台,engineering_gate_passed,Revision/digest/purpose-bound review and source lineage; approved internal content does not authorize sending.
+R2-212-06,2.12,基线迁移与恢复门禁,engineering_gate_passed,"SQLite/PG migrations, preserved old reports, restore hash, append-only triggers, synthetic sample skeleton."
+R2-213-01,2.13,来源登记与白名单,engineering_gate_passed,"Source registration, exact-host allowlist, role/audience and visible health."
+R2-213-02,2.13,官方政策采购首批适配,synthetic_contract_passed_live_validation_pending,Three bounded static templates and 22 synthetic tests; actual page captures/availability remain pending.
+R2-213-03,2.13,原文规范化与来源修订,core_engineering_passed_extensions_pending,Raw/revision/span and exact-content clusters implemented; fuzzy clusters and attachment-content revision monitoring remain open.
+R2-213-04,2.13,主体与事件骨架,engineering_gate_passed,Strong entity IDs and distinct project/package keys; uncertain fields stay unknown.
+R2-213-05,2.13,受控刷新与失败运维,engineering_gate_passed,"Durable fetch/record, due-window admission and queue drain; no host scheduler installed."
+R2-213-06,2.13,雷达收件箱与首轮样本,synthetic_internal_loop_passed,Radar/feedback and 30 synthetic labels; real sales/SA walkthrough feedback pending.
+R2-214-01,2.14,稳定账号与迁移映射,engineering_gate_passed,"Stable accounts, merge/undo and candidate legacy slugs; bulk legacy mapping not performed."
+R2-214-02,2.14,商机阶段与跟进动作,engineering_gate_passed,"Human-owned opportunity stages/actions, CAS/idempotency and append-only history."
+R2-214-03,2.14,业务需求、数字化成熟度与发现简报,synthetic_internal_loop_passed,20 synthetic diagnosis route cases; scoped optional memory context. Real-provider four-arm uplift remains unmeasured.
+R2-214-04,2.14,基础招标相关性与截止,engineering_gate_passed,Evidence-bound exact deadlines and package-scoped corrections; real field-coverage target not claimed.
+R2-214-05,2.14,可解释优先级与今日动作,engineering_gate_passed,"Replayable priority intervals, lower-bound ordering and limited exploration queue."
+R2-214-06,2.14,MVP内测与兼容发布门禁,synthetic_internal_loop_passed,Three synthetic browser/API cases and handoff manual; actual sales/SA feedback and human task-time baseline pending.

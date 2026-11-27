@@ -1,0 +1,214 @@
+{
+  "interactions": {
+    "2.18": {
+      "clicks": 30,
+      "elapsed_seconds": 8.9
+    },
+    "2.19": {
+      "clicks": 44,
+      "elapsed_seconds": 8.1
+    },
+    "2.20": {
+      "clicks": 7,
+      "elapsed_seconds": 3.8
+    },
+    "2.21": {
+      "clicks": 35,
+      "elapsed_seconds": 25.9
+    }
+  },
+  "mobile_390px_widths": {
+    "service-queue": {
+      "light": 390,
+      "dark": 390
+    },
+    "quality-and-costs": {
+      "light": 390,
+      "dark": 390
+    },
+    "pilot-and-handoff": {
+      "light": 390,
+      "dark": 390
+    }
+  },
+  "interaction_scope": "Automated browser clicks and elapsed time include navigation and account changes; no human time measured",
+  "milestone": "2.18–2.21",
+  "lifecycle": {
+    "service": {
+      "case_opened": true,
+      "queue_mine_closed_filters_verified": true,
+      "queue_targeted_nondefault_case": true,
+      "closure_events": 2,
+      "reopen_count": 1,
+      "sla_unknown_preserved": true,
+      "mobile_width": 390,
+      "offline_posts": 0,
+      "local_note_submitted_after_reconnect": true,
+      "delivery_assigned_to_service": true,
+      "second_role_approved_experience": true,
+      "sales_accepted_new_opportunity": true,
+      "unknown_renewal_date_preserved": true,
+      "approved_experience_visible_after_new_login": true,
+      "natural_customer_incidents": 0
+    },
+    "quality": {
+      "registered": true,
+      "sample_created": true,
+      "observation_read_back": true,
+      "entered_synthetic_interval_seconds": 60,
+      "denominator": 1,
+      "unknown_model_cost": 1,
+      "unknown_human_cost": 1
+    },
+    "pilot": {
+      "participants": 4,
+      "observations": 4,
+      "decision": "revise",
+      "restored": {
+        "digest": "9836cc083fb1069e686cd3029187ed6417dfc84079f571457138d31c0da8b692",
+        "verified_member_views": 1088,
+        "verified_references": 2572,
+        "service_records": 16,
+        "quality_records": 2,
+        "pilot_versions": 10,
+        "service_member_read_baseline_in_browser": true,
+        "role_confirmations": [
+          "delivery",
+          "sa",
+          "sales",
+          "service"
+        ],
+        "insufficient_case_has_original_qualification_evidence": false,
+        "quality_gate": "insufficient",
+        "quality_gate_reasons": [
+          "observations",
+          "completed_duration",
+          "citation_labels",
+          "participant_trial"
+        ],
+        "missing_cost_observations": {
+          "model": 1,
+          "human": 1
+        }
+      },
+      "manifest_verified_header": true,
+      "scope": "rehearsal",
+      "human_signoffs": 0
+    },
+    "official_review": {
+      "case_id": "s-service",
+      "scored_hit": false,
+      "review_hint_visible": true,
+      "user_opened_page": 80,
+      "authorized_original_http_status": 200,
+      "original_mentions_both_service_modes": true,
+      "human_participants": 0
+    }
+  },
+  "local_poc": {
+    "p95_ms": 38.539,
+    "authenticated_reads": 20,
+    "independently_reviewed_after_relogin": true
+  },
+  "status": "passed",
+  "headless_browser": true,
+  "fixture": "new local synthetic database",
+  "entry": [
+    "商业工作台登录",
+    "客户与商机",
+    "交付与服务移交",
+    "服务移交"
+  ],
+  "downloads_verified": 9,
+  "current_revision_downloads": 8,
+  "current_document_digests": 4,
+  "current_frozen_snapshots": 1,
+  "historical_revision": {
+    "document": "operations",
+    "format": "markdown",
+    "checks": [
+      "prior issue status",
+      "distinct document and snapshot hashes"
+    ]
+  },
+  "page_errors": 0,
+  "customer_signoffs": 0,
+  "documents": [
+    {
+      "document": "solution",
+      "label": "方案说明",
+      "section": "技术路线与取舍",
+      "formats": [
+        {
+          "format": "markdown",
+          "bytes": 1908,
+          "http": 200,
+          "contents_verified": true
+        },
+        {
+          "format": "docx",
+          "bytes": 2181,
+          "http": 200,
+          "contents_verified": true
+        }
+      ]
+    },
+    {
+      "document": "poc",
+      "label": "POC 验证报告",
+      "section": "验证设计与指标实测",
+      "formats": [
+        {
+          "format": "markdown",
+          "bytes": 1188,
+          "http": 200,
+          "contents_verified": true
+        },
+        {
+          "format": "docx",
+          "bytes": 1777,
+          "http": 200,
+          "contents_verified": true
+        }
+      ]
+    },
+    {
+      "document": "acceptance",
+      "label": "验收报告",
+      "section": "验收测试与签认",
+      "formats": [
+        {
+          "format": "markdown",
+          "bytes": 1465,
+          "http": 200,
+          "contents_verified": true
+        },
+        {
+          "format": "docx",
+          "bytes": 1832,
+          "http": 200,
+          "contents_verified": true
+        }
+      ]
+    },
+    {
+      "document": "operations",
+      "label": "运维移交手册",
+      "section": "运维范围与负责人",
+      "formats": [
+        {
+          "format": "markdown",
+          "bytes": 1509,
+          "http": 200,
+          "contents_verified": true
+        },
+        {
+          "format": "docx",
+          "bytes": 1906,
+          "http": 200,
+          "contents_verified": true
+        }
+      ]
+    }
+  ]
+}

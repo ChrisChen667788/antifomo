@@ -2,7 +2,7 @@
 
 路径：
 
-`/Users/chenhaorui/PyCharmMiscProject/.idea/anti-fomo-demo/browser-extension/chrome`
+`./browser-extension/chrome`
 
 ## 功能
 

@@ -1,0 +1,153 @@
+{
+  "revision": "R3-UX1",
+  "date": "2026-10-30",
+  "engineering_baseline": "9011d0d",
+  "frontend": {
+    "passed": 84,
+    "failed": 0,
+    "files": 29,
+    "wechat_related_files": "excluded",
+    "excluded_files": [
+      "src/lib/focus-runtime-model.test.ts",
+      "src/lib/focus-wechat-batch-config.test.ts",
+      "src/components/inbox/research-recovery-card.test.tsx",
+      "src/components/research/research-center-upgrade-diagnostics-section.test.tsx",
+      "src/components/settings/model-control-plane-panel.test.tsx"
+    ],
+    "final_run_after_all_source_edits": true
+  },
+  "production_build": "passed",
+  "lint": "passed",
+  "browser": {
+    "status": "passed",
+    "date": "2026-10-30T06:07:05.811Z",
+    "synthetic": true,
+    "headless": true,
+    "desktop_mouse_used": false,
+    "api_or_external_requests": [],
+    "page_errors": [],
+    "screenshots": [
+      {
+        "name": "01-today-desktop.png",
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 1001,
+        "file": "evidence/01-today-desktop.png",
+        "sha256": "bf0e9d7b0f82c6d739cd386c9ac848162c84b2fa7925a8eae535228d61708268"
+      },
+      {
+        "name": "02-radar-desktop.png",
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 1554,
+        "file": "evidence/02-radar-desktop.png",
+        "sha256": "d7dece3c5a352505cbe6d0fbb39787230622771ed90e9f6873af465d28143bf3"
+      },
+      {
+        "name": "03-opportunity-desktop.png",
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 2612,
+        "file": "evidence/03-opportunity-desktop.png",
+        "sha256": "f9fd274a243ce90d9e50f5da29c8c7fe213e2275868676cf18b54cb1b7bf029c"
+      },
+      {
+        "name": "04-review-desktop.png",
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 1231,
+        "file": "evidence/04-review-desktop.png",
+        "sha256": "c4822efe03e4cf9246609b33ddf817c8a08ec1fae1af4bcf3216cd2914d65400"
+      },
+      {
+        "name": "05-memory-desktop.png",
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 1001,
+        "file": "evidence/05-memory-desktop.png",
+        "sha256": "75a5fd21902555c20868060838fa7f1035f2746a55f0210d74a6e8eaf84782ea"
+      },
+      {
+        "name": "06-today-mobile.png",
+        "width": 390,
+        "scrollWidth": 390,
+        "height": 1502,
+        "file": "evidence/06-today-mobile.png",
+        "sha256": "53c73466f009fb8a1a918392c22751d5968403cac1a06e529b1bc63fa24422be"
+      },
+      {
+        "name": "07-radar-mobile.png",
+        "width": 390,
+        "scrollWidth": 390,
+        "height": 2397,
+        "file": "evidence/07-radar-mobile.png",
+        "sha256": "96ad073e425af6ae740dfde96d8a162db8df5d2a7ee5571e895b4a443c79a425"
+      }
+    ],
+    "keyboard_checks": [
+      "mobile Tab and Shift+Tab wrap inside drawer",
+      "Escape restores navigation toggle focus",
+      "desktop resize removes inert and scroll lock",
+      "navigation moves focus into main"
+    ]
+  },
+  "human_visual_approval": "pending_user_review",
+  "backend_tests": "not repeated for frontend-only change; earlier engineering gate retained separately",
+  "figma": "not connected; no native Figma file created",
+  "source_sha256": {
+    "src/components/commercial/preview-fixtures.test.ts": "1b0156fbf8cd52d105230f6859a63a86eef58b7e527e14698b819743b9894d1b",
+    "src/components/commercial/commercial-workspace.test.tsx": "10497b8f7f5a099e152f191959cdca5a062b82af7d7c36a1a080401aa49d9f99",
+    "src/components/commercial/preview-fixtures.ts": "071aafffc7475a0bc80c719ca2ba33cde5851d83ca6deee67053048d0f268a21",
+    "src/components/commercial/procurement-panel.tsx": "ed6fe97bee09a7261f43b1b1275b4dfe1b0afbbe47a2e641c749f03d06c341cc",
+    "src/components/commercial/commercial-workspace.tsx": "631366956ebbeb5f71dfe8d4e9b2599fc98025bdb2c1e175efed9bd07d53d92a",
+    "src/components/commercial/source-panels.tsx": "5def60bc9791ec551171de0e7d69226198865a5309147e805ba69c852c0f3d76",
+    "src/components/commercial/commercial-preview.tsx": "ac1cc9e0912ab7eef3e945688e5550f4ea2bff79efc67fa48f04541c51473a68",
+    "src/components/commercial/diagnostic-panel.tsx": "c373ef81068dc5b76da456802a7dce9f8e799709cac66ead4e95832aa8244be8",
+    "src/components/commercial/radar-ui.test.tsx": "58bae2935f8198a11e10f30f91f3d749a4d102265af8a2313650f7c1e1b197ea",
+    "src/components/commercial/profile-panel.tsx": "e49f58740580c0ae938235718e00679c5344a66aba442fdc16a562b673b9207c",
+    "src/components/commercial/intelligence-panel.tsx": "4cfef8b45300bd57c54ff72fca89ae2257a0fffa0b52c1a1a488bba95b45631c",
+    "src/components/commercial/operations-panels.tsx": "7afb64af64d327d36c6f460dab03afcf0c405b7856c37f79fc240915659864e6",
+    "src/components/commercial/drafts-panel.tsx": "0b2a8fd09410a263cbeb8cebf57cf6d6b7456ee50400271ff09922644c6a6965",
+    "src/components/commercial/business-shared.tsx": "4f05593a3ab4d396a985461be35227efa558b5eb44dc89e3e05a1da6fbd23a36",
+    "src/components/commercial/memory-panel.tsx": "a0a5bf7c8e01b1d26bd893b5bd5b7e5b8f8543f9c282dc74e5b8acf5cbb568e6",
+    "src/components/commercial/use-commercial-action.ts": "f73a33eaa0ff4f3d5bc6361dd3d0f92baf723a890c4c705e9b1cdf74a5c35685",
+    "src/components/commercial/icons.tsx": "d24cf36e3750160e25de3f2844c232e45363e1a831ea00de24c9377d5e856864",
+    "src/components/commercial/commercial.css": "a47775288eec15eda877cbb9f0ce5bc84f35547222673f764cd5991b37431803",
+    "src/components/commercial/business-panel.tsx": "1937175e991a997a421428518a6c4ea2b4183398a595b4440a1f1f7e85d48d23",
+    "src/components/commercial/intelligence-business.test.tsx": "d5486ae133e9fc3306fef9b3993a2986a97c1de09acbe706c7c633c4ea10c50a",
+    "src/components/commercial/ui.tsx": "92933d3882960107d64cc732471f5279b2041e745bfd781692c88c35c0cd7fd1",
+    "src/components/layout/main-nav.tsx": "7ca008f1390a6f7138ebaa3bf97b14f4641ea134a8c83663c2fc1df0c3c8fe76",
+    "src/lib/api/commercial.ts": "d66cf09c4d494501fbc7a6a8266ac075358abf584dc4e0bd6e9e89d828b527bb",
+    "src/app/commercial/preview/page.tsx": "6fc84ccac66ddb5ad4e09ab7873f4be0d2f1f81f79718eff446173acf8b745e2",
+    "scripts/commercial_ui_preview_check.mjs": "220c662ebc3e20ba3ce5e42be749b0da2fbdc14e39557d681f44ede4859db71c"
+  },
+  "key_token_contrast": [
+    {
+      "text": "#17202e",
+      "background": "#ffffff",
+      "ratio": 16.37
+    },
+    {
+      "text": "#637086",
+      "background": "#f6f7f9",
+      "ratio": 4.67
+    },
+    {
+      "text": "#ffffff",
+      "background": "#4f46e5",
+      "ratio": 6.29
+    },
+    {
+      "text": "#8a601c",
+      "background": "#fffaed",
+      "ratio": 5.34
+    }
+  ],
+  "final_checks": {
+    "secret_scan": "passed",
+    "diff_check": "passed",
+    "production_browser": "passed",
+    "production_build": "passed",
+    "lint": "passed"
+  }
+}

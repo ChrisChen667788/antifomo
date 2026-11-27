@@ -1,0 +1,109 @@
+{
+  "milestone": "2.13",
+  "scope": "ephemeral local HTTP API with a synthetic bearer identity and operator-selected real documents",
+  "records": [
+    {
+      "kind": "procurement",
+      "origin": "public_html",
+      "body_roundtrip": true,
+      "files": []
+    },
+    {
+      "kind": "procurement",
+      "origin": "public_html",
+      "body_roundtrip": true,
+      "files": []
+    },
+    {
+      "kind": "procurement",
+      "origin": "public_html",
+      "body_roundtrip": true,
+      "files": []
+    },
+    {
+      "kind": "procurement",
+      "origin": "local_file",
+      "body_roundtrip": false,
+      "files": [
+        {
+          "format": ".docx",
+          "version": 1,
+          "locator": {
+            "kind": "paragraphs",
+            "first": 1
+          },
+          "parsed": true,
+          "bytes_verified_after_reload": true
+        },
+        {
+          "format": ".docx",
+          "version": 2,
+          "locator": {
+            "kind": "paragraphs",
+            "first": 1
+          },
+          "parsed": true,
+          "bytes_verified_after_reload": true
+        }
+      ]
+    },
+    {
+      "kind": "policy",
+      "origin": "local_file",
+      "body_roundtrip": false,
+      "files": [
+        {
+          "format": ".pdf",
+          "version": 1,
+          "locator": {
+            "kind": "page",
+            "page_no": 2
+          },
+          "parsed": true,
+          "bytes_verified_after_reload": true
+        }
+      ]
+    },
+    {
+      "kind": "industry",
+      "origin": "local_file",
+      "body_roundtrip": false,
+      "files": [
+        {
+          "format": ".docx",
+          "version": 1,
+          "locator": {
+            "kind": "paragraphs",
+            "first": 1
+          },
+          "parsed": true,
+          "bytes_verified_after_reload": true
+        }
+      ]
+    },
+    {
+      "kind": "policy",
+      "origin": "local_file",
+      "body_roundtrip": false,
+      "files": [
+        {
+          "format": ".pdf",
+          "version": 1,
+          "locator": {
+            "kind": "page",
+            "page_no": 1
+          },
+          "parsed": true,
+          "bytes_verified_after_reload": true
+        }
+      ]
+    }
+  ],
+  "published_source_urls": [
+    "http://www.ccgp.gov.cn/cggg/zygg/gkzb/202610/t20261016_27507704.htm",
+    "http://www.ccgp.gov.cn/cggg/zygg/gzgg/202610/t20261029_27586854.htm",
+    "http://www.ccgp.gov.cn/cggg/dfgg/gzgg/202609/t20260904_27272782.htm"
+  ],
+  "source_mode": "authorized file/manual notice imports only; live scheduled crawls not exercised",
+  "participant_signoff": false
+}

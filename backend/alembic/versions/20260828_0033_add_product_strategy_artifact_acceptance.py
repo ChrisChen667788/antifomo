@@ -116,7 +116,7 @@ def upgrade() -> None:
     revision_indexes = _index_names(bind, "product_strategy_artifact_acceptance_revisions")
     if "idx_product_strategy_artifact_acceptance_revisions_draft_created" not in revision_indexes:
         op.create_index(
-            "idx_product_strategy_artifact_acceptance_revisions_draft_created",
+            op.f("idx_product_strategy_artifact_acceptance_revisions_draft_created"),
             "product_strategy_artifact_acceptance_revisions",
             ["draft_id", "created_at"],
             unique=False,
@@ -148,7 +148,7 @@ def upgrade() -> None:
             sa.Column("release_gate_mutated", sa.Boolean(), server_default=sa.false(), nullable=False),
             sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
             sa.PrimaryKeyConstraint("id"),
-            sa.UniqueConstraint("event_key", name="uq_product_strategy_artifact_acceptance_initialization_event_key"),
+            sa.UniqueConstraint("event_key", name=op.f("uq_product_strategy_artifact_acceptance_initialization_event_key")),
         )
 
     audit_indexes = _index_names(bind, "product_strategy_artifact_acceptance_initialization_audits")
@@ -184,7 +184,7 @@ def downgrade() -> None:
             )
         if "idx_product_strategy_artifact_acceptance_revisions_draft_created" in revision_indexes:
             op.drop_index(
-                "idx_product_strategy_artifact_acceptance_revisions_draft_created",
+                op.f("idx_product_strategy_artifact_acceptance_revisions_draft_created"),
                 table_name="product_strategy_artifact_acceptance_revisions",
             )
         op.drop_table("product_strategy_artifact_acceptance_revisions")

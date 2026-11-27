@@ -1,0 +1,426 @@
+{
+  "edition": "2.36.2",
+  "database": "authenticated disposable SQLite",
+  "viewports": [
+    {
+      "height": 900,
+      "theme": "light",
+      "width": 1440,
+      "scroll": 1440,
+      "actions": [
+        {
+          "y": 383.125,
+          "h": 38
+        }
+      ]
+    },
+    {
+      "height": 800,
+      "theme": "dark",
+      "width": 1280,
+      "scroll": 1280,
+      "actions": [
+        {
+          "y": 378.53125,
+          "h": 38
+        }
+      ]
+    },
+    {
+      "height": 844,
+      "theme": "light",
+      "width": 390,
+      "scroll": 390,
+      "actions": [
+        {
+          "y": 429.8125,
+          "h": 44
+        }
+      ]
+    },
+    {
+      "height": 400,
+      "theme": "light",
+      "width": 640,
+      "scroll": 640,
+      "actions": [
+        {
+          "y": 399.8125,
+          "h": 44
+        }
+      ]
+    }
+  ],
+  "complete_rows": 10,
+  "opened_from_queue_page": 1,
+  "lot": {
+    "source_clicks": 2,
+    "full_text_additional_clicks": 1,
+    "package": "02",
+    "keyboard_and_return": true
+  },
+  "sales_and_presales_assignments": true,
+  "visit_latency": {
+    "first_visit_evidence": {
+      "cache": "disabled",
+      "http_status": 200,
+      "click_to_quote_ms": 15,
+      "added_latency_ms": 0,
+      "empty_pending_reader_checked": false,
+      "samples": 1
+    },
+    "role_reload_latency_ms": 450,
+    "hidden_previous_role_submit": true
+  },
+  "radar": {
+    "changed_obligations": 5,
+    "version": 2,
+    "exact_revision_from_signal": true,
+    "verified_spans": 3,
+    "first_open": {
+      "cache": "disabled",
+      "http_status": 200,
+      "click_to_quote_ms": 16,
+      "added_latency_ms": 0,
+      "empty_pending_reader_checked": false,
+      "samples": 1
+    },
+    "cross_lot_delayed_read": {
+      "cache": "disabled",
+      "http_status": 200,
+      "click_to_quote_ms": 461,
+      "added_latency_ms": 450,
+      "empty_pending_reader_checked": true,
+      "samples": 1
+    },
+    "role_advice": [
+      "sales",
+      "sa"
+    ]
+  },
+  "service_returns_to_case": true,
+  "fulfillment": {
+    "pause_minutes_before": 360,
+    "pause_minutes_after": 360,
+    "visit_before": "2030-12-02",
+    "visit_after": "2030-12-04",
+    "missing_contract_view": true,
+    "independent_verification": "confirmed",
+    "renewal_history": [
+      "returned",
+      "accepted"
+    ]
+  },
+  "negative_cohort": true,
+  "exported_negative_cohort": {
+    "rows": 1,
+    "saved_minutes": -3,
+    "cohort": "slower"
+  },
+  "rollback": [
+    "stable",
+    "classic"
+  ],
+  "role_tools": {
+    "seller": [
+      {
+        "tool": "plan",
+        "status": 200,
+        "read": "商机行动卡"
+      },
+      {
+        "tool": "meetings",
+        "status": 200,
+        "read": "会前准备"
+      },
+      {
+        "tool": "decision",
+        "status": 200,
+        "read": "基础投标决策单"
+      },
+      {
+        "tool": "library",
+        "status": 200,
+        "read": "方案资料"
+      },
+      {
+        "tool": "memory",
+        "status": 200,
+        "read": "上下文与已审阅经验"
+      },
+      {
+        "tool": "review",
+        "status": 200,
+        "read": "项目会审"
+      },
+      {
+        "tool": "competitors",
+        "status": 200,
+        "read": "客户竞品异议"
+      },
+      {
+        "tool": "bid",
+        "status": 200,
+        "read": "标包投标决策"
+      },
+      {
+        "tool": "delivery",
+        "status": 200,
+        "read": "交付项目"
+      },
+      {
+        "tool": "service",
+        "status": 200,
+        "read": "工单与回访"
+      },
+      {
+        "tool": "fulfillment",
+        "status": 200,
+        "read": "履约与续约"
+      }
+    ],
+    "delivery": [
+      {
+        "tool": "plan",
+        "status": 200,
+        "read": "商机行动卡"
+      },
+      {
+        "tool": "meetings",
+        "status": 200,
+        "read": "会前准备"
+      },
+      {
+        "tool": "decision",
+        "status": 200,
+        "read": "基础投标决策单"
+      },
+      {
+        "tool": "library",
+        "status": 200,
+        "read": "方案资料"
+      },
+      {
+        "tool": "memory",
+        "status": 200,
+        "read": "上下文与已审阅经验"
+      },
+      {
+        "tool": "review",
+        "status": 200,
+        "read": "项目会审"
+      },
+      {
+        "tool": "competitors",
+        "status": 200,
+        "read": "客户竞品异议"
+      },
+      {
+        "tool": "bid",
+        "status": 200,
+        "read": "标包投标决策"
+      },
+      {
+        "tool": "delivery",
+        "status": 200,
+        "read": "交付项目"
+      },
+      {
+        "tool": "service",
+        "status": 200,
+        "read": "工单与回访"
+      },
+      {
+        "tool": "fulfillment",
+        "status": 200,
+        "read": "履约与续约"
+      }
+    ],
+    "service": [
+      {
+        "tool": "plan",
+        "status": 200,
+        "read": "商机行动卡"
+      },
+      {
+        "tool": "meetings",
+        "status": 200,
+        "read": "会前准备"
+      },
+      {
+        "tool": "decision",
+        "status": 200,
+        "read": "基础投标决策单"
+      },
+      {
+        "tool": "library",
+        "status": 200,
+        "read": "方案资料"
+      },
+      {
+        "tool": "memory",
+        "status": 200,
+        "read": "上下文与已审阅经验"
+      },
+      {
+        "tool": "review",
+        "status": 200,
+        "read": "项目会审"
+      },
+      {
+        "tool": "competitors",
+        "status": 200,
+        "read": "客户竞品异议"
+      },
+      {
+        "tool": "bid",
+        "status": 200,
+        "read": "标包投标决策"
+      },
+      {
+        "tool": "delivery",
+        "status": 200,
+        "read": "交付项目"
+      },
+      {
+        "tool": "service",
+        "status": 200,
+        "read": "工单与回访"
+      },
+      {
+        "tool": "fulfillment",
+        "status": 200,
+        "read": "履约与续约"
+      }
+    ],
+    "sa": [
+      {
+        "tool": "plan",
+        "status": 200,
+        "read": "商机行动卡"
+      },
+      {
+        "tool": "meetings",
+        "status": 200,
+        "read": "会前准备"
+      },
+      {
+        "tool": "decision",
+        "status": 200,
+        "read": "基础投标决策单"
+      },
+      {
+        "tool": "library",
+        "status": 200,
+        "read": "方案资料"
+      },
+      {
+        "tool": "memory",
+        "status": 200,
+        "read": "上下文与已审阅经验"
+      },
+      {
+        "tool": "review",
+        "status": 200,
+        "read": "项目会审"
+      },
+      {
+        "tool": "competitors",
+        "status": 200,
+        "read": "客户竞品异议"
+      },
+      {
+        "tool": "bid",
+        "status": 200,
+        "read": "标包投标决策"
+      },
+      {
+        "tool": "delivery",
+        "status": 200,
+        "read": "交付项目"
+      },
+      {
+        "tool": "service",
+        "status": 200,
+        "read": "工单与回访"
+      },
+      {
+        "tool": "fulfillment",
+        "status": 200,
+        "read": "履约与续约"
+      }
+    ]
+  },
+  "accessibility": {
+    "accessibility_tree": {
+      "table": "标包核查",
+      "column_headers": 4,
+      "lot_row_and_source_button": true,
+      "lot_cells_in_document_order": true,
+      "named_modal": true
+    },
+    "contrast": {
+      "dark": {
+        "lot": 14.35,
+        "gap": 7.93,
+        "source": 9.3,
+        "state": 10.42,
+        "primary": 9.11
+      },
+      "light": {
+        "lot": 15.15,
+        "gap": 6.24,
+        "source": 7.59,
+        "state": 6.68,
+        "primary": 7.31
+      }
+    },
+    "zoom": {
+      "method": "actual Chrome 200% default zoom on a disposable profile; restored",
+      "css_width": 640,
+      "screen_layout_width": 640,
+      "device_scale": 2,
+      "focused": true,
+      "visible_focus": true,
+      "uncovered": true
+    },
+    "dialog_keyboard_return": true,
+    "printed_revision": {
+      "physical_format": "A4",
+      "lot": "02",
+      "version": 1,
+      "quote_source_and_locator": true,
+      "workbench_controls_absent": true,
+      "pdf_bytes": 121299
+    }
+  },
+  "permissions": {
+    "separate_space_read": 403,
+    "reviewer_decision": 403,
+    "decision_revision_after_denial": 0,
+    "authorized_quote_seen": true,
+    "scoped_read_after_restriction": 403,
+    "revoked_dom_markers": 0,
+    "held_authorization_responses": 4,
+    "labels_quotes_attributes_and_selector_options_cleared_while_pending": true,
+    "back_and_reopened_deep_link": true
+  },
+  "selection": {
+    "rows": 100,
+    "page_size": 25,
+    "pages": 4,
+    "similar_names": 48,
+    "visible": 7,
+    "wrong": 0,
+    "median_ms": 32,
+    "p95_ms": 33,
+    "n": 30,
+    "alternating_ab": 20,
+    "additional_requests": 0,
+    "global_date_order": true,
+    "unknown_last": true,
+    "keyboard_paging": true,
+    "returned_to_same_page_filter_focus_and_selection": true
+  },
+  "page_errors": 0
+}

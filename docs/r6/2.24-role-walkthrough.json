@@ -1,0 +1,75 @@
+{
+  "milestone": "2.24",
+  "scope": "scripted multi-role HTTP readback using authorized local extracts",
+  "participant_count": 0,
+  "cases": [
+    {
+      "case": "AI 项目售前",
+      "qualification_gap": "assigned_to_sales_owner",
+      "source_linked_preparation": true,
+      "http_calls_by_role": {
+        "manager": 10,
+        "sales": 8,
+        "sa": 7
+      },
+      "elapsed_seconds": 0.85,
+      "stale_update_blocked": true,
+      "qualification_unknown_continuation_blocked": true,
+      "manager_readback": true,
+      "assignment_visible_to_assignee": true,
+      "focus_and_today_same_id": true
+    },
+    {
+      "case": "常规数字化采购",
+      "qualification_gap": "ended_not_reopened",
+      "source_linked_preparation": true,
+      "http_calls_by_role": {
+        "manager": 8,
+        "sales": 7,
+        "sa": 7
+      },
+      "elapsed_seconds": 0.51,
+      "stale_update_blocked": true,
+      "qualification_unknown_continuation_blocked": true,
+      "manager_readback": true,
+      "assignment_visible_to_assignee": true,
+      "focus_and_today_same_id": true
+    },
+    {
+      "case": "资格待补",
+      "qualification_gap": "assigned_to_sales_owner",
+      "source_linked_preparation": true,
+      "http_calls_by_role": {
+        "manager": 10,
+        "sales": 8,
+        "sa": 7
+      },
+      "elapsed_seconds": 0.548,
+      "stale_update_blocked": true,
+      "qualification_unknown_continuation_blocked": true,
+      "manager_readback": true,
+      "assignment_visible_to_assignee": true,
+      "focus_and_today_same_id": true
+    }
+  ],
+  "isolated_synthetic_report_controls": {
+    "formal": {
+      "mode": "formal",
+      "types": [
+        "buyer_entry",
+        "solution_differentiation",
+        "project_timing",
+        "visit_sequence",
+        "ecosystem_bridge",
+        "two_week_attack_plan"
+      ]
+    },
+    "recovery": {
+      "mode": "recovery",
+      "types": [
+        "evidence_recovery"
+      ]
+    }
+  },
+  "role_timing": "Automated request time on this machine; excludes human reading, preparation and deliberation."
+}

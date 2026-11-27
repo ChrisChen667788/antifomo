@@ -1,0 +1,1357 @@
+{
+  "design_revision": "R5",
+  "date": "2026-11-18",
+  "scope": "商业工作台逐版任务、工程证据及待验收项",
+  "baseline": {
+    "checkout_commit": "2c6770a",
+    "branch": "codex/r3-commercial-212-214",
+    "package_version": "2.9.5",
+    "inspected_migration_tip": "20261030_0045",
+    "previous_plan": "../r4/development-progress.json",
+    "r4_planned_packages": 44,
+    "r5_backend_tasks_implemented_by_this_document": 0,
+    "context": "制定 R5 方案时的快照。实施后的迁移头和任务数见 local_delivery。"
+  },
+  "task_count": 41,
+  "priority": {
+    "P0": "本版基本可用或业务正确性的退出条件",
+    "P1": "本版建议交付，未完成须记录降级范围",
+    "P2": "仅在触发条件成立后投入，单独启用"
+  },
+  "parallel_execution": "按任务 depends_on 排程；版本标签用于对外说明。2.16可选试验不阻塞2.17，2.18直销交接不以投标完成为前提，2.20评价从2.14开始采样。",
+  "stages": [
+    {
+      "version": "2.12",
+      "title": "主题、迁移与权限基础",
+      "lead": "平台工程、空间管理员",
+      "scenario": "管理员挑选允许团队使用的旧报告，预览对象、归属和冲突，试迁后可以恢复原始资料。",
+      "existing": "可信会话、空间 ACL、版本审阅、TaskEnvelope、SQL checkpoint 已有 R3 工程记录。已有主题偏好与首屏引导代码。本轮视觉调整在界面验证中记录；本版还要完成生产入口兼容与旧资源迁移。",
+      "inputs": "旧报告、Focus、数据许可清单、独立库副本。",
+      "measure": "按清单统计可迁、需授权、冲突、跳过及失败数，核对源／目标引用，记录恢复耗时。",
+      "release_gate": "R3 原报告可读、固定六卡样本可复现、选择性迁移和恢复演练通过。每一处越权均阻止启用团队迁移。",
+      "rollback": "关闭迁移入口，保留已导入映射和原始快照，按逐批回执撤回团队可见性。",
+      "tasks": [
+        {
+          "id": "R5-212-01",
+          "priority": "P0",
+          "from_r4": [
+            "R4-212-A"
+          ],
+          "depends_on": [],
+          "title": "统一主题与兼容样本",
+          "deliverable": "将预览和真实工作台接到同一蓝白／夜间主题；盘点旧报告、卡片、Focus、截图与纯规则样本，冻结摘要与执行环境。",
+          "acceptance": "跟随系统运行中切换，显式主题可覆盖；表单、抽屉、表格和焦点清晰。样本分正式产物与补证两类。",
+          "status": "implemented_locally_verified",
+          "benchmark_sources": [],
+          "verification": [
+            "ui/theme-validation.json",
+            "legacy-fixture-manifest.json",
+            "2.12-2.18-plan-audit.md"
+          ],
+          "audit_status": "local_engineering_verified"
+        },
+        {
+          "id": "R5-212-02",
+          "priority": "P0",
+          "from_r4": [
+            "R4-212-A",
+            "R4-212-B"
+          ],
+          "depends_on": [
+            "R5-212-01"
+          ],
+          "title": "迁移预演与来源授权",
+          "deliverable": "新增迁移清单及只读预演接口，按来源、所属人、目标空间、资料用途逐项出差异；缺许可转管理员处理。",
+          "acceptance": "预演无业务写入，已撤权与其他空间的正文不出现在报告、列表和导出。",
+          "status": "implemented_locally_verified",
+          "benchmark_sources": [],
+          "verification": [
+            "2.12-migration-rehearsal.json",
+            "../../backend/tests/test_commercial_migration_batches.py",
+            "../../backend/tests/test_commercial_legacy_enrollment.py",
+            "../../backend/tests/test_r5_early_plan_audit.py",
+            "2.12-2.18-plan-audit.md"
+          ],
+          "audit_status": "local_engineering_verified"
+        },
+        {
+          "id": "R5-212-03",
+          "priority": "P0",
+          "from_r4": [
+            "R4-212-B",
+            "R4-212-C",
+            "R4-220-C"
+          ],
+          "depends_on": [
+            "R5-212-02"
+          ],
+          "title": "分批迁移与验证恢复",
+          "deliverable": "提交快照 digest 和幂等键，记录来源版本、目标对象与失败原因；提供复跑、比对、批次撤回及原页面回查。",
+          "acceptance": "中断重跑不增重复行，重复键不同内容拒绝。SQLite 与目标团队数据库分别演练升级和恢复，来源 hash、数量、权限可复核。",
+          "status": "implemented_locally_verified",
+          "benchmark_sources": [],
+          "verification": [
+            "2.12-migration-rehearsal.json",
+            "2.18-postgres-team-rehearsal.json",
+            "2.12-2.18-plan-audit.md"
+          ],
+          "audit_status": "local_engineering_verified"
+        }
+      ],
+      "data_and_api": "MigrationManifest、MigrationItem、source_ref；拟增 /api/commercial/migrations/preview 与 /{id}/apply。团队入口只接受可信 principal 和 scope。"
+    },
+    {
+      "version": "2.13",
+      "title": "采购与政策收件箱",
+      "lead": "情报运营、销售",
+      "scenario": "新公告或更正进入待分派队列。销售能回到具体附件页核实内容，再关联客户或请同事补证。",
+      "existing": "来源登记、静态模板、精确去重、事件修订及反馈已有合成检查；真实页面、文件内容变化和近似转载需要补证。",
+      "inputs": "获准采集站点、两个时间点的附件、真实发布与更正样本。可并行开展站点盘点和 2.12 迁移。",
+      "measure": "来源成功率按来源计；误合并数、迟报／重复提醒数按同事件统计；人工分派耗时记录中位数及漏项。",
+      "release_gate": "首批启用源每站均有一次成功取证与失败降级回执；终止、附件缺失、主体同名、误合并均可解释。",
+      "rollback": "逐源关闭调度，切换到授权附件导入，保留信号与来源修订。",
+      "tasks": [
+        {
+          "id": "R5-213-01",
+          "priority": "P0",
+          "from_r4": [
+            "R4-213-A"
+          ],
+          "depends_on": [
+            "R5-212-02"
+          ],
+          "title": "逐源确认许可与可读范围",
+          "deliverable": "为官方采购、公共资源、政府政策分别建来源卡，登记许可、负责人、采集方式、最近成功和失败原因。",
+          "acceptance": "正常、分页、空壳页、权限不足、改版均有样本；访问失败与无新增分别显示。",
+          "status": "local_verified_site_activation_pending",
+          "benchmark_sources": [],
+          "verification": [
+            "../../backend/tests/test_commercial_source_parsers.py",
+            "../../backend/tests/test_commercial_signal_evidence.py",
+            "2.13-material-replay.json",
+            "2.12-2.18-plan-audit.md",
+            "2.13-source-activation-audit.md",
+            "../../backend/tests/test_commercial_source_registry_pagination.py",
+            "../../src/components/commercial/source-pagination.test.tsx",
+            "2.13-public-access-direct.json"
+          ],
+          "remaining_acceptance": "三站已完成单次正式详情取证。持续订阅需逐站登记许可、负责人、频率及连续运营回执。",
+          "audit_status": "site_activation_pending"
+        },
+        {
+          "id": "R5-213-02",
+          "priority": "P0",
+          "from_r4": [
+            "R4-213-B"
+          ],
+          "depends_on": [
+            "R5-213-01"
+          ],
+          "title": "原文、附件与更正修订",
+          "deliverable": "从 raw 到 revision/span 或文档页码留血缘，文件按字节 hash；同 URL 替换附件生成新版本并保留旧引用。",
+          "acceptance": "正文不变、附件变化时可查看两版、受影响字段和原文；解析空白标待人工。",
+          "status": "implemented_locally_verified",
+          "benchmark_sources": [],
+          "verification": [
+            "2.13-material-replay.json",
+            "../../backend/tests/test_commercial_signal_evidence.py",
+            "2.12-2.18-plan-audit.md"
+          ],
+          "audit_status": "local_engineering_verified"
+        },
+        {
+          "id": "R5-213-03",
+          "priority": "P1",
+          "from_r4": [
+            "R4-213-C"
+          ],
+          "depends_on": [
+            "R5-213-02"
+          ],
+          "title": "事件去重与人工拆分",
+          "deliverable": "精确 hash 直接匹配，标题、主体、时间近似结果只进合并候选。支持回滚合并，分清采购主体和代理机构。",
+          "acceptance": "同标题不同标包保持独立；重复转载不多推；人工拆分和再次刷新能保留决定。",
+          "status": "implemented_locally_verified",
+          "benchmark_sources": [],
+          "verification": [
+            "../../backend/tests/test_commercial_signal_evidence.py",
+            "2.12-2.18-plan-audit.md"
+          ],
+          "audit_status": "local_engineering_verified"
+        },
+        {
+          "id": "R5-213-04",
+          "priority": "P0",
+          "from_r4": [
+            "R4-213-D"
+          ],
+          "depends_on": [
+            "R5-213-02"
+          ],
+          "title": "机会收件箱分派",
+          "deliverable": "扩展信号反馈为分派、仅研究、补证、关联现有商机；提供“待我处理／即将截止／已停止”过滤和原文详情。",
+          "acceptance": "筛选、返回和重载保留可见集合；无原文或已截止的项目都有明确动作；同一信号重复关联只记一次。",
+          "status": "implemented_locally_verified",
+          "benchmark_sources": [],
+          "verification": [
+            "../../backend/tests/test_r5_commercial_journey.py",
+            "2.12-2.13-team-browser.json",
+            "../../backend/tests/test_r5_early_plan_audit.py",
+            "2.12-2.18-plan-audit.md"
+          ],
+          "audit_status": "local_engineering_verified"
+        }
+      ],
+      "data_and_api": "扩展 /api/intelligence/signals/{id}/revisions、/feedback 和 /api/procurement/cases；附件版本引用、合并回执与人工拆分为增量。"
+    },
+    {
+      "version": "2.14.x",
+      "title": "六种行动与新人拜访",
+      "lead": "销售负责人、售前负责人",
+      "scenario": "新人接下一个项目，从证据生成行动建议，选择下一次拜访对象、准备材料和问题，访后交还结论与负责人。",
+      "existing": "R3 已有商机阶段、负责人、优先级和下步快照；旧行动卡规则与投标打法可复用；R4 内存预览已展示六种行动。",
+      "inputs": "通过正式门槛的报告、证据不足的报告、两种角色、项目归属。团队内测依赖 2.12 授权，可先使用授权手工导入样本。",
+      "measure": "同难度案例交叉分配旧／新流程，比较准备分钟数、主管纠正次数、关键问题遗漏与任务真实回读。",
+      "release_gate": "新人与主管能独立完成从线索到首次拜访、会后分派；须覆盖适合 AI、常规数字化、数据或资质待补三类案例。",
+      "rollback": "关闭团队计划写入，已保存行动仍可读，保留旧报告、个人 Focus 与人工修改。",
+      "tasks": [
+        {
+          "id": "R5-214-01",
+          "priority": "P0",
+          "from_r4": [
+            "R4-214-A"
+          ],
+          "depends_on": [
+            "R5-212-03"
+          ],
+          "title": "复用六卡规则与报告准入",
+          "deliverable": "按甲方建联、方案差异、项目时机、拜访顺序、生态牵线、两周计划维持稳定类型；显式区分原文和报告摘录。",
+          "acceptance": "正式样本回放含六种类型，低信号转补证或沿用正式门槛拒绝；生成不改商机事实和阶段。",
+          "status": "implemented_locally_verified",
+          "benchmark_sources": [],
+          "verification": [
+            "legacy-fixture-manifest.json",
+            "2.14-legacy-audit.json",
+            "2.14-role-walkthrough.json",
+            "2.12-2.18-plan-audit.md",
+            "2.14-legacy-backup-audit.json"
+          ],
+          "audit_status": "local_engineering_verified"
+        },
+        {
+          "id": "R5-214-02",
+          "priority": "P0",
+          "from_r4": [
+            "R4-214-B",
+            "R4-214-D"
+          ],
+          "depends_on": [
+            "R5-214-01"
+          ],
+          "title": "项目行动版本与今日待办",
+          "deliverable": "新增团队 PlaybookRevision／ActionAssignment，项目内可认领、改负责人和截止、退回、完成、重开；保存至今日／Focus 共用一条分派记录。",
+          "acceptance": "一次生成、两次保存后刷新只出现一份；不同 revision 冲突可恢复；无权限用户拒绝，调整人工字段后重算保留差异。",
+          "status": "implemented_locally_verified",
+          "benchmark_sources": [],
+          "verification": [
+            "../../backend/tests/test_commercial_playbook.py",
+            "2.14-role-walkthrough.json",
+            "2.12-2.18-team-browser.json",
+            "2.12-2.18-plan-audit.md"
+          ],
+          "audit_status": "local_engineering_verified"
+        },
+        {
+          "id": "R5-214-03",
+          "priority": "P0",
+          "from_r4": [
+            "R4-214-C"
+          ],
+          "depends_on": [
+            "R5-214-02"
+          ],
+          "title": "以会议记录组织新人辅导",
+          "deliverable": "拜访前按角色列对象、三个发现问题、准备材料、完成标准；会后录入事实、待核、下一位联系人与复访日期，主管可逐项批注。",
+          "acceptance": "销售能确认实际发起人或保存“未确认”；售前能记录数据、接口和验收方法；双方读取同一条记录。",
+          "status": "implemented_locally_verified",
+          "benchmark_sources": [
+            "https://knowledge.hubspot.com/playbooks/use-playbooks"
+          ],
+          "verification": [
+            "2.14-role-walkthrough.json",
+            "2.18-postgres-team-rehearsal.json",
+            "../../backend/tests/test_commercial_meeting_guide.py",
+            "../../src/components/commercial/project-tools.test.tsx",
+            "ui/team-sales-meeting.png",
+            "2.12-2.18-plan-audit.md"
+          ],
+          "audit_status": "local_engineering_verified"
+        },
+        {
+          "id": "R5-214-04",
+          "priority": "P0",
+          "from_r4": [
+            "R4-214-C",
+            "R4-217-C"
+          ],
+          "depends_on": [
+            "R5-214-01",
+            "R5-213-02"
+          ],
+          "title": "基础投标决策单",
+          "deliverable": "显示买方角色、资格缺口、已结束／待核状态和 T+5/10/15 内部分工；支持继续跟进、找伙伴、暂缓及理由。",
+          "acceptance": "未知资格进入补证；确认违反硬条件可暂缓；澄清截止与投标截止单列，内部日程不能推迟正式期限。",
+          "status": "implemented_locally_verified",
+          "benchmark_sources": [],
+          "verification": [
+            "../../backend/tests/test_r5_commercial_journey.py",
+            "2.14-role-walkthrough.json",
+            "../../backend/tests/test_r5_early_plan_audit.py",
+            "2.12-2.18-plan-audit.md"
+          ],
+          "audit_status": "local_engineering_verified"
+        },
+        {
+          "id": "R5-214-05",
+          "priority": "P0",
+          "from_r4": [
+            "R4-214-E",
+            "R4-220-A"
+          ],
+          "depends_on": [
+            "R5-214-03",
+            "R5-214-04",
+            "R5-213-04"
+          ],
+          "title": "首批内测与字段取舍",
+          "deliverable": "由销售、新人售前、主管从原文或授权材料操作至行动完成，记录步骤、耗时、放弃点与修订。",
+          "acceptance": "冻结案例和评分表；提供各角色反馈、分母、失败路径、修复／延期决定和实际 API 回读。",
+          "status": "scripted_pilot_verified_human_uat_pending",
+          "benchmark_sources": [],
+          "verification": [
+            "2.14-role-walkthrough.json",
+            "2.14-岗位验收.md",
+            "2.12-2.18-plan-audit.md"
+          ],
+          "remaining_acceptance": "三个案例由隔离账号脚本接力。真实销售、售前与主管试用、耗时及字段取舍待签认。",
+          "audit_status": "human_pilot_pending"
+        }
+      ],
+      "data_and_api": "新增项目级 playbooks、assignments 读写和 version compare；关联现有 /api/commercial/opportunities/{id}、/today。单用户保存端点保持原边界。"
+    },
+    {
+      "version": "2.15",
+      "title": "可复用答案、能力与伙伴名录",
+      "lead": "售前、产品经理、知识管理员",
+      "scenario": "填写方案或应答时搜到带产品版本与适用条件的答案，过期或与项目矛盾的内容回到维护人。",
+      "existing": "旧知识中心及竞品监测、R3 经验账本和撤销接口已有基础；项目粒度检索、独立竞品声明与复核队列待接。",
+      "inputs": "已审阅资料、版本、客户授权、伙伴交付范围、使用环境与过期样本。",
+      "measure": "比较首次可用引用耗时、发现过期的比例、对结果删改量和权限误召回。",
+      "release_gate": "沿用 30 个知识检索固定问题，覆盖无答案、过期、反证和越权。撤销影响新检索与受限派生内容；复核时可查有效期与维护人。",
+      "rollback": "撤下有问题的索引或连接器，保留原文与人工搜索，仅使用有效本地条目。",
+      "tasks": [
+        {
+          "id": "R5-215-01",
+          "priority": "P0",
+          "from_r4": [
+            "R4-215-A"
+          ],
+          "depends_on": [
+            "R5-212-03"
+          ],
+          "title": "答案条目与到期复核",
+          "deliverable": "每条知识记录绑定场景、来源、适用版本、owner、到期日。搜索前过滤权限，以固定版本关联提案。",
+          "acceptance": "旧版本可回查；过期答案进入维护队列；权限撤销后搜索、缓存、详情与导出一致拒绝。",
+          "status": "implemented_locally_verified",
+          "benchmark_sources": [],
+          "verification": [
+            "2.15-knowledge-replay.json",
+            "../../backend/tests/test_commercial_knowledge.py",
+            "2.12-2.18-plan-audit.md"
+          ],
+          "audit_status": "local_engineering_verified"
+        },
+        {
+          "id": "R5-215-02",
+          "priority": "P1",
+          "from_r4": [
+            "R4-215-B",
+            "R4-215-C"
+          ],
+          "depends_on": [
+            "R5-215-01"
+          ],
+          "title": "竞品与伙伴证据对照",
+          "deliverable": "以能力声明为行区分公开事实、试验、竞对候选和客户已确认；接入伙伴负责环节、证明、限制及核查任务。",
+          "acceptance": "能力缺测保留未知，案例不能证明资质，候选竞品不标已入场；为替代方案保留验证动作。",
+          "status": "implemented_locally_verified",
+          "benchmark_sources": [],
+          "verification": [
+            "../../backend/tests/test_commercial_knowledge.py",
+            "../../src/components/commercial/project-library.test.tsx",
+            "2.12-2.18-plan-audit.md",
+            "../../backend/tests/test_commercial_citation_revisions.py"
+          ],
+          "audit_status": "local_engineering_verified"
+        },
+        {
+          "id": "R5-215-03",
+          "priority": "P0",
+          "from_r4": [
+            "R4-215-D",
+            "R4-215-E"
+          ],
+          "depends_on": [
+            "R5-215-01"
+          ],
+          "title": "来源、连接器与记忆范围",
+          "deliverable": "归档连接器许可、版本、允许动作、关闭和撤销；在个人和项目记忆检索加入空间／项目过滤、分页、删除回执及失效索引。",
+          "acceptance": "完成跨空间、跨人、过期、撤销、超时和服务断开测试。外部服务未配置时本地基线仍可用。",
+          "status": "implemented_locally_verified",
+          "benchmark_sources": [],
+          "verification": [
+            "../../backend/tests/test_commercial_connectors.py",
+            "2.16-memory-arms.json",
+            "2.12-2.18-plan-audit.md",
+            "../../backend/tests/test_commercial_memory.py"
+          ],
+          "audit_status": "local_engineering_verified"
+        },
+        {
+          "id": "R5-215-04",
+          "priority": "P1",
+          "from_r4": [
+            "R4-215-A",
+            "R4-215-B"
+          ],
+          "depends_on": [
+            "R5-215-01",
+            "R5-215-02"
+          ],
+          "title": "案例引用与产品缺口回流",
+          "deliverable": "从方案中的具体字段检索，用可编辑引用行保存“采用／不适用／缺资料”；产品经理按真实问题归并供给缺口。",
+          "acceptance": "重新打开文档仍指同一来源版本；出现客户专属内容时仅授权团队可见；缺口保留问题 owner 和回访入口。",
+          "status": "implemented_locally_verified",
+          "benchmark_sources": [],
+          "verification": [
+            "../../backend/tests/test_r5_commercial_journey.py",
+            "2.12-2.18-team-browser.json",
+            "../../backend/tests/test_commercial_citation_revisions.py",
+            "2.12-2.18-plan-audit.md"
+          ],
+          "audit_status": "local_engineering_verified"
+        }
+      ],
+      "data_and_api": "新增 knowledge-entries/{id}/revisions、capability-claims、review-queue；保存 claim、evidence_ref、effective_at、expires_at、usage_scope。"
+    },
+    {
+      "version": "2.16",
+      "title": "售前会审与可选择的模型辅助",
+      "lead": "售前负责人、销售经理",
+      "scenario": "面对“是否投入 POC”这样的具体判断，主管只邀请相关岗位提交依据、反证和下一步，决定写回项目。",
+      "existing": "R3 审阅与流程运行已有账本；R4 展示过三种固定观点。真实多岗建议、教练反馈质量与记忆增益仍待验证。",
+      "inputs": "同一任务的规则模板、本地检索、负责人量表、可选真实记忆服务。",
+      "measure": "同一资料预算盲评，比较计划修订量、错引／漏引率、主管纠正次数、每个可采纳建议的成本和 p95 时间。",
+      "release_gate": "默认运行可回放；模型失败仅影响辅助草稿。有样本、预注册阈值与可重复提升才启用新适配器。",
+      "rollback": "按任务恢复模板或原 LangGraph 阶段，保留会审意见和已作决定；独立关闭每种记忆提供者。",
+      "tasks": [
+        {
+          "id": "R5-216-01",
+          "priority": "P1",
+          "from_r4": [
+            "R4-216-A",
+            "R4-216-C"
+          ],
+          "depends_on": [
+            "R5-214-02",
+            "R5-215-01"
+          ],
+          "title": "围绕决策组织会审",
+          "deliverable": "新增 DecisionReview，记录问题、所需角色、建议、分歧、证据和决策人；只有存在具体分歧或缺证时展开相关意见。",
+          "acceptance": "单个问题有唯一决策记录；不同角色意见可并列；负责人采纳产生新计划草稿，原计划留存。",
+          "status": "implemented_locally_verified",
+          "benchmark_sources": [],
+          "verification": [
+            "../../backend/tests/test_commercial_advisory.py",
+            "2.12-2.18-team-browser.json",
+            "2.12-2.18-plan-audit.md"
+          ],
+          "audit_status": "local_engineering_verified"
+        },
+        {
+          "id": "R5-216-02",
+          "priority": "P1",
+          "from_r4": [
+            "R4-216-D"
+          ],
+          "depends_on": [
+            "R5-214-03",
+            "R5-216-01"
+          ],
+          "title": "基于当前任务做新人演练",
+          "deliverable": "可选演练“首次会议”或“客户质疑”，只提示漏问的问题、现有材料及下一步，可回看主管批注。",
+          "acceptance": "同一商机销售与售前训练目标可区分；意见能回到具体问题；不产生个人综合评分。",
+          "status": "implemented_locally_verified",
+          "benchmark_sources": [
+            "https://help.gong.io/v1/docs/score-a-call-using-a-scorecard"
+          ],
+          "verification": [
+            "../../backend/tests/test_commercial_advisory.py",
+            "../../src/components/commercial/project-review.test.tsx",
+            "../../backend/tests/test_commercial_meeting_guide.py",
+            "ui/team-presales-coaching.png",
+            "2.12-2.18-plan-audit.md"
+          ],
+          "audit_status": "local_engineering_verified"
+        },
+        {
+          "id": "R5-216-03",
+          "priority": "P2",
+          "from_r4": [
+            "R4-216-A",
+            "R4-216-B"
+          ],
+          "depends_on": [
+            "R5-216-01"
+          ],
+          "title": "对照试验后选择 harness",
+          "deliverable": "封装受限执行适配，冻结工具、模型、输入与预算，比较原流程、模板、单一候选 harness 的产出；按任务类型独立开关。",
+          "acceptance": "预算耗尽或取消能及时终止并保留阶段回执；无改善或成本超限时沿用现有流程。",
+          "status": "offline_comparison_verified_default_off",
+          "benchmark_sources": [],
+          "verification": [
+            "2.16-harness-comparison.json",
+            "../../scripts/r5_harness_comparison.py",
+            "2.12-2.18-plan-audit.md"
+          ],
+          "remaining_acceptance": "四个冻结例使用离线模型响应；候选默认关闭，真实模型收益、成本及业务盲评待测。",
+          "audit_status": "offline_only"
+        },
+        {
+          "id": "R5-216-04",
+          "priority": "P2",
+          "from_r4": [
+            "R4-216-E"
+          ],
+          "depends_on": [
+            "R5-215-03",
+            "R5-216-02"
+          ],
+          "title": "检验证据与记忆的增量",
+          "deliverable": "固定案例、模型和预算，分别测无外部记忆、仅 Memmy、仅 MemOS、两者并用；保留错误适用和过期经验反例。",
+          "acceptance": "add/search/delete 及撤销先验证，再分角色盲评。样本不足时报告条件与区间，按角色独立决定是否启用。",
+          "status": "offline_comparison_verified_default_off",
+          "benchmark_sources": [],
+          "verification": [
+            "2.16-memory-arms.json",
+            "../../backend/tests/test_commercial_memory_arms.py",
+            "2.12-2.18-plan-audit.md"
+          ],
+          "remaining_acceptance": "四组协议回放使用本地测试替身。真实提供方的质量、延迟、费用及独立岗位盲评待测。",
+          "audit_status": "offline_only"
+        }
+      ],
+      "data_and_api": "新增 decision-reviews/{id}/opinions 与 /decision；对可选 runner 限定 read tools、budget、cancel、citations，复用 TaskEnvelope 运行回执。"
+    },
+    {
+      "version": "2.17",
+      "title": "政策适用与投标响应工作区",
+      "lead": "投标负责人、售前、法务／商务审阅人",
+      "scenario": "新增招标文件后，投标负责人逐条分派、澄清、引用已审答案；更正到达时只重开受影响的响应。",
+      "existing": "R3 已有采购对象、可追溯截止和更正；旧版投标资格与节奏可复用。逐条响应和跨人审批需开发。",
+      "inputs": "采购文件及附件、原公告及更正、能力／证明目录、获准政策样本。可在 2.16 模型试验期间推进。",
+      "measure": "按标包计漏项、错用截止和资格误判；采集第一次条款分派至全部有负责人的耗时、返工行数。",
+      "release_gate": "至少 8 个采购和 7 个政策固定样本。目标为原文有答案的关键字段覆盖率 ≥95%，关键确定断言错误为零。另报未知项和分母，由采购负责人确认更正影响。",
+      "rollback": "关闭自动抽取，用人工矩阵、原文和档案继续推进；保留原修订与决策理由。",
+      "tasks": [
+        {
+          "id": "R5-217-01",
+          "priority": "P1",
+          "from_r4": [
+            "R4-217-A"
+          ],
+          "depends_on": [
+            "R5-213-02"
+          ],
+          "title": "政策资格与行动清单",
+          "deliverable": "按地域、主体、行业、窗口和申报材料建适用表，允许未知与反证；销售可将待核条件交给负责人。",
+          "acceptance": "用不同主体和时间的反例验证；政策支持与客户实际预算独立；未知不生成申报成功判断。",
+          "status": "implemented_locally_verified",
+          "benchmark_sources": [],
+          "verification": [
+            "2.17-field-replay.json",
+            "../../backend/tests/test_r5_commercial_journey.py",
+            "2.12-2.18-plan-audit.md"
+          ],
+          "audit_status": "local_engineering_verified"
+        },
+        {
+          "id": "R5-217-02",
+          "priority": "P0",
+          "from_r4": [
+            "R4-217-B"
+          ],
+          "depends_on": [
+            "R5-214-04",
+            "R5-215-01"
+          ],
+          "title": "条款逐行分派与答复",
+          "deliverable": "新建 RequirementRow，区分资格硬门、评分软项与文件义务；列原文页码、答复、证明、负责人、状态、复核人。",
+          "acceptance": "每项必答条款都有负责人或缺口；同名不同包隔离；引用过期待复核；游离未分派行可筛出。",
+          "status": "implemented_locally_verified",
+          "benchmark_sources": [
+            "https://support.loopio.com/hc/en-us/articles/360023671294-Getting-Started-Projects"
+          ],
+          "verification": [
+            "2.17-field-replay.json",
+            "../../backend/tests/test_commercial_bid.py",
+            "2.12-2.18-plan-audit.md"
+          ],
+          "audit_status": "local_engineering_verified"
+        },
+        {
+          "id": "R5-217-03",
+          "priority": "P0",
+          "from_r4": [
+            "R4-217-C"
+          ],
+          "depends_on": [
+            "R5-217-02",
+            "R5-213-02"
+          ],
+          "title": "更正差异与日历联动",
+          "deliverable": "以包号、日期类型和修订 ID 计算受影响的条款、负责人和提醒；只重开相关行，保留旧截止原文。",
+          "acceptance": "调整澄清日不会改投标日；终止后不推荐投标；重复导入不会重复提醒或覆盖无关答复。",
+          "status": "implemented_locally_verified",
+          "benchmark_sources": [
+            "https://www.ccgp.gov.cn/cggg/dfgg/gzgg/202609/t20260904_27272782.htm"
+          ],
+          "verification": [
+            "../../backend/tests/test_commercial_bid.py",
+            "2.17-field-replay.json",
+            "../../src/components/commercial/project-bid.test.tsx",
+            "2.12-2.18-plan-audit.md",
+            "2.12-2.18-repeat-browser.json",
+            "../../backend/tests/test_commercial_bid.py"
+          ],
+          "remaining_acceptance": "采购负责人对真实更正影响的人工核对待签认。",
+          "audit_status": "business_signoff_pending"
+        },
+        {
+          "id": "R5-217-04",
+          "priority": "P1",
+          "from_r4": [
+            "R4-217-D"
+          ],
+          "depends_on": [
+            "R5-217-02",
+            "R5-217-03"
+          ],
+          "title": "按用途审阅投标包",
+          "deliverable": "聚合待审／缺证／冻结行，按当前修订与用途签核，导出条款映射和未决项；保留暂缓与伙伴协作原因。",
+          "acceptance": "冻结前可见硬性缺口；更正使对应冻结行待复核。导出列与屏幕同一修订，系统不代为投标。",
+          "status": "implemented_locally_verified",
+          "benchmark_sources": [],
+          "verification": [
+            "../../backend/tests/test_commercial_bid.py",
+            "../../src/components/commercial/project-policy.test.tsx",
+            "2.12-2.18-plan-audit.md"
+          ],
+          "audit_status": "local_engineering_verified"
+        }
+      ],
+      "data_and_api": "新增 bids/{id}/requirements、/clarifications、/decision；采购原文、文件页码、包号、时区和响应修订共同进入每一行。"
+    },
+    {
+      "version": "2.18",
+      "title": "售前承诺、POC 与交付接收",
+      "lead": "交付负责人、架构师、服务负责人",
+      "scenario": "商机进入交接，交付逐项核对方案版本、责任人、准入条件和验收方式；新增依赖可以退回补齐。",
+      "existing": "旧版架构方案、接口责任、文档编译和验收章节有代码；团队项目状态、变更与签认链路需开发。",
+      "inputs": "已确认商机、经审阅承诺、数据／接口负责人、部署画像与样例。直销项目可先行，招标项目再连接已冻结响应。",
+      "measure": "交接首轮可接收条目比例、缺责任人条目、补件往返次数；按来源区分售前承诺与客户新增要求。",
+      "release_gate": "在 30 个架构／交付固定场景回放 AI 与常规数字化路线；交付和服务负责人按同一验收对象完成接收、退回、变更、查证及导出。需取得真实相关方签认才能进入已验收状态。",
+      "rollback": "停用新交接或导出模板版本，保留已确认范围、签收状态与可读路径；冻结变更防止双写。",
+      "tasks": [
+        {
+          "id": "R5-218-01",
+          "priority": "P1",
+          "from_r4": [
+            "R4-218-A",
+            "R4-218-B"
+          ],
+          "depends_on": [
+            "R5-214-03",
+            "R5-215-02"
+          ],
+          "title": "架构选型与 POC 验证",
+          "deliverable": "同一业务样本对照流程优化、数据治理及 AI 路线；记录环境、数据规模、接口、算力、网络、质量阈值、负责人和回退条件。",
+          "acceptance": "每条性能结论关联实测环境；未测数值留空；评审人可追溯为何排除某条路线。",
+          "status": "implemented_pending_business_acceptance",
+          "benchmark_sources": [],
+          "verification": [
+            "2.18-delivery-replay.json",
+            "../../backend/tests/test_r5_commercial_journey.py",
+            "2.12-2.18-plan-audit.md",
+            "2.18-authenticated-delivery.json",
+            "2.18-authenticated-documents.json",
+            "2.18-poc-interaction-faults.json"
+          ],
+          "remaining_acceptance": "需客户现场实测，绑定实际基线、单位、环境和签核人。",
+          "audit_status": "local_engineering_verified_external_acceptance_open"
+        },
+        {
+          "id": "R5-218-02",
+          "priority": "P0",
+          "from_r4": [
+            "R4-218-C"
+          ],
+          "depends_on": [
+            "R5-214-02",
+            "R5-215-01"
+          ],
+          "title": "从承诺生成交接基线",
+          "deliverable": "将售前已审材料逐条映射为交付项，包括承诺来源与版本、交付物、责任、前置条件、排除项；允许接收／带理由退回。",
+          "acceptance": "赢单只新建待接收交接。部分接收后可单独补项，重试不重复建项目；字段值和引用可重载。",
+          "status": "implemented_locally_verified",
+          "benchmark_sources": [],
+          "verification": [
+            "2.18-delivery-replay.json",
+            "../../backend/tests/test_commercial_delivery.py",
+            "2.12-2.18-plan-audit.md",
+            "2.18-authenticated-delivery.json"
+          ],
+          "audit_status": "local_engineering_verified"
+        },
+        {
+          "id": "R5-218-03",
+          "priority": "P0",
+          "from_r4": [
+            "R4-218-D"
+          ],
+          "depends_on": [
+            "R5-218-02"
+          ],
+          "title": "变更、里程碑与验收",
+          "deliverable": "变更展示旧值、新值、影响、确认角色和日期；验收分别保留约定标准、测试记录、客户确认、未决项。按用途决定内部或客户可见。",
+          "acceptance": "未签认项不会关闭；范围扩大保留原基线；无权限角色打不开客户专属附件；支持逐条退回和再次提交。",
+          "status": "implemented_pending_business_acceptance",
+          "benchmark_sources": [
+            "https://help.rocketlane.com/support/solutions/articles/67000732734-how-to-manage-approvals-for-tasks-and-documents",
+            "https://www.openproject.org/docs/user-guide/work-packages/baseline-comparison/"
+          ],
+          "verification": [
+            "../../backend/tests/test_commercial_delivery.py",
+            "2.18-delivery-replay.json",
+            "2.12-2.18-plan-audit.md",
+            "2.18-authenticated-delivery.json"
+          ],
+          "remaining_acceptance": "真实客户签认及独立验收人。",
+          "audit_status": "local_engineering_verified_external_acceptance_open"
+        },
+        {
+          "id": "R5-218-04",
+          "priority": "P1",
+          "from_r4": [
+            "R4-218-D",
+            "R4-218-E"
+          ],
+          "depends_on": [
+            "R5-218-01",
+            "R5-218-03"
+          ],
+          "title": "交付物与服务移交",
+          "deliverable": "从冻结版本导出方案、POC、验收、运维包，带附件清单与回退办法，服务负责人认领未关闭问题。",
+          "acceptance": "校验 Office／Markdown 渲染、范围、证据、用量单位与版本一致；重建包有可核内容摘要。",
+          "status": "implemented_locally_verified",
+          "benchmark_sources": [],
+          "verification": [
+            "2.18-delivery-replay.json",
+            "../../src/components/commercial/project-delivery.test.tsx",
+            "2.12-2.18-plan-audit.md",
+            "2.18-document-browser.json",
+            "../../scripts/r5_delivery_browser.mjs",
+            "../../src/components/commercial/project-service-pack.test.tsx",
+            "2.18-authenticated-documents.json"
+          ],
+          "audit_status": "local_engineering_verified"
+        }
+      ],
+      "data_and_api": "新增 delivery-projects/{id}/handoffs、/changes、/acceptance；承诺、测试实测、客户签认分对象，保留各自版本。"
+    },
+    {
+      "version": "2.19",
+      "title": "工单、回访与续约线索",
+      "lead": "服务经理、客户经理",
+      "scenario": "回访进入已有项目，服务人员查上一版交付范围、问题、影响和回访约定，验证修复后关闭或重开。",
+      "existing": "旧研报跟进、账户时间线和版间差异可复用；完整服务工单、履约时钟、续约假设与外部写回仍需接线。",
+      "inputs": "交付基线、授权工单／回访、合同日期或明确未知。外部写回另需指定目标系统和授权。",
+      "measure": "首响、复核或关闭时长分开计；跟踪重开率、逾期未处理数、销售退回扩展线索的原因。",
+      "release_gate": "至少一条工单从确认影响到措施验证、重开、复盘有完整时间线；可关闭外部连接仍留本地记录。",
+      "rollback": "切换本地工作或只读外部映射，保存意图与回执，人工核对外部结果后再决定是否重试。",
+      "tasks": [
+        {
+          "id": "R5-219-01",
+          "priority": "P0",
+          "from_r4": [
+            "R4-219-A"
+          ],
+          "depends_on": [
+            "R5-218-02"
+          ],
+          "title": "工单与责任队列",
+          "deliverable": "建立问题、影响范围、交付版本、owner 与时限；支持分派、等待客户、解决待验证、关闭、重开。SLA 按合同规则计算。",
+          "acceptance": "未知合同日期显示待核，等待和工作时间分开；重开不覆盖首次关闭证据。",
+          "status": "implemented_pending_business_acceptance",
+          "benchmark_sources": [],
+          "verification": [
+            "2.19-service-validation.md",
+            "2.19-service-browser.json",
+            "2.19-service-capacity.json",
+            "2.19-service-postgres-comparison.json"
+          ],
+          "audit_status": "local_engineering_verified_external_acceptance_open",
+          "remaining_acceptance": "确认具体服务合同的工作日历和 SLA。"
+        },
+        {
+          "id": "R5-219-02",
+          "priority": "P0",
+          "from_r4": [
+            "R4-219-B"
+          ],
+          "depends_on": [
+            "R5-219-01",
+            "R5-218-04"
+          ],
+          "title": "服务复盘与经验候选",
+          "deliverable": "以同一工单记录原因、措施、验证与剩余问题；回访对照上次记录，按适用条件提炼经验并分配审阅。",
+          "acceptance": "草稿刷新可续接；未审或含私人材料的内容不能进入团队复用；服务经理能追查被引用的基线。",
+          "status": "implemented_locally_verified",
+          "benchmark_sources": [
+            "https://support.gainsight.com/gainsight_nxt/Success_Plans/About/Success_Plan_Overview"
+          ],
+          "verification": [
+            "2.19-service-validation.md",
+            "2.19-service-browser.json"
+          ],
+          "audit_status": "local_engineering_verified"
+        },
+        {
+          "id": "R5-219-03",
+          "priority": "P1",
+          "from_r4": [
+            "R4-219-C"
+          ],
+          "depends_on": [
+            "R5-219-01"
+          ],
+          "title": "续约／扩展候选",
+          "deliverable": "将合同窗口、已证实使用价值与新部门需求形成可审线索；明确客户负责人、反证及下一项验证。",
+          "acceptance": "重复回访不重复建商机；合同日期未知不发确定性提醒；销售须主动接受才能转机会。",
+          "status": "implemented_pending_business_acceptance",
+          "benchmark_sources": [],
+          "verification": [
+            "2.19-service-validation.md",
+            "2.19-service-browser.json"
+          ],
+          "audit_status": "local_engineering_verified_external_acceptance_open",
+          "remaining_acceptance": "真实续约与增购转化需经过实际跟踪周期。"
+        },
+        {
+          "id": "R5-219-04",
+          "priority": "P2",
+          "from_r4": [
+            "R4-219-D",
+            "R4-215-D"
+          ],
+          "depends_on": [
+            "R5-219-01",
+            "R5-215-03"
+          ],
+          "title": "先只读映射，再试受控写回",
+          "deliverable": "识别 CRM、工单与本地数据的字段权威；先提供差异清单与只读导入，若重复录入是实测瓶颈再为特定字段开启带批准写回。",
+          "acceptance": "幂等、冲突、撤权和超时后对账有样本；同一字段双向冲突转人工；记录外部回执后才显示成功。",
+          "status": "implemented_conditional_activation",
+          "benchmark_sources": [],
+          "verification": [
+            "2.19-service-validation.md",
+            "../../backend/tests/test_commercial_service_cases.py"
+          ],
+          "audit_status": "local_engineering_verified_external_acceptance_open",
+          "remaining_acceptance": "受控适配器的测试回执已覆盖，本地未连接客户 CRM。须确认字段写回授权、重复录入成本和沙箱回执。"
+        },
+        {
+          "id": "R5-219-05",
+          "priority": "P2",
+          "from_r4": [
+            "R4-219-E"
+          ],
+          "depends_on": [
+            "R5-219-01",
+            "R5-214-02"
+          ],
+          "title": "按实地访谈决定移动离线续接",
+          "deliverable": "手机先完成阅读、记笔记和保存未提交草稿。只有现场网络确实妨碍跟进时才排 PWA 离线写入。",
+          "acceptance": "断网无虚假提交；恢复联网先校验权限与版本；失效草稿可复制到新修订。",
+          "status": "implemented_conditional_activation",
+          "benchmark_sources": [],
+          "verification": [
+            "2.19-service-browser.json",
+            "2.19-service-validation.md"
+          ],
+          "audit_status": "local_engineering_verified_external_acceptance_open",
+          "remaining_acceptance": "已实现标签页内草稿、重连校验与确认提交。跨设备、持久离线写入由现场断网损失评估决定。"
+        }
+      ],
+      "data_and_api": "新增 service-cases/{id}/events、/reviews、expansion-candidates；复用客户和项目 ID；有真实集成需求再增 sync-intents 与 reconciliation。"
+    },
+    {
+      "version": "2.20",
+      "title": "业务质量、容量与运行成本",
+      "lead": "平台运维、产品运营、业务评审人",
+      "scenario": "质量或耗时变化时，运营能追到具体来源、队列、版本和案例，决定回退能力或限制负载。",
+      "existing": "有合成回归与运行阶段回执。真实业务时长、规模峰值和硬件／网络基线需实测。",
+      "inputs": "从 2.12 起逐步采样，2.14 起保留执行日志；回访与交付在各自主线就绪后加入。",
+      "measure": "分角色的任务成功／失败／放弃率、引用有效率、过期或漏提醒、响应 p95、队列等待、每个完成任务的模型与人工成本。",
+      "release_gate": "建议扩展到 60 个跨角色代表样本。冻结部署与样本画像后做独立恢复、30 分钟负载和 24 小时稳定性演练；高风险漏权、误判硬资格或错截止阻断扩容。",
+      "rollback": "逐工作区限制并发、关特定来源或模型，回退至已验版本并保留队列和审计。",
+      "tasks": [
+        {
+          "id": "R5-220-01",
+          "priority": "P0",
+          "from_r4": [
+            "R4-220-A"
+          ],
+          "depends_on": [
+            "R5-214-05"
+          ],
+          "title": "建立业务任务样本与计时",
+          "deliverable": "从销售拜访、条款响应、承诺交接、回访抽取授权典型样本；按题记录基线、开始／完成、人工修订与失败理由。",
+          "acceptance": "质量表明确分母和排除项，来源撤回可失效；样本按客户分组避免相似样本跨评测集。",
+          "status": "implemented_pending_business_acceptance",
+          "benchmark_sources": [],
+          "verification": [
+            "2.20-quality-report.md",
+            "2.20-quality-calibration.json",
+            "2.20-quality-holdout.json"
+          ],
+          "audit_status": "local_engineering_verified_external_acceptance_open",
+          "remaining_acceptance": "需真实岗位原流程与辅助流程配对基线。"
+        },
+        {
+          "id": "R5-220-02",
+          "priority": "P1",
+          "from_r4": [
+            "R4-220-B"
+          ],
+          "depends_on": [
+            "R5-220-01",
+            "R5-215-01"
+          ],
+          "title": "比较检索、生成和可选提供者",
+          "deliverable": "固定预算做分模块替换；记录访问范围、检索结果、引用位置、耗时成本、盲评人与分歧；可选 harness／记忆只在实现时加入。",
+          "acceptance": "同输入可重放；列失败案例与不确定性。某模型不达标可单独回退，保留业务流程。",
+          "status": "implemented_pending_business_acceptance",
+          "benchmark_sources": [],
+          "verification": [
+            "2.20-quality-report.md",
+            "2.20-quality-before.json",
+            "2.20-quality-calibration.json",
+            "2.20-quality-holdout.json",
+            "2.20-memory-reference.json",
+            "2.20-harness-reference.json",
+            "2.20-replay-verification.json",
+            "2.20-official-text-results.md",
+            "2.20-official-text-results.json",
+            "2.20-section-retrieval-comparison.json",
+            "2.20-evidence-gate-comparison.json"
+          ],
+          "audit_status": "local_engineering_verified_external_acceptance_open",
+          "remaining_acceptance": "真人盲评、真实模型精度和单任务实际费用。"
+        },
+        {
+          "id": "R5-220-03",
+          "priority": "P0",
+          "from_r4": [
+            "R4-220-C",
+            "R4-220-D"
+          ],
+          "depends_on": [
+            "R5-212-03",
+            "R5-213-04",
+            "R5-214-02"
+          ],
+          "title": "容量预算、排队和恢复",
+          "deliverable": "从实际并发与附件大小建负载，区分解析、模型、队列和 DB 瓶颈；观测租约、幂等和撤销。",
+          "acceptance": "记录资源、p50/p95、峰值堆积与恢复时间，注入 worker 重启、源限流、上游超时，证明其他空间可继续工作。",
+          "status": "implemented_pending_business_acceptance",
+          "benchmark_sources": [],
+          "verification": [
+            "2.20-quality-report.md",
+            "2.20-capacity-30m.json",
+            "2.20-attachment-capacity.json",
+            "2.20-process-resume.json",
+            "2.21-capacity-deployment.json",
+            "2.21-exit-capacity-probe.json",
+            "2.21-capacity-30m.json",
+            "24h-capacity-deferred.json"
+          ],
+          "audit_status": "local_engineering_verified_external_acceptance_open",
+          "remaining_acceptance": "核对 24 小时最终连续时长与回执；目标客户部署按自己的负载、网络与样本复测。"
+        },
+        {
+          "id": "R5-220-04",
+          "priority": "P0",
+          "from_r4": [
+            "R4-220-D"
+          ],
+          "depends_on": [
+            "R5-220-01",
+            "R5-220-03"
+          ],
+          "title": "发布、成本和降级看板",
+          "deliverable": "汇总版本、失败、额度、来源健康和业务错误；关联到具体任务、影响面和回退开关。费用未知单列。",
+          "acceptance": "耗时、质量、隐私、成本的阻断标准先登记再测试；分别记录合成验证、真人验收、延期及退化影响。",
+          "status": "implemented_pending_business_acceptance",
+          "benchmark_sources": [],
+          "verification": [
+            "2.20-quality-report.md",
+            "../../backend/tests/test_commercial_quality.py"
+          ],
+          "audit_status": "local_engineering_verified_external_acceptance_open",
+          "remaining_acceptance": "试点负责人用实际成本和成效签发推广决定。"
+        }
+      ],
+      "data_and_api": "EvaluationRun、UsageLedger、SourceHealth 增加角色任务和版本维度；聚合读模型按 workspace、时间范围授权，原采样可查。"
+    },
+    {
+      "version": "2.21",
+      "title": "四岗位试点、接手与退出",
+      "lead": "商业化负责人、四岗位业务代表、接手工程师",
+      "scenario": "试点团队用授权项目完成一个阶段交接，管理者依据实际改进和代价决定扩大、继续试验或退出。",
+      "existing": "已有旧版源码交接包和 R3/R4 验收材料，可复用阅读顺序与校验方法。R5 业务效果由新的试点取得。",
+      "inputs": "获准客户和数据、参与岗位、时间窗口、试点边界、旧工具基线、故障与退出责任人。",
+      "measure": "按四岗位报告配对前后差值、分布、例外与样本量；记录未完成、绕开系统、人审修订和交接质量。",
+      "release_gate": "项目负责人逐项签认试点范围与决策。接手人员在洁净环境能启动、恢复、找到六卡生成与验证入口。",
+      "rollback": "退出先停新增任务、处理未决外写、交付核验导出；仅在独立批准范围进行擦除并记录。",
+      "tasks": [
+        {
+          "id": "R5-221-01",
+          "priority": "P0",
+          "from_r4": [
+            "R4-221-A"
+          ],
+          "depends_on": [
+            "R5-214-05",
+            "R5-217-04",
+            "R5-218-04",
+            "R5-219-02"
+          ],
+          "title": "选择试点项目和岗位任务",
+          "deliverable": "约定数据使用、基准工具、成功条件、复核角色、退出方式；纳入 AI 适用、常规数字化及资料不足情形。",
+          "acceptance": "任务触发和完成条件可观察；试点范围由实际参与人确认；内部试点与客户生产验收分别登记。",
+          "status": "implemented_pending_business_acceptance",
+          "benchmark_sources": [],
+          "verification": [
+            "2.21-pilot-validation.md",
+            "2.18-2.21-lifecycle-browser.json"
+          ],
+          "audit_status": "local_engineering_verified_external_acceptance_open",
+          "remaining_acceptance": "获准实际项目、四位真人分别确认范围及岗位工作。"
+        },
+        {
+          "id": "R5-221-02",
+          "priority": "P0",
+          "from_r4": [
+            "R4-221-B"
+          ],
+          "depends_on": [
+            "R5-221-01",
+            "R5-220-04"
+          ],
+          "title": "业务成效与扩大决定",
+          "deliverable": "销售准备、售前漏项、交接退回、服务重开分别记录，并按参与者和案例难度解释差异与额外维护成本。",
+          "acceptance": "给出扩大／修正后继续／退出的书面决定、责任人和复核依据；无对照时标观察性反馈。",
+          "status": "implemented_pending_business_acceptance",
+          "benchmark_sources": [],
+          "verification": [
+            "2.21-pilot-validation.md",
+            "2.18-2.21-lifecycle-browser.json"
+          ],
+          "audit_status": "local_engineering_verified_external_acceptance_open",
+          "remaining_acceptance": "试点内记录配对任务、弃用和维护成本，负责人独立作扩大、修正或退出决定。"
+        },
+        {
+          "id": "R5-221-03",
+          "priority": "P0",
+          "from_r4": [
+            "R4-221-C"
+          ],
+          "depends_on": [
+            "R5-221-01",
+            "R5-220-03"
+          ],
+          "title": "验证导出、恢复和退出",
+          "deliverable": "每个工作区生成有版本、附件和引用的导出包，恢复至隔离环境；单独审阅擦除清单和影响范围。",
+          "acceptance": "对照源与恢复后的数量、引用、ACL、hash；终止后不再调度，未决外部动作有负责人。",
+          "status": "implemented_pending_business_acceptance",
+          "benchmark_sources": [],
+          "verification": [
+            "2.21-pilot-validation.md",
+            "2.21-postgres-restore.json",
+            "2.18-2.21-lifecycle-browser.json",
+            "2.21-pilot-browser.json"
+          ],
+          "audit_status": "local_engineering_verified_external_acceptance_open",
+          "remaining_acceptance": "真实空间的停用及删除由所有人和指定复核人决定。"
+        },
+        {
+          "id": "R5-221-04",
+          "priority": "P0",
+          "from_r4": [
+            "R4-221-D"
+          ],
+          "depends_on": [
+            "R5-221-02",
+            "R5-221-03"
+          ],
+          "title": "交付完整工程与 AI 接手材料",
+          "deliverable": "固定提交、依赖、数据迁移、配置样例、模块图、故障手册和数据边界，附版本任务／验收与已知缺口。",
+          "acceptance": "独立接手工程师或其 AI 使用包内说明启动并回读真实 API 的六卡、待办与交接样本，留可复现回执。",
+          "status": "implemented_locally_verified",
+          "benchmark_sources": [],
+          "verification": [
+            "2.21-ai-handoff.md",
+            "2.21-independent-install.json",
+            "2.18-2.21-lifecycle-browser.json"
+          ],
+          "audit_status": "local_engineering_verified"
+        }
+      ],
+      "data_and_api": "PilotRun、ExportManifest 和验收回执；按独立命令导出、停止调度和批准擦除，禁止把退出自动解释为删除授权。"
+    }
+  ],
+  "mapping_r4_to_r5": {
+    "R4-212-A": [
+      "R5-212-01",
+      "R5-212-02"
+    ],
+    "R4-212-B": [
+      "R5-212-02",
+      "R5-212-03"
+    ],
+    "R4-212-C": [
+      "R5-212-03"
+    ],
+    "R4-213-A": [
+      "R5-213-01"
+    ],
+    "R4-213-B": [
+      "R5-213-02"
+    ],
+    "R4-213-C": [
+      "R5-213-03"
+    ],
+    "R4-213-D": [
+      "R5-213-04"
+    ],
+    "R4-214-A": [
+      "R5-214-01"
+    ],
+    "R4-214-B": [
+      "R5-214-02"
+    ],
+    "R4-214-C": [
+      "R5-214-03",
+      "R5-214-04"
+    ],
+    "R4-214-D": [
+      "R5-214-02"
+    ],
+    "R4-214-E": [
+      "R5-214-05"
+    ],
+    "R4-215-A": [
+      "R5-215-01",
+      "R5-215-04"
+    ],
+    "R4-215-B": [
+      "R5-215-02",
+      "R5-215-04"
+    ],
+    "R4-215-C": [
+      "R5-215-02"
+    ],
+    "R4-215-D": [
+      "R5-215-03",
+      "R5-219-04"
+    ],
+    "R4-215-E": [
+      "R5-215-03"
+    ],
+    "R4-216-A": [
+      "R5-216-01",
+      "R5-216-03"
+    ],
+    "R4-216-B": [
+      "R5-216-03"
+    ],
+    "R4-216-C": [
+      "R5-216-01"
+    ],
+    "R4-216-D": [
+      "R5-216-02"
+    ],
+    "R4-216-E": [
+      "R5-216-04"
+    ],
+    "R4-217-A": [
+      "R5-217-01"
+    ],
+    "R4-217-B": [
+      "R5-217-02"
+    ],
+    "R4-217-C": [
+      "R5-217-03",
+      "R5-214-04"
+    ],
+    "R4-217-D": [
+      "R5-217-04"
+    ],
+    "R4-218-A": [
+      "R5-218-01"
+    ],
+    "R4-218-B": [
+      "R5-218-01"
+    ],
+    "R4-218-C": [
+      "R5-218-02"
+    ],
+    "R4-218-D": [
+      "R5-218-03",
+      "R5-218-04"
+    ],
+    "R4-218-E": [
+      "R5-218-04"
+    ],
+    "R4-219-A": [
+      "R5-219-01"
+    ],
+    "R4-219-B": [
+      "R5-219-02"
+    ],
+    "R4-219-C": [
+      "R5-219-03"
+    ],
+    "R4-219-D": [
+      "R5-219-04"
+    ],
+    "R4-219-E": [
+      "R5-219-05"
+    ],
+    "R4-220-A": [
+      "R5-220-01",
+      "R5-214-05"
+    ],
+    "R4-220-B": [
+      "R5-220-02"
+    ],
+    "R4-220-C": [
+      "R5-220-03",
+      "R5-212-03"
+    ],
+    "R4-220-D": [
+      "R5-220-03",
+      "R5-220-04"
+    ],
+    "R4-221-A": [
+      "R5-221-01"
+    ],
+    "R4-221-B": [
+      "R5-221-02"
+    ],
+    "R4-221-C": [
+      "R5-221-03"
+    ],
+    "R4-221-D": [
+      "R5-221-04"
+    ]
+  },
+  "mapping_decisions": {
+    "R4-215-D": "拆开实施。2.15 先做权限、版本和撤销，外部写动作进入 2.19 的条件试点。",
+    "R4-216-B": "条件投入。模板与现有 LangGraph 先测，候选 harness 只有证明收益才升级。",
+    "R4-216-E": "条件投入。真实提供者连通与真实业务收益分别验收。",
+    "R4-219-D": "分段投入。只读字段映射先行，写回按重复录入成本及客户授权决定。",
+    "R4-219-E": "按需延期。响应式覆盖所有版本，有网络中断证据再排离线写入。",
+    "R4-220-A": "提前取数。2.14 建立计时和漏项基线，2.20 汇总跨岗位样本。",
+    "R4-220-C": "提前验证。平台从 2.12 测幂等与恢复，2.20 用团队负载复测。",
+    "R4-217-C": "前置基础。2.14.x 即区分截止；2.17 增加字段差异、负责人和提醒。",
+    "R4-218-C": "解除串行依赖。已审的直销承诺即可建交接；招标项目可接冻结条款。"
+  },
+  "product_references": [
+    {
+      "task": "R5-214-03",
+      "name": "HubSpot Playbooks",
+      "adoption": "边填写结构化提问边记录会谈，与客户时间线和后续任务关联。验收记录应该含用户实际填写的答案。",
+      "url": "https://knowledge.hubspot.com/playbooks/use-playbooks"
+    },
+    {
+      "task": "R5-216-02",
+      "name": "Gong Scorecards",
+      "adoption": "每项辅导反馈可定位到会谈证据，由评审人决定是否采用。这提供了新人练习反馈可验证的最小粒度。",
+      "url": "https://help.gong.io/v1/docs/score-a-call-using-a-scorecard"
+    },
+    {
+      "task": "R5-217-02",
+      "name": "Loopio Projects",
+      "adoption": "答复与审阅可以分配到项目条目，分派粒度用条款行。",
+      "url": "https://support.loopio.com/hc/en-us/articles/360023671294-Getting-Started-Projects"
+    },
+    {
+      "task": "R5-217-03",
+      "name": "中国政府采购网更正公告",
+      "adoption": "对照一份真实更正公告里不同的时钟。识别每一种明确变化，标包和时间字段分开定位。",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gzgg/202609/t20260904_27272782.htm"
+    },
+    {
+      "task": "R5-218-03",
+      "name": "Rocketlane Approvals",
+      "adoption": "审批人、到期日和客户可见性与任务／文档绑定，映射到交付条目的接收和退回。",
+      "url": "https://help.rocketlane.com/support/solutions/articles/67000732734-how-to-manage-approvals-for-tasks-and-documents"
+    },
+    {
+      "task": "R5-218-03",
+      "name": "OpenProject Baseline",
+      "adoption": "以指定比较点查看字段前值，承诺变更需要保存可查的旧值与起效版本。",
+      "url": "https://www.openproject.org/docs/user-guide/work-packages/baseline-comparison/"
+    },
+    {
+      "task": "R5-219-02",
+      "name": "Gainsight Success Plans",
+      "adoption": "客户成功计划拆为具体目标、行动和时间线，服务复盘据此落到可交接的工作项。",
+      "url": "https://support.gainsight.com/gainsight_nxt/Success_Plans/About/Success_Plan_Overview"
+    }
+  ],
+  "wechat_testing": "deferred",
+  "new_release_published": false,
+  "local_delivery": {
+    "through": "2.21",
+    "task_count": 41,
+    "database_revision": "20261118_0048",
+    "status_report": "development-status.md",
+    "team_route": "/commercial",
+    "non_wechat_receipt": "2.12-2.21-non-wechat.json",
+    "production_release": false,
+    "browser_quickstart": "team-quickstart.md",
+    "audit_report": "2.18-2.21-core-feedback.md",
+    "business_acceptance_complete": false,
+    "handoff": "2.21-ai-handoff.md",
+    "lifecycle": "2.18-2.21-lifecycle-browser.json",
+    "interaction_coverage": "2.12-2.21-interaction-coverage.md",
+    "stability_24h": {
+      "status": "deferred_by_user",
+      "resume_date": null,
+      "decision": "24h-capacity-deferred.json"
+    }
+  }
+}

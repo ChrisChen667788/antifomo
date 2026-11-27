@@ -33,7 +33,7 @@
 ### `check`
 
 ```bash
-cd /Users/chenhaorui/PyCharmMiscProject/.idea/anti-fomo-demo
+cd .
 npm run check
 ```
 
@@ -42,7 +42,7 @@ npm run check
 Start backend first, then run:
 
 ```bash
-cd /Users/chenhaorui/PyCharmMiscProject/.idea/anti-fomo-demo
+cd .
 SMOKE_ARTIFACT_DIR=.tmp/smoke-artifacts SMOKE_REPORT_FILE=.tmp/smoke-report.json npm run demo:smoke
 ```
 
@@ -51,7 +51,7 @@ SMOKE_ARTIFACT_DIR=.tmp/smoke-artifacts SMOKE_REPORT_FILE=.tmp/smoke-report.json
 Make sure frontend is reachable on `http://127.0.0.1:3010`, then run:
 
 ```bash
-cd /Users/chenhaorui/PyCharmMiscProject/.idea/anti-fomo-demo
+cd .
 npm run demo:focus-e2e -- --report-file .tmp/focus-e2e-report.json --artifact-dir .tmp/focus-e2e-artifacts
 ```
 

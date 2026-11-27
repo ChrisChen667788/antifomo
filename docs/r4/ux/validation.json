@@ -1,0 +1,60 @@
+{
+  "date": "2026-11-02",
+  "design_revision": "R4",
+  "status": "passed_local_synthetic",
+  "release": false,
+  "backend_new_r4_features": "planned",
+  "frontend_regression_passed": 84,
+  "backend_regression_passed": 784,
+  "backend_skipped": 1,
+  "wechat_files_deferred": 33,
+  "browser_checks_passed": 17,
+  "screenshots": 24,
+  "build": "production build and TypeScript passed after final UI change",
+  "lint": "passed",
+  "human_visual_review": "pending_user_feedback",
+  "figma_native_file": false,
+  "desktop_mouse_used": false,
+  "external_service_calls": false,
+  "receipts": [
+    "non-wechat-check-result.json",
+    "evidence/preview-check.json"
+  ],
+  "source_sha256": {
+    "src/components/commercial/r4/r4-preview.tsx": "3b9efec8861c4d6ded7607beab91256a04cd57c565d0872019e5dafd89b92a48",
+    "src/components/commercial/r4/deal-workspace.tsx": "49a2105a38435cf33f6ca843beef204f44f489d6603c39663d32a37aaa06ee04",
+    "src/components/commercial/r4/r4.css": "ec7b477d606b73582bee24bd9b0e03cbeddd953f08cf6aa36b8591107b146391",
+    "src/app/commercial/preview/r4/page.tsx": "eb3f173cabd4c508dfdeacde808059c5360ed0e11160e2921226b47b1ffd8336",
+    "scripts/r4_ui_preview_check.mjs": "d0e4abebd97c45f64da9f27af6caa7fa459ec482dbcef83a0d88ce1897e33044"
+  },
+  "screenshot_sha256": {
+    "01-today-desktop.png": "09eeba2d18e4892f44397d5074a37157c3378cf75b563ac3503ea38ecdda7b74",
+    "02-radar-desktop.png": "3ebf71cc3ae2c39a80b6af33fb906edfbd5096b4cb07909bb40f8044864b9e95",
+    "03-six-action-cards-desktop.png": "22251eac8e88c79187f2f6df2f0149408df323fb85d0bdb3d56ecbe91dcbd1b3",
+    "04-sales-coach-desktop.png": "080734692d3e8b483df720216859287c608362a8a94084d54d2230f81192e9b4",
+    "05-presales-coach-desktop.png": "aacf92dc8435a87ab1ad5426839acc43cf1c0445d0b45905fb7825a9e34a290f",
+    "06-bid-strategy-desktop.png": "faf083d710ca89aeb42be0887796e6e0472bf117a67272cdce5c1e7977d1c882",
+    "07-delivery-desktop.png": "a0bd229eef4b446db5bfa9381ccb48258fef00b3a718c538b397e79c9e3c6c59",
+    "08-service-desktop.png": "e95dbcb196c50820e73482cc22830b2e81b7fd1b8274cdfe19d0ad6428e5cf5d",
+    "09-knowledge-desktop.png": "87d7cbf9b7e247dd331a39d58f78fd1f1668e956743d9799307964fd19950d38",
+    "10-council-desktop.png": "c7a175ea5241c566b53e2f6774bd2ef70101bdf42c893c9629e272981cf7c80b",
+    "11-memory-desktop.png": "c92ffc35f678735b2bcf27fb92e4cc4aa6ff5438fcc6d9a7826a449cfd08ab18",
+    "12-review-desktop.png": "7667da7ad8f7edd7fad81d6830506361c779e50415439eb12bed1b86cb189d80",
+    "13-today-mobile.png": "19605ae2c8a698bbf564c2d1e6c6b520aa91334554de97b6af0dcbaf896c5ba8",
+    "14-radar-mobile.png": "70e27645ec06a022c7f049a46e6042ba7186c4c0f83199cccd2881968bfb92fb",
+    "15-six-action-cards-mobile.png": "93885b3decba685832e8e996243900e2f0ee75a2e232735d04604c809ba00755",
+    "16-sales-coach-mobile.png": "d49338dc37af27d1c36d9bd2e4eb8715475cc1a7f05ac544e37f13d67b69d43b",
+    "17-presales-coach-mobile.png": "00a3f876c47377af369df8c39ca838c54ea94ce2ebab77730922df79e6b5d568",
+    "18-bid-strategy-mobile.png": "0956d097bec81a55f4a067ea7e9a9c9019e25fd5fc7fb69c7a7cf4dca18096ba",
+    "19-delivery-mobile.png": "fdf7ce130198095beb21de7156be3acc4e16ce92ab619548d24b407c4f6ec307",
+    "20-service-mobile.png": "b95f61ca0fb6963ba2f950dc5feded905f9c53f316fa26786e009416fca26dd9",
+    "21-knowledge-mobile.png": "cd1778bc7fcab3683c0948d9a987bebf36a53c55f8c73e7af43c3b9fa63f1a96",
+    "22-council-mobile.png": "d8989ea4a4c541b75fcce2b1fe08773c06b00e4d50964832366455c084511c17",
+    "23-memory-mobile.png": "d67435e4038d12a0308e7569a83e1161e5f90b494e2c15862f1eeb9f33df5812",
+    "24-review-mobile.png": "894df6363ff9abce387b434013dfba3d2e88533eaf51531106195bf83af3e247"
+  },
+  "offline_gallery": {
+    "path": "Anti-FOMO_R4_设计效果总览.html",
+    "sha256": "87b12a121f9ac0318122e4c57b820dd55eb6fef9417bf65a7457a9e9546922e9"
+  }
+}

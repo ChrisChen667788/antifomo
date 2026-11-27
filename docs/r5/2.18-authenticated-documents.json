@@ -1,0 +1,109 @@
+{
+  "milestone": "2.18",
+  "local_poc": {
+    "p95_ms": 40.11,
+    "authenticated_reads": 20,
+    "independently_reviewed_after_relogin": true
+  },
+  "status": "passed",
+  "headless_browser": true,
+  "fixture": "new local synthetic database",
+  "entry": [
+    "商业工作台登录",
+    "客户与商机",
+    "交付与服务移交",
+    "服务移交"
+  ],
+  "downloads_verified": 9,
+  "current_revision_downloads": 8,
+  "current_document_digests": 4,
+  "current_frozen_snapshots": 1,
+  "historical_revision": {
+    "document": "operations",
+    "format": "markdown",
+    "checks": [
+      "prior issue status",
+      "distinct document and snapshot hashes"
+    ]
+  },
+  "page_errors": 0,
+  "customer_signoffs": 0,
+  "documents": [
+    {
+      "document": "solution",
+      "label": "方案说明",
+      "section": "技术路线与取舍",
+      "formats": [
+        {
+          "format": "markdown",
+          "bytes": 1908,
+          "http": 200,
+          "contents_verified": true
+        },
+        {
+          "format": "docx",
+          "bytes": 2176,
+          "http": 200,
+          "contents_verified": true
+        }
+      ]
+    },
+    {
+      "document": "poc",
+      "label": "POC 验证报告",
+      "section": "验证设计与指标实测",
+      "formats": [
+        {
+          "format": "markdown",
+          "bytes": 1188,
+          "http": 200,
+          "contents_verified": true
+        },
+        {
+          "format": "docx",
+          "bytes": 1775,
+          "http": 200,
+          "contents_verified": true
+        }
+      ]
+    },
+    {
+      "document": "acceptance",
+      "label": "验收报告",
+      "section": "验收测试与签认",
+      "formats": [
+        {
+          "format": "markdown",
+          "bytes": 1465,
+          "http": 200,
+          "contents_verified": true
+        },
+        {
+          "format": "docx",
+          "bytes": 1834,
+          "http": 200,
+          "contents_verified": true
+        }
+      ]
+    },
+    {
+      "document": "operations",
+      "label": "运维移交手册",
+      "section": "运维范围与负责人",
+      "formats": [
+        {
+          "format": "markdown",
+          "bytes": 1509,
+          "http": 200,
+          "contents_verified": true
+        },
+        {
+          "format": "docx",
+          "bytes": 1906,
+          "http": 200,
+          "contents_verified": true
+        }
+      ]
+    }
+  ]
+}

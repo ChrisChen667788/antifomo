@@ -1,0 +1,112 @@
+{
+  "database": "isolated SQLite",
+  "persona": "service",
+  "role": "reviewer",
+  "visible_cases": 120,
+  "fixture": "1 HTTP case and 119 synthetic direct SQL copies of its authenticated revision, one project and one authorized frozen item. Private draft belongs to another account.",
+  "timing": "FastAPI TestClient request plus JSON decode in process; 3 requests per endpoint per configuration, median wall time in ms. SQL counts include authentication and ACL.",
+  "before": {
+    "/service-cases": {
+      "sql": [
+        11564,
+        11564,
+        11564
+      ],
+      "frozen_reads": [
+        120,
+        120,
+        120
+      ],
+      "duration_ms": [
+        1528.9,
+        1520.3,
+        1502.7
+      ],
+      "median_ms": 1520.3
+    },
+    "/quality": {
+      "sql": [
+        11588,
+        11588,
+        11588
+      ],
+      "frozen_reads": [
+        120,
+        120,
+        120
+      ],
+      "duration_ms": [
+        1506.2,
+        1511.3,
+        1490.8
+      ],
+      "median_ms": 1506.2
+    }
+  },
+  "after": {
+    "/service-cases": {
+      "sql": [
+        140,
+        140,
+        140
+      ],
+      "frozen_reads": [
+        1,
+        1,
+        1
+      ],
+      "duration_ms": [
+        35.4,
+        35.0,
+        35.4
+      ],
+      "median_ms": 35.4
+    },
+    "/quality": {
+      "sql": [
+        164,
+        164,
+        164
+      ],
+      "frozen_reads": [
+        1,
+        1,
+        1
+      ],
+      "duration_ms": [
+        31.4,
+        30.2,
+        31.2
+      ],
+      "median_ms": 31.2
+    }
+  },
+  "invalid_historical_rows_hidden": [
+    "item",
+    "purpose",
+    "revision",
+    "delivery_id",
+    "opportunity_id"
+  ],
+  "scope_control_reads": {
+    "sql": 328,
+    "frozen_reads": 5,
+    "ms": 60.6,
+    "visible_cases": 120
+  },
+  "next_request_after_evidence_withdrawal": {
+    "/service-cases": {
+      "sql": 312,
+      "frozen_reads": 5,
+      "ms": 47.9,
+      "visible_cases": 0
+    },
+    "/quality": {
+      "sql": 336,
+      "frozen_reads": 5,
+      "ms": 51.1,
+      "visible_cases": 0
+    }
+  },
+  "private_review_hidden_in_all_120": true
+}

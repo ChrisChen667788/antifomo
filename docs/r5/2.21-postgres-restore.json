@@ -1,0 +1,35 @@
+{
+  "server": "postgres (PostgreSQL) 16.15",
+  "baseline": "20261030_0045",
+  "upgraded_to": "20261118_0048",
+  "table_fk_unique_checks": [
+    "commercial_action_assignments",
+    "commercial_migration_items",
+    "commercial_playbook_revisions",
+    "commercial_signal_attachment_revisions",
+    "commercial_signal_duplicate_decisions",
+    "commercial_work_record_revisions",
+    "commercial_work_records"
+  ],
+  "database_enforced_sqlstate": {
+    "duplicate": "23505",
+    "foreign_key": "23503"
+  },
+  "legacy_report_after_restore": true,
+  "team_http_journey": [
+    "authenticated source import",
+    "opportunity",
+    "meeting",
+    "assigned action read by second identity",
+    "POC saved and independently approved",
+    "repeat key returned same meeting",
+    "changed payload rejected 409"
+  ],
+  "parallel_same_comment_one_revision": true,
+  "json_revision_sql_matches_http": true,
+  "quality_sample_restored": true,
+  "member_archive_verified_before_and_after_restore": true,
+  "cold_cluster_restore_same_ids_and_json": true,
+  "restore_and_readback_seconds": 1.164,
+  "result": "passed"
+}

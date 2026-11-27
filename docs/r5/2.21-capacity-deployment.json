@@ -1,0 +1,71 @@
+{
+  "release": "2.21",
+  "kind": "isolated_local_synthetic",
+  "measurement_scope": "commercial queue, runtime and parsers; independent workspace exit and tool reconciliation probe",
+  "frozen_files": 628,
+  "frozen_manifest_sha256": "aaa71d44eb68ae9cc9a6819c46d4f80f61356f0fefccb5f3b0ecbc5d661de6fd",
+  "frozen_at": "2026-11-18T11:56:22.454420+00:00",
+  "file_hashes": {
+    "r5_capacity_trial.py": "dab583199c7ca67b7ef8bdf1f8b670b856027743292b6f68e195153120816998",
+    "commercial_runtime.py": "966ac65aceff4161a2f8f45789ec15d86d0263f77562d74224651a1741a8ea0d",
+    "commercial_pilot.py": "eeff168c781dea8d998d3252640a76c7c8e9aaeb05ece9cdfb96318c305ad398",
+    "commercial_source_parsers.py": "4b1f94edea72c706369aee8aa9c71f5957ba977294655fde1f6683367cfa8f09"
+  },
+  "supersedes_for_2_21_capacity_evidence": "5a8f7b75f4f7d7acfdd5de7a06a8324ec68556a50606128e53c4a0a917950bfa",
+  "profiles": [
+    {
+      "name": "load30m",
+      "first_segment_utc": "2026-11-18T11:56:23.879936+00:00",
+      "target_seconds": 1800,
+      "interval_seconds": 5,
+      "workers": 4,
+      "archive_when_passed": "2.21-capacity-30m.json"
+    },
+    {
+      "name": "stability24h",
+      "first_segment_utc": "2026-11-18T11:56:23.815171+00:00",
+      "target_seconds": 86400,
+      "interval_seconds": 60,
+      "workers": 2,
+      "archive_when_passed": "2.21-capacity-24h.json"
+    }
+  ],
+  "dependencies": {
+    "python": "3.11.2",
+    "sqlite": "3.39.4",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "installed_metadata": {
+      "langgraph": {
+        "version": "1.2.5",
+        "wheel_record_sha256": "294272d7f9e2c63e41b10c5df97e3b7e6a1dfb6b18ab3bf248f37ecce5e2bcae"
+      },
+      "langgraph-checkpoint": {
+        "version": "4.1.1",
+        "wheel_record_sha256": "e232377d6fd390c097326b39eb53c5ceef0cdc4d2484cda8323dd1fb97ac814a"
+      },
+      "langchain-core": {
+        "version": "1.4.7",
+        "wheel_record_sha256": "ea08512a4d67ff7f0ec7ed2d9ebce5d5bbb2ce6bdb1639b34bb2cd6758c77531"
+      },
+      "SQLAlchemy": {
+        "version": "2.0.48",
+        "wheel_record_sha256": "aaa83d08c6aeff67e8254bb88f9a6335e3b3af9b0a60cb02a691df39068efede"
+      },
+      "pydantic": {
+        "version": "2.12.5",
+        "wheel_record_sha256": "c1178354ad626672a2b6ae23aa0fade8aac284dd45e52e633084acf5d06e7756"
+      }
+    }
+  },
+  "business_exit_regression": {
+    "test": "test_workspace_export_restores_files_versions_acl_and_references_and_stops_only_this_space",
+    "passed": 1,
+    "errors": 0,
+    "skipped": 0,
+    "source_tree_files_verified_before_run": 628,
+    "supplemental_test_fixture_sha256": "51d5f75cf8108c0ae9a5652d645e13a87401694729c1bae6b06c10d976c93210"
+  },
+  "headless_exit_probe": "2.21-exit-capacity-probe.json",
+  "provider_calls": 0,
+  "wechat_tested": false
+}

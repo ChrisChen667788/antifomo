@@ -1,0 +1,76 @@
+{
+  "name": "合成AI与数字化商业化团队",
+  "data_mode": "synthetic",
+  "domains": [
+    {
+      "key": "knowledge_service",
+      "name": "企业知识与服务",
+      "keywords": [
+        "知识检索",
+        "客服提效"
+      ],
+      "negative_examples": [
+        "未经授权的个人资料"
+      ],
+      "routes": [
+        "existing_system",
+        "rules",
+        "bi",
+        "rag",
+        "agent"
+      ]
+    },
+    {
+      "key": "operations_digital",
+      "name": "经营与流程数字化",
+      "keywords": [
+        "ERP迁移",
+        "流程优化",
+        "数据治理"
+      ],
+      "negative_examples": [
+        "仅热点报道无业务触发"
+      ],
+      "routes": [
+        "existing_system",
+        "rules",
+        "bi"
+      ]
+    },
+    {
+      "key": "document_workflow",
+      "name": "文档与多模态流程",
+      "keywords": [
+        "票据处理",
+        "合同审阅"
+      ],
+      "negative_examples": [
+        "无原文或授权的文档"
+      ],
+      "routes": [
+        "existing_system",
+        "rules",
+        "document_ai",
+        "agent"
+      ]
+    }
+  ],
+  "industries": [],
+  "regions": [
+    "中国"
+  ],
+  "capability_scope": [],
+  "hardware_policy": "research",
+  "priority_weights": {
+    "value": 25,
+    "timing": 20,
+    "feasibility": 20,
+    "fit": 20,
+    "path": 15
+  },
+  "memory_policy": {
+    "memmy_enabled": false,
+    "memos_enabled": false,
+    "team_promotion_enabled": false
+  }
+}

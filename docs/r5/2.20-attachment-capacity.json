@@ -1,0 +1,33 @@
+{
+  "scope": "authorized materials; local parse only; no upload, OCR, or inference",
+  "files": 6,
+  "formats": {
+    ".docx": 4,
+    ".pdf": 2
+  },
+  "size_bytes": {
+    "min": 17099,
+    "p50": 172191,
+    "max": 1163717
+  },
+  "measurements": [
+    {
+      "workers": 1,
+      "reads": 18,
+      "readable": 18,
+      "p50_ms": 10.004292,
+      "p95_ms": 68.829292,
+      "wall_seconds": 0.31,
+      "reads_per_second": 58.06
+    },
+    {
+      "workers": 4,
+      "reads": 18,
+      "readable": 18,
+      "p50_ms": 35.433125,
+      "p95_ms": 112.730875,
+      "wall_seconds": 0.2219,
+      "reads_per_second": 81.11
+    }
+  ]
+}

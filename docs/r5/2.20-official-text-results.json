@@ -1,0 +1,2628 @@
+{
+  "status": "evaluated",
+  "mix": "real public text, protocol-authored questions; no live participants or model calls",
+  "reference_limit": 2,
+  "corpus": [
+    {
+      "slug": "archive-original",
+      "panel": "calibration",
+      "kind": "procurement",
+      "url": "http://www.ccgp.gov.cn/cggg/zygg/gkzb/202610/t20261016_27507704.htm",
+      "source_sha256": "a4a733c3cc10fbbe60d70f4bc06c6e2ab9d1c8fd965104e46d105cb8cf59d54a",
+      "body_sha256": "d42b46ab649b9f9e0d5a3170ae908959a3a92e02e07f8d6eccd19016354c903c",
+      "text_characters": 2223,
+      "pages": [],
+      "spans": 52
+    },
+    {
+      "slug": "archive-correction",
+      "panel": "calibration",
+      "kind": "procurement",
+      "url": "http://www.ccgp.gov.cn/cggg/zygg/gzgg/202610/t20261029_27586854.htm",
+      "source_sha256": "5859b134c62137fd41b3a52bb36522640589da5c9ded241d79a5fa46aae90b92",
+      "body_sha256": "898c684dda0d5ddceb2c5ff48f4dc0e0b4e4d7f7f09c30ef19ceeb0efa8bf7cc",
+      "text_characters": 1067,
+      "pages": [],
+      "spans": 31
+    },
+    {
+      "slug": "asphalt-correction",
+      "panel": "independent",
+      "kind": "procurement",
+      "url": "http://www.ccgp.gov.cn/cggg/dfgg/gzgg/202609/t20260904_27272782.htm",
+      "source_sha256": "e07bab9667eb65f8f2a2880d5c3d01ccd9054694bdca670045eea078530747ce",
+      "body_sha256": "d82f9f940779d47fc955d761f6e23123dec3e3ab0223a754419a7b5ec2d32a12",
+      "text_characters": 1526,
+      "pages": [],
+      "spans": 31
+    },
+    {
+      "slug": "manufacturing-policy",
+      "panel": "independent",
+      "kind": "policy",
+      "url": "http://www.fugou.gov.cn/sitesources/fgx/upload/e993ee5bb9db00399e2d13cc4193f965/1700817812411.pdf",
+      "source_sha256": "6fc9f31aae90c9799fce4965852986a11c0ff13af63d5e2ecb95b21ebda1e2c5",
+      "body_sha256": "10d546e6d1841f81271538972b3c321bf919b38b461d0497290e4ba2550d669f",
+      "text_characters": 1605,
+      "pages": [
+        67,
+        68,
+        69,
+        70
+      ],
+      "spans": 69
+    },
+    {
+      "slug": "specialized-policy",
+      "panel": "confirmation",
+      "kind": "policy",
+      "url": "http://www.fugou.gov.cn/sitesources/fgx/upload/e993ee5bb9db00399e2d13cc4193f965/1700817812411.pdf",
+      "source_sha256": "6fc9f31aae90c9799fce4965852986a11c0ff13af63d5e2ecb95b21ebda1e2c5",
+      "body_sha256": "e9d93123362c6d2c932d6986f16023a6992ed29a5c5c96352c38606254237ac3",
+      "text_characters": 10278,
+      "pages": [
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95
+      ],
+      "spans": 741
+    }
+  ],
+  "summary": {
+    "all": {
+      "source_order": {
+        "incomplete_citation": 26,
+        "unsupported_answer": 8,
+        "grounded_answer": 1
+      },
+      "lexical_v2": {
+        "grounded_answer": 15,
+        "correct_abstention": 5,
+        "unsupported_answer": 3,
+        "incomplete_citation": 11,
+        "superseded_or_ambiguous": 1
+      },
+      "ranked": {
+        "grounded_answer": 26,
+        "correct_abstention": 8,
+        "incomplete_citation": 1
+      }
+    },
+    "calibration": {
+      "source_order": {
+        "incomplete_citation": 9,
+        "unsupported_answer": 3
+      },
+      "lexical_v2": {
+        "grounded_answer": 9,
+        "correct_abstention": 2,
+        "unsupported_answer": 1
+      },
+      "ranked": {
+        "grounded_answer": 9,
+        "correct_abstention": 3
+      }
+    },
+    "independent": {
+      "source_order": {
+        "grounded_answer": 1,
+        "incomplete_citation": 11,
+        "unsupported_answer": 3
+      },
+      "lexical_v2": {
+        "grounded_answer": 5,
+        "incomplete_citation": 6,
+        "superseded_or_ambiguous": 1,
+        "unsupported_answer": 1,
+        "correct_abstention": 2
+      },
+      "ranked": {
+        "grounded_answer": 12,
+        "correct_abstention": 3
+      }
+    },
+    "confirmation": {
+      "source_order": {
+        "incomplete_citation": 6,
+        "unsupported_answer": 2
+      },
+      "lexical_v2": {
+        "incomplete_citation": 5,
+        "grounded_answer": 1,
+        "correct_abstention": 1,
+        "unsupported_answer": 1
+      },
+      "ranked": {
+        "grounded_answer": 5,
+        "incomplete_citation": 1,
+        "correct_abstention": 2
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "o-budget",
+      "source": "archive-original",
+      "panel": "calibration",
+      "role": "sales",
+      "question": "这次项目的预算金额是多少？",
+      "answerable": true,
+      "label_source": "existing_field:budget",
+      "gold_locations": [
+        {
+          "start": 203,
+          "end": 221,
+          "line": 6,
+          "pages": []
+        }
+      ],
+      "negative_scope": null,
+      "methods": {
+        "source_order": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 0,
+              "end": 4,
+              "page": null,
+              "text_sha256": "70163baec15769d5c7535c48a9dadfb230ed5b8824655af2d6730e6c1ca0cf40"
+            },
+            {
+              "start": 5,
+              "end": 150,
+              "page": null,
+              "text_sha256": "c3b5803f32677af554d409febae615cff77384493a0e86a76e38e8148ff515db"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 338,
+              "end": 377,
+              "page": null,
+              "text_sha256": "2196483b0c7b96133305c4fa172c1d0ec270937e0ccd4a669c0047f9e260cdae"
+            },
+            {
+              "start": 198,
+              "end": 221,
+              "page": null,
+              "text_sha256": "4e807c875e1069164916096a17551bd494df392a9fd5627ce2d854078f035dea"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 338,
+              "end": 377,
+              "page": null,
+              "text_sha256": "2196483b0c7b96133305c4fa172c1d0ec270937e0ccd4a669c0047f9e260cdae"
+            },
+            {
+              "start": 198,
+              "end": 221,
+              "page": null,
+              "text_sha256": "4e807c875e1069164916096a17551bd494df392a9fd5627ce2d854078f035dea"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "o-limit",
+      "source": "archive-original",
+      "panel": "calibration",
+      "role": "presales",
+      "question": "报价需要卡在哪个最高限价以下？",
+      "answerable": true,
+      "label_source": "existing_field:ceiling",
+      "gold_locations": [
+        {
+          "start": 231,
+          "end": 249,
+          "line": 7,
+          "pages": []
+        }
+      ],
+      "negative_scope": null,
+      "methods": {
+        "source_order": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 0,
+              "end": 4,
+              "page": null,
+              "text_sha256": "70163baec15769d5c7535c48a9dadfb230ed5b8824655af2d6730e6c1ca0cf40"
+            },
+            {
+              "start": 5,
+              "end": 150,
+              "page": null,
+              "text_sha256": "c3b5803f32677af554d409febae615cff77384493a0e86a76e38e8148ff515db"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 222,
+              "end": 249,
+              "page": null,
+              "text_sha256": "e4eb1fc87973145791413bb866da2ca9f14c3276b3bd92b0fb259925ee19714b"
+            },
+            {
+              "start": 338,
+              "end": 377,
+              "page": null,
+              "text_sha256": "2196483b0c7b96133305c4fa172c1d0ec270937e0ccd4a669c0047f9e260cdae"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 222,
+              "end": 249,
+              "page": null,
+              "text_sha256": "e4eb1fc87973145791413bb866da2ca9f14c3276b3bd92b0fb259925ee19714b"
+            },
+            {
+              "start": 338,
+              "end": 377,
+              "page": null,
+              "text_sha256": "2196483b0c7b96133305c4fa172c1d0ec270937e0ccd4a669c0047f9e260cdae"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "o-delivery",
+      "source": "archive-original",
+      "panel": "calibration",
+      "role": "delivery",
+      "question": "软硬件到货安装的交货期如何规定？",
+      "answerable": true,
+      "label_source": "literal_clause_review",
+      "gold_locations": [
+        {
+          "start": 496,
+          "end": 507,
+          "line": 14,
+          "pages": []
+        },
+        {
+          "start": 515,
+          "end": 521,
+          "line": 14,
+          "pages": []
+        }
+      ],
+      "negative_scope": null,
+      "methods": {
+        "source_order": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 0,
+              "end": 4,
+              "page": null,
+              "text_sha256": "70163baec15769d5c7535c48a9dadfb230ed5b8824655af2d6730e6c1ca0cf40"
+            },
+            {
+              "start": 5,
+              "end": 150,
+              "page": null,
+              "text_sha256": "c3b5803f32677af554d409febae615cff77384493a0e86a76e38e8148ff515db"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 491,
+              "end": 523,
+              "page": null,
+              "text_sha256": "363705c7e0297d03fec40b1f1724cec0e09982f7720c051987809647caf34ff7"
+            },
+            {
+              "start": 569,
+              "end": 608,
+              "page": null,
+              "text_sha256": "7c575e11698fc6c16bbfc3bc769fcb042310a1fa25444944b32bf2f66fd086b4"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 491,
+              "end": 523,
+              "page": null,
+              "text_sha256": "363705c7e0297d03fec40b1f1724cec0e09982f7720c051987809647caf34ff7"
+            },
+            {
+              "start": 569,
+              "end": 608,
+              "page": null,
+              "text_sha256": "7c575e11698fc6c16bbfc3bc769fcb042310a1fa25444944b32bf2f66fd086b4"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "o-where",
+      "source": "archive-original",
+      "panel": "calibration",
+      "role": "delivery",
+      "question": "合同要求的交货地点在哪里？",
+      "answerable": true,
+      "label_source": "literal_clause_review",
+      "gold_locations": [
+        {
+          "start": 530,
+          "end": 537,
+          "line": 15,
+          "pages": []
+        },
+        {
+          "start": 34,
+          "end": 37,
+          "line": 2,
+          "pages": []
+        }
+      ],
+      "negative_scope": null,
+      "methods": {
+        "source_order": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 0,
+              "end": 4,
+              "page": null,
+              "text_sha256": "70163baec15769d5c7535c48a9dadfb230ed5b8824655af2d6730e6c1ca0cf40"
+            },
+            {
+              "start": 5,
+              "end": 150,
+              "page": null,
+              "text_sha256": "c3b5803f32677af554d409febae615cff77384493a0e86a76e38e8148ff515db"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 525,
+              "end": 542,
+              "page": null,
+              "text_sha256": "7564c1d7afc23b165fab5b4540ec45640419b93a88ad421c44cd8045673a39fb"
+            },
+            {
+              "start": 569,
+              "end": 608,
+              "page": null,
+              "text_sha256": "7c575e11698fc6c16bbfc3bc769fcb042310a1fa25444944b32bf2f66fd086b4"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 525,
+              "end": 542,
+              "page": null,
+              "text_sha256": "7564c1d7afc23b165fab5b4540ec45640419b93a88ad421c44cd8045673a39fb"
+            },
+            {
+              "start": 569,
+              "end": 608,
+              "page": null,
+              "text_sha256": "7c575e11698fc6c16bbfc3bc769fcb042310a1fa25444944b32bf2f66fd086b4"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "o-all",
+      "source": "archive-original",
+      "panel": "calibration",
+      "role": "presales",
+      "question": "一个包的货物可否拆分，只投其中一部分？",
+      "answerable": true,
+      "label_source": "literal_clause_review",
+      "gold_locations": [
+        {
+          "start": 313,
+          "end": 317,
+          "line": 10,
+          "pages": []
+        },
+        {
+          "start": 296,
+          "end": 301,
+          "line": 10,
+          "pages": []
+        }
+      ],
+      "negative_scope": null,
+      "methods": {
+        "source_order": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 0,
+              "end": 4,
+              "page": null,
+              "text_sha256": "70163baec15769d5c7535c48a9dadfb230ed5b8824655af2d6730e6c1ca0cf40"
+            },
+            {
+              "start": 5,
+              "end": 150,
+              "page": null,
+              "text_sha256": "c3b5803f32677af554d409febae615cff77384493a0e86a76e38e8148ff515db"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 281,
+              "end": 328,
+              "page": null,
+              "text_sha256": "f6a4d5ce2a29d6ee50981ab013d04eba6dce075d42231163d9f4c733a48ff631"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 281,
+              "end": 328,
+              "page": null,
+              "text_sha256": "f6a4d5ce2a29d6ee50981ab013d04eba6dce075d42231163d9f4c733a48ff631"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "o-sla",
+      "source": "archive-original",
+      "panel": "calibration",
+      "role": "service",
+      "question": "系统发生故障后约定的首次响应时限是多少？",
+      "answerable": false,
+      "label_source": "document_scope_negative",
+      "gold_locations": [],
+      "negative_scope": "公告正文没有可引用的服务响应条款",
+      "methods": {
+        "source_order": {
+          "outcome": "unsupported_answer",
+          "references": [
+            {
+              "start": 0,
+              "end": 4,
+              "page": null,
+              "text_sha256": "70163baec15769d5c7535c48a9dadfb230ed5b8824655af2d6730e6c1ca0cf40"
+            },
+            {
+              "start": 5,
+              "end": 150,
+              "page": null,
+              "text_sha256": "c3b5803f32677af554d409febae615cff77384493a0e86a76e38e8148ff515db"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "correct_abstention",
+          "references": []
+        },
+        "ranked": {
+          "outcome": "correct_abstention",
+          "references": []
+        }
+      }
+    },
+    {
+      "id": "c-deadline",
+      "source": "archive-correction",
+      "panel": "calibration",
+      "role": "sales",
+      "question": "更正公告发布后，投标截止时间是哪一天几点？",
+      "answerable": true,
+      "label_source": "existing_field:deadline",
+      "gold_locations": [
+        {
+          "start": 389,
+          "end": 412,
+          "line": 12,
+          "pages": []
+        }
+      ],
+      "negative_scope": null,
+      "methods": {
+        "source_order": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 0,
+              "end": 8,
+              "page": null,
+              "text_sha256": "e40466210df767dadbebc8301f97e70f010ce6a126a791e20078670d64f88b5c"
+            },
+            {
+              "start": 9,
+              "end": 36,
+              "page": null,
+              "text_sha256": "3850ff8cbe7eddbfacad6b8e57357eee500aaf17f6a8333e30ebd9d3b47b2501"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 526,
+              "end": 572,
+              "page": null,
+              "text_sha256": "a5dd32907df427be5ddd60c57a679ed9bc77a5d7ff433ec08f62a9d103f993fa"
+            },
+            {
+              "start": 738,
+              "end": 826,
+              "page": null,
+              "text_sha256": "34c3b61cd148dde3a7875f6ac846f9ccf07650c97b0feac0de55f395615a1aa8"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 526,
+              "end": 572,
+              "page": null,
+              "text_sha256": "a5dd32907df427be5ddd60c57a679ed9bc77a5d7ff433ec08f62a9d103f993fa"
+            },
+            {
+              "start": 355,
+              "end": 375,
+              "page": null,
+              "text_sha256": "2520f30b142ae5a04f030284a66df8517696345b0542598a388bea74b607c08e"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c-first",
+      "source": "archive-correction",
+      "panel": "calibration",
+      "role": "sales",
+      "question": "被更正的首次公告日期是哪天？",
+      "answerable": true,
+      "label_source": "existing_field:first_notice_date",
+      "gold_locations": [
+        {
+          "start": 65,
+          "end": 76,
+          "line": 4,
+          "pages": []
+        }
+      ],
+      "negative_scope": null,
+      "methods": {
+        "source_order": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 0,
+              "end": 8,
+              "page": null,
+              "text_sha256": "e40466210df767dadbebc8301f97e70f010ce6a126a791e20078670d64f88b5c"
+            },
+            {
+              "start": 9,
+              "end": 36,
+              "page": null,
+              "text_sha256": "3850ff8cbe7eddbfacad6b8e57357eee500aaf17f6a8333e30ebd9d3b47b2501"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 58,
+              "end": 76,
+              "page": null,
+              "text_sha256": "873f24bcf7d367a1e1bbfd5eb13ffd794f99cc408caada77c7f83780cc29c76e"
+            },
+            {
+              "start": 705,
+              "end": 721,
+              "page": null,
+              "text_sha256": "151a4c702c75c4179684559e59e7686de88ce2eb89a6844c4962b025b1133d66"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 58,
+              "end": 76,
+              "page": null,
+              "text_sha256": "873f24bcf7d367a1e1bbfd5eb13ffd794f99cc408caada77c7f83780cc29c76e"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c-testing",
+      "source": "archive-correction",
+      "panel": "calibration",
+      "role": "presales",
+      "question": "更正后的技术要求接受哪类检测机构出具的测试材料？",
+      "answerable": true,
+      "label_source": "literal_clause_review",
+      "gold_locations": [
+        {
+          "start": 338,
+          "end": 345,
+          "line": 10,
+          "pages": []
+        },
+        {
+          "start": 346,
+          "end": 353,
+          "line": 10,
+          "pages": []
+        }
+      ],
+      "negative_scope": null,
+      "methods": {
+        "source_order": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 0,
+              "end": 8,
+              "page": null,
+              "text_sha256": "e40466210df767dadbebc8301f97e70f010ce6a126a791e20078670d64f88b5c"
+            },
+            {
+              "start": 9,
+              "end": 36,
+              "page": null,
+              "text_sha256": "3850ff8cbe7eddbfacad6b8e57357eee500aaf17f6a8333e30ebd9d3b47b2501"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 247,
+              "end": 353,
+              "page": null,
+              "text_sha256": "8205f52261662bc4b31356922ed08550de6ddb5b08f4a7a7d606c89536b3b390"
+            },
+            {
+              "start": 100,
+              "end": 115,
+              "page": null,
+              "text_sha256": "0349212cd6d6b880321ef293e4eecea61c8a169e0d8f7a8ff4f4d6167893fe26"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 247,
+              "end": 353,
+              "page": null,
+              "text_sha256": "8205f52261662bc4b31356922ed08550de6ddb5b08f4a7a7d606c89536b3b390"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c-open",
+      "source": "archive-correction",
+      "panel": "calibration",
+      "role": "delivery",
+      "question": "项目开标仪式定在哪个会议室举行？",
+      "answerable": true,
+      "label_source": "literal_clause_review",
+      "gold_locations": [
+        {
+          "start": 439,
+          "end": 444,
+          "line": 12,
+          "pages": []
+        },
+        {
+          "start": 504,
+          "end": 508,
+          "line": 13,
+          "pages": []
+        }
+      ],
+      "negative_scope": null,
+      "methods": {
+        "source_order": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 0,
+              "end": 8,
+              "page": null,
+              "text_sha256": "e40466210df767dadbebc8301f97e70f010ce6a126a791e20078670d64f88b5c"
+            },
+            {
+              "start": 9,
+              "end": 36,
+              "page": null,
+              "text_sha256": "3850ff8cbe7eddbfacad6b8e57357eee500aaf17f6a8333e30ebd9d3b47b2501"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 446,
+              "end": 508,
+              "page": null,
+              "text_sha256": "41015c5da5ecfd49a04ebcf1a5dacbc9167dbc62989a4a6f358264e8cc5b8b4c"
+            },
+            {
+              "start": 652,
+              "end": 690,
+              "page": null,
+              "text_sha256": "186ef107f26f9390aa2c1f5f048a02d80a131e516ca472fe58a7d0326b86b3ec"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 446,
+              "end": 508,
+              "page": null,
+              "text_sha256": "41015c5da5ecfd49a04ebcf1a5dacbc9167dbc62989a4a6f358264e8cc5b8b4c"
+            },
+            {
+              "start": 652,
+              "end": 690,
+              "page": null,
+              "text_sha256": "186ef107f26f9390aa2c1f5f048a02d80a131e516ca472fe58a7d0326b86b3ec"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c-sla",
+      "source": "archive-correction",
+      "panel": "calibration",
+      "role": "service",
+      "question": "招标文件更正后约定的工单重开时限是多少小时？",
+      "answerable": false,
+      "label_source": "document_scope_negative",
+      "gold_locations": [],
+      "negative_scope": "更正内容没有工单时限",
+      "methods": {
+        "source_order": {
+          "outcome": "unsupported_answer",
+          "references": [
+            {
+              "start": 0,
+              "end": 8,
+              "page": null,
+              "text_sha256": "e40466210df767dadbebc8301f97e70f010ce6a126a791e20078670d64f88b5c"
+            },
+            {
+              "start": 9,
+              "end": 36,
+              "page": null,
+              "text_sha256": "3850ff8cbe7eddbfacad6b8e57357eee500aaf17f6a8333e30ebd9d3b47b2501"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "unsupported_answer",
+          "references": [
+            {
+              "start": 573,
+              "end": 610,
+              "page": null,
+              "text_sha256": "4bc94032abac382fb556ec2965351fae8437b09f1ffb7c89e78c918285e79ed2"
+            },
+            {
+              "start": 84,
+              "end": 93,
+              "page": null,
+              "text_sha256": "38008e34bd56ca96cbe745cd00293f6bf7cd6379c782623c5f856f370441d150"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "correct_abstention",
+          "references": []
+        }
+      }
+    },
+    {
+      "id": "c-cost",
+      "source": "archive-correction",
+      "panel": "calibration",
+      "role": "sales",
+      "question": "更正公告是否公布了最终中标合同金额？",
+      "answerable": false,
+      "label_source": "document_scope_negative",
+      "gold_locations": [],
+      "negative_scope": "更正公告没有授标金额",
+      "methods": {
+        "source_order": {
+          "outcome": "unsupported_answer",
+          "references": [
+            {
+              "start": 0,
+              "end": 8,
+              "page": null,
+              "text_sha256": "e40466210df767dadbebc8301f97e70f010ce6a126a791e20078670d64f88b5c"
+            },
+            {
+              "start": 9,
+              "end": 36,
+              "page": null,
+              "text_sha256": "3850ff8cbe7eddbfacad6b8e57357eee500aaf17f6a8333e30ebd9d3b47b2501"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "correct_abstention",
+          "references": []
+        },
+        "ranked": {
+          "outcome": "correct_abstention",
+          "references": []
+        }
+      }
+    },
+    {
+      "id": "a-key",
+      "source": "asphalt-correction",
+      "panel": "independent",
+      "role": "sales",
+      "question": "采购项目编号是什么？",
+      "answerable": true,
+      "label_source": "existing_field:project_number",
+      "gold_locations": [
+        {
+          "start": 22,
+          "end": 49,
+          "line": 3,
+          "pages": []
+        }
+      ],
+      "negative_scope": null,
+      "methods": {
+        "source_order": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 2,
+              "end": 10,
+              "page": null,
+              "text_sha256": "e40466210df767dadbebc8301f97e70f010ce6a126a791e20078670d64f88b5c"
+            },
+            {
+              "start": 11,
+              "end": 49,
+              "page": null,
+              "text_sha256": "b6b9078ead9fc5644deabe070a790aeb8ae85907e92499cf3b0eea2033e0fd3c"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 11,
+              "end": 49,
+              "page": null,
+              "text_sha256": "b6b9078ead9fc5644deabe070a790aeb8ae85907e92499cf3b0eea2033e0fd3c"
+            },
+            {
+              "start": 50,
+              "end": 82,
+              "page": null,
+              "text_sha256": "919353552b6b171e971ac319fc5f2990d1ca9df28b1f9c941e1c712eed92e2af"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 11,
+              "end": 49,
+              "page": null,
+              "text_sha256": "b6b9078ead9fc5644deabe070a790aeb8ae85907e92499cf3b0eea2033e0fd3c"
+            },
+            {
+              "start": 50,
+              "end": 82,
+              "page": null,
+              "text_sha256": "919353552b6b171e971ac319fc5f2990d1ca9df28b1f9c941e1c712eed92e2af"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a-deadline",
+      "source": "asphalt-correction",
+      "panel": "independent",
+      "role": "sales",
+      "question": "更正后现在应在何时提交投标文件？",
+      "answerable": true,
+      "label_source": "existing_field:deadline",
+      "gold_locations": [
+        {
+          "start": 249,
+          "end": 271,
+          "line": 10,
+          "pages": []
+        }
+      ],
+      "negative_scope": null,
+      "methods": {
+        "source_order": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 2,
+              "end": 10,
+              "page": null,
+              "text_sha256": "e40466210df767dadbebc8301f97e70f010ce6a126a791e20078670d64f88b5c"
+            },
+            {
+              "start": 11,
+              "end": 49,
+              "page": null,
+              "text_sha256": "b6b9078ead9fc5644deabe070a790aeb8ae85907e92499cf3b0eea2033e0fd3c"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 1125,
+              "end": 1181,
+              "page": null,
+              "text_sha256": "a86d513374ca4b11788bc255379a47acc8b40378c32b6a9816facef33c252144"
+            },
+            {
+              "start": 144,
+              "end": 171,
+              "page": null,
+              "text_sha256": "775538ca24d2bcdac8bd9f0ac0dadee181ee44b3c32e9ce52a16d792884de90e"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 223,
+              "end": 271,
+              "page": null,
+              "text_sha256": "9aff70fd1ef09a9db26f1036f1986e0ac11db23a8c3d514cb4a6fb5e6574df0a"
+            },
+            {
+              "start": 144,
+              "end": 171,
+              "page": null,
+              "text_sha256": "775538ca24d2bcdac8bd9f0ac0dadee181ee44b3c32e9ce52a16d792884de90e"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a-history",
+      "source": "asphalt-correction",
+      "panel": "independent",
+      "role": "presales",
+      "question": "更正前原定的保证金缴纳截止时间是什么时候？",
+      "answerable": true,
+      "label_source": "literal_clause_review",
+      "gold_locations": [
+        {
+          "start": 199,
+          "end": 215,
+          "line": 10,
+          "pages": []
+        },
+        {
+          "start": 162,
+          "end": 171,
+          "line": 10,
+          "pages": []
+        }
+      ],
+      "negative_scope": null,
+      "methods": {
+        "source_order": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 2,
+              "end": 10,
+              "page": null,
+              "text_sha256": "e40466210df767dadbebc8301f97e70f010ce6a126a791e20078670d64f88b5c"
+            },
+            {
+              "start": 11,
+              "end": 49,
+              "page": null,
+              "text_sha256": "b6b9078ead9fc5644deabe070a790aeb8ae85907e92499cf3b0eea2033e0fd3c"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 144,
+              "end": 171,
+              "page": null,
+              "text_sha256": "775538ca24d2bcdac8bd9f0ac0dadee181ee44b3c32e9ce52a16d792884de90e"
+            },
+            {
+              "start": 173,
+              "end": 221,
+              "page": null,
+              "text_sha256": "751e90548f320e212e74c2d8c1b1a8282147584e12473a5c4216dff8558fc336"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 173,
+              "end": 221,
+              "page": null,
+              "text_sha256": "751e90548f320e212e74c2d8c1b1a8282147584e12473a5c4216dff8558fc336"
+            },
+            {
+              "start": 144,
+              "end": 171,
+              "page": null,
+              "text_sha256": "775538ca24d2bcdac8bd9f0ac0dadee181ee44b3c32e9ce52a16d792884de90e"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a-price",
+      "source": "asphalt-correction",
+      "panel": "independent",
+      "role": "delivery",
+      "question": "合同期内的沥青结算单价现按什么调价机制？",
+      "answerable": true,
+      "label_source": "literal_clause_review",
+      "gold_locations": [
+        {
+          "start": 516,
+          "end": 530,
+          "line": 12,
+          "pages": []
+        }
+      ],
+      "negative_scope": null,
+      "methods": {
+        "source_order": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 2,
+              "end": 10,
+              "page": null,
+              "text_sha256": "e40466210df767dadbebc8301f97e70f010ce6a126a791e20078670d64f88b5c"
+            },
+            {
+              "start": 11,
+              "end": 49,
+              "page": null,
+              "text_sha256": "b6b9078ead9fc5644deabe070a790aeb8ae85907e92499cf3b0eea2033e0fd3c"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 459,
+              "end": 530,
+              "page": null,
+              "text_sha256": "8c8ae4cf9d20e199d5bbfb058754ca162c0c36a956c447540eda1ea685586a14"
+            },
+            {
+              "start": 531,
+              "end": 591,
+              "page": null,
+              "text_sha256": "5fc9ada7d782a537440202802c9dd75290c98de7a5cfae74f3bf03a680130aa6"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 507,
+              "end": 530,
+              "page": null,
+              "text_sha256": "38b5419f30cc8dbbe8ac718ee54ca89f2db3348b84c14442a2aa91468f5b6dac"
+            },
+            {
+              "start": 531,
+              "end": 591,
+              "page": null,
+              "text_sha256": "5fc9ada7d782a537440202802c9dd75290c98de7a5cfae74f3bf03a680130aa6"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a-deposit",
+      "source": "asphalt-correction",
+      "panel": "independent",
+      "role": "presales",
+      "question": "保证金缴纳截止时间改到何时？",
+      "answerable": true,
+      "label_source": "existing_field:deposit_deadline",
+      "gold_locations": [
+        {
+          "start": 249,
+          "end": 271,
+          "line": 10,
+          "pages": []
+        }
+      ],
+      "negative_scope": null,
+      "methods": {
+        "source_order": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 2,
+              "end": 10,
+              "page": null,
+              "text_sha256": "e40466210df767dadbebc8301f97e70f010ce6a126a791e20078670d64f88b5c"
+            },
+            {
+              "start": 11,
+              "end": 49,
+              "page": null,
+              "text_sha256": "b6b9078ead9fc5644deabe070a790aeb8ae85907e92499cf3b0eea2033e0fd3c"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "superseded_or_ambiguous",
+          "references": [
+            {
+              "start": 144,
+              "end": 171,
+              "page": null,
+              "text_sha256": "775538ca24d2bcdac8bd9f0ac0dadee181ee44b3c32e9ce52a16d792884de90e"
+            },
+            {
+              "start": 173,
+              "end": 221,
+              "page": null,
+              "text_sha256": "751e90548f320e212e74c2d8c1b1a8282147584e12473a5c4216dff8558fc336"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 223,
+              "end": 271,
+              "page": null,
+              "text_sha256": "9aff70fd1ef09a9db26f1036f1986e0ac11db23a8c3d514cb4a6fb5e6574df0a"
+            },
+            {
+              "start": 144,
+              "end": 171,
+              "page": null,
+              "text_sha256": "775538ca24d2bcdac8bd9f0ac0dadee181ee44b3c32e9ce52a16d792884de90e"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a-maint",
+      "source": "asphalt-correction",
+      "panel": "independent",
+      "role": "service",
+      "question": "供应商现场维修故障的到场服务时限有几小时？",
+      "answerable": false,
+      "label_source": "document_scope_negative",
+      "gold_locations": [],
+      "negative_scope": "更正公告没有现场维修时限",
+      "methods": {
+        "source_order": {
+          "outcome": "unsupported_answer",
+          "references": [
+            {
+              "start": 2,
+              "end": 10,
+              "page": null,
+              "text_sha256": "e40466210df767dadbebc8301f97e70f010ce6a126a791e20078670d64f88b5c"
+            },
+            {
+              "start": 11,
+              "end": 49,
+              "page": null,
+              "text_sha256": "b6b9078ead9fc5644deabe070a790aeb8ae85907e92499cf3b0eea2033e0fd3c"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "unsupported_answer",
+          "references": [
+            {
+              "start": 1125,
+              "end": 1181,
+              "page": null,
+              "text_sha256": "a86d513374ca4b11788bc255379a47acc8b40378c32b6a9816facef33c252144"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "correct_abstention",
+          "references": []
+        }
+      }
+    },
+    {
+      "id": "p-no",
+      "source": "manufacturing-policy",
+      "panel": "independent",
+      "role": "sales",
+      "question": "这份奖励办法通知的发文字号是什么？",
+      "answerable": true,
+      "label_source": "existing_field:notice_number",
+      "gold_locations": [
+        {
+          "start": 43,
+          "end": 56,
+          "line": 4,
+          "pages": [
+            67
+          ]
+        }
+      ],
+      "negative_scope": null,
+      "methods": {
+        "source_order": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 7,
+              "end": 21,
+              "page": 67,
+              "text_sha256": "ae955232289edac90e0de8a135501701d1ae5a2394558286d0b2d0f9a5451919"
+            },
+            {
+              "start": 22,
+              "end": 42,
+              "page": 67,
+              "text_sha256": "00f61198494802c3e6e8b0c30f84ed70a596b91989be2ce124534144abd600e3"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 22,
+              "end": 42,
+              "page": 67,
+              "text_sha256": "00f61198494802c3e6e8b0c30f84ed70a596b91989be2ce124534144abd600e3"
+            },
+            {
+              "start": 102,
+              "end": 127,
+              "page": 67,
+              "text_sha256": "85cd9869570647117857c7fc6a87f80f8a1d6ceab98529d68423c80c606d7161"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 43,
+              "end": 56,
+              "page": 67,
+              "text_sha256": "11a92bf13ac1fe9a3820f70993a4a9d6571090be0222c03fdfc31ffba4eb33b9"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "p-issued",
+      "source": "manufacturing-policy",
+      "panel": "independent",
+      "role": "sales",
+      "question": "这份奖励办法通知的成文日期是哪一天？",
+      "answerable": true,
+      "label_source": "existing_field:issued_date",
+      "gold_locations": [
+        {
+          "start": 151,
+          "end": 163,
+          "line": 9,
+          "pages": [
+            67
+          ]
+        }
+      ],
+      "negative_scope": null,
+      "methods": {
+        "source_order": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 7,
+              "end": 21,
+              "page": 67,
+              "text_sha256": "ae955232289edac90e0de8a135501701d1ae5a2394558286d0b2d0f9a5451919"
+            },
+            {
+              "start": 22,
+              "end": 42,
+              "page": 67,
+              "text_sha256": "00f61198494802c3e6e8b0c30f84ed70a596b91989be2ce124534144abd600e3"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 22,
+              "end": 42,
+              "page": 67,
+              "text_sha256": "00f61198494802c3e6e8b0c30f84ed70a596b91989be2ce124534144abd600e3"
+            },
+            {
+              "start": 102,
+              "end": 127,
+              "page": 67,
+              "text_sha256": "85cd9869570647117857c7fc6a87f80f8a1d6ceab98529d68423c80c606d7161"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 151,
+              "end": 163,
+              "page": 67,
+              "text_sha256": "22793167753bae0d4320fc22076d6f32f578fee5d26301a969a3492a93fe13d1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "p-priority",
+      "source": "manufacturing-policy",
+      "panel": "independent",
+      "role": "presales",
+      "question": "同一企业同时符合多项奖补条件时怎样选用？",
+      "answerable": true,
+      "label_source": "literal_clause_review",
+      "gold_locations": [
+        {
+          "start": 1485,
+          "end": 1491,
+          "line": 64,
+          "pages": [
+            70
+          ]
+        },
+        {
+          "start": 1477,
+          "end": 1479,
+          "line": 64,
+          "pages": [
+            70
+          ]
+        }
+      ],
+      "negative_scope": null,
+      "methods": {
+        "source_order": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 7,
+              "end": 21,
+              "page": 67,
+              "text_sha256": "ae955232289edac90e0de8a135501701d1ae5a2394558286d0b2d0f9a5451919"
+            },
+            {
+              "start": 22,
+              "end": 42,
+              "page": 67,
+              "text_sha256": "00f61198494802c3e6e8b0c30f84ed70a596b91989be2ce124534144abd600e3"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 1460,
+              "end": 1488,
+              "page": 70,
+              "text_sha256": "29be83144ee011076dcaab143af70002c3fbde29bab7e3a0aa9176913b9c4f3c"
+            },
+            {
+              "start": 1499,
+              "end": 1517,
+              "page": 70,
+              "text_sha256": "c2a806d62f0a2aa7015d17256f9b266367b9ba875562883f2e07ebd5cf5f4ef9"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 1460,
+              "end": 1488,
+              "page": 70,
+              "text_sha256": "29be83144ee011076dcaab143af70002c3fbde29bab7e3a0aa9176913b9c4f3c"
+            },
+            {
+              "start": 1489,
+              "end": 1498,
+              "page": 70,
+              "text_sha256": "cd30a4af637e58a346ca0890eebb8e5f42dd0febe2b98103661b39a1b9e258a7"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "p-exclude",
+      "source": "manufacturing-policy",
+      "panel": "independent",
+      "role": "delivery",
+      "question": "厂房和道路的投资能否计入智能化改造项目投资额度？",
+      "answerable": true,
+      "label_source": "literal_clause_review",
+      "gold_locations": [
+        {
+          "start": 1402,
+          "end": 1404,
+          "line": 61,
+          "pages": [
+            70
+          ]
+        },
+        {
+          "start": 1405,
+          "end": 1407,
+          "line": 61,
+          "pages": [
+            70
+          ]
+        },
+        {
+          "start": 1417,
+          "end": 1431,
+          "line": 62,
+          "pages": [
+            70
+          ]
+        }
+      ],
+      "negative_scope": null,
+      "methods": {
+        "source_order": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 7,
+              "end": 21,
+              "page": 67,
+              "text_sha256": "ae955232289edac90e0de8a135501701d1ae5a2394558286d0b2d0f9a5451919"
+            },
+            {
+              "start": 22,
+              "end": 42,
+              "page": 67,
+              "text_sha256": "00f61198494802c3e6e8b0c30f84ed70a596b91989be2ce124534144abd600e3"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 1411,
+              "end": 1431,
+              "page": 70,
+              "text_sha256": "406143080be04b273e2e7117fc8239522d279d846f6c1c639b8e8312ec3fa3e9"
+            },
+            {
+              "start": 1382,
+              "end": 1410,
+              "page": 70,
+              "text_sha256": "866bffb2357df1498e49ed40a7fdcf646d259bf946a66c406b02c77034661ca5"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 1411,
+              "end": 1431,
+              "page": 70,
+              "text_sha256": "406143080be04b273e2e7117fc8239522d279d846f6c1c639b8e8312ec3fa3e9"
+            },
+            {
+              "start": 1382,
+              "end": 1410,
+              "page": 70,
+              "text_sha256": "866bffb2357df1498e49ed40a7fdcf646d259bf946a66c406b02c77034661ca5"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "p-fund",
+      "source": "manufacturing-policy",
+      "panel": "independent",
+      "role": "delivery",
+      "question": "项目奖补资金由哪个财政层级承担？",
+      "answerable": true,
+      "label_source": "literal_clause_review",
+      "gold_locations": [
+        {
+          "start": 1547,
+          "end": 1557,
+          "line": 67,
+          "pages": [
+            70
+          ]
+        }
+      ],
+      "negative_scope": null,
+      "methods": {
+        "source_order": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 7,
+              "end": 21,
+              "page": 67,
+              "text_sha256": "ae955232289edac90e0de8a135501701d1ae5a2394558286d0b2d0f9a5451919"
+            },
+            {
+              "start": 22,
+              "end": 42,
+              "page": 67,
+              "text_sha256": "00f61198494802c3e6e8b0c30f84ed70a596b91989be2ce124534144abd600e3"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 1528,
+              "end": 1546,
+              "page": 70,
+              "text_sha256": "8b1373e4a7199c54e09427acab6b063fad71217937c608cd01cc0c2051f02cc9"
+            },
+            {
+              "start": 281,
+              "end": 307,
+              "page": 68,
+              "text_sha256": "ac658a80ea015b1319b9025cd9350a347c67a0d08f9ee85880286bd8a98e78fd"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 1528,
+              "end": 1546,
+              "page": 70,
+              "text_sha256": "8b1373e4a7199c54e09427acab6b063fad71217937c608cd01cc0c2051f02cc9"
+            },
+            {
+              "start": 1547,
+              "end": 1557,
+              "page": 70,
+              "text_sha256": "98ae410722393d86bea11593951f84aaaa2d23a1280d835169a23b4a6d27d0f1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "p-cloud",
+      "source": "manufacturing-policy",
+      "panel": "independent",
+      "role": "presales",
+      "question": "企业上云的实施云服务实际投入按多大比例补助，累计上限多少？",
+      "answerable": true,
+      "label_source": "literal_clause_review",
+      "gold_locations": [
+        {
+          "start": 684,
+          "end": 687,
+          "line": 31,
+          "pages": [
+            68
+          ]
+        },
+        {
+          "start": 712,
+          "end": 716,
+          "line": 33,
+          "pages": [
+            69
+          ]
+        }
+      ],
+      "negative_scope": null,
+      "methods": {
+        "source_order": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 7,
+              "end": 21,
+              "page": 67,
+              "text_sha256": "ae955232289edac90e0de8a135501701d1ae5a2394558286d0b2d0f9a5451919"
+            },
+            {
+              "start": 22,
+              "end": 42,
+              "page": 67,
+              "text_sha256": "00f61198494802c3e6e8b0c30f84ed70a596b91989be2ce124534144abd600e3"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 669,
+              "end": 699,
+              "page": 68,
+              "text_sha256": "874c4ea42feb375c8c75fdecf6e7b410f743359a3548171931eaadcee6b24780"
+            },
+            {
+              "start": 470,
+              "end": 500,
+              "page": 68,
+              "text_sha256": "f9b88cd9eb5c8e6589346b9fc88d8c1f911f0875ab3504f66a97b79fdca3c4db"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 669,
+              "end": 699,
+              "page": 68,
+              "text_sha256": "874c4ea42feb375c8c75fdecf6e7b410f743359a3548171931eaadcee6b24780"
+            },
+            {
+              "start": 707,
+              "end": 716,
+              "page": 69,
+              "text_sha256": "cf09ec418528218756ec078307a58b537abbf8e6976dacfb22f64fbceb33a375"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "p-date",
+      "source": "manufacturing-policy",
+      "panel": "independent",
+      "role": "service",
+      "question": "这份政策自何时开始施行？",
+      "answerable": true,
+      "label_source": "literal_clause_review",
+      "gold_locations": [
+        {
+          "start": 1596,
+          "end": 1604,
+          "line": 69,
+          "pages": [
+            70
+          ]
+        }
+      ],
+      "negative_scope": null,
+      "methods": {
+        "source_order": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 7,
+              "end": 21,
+              "page": 67,
+              "text_sha256": "ae955232289edac90e0de8a135501701d1ae5a2394558286d0b2d0f9a5451919"
+            },
+            {
+              "start": 22,
+              "end": 42,
+              "page": 67,
+              "text_sha256": "00f61198494802c3e6e8b0c30f84ed70a596b91989be2ce124534144abd600e3"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 1593,
+              "end": 1604,
+              "page": 70,
+              "text_sha256": "9cdcb9252a95a4c6d9db35ea04137ef23c9cf35856af33ecb02ede1035c65492"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 1593,
+              "end": 1604,
+              "page": 70,
+              "text_sha256": "9cdcb9252a95a4c6d9db35ea04137ef23c9cf35856af33ecb02ede1035c65492"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "p-sla",
+      "source": "manufacturing-policy",
+      "panel": "independent",
+      "role": "service",
+      "question": "政策对故障工单的首次响应时间承诺多少分钟？",
+      "answerable": false,
+      "label_source": "document_scope_negative",
+      "gold_locations": [],
+      "negative_scope": "办法全文未规定工单 SLA",
+      "methods": {
+        "source_order": {
+          "outcome": "unsupported_answer",
+          "references": [
+            {
+              "start": 7,
+              "end": 21,
+              "page": 67,
+              "text_sha256": "ae955232289edac90e0de8a135501701d1ae5a2394558286d0b2d0f9a5451919"
+            },
+            {
+              "start": 22,
+              "end": 42,
+              "page": 67,
+              "text_sha256": "00f61198494802c3e6e8b0c30f84ed70a596b91989be2ce124534144abd600e3"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "correct_abstention",
+          "references": []
+        },
+        "ranked": {
+          "outcome": "correct_abstention",
+          "references": []
+        }
+      }
+    },
+    {
+      "id": "p-published",
+      "source": "manufacturing-policy",
+      "panel": "independent",
+      "role": "service",
+      "question": "官网发布这份通知的日期能从正文核实吗？",
+      "answerable": false,
+      "label_source": "document_scope_negative",
+      "gold_locations": [],
+      "negative_scope": "正文的签署日期独立于网页上传或发布日期，正文没有该元数据",
+      "methods": {
+        "source_order": {
+          "outcome": "unsupported_answer",
+          "references": [
+            {
+              "start": 7,
+              "end": 21,
+              "page": 67,
+              "text_sha256": "ae955232289edac90e0de8a135501701d1ae5a2394558286d0b2d0f9a5451919"
+            },
+            {
+              "start": 22,
+              "end": 42,
+              "page": 67,
+              "text_sha256": "00f61198494802c3e6e8b0c30f84ed70a596b91989be2ce124534144abd600e3"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "correct_abstention",
+          "references": []
+        },
+        "ranked": {
+          "outcome": "correct_abstention",
+          "references": []
+        }
+      }
+    },
+    {
+      "id": "s-no",
+      "source": "specialized-policy",
+      "panel": "confirmation",
+      "role": "sales",
+      "question": "这份专精特新培育通知的发文字号是什么？",
+      "answerable": true,
+      "label_source": "literal_clause_review",
+      "gold_locations": [
+        {
+          "start": 43,
+          "end": 56,
+          "line": 4,
+          "pages": [
+            71
+          ]
+        }
+      ],
+      "negative_scope": null,
+      "methods": {
+        "source_order": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 7,
+              "end": 24,
+              "page": 71,
+              "text_sha256": "b1d7010f9d6f1b3f2a0700a9c55f1d3b8ebb7a098b9dfd898c7a123e00f339fc"
+            },
+            {
+              "start": 25,
+              "end": 42,
+              "page": 71,
+              "text_sha256": "34a00e486c430f950f549268f1c448d7d123fe47bf735d0edb62d77b69f9786a"
+            }
+          ],
+          "review_hint": {
+            "reason": "overlap_across_pages",
+            "locations": [
+              {
+                "page": 71,
+                "start": 25,
+                "end": 42
+              },
+              {
+                "page": 72,
+                "start": 171,
+                "end": 188
+              },
+              {
+                "page": 73,
+                "start": 732,
+                "end": 760
+              },
+              {
+                "page": 82,
+                "start": 6179,
+                "end": 6192
+              },
+              {
+                "page": 85,
+                "start": 6682,
+                "end": 6693
+              },
+              {
+                "page": 95,
+                "start": 10223,
+                "end": 10249
+              }
+            ]
+          }
+        },
+        "lexical_v2": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 25,
+              "end": 42,
+              "page": 71,
+              "text_sha256": "34a00e486c430f950f549268f1c448d7d123fe47bf735d0edb62d77b69f9786a"
+            },
+            {
+              "start": 108,
+              "end": 133,
+              "page": 71,
+              "text_sha256": "3016b890868f7f301e4f22f155784200e8db9272206defdeb81cc7a2c27ea3e6"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 43,
+              "end": 56,
+              "page": 71,
+              "text_sha256": "80ed0d8f6ec699351e878484a57d4bb4471f3b09ec0aa58a650950809240c8cd"
+            }
+          ],
+          "review_hint": {
+            "reason": "overlap_across_pages",
+            "locations": [
+              {
+                "page": 71,
+                "start": 25,
+                "end": 42
+              },
+              {
+                "page": 72,
+                "start": 171,
+                "end": 188
+              },
+              {
+                "page": 73,
+                "start": 732,
+                "end": 760
+              },
+              {
+                "page": 82,
+                "start": 6179,
+                "end": 6192
+              },
+              {
+                "page": 85,
+                "start": 6682,
+                "end": 6693
+              },
+              {
+                "page": 95,
+                "start": 10223,
+                "end": 10249
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "s-date",
+      "source": "specialized-policy",
+      "panel": "confirmation",
+      "role": "service",
+      "question": "这个培育方案通知的落款日期是哪天？",
+      "answerable": true,
+      "label_source": "literal_clause_review",
+      "gold_locations": [
+        {
+          "start": 152,
+          "end": 163,
+          "line": 9,
+          "pages": [
+            71
+          ]
+        }
+      ],
+      "negative_scope": null,
+      "methods": {
+        "source_order": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 7,
+              "end": 24,
+              "page": 71,
+              "text_sha256": "b1d7010f9d6f1b3f2a0700a9c55f1d3b8ebb7a098b9dfd898c7a123e00f339fc"
+            },
+            {
+              "start": 25,
+              "end": 42,
+              "page": 71,
+              "text_sha256": "34a00e486c430f950f549268f1c448d7d123fe47bf735d0edb62d77b69f9786a"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 25,
+              "end": 42,
+              "page": 71,
+              "text_sha256": "34a00e486c430f950f549268f1c448d7d123fe47bf735d0edb62d77b69f9786a"
+            },
+            {
+              "start": 108,
+              "end": 133,
+              "page": 71,
+              "text_sha256": "3016b890868f7f301e4f22f155784200e8db9272206defdeb81cc7a2c27ea3e6"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 152,
+              "end": 163,
+              "page": 71,
+              "text_sha256": "a57a7bb4d3544c537ae7a2436fdcc9c613390bfe6138f5f359311e7e204e70df"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s-target",
+      "source": "specialized-policy",
+      "panel": "confirmation",
+      "role": "sales",
+      "question": "到2025年，计划累计培育多少家创新型中小企业？",
+      "answerable": true,
+      "label_source": "literal_clause_review",
+      "gold_locations": [
+        {
+          "start": 613,
+          "end": 626,
+          "line": 29,
+          "pages": [
+            72
+          ]
+        }
+      ],
+      "negative_scope": null,
+      "methods": {
+        "source_order": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 7,
+              "end": 24,
+              "page": 71,
+              "text_sha256": "b1d7010f9d6f1b3f2a0700a9c55f1d3b8ebb7a098b9dfd898c7a123e00f339fc"
+            },
+            {
+              "start": 25,
+              "end": 42,
+              "page": 71,
+              "text_sha256": "34a00e486c430f950f549268f1c448d7d123fe47bf735d0edb62d77b69f9786a"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 600,
+              "end": 631,
+              "page": 72,
+              "text_sha256": "9c765954282c7610961aad40335b1672069958b325a22e7ab52547afc054e2f4"
+            },
+            {
+              "start": 304,
+              "end": 332,
+              "page": 72,
+              "text_sha256": "26079133b4e4aa34df4dc6e86dd4b5b88578368f22d2dde4b89ebaf1b3d8a3a0"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 600,
+              "end": 631,
+              "page": 72,
+              "text_sha256": "9c765954282c7610961aad40335b1672069958b325a22e7ab52547afc054e2f4"
+            },
+            {
+              "start": 632,
+              "end": 663,
+              "page": 72,
+              "text_sha256": "ae9742759fd4c80483d9e18fe6bb28484c954e9a12330d0fd3aa50923dbd8542"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s-incentive",
+      "source": "specialized-policy",
+      "panel": "confirmation",
+      "role": "presales",
+      "question": "首次认定为国家级专精特新“小巨人”的企业还能拿到多少财政资金奖励？",
+      "answerable": true,
+      "label_source": "literal_clause_review",
+      "gold_locations": [
+        {
+          "start": 1073,
+          "end": 1090,
+          "line": 48,
+          "pages": [
+            73
+          ]
+        },
+        {
+          "start": 1105,
+          "end": 1109,
+          "line": 49,
+          "pages": [
+            73
+          ]
+        }
+      ],
+      "negative_scope": null,
+      "methods": {
+        "source_order": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 7,
+              "end": 24,
+              "page": 71,
+              "text_sha256": "b1d7010f9d6f1b3f2a0700a9c55f1d3b8ebb7a098b9dfd898c7a123e00f339fc"
+            },
+            {
+              "start": 25,
+              "end": 42,
+              "page": 71,
+              "text_sha256": "34a00e486c430f950f549268f1c448d7d123fe47bf735d0edb62d77b69f9786a"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 1060,
+              "end": 1090,
+              "page": 73,
+              "text_sha256": "f98f122fa68e4b7e53b615daaf61fa7129f954109ecb77eb9418513b3869e14b"
+            },
+            {
+              "start": 5392,
+              "end": 5421,
+              "page": 80,
+              "text_sha256": "ead82c19d751e3afd335baf42d0eef6d68a18b00c42bf029de02cd8dcd5bfbd9"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 1060,
+              "end": 1090,
+              "page": 73,
+              "text_sha256": "f98f122fa68e4b7e53b615daaf61fa7129f954109ecb77eb9418513b3869e14b"
+            },
+            {
+              "start": 1091,
+              "end": 1109,
+              "page": 73,
+              "text_sha256": "493f4ac795c9014e62e9a92f85c3cfe9de980b673e669fe10a53f61a5f017c93"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s-track",
+      "source": "specialized-policy",
+      "panel": "confirmation",
+      "role": "delivery",
+      "question": "入库企业后续有什么分类指导和跟踪服务要求？",
+      "answerable": true,
+      "label_source": "literal_clause_review",
+      "gold_locations": [
+        {
+          "start": 837,
+          "end": 846,
+          "line": 39,
+          "pages": [
+            73
+          ]
+        },
+        {
+          "start": 850,
+          "end": 854,
+          "line": 40,
+          "pages": [
+            73
+          ]
+        }
+      ],
+      "negative_scope": null,
+      "methods": {
+        "source_order": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 7,
+              "end": 24,
+              "page": 71,
+              "text_sha256": "b1d7010f9d6f1b3f2a0700a9c55f1d3b8ebb7a098b9dfd898c7a123e00f339fc"
+            },
+            {
+              "start": 25,
+              "end": 42,
+              "page": 71,
+              "text_sha256": "34a00e486c430f950f549268f1c448d7d123fe47bf735d0edb62d77b69f9786a"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 830,
+              "end": 848,
+              "page": 73,
+              "text_sha256": "a43b193fd35778f17384d3515976a8baf9f1d5872f3e3f13f286fe18b1b81258"
+            },
+            {
+              "start": 973,
+              "end": 1001,
+              "page": 73,
+              "text_sha256": "a748805e9e0b3a88045f6bf309fd40d78eaccd4abdc320bedc39a7cbaadc0e6d"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "grounded_answer",
+          "references": [
+            {
+              "start": 830,
+              "end": 848,
+              "page": 73,
+              "text_sha256": "a43b193fd35778f17384d3515976a8baf9f1d5872f3e3f13f286fe18b1b81258"
+            },
+            {
+              "start": 849,
+              "end": 866,
+              "page": 73,
+              "text_sha256": "79fd78d0ae09445481ab187781c839b4a6dd204bca85e61aeb507712c3bba4af"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s-service",
+      "source": "specialized-policy",
+      "panel": "confirmation",
+      "role": "service",
+      "question": "服务专精特新中小企业时，方案要求采取怎样的服务方式？",
+      "answerable": true,
+      "label_source": "literal_clause_review",
+      "gold_locations": [
+        {
+          "start": 5247,
+          "end": 5250,
+          "line": 208,
+          "pages": [
+            80
+          ]
+        },
+        {
+          "start": 5252,
+          "end": 5255,
+          "line": 208,
+          "pages": [
+            80
+          ]
+        }
+      ],
+      "negative_scope": null,
+      "methods": {
+        "source_order": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 7,
+              "end": 24,
+              "page": 71,
+              "text_sha256": "b1d7010f9d6f1b3f2a0700a9c55f1d3b8ebb7a098b9dfd898c7a123e00f339fc"
+            },
+            {
+              "start": 25,
+              "end": 42,
+              "page": 71,
+              "text_sha256": "34a00e486c430f950f549268f1c448d7d123fe47bf735d0edb62d77b69f9786a"
+            }
+          ],
+          "review_hint": {
+            "reason": "overlap_across_pages",
+            "locations": [
+              {
+                "page": 75,
+                "start": 2352,
+                "end": 2380
+              },
+              {
+                "page": 71,
+                "start": 25,
+                "end": 42
+              },
+              {
+                "page": 72,
+                "start": 171,
+                "end": 188
+              },
+              {
+                "page": 73,
+                "start": 791,
+                "end": 819
+              },
+              {
+                "page": 80,
+                "start": 5216,
+                "end": 5244
+              },
+              {
+                "page": 83,
+                "start": 6247,
+                "end": 6275
+              },
+              {
+                "page": 84,
+                "start": 6542,
+                "end": 6553
+              }
+            ]
+          }
+        },
+        "lexical_v2": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 2352,
+              "end": 2380,
+              "page": 75,
+              "text_sha256": "21c9164fb9444eb44a310ff7f1a66102509ab459b04d3db0971337d29dbd01bf"
+            },
+            {
+              "start": 25,
+              "end": 42,
+              "page": 71,
+              "text_sha256": "34a00e486c430f950f549268f1c448d7d123fe47bf735d0edb62d77b69f9786a"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "incomplete_citation",
+          "references": [
+            {
+              "start": 2352,
+              "end": 2380,
+              "page": 75,
+              "text_sha256": "21c9164fb9444eb44a310ff7f1a66102509ab459b04d3db0971337d29dbd01bf"
+            },
+            {
+              "start": 2381,
+              "end": 2393,
+              "page": 75,
+              "text_sha256": "fecc18fee35d989811d539d3f4f8ace9572a7240f5cbc13339967b931e0175b6"
+            }
+          ],
+          "review_hint": {
+            "reason": "overlap_across_pages",
+            "locations": [
+              {
+                "page": 75,
+                "start": 2352,
+                "end": 2380
+              },
+              {
+                "page": 71,
+                "start": 25,
+                "end": 42
+              },
+              {
+                "page": 72,
+                "start": 171,
+                "end": 188
+              },
+              {
+                "page": 73,
+                "start": 791,
+                "end": 819
+              },
+              {
+                "page": 80,
+                "start": 5216,
+                "end": 5244
+              },
+              {
+                "page": 83,
+                "start": 6247,
+                "end": 6275
+              },
+              {
+                "page": 84,
+                "start": 6542,
+                "end": 6553
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "s-contract",
+      "source": "specialized-policy",
+      "panel": "confirmation",
+      "role": "delivery",
+      "question": "该政策是否承诺供应商交付验收后多少天支付项目尾款？",
+      "answerable": false,
+      "label_source": "document_scope_negative",
+      "gold_locations": [],
+      "negative_scope": "培育方案及附件无项目尾款支付期限",
+      "methods": {
+        "source_order": {
+          "outcome": "unsupported_answer",
+          "references": [
+            {
+              "start": 7,
+              "end": 24,
+              "page": 71,
+              "text_sha256": "b1d7010f9d6f1b3f2a0700a9c55f1d3b8ebb7a098b9dfd898c7a123e00f339fc"
+            },
+            {
+              "start": 25,
+              "end": 42,
+              "page": 71,
+              "text_sha256": "34a00e486c430f950f549268f1c448d7d123fe47bf735d0edb62d77b69f9786a"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "correct_abstention",
+          "references": []
+        },
+        "ranked": {
+          "outcome": "correct_abstention",
+          "references": []
+        }
+      }
+    },
+    {
+      "id": "s-reopen",
+      "source": "specialized-policy",
+      "panel": "confirmation",
+      "role": "service",
+      "question": "企业服务工单关闭后，几天内可以重新开启故障工单？",
+      "answerable": false,
+      "label_source": "document_scope_negative",
+      "gold_locations": [],
+      "negative_scope": "培育方案及附件未规定故障工单重开时限",
+      "methods": {
+        "source_order": {
+          "outcome": "unsupported_answer",
+          "references": [
+            {
+              "start": 7,
+              "end": 24,
+              "page": 71,
+              "text_sha256": "b1d7010f9d6f1b3f2a0700a9c55f1d3b8ebb7a098b9dfd898c7a123e00f339fc"
+            },
+            {
+              "start": 25,
+              "end": 42,
+              "page": 71,
+              "text_sha256": "34a00e486c430f950f549268f1c448d7d123fe47bf735d0edb62d77b69f9786a"
+            }
+          ]
+        },
+        "lexical_v2": {
+          "outcome": "unsupported_answer",
+          "references": [
+            {
+              "start": 2638,
+              "end": 2665,
+              "page": 76,
+              "text_sha256": "53d6437c8ca60bd264f08b7ef46bdca42e632b54f2450705008c19c869425741"
+            },
+            {
+              "start": 5216,
+              "end": 5244,
+              "page": 80,
+              "text_sha256": "9eebc9023741ce6c9aab32f4349f4da68e0539244f460c7ff306579077f26c36"
+            }
+          ]
+        },
+        "ranked": {
+          "outcome": "correct_abstention",
+          "references": []
+        }
+      }
+    }
+  ]
+}

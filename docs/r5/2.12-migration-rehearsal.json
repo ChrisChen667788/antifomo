@@ -1,0 +1,35 @@
+{
+  "milestone": "2.12",
+  "scope": "independent local databases, synthetic records",
+  "sqlite": {
+    "revision": "20261118_0046",
+    "counts": {
+      "source": 2,
+      "imported": 2,
+      "batches": 1
+    },
+    "restored_outsider_status": 403,
+    "source_hashes": [
+      "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+      "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+    ],
+    "restore_and_verify_seconds": 0.027,
+    "result": "passed"
+  },
+  "postgresql": {
+    "server": "postgres (PostgreSQL) 16.15",
+    "revision": "20261118_0046",
+    "counts": {
+      "source": 2,
+      "imported": 2,
+      "batches": 1
+    },
+    "restored_outsider_status": 403,
+    "source_hashes": [
+      "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+      "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+    ],
+    "restore_and_verify_seconds": 0.809,
+    "result": "passed"
+  }
+}

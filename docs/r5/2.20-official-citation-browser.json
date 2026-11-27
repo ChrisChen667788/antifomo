@@ -1,0 +1,11 @@
+{
+  "scope": "approved public text, Chromium loopback isolated team workspace",
+  "case_id": "s-service",
+  "scored_hit": false,
+  "review_hint_visible": true,
+  "user_opened_page": 80,
+  "authorized_original_http_status": 200,
+  "original_mentions_both_service_modes": true,
+  "human_participants": 0,
+  "page_errors": 0
+}

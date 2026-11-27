@@ -1,0 +1,40 @@
+{
+  "version": "2.26",
+  "started": "2026-11-19T13:22:15.637Z",
+  "completed": "2026-11-19T13:22:45.751Z",
+  "synthetic": true,
+  "entry": "/commercial",
+  "four_confirmed_roles": [
+    "sales",
+    "sa",
+    "delivery",
+    "service"
+  ],
+  "independent_votes": 2,
+  "methods_hidden_until_second_vote": true,
+  "provider_calls": 0,
+  "scoped_trial_in_rehearsal_rejected": 422,
+  "decision_after_reload": "hold",
+  "writes": [
+    {
+      "action": "匿名提交两份答复",
+      "status": 200
+    },
+    {
+      "action": "提交独立评审",
+      "status": 200
+    },
+    {
+      "action": "提交独立评审",
+      "status": 200
+    },
+    {
+      "action": "保存单项决定",
+      "status": 422
+    },
+    {
+      "action": "保存单项决定",
+      "status": 200
+    }
+  ]
+}

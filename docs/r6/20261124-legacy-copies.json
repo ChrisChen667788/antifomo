@@ -1,0 +1,13 @@
+{
+  "checked_at": "2026-11-24T08:31:53.758350+00:00",
+  "scope": "explicit local project SQLite copies, exact report version or linked keys only",
+  "missing_versions_in_primary": 1,
+  "unique_database_paths": 20,
+  "copies_with_report_table": 18,
+  "exact_version_rows": 11,
+  "exact_version_report_payloads": 0,
+  "linked_entries_with_content": 0,
+  "linked_markdown_with_content": 0,
+  "linked_comparisons_with_content": 0,
+  "writes": 0
+}

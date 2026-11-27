@@ -1,0 +1,74 @@
+{
+  "edition": "2.36.1",
+  "database": "disposable SQLite over authenticated loopback HTTP",
+  "checks": {
+    "service": [
+      "同工单合同诊断、两次返回、团队未结筛选和工单焦点",
+      "同工单合同诊断、两次返回、团队未结筛选和工单焦点",
+      "同工单合同诊断、两次返回、团队未结筛选和工单焦点",
+      "运行中合同显示服务端北京时间截止，无合同行显示待核"
+    ],
+    "outcomes": [
+      "回到同一岗位明细，复核环境、难度、焦点和选中行",
+      "回到同一岗位明细，复核环境、难度、焦点和选中行",
+      "回到同一岗位明细，复核环境、难度、焦点和选中行"
+    ],
+    "objection": [
+      "独立复核通过 → 展开源引文 → 撤回依据和来源权限 → 重新读取；逐项检查原问、答复与引文"
+    ],
+    "empty_themes": {
+      "dark": {
+        "filter": "已关闭",
+        "rows": 0,
+        "nextAction": true
+      },
+      "light": {
+        "filter": "已关闭",
+        "rows": 0,
+        "nextAction": true
+      }
+    },
+    "service_viewports": [
+      {
+        "width": 1280,
+        "height": 800,
+        "viewport": 1280,
+        "page": 1280,
+        "scheme": "dark",
+        "contrast": {
+          "resting": 11.66,
+          "selected": 6.8
+        }
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "viewport": 390,
+        "page": 390,
+        "scheme": "light",
+        "contrast": {
+          "resting": 7.78,
+          "selected": 5.99
+        }
+      }
+    ],
+    "revoked_dom_matches": {
+      "reply": [],
+      "question": [],
+      "quotation": []
+    },
+    "revoked_themes": {
+      "dark": {
+        "reply": [],
+        "question": [],
+        "quotation": []
+      },
+      "light": {
+        "reply": [],
+        "question": [],
+        "quotation": []
+      }
+    }
+  },
+  "page_errors": 0
+}

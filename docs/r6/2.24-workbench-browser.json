@@ -1,0 +1,29 @@
+{
+  "version": "2.24",
+  "started": "2026-11-19T13:22:15.637Z",
+  "completed": "2026-11-19T13:22:24.536Z",
+  "synthetic": true,
+  "entry": "/commercial",
+  "two_distinct_sources": true,
+  "manual_order_persisted": true,
+  "role_guides": [
+    "sales",
+    "sa"
+  ],
+  "meeting_saved_after_reload": true,
+  "withdrawn_deal_hidden": true,
+  "writes": [
+    {
+      "action": "保存排序判断",
+      "status": 200
+    },
+    {
+      "action": "保存排序判断",
+      "status": 200
+    },
+    {
+      "action": "保存拜访并分派",
+      "status": 200
+    }
+  ]
+}

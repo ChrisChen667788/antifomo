@@ -1,0 +1,387 @@
+{
+  "date": "2026-11-24",
+  "scope": "Isolated native macOS arm64 processes, fresh loopback databases and synthetic procurement text.",
+  "framework": {
+    "memos_commit": "64388b50e2a15528bcdf032e65a1ac792bcf63ee",
+    "runtime_version": "2.0.33",
+    "api_version": "1.0.1",
+    "neo4j": "5.26.6",
+    "qdrant": "1.15.3",
+    "qdrant_client": "1.17.1",
+    "java": "21",
+    "ollama": "0.31.1",
+    "generation_model": "qwen3:0.6b",
+    "reader_max_output_tokens": 512,
+    "embedding": "llama.cpp 8680, existing Qwen GGUF in read-only mode, mean pooling, 1024 dimensions",
+    "reranking": "cosine_local",
+    "default_product_changed": false,
+    "source_database": "fresh dedicated Neo4j and Qdrant, new cube per independent run"
+  },
+  "binary_archive_sha256": {
+    "neo4j": "b5227fa3cf5c94b7da8186ded58dbd1937cad46bec08c7f862cfc402b03ff42f",
+    "qdrant": "c8404af1727aab1ccb0a7dd4c644091954d056ec4e4ec898987fc0647f5128c6"
+  },
+  "test_script_sha256": "74d5466a70a7e5d127b9bd8781918bd80402adf1e0c3a2dd4109768c5403d6d3",
+  "earlier_successful_cycle": {
+    "health": {
+      "status": "healthy",
+      "service": "memos",
+      "version": "1.0.1"
+    },
+    "cube": "offline-b60bb82ac4ac46428c32d7799b98030d",
+    "subject": "synthetic-operator",
+    "results": [
+      {
+        "path": "/product/add",
+        "seconds": 18.525,
+        "response": {
+          "code": 200,
+          "message": "Memory added successfully",
+          "records": [
+            {
+              "memory": "On November 24, 2026, the user mentioned that the synthetic procurement for the Amber Rivet project requires a delivery acceptance witness with evidence code RIVET-4831. This information was shared with the assistant during the conversation.",
+              "memory_id": "ae5dfb7e-45b2-4c22-bf06-0c36bbe08784",
+              "memory_type": "LongTermMemory",
+              "cube_id": "offline-b60bb82ac4ac46428c32d7799b98030d"
+            }
+          ]
+        }
+      },
+      {
+        "path": "/product/search",
+        "seconds": 0.381,
+        "response": {
+          "code": 200,
+          "message": "Search completed successfully",
+          "data_fields": [
+            "text_mem",
+            "act_mem",
+            "para_mem",
+            "pref_mem",
+            "pref_note",
+            "tool_mem",
+            "skill_mem"
+          ],
+          "text_mem": [
+            {
+              "cube_id": "offline-b60bb82ac4ac46428c32d7799b98030d",
+              "ids": [
+                "ae5dfb7e-45b2-4c22-bf06-0c36bbe08784"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "path": "/product/delete_memory",
+        "seconds": 0.093,
+        "response": {
+          "code": 200,
+          "message": "Memories deleted successfully",
+          "data_fields": [
+            "status"
+          ],
+          "status": "success"
+        }
+      },
+      {
+        "path": "/product/search",
+        "seconds": 0.261,
+        "response": {
+          "code": 200,
+          "message": "Search completed successfully",
+          "data_fields": [
+            "text_mem",
+            "act_mem",
+            "para_mem",
+            "pref_mem",
+            "pref_note",
+            "tool_mem",
+            "skill_mem"
+          ],
+          "text_mem": []
+        }
+      }
+    ],
+    "record": "4a4c3fcc-4b7c-49d2-8a89-efd27ca36ba4",
+    "returned_ids": [
+      "ae5dfb7e-45b2-4c22-bf06-0c36bbe08784"
+    ],
+    "by_id_before": {
+      "http": 200,
+      "code": 200,
+      "matches": [],
+      "data_type": "dict"
+    },
+    "recall_before": [
+      "ae5dfb7e-45b2-4c22-bf06-0c36bbe08784"
+    ],
+    "deleted": true,
+    "by_id_after": {
+      "http": 200,
+      "code": 200,
+      "matches": [],
+      "data_type": "dict"
+    },
+    "recall_after": []
+  },
+  "operator_verified_cycle": {
+    "scope": "fresh isolated synthetic cube",
+    "cube": "offline-248d0996-43b4-40b5-a9b2-88b8558a8700",
+    "source_record_id": "a23580d8-3ca1-4bd4-8077-27c8a444fd4e",
+    "marker": "LANTERN-7F7D818B",
+    "input": "Synthetic procurement: the Lantern supplier needs a delivery signoff witness. Its acceptance evidence code is LANTERN-7F7D818B.",
+    "binding_timeout_seconds": 60.0,
+    "health": {
+      "status": "healthy",
+      "service": "memos",
+      "version": "1.0.1"
+    },
+    "calls": [
+      {
+        "path": "/product/add",
+        "code": 200,
+        "wall_seconds": 21.88,
+        "records": [
+          {
+            "memory": "On November 24, 2026, the user shared that the synthetic procurement project requires a delivery signoff witness with an acceptance evidence code of LANTERN-7F7D818B. The user explained that the supplier needs this witness to secure the project's acceptance.",
+            "memory_id": "639d940d-98cd-4399-bc5c-23b84cf1638f",
+            "memory_type": "UserMemory",
+            "cube_id": "offline-248d0996-43b4-40b5-a9b2-88b8558a8700"
+          }
+        ]
+      },
+      {
+        "path": "/product/search",
+        "code": 200,
+        "wall_seconds": 0.394,
+        "text_mem": [
+          {
+            "cube": "offline-248d0996-43b4-40b5-a9b2-88b8558a8700",
+            "ids": [
+              "639d940d-98cd-4399-bc5c-23b84cf1638f"
+            ]
+          }
+        ]
+      },
+      {
+        "path": "/product/search",
+        "code": 200,
+        "wall_seconds": 0.384,
+        "text_mem": []
+      },
+      {
+        "path": "/product/delete_memory",
+        "code": 200,
+        "wall_seconds": 0.022,
+        "status": "success"
+      },
+      {
+        "path": "/product/search",
+        "code": 200,
+        "wall_seconds": 0.396,
+        "text_mem": []
+      },
+      {
+        "path": "/product/add",
+        "code": 200,
+        "wall_seconds": 1.18,
+        "records": [
+          {
+            "memory": "user: [04:55 PM on 24 November, 2026]: Synthetic procurement control: the Orchid customer needs a signed training checklist. Its reference is ORCHID-C3D06954.\n",
+            "memory_id": "e4e76e19-8e22-4e62-a33a-b1a9736c2de0",
+            "memory_type": "UserMemory",
+            "cube_id": "offline-248d0996-43b4-40b5-a9b2-88b8558a8700"
+          }
+        ]
+      },
+      {
+        "path": "/product/search",
+        "code": 200,
+        "wall_seconds": 0.384,
+        "text_mem": [
+          {
+            "cube": "offline-248d0996-43b4-40b5-a9b2-88b8558a8700",
+            "ids": [
+              "e4e76e19-8e22-4e62-a33a-b1a9736c2de0"
+            ]
+          }
+        ]
+      },
+      {
+        "path": "/product/search",
+        "code": 200,
+        "wall_seconds": 0.551,
+        "text_mem": [
+          {
+            "cube": "offline-248d0996-43b4-40b5-a9b2-88b8558a8700",
+            "ids": [
+              "e4e76e19-8e22-4e62-a33a-b1a9736c2de0"
+            ]
+          }
+        ]
+      },
+      {
+        "path": "/product/search",
+        "code": 200,
+        "wall_seconds": 0.324,
+        "text_mem": [
+          {
+            "cube": "offline-248d0996-43b4-40b5-a9b2-88b8558a8700",
+            "ids": [
+              "e4e76e19-8e22-4e62-a33a-b1a9736c2de0"
+            ]
+          }
+        ]
+      }
+    ],
+    "own_receipt_ids": [
+      "639d940d-98cd-4399-bc5c-23b84cf1638f"
+    ],
+    "before_delete": {
+      "product_get_memory_by_ids_count": 0,
+      "neo4j_matching_ids": [
+        "639d940d-98cd-4399-bc5c-23b84cf1638f"
+      ],
+      "qdrant_points": [
+        {
+          "id": "639d940d-98cd-4399-bc5c-23b84cf1638f",
+          "points_to_test_cube": true,
+          "vector_dimensions": 1024,
+          "payload_text_length": 258,
+          "payload_contains_test_marker": true,
+          "payload_text_sha256": "d96bb7a656239693cab60d08515f99d3de7c54332b6b37a2b94a8b8e9d316dde"
+        }
+      ]
+    },
+    "recall_before": [
+      "639d940d-98cd-4399-bc5c-23b84cf1638f"
+    ],
+    "empty_cube_recall": [],
+    "binding_delete_result": true,
+    "recall_after": [],
+    "after_delete": {
+      "product_get_memory_by_ids_count": 0,
+      "neo4j_matching_ids": [],
+      "qdrant_points": [
+        {
+          "id": "639d940d-98cd-4399-bc5c-23b84cf1638f",
+          "points_to_test_cube": true,
+          "vector_dimensions": 1024,
+          "payload_text_length": 258,
+          "payload_contains_test_marker": true,
+          "payload_text_sha256": "d96bb7a656239693cab60d08515f99d3de7c54332b6b37a2b94a8b8e9d316dde"
+        }
+      ]
+    },
+    "isolated_operator_cleanup": {
+      "control_receipt_ids": [
+        "e4e76e19-8e22-4e62-a33a-b1a9736c2de0"
+      ],
+      "control_before": {
+        "product_get_memory_by_ids_count": 0,
+        "neo4j_matching_ids": [
+          "e4e76e19-8e22-4e62-a33a-b1a9736c2de0"
+        ],
+        "qdrant_points": [
+          {
+            "id": "e4e76e19-8e22-4e62-a33a-b1a9736c2de0",
+            "points_to_test_cube": true,
+            "vector_dimensions": 1024,
+            "payload_text_length": 159,
+            "payload_contains_test_marker": true,
+            "payload_text_sha256": "11495b81af446e5c3266d6a0761415407f31cf7957311c65e93f34f8b489c7fe"
+          }
+        ]
+      },
+      "control_recall_before": [
+        "e4e76e19-8e22-4e62-a33a-b1a9736c2de0"
+      ],
+      "qdrant_operation": {
+        "operation_id": 73,
+        "status": "completed"
+      },
+      "target_after": {
+        "product_get_memory_by_ids_count": 0,
+        "neo4j_matching_ids": [],
+        "qdrant_points": []
+      },
+      "target_recall_after": [
+        "e4e76e19-8e22-4e62-a33a-b1a9736c2de0"
+      ],
+      "control_after": {
+        "product_get_memory_by_ids_count": 0,
+        "neo4j_matching_ids": [
+          "e4e76e19-8e22-4e62-a33a-b1a9736c2de0"
+        ],
+        "qdrant_points": [
+          {
+            "id": "e4e76e19-8e22-4e62-a33a-b1a9736c2de0",
+            "points_to_test_cube": true,
+            "vector_dimensions": 1024,
+            "payload_text_length": 159,
+            "payload_contains_test_marker": true,
+            "payload_text_sha256": "11495b81af446e5c3266d6a0761415407f31cf7957311c65e93f34f8b489c7fe"
+          }
+        ]
+      },
+      "control_recall_after": [
+        "e4e76e19-8e22-4e62-a33a-b1a9736c2de0"
+      ],
+      "verified": true
+    }
+  },
+  "malformed_extraction_negative": {
+    "scope": "fresh isolated synthetic cube",
+    "cube": "offline-bd1d1037-c6a3-4a38-9e5d-5593a66abdba",
+    "source_record_id": "5f6ceb05-9f1d-4a65-8a3f-d6c2e353e291",
+    "marker": "LANTERN-B570B7F4",
+    "input": "Synthetic procurement: the Lantern supplier needs a delivery signoff witness. Its acceptance evidence code is LANTERN-B570B7F4.",
+    "binding_timeout_seconds": 60.0,
+    "health": {
+      "status": "healthy",
+      "service": "memos",
+      "version": "1.0.1"
+    },
+    "calls": [
+      {
+        "path": "/product/add",
+        "code": 200,
+        "wall_seconds": 10.212,
+        "records": []
+      }
+    ],
+    "error_type": "MemoryBoundaryError",
+    "error": "invalid_provider_receipt"
+  },
+  "negative_extraction_observation": "Fine extraction output JSON truncated before completion under this study 512-token cap. Upstream returned HTTP 200 and zero memory IDs. Anti-FOMO rejected the receipt.",
+  "target_get_by_ids_observation": "Official /product/get_memory_by_ids returned no rows before deletion for these project-scoped records. Positive controls used the scoped Neo4j query, Qdrant point lookup and scoped /product/search.",
+  "application_ledger": "These HTTP calls exercise the actual MemOS binding and bounded transport. The four-role commercial ledger and an operator signing off on a real deployment are separate.",
+  "operational_cleanup_performed_by": "Independent test operator, exact own receipt ID and fresh cube, confirmed positive control",
+  "receipt_sha256": {
+    "cycle-4a4c3fcc-4b7c-49d2-8a89-efd27ca36ba4.json": "15715ac8cec93d3689d62004a1894ebae20fadb7eeda851834f1d029d9c4f6f0",
+    "cycle-2-receipt.json": "a7a69c3bddbec7ac50f0d801bcd6dfbfabc54ddd0c120474f48aad094cbdded9",
+    "resolved-cycle-2.json": "cd544ab8411a23a18c655143b6058bc9f71fab6353461e19e737f5a593d3a9fc",
+    "cycle-3-cleanup.json": "3a7fb9505cb4420aa2cbe715bad591a1d0f54f2e4ed2708b89735b8edd44e774"
+  },
+  "shutdown": {
+    "all_private_endpoints_closed": {
+      "neo": true,
+      "neo_http": true,
+      "qdrant": true,
+      "qdrant_grpc": true,
+      "embed": true,
+      "product": true
+    },
+    "neo4j_qdrant_embedding_exit_codes": [
+      0,
+      0,
+      0
+    ],
+    "uvicorn_shutdown_complete": true,
+    "upstream_warning": "The disabled RabbitMQ scheduler shutdown path logged an OptimizedScheduler missing _io_loop_thread attribute. Uvicorn completed shutdown and all test listeners were closed.",
+    "local_model_service_preexisting": "existing Ollama was not stopped",
+    "local_run_directory_size_kib_before_removal": 594516,
+    "isolated_test_directory_removed": true
+  }
+}

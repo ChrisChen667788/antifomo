@@ -1,0 +1,85 @@
+{
+  "scope": "Authenticated HTTP, synthetic procurement notices and pre-existing bid package",
+  "stages": [
+    {
+      "stage": "later_notice",
+      "role": "sales",
+      "status": "upcoming",
+      "review_required": false,
+      "visible_source_count": 1,
+      "submission_at": "2095-05-27T07:30:00+00:00",
+      "qualification_changed": true,
+      "superseded_date_hidden": true
+    },
+    {
+      "stage": "later_notice",
+      "role": "sa",
+      "status": "upcoming",
+      "review_required": false,
+      "visible_source_count": 1,
+      "submission_at": "2095-05-27T07:30:00+00:00",
+      "qualification_changed": true,
+      "superseded_date_hidden": true
+    },
+    {
+      "stage": "same_day_conflicting_notices",
+      "role": "sales",
+      "status": "unknown",
+      "review_required": true,
+      "visible_source_count": 2,
+      "submission_at": null,
+      "qualification_changed": true,
+      "superseded_date_hidden": true
+    },
+    {
+      "stage": "same_day_conflicting_notices",
+      "role": "sa",
+      "status": "unknown",
+      "review_required": true,
+      "visible_source_count": 2,
+      "submission_at": null,
+      "qualification_changed": true,
+      "superseded_date_hidden": true
+    },
+    {
+      "stage": "termination",
+      "role": "sales",
+      "status": "ended",
+      "review_required": true,
+      "visible_source_count": 3,
+      "submission_at": null,
+      "qualification_changed": true,
+      "superseded_date_hidden": true
+    },
+    {
+      "stage": "termination",
+      "role": "sa",
+      "status": "ended",
+      "review_required": true,
+      "visible_source_count": 3,
+      "submission_at": null,
+      "qualification_changed": true,
+      "superseded_date_hidden": true
+    },
+    {
+      "stage": "supplemental_source_revoked",
+      "role": "sales",
+      "status": "unknown",
+      "review_required": true,
+      "visible_source_count": 0,
+      "submission_at": null,
+      "qualification_changed": false,
+      "superseded_date_hidden": true
+    },
+    {
+      "stage": "supplemental_source_revoked",
+      "role": "sa",
+      "status": "unknown",
+      "review_required": true,
+      "visible_source_count": 0,
+      "submission_at": null,
+      "qualification_changed": false,
+      "superseded_date_hidden": true
+    }
+  ]
+}

@@ -8,9 +8,24 @@ on:
   pull_request:
   workflow_dispatch:
 
+env:
+  WECHAT_AGENT_AUTO_START: "false"
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     timeout-minutes: 30
 
     steps:
@@ -20,7 +35,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: npm
 
       - name: Setup Python
@@ -49,8 +64,11 @@ jobs:
       - name: Scan tracked files for secrets
         run: npm run security:scan
 
-      - name: Run check
-        run: npm run check
+      - name: Run commercial regression
+        env:
+          COMMERCIAL_CHECK_OUTPUT: /tmp/anti-fomo-commercial-check.json
+          COMMERCIAL_TEST_POSTGRES_URL: postgresql+pg8000://postgres@localhost:5432/postgres
+        run: npm run check:commercial
 
       - name: Upload Next.js build
         uses: actions/upload-artifact@v4
@@ -72,7 +90,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: npm
 
       - name: Setup Python
@@ -189,7 +207,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: npm
 
       - name: Setup Python

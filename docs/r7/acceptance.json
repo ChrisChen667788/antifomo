@@ -1,0 +1,49 @@
+{
+  "date": "2026-11-27",
+  "environment": "isolated",
+  "database": "postgres (PostgreSQL) 16.15",
+  "backend_targeted": [
+    "tests.test_commercial_r7_radar.test_227_manifest_first_capture_backfill_replay_revocation_exit",
+    "tests.test_commercial_r7_radar.test_228_policy_dimensions_unknowns_source_change_revocation_exit",
+    "tests.test_commercial_r7_radar.test_229_bid_gate_fresh_proof_independent_review_and_revision",
+    "tests.test_commercial_r7_radar.test_229_sibling_lots_use_separate_submission_clocks_and_termination",
+    "tests.test_commercial_r7_radar.test_227_narrowed_column_does_not_reveal_or_overwrite_an_old_manifest",
+    "tests.test_commercial_r7_sales.test_230_role_specific_gap_creates_exactly_one_owned_action",
+    "tests.test_commercial_r7_sales.test_231_verified_competitor_scope_expiry_revocation_and_pending_claim",
+    "tests.test_commercial_r7_sales.test_232_four_independent_roles_decision_reconciliation_and_assignment",
+    "tests.test_commercial_r7_outcomes.test_v236_owner_report_rechecks_access_environment_and_denominators",
+    "tests.test_commercial_r7_routes.test_registered_routes_reach_the_team_handler_and_reject_unknown_methods",
+    "tests.test_r7_fulfillment.test_233_pinned_threshold_retest_independent_signature_revocation_and_replay",
+    "tests.test_r7_fulfillment.test_234_contract_deadline_across_holiday_makeup_and_customer_wait",
+    "tests.test_r7_fulfillment.test_234_contract_action_reply_and_exit_gate",
+    "tests.test_r7_fulfillment.test_235_customer_reply_sales_return_accept_then_verified_lost_and_source_revocation",
+    "tests.test_r7_fulfillment.test_235_won_conversion_requires_winning_the_linked_opportunity"
+  ],
+  "frontend_targeted": {
+    "r7-outcomes.test.tsx": [
+      "clears earlier role observations when a new filter is pending or its date interval is invalid"
+    ],
+    "r7-radar.test.tsx": [
+      "2.27 shows individual missing URLs and saves an edited manifest using its exact period revision",
+      "2.28 displays the policy excerpt and blocks advancement until the applicant conditions are verified",
+      "2.29 marking a failed supplier qualification blocks the recommendation and records the relevant clause"
+    ],
+    "r7-sales.test.tsx": [
+      "pins the selected reviewed claim and clears withdrawn evidence on recheck",
+      "submits a specific rehearsal gap, reflection, assignee and time",
+      "only offers acknowledgement to the current assignee after reassignment"
+    ],
+    "r7-service-panel.test.tsx": [
+      "submits a fractional target pinned to the exact frozen item",
+      "shows pinned contractual overdue status and logs the actual customer reply against the case revision",
+      "lets only the assigned sales operator record a terminal outcome with a selected reply",
+      "reads revision history and hides independent verification from the person who submitted the sample"
+    ]
+  },
+  "node_test_groups": {
+    "competitive monitor": 4,
+    "public URL guard": 5
+  },
+  "authenticated_browser": "browser.json",
+  "whole_suite": "regression.json"
+}

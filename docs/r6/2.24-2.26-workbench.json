@@ -1,0 +1,160 @@
+{
+  "started": "2026-11-19T13:22:15.637Z",
+  "completed": "2026-11-19T13:22:45.751Z",
+  "synthetic": true,
+  "headless": true,
+  "v224": {
+    "two_distinct_sources": true,
+    "manual_order_persisted": true,
+    "role_guides": [
+      "sales",
+      "sa"
+    ],
+    "meeting_saved_after_reload": true,
+    "withdrawn_deal_hidden": true,
+    "writes": [
+      {
+        "action": "保存排序判断",
+        "status": 200
+      },
+      {
+        "action": "保存排序判断",
+        "status": 200
+      },
+      {
+        "action": "保存拜访并分派",
+        "status": 200
+      }
+    ]
+  },
+  "v225": {
+    "field_acceptance": {
+      "delivery_id": "a002392d-0826-4299-bd79-ae6dff51a59b",
+      "item_id": "f8b27847-2770-450d-b2ec-592f6ce68a30",
+      "poc_revision": 2,
+      "unit": "ms",
+      "goal": 20,
+      "observed": 16,
+      "independent_verification": true,
+      "customer_signer_fixture": true,
+      "service_version": 13,
+      "evidence_revision": "fb9bd5a2-7978-4821-9609-d8e8801aca95"
+    },
+    "renewal": {
+      "approved_followup_to_sales": true,
+      "reference_reused": true,
+      "closed_case_in_sales_inbox": true,
+      "new_opportunity_linked_to_evidence": true
+    },
+    "ticket_reopened_by_assignee": true,
+    "terms": {
+      "contract_ref": "R6-SLA-25",
+      "sla_minutes": 420,
+      "calendar": "custom",
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "opens": "09:00:00",
+      "closes": "18:00:00",
+      "holidays": [
+        "2026-11-20"
+      ],
+      "work_dates": [
+        "2026-11-21"
+      ],
+      "pause_while_waiting": true
+    },
+    "source_scope": 13,
+    "contract_revision": 1,
+    "writes": [
+      {
+        "action": "保存测试记录",
+        "status": 200
+      },
+      {
+        "action": "登记待复核凭据",
+        "status": 200
+      },
+      {
+        "action": "提交独立复核",
+        "status": 200
+      },
+      {
+        "action": "冻结本用途版本",
+        "status": 200
+      },
+      {
+        "action": "保存合同版本",
+        "status": 200
+      },
+      {
+        "action": "受理工单",
+        "status": 200
+      },
+      {
+        "action": "提交处置记录",
+        "status": 200
+      },
+      {
+        "action": "提交处置记录",
+        "status": 200
+      },
+      {
+        "action": "保存复盘",
+        "status": 200
+      },
+      {
+        "action": "保存经验审阅",
+        "status": 200
+      },
+      {
+        "action": "提交销售判断",
+        "status": 200
+      },
+      {
+        "action": "保存销售决定",
+        "status": 200
+      }
+    ]
+  },
+  "v226": {
+    "four_confirmed_roles": [
+      "sales",
+      "sa",
+      "delivery",
+      "service"
+    ],
+    "independent_votes": 2,
+    "methods_hidden_until_second_vote": true,
+    "provider_calls": 0,
+    "scoped_trial_in_rehearsal_rejected": 422,
+    "decision_after_reload": "hold",
+    "writes": [
+      {
+        "action": "匿名提交两份答复",
+        "status": 200
+      },
+      {
+        "action": "提交独立评审",
+        "status": 200
+      },
+      {
+        "action": "提交独立评审",
+        "status": 200
+      },
+      {
+        "action": "保存单项决定",
+        "status": 422
+      },
+      {
+        "action": "保存单项决定",
+        "status": 200
+      }
+    ]
+  },
+  "page_errors": 0
+}

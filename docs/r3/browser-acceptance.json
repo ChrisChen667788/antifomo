@@ -1,0 +1,193 @@
+{
+  "date": "2026-10-30",
+  "mode": "headless Chrome with temporary profile and isolated synthetic SQLite",
+  "mouse_control_used": false,
+  "foundation": {
+    "status": "passed",
+    "synthetic": true,
+    "checks": [
+      "login",
+      "profile_revision",
+      "draft_create",
+      "review_accept",
+      "revision_invalidates_review",
+      "token_not_persisted",
+      "members",
+      "runs",
+      "logout_clears_data"
+    ],
+    "page_errors": [],
+    "screenshot": "evidence/foundation-review.png"
+  },
+  "business": {
+    "status": "passed",
+    "synthetic": true,
+    "scenarios": [
+      {
+        "scenario": "AI知识问答",
+        "route": "rag",
+        "priority": {
+          "lower": 45,
+          "upper": 100,
+          "coverage": 0.45,
+          "dimensions": {
+            "value": {
+              "value": "yes",
+              "lower": 25,
+              "upper": 25,
+              "reason": "有出处的人工诊断"
+            },
+            "timing": {
+              "value": "unknown",
+              "lower": 0,
+              "upper": 20,
+              "reason": "待补证；不按满足计分"
+            },
+            "feasibility": {
+              "value": "yes",
+              "lower": 20,
+              "upper": 20,
+              "reason": "有出处的人工诊断"
+            },
+            "fit": {
+              "value": "unknown",
+              "lower": 0,
+              "upper": 20,
+              "reason": "待补证；不按满足计分"
+            },
+            "path": {
+              "value": "unknown",
+              "lower": 0,
+              "upper": 15,
+              "reason": "待补证；不按满足计分"
+            }
+          },
+          "policy_version": "commercial_priority_v1",
+          "profile_revision": 1,
+          "not_win_probability": true
+        },
+        "source_refs_present": true,
+        "synthetic": true
+      },
+      {
+        "scenario": "一次性ERP迁移",
+        "route": "rules_process",
+        "priority": {
+          "lower": 45,
+          "upper": 100,
+          "coverage": 0.45,
+          "dimensions": {
+            "value": {
+              "value": "yes",
+              "lower": 25,
+              "upper": 25,
+              "reason": "有出处的人工诊断"
+            },
+            "timing": {
+              "value": "unknown",
+              "lower": 0,
+              "upper": 20,
+              "reason": "待补证；不按满足计分"
+            },
+            "feasibility": {
+              "value": "yes",
+              "lower": 20,
+              "upper": 20,
+              "reason": "有出处的人工诊断"
+            },
+            "fit": {
+              "value": "unknown",
+              "lower": 0,
+              "upper": 20,
+              "reason": "待补证；不按满足计分"
+            },
+            "path": {
+              "value": "unknown",
+              "lower": 0,
+              "upper": 15,
+              "reason": "待补证；不按满足计分"
+            }
+          },
+          "policy_version": "commercial_priority_v1",
+          "profile_revision": 1,
+          "not_win_probability": true
+        },
+        "source_refs_present": true,
+        "synthetic": true
+      },
+      {
+        "scenario": "数据条件待补证",
+        "route": "bi_data_governance",
+        "priority": {
+          "lower": 25,
+          "upper": 80,
+          "coverage": 0.45,
+          "dimensions": {
+            "value": {
+              "value": "yes",
+              "lower": 25,
+              "upper": 25,
+              "reason": "有出处的人工诊断"
+            },
+            "timing": {
+              "value": "unknown",
+              "lower": 0,
+              "upper": 20,
+              "reason": "待补证；不按满足计分"
+            },
+            "feasibility": {
+              "value": "no",
+              "lower": 0,
+              "upper": 0,
+              "reason": "有出处的人工诊断"
+            },
+            "fit": {
+              "value": "unknown",
+              "lower": 0,
+              "upper": 20,
+              "reason": "待补证；不按满足计分"
+            },
+            "path": {
+              "value": "unknown",
+              "lower": 0,
+              "upper": 15,
+              "reason": "待补证；不按满足计分"
+            }
+          },
+          "policy_version": "commercial_priority_v1",
+          "profile_revision": 1,
+          "not_win_probability": true
+        },
+        "source_refs_present": true,
+        "synthetic": true
+      }
+    ],
+    "page_errors": [],
+    "human_business_acceptance": false,
+    "external_memory_providers_called": false
+  },
+  "screenshots": [
+    {
+      "path": "evidence/foundation-review.png",
+      "sha256": "f7f40d15734f79bdf0c3212cbc0cdaddc37102e1c1c8a08756f2714d315ee673",
+      "width": 1440,
+      "height": 2010,
+      "synthetic": true
+    },
+    {
+      "path": "evidence/closed-loop-diagnosis.png",
+      "sha256": "eecc31982f1f3ce44a9a8d49cf1d5272660da66c372b7c99dc32b49ebc7e3b3a",
+      "width": 1440,
+      "height": 3314,
+      "synthetic": true
+    },
+    {
+      "path": "evidence/closed-loop-today.png",
+      "sha256": "0b2e7a12d69daaaac52a08caa87e32cff3c8575282a59a490e0bc9cf3d5bdac9",
+      "width": 1440,
+      "height": 1772,
+      "synthetic": true
+    }
+  ],
+  "visual_inspection": "assistant inspected current diagnosis and today screenshots; no named human approval"
+}

@@ -1,0 +1,77 @@
+{
+  "scope": "isolated HTTP with synthetic signed role accounts, scripted reference judgments and fixture measurements",
+  "real_participants": 0,
+  "external_calls": 0,
+  "actual_business_cost_observed": false,
+  "roles": {
+    "sales": {
+      "observations": 1,
+      "paired": 1
+    },
+    "sa": {
+      "observations": 1,
+      "paired": 1
+    },
+    "delivery": {
+      "observations": 1,
+      "paired": 1
+    },
+    "service": {
+      "observations": 1,
+      "paired": 1
+    }
+  },
+  "customers": 2,
+  "projects": 3,
+  "blind_pairs": 3,
+  "independent_ballots": 6,
+  "pairs_by_provider": {
+    "memos": 1,
+    "memmy": 1,
+    "harness": 1
+  },
+  "decisions": [
+    {
+      "capability": "memos",
+      "choice": "hold"
+    },
+    {
+      "capability": "memmy",
+      "choice": "hold"
+    },
+    {
+      "capability": "harness",
+      "choice": "hold"
+    },
+    {
+      "capability": "memos",
+      "choice": "revise"
+    },
+    {
+      "capability": "crm",
+      "choice": "hold"
+    },
+    {
+      "capability": "mobile_offline",
+      "choice": "hold"
+    }
+  ],
+  "unknown_provider_cost_preserved": true,
+  "cross_customer_citations_attached": 0,
+  "runtime_enabled": false,
+  "outcome": "closed",
+  "capacity": {
+    "ready": false,
+    "checks": {
+      "2.20": {
+        "status": "missing"
+      },
+      "2.21": {
+        "status": "missing"
+      },
+      "target": {
+        "status": "missing"
+      }
+    }
+  }
+}

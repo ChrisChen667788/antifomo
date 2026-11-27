@@ -1,0 +1,1455 @@
+{
+  "schema_version": 1,
+  "plan_revision": "R4",
+  "audited_at": "2026-11-02",
+  "path_base": "repository_root",
+  "legacy_github_commit": "54b89aadc9f8a97ed00d03bea65b82623fc664f4",
+  "current_head": "2c6770a5ee73c48ef747c20cc7e46bfd5533f807",
+  "scope": "AI行业与企业数字化转型；销售、售前、交付、服务团队",
+  "evidence_boundary": "本文件以源码和固定旧版交接包对照形成；原型/设计、后端接线、真实提供者、人工验收、发布分别记录。proposed_data_contracts为拟新增/扩展，非现有API声明。",
+  "audit": {
+    "legacy_features": 19,
+    "distinct_paths": 58,
+    "same_bytes": 51,
+    "changed_paths": [
+      "backend/app/api/collector_ingest.py",
+      "backend/app/models/entities.py",
+      "backend/app/api/collector_sources.py",
+      "backend/app/services/research_service.py",
+      "backend/app/models/research_entities.py",
+      "backend/app/api/decision_studio.py",
+      "backend/app/models/decision_studio_entities.py"
+    ],
+    "missing_paths": [],
+    "method": "逐文件bytes比较；未执行业务测试或微信测试"
+  },
+  "anchor_note": "legacy_anchors.line是固定旧提交的一基行号；当前源码应按anchor定位，不把历史行号视为当前行号。",
+  "global_invariants": [
+    "六卡是研究报告的领域规则转换，不是六个独立自主Agent",
+    "正式报告API门槛与低信号最低输入门槛是两道独立门槛",
+    "report_excerpt等摘要回退不得提升为已核source_span",
+    "团队模式不得绕过授权调用single_user_id旧保存API",
+    "目标与假设、实测、客户承诺、客户验收分开",
+    "候选竞品/伙伴与已核事实分开",
+    "Memmy个人上下文不默认共享，MemOS团队经验须批准且可撤销",
+    "微信/公众号/桌面采集测试deferred，不启动桌面代理、不占鼠标"
+  ],
+  "features": [
+    {
+      "id": "intake",
+      "title": "网页与文件资料进入工作区",
+      "roles": [
+        "销售",
+        "研究"
+      ],
+      "legacy_entry": "/collector，/inbox；POST /api/collector/url/ingest",
+      "legacy_output": "输入、来源状态与可研究条目",
+      "source_paths": [
+        {
+          "path": "backend/app/api/collector_ingest.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": false
+        },
+        {
+          "path": "backend/app/models/entities.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": false
+        },
+        {
+          "path": "backend/app/api/collector_sources.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": false
+        },
+        {
+          "path": "src/lib/api/collector.ts",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "docs/product-surface-map.md",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        }
+      ],
+      "legacy_anchors": [
+        {
+          "path": "backend/app/api/collector_ingest.py",
+          "anchor": "@router.post(\"/url/ingest\"",
+          "line": 538
+        },
+        {
+          "path": "backend/app/models/entities.py",
+          "anchor": "class Item(Base)",
+          "line": 67
+        }
+      ],
+      "r3_status": "R3已有来源登记、手动输入与解析基础；真实官方源/附件差额待验收。",
+      "r4_target_surface": "情报雷达 / 资料收录",
+      "delivery_version": "2.13",
+      "must_preserve": [
+        "原文、canonical URL、发布者、发布时间与收录时间分开",
+        "保留失败回执与修订，不把采集失败当无内容"
+      ],
+      "proposed_data_contracts": [
+        "SourceRegistration",
+        "SourceRevision",
+        "EvidenceSpan"
+      ],
+      "acceptance": [
+        "正常/403/空导航/附件变化样本区分",
+        "禁用单源不影响其他来源",
+        "公众号测试 deferred"
+      ],
+      "implementation_status": "legacy_present_team_integration_or_enhancement_pending",
+      "live_business_acceptance": "not_established_by_this_audit"
+    },
+    {
+      "id": "research",
+      "title": "研究报告与章节检索",
+      "roles": [
+        "研究",
+        "售前"
+      ],
+      "legacy_entry": "/inbox，/research；POST /api/research/report、POST /api/research/jobs",
+      "legacy_output": "主题、地区范围、章节段落、来源、检索诊断和研究结果",
+      "source_paths": [
+        {
+          "path": "backend/app/api/research.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/app/services/research_service.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": false
+        },
+        {
+          "path": "backend/app/services/research/generation_workflow.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/app/services/research/retrieval_orchestration.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/app/services/research/langgraph_workflow_engine.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/app/models/research_entities.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": false
+        },
+        {
+          "path": "backend/app/services/llm_provider_router.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/app/services/research/workflow_engine.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/app/services/research_job_store.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/tests/test_research_workflow_engine.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        }
+      ],
+      "legacy_anchors": [
+        {
+          "path": "backend/app/api/research.py",
+          "anchor": "@router.post(\"/report\"",
+          "line": 1732
+        },
+        {
+          "path": "backend/app/services/research_service.py",
+          "anchor": "def generate_research_report(",
+          "line": 3797
+        },
+        {
+          "path": "backend/app/services/research/generation_workflow.py",
+          "anchor": "def run_research_generation_workflow(",
+          "line": 210
+        },
+        {
+          "path": "backend/app/services/research/retrieval_orchestration.py",
+          "anchor": "def build_section_retrieval_runtime_context(",
+          "line": 18
+        },
+        {
+          "path": "backend/app/services/research/langgraph_workflow_engine.py",
+          "anchor": "class LangGraphResearchWorkflowEngine",
+          "line": 28
+        },
+        {
+          "path": "backend/app/models/research_entities.py",
+          "anchor": "class ResearchJob(",
+          "line": 566
+        }
+      ],
+      "r3_status": "旧章节研究仍保留；新团队durable runtime与旧研究业务链未构成全部功能等价迁移。",
+      "r4_target_surface": "商机作战室 / 研究资料",
+      "delivery_version": "2.14.x",
+      "must_preserve": [
+        "保留章节检索、来源与研究历史",
+        "LangGraph只编排，领域逻辑可回归",
+        "新报告不覆盖人工商机字段"
+      ],
+      "proposed_data_contracts": [
+        "ResearchReportVersion",
+        "CommercialRun",
+        "TaskEnvelope"
+      ],
+      "acceptance": [
+        "有效/低信号样本得到不同交付状态",
+        "任务恢复不重复提交已完成阶段",
+        "保留原版报告与改写原因"
+      ],
+      "implementation_status": "legacy_present_team_integration_or_enhancement_pending",
+      "live_business_acceptance": "not_established_by_this_audit"
+    },
+    {
+      "id": "account-pursuit",
+      "title": "市场扫描与账户推进",
+      "roles": [
+        "销售"
+      ],
+      "legacy_entry": "研究报告中的交付状态与账户推进",
+      "legacy_output": "有证据的账户卡或进一步寻找项目/买方的市场扫描",
+      "source_paths": [
+        {
+          "path": "backend/app/services/research/account_pursuit.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/app/schemas/research.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "src/components/inbox/research-report-delivery-truth-section.tsx",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/tests/test_research_delivery_truth_and_pursuit.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        }
+      ],
+      "legacy_anchors": [
+        {
+          "path": "backend/app/services/research/account_pursuit.py",
+          "anchor": "def _evidence_for_account(",
+          "line": 67
+        },
+        {
+          "path": "backend/app/services/research/account_pursuit.py",
+          "anchor": "def build_account_pursuit_pack(",
+          "line": 109
+        },
+        {
+          "path": "backend/app/schemas/research.py",
+          "anchor": "class ResearchAccountPursuitCardOut",
+          "line": 2464
+        }
+      ],
+      "r3_status": "R3已有稳定客户、接受线索和诊断，旧账户推进材料尚需团队适配。",
+      "r4_target_surface": "机会雷达 / 商机作战室",
+      "delivery_version": "2.14.x",
+      "must_preserve": [
+        "本地目标主体证据不足降为市场扫描",
+        "强标识与候选名称分开",
+        "保留下一步与补证项"
+      ],
+      "proposed_data_contracts": [
+        "CommercialAccount",
+        "CommercialOpportunity",
+        "AccountPursuitPack"
+      ],
+      "acceptance": [
+        "同名不同主体不误合并",
+        "异地标杆不生成当地可推进客户",
+        "保留未知预算和阶段"
+      ],
+      "implementation_status": "legacy_present_team_integration_or_enhancement_pending",
+      "live_business_acceptance": "not_established_by_this_audit"
+    },
+    {
+      "id": "commercial-bid",
+      "title": "标前资格、买方地图与投标/暂缓条件",
+      "roles": [
+        "销售",
+        "投标经理",
+        "售前"
+      ],
+      "legacy_entry": "研究报告账户推进材料中的商务投标推进",
+      "legacy_output": "采购日历、买方角色、预算与资格条件、潜在伙伴、风险、内部评审动作",
+      "source_paths": [
+        {
+          "path": "backend/app/services/research/commercial_bid_engineering.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/app/schemas/research.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "src/components/inbox/research-report-delivery-truth-section.tsx",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/tests/test_research_delivery_truth_and_pursuit.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        }
+      ],
+      "legacy_anchors": [
+        {
+          "path": "backend/app/services/research/commercial_bid_engineering.py",
+          "anchor": "def build_commercial_bid_pack(",
+          "line": 11
+        },
+        {
+          "path": "backend/app/schemas/research.py",
+          "anchor": "class ResearchCommercialBidPackOut",
+          "line": 2523
+        },
+        {
+          "path": "src/components/inbox/research-report-delivery-truth-section.tsx",
+          "anchor": "const commercial = report.commercial_bid_pack",
+          "line": 23
+        }
+      ],
+      "r3_status": "R3仅基础公告/截止；旧bid pack尚未接入商业工作台。2.17再加深附件和资格判断。",
+      "r4_target_surface": "投标策略 / 基础买方与资格包",
+      "delivery_version": "2.14.x",
+      "must_preserve": [
+        "保留买方地图、资格计划、win theme候选、风险与暂缓条件",
+        "T+5/10/15是内部准备节奏",
+        "纠正top_competitors直接标已核验的旧措辞"
+      ],
+      "proposed_data_contracts": [
+        "BidAssessment",
+        "BuyerRole",
+        "QualificationFinding",
+        "ProcurementDeadline"
+      ],
+      "acceptance": [
+        "无账户证据保持market_only",
+        "候选竞品不显示已核",
+        "官方截止未知不能用T+代替",
+        "LC-05",
+        "LC-09"
+      ],
+      "implementation_status": "legacy_present_team_integration_or_enhancement_pending",
+      "live_business_acceptance": "not_established_by_this_audit"
+    },
+    {
+      "id": "actions-gate",
+      "title": "行动卡生成、补证和依据处理",
+      "roles": [
+        "销售",
+        "售前",
+        "投标经理"
+      ],
+      "legacy_entry": "/knowledge/[id] 或 Inbox 研报；POST /api/research/action-plan",
+      "legacy_output": "按规则组装的工作卡；低信号且最低输入缺失时的补证卡",
+      "source_paths": [
+        {
+          "path": "backend/app/api/research.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/app/services/research_service.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": false
+        },
+        {
+          "path": "backend/app/services/research/action_cards.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "src/lib/research-action-cards.ts",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "src/components/research/research-action-cards-panel.tsx",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/app/schemas/research.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "src/lib/api/research.ts",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/tests/test_research_report_storage_rewrite.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        }
+      ],
+      "legacy_anchors": [
+        {
+          "path": "backend/app/api/research.py",
+          "anchor": "def create_research_action_plan(",
+          "line": 1923
+        },
+        {
+          "path": "backend/app/api/research.py",
+          "anchor": "def _require_formal_report(",
+          "line": 255
+        },
+        {
+          "path": "backend/app/services/research_service.py",
+          "anchor": "def build_research_action_cards(",
+          "line": 3187
+        },
+        {
+          "path": "backend/app/services/research/action_cards.py",
+          "anchor": "def _has_minimum_action_card_inputs(",
+          "line": 355
+        },
+        {
+          "path": "backend/app/services/research/action_cards.py",
+          "anchor": "if deps.is_low_signal_execution_report(",
+          "line": 400
+        },
+        {
+          "path": "backend/app/services/research/action_cards.py",
+          "anchor": "def _build_action_evidence(",
+          "line": 130
+        },
+        {
+          "path": "src/lib/research-action-cards.ts",
+          "anchor": "export function normalizeResearchActionCards(",
+          "line": 101
+        },
+        {
+          "path": "src/components/research/research-action-cards-panel.tsx",
+          "anchor": "export function ResearchActionCardsPanel(",
+          "line": 27
+        }
+      ],
+      "r3_status": "旧生成/补证API存在；R3 CommercialAction并非等价的六卡存储。",
+      "r4_target_surface": "商机作战室 / 下一步推进剧本",
+      "delivery_version": "2.14.x",
+      "must_preserve": [
+        "正式报告门槛和函数最低输入门槛分别保留",
+        "evidence原文与摘要回退分类",
+        "六卡规则生成基线保持可回放"
+      ],
+      "proposed_data_contracts": [
+        "CommercialPlaybook",
+        "PlaybookStep",
+        "EvidenceItem"
+      ],
+      "acceptance": [
+        "LC-01",
+        "LC-02",
+        "LC-03",
+        "LC-07",
+        "LC-08"
+      ],
+      "implementation_status": "legacy_present_team_integration_or_enhancement_pending",
+      "live_business_acceptance": "not_established_by_this_audit"
+    },
+    {
+      "id": "buyer_entry",
+      "title": "甲方建联行动卡",
+      "roles": [
+        "销售"
+      ],
+      "legacy_entry": "/knowledge/[id] → 下一步推进剧本 → 生成行动卡；POST /api/research/action-plan",
+      "legacy_output": "建联话术、公开入口和首轮拜访计划",
+      "source_paths": [
+        {
+          "path": "backend/app/services/research/action_cards.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "src/components/research/research-action-cards-panel.tsx",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/evaluation/real_business_delivery_golden_v1.json",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/app/services/research/real_business_golden_samples.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        }
+      ],
+      "legacy_anchors": [
+        {
+          "path": "backend/app/services/research/action_cards.py",
+          "anchor": "action_type=\"buyer_entry\"",
+          "line": 583
+        },
+        {
+          "path": "src/components/research/research-action-cards-panel.tsx",
+          "anchor": "export function ResearchActionCardsPanel(",
+          "line": 27
+        }
+      ],
+      "r3_status": "旧卡完整保留；R3团队入口和结构化步骤尚未接入。",
+      "r4_target_surface": "商机作战室 / 建联与拜访准备",
+      "delivery_version": "2.14.x",
+      "must_preserve": [
+        "目标主体/部门、公开入口、联系目标",
+        "待确认联系人不得补造个人身份",
+        "卡片目标、窗口、产物与依据完整"
+      ],
+      "proposed_data_contracts": [
+        "CommercialPlaybook",
+        "PlaybookStep",
+        "EvidenceItem"
+      ],
+      "acceptance": [
+        "LC-01",
+        "LC-03",
+        "LC-04",
+        "LC-06"
+      ],
+      "implementation_status": "legacy_present_team_integration_or_enhancement_pending",
+      "live_business_acceptance": "not_established_by_this_audit"
+    },
+    {
+      "id": "solution_differentiation",
+      "title": "差异化方案行动卡",
+      "roles": [
+        "售前"
+      ],
+      "legacy_entry": "/knowledge/[id] → 下一步推进剧本 → 生成行动卡；POST /api/research/action-plan",
+      "legacy_output": "可验证卖点、竞品比较与标杆对照",
+      "source_paths": [
+        {
+          "path": "backend/app/services/research/action_cards.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "src/components/research/research-action-cards-panel.tsx",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/evaluation/real_business_delivery_golden_v1.json",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/app/services/research/real_business_golden_samples.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        }
+      ],
+      "legacy_anchors": [
+        {
+          "path": "backend/app/services/research/action_cards.py",
+          "anchor": "action_type=\"solution_differentiation\"",
+          "line": 624
+        },
+        {
+          "path": "src/components/research/research-action-cards-panel.tsx",
+          "anchor": "export function ResearchActionCardsPanel(",
+          "line": 27
+        }
+      ],
+      "r3_status": "旧卡完整保留；团队迁移2.14.x，知识能力深度2.15，架构实测2.18。",
+      "r4_target_surface": "商机作战室 / 差异化方案",
+      "delivery_version": "2.14.x",
+      "must_preserve": [
+        "客户问题、候选方案、竞争对照与验证动作",
+        "公开标杆不等于客户已验证效果",
+        "已批准能力与候选能力分开"
+      ],
+      "proposed_data_contracts": [
+        "CommercialPlaybook",
+        "CapabilityClaim",
+        "EvidenceItem"
+      ],
+      "acceptance": [
+        "LC-01",
+        "LC-03",
+        "LC-09",
+        "LC-11"
+      ],
+      "implementation_status": "legacy_present_team_integration_or_enhancement_pending",
+      "live_business_acceptance": "not_established_by_this_audit"
+    },
+    {
+      "id": "project_timing",
+      "title": "入场时钟与投标节奏卡",
+      "roles": [
+        "销售",
+        "投标经理"
+      ],
+      "legacy_entry": "/knowledge/[id] → 下一步推进剧本 → 生成行动卡；POST /api/research/action-plan",
+      "legacy_output": "进入时机、标前资源排期和需核验的窗口",
+      "source_paths": [
+        {
+          "path": "backend/app/services/research/action_cards.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "src/components/research/research-action-cards-panel.tsx",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/evaluation/real_business_delivery_golden_v1.json",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/app/services/research/real_business_golden_samples.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        }
+      ],
+      "legacy_anchors": [
+        {
+          "path": "backend/app/services/research/action_cards.py",
+          "anchor": "action_type=\"project_timing\"",
+          "line": 660
+        },
+        {
+          "path": "src/components/research/research-action-cards-panel.tsx",
+          "anchor": "export function ResearchActionCardsPanel(",
+          "line": 27
+        }
+      ],
+      "r3_status": "旧卡与R3公告截止分别存在，尚未统一到团队作战页。",
+      "r4_target_surface": "投标策略 / 入场时钟",
+      "delivery_version": "2.14.x",
+      "must_preserve": [
+        "阶段、预算线索与标前安排",
+        "内部执行窗口与官方截止分字段",
+        "更正替代旧提醒并保留历史"
+      ],
+      "proposed_data_contracts": [
+        "CommercialPlaybook",
+        "ProcurementDeadline",
+        "BidAssessment"
+      ],
+      "acceptance": [
+        "LC-01",
+        "LC-05",
+        "LC-07"
+      ],
+      "implementation_status": "legacy_present_team_integration_or_enhancement_pending",
+      "live_business_acceptance": "not_established_by_this_audit"
+    },
+    {
+      "id": "visit_sequence",
+      "title": "年轻销售拜访顺序卡",
+      "roles": [
+        "销售新人"
+      ],
+      "legacy_entry": "/knowledge/[id] → 下一步推进剧本 → 生成行动卡；POST /api/research/action-plan",
+      "legacy_output": "各阶段要找的角色和每轮沟通目标",
+      "source_paths": [
+        {
+          "path": "backend/app/services/research/action_cards.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "src/components/research/research-action-cards-panel.tsx",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/evaluation/real_business_delivery_golden_v1.json",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/app/services/research/real_business_golden_samples.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        }
+      ],
+      "legacy_anchors": [
+        {
+          "path": "backend/app/services/research/action_cards.py",
+          "anchor": "action_type=\"visit_sequence\"",
+          "line": 696
+        },
+        {
+          "path": "src/components/research/research-action-cards-panel.tsx",
+          "anchor": "export function ResearchActionCardsPanel(",
+          "line": 27
+        }
+      ],
+      "r3_status": "旧卡和部门排序规则存在；R3未提供针对商机的新人拜访页面。",
+      "r4_target_surface": "拜访准备 / 新人会前会中会后",
+      "delivery_version": "2.14.x",
+      "must_preserve": [
+        "业务/数字化/预算/采购/背书顺序可人工调整",
+        "每次拜访目标、三个问题、携带资料、带回信息、完成标准",
+        "通用顺序与客户已确认组织关系分开"
+      ],
+      "proposed_data_contracts": [
+        "CommercialPlaybook",
+        "PlaybookStep",
+        "VisitNote",
+        "ActionCompletion"
+      ],
+      "acceptance": [
+        "LC-01",
+        "LC-04",
+        "LC-07",
+        "LC-14"
+      ],
+      "implementation_status": "legacy_present_team_integration_or_enhancement_pending",
+      "live_business_acceptance": "not_established_by_this_audit"
+    },
+    {
+      "id": "ecosystem_bridge",
+      "title": "生态牵线行动卡",
+      "roles": [
+        "渠道",
+        "销售"
+      ],
+      "legacy_entry": "/knowledge/[id] → 下一步推进剧本 → 生成行动卡；POST /api/research/action-plan",
+      "legacy_output": "拟联合拜访的伙伴、关系入口与分工",
+      "source_paths": [
+        {
+          "path": "backend/app/services/research/action_cards.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "src/components/research/research-action-cards-panel.tsx",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/evaluation/real_business_delivery_golden_v1.json",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/app/services/research/real_business_golden_samples.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        }
+      ],
+      "legacy_anchors": [
+        {
+          "path": "backend/app/services/research/action_cards.py",
+          "anchor": "action_type=\"ecosystem_bridge\"",
+          "line": 732
+        },
+        {
+          "path": "src/components/research/research-action-cards-panel.tsx",
+          "anchor": "export function ResearchActionCardsPanel(",
+          "line": 27
+        }
+      ],
+      "r3_status": "旧卡存在；R3未接入按能力缺口形成的伙伴行动。",
+      "r4_target_surface": "商机作战室 / 伙伴协作",
+      "delivery_version": "2.14.x",
+      "must_preserve": [
+        "候选伙伴、牵线入口、联合拜访与拟定分工",
+        "授权/区域/交付责任须逐项核查",
+        "伙伴建议不等于签约承诺"
+      ],
+      "proposed_data_contracts": [
+        "CommercialPlaybook",
+        "PartnerCapability",
+        "EvidenceItem"
+      ],
+      "acceptance": [
+        "LC-01",
+        "LC-09",
+        "LC-10"
+      ],
+      "implementation_status": "legacy_present_team_integration_or_enhancement_pending",
+      "live_business_acceptance": "not_established_by_this_audit"
+    },
+    {
+      "id": "two_week_attack_plan",
+      "title": "两周推进作战卡",
+      "roles": [
+        "销售",
+        "售前"
+      ],
+      "legacy_entry": "/knowledge/[id] → 下一步推进剧本 → 生成行动卡；POST /api/research/action-plan",
+      "legacy_output": "用于经理带队的短期推进计划",
+      "source_paths": [
+        {
+          "path": "backend/app/services/research/action_cards.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "src/components/research/research-action-cards-panel.tsx",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/evaluation/real_business_delivery_golden_v1.json",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/app/services/research/real_business_golden_samples.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        }
+      ],
+      "legacy_anchors": [
+        {
+          "path": "backend/app/services/research/action_cards.py",
+          "anchor": "action_type=\"two_week_attack_plan\"",
+          "line": 768
+        },
+        {
+          "path": "src/components/research/research-action-cards-panel.tsx",
+          "anchor": "export function ResearchActionCardsPanel(",
+          "line": 27
+        }
+      ],
+      "r3_status": "旧卡存在；R3今日工作只展示下一步快照，缺少多步骤回执。",
+      "r4_target_surface": "今日推进 / 两周计划",
+      "delivery_version": "2.14.x",
+      "must_preserve": [
+        "两周目标、动作、负责人/岗位、产出与检查点",
+        "阻塞与完成回执",
+        "建议新revision不覆写人工已完成状态"
+      ],
+      "proposed_data_contracts": [
+        "CommercialPlaybook",
+        "PlaybookStep",
+        "ActionCompletion"
+      ],
+      "acceptance": [
+        "LC-01",
+        "LC-06",
+        "LC-07",
+        "LC-14"
+      ],
+      "implementation_status": "legacy_present_team_integration_or_enhancement_pending",
+      "live_business_acceptance": "not_established_by_this_audit"
+    },
+    {
+      "id": "knowledge-focus",
+      "title": "研报存档、独立知识卡与 Focus 参考",
+      "roles": [
+        "各岗位"
+      ],
+      "legacy_entry": "POST /api/research/report/save、POST /api/research/action-plan/save；/knowledge/[id]、/focus",
+      "legacy_output": "研究知识条目或可再次打开的独立行动卡条目",
+      "source_paths": [
+        {
+          "path": "backend/app/api/research.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/app/models/entities.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": false
+        },
+        {
+          "path": "src/components/knowledge/knowledge-detail-card.tsx",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "src/lib/api/knowledge.ts",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "src/app/focus/page.tsx",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/app/api/sessions.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        }
+      ],
+      "legacy_anchors": [
+        {
+          "path": "backend/app/api/research.py",
+          "anchor": "def save_research_report(",
+          "line": 1895
+        },
+        {
+          "path": "backend/app/api/research.py",
+          "anchor": "def save_research_action_plan(",
+          "line": 1933
+        },
+        {
+          "path": "backend/app/models/entities.py",
+          "anchor": "class KnowledgeEntry(",
+          "line": 318
+        },
+        {
+          "path": "src/components/knowledge/knowledge-detail-card.tsx",
+          "anchor": "下一步推进剧本",
+          "line": 378
+        }
+      ],
+      "r3_status": "旧单用户知识/Focus保存存在；团队不得直接复用single_user_id写入。",
+      "r4_target_surface": "知识与经验 / 工作参考",
+      "delivery_version": "2.14.x",
+      "must_preserve": [
+        "卡片独立存档、重载、加入工作参考",
+        "同key重试幂等与内容冲突",
+        "来源权限、旧entry到新playbook映射与回滚"
+      ],
+      "proposed_data_contracts": [
+        "CommercialPlaybook",
+        "KnowledgeEntry",
+        "LegacyMigrationMap"
+      ],
+      "acceptance": [
+        "LC-06",
+        "LC-08",
+        "LC-15"
+      ],
+      "implementation_status": "legacy_present_team_integration_or_enhancement_pending",
+      "live_business_acceptance": "not_established_by_this_audit"
+    },
+    {
+      "id": "architecture",
+      "title": "架构方案与集成工作坊交接包",
+      "roles": [
+        "售前",
+        "交付"
+      ],
+      "legacy_entry": "研报内架构工作台；POST /api/research/solution-delivery-pack",
+      "legacy_output": "蓝图、干系人访谈、决策取舍、接口/数据契约、测试环境、依赖和验证动作",
+      "source_paths": [
+        {
+          "path": "backend/app/api/research.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/app/services/delivery/solution_architecture.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/app/services/research/architecture_traceability.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/tests/test_delivery_solution_materials.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "src/components/inbox/research-report-delivery-section.tsx",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        }
+      ],
+      "legacy_anchors": [
+        {
+          "path": "backend/app/api/research.py",
+          "anchor": "def build_research_solution_delivery_pack(",
+          "line": 1072
+        },
+        {
+          "path": "backend/app/services/delivery/solution_architecture.py",
+          "anchor": "def build_solution_architect_workbench(",
+          "line": 371
+        },
+        {
+          "path": "backend/app/services/delivery/solution_architecture.py",
+          "anchor": "def build_solution_architecture_export_bundle(",
+          "line": 707
+        },
+        {
+          "path": "backend/app/services/research/architecture_traceability.py",
+          "anchor": "def build_customer_architecture_traceability(",
+          "line": 33
+        }
+      ],
+      "r3_status": "旧版已有架构工作台、取舍和依赖工作坊材料；R3团队模型未接。",
+      "r4_target_surface": "方案与POC / 交付验收",
+      "delivery_version": "2.18",
+      "must_preserve": [
+        "架构选项、取舍、依赖、风险、验证动作",
+        "接口/数据/环境/权限owner与输入材料",
+        "假设、测量、承诺、验收分开"
+      ],
+      "proposed_data_contracts": [
+        "ArchitectureDecision",
+        "IntegrationDependency",
+        "DeliveryHandoff",
+        "PocMeasurement"
+      ],
+      "acceptance": [
+        "LC-10",
+        "LC-11",
+        "LC-15"
+      ],
+      "implementation_status": "legacy_present_team_integration_or_enhancement_pending",
+      "live_business_acceptance": "not_established_by_this_audit"
+    },
+    {
+      "id": "documents",
+      "title": "方案、建议书、可研与运维移交章节",
+      "roles": [
+        "售前",
+        "交付",
+        "服务"
+      ],
+      "legacy_entry": "研报交付工作台；POST /api/research/solution-delivery-pack",
+      "legacy_output": "可继续编辑的方案/咨询/可研/项目建议书资料，含实施路线、验收与运维移交条件",
+      "source_paths": [
+        {
+          "path": "backend/app/services/delivery/document_compilers.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/app/api/tasks.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/tests/test_delivery_document_compilers.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/tests/test_research_solution_delivery_exports.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        }
+      ],
+      "legacy_anchors": [
+        {
+          "path": "backend/app/services/delivery/document_compilers.py",
+          "anchor": "def build_solution_design_document(",
+          "line": 165
+        },
+        {
+          "path": "backend/app/services/delivery/document_compilers.py",
+          "anchor": "def build_delivery_compiled_documents(",
+          "line": 625
+        },
+        {
+          "path": "backend/app/api/tasks.py",
+          "anchor": "@router.post(\"\"",
+          "line": 32
+        }
+      ],
+      "r3_status": "旧文档编排与导出存在；团队审阅用途/版本/交接回执待接。",
+      "r4_target_surface": "交付验收 / 材料包",
+      "delivery_version": "2.18",
+      "must_preserve": [
+        "方案、咨询/建议书/可研章节继续可追溯",
+        "NFR、验收、运维移交、范围排除与待确认项",
+        "源revision、批准用途和产物digest关联"
+      ],
+      "proposed_data_contracts": [
+        "DeliveryHandoff",
+        "ArtifactVersion",
+        "ReviewBinding"
+      ],
+      "acceptance": [
+        "LC-08",
+        "LC-10",
+        "LC-11"
+      ],
+      "implementation_status": "legacy_present_team_integration_or_enhancement_pending",
+      "live_business_acceptance": "not_established_by_this_audit"
+    },
+    {
+      "id": "followup",
+      "title": "带回访输入追问并对照两版研究",
+      "roles": [
+        "服务",
+        "售前"
+      ],
+      "legacy_entry": "/research/topics/[id]、/research/compare；GET /api/research/workspace/topics/{topic_id}/versions",
+      "legacy_output": "带入上版摘要与新信息后展示新增、减少或改写的结论与依据",
+      "source_paths": [
+        {
+          "path": "backend/app/services/research/followup_diagnostics.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/app/models/research_entities.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": false
+        },
+        {
+          "path": "src/components/research/research-topic-version-compare-section.tsx",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/tests/test_research_compare_snapshot_persistence.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "src/lib/research-compare.ts",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        }
+      ],
+      "legacy_anchors": [
+        {
+          "path": "backend/app/services/research/followup_diagnostics.py",
+          "anchor": "def build_followup_context(",
+          "line": 45
+        },
+        {
+          "path": "backend/app/models/research_entities.py",
+          "anchor": "class ResearchReportVersion(",
+          "line": 101
+        },
+        {
+          "path": "backend/app/models/research_entities.py",
+          "anchor": "class ResearchCompareSnapshot(",
+          "line": 146
+        },
+        {
+          "path": "src/components/research/research-topic-version-compare-section.tsx",
+          "anchor": "research.versionFieldRewritten",
+          "line": 276
+        }
+      ],
+      "r3_status": "旧版有回访上下文和对照；没有完整服务工单/健康度/续约管理。",
+      "r4_target_surface": "服务复盘 / 版本对照",
+      "delivery_version": "2.19",
+      "must_preserve": [
+        "上版摘要、新需求、新信息、新证据分别保留",
+        "前后差异与来源关联",
+        "新增需求经变更确认，不覆盖原承诺"
+      ],
+      "proposed_data_contracts": [
+        "FollowupReview",
+        "ResearchReportVersion",
+        "ResearchCompareSnapshot",
+        "ScopeChange"
+      ],
+      "acceptance": [
+        "LC-07",
+        "LC-12",
+        "LC-13"
+      ],
+      "implementation_status": "legacy_present_team_integration_or_enhancement_pending",
+      "live_business_acceptance": "not_established_by_this_audit"
+    },
+    {
+      "id": "account-timeline",
+      "title": "账户视图、机会与跟进时间线",
+      "roles": [
+        "销售",
+        "服务"
+      ],
+      "legacy_entry": "/knowledge/accounts、/knowledge/accounts/[slug]；GET /api/knowledge/accounts/{account_slug}",
+      "legacy_output": "聚合账户相关研究、机会、监控与审查上下文",
+      "source_paths": [
+        {
+          "path": "backend/app/api/knowledge.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "src/components/knowledge/knowledge-account-workspace.tsx",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "src/components/knowledge/knowledge-commercial-hub.tsx",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/tests/test_knowledge_intelligence_service.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        }
+      ],
+      "legacy_anchors": [
+        {
+          "path": "backend/app/api/knowledge.py",
+          "anchor": "@router.get(\"/accounts/{account_slug}\"",
+          "line": 360
+        },
+        {
+          "path": "backend/app/api/knowledge.py",
+          "anchor": "@router.get(\"/opportunities\"",
+          "line": 372
+        },
+        {
+          "path": "src/components/knowledge/knowledge-account-workspace.tsx",
+          "anchor": "时间线",
+          "line": 414
+        }
+      ],
+      "r3_status": "旧slug聚合存在；R3稳定UUID与事件已存在，但旧报告关联迁移未完成。",
+      "r4_target_surface": "商机作战室 / 客户时间线",
+      "delivery_version": "2.14.x",
+      "must_preserve": [
+        "报告、行动、审阅和后续变化联成可追溯时间线",
+        "legacy_slug只作候选，不自动等于已确认客户",
+        "阶段历史追加保留"
+      ],
+      "proposed_data_contracts": [
+        "CommercialAccount",
+        "LegacyMigrationMap",
+        "CommercialStageEvent"
+      ],
+      "acceptance": [
+        "LC-07",
+        "LC-08",
+        "LC-12",
+        "LC-15"
+      ],
+      "implementation_status": "legacy_present_team_integration_or_enhancement_pending",
+      "live_business_acceptance": "not_established_by_this_audit"
+    },
+    {
+      "id": "watchlists",
+      "title": "主题观察与来源变化",
+      "roles": [
+        "研究",
+        "销售"
+      ],
+      "legacy_entry": "/research；GET /api/research/watchlists、GET /api/research/watchlists/{watchlist_id}/changes",
+      "legacy_output": "关注清单、可比较的变化事件与运行记录",
+      "source_paths": [
+        {
+          "path": "backend/app/api/research.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/app/models/research_entities.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": false
+        },
+        {
+          "path": "backend/app/services/research_watchlist_service.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/tests/test_research_watchlist_and_entity_services.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        }
+      ],
+      "legacy_anchors": [
+        {
+          "path": "backend/app/api/research.py",
+          "anchor": "@router.get(\"/watchlists/{watchlist_id}/changes\"",
+          "line": 1560
+        },
+        {
+          "path": "backend/app/models/research_entities.py",
+          "anchor": "class ResearchWatchlistChangeEvent(",
+          "line": 405
+        }
+      ],
+      "r3_status": "旧watchlist和R3来源刷新基础分别存在，真实来源与长期运行尚有差额。",
+      "r4_target_surface": "机会雷达 / 持续观察",
+      "delivery_version": "2.13",
+      "must_preserve": [
+        "主动订阅与变更历史",
+        "changed/stale/failed不同状态",
+        "受控调度、限流、停止和恢复"
+      ],
+      "proposed_data_contracts": [
+        "Watchlist",
+        "SignalEvent",
+        "SourceRevision",
+        "CommercialRun"
+      ],
+      "acceptance": [
+        "同窗口重试不重复通知",
+        "停止后不排新任务",
+        "来源失败不产生无变化结论"
+      ],
+      "implementation_status": "legacy_present_team_integration_or_enhancement_pending",
+      "live_business_acceptance": "not_established_by_this_audit"
+    },
+    {
+      "id": "competition",
+      "title": "竞品观察与产品策略",
+      "roles": [
+        "售前",
+        "产品"
+      ],
+      "legacy_entry": "/competitive；GET /api/product-strategy/competitive-landscape；独立官方资料监测脚本",
+      "legacy_output": "变化/过期/失败与待人核队列、产品决策上下文",
+      "source_paths": [
+        {
+          "path": "scripts/competitive_monitor.mjs",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/app/api/product_strategy.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "config/competitive-source-register.json",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "scripts/competitive_monitor.test.mjs",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "src/lib/api/competitive-intelligence.ts",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        }
+      ],
+      "legacy_anchors": [
+        {
+          "path": "scripts/competitive_monitor.mjs",
+          "anchor": "function sourceAnalysis(",
+          "line": 85
+        },
+        {
+          "path": "backend/app/api/product_strategy.py",
+          "anchor": "@router.get(\"/competitive-landscape\"",
+          "line": 67
+        }
+      ],
+      "r3_status": "旧独立竞品页面与监测脚本存在；R3商业工作台未整合竞品矩阵。",
+      "r4_target_surface": "知识与经验 / 竞品及生态",
+      "delivery_version": "2.15",
+      "must_preserve": [
+        "竞品候选、厂商声明、已验证能力分别标识",
+        "能力格子与具体来源revision绑定",
+        "已过期证据自动进入复核队列"
+      ],
+      "proposed_data_contracts": [
+        "CapabilityClaim",
+        "CompetitiveComparison",
+        "PartnerCapability"
+      ],
+      "acceptance": [
+        "无直接证据不得标既有供应商",
+        "changed/stale/failed分开",
+        "同维度同场景同版本再比较",
+        "LC-09"
+      ],
+      "implementation_status": "legacy_present_team_integration_or_enhancement_pending",
+      "live_business_acceptance": "not_established_by_this_audit"
+    },
+    {
+      "id": "decision-studio",
+      "title": "证据主张、版本和交付审阅",
+      "roles": [
+        "售前",
+        "交付",
+        "评审"
+      ],
+      "legacy_entry": "/studio；POST /api/decision-studio/notebooks/{notebook_id}/claims",
+      "legacy_output": "带当前来源版本的可复核主张、笔记本、章节和产物",
+      "source_paths": [
+        {
+          "path": "backend/app/api/decision_studio.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": false
+        },
+        {
+          "path": "backend/app/services/decision_studio/claim_graph.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        },
+        {
+          "path": "backend/app/models/decision_studio_entities.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": false
+        },
+        {
+          "path": "backend/tests/test_decision_studio_services.py",
+          "exists_at_audit": true,
+          "byte_equal_to_legacy_snapshot": true
+        }
+      ],
+      "legacy_anchors": [
+        {
+          "path": "backend/app/api/decision_studio.py",
+          "anchor": "@router.post(\"/notebooks/{notebook_id}/claims\"",
+          "line": 551
+        },
+        {
+          "path": "backend/app/services/decision_studio/claim_graph.py",
+          "anchor": "def _validate_claim_evidence(",
+          "line": 43
+        },
+        {
+          "path": "backend/app/models/decision_studio_entities.py",
+          "anchor": "class DecisionClaim(",
+          "line": 197
+        }
+      ],
+      "r3_status": "旧主张证据校验与R3中央审阅分别存在，跨旧产物的团队adapter待完成。",
+      "r4_target_surface": "草稿与审阅 / 商业产物",
+      "delivery_version": "2.14.x",
+      "must_preserve": [
+        "关键主张有当前来源版本与可读span",
+        "批准冻结digest/revision/purpose",
+        "审阅通过不等于授权发送/报价/投标"
+      ],
+      "proposed_data_contracts": [
+        "CommercialDraft",
+        "ReviewBinding",
+        "DecisionClaim",
+        "EvidenceItem"
+      ],
+      "acceptance": [
+        "LC-03",
+        "LC-08",
+        "LC-11",
+        "旧revision审批不能批准新内容"
+      ],
+      "implementation_status": "legacy_present_team_integration_or_enhancement_pending",
+      "live_business_acceptance": "not_established_by_this_audit"
+    }
+  ]
+}

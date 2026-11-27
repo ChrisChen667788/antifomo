@@ -50,7 +50,7 @@ yarn-error.log*
 miniapp/project.private.config.json
 backend/.venv/
 backend/.venv*/
-backend/.venv311/
+backend/.venv311
 backend/__pycache__/
 backend/**/*.pyc
 backend/*.db

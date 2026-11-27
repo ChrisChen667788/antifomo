@@ -1,0 +1,41 @@
+{
+  "edition": "2.36.1-classic",
+  "database": "disposable SQLite over authenticated loopback HTTP",
+  "checks": {
+    "service": [],
+    "outcomes": [],
+    "objection": [
+      "独立复核通过 → 展开源引文 → 撤回依据和来源权限 → 重新读取；逐项检查原问、答复与引文"
+    ],
+    "empty_themes": {
+      "dark": {
+        "filter": "已关闭",
+        "rows": 0,
+        "nextAction": true
+      },
+      "light": {
+        "filter": "已关闭",
+        "rows": 0,
+        "nextAction": true
+      }
+    },
+    "revoked_dom_matches": {
+      "reply": [],
+      "question": [],
+      "quotation": []
+    },
+    "revoked_themes": {
+      "dark": {
+        "reply": [],
+        "question": [],
+        "quotation": []
+      },
+      "light": {
+        "reply": [],
+        "question": [],
+        "quotation": []
+      }
+    }
+  },
+  "page_errors": 0
+}

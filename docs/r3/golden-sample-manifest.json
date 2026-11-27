@@ -1,0 +1,1064 @@
+{
+  "status": "50_synthetic_cases_implemented_10_competitive_slots_pending",
+  "total": 60,
+  "groups": {
+    "entity_event": 15,
+    "business_route": 20,
+    "competitive_capability": 10,
+    "procurement": 8,
+    "policy": 7
+  },
+  "cases": [
+    {
+      "id": "entity_event-01",
+      "category": "entity_event",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#entity-01",
+      "expected_result": {
+        "expected_resolution": "strong",
+        "expected_notice": "unknown",
+        "expected_facts": {
+          "buyer": "合成主体0",
+          "project_number": "SYN-0"
+        }
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "entity_event-02",
+      "category": "entity_event",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#entity-02",
+      "expected_result": {
+        "expected_resolution": "strong",
+        "expected_notice": "unknown",
+        "expected_facts": {
+          "buyer": "合成主体0",
+          "project_number": "SYN-1"
+        }
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "entity_event-03",
+      "category": "entity_event",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#entity-03",
+      "expected_result": {
+        "expected_resolution": "strong",
+        "expected_notice": "unknown",
+        "expected_facts": {
+          "buyer": "合成主体1",
+          "project_number": "SYN-2"
+        }
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "entity_event-04",
+      "category": "entity_event",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#entity-04",
+      "expected_result": {
+        "expected_resolution": "strong",
+        "expected_notice": "unknown",
+        "expected_facts": {
+          "buyer": "合成主体1",
+          "project_number": "SYN-3"
+        }
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "entity_event-05",
+      "category": "entity_event",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#entity-05",
+      "expected_result": {
+        "expected_resolution": "strong",
+        "expected_notice": "unknown",
+        "expected_facts": {
+          "buyer": "合成主体2",
+          "project_number": "SYN-4"
+        }
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "entity_event-06",
+      "category": "entity_event",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#entity-06",
+      "expected_result": {
+        "expected_resolution": "strong",
+        "expected_notice": "unknown",
+        "expected_facts": {
+          "buyer": "合成主体2",
+          "project_number": "SYN-5"
+        }
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "entity_event-07",
+      "category": "entity_event",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#entity-07",
+      "expected_result": {
+        "expected_resolution": "strong",
+        "expected_notice": "unknown",
+        "expected_facts": {
+          "buyer": "合成主体3",
+          "project_number": "SYN-6"
+        }
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "entity_event-08",
+      "category": "entity_event",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#entity-08",
+      "expected_result": {
+        "expected_resolution": "strong",
+        "expected_notice": "unknown",
+        "expected_facts": {
+          "buyer": "合成主体3",
+          "project_number": "SYN-7"
+        }
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "entity_event-09",
+      "category": "entity_event",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#entity-09",
+      "expected_result": {
+        "expected_resolution": "strong",
+        "expected_notice": "unknown",
+        "expected_facts": {
+          "buyer": "合成主体4",
+          "project_number": "SYN-8"
+        }
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "entity_event-10",
+      "category": "entity_event",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#entity-10",
+      "expected_result": {
+        "expected_resolution": "strong",
+        "expected_notice": "unknown",
+        "expected_facts": {
+          "buyer": "合成主体4",
+          "project_number": "SYN-9"
+        }
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "entity_event-11",
+      "category": "entity_event",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#entity-11",
+      "expected_result": {
+        "expected_resolution": "candidate",
+        "expected_notice": "unknown",
+        "expected_facts": {
+          "buyer": "合成主体5",
+          "project_number": "SYN-10"
+        }
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "entity_event-12",
+      "category": "entity_event",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#entity-12",
+      "expected_result": {
+        "expected_resolution": "candidate",
+        "expected_notice": "unknown",
+        "expected_facts": {
+          "buyer": "合成主体5",
+          "project_number": "SYN-11"
+        }
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "entity_event-13",
+      "category": "entity_event",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#entity-13",
+      "expected_result": {
+        "expected_resolution": "candidate",
+        "expected_notice": "unknown",
+        "expected_facts": {
+          "buyer": "合成主体6",
+          "project_number": "SYN-12"
+        }
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "entity_event-14",
+      "category": "entity_event",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#entity-14",
+      "expected_result": {
+        "expected_resolution": "candidate",
+        "expected_notice": "unknown",
+        "expected_facts": {
+          "buyer": "合成主体6",
+          "project_number": "SYN-13"
+        }
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "entity_event-15",
+      "category": "entity_event",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#entity-15",
+      "expected_result": {
+        "expected_resolution": "candidate",
+        "expected_notice": "unknown",
+        "expected_facts": {
+          "buyer": "合成主体7",
+          "project_number": "SYN-14"
+        }
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "business_route-01",
+      "category": "business_route",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "docs/r3/business-route-golden.synthetic.json#BR-01",
+      "expected_result": {
+        "expected_route": "rag",
+        "expected_lower": 45
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "business_route-02",
+      "category": "business_route",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "docs/r3/business-route-golden.synthetic.json#BR-02",
+      "expected_result": {
+        "expected_route": "data_foundation",
+        "expected_lower": 25
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "business_route-03",
+      "category": "business_route",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "docs/r3/business-route-golden.synthetic.json#BR-03",
+      "expected_result": {
+        "expected_route": "data_foundation",
+        "expected_lower": 25
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "business_route-04",
+      "category": "business_route",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "docs/r3/business-route-golden.synthetic.json#BR-04",
+      "expected_result": {
+        "expected_route": "data_foundation",
+        "expected_lower": 0
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "business_route-05",
+      "category": "business_route",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "docs/r3/business-route-golden.synthetic.json#BR-05",
+      "expected_result": {
+        "expected_route": "document_ai",
+        "expected_lower": 45
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "business_route-06",
+      "category": "business_route",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "docs/r3/business-route-golden.synthetic.json#BR-06",
+      "expected_result": {
+        "expected_route": "data_foundation",
+        "expected_lower": 0
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "business_route-07",
+      "category": "business_route",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "docs/r3/business-route-golden.synthetic.json#BR-07",
+      "expected_result": {
+        "expected_route": "agent",
+        "expected_lower": 45
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "business_route-08",
+      "category": "business_route",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "docs/r3/business-route-golden.synthetic.json#BR-08",
+      "expected_result": {
+        "expected_route": "rules_process",
+        "expected_lower": 25
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "business_route-09",
+      "category": "business_route",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "docs/r3/business-route-golden.synthetic.json#BR-09",
+      "expected_result": {
+        "expected_route": "rules_process",
+        "expected_lower": 20
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "business_route-10",
+      "category": "business_route",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "docs/r3/business-route-golden.synthetic.json#BR-10",
+      "expected_result": {
+        "expected_route": "rules_process",
+        "expected_lower": 45
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "business_route-11",
+      "category": "business_route",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "docs/r3/business-route-golden.synthetic.json#BR-11",
+      "expected_result": {
+        "expected_route": "rules_process",
+        "expected_lower": 25
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "business_route-12",
+      "category": "business_route",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "docs/r3/business-route-golden.synthetic.json#BR-12",
+      "expected_result": {
+        "expected_route": "rules_process",
+        "expected_lower": 45
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "business_route-13",
+      "category": "business_route",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "docs/r3/business-route-golden.synthetic.json#BR-13",
+      "expected_result": {
+        "expected_route": "rules_process",
+        "expected_lower": 0
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "business_route-14",
+      "category": "business_route",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "docs/r3/business-route-golden.synthetic.json#BR-14",
+      "expected_result": {
+        "expected_route": "bi_data_governance",
+        "expected_lower": 25
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "business_route-15",
+      "category": "business_route",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "docs/r3/business-route-golden.synthetic.json#BR-15",
+      "expected_result": {
+        "expected_route": "bi_data_governance",
+        "expected_lower": 20
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "business_route-16",
+      "category": "business_route",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "docs/r3/business-route-golden.synthetic.json#BR-16",
+      "expected_result": {
+        "expected_route": "rag",
+        "expected_lower": 40
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "business_route-17",
+      "category": "business_route",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "docs/r3/business-route-golden.synthetic.json#BR-17",
+      "expected_result": {
+        "expected_route": "rag",
+        "expected_lower": 35
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "business_route-18",
+      "category": "business_route",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "docs/r3/business-route-golden.synthetic.json#BR-18",
+      "expected_result": {
+        "expected_route": "rules_process",
+        "expected_lower": 80
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "business_route-19",
+      "category": "business_route",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "docs/r3/business-route-golden.synthetic.json#BR-19",
+      "expected_result": {
+        "expected_route": "document_ai",
+        "expected_lower": 20
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "business_route-20",
+      "category": "business_route",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "docs/r3/business-route-golden.synthetic.json#BR-20",
+      "expected_result": {
+        "expected_route": "rules_process",
+        "expected_lower": 25
+      },
+      "label_owner_role": "sales_and_sa",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "competitive_capability-01",
+      "category": "competitive_capability",
+      "data_mode": "synthetic_design_slot",
+      "source_authorization": "synthetic_only",
+      "source_ref": null,
+      "expected_result": null,
+      "label_owner_role": "sa_and_product",
+      "label_status": "pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "not_collected"
+    },
+    {
+      "id": "competitive_capability-02",
+      "category": "competitive_capability",
+      "data_mode": "synthetic_design_slot",
+      "source_authorization": "synthetic_only",
+      "source_ref": null,
+      "expected_result": null,
+      "label_owner_role": "sa_and_product",
+      "label_status": "pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "not_collected"
+    },
+    {
+      "id": "competitive_capability-03",
+      "category": "competitive_capability",
+      "data_mode": "synthetic_design_slot",
+      "source_authorization": "synthetic_only",
+      "source_ref": null,
+      "expected_result": null,
+      "label_owner_role": "sa_and_product",
+      "label_status": "pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "not_collected"
+    },
+    {
+      "id": "competitive_capability-04",
+      "category": "competitive_capability",
+      "data_mode": "synthetic_design_slot",
+      "source_authorization": "synthetic_only",
+      "source_ref": null,
+      "expected_result": null,
+      "label_owner_role": "sa_and_product",
+      "label_status": "pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "not_collected"
+    },
+    {
+      "id": "competitive_capability-05",
+      "category": "competitive_capability",
+      "data_mode": "synthetic_design_slot",
+      "source_authorization": "synthetic_only",
+      "source_ref": null,
+      "expected_result": null,
+      "label_owner_role": "sa_and_product",
+      "label_status": "pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "not_collected"
+    },
+    {
+      "id": "competitive_capability-06",
+      "category": "competitive_capability",
+      "data_mode": "synthetic_design_slot",
+      "source_authorization": "synthetic_only",
+      "source_ref": null,
+      "expected_result": null,
+      "label_owner_role": "sa_and_product",
+      "label_status": "pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "not_collected"
+    },
+    {
+      "id": "competitive_capability-07",
+      "category": "competitive_capability",
+      "data_mode": "synthetic_design_slot",
+      "source_authorization": "synthetic_only",
+      "source_ref": null,
+      "expected_result": null,
+      "label_owner_role": "sa_and_product",
+      "label_status": "pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "not_collected"
+    },
+    {
+      "id": "competitive_capability-08",
+      "category": "competitive_capability",
+      "data_mode": "synthetic_design_slot",
+      "source_authorization": "synthetic_only",
+      "source_ref": null,
+      "expected_result": null,
+      "label_owner_role": "sa_and_product",
+      "label_status": "pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "not_collected"
+    },
+    {
+      "id": "competitive_capability-09",
+      "category": "competitive_capability",
+      "data_mode": "synthetic_design_slot",
+      "source_authorization": "synthetic_only",
+      "source_ref": null,
+      "expected_result": null,
+      "label_owner_role": "sa_and_product",
+      "label_status": "pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "not_collected"
+    },
+    {
+      "id": "competitive_capability-10",
+      "category": "competitive_capability",
+      "data_mode": "synthetic_design_slot",
+      "source_authorization": "synthetic_only",
+      "source_ref": null,
+      "expected_result": null,
+      "label_owner_role": "sa_and_product",
+      "label_status": "pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "not_collected"
+    },
+    {
+      "id": "procurement-01",
+      "category": "procurement",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#procurement-01",
+      "expected_result": {
+        "expected_resolution": "strong",
+        "expected_notice": "intention",
+        "expected_budget_status": "supported",
+        "expected_facts": {
+          "buyer": "合成采购主体0",
+          "project_number": "TEST-P-0",
+          "package_number": "1",
+          "notice_number": "NOTICE-0",
+          "deadline": "2026年11月30日 15:00（北京时间）",
+          "eligibility": "待提供授权材料"
+        }
+      },
+      "label_owner_role": "sa_and_product",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "procurement-02",
+      "category": "procurement",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#procurement-02",
+      "expected_result": {
+        "expected_resolution": "strong",
+        "expected_notice": "invitation",
+        "expected_budget_status": "supported",
+        "expected_facts": {
+          "buyer": "合成采购主体1",
+          "project_number": "TEST-P-1",
+          "package_number": "2",
+          "notice_number": "NOTICE-1",
+          "deadline": "2026年11月30日 15:00（北京时间）",
+          "eligibility": "待提供授权材料"
+        }
+      },
+      "label_owner_role": "sa_and_product",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "procurement-03",
+      "category": "procurement",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#procurement-03",
+      "expected_result": {
+        "expected_resolution": "strong",
+        "expected_notice": "correction",
+        "expected_budget_status": "supported",
+        "expected_facts": {
+          "buyer": "合成采购主体2",
+          "project_number": "TEST-P-2",
+          "package_number": "3",
+          "notice_number": "NOTICE-2",
+          "deadline": "2026年11月30日 15:00（北京时间）",
+          "eligibility": "待提供授权材料"
+        }
+      },
+      "label_owner_role": "sa_and_product",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "procurement-04",
+      "category": "procurement",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#procurement-04",
+      "expected_result": {
+        "expected_resolution": "strong",
+        "expected_notice": "result",
+        "expected_budget_status": "supported",
+        "expected_facts": {
+          "buyer": "合成采购主体3",
+          "project_number": "TEST-P-3",
+          "package_number": "4",
+          "notice_number": "NOTICE-3",
+          "deadline": "2026年11月30日 15:00（北京时间）",
+          "eligibility": "待提供授权材料"
+        }
+      },
+      "label_owner_role": "sa_and_product",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "procurement-05",
+      "category": "procurement",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#procurement-05",
+      "expected_result": {
+        "expected_resolution": "strong",
+        "expected_notice": "termination",
+        "expected_budget_status": "supported",
+        "expected_facts": {
+          "buyer": "合成采购主体4",
+          "project_number": "TEST-P-4",
+          "package_number": "5",
+          "notice_number": "NOTICE-4",
+          "deadline": "2026年11月30日 15:00（北京时间）",
+          "eligibility": "待提供授权材料"
+        }
+      },
+      "label_owner_role": "sa_and_product",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "procurement-06",
+      "category": "procurement",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#procurement-06",
+      "expected_result": {
+        "expected_resolution": "strong",
+        "expected_notice": "invitation",
+        "expected_budget_status": "supported",
+        "expected_facts": {
+          "buyer": "合成采购主体5",
+          "project_number": "TEST-P-5",
+          "package_number": "6",
+          "notice_number": "NOTICE-5",
+          "deadline": "2026年11月30日 15:00（北京时间）",
+          "eligibility": "待提供授权材料"
+        }
+      },
+      "label_owner_role": "sa_and_product",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "procurement-07",
+      "category": "procurement",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#procurement-07",
+      "expected_result": {
+        "expected_resolution": "strong",
+        "expected_notice": "invitation",
+        "expected_budget_status": "conflict",
+        "expected_facts": {
+          "buyer": "合成采购主体6",
+          "project_number": "TEST-P-6",
+          "package_number": "7",
+          "notice_number": "NOTICE-6",
+          "deadline": "2026年11月30日 15:00（北京时间）",
+          "eligibility": "待提供授权材料"
+        }
+      },
+      "label_owner_role": "sa_and_product",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "procurement-08",
+      "category": "procurement",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#procurement-08",
+      "expected_result": {
+        "expected_resolution": "strong",
+        "expected_notice": "unknown",
+        "expected_budget_status": "supported",
+        "expected_facts": {
+          "buyer": "合成采购主体7",
+          "project_number": "TEST-P-7",
+          "package_number": "8",
+          "notice_number": "NOTICE-7",
+          "deadline": "2026年11月30日 15:00（北京时间）",
+          "eligibility": "待提供授权材料"
+        }
+      },
+      "label_owner_role": "sa_and_product",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "policy-01",
+      "category": "policy",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#policy-01",
+      "expected_result": {
+        "expected_resolution": null,
+        "expected_notice": "unknown",
+        "expected_effective_status": "supported",
+        "expected_facts": {
+          "notice_number": "SYN-POL-0",
+          "published_date": "2026-10-30",
+          "eligibility": "企业提交可回查的证明材料"
+        }
+      },
+      "label_owner_role": "sa_and_product",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "policy-02",
+      "category": "policy",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#policy-02",
+      "expected_result": {
+        "expected_resolution": null,
+        "expected_notice": "unknown",
+        "expected_effective_status": "unknown",
+        "expected_facts": {
+          "notice_number": "SYN-POL-1",
+          "published_date": "2026-10-30",
+          "eligibility": "企业提交可回查的证明材料"
+        }
+      },
+      "label_owner_role": "sa_and_product",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "policy-03",
+      "category": "policy",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#policy-03",
+      "expected_result": {
+        "expected_resolution": null,
+        "expected_notice": "unknown",
+        "expected_effective_status": "supported",
+        "expected_facts": {
+          "notice_number": "SYN-POL-2",
+          "published_date": "2026-10-30",
+          "eligibility": "企业提交可回查的证明材料"
+        }
+      },
+      "label_owner_role": "sa_and_product",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "policy-04",
+      "category": "policy",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#policy-04",
+      "expected_result": {
+        "expected_resolution": null,
+        "expected_notice": "unknown",
+        "expected_effective_status": "unknown",
+        "expected_facts": {
+          "notice_number": "SYN-POL-3",
+          "published_date": "2026-10-30",
+          "eligibility": "企业提交可回查的证明材料"
+        }
+      },
+      "label_owner_role": "sa_and_product",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "policy-05",
+      "category": "policy",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#policy-05",
+      "expected_result": {
+        "expected_resolution": null,
+        "expected_notice": "unknown",
+        "expected_effective_status": "supported",
+        "expected_facts": {
+          "notice_number": "SYN-POL-4",
+          "published_date": "2026-10-30",
+          "eligibility": "企业提交可回查的证明材料"
+        }
+      },
+      "label_owner_role": "sa_and_product",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "policy-06",
+      "category": "policy",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#policy-06",
+      "expected_result": {
+        "expected_resolution": null,
+        "expected_notice": "unknown",
+        "expected_effective_status": "unknown",
+        "expected_facts": {
+          "notice_number": "SYN-POL-5",
+          "published_date": "2026-10-30",
+          "eligibility": "企业提交可回查的证明材料"
+        }
+      },
+      "label_owner_role": "sa_and_product",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    },
+    {
+      "id": "policy-07",
+      "category": "policy",
+      "data_mode": "explicitly_synthetic",
+      "source_authorization": "synthetic_only",
+      "source_ref": "backend/tests/fixtures/commercial_intelligence/gold_cases.json#policy-07",
+      "expected_result": {
+        "expected_resolution": null,
+        "expected_notice": "unknown",
+        "expected_effective_status": "supported",
+        "expected_facts": {
+          "notice_number": "SYN-POL-6",
+          "published_date": "2026-10-30",
+          "eligibility": "企业提交可回查的证明材料"
+        }
+      },
+      "label_owner_role": "sa_and_product",
+      "label_status": "synthetic_engineering_labels_human_review_pending",
+      "split": "unassigned_account_time_split",
+      "evidence_status": "offline_fixture_regression_passed"
+    }
+  ],
+  "human_business_acceptance": false,
+  "counts_implemented": {
+    "entity_event": 15,
+    "policy": 7,
+    "procurement": 8,
+    "business_route": 20
+  }
+}

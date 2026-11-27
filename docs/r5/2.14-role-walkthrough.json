@@ -1,0 +1,69 @@
+{
+  "milestone": "2.14.x",
+  "scope": "scripted multi-role HTTP readback using authorized local extracts; illustrative meetings",
+  "participant_count": 0,
+  "cases": [
+    {
+      "case": "AI 项目售前",
+      "http_calls_by_role": {
+        "manager": 7,
+        "sales": 6,
+        "sa": 7
+      },
+      "elapsed_seconds": 0.446,
+      "stale_update_blocked": true,
+      "qualification_unknown_continuation_blocked": true,
+      "manager_readback": true,
+      "assignment_visible_to_assignee": true,
+      "focus_and_today_same_id": true
+    },
+    {
+      "case": "常规数字化采购",
+      "http_calls_by_role": {
+        "manager": 7,
+        "sales": 6,
+        "sa": 7
+      },
+      "elapsed_seconds": 0.323,
+      "stale_update_blocked": true,
+      "qualification_unknown_continuation_blocked": true,
+      "manager_readback": true,
+      "assignment_visible_to_assignee": true,
+      "focus_and_today_same_id": true
+    },
+    {
+      "case": "资格待补",
+      "http_calls_by_role": {
+        "manager": 7,
+        "sales": 6,
+        "sa": 7
+      },
+      "elapsed_seconds": 0.322,
+      "stale_update_blocked": true,
+      "qualification_unknown_continuation_blocked": true,
+      "manager_readback": true,
+      "assignment_visible_to_assignee": true,
+      "focus_and_today_same_id": true
+    }
+  ],
+  "isolated_synthetic_report_controls": {
+    "formal": {
+      "mode": "formal",
+      "types": [
+        "buyer_entry",
+        "solution_differentiation",
+        "project_timing",
+        "visit_sequence",
+        "ecosystem_bridge",
+        "two_week_attack_plan"
+      ]
+    },
+    "recovery": {
+      "mode": "recovery",
+      "types": [
+        "evidence_recovery"
+      ]
+    }
+  },
+  "role_timing": "Automated request time on this machine; excludes human reading, preparation and deliberation."
+}

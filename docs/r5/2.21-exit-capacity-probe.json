@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "measured_at": "2026-11-18T11:59:35.993252+00:00",
+  "release": "2.21",
+  "frozen_manifest_sha256": "aaa71d44eb68ae9cc9a6819c46d4f80f61356f0fefccb5f3b0ecbc5d661de6fd",
+  "source_sha256": {
+    "backend/app/services/commercial_pilot.py": "eeff168c781dea8d998d3252640a76c7c8e9aaeb05ece9cdfb96318c305ad398",
+    "backend/app/services/commercial_runtime.py": "966ac65aceff4161a2f8f45789ec15d86d0263f77562d74224651a1741a8ea0d"
+  },
+  "scope": "isolated SQLite, genuine concurrent local worker and mock read callback",
+  "queued_before_exit": "cancelled",
+  "reserved_during_exit": "unknown",
+  "late_worker_result": "fenced",
+  "new_job_in_exited_space": "rejected",
+  "other_workspace_while_callback_waited": "succeeded",
+  "after_reconciliation": "cancelled",
+  "automatic_requeue": false,
+  "local_callback_invocations": 1,
+  "synthetic_booked_minor_units": 2,
+  "remaining_reservation": 0,
+  "provider_charges": 0,
+  "wechat_tested": false
+}

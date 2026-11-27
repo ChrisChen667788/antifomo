@@ -1,0 +1,26 @@
+{
+  "milestone": "2.20",
+  "status": "passed",
+  "headless_chromium": true,
+  "environment": "synthetic_fresh_workspace",
+  "authenticated_owner": true,
+  "interactions": {
+    "2.20": {
+      "clicks": 8,
+      "elapsed_seconds": 5
+    }
+  },
+  "quality": {
+    "registered": true,
+    "sample_created": true,
+    "observation_read_back": true,
+    "entered_synthetic_interval_seconds": 60,
+    "denominator": 1,
+    "unknown_model_cost": 1,
+    "unknown_human_cost": 1
+  },
+  "page_errors": [],
+  "actual_participants": 0,
+  "external_requests": 0,
+  "wechat_tested": false
+}

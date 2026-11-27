@@ -45,8 +45,8 @@
 
 参考代码：
 
-- [backend/app/api/workbuddy.py](/Users/chenhaorui/PyCharmMiscProject/.idea/anti-fomo-demo/backend/app/api/workbuddy.py)
-- [backend/app/services/workbuddy_adapter.py](/Users/chenhaorui/PyCharmMiscProject/.idea/anti-fomo-demo/backend/app/services/workbuddy_adapter.py)
+- [backend/app/api/workbuddy.py](../backend/app/api/workbuddy.py)
+- [backend/app/services/workbuddy_adapter.py](../backend/app/services/workbuddy_adapter.py)
 
 ### 3.2 已接入环节
 
@@ -60,11 +60,11 @@
 
 相关前台代码：
 
-- [src/components/settings/workbuddy-panel.tsx](/Users/chenhaorui/PyCharmMiscProject/.idea/anti-fomo-demo/src/components/settings/workbuddy-panel.tsx)
-- [src/components/session/session-summary-panel.tsx](/Users/chenhaorui/PyCharmMiscProject/.idea/anti-fomo-demo/src/components/session/session-summary-panel.tsx)
-- [src/components/knowledge/knowledge-detail-card.tsx](/Users/chenhaorui/PyCharmMiscProject/.idea/anti-fomo-demo/src/components/knowledge/knowledge-detail-card.tsx)
-- [miniapp/pages/settings/index.js](/Users/chenhaorui/PyCharmMiscProject/.idea/anti-fomo-demo/miniapp/pages/settings/index.js)
-- [miniapp/utils/api.js](/Users/chenhaorui/PyCharmMiscProject/.idea/anti-fomo-demo/miniapp/utils/api.js)
+- [src/components/settings/workbuddy-panel.tsx](../src/components/settings/workbuddy-panel.tsx)
+- [src/components/session/session-summary-panel.tsx](../src/components/session/session-summary-panel.tsx)
+- [src/components/knowledge/knowledge-detail-card.tsx](../src/components/knowledge/knowledge-detail-card.tsx)
+- [miniapp/pages/settings/index.js](../miniapp/pages/settings/index.js)
+- [miniapp/utils/api.js](../miniapp/utils/api.js)
 
 ### 3.3 WorkBuddy 当前起到的具体作用
 
@@ -98,9 +98,9 @@
 
 核心代码：
 
-- [backend/app/services/research_source_adapters.py](/Users/chenhaorui/PyCharmMiscProject/.idea/anti-fomo-demo/backend/app/services/research_source_adapters.py)
-- [backend/app/services/research_service.py](/Users/chenhaorui/PyCharmMiscProject/.idea/anti-fomo-demo/backend/app/services/research_service.py)
-- [backend/app/api/research.py](/Users/chenhaorui/PyCharmMiscProject/.idea/anti-fomo-demo/backend/app/api/research.py)
+- [backend/app/services/research_source_adapters.py](../backend/app/services/research_source_adapters.py)
+- [backend/app/services/research_service.py](../backend/app/services/research_service.py)
+- [backend/app/api/research.py](../backend/app/api/research.py)
 
 ### 4.2 当前已接入的数据源
 
@@ -156,10 +156,10 @@
 
 前台代码：
 
-- [src/components/inbox/research-report-card.tsx](/Users/chenhaorui/PyCharmMiscProject/.idea/anti-fomo-demo/src/components/inbox/research-report-card.tsx)
-- [src/components/research/research-center.tsx](/Users/chenhaorui/PyCharmMiscProject/.idea/anti-fomo-demo/src/components/research/research-center.tsx)
-- [miniapp/pages/inbox/index.wxml](/Users/chenhaorui/PyCharmMiscProject/.idea/anti-fomo-demo/miniapp/pages/inbox/index.wxml)
-- [miniapp/pages/research/index.wxml](/Users/chenhaorui/PyCharmMiscProject/.idea/anti-fomo-demo/miniapp/pages/research/index.wxml)
+- [src/components/inbox/research-report-card.tsx](../src/components/inbox/research-report-card.tsx)
+- [src/components/research/research-center.tsx](../src/components/research/research-center.tsx)
+- [miniapp/pages/inbox/index.wxml](../miniapp/pages/inbox/index.wxml)
+- [miniapp/pages/research/index.wxml](../miniapp/pages/research/index.wxml)
 
 ---
 
@@ -175,9 +175,9 @@
 
 核心代码：
 
-- [scripts/wechat_pc_full_auto_agent.py](/Users/chenhaorui/PyCharmMiscProject/.idea/anti-fomo-demo/scripts/wechat_pc_full_auto_agent.py)
-- [backend/app/services/wechat_pc_agent_daemon.py](/Users/chenhaorui/PyCharmMiscProject/.idea/anti-fomo-demo/backend/app/services/wechat_pc_agent_daemon.py)
-- [backend/app/api/collector.py](/Users/chenhaorui/PyCharmMiscProject/.idea/anti-fomo-demo/backend/app/api/collector.py)
+- [scripts/wechat_pc_full_auto_agent.py](../scripts/wechat_pc_full_auto_agent.py)
+- [backend/app/services/wechat_pc_agent_daemon.py](../backend/app/services/wechat_pc_agent_daemon.py)
+- [backend/app/api/collector.py](../backend/app/api/collector.py)
 
 ### 5.2 这条链抓什么
 

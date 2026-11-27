@@ -1,0 +1,162 @@
+{
+  "milestone": "2.46",
+  "scope": "layout",
+  "build": "production",
+  "environment": "authenticated loopback, disposable SQLite, headless Chrome",
+  "checks": {},
+  "layout": {
+    "surfaces": [
+      "需求取舍",
+      "商机组合复盘",
+      "信号检索",
+      "交付材料签收"
+    ],
+    "screens": [
+      {
+        "page": "product-demand",
+        "css_width": 390,
+        "document_width": 390,
+        "workspace_right": 390,
+        "action": "园区边缘节点兼容性与国产加速卡接口复验",
+        "focus_and_hit": true,
+        "outside": [],
+        "action_rect": [
+          20,
+          214,
+          240,
+          32
+        ],
+        "hit_element": "BUTTON",
+        "background": "rgb(255, 255, 255)",
+        "dark": false
+      },
+      {
+        "page": "project-portfolio",
+        "css_width": 390,
+        "document_width": 390,
+        "workspace_right": 390,
+        "action": "留存本次商机基线",
+        "focus_and_hit": true,
+        "outside": [],
+        "action_rect": [
+          16,
+          381,
+          126,
+          44
+        ],
+        "hit_element": "BUTTON",
+        "background": "rgb(255, 255, 255)",
+        "dark": false
+      },
+      {
+        "page": "signal-search",
+        "css_width": 390,
+        "document_width": 390,
+        "workspace_right": 390,
+        "action": "应用检索条件",
+        "focus_and_hit": true,
+        "outside": [],
+        "action_rect": [
+          31,
+          476,
+          102,
+          44
+        ],
+        "hit_element": "BUTTON",
+        "background": "rgb(255, 255, 255)",
+        "dark": false
+      },
+      {
+        "page": "delivery-materials",
+        "css_width": 390,
+        "document_width": 390,
+        "workspace_right": 390,
+        "action": "冻结交接材料清单",
+        "focus_and_hit": true,
+        "outside": [],
+        "action_rect": [
+          29,
+          400,
+          126,
+          44
+        ],
+        "hit_element": "BUTTON",
+        "background": "rgb(255, 255, 255)",
+        "dark": false
+      },
+      {
+        "page": "product-demand",
+        "css_width": 1280,
+        "document_width": 1280,
+        "workspace_right": 1280,
+        "action": "园区边缘节点兼容性与国产加速卡接口复验",
+        "focus_and_hit": true,
+        "outside": [],
+        "action_rect": [
+          238,
+          251,
+          240,
+          32
+        ],
+        "hit_element": "BUTTON",
+        "background": "rgb(21, 25, 31)",
+        "dark": true
+      },
+      {
+        "page": "project-portfolio",
+        "css_width": 1280,
+        "document_width": 1280,
+        "workspace_right": 1280,
+        "action": "留存本次商机基线",
+        "focus_and_hit": true,
+        "outside": [],
+        "action_rect": [
+          228,
+          328,
+          126,
+          38
+        ],
+        "hit_element": "BUTTON",
+        "background": "rgb(21, 25, 31)",
+        "dark": true
+      },
+      {
+        "page": "signal-search",
+        "css_width": 1280,
+        "document_width": 1280,
+        "workspace_right": 1280,
+        "action": "应用检索条件",
+        "focus_and_hit": true,
+        "outside": [],
+        "action_rect": [
+          251,
+          406,
+          102,
+          38
+        ],
+        "hit_element": "BUTTON",
+        "background": "rgb(21, 25, 31)",
+        "dark": true
+      },
+      {
+        "page": "delivery-materials",
+        "css_width": 1280,
+        "document_width": 1280,
+        "workspace_right": 1280,
+        "action": "冻结交接材料清单",
+        "focus_and_hit": true,
+        "outside": [],
+        "action_rect": [
+          241,
+          381,
+          126,
+          38
+        ],
+        "hit_element": "BUTTON",
+        "background": "rgb(21, 25, 31)",
+        "dark": true
+      }
+    ]
+  },
+  "page_errors": 0
+}

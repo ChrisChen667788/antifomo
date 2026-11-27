@@ -1,0 +1,260 @@
+{
+  "data_class": "explicitly_synthetic",
+  "human_label_status": "pending_sales_SA_review",
+  "validation_scope": "frozen deterministic route and score regression, not customer accuracy",
+  "cases": [
+    {
+      "id": "BR-01",
+      "problem": "合成业务问题：knowledge",
+      "type": "knowledge",
+      "facts": {
+        "pain_value": "yes",
+        "data_ready": "yes",
+        "data_authorized": "yes"
+      },
+      "expected_route": "rag",
+      "expected_lower": 45,
+      "one_off": false
+    },
+    {
+      "id": "BR-02",
+      "problem": "合成业务问题：knowledge",
+      "type": "knowledge",
+      "facts": {
+        "pain_value": "yes",
+        "data_ready": "no"
+      },
+      "expected_route": "data_foundation",
+      "expected_lower": 25,
+      "one_off": false
+    },
+    {
+      "id": "BR-03",
+      "problem": "合成业务问题：knowledge",
+      "type": "knowledge",
+      "facts": {
+        "pain_value": "yes"
+      },
+      "expected_route": "data_foundation",
+      "expected_lower": 25,
+      "one_off": false
+    },
+    {
+      "id": "BR-04",
+      "problem": "合成业务问题：knowledge",
+      "type": "knowledge",
+      "facts": {
+        "data_ready": "yes",
+        "data_authorized": "no"
+      },
+      "expected_route": "data_foundation",
+      "expected_lower": 0,
+      "one_off": false
+    },
+    {
+      "id": "BR-05",
+      "problem": "合成业务问题：document",
+      "type": "document",
+      "facts": {
+        "pain_value": "yes",
+        "data_ready": "yes",
+        "data_authorized": "yes"
+      },
+      "expected_route": "document_ai",
+      "expected_lower": 45,
+      "one_off": false
+    },
+    {
+      "id": "BR-06",
+      "problem": "合成业务问题：document",
+      "type": "document",
+      "facts": {
+        "data_ready": "unknown"
+      },
+      "expected_route": "data_foundation",
+      "expected_lower": 0,
+      "one_off": false
+    },
+    {
+      "id": "BR-07",
+      "problem": "合成业务问题：automation",
+      "type": "automation",
+      "facts": {
+        "pain_value": "yes",
+        "data_ready": "yes",
+        "data_authorized": "yes",
+        "interface_ready": "yes",
+        "multi_step": "yes"
+      },
+      "expected_route": "agent",
+      "expected_lower": 45,
+      "one_off": false
+    },
+    {
+      "id": "BR-08",
+      "problem": "合成业务问题：automation",
+      "type": "automation",
+      "facts": {
+        "pain_value": "yes",
+        "data_ready": "yes",
+        "data_authorized": "yes",
+        "interface_ready": "no"
+      },
+      "expected_route": "rules_process",
+      "expected_lower": 25,
+      "one_off": false
+    },
+    {
+      "id": "BR-09",
+      "problem": "合成业务问题：automation",
+      "type": "automation",
+      "facts": {
+        "data_ready": "yes",
+        "data_authorized": "yes",
+        "interface_ready": "yes",
+        "multi_step": "no"
+      },
+      "expected_route": "rules_process",
+      "expected_lower": 20,
+      "one_off": false
+    },
+    {
+      "id": "BR-10",
+      "problem": "合成业务问题：migration",
+      "type": "migration",
+      "facts": {
+        "pain_value": "yes",
+        "interface_ready": "yes"
+      },
+      "expected_route": "rules_process",
+      "expected_lower": 45,
+      "one_off": true
+    },
+    {
+      "id": "BR-11",
+      "problem": "合成业务问题：migration",
+      "type": "migration",
+      "facts": {
+        "pain_value": "yes",
+        "interface_ready": "unknown"
+      },
+      "expected_route": "rules_process",
+      "expected_lower": 25,
+      "one_off": true
+    },
+    {
+      "id": "BR-12",
+      "problem": "合成业务问题：process",
+      "type": "process",
+      "facts": {
+        "pain_value": "yes",
+        "interface_ready": "yes"
+      },
+      "expected_route": "rules_process",
+      "expected_lower": 45,
+      "one_off": true
+    },
+    {
+      "id": "BR-13",
+      "problem": "合成业务问题：process",
+      "type": "process",
+      "facts": {},
+      "expected_route": "rules_process",
+      "expected_lower": 0,
+      "one_off": true
+    },
+    {
+      "id": "BR-14",
+      "problem": "合成业务问题：analytics",
+      "type": "analytics",
+      "facts": {
+        "pain_value": "yes",
+        "data_ready": "no"
+      },
+      "expected_route": "bi_data_governance",
+      "expected_lower": 25,
+      "one_off": false
+    },
+    {
+      "id": "BR-15",
+      "problem": "合成业务问题：analytics",
+      "type": "analytics",
+      "facts": {
+        "data_ready": "yes",
+        "data_authorized": "yes"
+      },
+      "expected_route": "bi_data_governance",
+      "expected_lower": 20,
+      "one_off": false
+    },
+    {
+      "id": "BR-16",
+      "problem": "合成业务问题：knowledge",
+      "type": "knowledge",
+      "facts": {
+        "data_ready": "yes",
+        "data_authorized": "yes",
+        "capability_fit": "unknown",
+        "timing": "yes"
+      },
+      "expected_route": "rag",
+      "expected_lower": 40,
+      "one_off": false
+    },
+    {
+      "id": "BR-17",
+      "problem": "合成业务问题：knowledge",
+      "type": "knowledge",
+      "facts": {
+        "data_ready": "yes",
+        "data_authorized": "yes",
+        "capability_fit": "no",
+        "stakeholder_path": "yes"
+      },
+      "expected_route": "rag",
+      "expected_lower": 35,
+      "one_off": false
+    },
+    {
+      "id": "BR-18",
+      "problem": "合成业务问题：migration",
+      "type": "migration",
+      "facts": {
+        "pain_value": "yes",
+        "interface_ready": "yes",
+        "timing": "yes",
+        "stakeholder_path": "yes"
+      },
+      "expected_route": "rules_process",
+      "expected_lower": 80,
+      "one_off": true
+    },
+    {
+      "id": "BR-19",
+      "problem": "合成业务问题：document",
+      "type": "document",
+      "facts": {
+        "pain_value": "no",
+        "data_ready": "yes",
+        "data_authorized": "yes"
+      },
+      "expected_route": "document_ai",
+      "expected_lower": 20,
+      "one_off": false
+    },
+    {
+      "id": "BR-20",
+      "problem": "合成业务问题：process",
+      "type": "process",
+      "facts": {
+        "pain_value": "yes",
+        "interface_ready": "no",
+        "timing": "no",
+        "capability_fit": "unknown"
+      },
+      "expected_route": "rules_process",
+      "expected_lower": 25,
+      "one_off": true
+    }
+  ]
+}

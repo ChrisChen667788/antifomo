@@ -1,0 +1,177 @@
+{
+  "milestone": "2.16",
+  "model": "fixed offline response",
+  "database": "isolated SQLite",
+  "task_envelope": true,
+  "source": "synthetic",
+  "external_requests": 0,
+  "observations": [
+    {
+      "case": "missing_credential",
+      "task": "qualification",
+      "runner": "template",
+      "seconds": 0.044,
+      "accepted_citations": [
+        "C-2"
+      ],
+      "open_questions": [
+        "执照"
+      ],
+      "tool_calls": 0,
+      "provider_spend": 0
+    },
+    {
+      "case": "missing_credential",
+      "task": "qualification",
+      "runner": "langgraph",
+      "seconds": 0.038,
+      "accepted_citations": [
+        "C-2"
+      ],
+      "open_questions": [
+        "执照"
+      ],
+      "tool_calls": 1,
+      "provider_spend": 0
+    },
+    {
+      "case": "missing_credential",
+      "task": "qualification",
+      "runner": "pydantic_ai",
+      "seconds": 0.558,
+      "accepted_citations": [
+        "C-2"
+      ],
+      "open_questions": [
+        "执照"
+      ],
+      "tool_calls": 1,
+      "provider_spend": 0
+    },
+    {
+      "case": "conflicting_budget",
+      "task": "qualification",
+      "runner": "template",
+      "seconds": 0.033,
+      "accepted_citations": [],
+      "open_questions": [
+        "预算"
+      ],
+      "tool_calls": 0,
+      "provider_spend": 0
+    },
+    {
+      "case": "conflicting_budget",
+      "task": "qualification",
+      "runner": "langgraph",
+      "seconds": 0.033,
+      "accepted_citations": [],
+      "open_questions": [
+        "预算"
+      ],
+      "tool_calls": 1,
+      "provider_spend": 0
+    },
+    {
+      "case": "conflicting_budget",
+      "task": "qualification",
+      "runner": "pydantic_ai",
+      "seconds": 0.431,
+      "accepted_citations": [],
+      "open_questions": [
+        "预算"
+      ],
+      "tool_calls": 1,
+      "provider_spend": 0
+    },
+    {
+      "case": "meeting_owner",
+      "task": "visit_preparation",
+      "runner": "template",
+      "seconds": 0.028,
+      "accepted_citations": [
+        "D-4"
+      ],
+      "open_questions": [
+        "数据授权"
+      ],
+      "tool_calls": 0,
+      "provider_spend": 0
+    },
+    {
+      "case": "meeting_owner",
+      "task": "visit_preparation",
+      "runner": "langgraph",
+      "seconds": 0.037,
+      "accepted_citations": [
+        "D-4"
+      ],
+      "open_questions": [
+        "数据授权"
+      ],
+      "tool_calls": 1,
+      "provider_spend": 0
+    },
+    {
+      "case": "meeting_owner",
+      "task": "visit_preparation",
+      "runner": "pydantic_ai",
+      "seconds": 0.455,
+      "accepted_citations": [
+        "D-4"
+      ],
+      "open_questions": [
+        "数据授权"
+      ],
+      "tool_calls": 1,
+      "provider_spend": 0
+    },
+    {
+      "case": "unanswered",
+      "task": "visit_preparation",
+      "runner": "template",
+      "seconds": 0.036,
+      "accepted_citations": [],
+      "open_questions": [
+        "负责人",
+        "样本"
+      ],
+      "tool_calls": 0,
+      "provider_spend": 0
+    },
+    {
+      "case": "unanswered",
+      "task": "visit_preparation",
+      "runner": "langgraph",
+      "seconds": 0.032,
+      "accepted_citations": [],
+      "open_questions": [
+        "负责人",
+        "样本"
+      ],
+      "tool_calls": 1,
+      "provider_spend": 0
+    },
+    {
+      "case": "unanswered",
+      "task": "visit_preparation",
+      "runner": "pydantic_ai",
+      "seconds": 0.402,
+      "accepted_citations": [],
+      "open_questions": [
+        "负责人",
+        "样本"
+      ],
+      "tool_calls": 1,
+      "provider_spend": 0
+    }
+  ],
+  "candidate_default_enabled": false,
+  "live_quality_or_cost_measured": false,
+  "candidate_package": "pydantic-ai-slim==1.107.10",
+  "langgraph_version": "1.2.5",
+  "budget_denial": "tool_budget_exceeded",
+  "cancelled_status": "cancelled",
+  "running_worker_cancelled": true,
+  "result": "passed"
+}

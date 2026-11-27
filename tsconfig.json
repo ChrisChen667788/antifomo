@@ -38,7 +38,11 @@
     ".next-screenshots/types/**/*.ts",
     ".next-screenshots/dev/types/**/*.ts",
     ".next-iteration-diagnostics/types/**/*.ts",
-    ".next-iteration-diagnostics/dev/types/**/*.ts"
+    ".next-iteration-diagnostics/dev/types/**/*.ts",
+    ".next-r4-ux/types/**/*.ts",
+    ".next-r4-ux/dev/types/**/*.ts",
+    ".next-r4-check/types/**/*.ts",
+    ".next-r4-check/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

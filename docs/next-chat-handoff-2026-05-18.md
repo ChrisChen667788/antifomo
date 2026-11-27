@@ -9,7 +9,7 @@ history, key files, validation status, and recommended next steps.
 Use this prompt in the next chat:
 
 ```text
-请继续开发 /Users/chenhaorui/PyCharmMiscProject/.idea/anti-fomo-demo 这个项目。
+请继续开发 . 这个项目。
 
 项目名：Anti-FOMO。
 当前版本：0.8.0+20260518。
@@ -23,7 +23,7 @@ Use this prompt in the next chat:
 
 ## Repository State
 
-- Repository path: `/Users/chenhaorui/PyCharmMiscProject/.idea/anti-fomo-demo`
+- Repository path: `.`
 - Branch: `main`
 - Current HEAD: `f7bdd6d Release 0.8.0 solution architecture readiness`
 - Current tag on HEAD: `v0.8.0+20260518`

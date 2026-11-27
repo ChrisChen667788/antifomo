@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "kind": "isolated_fault_recovery",
+  "interrupted_active_worker": true,
+  "completed_receipt_replay_identical": true,
+  "continuous_seconds": 8.08,
+  "total_cycles": 19,
+  "source_hash": "c7666133d6d27d6c4cbe27b50f0ddbe393662bbf2b1acd25f52ea18c9f6c4bf0"
+}

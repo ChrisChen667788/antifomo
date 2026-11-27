@@ -1,0 +1,14 @@
+{
+  "milestone": "2.15",
+  "scope": "fixed synthetic questions, separate labels, no human blind review",
+  "registered": 30,
+  "passed": 30,
+  "failed": [],
+  "query_labels": {
+    "draft": 1,
+    "expired": 2,
+    "inaccessible": 2,
+    "missing": 6,
+    "usable": 19
+  }
+}

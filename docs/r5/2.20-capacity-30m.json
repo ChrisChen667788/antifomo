@@ -1,0 +1,70 @@
+{
+  "kind": "synthetic_local",
+  "status": "passed",
+  "target_seconds": 1800,
+  "continuous_observed_seconds": 1800.18,
+  "max_heartbeat_gap_seconds": 30,
+  "updated_at": "2026-11-18T11:23:43.013670+00:00",
+  "segment_started_at": "2026-11-18T10:53:42.837138+00:00",
+  "total_cycles": 360,
+  "continuous_cycles": 360,
+  "jobs": 1440,
+  "successful_jobs": 1350,
+  "injected_failures": 60,
+  "verified_cancellations": 30,
+  "other_workspace_progress": true,
+  "peak_queued": 4,
+  "duration_ms": {
+    "duration_ms": {
+      "p50": 116.84,
+      "p95": 426.35
+    },
+    "queue_ms": {
+      "p50": 8.36,
+      "p95": 30.76
+    },
+    "db_create_ms": {
+      "p50": 4.92,
+      "p95": 15.43
+    },
+    "parse_ms": {
+      "p50": 0.83,
+      "p95": 3.43
+    },
+    "recovery_ms": {
+      "p50": 1095.53,
+      "p95": 1254.68
+    }
+  },
+  "max_rss_native_units": 154189824,
+  "cpu_seconds_process": 56.586,
+  "parser_input_bytes": 79380480,
+  "real_model_latency_ms": null,
+  "deployment": {
+    "kind": "synthetic_local",
+    "duration_seconds": 1800,
+    "interval_seconds": 5.0,
+    "workers": 4,
+    "max_gap_seconds": 30,
+    "file_hashes": {
+      "r5_capacity_trial.py": "58b23cc09a25ba2a747f2037f63fef5645986084c7bd7aa593decac7904fdead",
+      "commercial_runtime.py": "5a8f7b75f4f7d7acfdd5de7a06a8324ec68556a50606128e53c4a0a917950bfa",
+      "commercial_source_parsers.py": "4b1f94edea72c706369aee8aa9c71f5957ba977294655fde1f6683367cfa8f09"
+    },
+    "python": "3.11.2",
+    "sqlite": "3.39.4",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "cpus": 10,
+    "input_bytes": [
+      4096,
+      32768,
+      131072
+    ],
+    "external_requests": 0,
+    "model_calls": 0,
+    "acceptance": {
+      "unexpected_failures": 0,
+      "other_space_progress": true
+    }
+  }
+}

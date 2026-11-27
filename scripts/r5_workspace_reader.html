@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>归档工作区 · Anti-FOMO</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --line: #9ca3af;
+      --blue: #2059ad;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font:
+        16px/1.55 system-ui,
+        sans-serif;
+      max-width: 65rem;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      padding: 0.45rem 0.65rem;
+    }
+    button,
+    summary {
+      cursor: pointer;
+    }
+    label {
+      display: grid;
+      gap: 0.25rem;
+    }
+    form {
+      display: flex;
+      align-items: end;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(12rem, 1fr) 3fr;
+      gap: 1.4rem;
+    }
+    nav {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      max-height: 75vh;
+      overflow: auto;
+    }
+    nav button {
+      text-align: left;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0.6em 0;
+    }
+    article,
+    details {
+      padding: 0.7rem 0.9rem;
+      margin: 0.5rem 0;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: minmax(5rem, auto) 1fr;
+      gap: 0.3rem 0.7rem;
+    }
+    dt {
+      font-weight: 650;
+    }
+    dd {
+      margin: 0;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: 0.84rem;
+    }
+    a,
+    button:focus-visible {
+      outline-color: var(--blue);
+    }
+    @media (max-width: 640px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      nav {
+        max-height: 11rem;
+      }
+    }
+  </style>
+  <h1>归档工作区</h1>
+  <form id="read">
+    <label
+      >离线成员凭据<input
+        id="token"
+        type="password"
+        required
+        autocomplete="off"
+    /></label>
+    <label
+      >记录类型<select id="kind">
+        <option value="">全部</option>
+      </select></label
+    ><button>读取清单</button>
+  </form>
+  <p id="msg" role="status"></p>
+  <main>
+    <nav id="items" aria-label="可读记录"></nav>
+    <section id="detail" aria-live="polite"></section>
+  </main>
+  <script>
+    const byId = (id) => document.getElementById(id);
+    const names = {
+      playbook: "销售行动卡",
+      assignment: "项目待办",
+      service_case: "服务工单",
+      delivery_project: "交付项目",
+      attachment: "原始附件",
+      signal: "情报",
+      opportunity: "商机",
+      meeting: "拜访记录",
+      quality_sample: "质量样本",
+      commercial_pilot: "试点记录",
+      evidence: "证据原文",
+    };
+    const states = {
+      open: "待处理",
+      claimed: "已认领",
+      completed: "已完成",
+      closed: "已关闭",
+      waiting: "等待中",
+      resolved: "待验证",
+      in_progress: "处理中",
+    };
+    for (const [key, label] of Object.entries(names))
+      byId("kind").append(new Option(label, key));
+    const node = (tag, text) => {
+      const n = document.createElement(tag);
+      n.textContent = text ?? "";
+      return n;
+    };
+    const title = (kind) => names[kind] || kind;
+    async function get(url) {
+      const response = await fetch(url, {
+        headers: { Authorization: "Bearer " + byId("token").value },
+        cache: "no-store",
+      });
+      if (!response.ok) throw Error("凭据无效或记录不可读");
+      return response;
+    }
+    let generation = 0;
+    function reset() {
+      generation++;
+      for (const id of ["msg", "items", "detail"]) byId(id).replaceChildren();
+    }
+    byId("token").oninput = reset;
+    function facts(parent, values) {
+      const list = node("dl");
+      for (const [label, value] of values)
+        if (value !== undefined && value !== null && value !== "") {
+          list.append(node("dt", label), node("dd", value));
+        }
+      parent.append(list);
+    }
+    function recordLink(parent, kind, id, revision) {
+      const b = node(
+        "button",
+        title(kind) +
+          " · " +
+          id.slice(0, 8) +
+          (revision ? " · 第 " + revision + " 版" : ""),
+      );
+      b.dataset.kind = kind;
+      b.dataset.id = id;
+      b.onclick = () => openRecord(kind, id, revision);
+      parent.append(b);
+    }
+    function group(parent, label, texts) {
+      if (!texts?.length) return;
+      parent.append(node("h4", label));
+      const ul = node("ul");
+      for (const s of texts) ul.append(node("li", s));
+      parent.append(ul);
+    }
+    async function openRecord(kind, id, revision) {
+      const seq = ++generation;
+      const out = byId("detail");
+      out.replaceChildren();
+      try {
+        const query = new URLSearchParams({ kind, id });
+        if (revision) query.set("revision", revision);
+        const { content, references } = await (
+          await get("/record?" + query)
+        ).json();
+        if (seq !== generation) return;
+        const data = content.data || content;
+        out.append(node("h2", data.title || content.title || title(kind)));
+        if (kind === "playbook") {
+          for (const card of content.cards || []) {
+            const block = node("article");
+            block.dataset.card = card.action_type;
+            block.append(node("h3", card.title), node("p", card.summary));
+            facts(block, [
+              ["适用角色", card.target_persona],
+              ["执行窗口", card.execution_window],
+              ["产出", card.deliverable],
+            ]);
+            group(block, "建议步骤", card.recommended_steps);
+            group(block, "依据", card.evidence);
+            out.append(block);
+          }
+        }
+        if (kind === "assignment") {
+          facts(out, [
+            ["状态", states[data.status] || data.status],
+            ["负责人", data.owner_id],
+            ["截止时间", data.due_at],
+            ["办理动作", data.event],
+            ["原因", data.reason],
+            ["办理时间", data.at],
+          ]);
+        }
+        if (kind === "service_case") {
+          facts(out, [
+            ["状态", states[data.state] || data.state],
+            ["影响", data.impact],
+            ["服务负责人", data.owner_id],
+            ["交付定版", content.baseline?.revision],
+            ["交接范围", content.baseline?.item],
+            ["验收依据", content.baseline?.acceptance],
+          ]);
+          group(
+            out,
+            "处理记录",
+            (data.events || []).map((e) =>
+              [e.at, e.action, e.note].filter(Boolean).join(" · "),
+            ),
+          );
+          group(
+            out,
+            "可读复盘",
+            (data.reviews || []).map((e) =>
+              [e.status, e.cause, e.measure, e.verification]
+                .filter(Boolean)
+                .join(" · "),
+            ),
+          );
+        }
+        if (kind === "attachment") {
+          const dl = node("button", "下载原件");
+          dl.onclick = async () => {
+            try {
+              const blob = await (await get("/attachment?" + query)).blob();
+              if (seq !== generation) return;
+              const a = node("a");
+              a.href = URL.createObjectURL(blob);
+              a.download = data.filename || id;
+              a.click();
+              setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            } catch (e) {
+              byId("msg").textContent = e.message;
+            }
+          };
+          out.append(dl);
+        }
+        if (references?.length) {
+          out.append(node("h3", "关联记录"));
+          for (const ref of references)
+            recordLink(out, ref.kind, ref.target_id);
+        }
+        const raw = node("details");
+        raw.append(
+          node("summary", "完整记录字段"),
+          node("pre", JSON.stringify(content, null, 2)),
+        );
+        raw.open = !["playbook", "assignment", "service_case"].includes(kind);
+        out.append(raw);
+      } catch (e) {
+        if (seq === generation) byId("msg").textContent = e.message;
+      }
+    }
+    byId("read").onsubmit = async (event) => {
+      event.preventDefault();
+      reset();
+      const seq = generation;
+      try {
+        const rows = await (
+          await get("/records?kind=" + encodeURIComponent(byId("kind").value))
+        ).json();
+        if (seq !== generation) return;
+        byId("msg").textContent = "共 " + rows.length + " 个可读版本";
+        for (const row of rows)
+          recordLink(byId("items"), row.kind, row.id, row.revision);
+      } catch (e) {
+        if (seq === generation) byId("msg").textContent = e.message;
+      }
+    };
+  </script>
+</html>

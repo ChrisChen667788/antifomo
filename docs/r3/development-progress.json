@@ -1,0 +1,342 @@
+{
+  "date": "2026-10-30",
+  "design_revision": "R3-M1",
+  "branch": "codex/r3-commercial-212-214",
+  "baseline_commit": "fd212a302b0a43afeadea67623449bc030c665e5",
+  "phases": {
+    "2.12": "engineering_gate_passed",
+    "2.13": "core_engineering_passed_live_source_acceptance_pending",
+    "2.14": "synthetic_internal_loop_passed"
+  },
+  "baseline_tests": {
+    "command": "pytest test_task_envelope_api.py test_research_workflow_engine.py test_research_job_durable_queue.py",
+    "passed": 8,
+    "database": "isolated SQLite"
+  },
+  "tasks": [
+    {
+      "id": "R2-212-01",
+      "version": "2.12",
+      "name": "组织、主题配置与私有范围",
+      "status": "engineering_gate_passed",
+      "acceptance_evidence": [
+        "acceptance-2.12.md",
+        "non-wechat-check-result.json"
+      ],
+      "scope_note": "Organization/domain revisions, CAS and three memory policy switches; no implicit supplier capability approval."
+    },
+    {
+      "id": "R2-212-02",
+      "version": "2.12",
+      "name": "可信身份与全链ACL",
+      "status": "engineering_gate_passed",
+      "acceptance_evidence": [
+        "acceptance-2.12.md",
+        "non-wechat-check-result.json"
+      ],
+      "scope_note": "Principal/session ACL, team allowlist and downstream source revocation."
+    },
+    {
+      "id": "R2-212-03",
+      "version": "2.12",
+      "name": "统一任务与批准入口",
+      "status": "engineering_gate_passed",
+      "acceptance_evidence": [
+        "acceptance-2.12.md",
+        "non-wechat-check-result.json"
+      ],
+      "scope_note": "Shared TaskEnvelope authority; system read policy is labelled, external write tools denied."
+    },
+    {
+      "id": "R2-212-04",
+      "version": "2.12",
+      "name": "LangGraph持久阶段",
+      "status": "engineering_gate_passed",
+      "acceptance_evidence": [
+        "acceptance-2.12.md",
+        "non-wechat-check-result.json"
+      ],
+      "scope_note": "New CommercialRun SQL LangGraph checkpoint runtime; legacy ResearchJob is outside the durability guarantee."
+    },
+    {
+      "id": "R2-212-05",
+      "version": "2.12",
+      "name": "最小人审与运行工作台",
+      "status": "engineering_gate_passed",
+      "acceptance_evidence": [
+        "acceptance-2.12.md",
+        "non-wechat-check-result.json"
+      ],
+      "scope_note": "Revision/digest/purpose-bound review and source lineage; approved internal content does not authorize sending."
+    },
+    {
+      "id": "R2-212-06",
+      "version": "2.12",
+      "name": "基线迁移与恢复门禁",
+      "status": "engineering_gate_passed",
+      "acceptance_evidence": [
+        "acceptance-2.12.md",
+        "non-wechat-check-result.json"
+      ],
+      "scope_note": "SQLite/PG migrations, preserved old reports, restore hash, append-only triggers, synthetic sample skeleton."
+    },
+    {
+      "id": "R2-213-01",
+      "version": "2.13",
+      "name": "来源登记与白名单",
+      "status": "engineering_gate_passed",
+      "acceptance_evidence": [
+        "acceptance-2.14.md",
+        "non-wechat-check-result.json"
+      ],
+      "scope_note": "Source registration, exact-host allowlist, role/audience and visible health."
+    },
+    {
+      "id": "R2-213-02",
+      "version": "2.13",
+      "name": "官方政策采购首批适配",
+      "status": "synthetic_contract_passed_live_validation_pending",
+      "acceptance_evidence": [
+        "acceptance-2.14.md",
+        "non-wechat-check-result.json"
+      ],
+      "scope_note": "Three bounded static templates and 22 synthetic tests; actual page captures/availability remain pending."
+    },
+    {
+      "id": "R2-213-03",
+      "version": "2.13",
+      "name": "原文规范化与来源修订",
+      "status": "core_engineering_passed_extensions_pending",
+      "acceptance_evidence": [
+        "acceptance-2.14.md",
+        "non-wechat-check-result.json"
+      ],
+      "scope_note": "Raw/revision/span and exact-content clusters implemented; fuzzy clusters and attachment-content revision monitoring remain open."
+    },
+    {
+      "id": "R2-213-04",
+      "version": "2.13",
+      "name": "主体与事件骨架",
+      "status": "engineering_gate_passed",
+      "acceptance_evidence": [
+        "acceptance-2.14.md",
+        "non-wechat-check-result.json"
+      ],
+      "scope_note": "Strong entity IDs and distinct project/package keys; uncertain fields stay unknown."
+    },
+    {
+      "id": "R2-213-05",
+      "version": "2.13",
+      "name": "受控刷新与失败运维",
+      "status": "engineering_gate_passed",
+      "acceptance_evidence": [
+        "acceptance-2.14.md",
+        "non-wechat-check-result.json"
+      ],
+      "scope_note": "Durable fetch/record, due-window admission and queue drain; no host scheduler installed."
+    },
+    {
+      "id": "R2-213-06",
+      "version": "2.13",
+      "name": "雷达收件箱与首轮样本",
+      "status": "synthetic_internal_loop_passed",
+      "acceptance_evidence": [
+        "acceptance-2.14.md",
+        "non-wechat-check-result.json"
+      ],
+      "scope_note": "Radar/feedback and 30 synthetic labels; real sales/SA walkthrough feedback pending."
+    },
+    {
+      "id": "R2-214-01",
+      "version": "2.14",
+      "name": "稳定账号与迁移映射",
+      "status": "engineering_gate_passed",
+      "acceptance_evidence": [
+        "acceptance-2.14.md",
+        "non-wechat-check-result.json"
+      ],
+      "scope_note": "Stable accounts, merge/undo and candidate legacy slugs; bulk legacy mapping not performed."
+    },
+    {
+      "id": "R2-214-02",
+      "version": "2.14",
+      "name": "商机阶段与跟进动作",
+      "status": "engineering_gate_passed",
+      "acceptance_evidence": [
+        "acceptance-2.14.md",
+        "non-wechat-check-result.json"
+      ],
+      "scope_note": "Human-owned opportunity stages/actions, CAS/idempotency and append-only history."
+    },
+    {
+      "id": "R2-214-03",
+      "version": "2.14",
+      "name": "业务需求、数字化成熟度与发现简报",
+      "status": "synthetic_internal_loop_passed",
+      "acceptance_evidence": [
+        "acceptance-2.14.md",
+        "non-wechat-check-result.json"
+      ],
+      "scope_note": "20 synthetic diagnosis route cases; scoped optional memory context. Real-provider four-arm uplift remains unmeasured."
+    },
+    {
+      "id": "R2-214-04",
+      "version": "2.14",
+      "name": "基础招标相关性与截止",
+      "status": "engineering_gate_passed",
+      "acceptance_evidence": [
+        "acceptance-2.14.md",
+        "non-wechat-check-result.json"
+      ],
+      "scope_note": "Evidence-bound exact deadlines and package-scoped corrections; real field-coverage target not claimed."
+    },
+    {
+      "id": "R2-214-05",
+      "version": "2.14",
+      "name": "可解释优先级与今日动作",
+      "status": "engineering_gate_passed",
+      "acceptance_evidence": [
+        "acceptance-2.14.md",
+        "non-wechat-check-result.json"
+      ],
+      "scope_note": "Replayable priority intervals, lower-bound ordering and limited exploration queue."
+    },
+    {
+      "id": "R2-214-06",
+      "version": "2.14",
+      "name": "MVP内测与兼容发布门禁",
+      "status": "synthetic_internal_loop_passed",
+      "acceptance_evidence": [
+        "acceptance-2.14.md",
+        "non-wechat-check-result.json"
+      ],
+      "scope_note": "Three synthetic browser/API cases and handoff manual; actual sales/SA feedback and human task-time baseline pending."
+    }
+  ],
+  "external_acceptance": {
+    "real_customer_review": "not_performed",
+    "sales_sa_uat": "pending_named_reviewers",
+    "human_task_time_baseline": "not_measured",
+    "live_official_source_coverage": "pending_accessible_authorized_page_samples",
+    "real_memory_provider_integration": "not_exercised",
+    "memory_effect_lift": "not_measured",
+    "release": "not_published",
+    "wechat_tests": "deferred_by_user_for_all_following_versions"
+  },
+  "verification": {
+    "non_wechat_regression": {
+      "status": "passed",
+      "backend_passed": 784,
+      "backend_skipped": 1,
+      "frontend_passed": 78,
+      "backend_files": 119,
+      "frontend_files": 27,
+      "excluded_wechat_related_files": 33,
+      "lint": "passed",
+      "production_build": "passed",
+      "node_checks": "competitive monitor and public URL guard passed",
+      "receipt": "non-wechat-check-result.json",
+      "scope": "Original 2.14 engineering gate at 9011d0d; subsequent frontend-only R3-UX1 validation is recorded separately."
+    },
+    "migration": {
+      "passed": 3,
+      "engine": [
+        "SQLite",
+        "PostgreSQL16"
+      ],
+      "head": "20261030_0045",
+      "backup_restore": "hash_equal",
+      "precreated_schema_and_rollback": "passed",
+      "note": "PostgreSQL ran separately against an explicitly created empty database; the unconfigured skip in the broad run is not counted as passed."
+    },
+    "official_static_templates": {
+      "passed": 22,
+      "mode": "hand-constructed DOM and injected transport",
+      "real_site_coverage": "not_accepted"
+    },
+    "browser": {
+      "foundation_named_checks": 9,
+      "business_cases": 3,
+      "page_errors": 0,
+      "synthetic": true,
+      "headless": true,
+      "receipt": "browser-acceptance.json"
+    },
+    "api_closed_loop": {
+      "cases": 3,
+      "scope": "trusted roles, source/account/opportunity/diagnosis/action/stage/draft/review/revocation",
+      "suite": "backend/tests/test_commercial_closed_loop.py",
+      "included_in_non_wechat_regression": true
+    },
+    "sample_manifest": {
+      "synthetic_implemented": 50,
+      "competitive_capability_slots_pending": 10,
+      "human_labels": "pending"
+    },
+    "ui_ux": {
+      "frontend_passed": 84,
+      "browser_viewports": [
+        1440,
+        390
+      ],
+      "screenshots": 7,
+      "page_errors": 0,
+      "api_or_external_requests": 0,
+      "production_build": "passed",
+      "receipt": "ux/validation.json"
+    }
+  },
+  "package_version": "2.9.5",
+  "phase_meaning": "Development milestones only; no remote release or human acceptance inferred. See acceptance-2.14.md for plan gaps.",
+  "remaining_scope": [
+    {
+      "id": "R3-GAP-01",
+      "task": "R2-213-02",
+      "item": "Validate actual authorized official detail/list samples and current selector coverage; dynamic/captcha pages remain visibly unsupported."
+    },
+    {
+      "id": "R3-GAP-02",
+      "task": "R2-213-03",
+      "item": "Attachment payload parsing/hash change at unchanged URL and approximate repost clustering are not implemented; metadata-only attachments cannot support facts."
+    },
+    {
+      "id": "R3-GAP-03",
+      "task": "R2-213-06;R2-214-06",
+      "item": "Collect actual sales/SA feedback and human task-time baseline on three authorized cases."
+    },
+    {
+      "id": "R3-GAP-04",
+      "task": "R2-214-03",
+      "item": "Deploy isolated real MemOS/Memmy services and perform pre-registered four-arm quality/cost/latency comparison."
+    },
+    {
+      "id": "R3-GAP-05",
+      "task": "R2-214-04",
+      "item": "Measure procurement field coverage on real reviewed source samples; synthetic tests do not establish >=95% real coverage."
+    }
+  ],
+  "test_policy": {
+    "effective": "2026-10-30",
+    "scope": "this and subsequent versions until user changes instruction",
+    "wechat": "deferred; never passed",
+    "desktop_agent_auto_start": false,
+    "command": "npm run check:commercial",
+    "persisted_in": "../../AGENTS.md"
+  },
+  "ui_ux": {
+    "revision": "R3-UX1",
+    "status": "implemented_and_synthetic_preview_verified",
+    "surfaces": [
+      "navigation",
+      "today",
+      "radar",
+      "opportunity_diagnosis",
+      "review_visuals",
+      "personal_and_team_experience"
+    ],
+    "preview_route": "/commercial/preview",
+    "design_document": "ux/design-review.md",
+    "validation": "ux/validation.json",
+    "human_visual_review": "pending"
+  }
+}

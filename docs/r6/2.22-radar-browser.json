@@ -1,0 +1,28 @@
+{
+  "scope": "isolated synthetic fixture; local headless Chromium",
+  "account": "synthetic workspace owner",
+  "completed": [
+    "team login",
+    "source-level counts",
+    "personal interest",
+    "missing deadline",
+    "new receipt",
+    "duplicate receipt",
+    "pause and resume",
+    "source fallback form"
+  ],
+  "receipts": [
+    {
+      "new": 1,
+      "repeated": 0
+    },
+    {
+      "new": 0,
+      "repeated": 1
+    }
+  ],
+  "successful_writes": 5,
+  "page_errors": 0,
+  "public_subscription": false,
+  "desktop_automation": false
+}

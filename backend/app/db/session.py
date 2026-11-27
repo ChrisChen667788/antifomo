@@ -1,4 +1,5 @@
 from collections.abc import Generator
+from datetime import UTC, datetime
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
@@ -16,17 +17,21 @@ if settings.database_url.startswith("sqlite"):
 
 engine = create_engine(settings.database_url, pool_pre_ping=True, connect_args=connect_args)
 
+def configure_sqlite_connection(dbapi_connection, _connection_record):  # type: ignore[no-untyped-def]
+    # Early Alembic versions used a PostgreSQL-style now() default. Keep
+    # already-migrated SQLite files writable without rebuilding user tables.
+    dbapi_connection.create_function("now", 0, lambda: datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S.%f"))
+    cursor = dbapi_connection.cursor()
+    try:
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.execute("PRAGMA journal_mode=WAL")
+        cursor.execute("PRAGMA synchronous=NORMAL")
+        cursor.execute("PRAGMA busy_timeout=5000")
+    finally:
+        cursor.close()
+
 if settings.database_url.startswith("sqlite"):
-    @event.listens_for(engine, "connect")
-    def _set_sqlite_pragma(dbapi_connection, _connection_record):  # type: ignore[no-untyped-def]
-        cursor = dbapi_connection.cursor()
-        try:
-            cursor.execute("PRAGMA foreign_keys=ON")
-            cursor.execute("PRAGMA journal_mode=WAL")
-            cursor.execute("PRAGMA synchronous=NORMAL")
-            cursor.execute("PRAGMA busy_timeout=5000")
-        finally:
-            cursor.close()
+    event.listen(engine, "connect", configure_sqlite_connection)
 
 ensure_sqlite_compat_columns(engine)
 

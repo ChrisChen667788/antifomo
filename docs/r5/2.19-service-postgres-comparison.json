@@ -1,0 +1,147 @@
+{
+  "scope": "Same 2.21 ZIP snapshot, synthetic fixture, host, engine, HTTP server settings, request counts and measurements for both runs. Candidate replaces only two Python backend modules. Independent, sequential benchmark runs; 12 samples per endpoint per mode, P95 nearest rank equals sampled maximum. Four concurrent server sessions directly verified, and post-revocation exact next reads are checked for each account and endpoint in both runs.",
+  "code_sha256": {
+    "commercial_service_cases.py": "c75ffb17b7736d2549556b5e7b767bda403c1594561b275a66abad39328f82b0",
+    "commercial_delivery.py": "5d26f7964ee7c53b0ec5e0ce2dde983bdeb35c185b7655f1a0cfb3ab6eaa472d"
+  },
+  "server_stopped_before_and_after": true,
+  "workloads": [
+    {
+      "opportunities": 1,
+      "baselines_per_opportunity": 1,
+      "cases": 120,
+      "authorized_after": 0,
+      "modes": {
+        "1": {
+          "service-cases": {
+            "before": [
+              97.3,
+              183.9,
+              140
+            ],
+            "after": [
+              85.8,
+              183.0,
+              108
+            ],
+            "median_reduction_percent": 11.8,
+            "sql_reduction_percent": 22.9
+          },
+          "quality": {
+            "before": [
+              100.0,
+              111.4,
+              164
+            ],
+            "after": [
+              88.1,
+              97.3,
+              132
+            ],
+            "median_reduction_percent": 11.9,
+            "sql_reduction_percent": 19.5
+          }
+        },
+        "4": {
+          "service-cases": {
+            "before": [
+              231.1,
+              251.1,
+              140
+            ],
+            "after": [
+              192.9,
+              240.9,
+              108
+            ],
+            "median_reduction_percent": 16.5,
+            "sql_reduction_percent": 22.9
+          },
+          "quality": {
+            "before": [
+              236.7,
+              246.4,
+              164
+            ],
+            "after": [
+              209.5,
+              216.5,
+              132
+            ],
+            "median_reduction_percent": 11.5,
+            "sql_reduction_percent": 19.5
+          }
+        }
+      }
+    },
+    {
+      "opportunities": 6,
+      "baselines_per_opportunity": 4,
+      "cases": 120,
+      "authorized_after": 100,
+      "modes": {
+        "1": {
+          "service-cases": {
+            "before": [
+              1522.7,
+              1616.2,
+              2538
+            ],
+            "after": [
+              482.4,
+              709.8,
+              816
+            ],
+            "median_reduction_percent": 68.3,
+            "sql_reduction_percent": 67.8
+          },
+          "quality": {
+            "before": [
+              1609.2,
+              1780.3,
+              2592
+            ],
+            "after": [
+              482.9,
+              665.8,
+              870
+            ],
+            "median_reduction_percent": 70.0,
+            "sql_reduction_percent": 66.4
+          }
+        },
+        "4": {
+          "service-cases": {
+            "before": [
+              3479.5,
+              3595.1,
+              2538
+            ],
+            "after": [
+              1187.5,
+              1228.5,
+              816
+            ],
+            "median_reduction_percent": 65.9,
+            "sql_reduction_percent": 67.8
+          },
+          "quality": {
+            "before": [
+              3412.5,
+              3451.2,
+              2592
+            ],
+            "after": [
+              1226.4,
+              1255.1,
+              870
+            ],
+            "median_reduction_percent": 64.1,
+            "sql_reduction_percent": 66.4
+          }
+        }
+      }
+    }
+  ],
+  "units": "Each triple = [median_ms, sample_p95_ms, business_SQL_per_request]."
+}

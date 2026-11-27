@@ -31,8 +31,8 @@ def upgrade() -> None:
         sa.Column("industry_filter", sa.String(length=40), server_default=sa.text("''"), nullable=False),
         sa.Column("action_type_filter", sa.String(length=40), server_default=sa.text("''"), nullable=False),
         sa.Column("focus_only", sa.Boolean(), server_default=sa.text("false"), nullable=False),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
-        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
+        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
+        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
         sa.ForeignKeyConstraint(["user_id"], ["users.id"], name="fk_research_saved_views_user_id_users", ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id", name="pk_research_saved_views"),
     )
@@ -61,8 +61,8 @@ def upgrade() -> None:
         sa.Column("last_refresh_new_targets", sa.JSON(), nullable=False),
         sa.Column("last_refresh_new_competitors", sa.JSON(), nullable=False),
         sa.Column("last_refresh_new_budget_signals", sa.JSON(), nullable=False),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
-        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
+        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
+        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
         sa.ForeignKeyConstraint(["user_id"], ["users.id"], name="fk_research_tracking_topics_user_id_users", ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id", name="pk_research_tracking_topics"),
     )
@@ -94,11 +94,11 @@ def upgrade() -> None:
         sa.Column("new_targets", sa.JSON(), nullable=False),
         sa.Column("new_competitors", sa.JSON(), nullable=False),
         sa.Column("new_budget_signals", sa.JSON(), nullable=False),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
+        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
         sa.ForeignKeyConstraint(
             ["knowledge_entry_id"],
             ["knowledge_entries.id"],
-            name="fk_research_report_versions_knowledge_entry_id_knowledge_entries",
+            name=op.f("fk_research_report_versions_knowledge_entry_id_knowledge_entries"),
             ondelete="SET NULL",
         ),
         sa.ForeignKeyConstraint(
@@ -121,7 +121,7 @@ def upgrade() -> None:
             sa.Column("last_report_version_id", postgresql.UUID(as_uuid=True), nullable=True),
         )
         batch_op.create_foreign_key(
-            "fk_research_tracking_topics_last_report_version_id_research_report_versions",
+            op.f("fk_research_tracking_topics_last_report_version_id_research_report_versions"),
             "research_report_versions",
             ["last_report_version_id"],
             ["id"],
@@ -148,8 +148,8 @@ def upgrade() -> None:
         sa.Column("estimated_seconds", sa.Integer(), nullable=True),
         sa.Column("error", sa.Text(), nullable=True),
         sa.Column("report_payload", sa.JSON(), nullable=True),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
-        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
+        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
+        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
         sa.Column("started_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("finished_at", sa.DateTime(timezone=True), nullable=True),
         sa.ForeignKeyConstraint(["topic_id"], ["research_tracking_topics.id"], name="fk_research_jobs_topic_id_research_tracking_topics", ondelete="SET NULL"),
@@ -167,7 +167,7 @@ def downgrade() -> None:
 
     with op.batch_alter_table("research_tracking_topics") as batch_op:
         batch_op.drop_constraint(
-            "fk_research_tracking_topics_last_report_version_id_research_report_versions",
+            op.f("fk_research_tracking_topics_last_report_version_id_research_report_versions"),
             type_="foreignkey",
         )
         batch_op.drop_column("last_report_version_id")

@@ -1,0 +1,78 @@
+{
+  "checked_on": "2026-11-18T10:25:43.594170+00:00",
+  "milestone": "2.12 to 2.14 missing legacy report",
+  "scope": "known project checkouts, their local SQLite snapshots, project-only Git metadata snapshot, project audit/design exports and two handoff zip copies",
+  "identity": "one current report record with empty structured report; matched by exact normalized UUID with and without dashes",
+  "target_has_direct_entry_key": false,
+  "original_body_present": false,
+  "project_sources": {
+    "active_checkout": {
+      "sqlite": {
+        "sqlite_files": 20,
+        "have_report_table": 18,
+        "same_owner_same_title_entries_without_proven_lineage": 0,
+        "contain_exact_version": 11
+      },
+      "exports": {
+        "text_objects_checked": 1714,
+        "exact_version_id_mentions": 5
+      }
+    },
+    "second_project_checkout": {
+      "sqlite": {},
+      "exports": {
+        "text_objects_checked": 56,
+        "cloud_placeholder_skipped": 176
+      }
+    },
+    "project_git_metadata_snapshot": {
+      "sqlite": {},
+      "exports": {
+        "cloud_placeholder_skipped": 4
+      }
+    },
+    "project_audit_design_and_exports": {
+      "sqlite": {},
+      "exports": {
+        "text_objects_checked": 627,
+        "unique_project_zip": 5,
+        "duplicate_zip_verified_by_sha256": 2
+      }
+    },
+    "historical_source_handoff": {
+      "sqlite": {},
+      "exports": {
+        "unique_project_zip": 1,
+        "text_objects_checked": 1819
+      }
+    },
+    "download_copy_of_project_handoff": {
+      "sqlite": {},
+      "exports": {
+        "duplicate_zip_verified_by_sha256": 1
+      }
+    }
+  },
+  "exact_links_or_content": {},
+  "exceptions": {},
+  "writes_to_source": 0,
+  "checkpoint_classification": {
+    "files_mentioning_exact_version": 5,
+    "kind": "backfill progress cursors",
+    "field": "versions.last_id",
+    "substantive_report_content": 0
+  },
+  "evidence_counts": {
+    "sqlite_files_including_original": 20,
+    "sqlite_files_with_report_table": 18,
+    "exact_version_rows_across_files": 11,
+    "other_database_copies_with_empty_matching_version": 10,
+    "matching_report_payloads": 0,
+    "confirmed_linked_archives_or_comparison_snapshots_with_content": 0,
+    "linked_or_metadata_matched_owner_knowledge_content": 0,
+    "same_owner_same_title_knowledge_entries": 0,
+    "document_text_or_office_units_checked_including_embedded_archive_members_and_unpacked_files": 4216
+  },
+  "conclusion": "No matching report body or linked recoverable artifact found in the locally readable sources examined. Production source loss is not established. Cloud-only placeholders were not evaluated.",
+  "source_writes": 0
+}

@@ -28,8 +28,8 @@ def upgrade() -> None:
         sa.Column("min_score_value", sa.Numeric(3, 2), server_default="4.00", nullable=False),
         sa.Column("archive_on_like", sa.Boolean(), server_default=sa.text("true"), nullable=False),
         sa.Column("archive_on_save", sa.Boolean(), server_default=sa.text("true"), nullable=False),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
-        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
+        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
+        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
         sa.ForeignKeyConstraint(
             ["user_id"],
             ["users.id"],

@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     app_name: str = "Anti-fomo API"
     app_env: str = "dev"
     database_url: str = "sqlite:///./anti_fomo_demo.db"
+    commercial_team_mode: bool = False
+    commercial_cors_origins: str = "http://localhost:3010,http://127.0.0.1:3010"
+    commercial_memory_config_path: str = ""
+    commercial_session_ttl_seconds: int = 28_800
     single_user_id: UUID = UUID("00000000-0000-0000-0000-000000000001")
     llm_provider: str = "mock"
     llm_fallback_to_mock: bool = True
@@ -74,6 +78,8 @@ class Settings(BaseSettings):
     openai_verify_ssl: bool = True
     openai_ca_bundle: str | None = None
     url_fetch_timeout_seconds: int = 20
+    reader_proxy_enabled: bool = False
+    wechat_url_search_enabled: bool = False
     browser_extractor_enabled: bool = True
     browser_extractor_timeout_seconds: int = 28
     browser_extractor_chrome_path: str = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
@@ -142,6 +148,13 @@ class Settings(BaseSettings):
     workbuddy_official_probe_timeout_seconds: int = 6
     workbuddy_official_cli_timeout_seconds: int = 90
     anti_fomo_task_envelope: bool = False
+
+    @field_validator("commercial_session_ttl_seconds")
+    @classmethod
+    def validate_commercial_session_ttl(cls, value: int) -> int:
+        if not 60 <= value <= 604_800:
+            raise ValueError("Commercial session TTL must be between 60 seconds and 7 days.")
+        return value
 
     @field_validator("database_url", mode="before")
     @classmethod

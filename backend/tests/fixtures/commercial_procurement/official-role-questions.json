@@ -1,0 +1,405 @@
+[
+  {
+    "slug": "archive-original",
+    "pane": "calibration",
+    "sha256": "a4a733c3cc10fbbe60d70f4bc06c6e2ab9d1c8fd965104e46d105cb8cf59d54a",
+    "tasks": [
+      {
+        "id": "o-budget",
+        "role": "sales",
+        "question": "这次项目的预算金额是多少？",
+        "field": "budget",
+        "context": "预算"
+      },
+      {
+        "id": "o-limit",
+        "role": "presales",
+        "question": "报价需要卡在哪个最高限价以下？",
+        "field": "ceiling",
+        "context": "最高限价"
+      },
+      {
+        "id": "o-delivery",
+        "role": "delivery",
+        "question": "软硬件到货安装的交货期如何规定？",
+        "required": [
+          "2026年12月31日",
+          "到货安装部署"
+        ]
+      },
+      {
+        "id": "o-where",
+        "role": "delivery",
+        "question": "合同要求的交货地点在哪里？",
+        "required": [
+          "采购人指定地点",
+          "北京市"
+        ]
+      },
+      {
+        "id": "o-all",
+        "role": "presales",
+        "question": "一个包的货物可否拆分，只投其中一部分？",
+        "required": [
+          "不得拆分",
+          "以包为单位"
+        ]
+      },
+      {
+        "id": "o-sla",
+        "role": "service",
+        "question": "系统发生故障后约定的首次响应时限是多少？",
+        "absent": [
+          "首次响应",
+          "响应时限",
+          "服务级别"
+        ],
+        "scope": "公告正文没有可引用的服务响应条款"
+      }
+    ]
+  },
+  {
+    "slug": "archive-correction",
+    "pane": "calibration",
+    "sha256": "5859b134c62137fd41b3a52bb36522640589da5c9ded241d79a5fa46aae90b92",
+    "tasks": [
+      {
+        "id": "c-deadline",
+        "role": "sales",
+        "question": "更正公告发布后，投标截止时间是哪一天几点？",
+        "field": "deadline",
+        "context": "投标"
+      },
+      {
+        "id": "c-first",
+        "role": "sales",
+        "question": "被更正的首次公告日期是哪天？",
+        "field": "first_notice_date",
+        "context": "首次公告"
+      },
+      {
+        "id": "c-testing",
+        "role": "presales",
+        "question": "更正后的技术要求接受哪类检测机构出具的测试材料？",
+        "required": [
+          "第三方检测机构",
+          "测试报告复印件"
+        ]
+      },
+      {
+        "id": "c-open",
+        "role": "delivery",
+        "question": "项目开标仪式定在哪个会议室举行？",
+        "required": [
+          "第八会议室",
+          "开标仪式"
+        ]
+      },
+      {
+        "id": "c-sla",
+        "role": "service",
+        "question": "招标文件更正后约定的工单重开时限是多少小时？",
+        "absent": [
+          "工单",
+          "重开时限"
+        ],
+        "scope": "更正内容没有工单时限"
+      },
+      {
+        "id": "c-cost",
+        "role": "sales",
+        "question": "更正公告是否公布了最终中标合同金额？",
+        "absent": [
+          "中标合同金额",
+          "成交金额",
+          "中标金额"
+        ],
+        "scope": "更正公告没有授标金额"
+      }
+    ]
+  },
+  {
+    "slug": "asphalt-correction",
+    "pane": "independent",
+    "sha256": "e07bab9667eb65f8f2a2880d5c3d01ccd9054694bdca670045eea078530747ce",
+    "tasks": [
+      {
+        "id": "a-key",
+        "role": "sales",
+        "question": "采购项目编号是什么？",
+        "field": "project_number",
+        "context": "项目编号"
+      },
+      {
+        "id": "a-deadline",
+        "role": "sales",
+        "question": "更正后现在应在何时提交投标文件？",
+        "field": "deadline",
+        "context": "提交投标文件",
+        "superseded": [
+          "2026年9月11日09时30分"
+        ]
+      },
+      {
+        "id": "a-history",
+        "role": "presales",
+        "question": "更正前原定的保证金缴纳截止时间是什么时候？",
+        "required": [
+          "2026年9月11日09时30分",
+          "保证金缴纳截止时间"
+        ],
+        "superseded": [
+          "2026年9月20日09时30分"
+        ]
+      },
+      {
+        "id": "a-price",
+        "role": "delivery",
+        "question": "合同期内的沥青结算单价现按什么调价机制？",
+        "required": [
+          "沥青结算单价实行浮动调整机制"
+        ],
+        "superseded": [
+          "合同期内不允许调整"
+        ]
+      },
+      {
+        "id": "a-deposit",
+        "role": "presales",
+        "question": "保证金缴纳截止时间改到何时？",
+        "field": "deposit_deadline",
+        "context": "保证金缴纳截止时间",
+        "superseded": [
+          "2026年9月11日09时30分"
+        ]
+      },
+      {
+        "id": "a-maint",
+        "role": "service",
+        "question": "供应商现场维修故障的到场服务时限有几小时？",
+        "absent": [
+          "到场服务时限",
+          "维修故障",
+          "故障维修"
+        ],
+        "scope": "更正公告没有现场维修时限"
+      }
+    ]
+  },
+  {
+    "slug": "manufacturing-policy",
+    "pane": "independent",
+    "sha256": "6fc9f31aae90c9799fce4965852986a11c0ff13af63d5e2ecb95b21ebda1e2c5",
+    "pages": [
+      67,
+      68,
+      69,
+      70
+    ],
+    "tasks": [
+      {
+        "id": "p-no",
+        "role": "sales",
+        "question": "这份奖励办法通知的发文字号是什么？",
+        "field": "notice_number"
+      },
+      {
+        "id": "p-issued",
+        "role": "sales",
+        "question": "这份奖励办法通知的成文日期是哪一天？",
+        "field": "issued_date"
+      },
+      {
+        "id": "p-priority",
+        "role": "presales",
+        "question": "同一企业同时符合多项奖补条件时怎样选用？",
+        "required": [
+          "就高不就低",
+          "奖补"
+        ],
+        "page": 70,
+        "anchor": "多项奖补条件"
+      },
+      {
+        "id": "p-exclude",
+        "role": "delivery",
+        "question": "厂房和道路的投资能否计入智能化改造项目投资额度？",
+        "required": [
+          "厂房",
+          "道路",
+          "不计入智能化改造项目投资额度"
+        ],
+        "page": 70
+      },
+      {
+        "id": "p-fund",
+        "role": "delivery",
+        "question": "项目奖补资金由哪个财政层级承担？",
+        "required": [
+          "县（市、区）财政承担"
+        ],
+        "page": 70,
+        "anchor": "企业的奖补资金"
+      },
+      {
+        "id": "p-cloud",
+        "role": "presales",
+        "question": "企业上云的实施云服务实际投入按多大比例补助，累计上限多少？",
+        "required": [
+          "30%",
+          "10万元"
+        ],
+        "page": 68,
+        "end_page": 69,
+        "anchor": "实施云服务"
+      },
+      {
+        "id": "p-date",
+        "role": "service",
+        "question": "这份政策自何时开始施行？",
+        "required": [
+          "自印发之日起施行"
+        ],
+        "page": 70
+      },
+      {
+        "id": "p-sla",
+        "role": "service",
+        "question": "政策对故障工单的首次响应时间承诺多少分钟？",
+        "absent": [
+          "首次响应",
+          "故障工单",
+          "工单"
+        ],
+        "scope": "办法全文未规定工单 SLA"
+      },
+      {
+        "id": "p-published",
+        "role": "service",
+        "question": "官网发布这份通知的日期能从正文核实吗？",
+        "absent": [
+          "发布日期",
+          "发布时间",
+          "官网发布"
+        ],
+        "scope": "正文的签署日期独立于网页上传或发布日期，正文没有该元数据"
+      }
+    ]
+  },
+  {
+    "slug": "specialized-policy",
+    "source_key": "manufacturing-policy",
+    "pane": "confirmation",
+    "sha256": "6fc9f31aae90c9799fce4965852986a11c0ff13af63d5e2ecb95b21ebda1e2c5",
+    "pages": [
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95
+    ],
+    "tasks": [
+      {
+        "id": "s-no",
+        "role": "sales",
+        "question": "这份专精特新培育通知的发文字号是什么？",
+        "required": [
+          "周政办〔2023〕35 号"
+        ],
+        "page": 71
+      },
+      {
+        "id": "s-date",
+        "role": "service",
+        "question": "这个培育方案通知的落款日期是哪天？",
+        "required": [
+          "2023年 7月25日"
+        ],
+        "page": 71
+      },
+      {
+        "id": "s-target",
+        "role": "sales",
+        "question": "到2025年，计划累计培育多少家创新型中小企业？",
+        "required": [
+          "创新型中小企业1000家"
+        ],
+        "page": 72
+      },
+      {
+        "id": "s-incentive",
+        "role": "presales",
+        "question": "首次认定为国家级专精特新“小巨人”的企业还能拿到多少财政资金奖励？",
+        "required": [
+          "首次认定为国家级专精特新“小巨人”",
+          "30万元"
+        ],
+        "page": 73
+      },
+      {
+        "id": "s-track",
+        "role": "delivery",
+        "question": "入库企业后续有什么分类指导和跟踪服务要求？",
+        "required": [
+          "分类指导和跟踪服务",
+          "动态管理"
+        ],
+        "page": 73,
+        "anchor": "入库企业分类指导"
+      },
+      {
+        "id": "s-service",
+        "role": "service",
+        "question": "服务专精特新中小企业时，方案要求采取怎样的服务方式？",
+        "required": [
+          "点对点",
+          "一站式"
+        ],
+        "page": 80,
+        "anchor": "一站式"
+      },
+      {
+        "id": "s-contract",
+        "role": "delivery",
+        "question": "该政策是否承诺供应商交付验收后多少天支付项目尾款？",
+        "absent": [
+          "项目尾款",
+          "支付尾款",
+          "交付验收后"
+        ],
+        "scope": "培育方案及附件无项目尾款支付期限"
+      },
+      {
+        "id": "s-reopen",
+        "role": "service",
+        "question": "企业服务工单关闭后，几天内可以重新开启故障工单？",
+        "absent": [
+          "故障工单",
+          "工单关闭",
+          "重新开启"
+        ],
+        "scope": "培育方案及附件未规定故障工单重开时限"
+      }
+    ]
+  }
+]

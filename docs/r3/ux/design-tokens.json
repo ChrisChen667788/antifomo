@@ -1,0 +1,82 @@
+{
+  "revision": "R3-UX1",
+  "format": "Engineering design tokens; not a native Figma file",
+  "colors": {
+    "canvas": "#f6f7f9",
+    "surface": "#ffffff",
+    "ink": "#17202e",
+    "muted": "#637086",
+    "border": "#e4e7ed",
+    "primary": "#4f46e5",
+    "primary_soft": "#eef0ff",
+    "unknown_text": "#8a601c",
+    "unknown_fill": "#fffaed",
+    "approved_text": "#216c5e",
+    "approved_fill": "#eff8f4"
+  },
+  "spacing_px": [
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    32,
+    40
+  ],
+  "radius_px": {
+    "input": 7,
+    "navigation": 8,
+    "panel": 12
+  },
+  "layout": {
+    "sidebar_px": 220,
+    "desktop_qa_width": 1440,
+    "mobile_qa_width": 390,
+    "mobile_navigation_breakpoint": 800
+  },
+  "typography_px": {
+    "page_title": [
+      23,
+      27
+    ],
+    "section_title": [
+      14,
+      16
+    ],
+    "body": [
+      12,
+      14
+    ],
+    "metadata": [
+      10,
+      12
+    ]
+  },
+  "components": [
+    "WorkspaceShell",
+    "TodayPanel",
+    "SignalsPanel",
+    "SignalDetail",
+    "OpportunityDetail",
+    "DiagnosticPanel",
+    "DraftsPanel",
+    "MemoryPanel",
+    "Panel",
+    "Field",
+    "Notice"
+  ],
+  "states": [
+    "loading",
+    "empty",
+    "filtered_empty",
+    "unknown",
+    "candidate",
+    "approved_for_purpose",
+    "stale",
+    "revoked",
+    "error",
+    "unauthenticated",
+    "forbidden"
+  ]
+}

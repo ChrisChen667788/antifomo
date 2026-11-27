@@ -4,6 +4,13 @@ from app.models.collector_entities import (
     CollectorImportBatch,
     UploadedDocument,
 )
+from app.models.collector_evidence_entities import (
+    CollectorDocumentRevision,
+    CollectorRawAsset,
+    CollectorSourceItem,
+    CollectorSourceSpan,
+    CollectorTransformReceipt,
+)
 from app.models.entities import (
     CollectorSource,
     Feedback,
@@ -105,6 +112,11 @@ __all__ = [
     "CollectorFeedEntry",
     "CollectorFeedSource",
     "CollectorImportBatch",
+    "CollectorDocumentRevision",
+    "CollectorRawAsset",
+    "CollectorSourceItem",
+    "CollectorSourceSpan",
+    "CollectorTransformReceipt",
     "DecisionArtifact",
     "DecisionAgentApproval",
     "DecisionAgentRun",
@@ -182,3 +194,20 @@ __all__ = [
     "User",
     "WorkTask",
 ]
+from app.models.commercial_identity import CommercialCredential, CommercialSession  # noqa: F401
+from app.models.commercial_runtime import (  # noqa: F401
+    CommercialRun, CommercialStageCheckpoint, CommercialToolCall,
+    CommercialGraphCheckpoint, CommercialGraphWrite,
+)
+from app.models.commercial_workspace import (  # noqa: F401
+    CommercialDraft, CommercialDraftRevision, CommercialReviewBinding,
+    OrganizationProfile, OrganizationProfileRevision,
+)
+from app.models import commercial_memory_entities, commercial_intelligence, commercial_business  # noqa: F401
+from app.models import commercial_migration  # noqa: F401
+from app.models import commercial_signal_evidence  # noqa: F401
+
+from app.models.commercial_triage import CommercialSignalTriage, CommercialSignalTriageEvent
+
+from app.models.commercial_work_record import WorkRecord, WorkRecordRevision
+from app.models import commercial_playbook, commercial_work_record  # noqa: F401

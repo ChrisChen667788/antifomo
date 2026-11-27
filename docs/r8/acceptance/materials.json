@@ -1,0 +1,34 @@
+{
+  "scope": "materials",
+  "build": "production",
+  "environment": "authenticated loopback, disposable SQLite, headless Chrome",
+  "checks": {
+    "2.43.1": {
+      "mail_segments": 2,
+      "vtt_segments": 2,
+      "cue": "00:05.000 → 00:09.000"
+    },
+    "2.43.2": {
+      "selected": [
+        2
+      ],
+      "duplicate_capture": 0,
+      "unselected_absent": true,
+      "original_read": true
+    },
+    "2.44.1": {
+      "tools": [
+        "opportunity",
+        "role_clause"
+      ],
+      "one_step_blocked": true,
+      "external_cost_fen": 0
+    },
+    "2.44.2": {
+      "cancelled": "cancelled",
+      "adopted": "adopted",
+      "independently_read_assignments": 1
+    }
+  },
+  "page_errors": 0
+}

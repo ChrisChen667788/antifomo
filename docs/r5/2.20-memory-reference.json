@@ -1,0 +1,197 @@
+{
+  "milestone": "2.16",
+  "mode": "offline protocol doubles exercising actual Memmy/MemOS adapters and local SQL",
+  "frozen_case_count": 5,
+  "per_query_limit": 4,
+  "model_calls": 0,
+  "human_raters": 0,
+  "scope": "No external data transfer, model output, provider retrieval quality, or end-user uplift measured.",
+  "deletion": {
+    "memmy": 1,
+    "memos": 2,
+    "after_recall_count": 0
+  },
+  "runs": {
+    "none": {
+      "cases": [
+        {
+          "case": "sales",
+          "matched": 0,
+          "expected": 1,
+          "irrelevant": 0,
+          "returned": 0,
+          "elapsed_ms": 2.8
+        },
+        {
+          "case": "sa",
+          "matched": 0,
+          "expected": 1,
+          "irrelevant": 0,
+          "returned": 0,
+          "elapsed_ms": 0.7
+        },
+        {
+          "case": "both_roles",
+          "matched": 0,
+          "expected": 2,
+          "irrelevant": 0,
+          "returned": 0,
+          "elapsed_ms": 0.6
+        },
+        {
+          "case": "out_of_scope",
+          "matched": 0,
+          "expected": 0,
+          "irrelevant": 0,
+          "returned": 0,
+          "elapsed_ms": 0.6
+        },
+        {
+          "case": "expired_condition",
+          "matched": 0,
+          "expected": 0,
+          "irrelevant": 0,
+          "returned": 0,
+          "elapsed_ms": 0.9
+        }
+      ],
+      "provider_search_calls": 0
+    },
+    "memmy": {
+      "cases": [
+        {
+          "case": "sales",
+          "matched": 1,
+          "expected": 1,
+          "irrelevant": 0,
+          "returned": 1,
+          "elapsed_ms": 3.2
+        },
+        {
+          "case": "sa",
+          "matched": 0,
+          "expected": 1,
+          "irrelevant": 1,
+          "returned": 1,
+          "elapsed_ms": 1.6
+        },
+        {
+          "case": "both_roles",
+          "matched": 1,
+          "expected": 2,
+          "irrelevant": 0,
+          "returned": 1,
+          "elapsed_ms": 1.5
+        },
+        {
+          "case": "out_of_scope",
+          "matched": 0,
+          "expected": 0,
+          "irrelevant": 1,
+          "returned": 1,
+          "elapsed_ms": 1.5
+        },
+        {
+          "case": "expired_condition",
+          "matched": 0,
+          "expected": 0,
+          "irrelevant": 1,
+          "returned": 1,
+          "elapsed_ms": 2.2
+        }
+      ],
+      "provider_search_calls": 5
+    },
+    "memos": {
+      "cases": [
+        {
+          "case": "sales",
+          "matched": 0,
+          "expected": 1,
+          "irrelevant": 1,
+          "returned": 1,
+          "elapsed_ms": 1.8
+        },
+        {
+          "case": "sa",
+          "matched": 1,
+          "expected": 1,
+          "irrelevant": 0,
+          "returned": 1,
+          "elapsed_ms": 1.6
+        },
+        {
+          "case": "both_roles",
+          "matched": 1,
+          "expected": 2,
+          "irrelevant": 0,
+          "returned": 1,
+          "elapsed_ms": 1.5
+        },
+        {
+          "case": "out_of_scope",
+          "matched": 0,
+          "expected": 0,
+          "irrelevant": 1,
+          "returned": 1,
+          "elapsed_ms": 1.5
+        },
+        {
+          "case": "expired_condition",
+          "matched": 0,
+          "expected": 0,
+          "irrelevant": 1,
+          "returned": 1,
+          "elapsed_ms": 1.6
+        }
+      ],
+      "provider_search_calls": 5
+    },
+    "both": {
+      "cases": [
+        {
+          "case": "sales",
+          "matched": 1,
+          "expected": 1,
+          "irrelevant": 1,
+          "returned": 2,
+          "elapsed_ms": 2.9
+        },
+        {
+          "case": "sa",
+          "matched": 1,
+          "expected": 1,
+          "irrelevant": 1,
+          "returned": 2,
+          "elapsed_ms": 2.4
+        },
+        {
+          "case": "both_roles",
+          "matched": 2,
+          "expected": 2,
+          "irrelevant": 0,
+          "returned": 2,
+          "elapsed_ms": 2.5
+        },
+        {
+          "case": "out_of_scope",
+          "matched": 0,
+          "expected": 0,
+          "irrelevant": 2,
+          "returned": 2,
+          "elapsed_ms": 3.2
+        },
+        {
+          "case": "expired_condition",
+          "matched": 0,
+          "expected": 0,
+          "irrelevant": 2,
+          "returned": 2,
+          "elapsed_ms": 2.8
+        }
+      ],
+      "provider_search_calls": 10
+    }
+  },
+  "selection": "Keep provider calls disabled by default; broad recall returned out-of-scope experience."
+}

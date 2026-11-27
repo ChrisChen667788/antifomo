@@ -3,7 +3,7 @@
 ## Current Binding
 
 - WeChat DevTools is opening this exact project path:
-  - `/Users/chenhaorui/PyCharmMiscProject/.idea/anti-fomo-demo/miniapp`
+  - `./miniapp`
 - Current miniapp identifiers:
   - `appid: touristappid` in tracked config
   - Local real AppID belongs in ignored `miniapp/project.private.config.json`
@@ -29,7 +29,7 @@ This means the current project is configured for in-place editing with hot reloa
 ## Git Status
 
 - Git root:
-  - `/Users/chenhaorui/PyCharmMiscProject`
+  - `<projects-directory>`
 - The `anti-fomo-demo` folder is already inside that Git working tree.
 - No Git remote is configured yet for this workspace.
 

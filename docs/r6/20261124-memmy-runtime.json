@@ -1,0 +1,37 @@
+{
+  "memmy_runtime": "2.1.7",
+  "model": "qwen3:0.6b",
+  "cases": 1,
+  "source": "synthetic",
+  "database": "temporary SQLite",
+  "public_network": false,
+  "human_reviewers": 0,
+  "billed_provider_calls": 0,
+  "checks": {
+    "write_receipt": true,
+    "recalled_registered_id": true,
+    "other_project_excluded": true,
+    "delete_acknowledged": true,
+    "id_absent_after_delete": true
+  },
+  "passed": true,
+  "elapsed_ms_by_request": {
+    "add": [
+      11.4
+    ],
+    "search": [
+      12633.9,
+      7180.1
+    ],
+    "other_project_search": [
+      4.0
+    ],
+    "delete": [
+      4.1
+    ],
+    "after_deletion_search": [
+      3.2
+    ]
+  },
+  "ms_until_first_confirmed_recall": 20815.8
+}

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### R3-M1 commercial workbench (2.12–2.14 development milestones)
+
+- Added trusted team identity/ACL, versioned organization configuration, source-bound draft review, and durable LangGraph stages with SQL checkpoints, lease fencing, budgets and unknown-outcome reconciliation. Legacy execution routes are denied in team mode.
+- Added scoped source registration, bounded collection, original/revision/span evidence, static procurement/policy templates, watchlists, source feedback and visible failure health.
+- Added stable customer accounts, controlled merge/undo, human-owned opportunity stages/actions, evidence-linked rule diagnosis, replayable priority intervals, procurement corrections and the today queue.
+- Added optional Memmy personal recall and MemOS reviewed shared-experience adapters. Explicit private configuration, source/actor scope, revocation and approved export apply; adapters stay disabled by default. Real-provider effectiveness is unmeasured.
+- Added 0042–0045 expand-only migrations, isolated SQLite/PostgreSQL checks and synthetic browser/API loops. Detailed results and limits are in `docs/r3/acceptance-2.14.md`; package version and release state are unchanged.
+- Added `check:commercial`, which excludes WeChat-related tests per the user's 2026-10-30 instruction and keeps desktop automation off.
+
 ### 2.12.0 PR-A Task Envelope schema/state subset
 
 - Added an expand-only Task Envelope schema with append-only approval records, digest-chained receipts, versioned model profiles, explicit budget/scope digest binding, global idempotency protection, revocation epochs, and guarded state transitions.

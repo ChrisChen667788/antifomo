@@ -74,7 +74,7 @@ describe("ResearchIndustryKnowledgeRetrievalAssuranceSection", () => {
 
     expect(await screen.findByTestId("research-industry-knowledge-retrieval-assurance-section")).toBeInTheDocument();
     expect(screen.getByText("Retrieval Assurance")).toBeInTheDocument();
-    expect(screen.getByText("生产默认")).toBeInTheDocument();
+    expect(await screen.findByText("生产默认")).toBeInTheDocument();
     expect(screen.getAllByText("baseline_hybrid").length).toBeGreaterThan(0);
     expect(screen.getByText("完整研报人工复核")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "导出审批模板" })).toBeInTheDocument();

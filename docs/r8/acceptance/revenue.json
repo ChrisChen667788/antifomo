@@ -1,0 +1,63 @@
+{
+  "verified_at": "2026-11-27T10:05:13.031Z",
+  "milestone": "2.46",
+  "workbench": "2.36.2",
+  "scope": "revenue",
+  "build": "production",
+  "environment": "authenticated loopback, disposable SQLite, headless Chrome",
+  "checks": {
+    "2.40.1": {
+      "topics": 1,
+      "chosen_topics_survived_recheck": true,
+      "report_revision": 1,
+      "original_report_section_read": true
+    },
+    "2.40.2": {
+      "disposition": "investigate",
+      "created_project_assignment": true
+    },
+    "2.41.1": {
+      "pinned_revision": 9,
+      "manifest_draft_survived_recheck": true,
+      "state": "submitted"
+    },
+    "2.41.2": {
+      "states": [
+        "submitted",
+        "return",
+        "resubmit",
+        "accept"
+      ],
+      "revision": 4
+    },
+    "2.42.1": {
+      "source_revision": 1,
+      "readiness": [
+        {
+          "item": "合同依据",
+          "ready": true,
+          "basis": "年度支持服务协议"
+        },
+        {
+          "item": "回访安排",
+          "ready": false,
+          "basis": "尚未安排回访"
+        },
+        {
+          "item": "客户反馈",
+          "ready": false,
+          "basis": "尚未登记客户反馈"
+        }
+      ]
+    },
+    "2.42.2": {
+      "service_receipt_draft_survived_recheck": true,
+      "source_case_preserved": true,
+      "two_role_receipts": [
+        "service",
+        "sales"
+      ]
+    }
+  },
+  "page_errors": 0
+}

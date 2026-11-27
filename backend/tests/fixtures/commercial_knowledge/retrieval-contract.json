@@ -1,0 +1,24 @@
+{
+  "provenance": "Synthetic acceptance cases for offline retrieval, fixed separately from the query implementation. The corpus is intentionally limited to four approved answers, an explicit counterexample, and three non-usable rows.",
+  "answers": {
+    "data": ["训练样本脱敏授权", "脱敏样本交付由客户数据负责人确认。样本用途由授权书限定。持久化明文样本必须先审批。","usable"],
+    "control": ["接口访问控制", "接口白名单由网络管理员维护，账号发放前需要访问审批。临时令牌到期后必须重新申请。","usable"],
+    "acceptance": ["验收基线和试运行", "试运行记录应附版本、质量阈值、测试环境。验收签认人由客户确定。","usable"],
+    "handover": ["设备运维交接", "交接基线写入设备清单、值班联系人及回退手册。","usable"],
+    "counter": ["资质反例", "合作案例无法证明投标人具备独立交付资质，需要核对资质证书原件。","usable"],
+    "old": ["旧版补贴申报窗口", "上年度贴息材料已过期，须重新确认今年办理日期。","expired"],
+    "personal": ["专属海运成本清单", "成本拆分仅供条目所有者查阅。","private"],
+    "draft": ["未审芯片清单", "清单用于草稿复核。","draft"]
+  },
+  "cases": [
+    ["样本脱敏","data","usable"],["脱敏样本交付","data","usable"],["谁确认客户数据样本交付","data","usable"],["样本用途","data","usable"],
+    ["接口访问控制","control","usable"],["接口白名单","control","usable"],["临时令牌到期","control","usable"],["账号发放","control","usable"],
+    ["验收基线","acceptance","usable"],["试运行记录应附什么","acceptance","usable"],["验收签认人","acceptance","usable"],["质量阈值","acceptance","usable"],
+    ["设备运维交接","handover","usable"],["设备清单","handover","usable"],["值班联系人","handover","usable"],["回退手册","handover","usable"],
+    ["资质反例","counter","usable"],["案例能证明投标人资质吗","counter","usable"],["资质证书原件","counter","usable"],
+    ["旧版补贴申报窗口","old","expired"],["上年度贴息材料","old","expired"],["未审芯片清单","draft","draft"],
+    ["专属海运成本清单","personal","inaccessible"],["成本拆分","personal","inaccessible"],
+    ["发票抬头","none","missing"],["供应商银行账号","none","missing"],["异地差旅住宿标准","none","missing"],
+    ["气象预警响应","none","missing"],["门禁设备维保电话","none","missing"],["生鲜冷藏温度","none","missing"]
+  ]
+}

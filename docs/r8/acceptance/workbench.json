@@ -1,0 +1,167 @@
+{
+  "verified_at": "2026-11-27T10:07:39.744Z",
+  "milestone": "2.46",
+  "workbench": "2.36.2",
+  "scope": "all",
+  "build": "production",
+  "environment": "authenticated loopback, disposable SQLite, headless Chrome",
+  "checks": {
+    "2.37.1": {
+      "authorized_hits": 1,
+      "filters": [
+        "buyer",
+        "region",
+        "industry",
+        "kind"
+      ]
+    },
+    "2.37.2": {
+      "personal_view": "华东智能制造采购",
+      "reapplied_hits": 1,
+      "revision": 1
+    },
+    "2.38.1": {
+      "matched_lot": "02",
+      "matched_revision": 1,
+      "items": 1,
+      "obligation": "技术要求"
+    },
+    "2.38.2": {
+      "role": "sa",
+      "revision": 1,
+      "disposition": "adjusted",
+      "draft_after_tab_return": true
+    },
+    "2.39.1": {
+      "claims": 2,
+      "with_citation": 1,
+      "unverified": 1,
+      "draft_after_tab_return": true
+    },
+    "2.39.2": {
+      "independent_reviewer": "sa",
+      "revision": 2,
+      "download": "txt",
+      "with_original_url": true,
+      "unknown_preserved": true
+    },
+    "2.40.1": {
+      "topics": 1,
+      "chosen_topics_survived_recheck": true,
+      "report_revision": 1,
+      "original_report_section_read": true
+    },
+    "2.40.2": {
+      "disposition": "investigate",
+      "created_project_assignment": true
+    },
+    "2.41.1": {
+      "pinned_revision": 9,
+      "manifest_draft_survived_recheck": true,
+      "state": "submitted"
+    },
+    "2.41.2": {
+      "states": [
+        "submitted",
+        "return",
+        "resubmit",
+        "accept"
+      ],
+      "revision": 4
+    },
+    "2.42.1": {
+      "source_revision": 1,
+      "readiness": [
+        {
+          "item": "合同依据",
+          "ready": true,
+          "basis": "年度支持服务协议"
+        },
+        {
+          "item": "回访安排",
+          "ready": false,
+          "basis": "尚未安排回访"
+        },
+        {
+          "item": "客户反馈",
+          "ready": false,
+          "basis": "尚未登记客户反馈"
+        }
+      ]
+    },
+    "2.42.2": {
+      "service_receipt_draft_survived_recheck": true,
+      "source_case_preserved": true,
+      "two_role_receipts": [
+        "service",
+        "sales"
+      ]
+    },
+    "2.43.1": {
+      "mail_segments": 2,
+      "vtt_segments": 2,
+      "cue": "00:05.000 → 00:09.000"
+    },
+    "2.43.2": {
+      "selected": [
+        2
+      ],
+      "duplicate_capture": 0,
+      "unselected_absent": true,
+      "original_read": true
+    },
+    "2.44.1": {
+      "tools": [
+        "opportunity",
+        "role_clause"
+      ],
+      "one_step_blocked": true,
+      "external_cost_fen": 0
+    },
+    "2.44.2": {
+      "cancelled": "cancelled",
+      "adopted": "adopted",
+      "independently_read_assignments": 1
+    },
+    "2.45.1": {
+      "distinct_accounts": 1,
+      "projects": 1,
+      "occurrences": 1,
+      "citation_revision": 1
+    },
+    "2.45.2": {
+      "decision": "schedule",
+      "rationale_read_back": true,
+      "unsaved_draft_survived_scope_recheck": true,
+      "next_review": "2031-03-02"
+    },
+    "2.46.1": {
+      "authorized_project_in_drill": true,
+      "business_day_timezone": "Asia/Shanghai"
+    },
+    "2.46.2": {
+      "restored_checkpoint": true,
+      "matched": 31,
+      "verified_change": "overdue"
+    }
+  },
+  "cross_domain": {
+    "intake_format": "eml",
+    "selected_segments": [
+      1
+    ],
+    "signal_id": "eb07f44e-8870-4bcb-943c-73098aeddc32",
+    "matched_search_id": "eb07f44e-8870-4bcb-943c-73098aeddc32",
+    "opportunity_signal_id": "eb07f44e-8870-4bcb-943c-73098aeddc32",
+    "project": "1d161060-fd94-43a8-8ccb-8459177c8826",
+    "imported_revision": "7ca657a5-c16a-473c-9b19-a48ba47eebf1",
+    "citation_revision": "7ca657a5-c16a-473c-9b19-a48ba47eebf1",
+    "distinct_reviewer": true,
+    "brief_revision": 2,
+    "download_http_status": 200,
+    "saved_file_matches_response": true,
+    "withheld_hits": 0,
+    "withheld_absent_from_download_and_dom": true
+  },
+  "page_errors": 0
+}

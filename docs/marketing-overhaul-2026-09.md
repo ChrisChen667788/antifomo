@@ -236,12 +236,12 @@ Buddy App 已提供工作模式、场景胶囊、模型、能力市场与已有�
 
 WindComic 只作为本地设计方法参考，不是 Anti-FOMO 的能力证明；引用的是当前 checkout 中已沉淀的历史文件：
 
-- `/Users/chenhaorui/ai-comic-studio/.claude/skills/product-launch-video/SKILL.md`：brief、capture、storyboard、audio、逐帧构建、lint/check/snapshot/render 的门禁链。
-- `/Users/chenhaorui/ai-comic-studio/.claude/skills/product-launch-video/references/story-design.md`：Audience/Pain/Promise/Product role/Proof/CTA、PAS/Demo Loop/BAB、按 outcome 写 hook。
-- `/Users/chenhaorui/ai-comic-studio/.claude/skills/product-launch-video/references/visual-design.md`：按旁白推进的 time-coded scenes、统一 `Video direction`、字幕安全区、focal/roles。
-- `/Users/chenhaorui/ai-comic-studio/.claude/skills/hyperframes-animation/blueprints-index.md` 与 `/Users/chenhaorui/ai-comic-studio/.claude/skills/motion-graphics/SKILL.md`：可复用的动效形状、shot plan、reuse-first、snapshot proof。
-- `/Users/chenhaorui/ai-comic-studio/videos/wind-comic-promo/BRIEF.md`、`STORYBOARD.md`、`SCRIPT.md`、`frame.md`、`build-frames.mjs`：真实的八帧 Hook → Value → Mechanism → Scope → Proof → CTA 案例；其中本地版本的 60 秒片和 GIF 是素材参考，不应写成 Anti-FOMO 已有成片。
-- `/Users/chenhaorui/ai-comic-studio/assets/diagrams/{architecture,dataflow,sequence}.svg`：代码化架构、数据流、时序图参考；Anti-FOMO 的图必须绑定自身 API、证据和状态，不能照搬 WindComic 节点。
+- `<reference-project>/.claude/skills/product-launch-video/SKILL.md`：brief、capture、storyboard、audio、逐帧构建、lint/check/snapshot/render 的门禁链。
+- `<reference-project>/.claude/skills/product-launch-video/references/story-design.md`：Audience/Pain/Promise/Product role/Proof/CTA、PAS/Demo Loop/BAB、按 outcome 写 hook。
+- `<reference-project>/.claude/skills/product-launch-video/references/visual-design.md`：按旁白推进的 time-coded scenes、统一 `Video direction`、字幕安全区、focal/roles。
+- `<reference-project>/.claude/skills/hyperframes-animation/blueprints-index.md` 与 `<reference-project>/.claude/skills/motion-graphics/SKILL.md`：可复用的动效形状、shot plan、reuse-first、snapshot proof。
+- `<reference-project>/videos/wind-comic-promo/BRIEF.md`、`STORYBOARD.md`、`SCRIPT.md`、`frame.md`、`build-frames.mjs`：真实的八帧 Hook → Value → Mechanism → Scope → Proof → CTA 案例；其中本地版本的 60 秒片和 GIF 是素材参考，不应写成 Anti-FOMO 已有成片。
+- `<reference-project>/assets/diagrams/{architecture,dataflow,sequence}.svg`：代码化架构、数据流、时序图参考；Anti-FOMO 的图必须绑定自身 API、证据和状态，不能照搬 WindComic 节点。
 
 动图验收沿用本地 skill 的确定性原则：项目内字体、单 paused timeline、无 `Math.random/Date.now`、只动 transform/opacity、渲染前 lint/check/snapshot；任何概念 UI 要标 `planned`，真实截图与概念图分开。
 

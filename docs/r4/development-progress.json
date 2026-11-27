@@ -1,0 +1,493 @@
+{
+  "date": "2026-11-02",
+  "design_revision": "R4",
+  "document_status": "design_updated",
+  "code_baseline_commit": "2c6770a5ee73c48ef747c20cc7e46bfd5533f807",
+  "package_version_at_review": "2.9.5",
+  "release_performed": false,
+  "authority": "architecture-and-iteration-plan.md",
+  "purpose": "Preserve legacy commercial enablement while extending sales, presales, delivery and service workflows.",
+  "status_semantics": {
+    "design_updated": "Plan and contracts updated; does not mean feature implemented.",
+    "planned": "R4 work remains; existing reused components may exist.",
+    "design_preview": "Synthetic UI behavior only; not a team backend integration or production claim.",
+    "historical_engineering_evidence": "Dated R3 receipts remain historical; this turn reran the non-WeChat regression in a separate R4 receipt, without extending business acceptance.",
+    "deferred": "Explicitly excluded; cannot count as passing.",
+    "external_acceptance_pending": "Needs actual role/provider/source receipt; synthetic tests cannot substitute."
+  },
+  "current_turn": [
+    {
+      "id": "R4-DESIGN-01",
+      "name": "旧版能力保留契约",
+      "status": "design_updated",
+      "evidence": [
+        "legacy-capability-contract.md",
+        "legacy-capability-map.json"
+      ]
+    },
+    {
+      "id": "R4-DESIGN-02",
+      "name": "架构与全部后续版本计划",
+      "status": "design_updated",
+      "evidence": [
+        "architecture-and-iteration-plan.md"
+      ]
+    },
+    {
+      "id": "R4-UX-01",
+      "name": "R4高保真合成交互原型",
+      "status": "design_preview",
+      "route": "/commercial/preview/r4",
+      "historical_route": "/commercial/preview",
+      "validation_status": "passed_local_synthetic",
+      "boundary": "Synthetic demonstration; unintegrated target features must be labelled.",
+      "evidence": [
+        "ux/design-spec.md",
+        "ux/design-tokens.json",
+        "ux/non-wechat-check-result.json",
+        "ux/evidence/preview-check.json"
+      ],
+      "browser_checks": 17,
+      "screenshots": 24,
+      "human_design_review": "pending_user_feedback"
+    }
+  ],
+  "required_retained_cards": [
+    "buyer_entry",
+    "solution_differentiation",
+    "project_timing",
+    "visit_sequence",
+    "ecosystem_bridge",
+    "two_week_attack_plan"
+  ],
+  "implementation_sequence": [
+    "R4-212-A",
+    "R4-212-B",
+    "R4-212-C",
+    "R4-214-A",
+    "R4-214-B",
+    "R4-214-C",
+    "R4-214-D",
+    "R4-214-E",
+    "2.15",
+    "2.16",
+    "2.17",
+    "2.18",
+    "2.19",
+    "2.20",
+    "2.21"
+  ],
+  "sequence_note": "2.13 real sources/attachments progress in parallel; 2.14.x real-case acceptance requires source and authorization prerequisites. UI design can precede backend integration.",
+  "phases": [
+    {
+      "version": "2.12",
+      "title": "基础兼容与迁移授权补齐",
+      "status": "planned",
+      "historical_baseline": "R3 engineering gate recorded; non-WeChat regression rerun under R4; new migration scope remains pending",
+      "baseline_evidence": [
+        "../r3/acceptance-2.12.md",
+        "../r3/development-progress.json"
+      ],
+      "dependencies": [],
+      "tasks": [
+        {
+          "id": "R4-212-A",
+          "name": "旧报告、六卡和Focus迁移清单与dry-run",
+          "status": "planned"
+        },
+        {
+          "id": "R4-212-B",
+          "name": "来源血缘、共享范围和团队授权映射",
+          "status": "planned"
+        },
+        {
+          "id": "R4-212-C",
+          "name": "迁移回执、恢复和兼容回归",
+          "status": "planned"
+        }
+      ],
+      "new_r4_backend_acceptance": "pending",
+      "human_acceptance": "pending"
+    },
+    {
+      "version": "2.13",
+      "title": "商机与招投标雷达来源闭环",
+      "status": "planned",
+      "historical_baseline": "R3 core engineering and synthetic contract recorded; live source validation pending",
+      "baseline_evidence": [
+        "../r3/acceptance-2.14.md"
+      ],
+      "dependencies": [
+        "2.12"
+      ],
+      "tasks": [
+        {
+          "id": "R4-213-A",
+          "name": "首批真实获准官网样本与来源可用性",
+          "status": "planned"
+        },
+        {
+          "id": "R4-213-B",
+          "name": "附件正文与同URL文件修订",
+          "status": "planned"
+        },
+        {
+          "id": "R4-213-C",
+          "name": "近似转载聚类与人工拆分",
+          "status": "planned"
+        },
+        {
+          "id": "R4-213-D",
+          "name": "雷达到客户、商机和补证队列",
+          "status": "planned"
+        }
+      ],
+      "new_r4_backend_acceptance": "pending",
+      "human_acceptance": "pending"
+    },
+    {
+      "version": "2.14.x",
+      "title": "六张行动卡与新人赋能团队闭环",
+      "status": "planned",
+      "historical_baseline": "R3 opportunity/assessment loop synthetic-tested; legacy six-card team adapter absent",
+      "baseline_evidence": [
+        "../r3/acceptance-2.14.md",
+        "legacy-capability-contract.md"
+      ],
+      "dependencies": [
+        "2.12",
+        "2.13"
+      ],
+      "tasks": [
+        {
+          "id": "R4-214-A",
+          "name": "复用旧六卡纯业务编译与正式报告门禁",
+          "status": "planned"
+        },
+        {
+          "id": "R4-214-B",
+          "name": "PlaybookRevision与ActionAssignment团队API",
+          "status": "planned"
+        },
+        {
+          "id": "R4-214-C",
+          "name": "新人辅导与投标策略基础入口",
+          "status": "planned"
+        },
+        {
+          "id": "R4-214-D",
+          "name": "Focus/今日工作幂等保存与真实回读",
+          "status": "planned"
+        },
+        {
+          "id": "R4-214-E",
+          "name": "销售与SA真实案例人工验收",
+          "status": "planned"
+        }
+      ],
+      "new_r4_backend_acceptance": "pending",
+      "human_acceptance": "pending"
+    },
+    {
+      "version": "2.15",
+      "title": "知识、供给能力与竞争生态",
+      "status": "planned",
+      "historical_baseline": "Planned enhancement; existing knowledge and memory primitives reused",
+      "baseline_evidence": [
+        "../r3/memory-integration-adr.md"
+      ],
+      "dependencies": [
+        "2.14.x"
+      ],
+      "tasks": [
+        {
+          "id": "R4-215-A",
+          "name": "知识版本、引用和权限检索",
+          "status": "planned"
+        },
+        {
+          "id": "R4-215-B",
+          "name": "能力与竞品声明证据矩阵",
+          "status": "planned"
+        },
+        {
+          "id": "R4-215-C",
+          "name": "伙伴责任和适用条件",
+          "status": "planned"
+        },
+        {
+          "id": "R4-215-D",
+          "name": "ConnectorRegistry与撤销",
+          "status": "planned"
+        },
+        {
+          "id": "R4-215-E",
+          "name": "记忆索引、项目guard及可选真实协议验证",
+          "status": "planned"
+        }
+      ],
+      "new_r4_backend_acceptance": "pending",
+      "human_acceptance": "pending"
+    },
+    {
+      "version": "2.16",
+      "title": "有界智囊团与深度新人教练",
+      "status": "planned",
+      "historical_baseline": "Planned enhancement; no adopted new harness or measured memory benefit claimed",
+      "baseline_evidence": [],
+      "dependencies": [
+        "2.15"
+      ],
+      "tasks": [
+        {
+          "id": "R4-216-A",
+          "name": "问题计划、角色选择和预算",
+          "status": "planned"
+        },
+        {
+          "id": "R4-216-B",
+          "name": "HarnessPort适配与固定比较",
+          "status": "planned"
+        },
+        {
+          "id": "R4-216-C",
+          "name": "冲突、反证、审阅与建议diff",
+          "status": "planned"
+        },
+        {
+          "id": "R4-216-D",
+          "name": "任务型销售/SA演练",
+          "status": "planned"
+        },
+        {
+          "id": "R4-216-E",
+          "name": "MemOS/Memmy四组真实效果评测",
+          "status": "planned"
+        }
+      ],
+      "new_r4_backend_acceptance": "pending",
+      "human_acceptance": "pending"
+    },
+    {
+      "version": "2.17",
+      "title": "政策解读与投标深度策略",
+      "status": "planned",
+      "historical_baseline": "Legacy bid logic and R3 procurement primitives exist; full team clause workspace planned",
+      "baseline_evidence": [
+        "legacy-capability-contract.md"
+      ],
+      "dependencies": [
+        "2.16"
+      ],
+      "tasks": [
+        {
+          "id": "R4-217-A",
+          "name": "政策适用和申报路径",
+          "status": "planned"
+        },
+        {
+          "id": "R4-217-B",
+          "name": "条款、资格、评分与响应矩阵",
+          "status": "planned"
+        },
+        {
+          "id": "R4-217-C",
+          "name": "澄清、更正和投标日历",
+          "status": "planned"
+        },
+        {
+          "id": "R4-217-D",
+          "name": "批量审阅与材料revision",
+          "status": "planned"
+        }
+      ],
+      "new_r4_backend_acceptance": "pending",
+      "human_acceptance": "pending"
+    },
+    {
+      "version": "2.18",
+      "title": "架构、POC与交付验收",
+      "status": "planned",
+      "historical_baseline": "Legacy solution/delivery compilers exist; team delivery lifecycle planned",
+      "baseline_evidence": [
+        "legacy-capability-contract.md"
+      ],
+      "dependencies": [
+        "2.17"
+      ],
+      "tasks": [
+        {
+          "id": "R4-218-A",
+          "name": "业务目标、技术路线与架构ADR",
+          "status": "planned"
+        },
+        {
+          "id": "R4-218-B",
+          "name": "POC假设和实测计划",
+          "status": "planned"
+        },
+        {
+          "id": "R4-218-C",
+          "name": "售前承诺到交付范围映射",
+          "status": "planned"
+        },
+        {
+          "id": "R4-218-D",
+          "name": "验收、变更与运维交接",
+          "status": "planned"
+        },
+        {
+          "id": "R4-218-E",
+          "name": "Office/Markdown产物revision和渲染验证",
+          "status": "planned"
+        }
+      ],
+      "new_r4_backend_acceptance": "pending",
+      "human_acceptance": "pending"
+    },
+    {
+      "version": "2.19",
+      "title": "服务复盘、续约扩展与受控集成",
+      "status": "planned",
+      "historical_baseline": "Legacy followup/version/account history exists; full service and renewal lifecycle planned",
+      "baseline_evidence": [
+        "legacy-capability-contract.md"
+      ],
+      "dependencies": [
+        "2.18"
+      ],
+      "tasks": [
+        {
+          "id": "R4-219-A",
+          "name": "服务问题与回访基线",
+          "status": "planned"
+        },
+        {
+          "id": "R4-219-B",
+          "name": "原因措施验证与经验候选",
+          "status": "planned"
+        },
+        {
+          "id": "R4-219-C",
+          "name": "续约与扩展假设",
+          "status": "planned"
+        },
+        {
+          "id": "R4-219-D",
+          "name": "CRM/工单字段权威和批准写回",
+          "status": "planned"
+        },
+        {
+          "id": "R4-219-E",
+          "name": "PWA低风险任务续接",
+          "status": "planned"
+        }
+      ],
+      "new_r4_backend_acceptance": "pending",
+      "human_acceptance": "pending"
+    },
+    {
+      "version": "2.20",
+      "title": "质量、容量、成本与运营",
+      "status": "planned",
+      "historical_baseline": "Existing test infrastructure reused; future performance targets unmeasured",
+      "baseline_evidence": [
+        "../r3/non-wechat-check-result.json"
+      ],
+      "dependencies": [
+        "2.19"
+      ],
+      "tasks": [
+        {
+          "id": "R4-220-A",
+          "name": "跨角色金标与质量看板",
+          "status": "planned"
+        },
+        {
+          "id": "R4-220-B",
+          "name": "来源检索模型harness消融",
+          "status": "planned"
+        },
+        {
+          "id": "R4-220-C",
+          "name": "并发排队恢复与隔离",
+          "status": "planned"
+        },
+        {
+          "id": "R4-220-D",
+          "name": "成本用量失败运营和发布门禁",
+          "status": "planned"
+        }
+      ],
+      "new_r4_backend_acceptance": "pending",
+      "human_acceptance": "pending"
+    },
+    {
+      "version": "2.21",
+      "title": "真实团队试点与交接",
+      "status": "planned",
+      "historical_baseline": "Planned; external acceptance not yet established",
+      "baseline_evidence": [],
+      "dependencies": [
+        "2.20"
+      ],
+      "tasks": [
+        {
+          "id": "R4-221-A",
+          "name": "试点范围、授权与角色任务",
+          "status": "planned"
+        },
+        {
+          "id": "R4-221-B",
+          "name": "业务前后对照和人工反馈",
+          "status": "planned"
+        },
+        {
+          "id": "R4-221-C",
+          "name": "导出退出恢复与独立擦除批准",
+          "status": "planned"
+        },
+        {
+          "id": "R4-221-D",
+          "name": "完整工程、AI接手文档与验收包",
+          "status": "planned"
+        }
+      ],
+      "new_r4_backend_acceptance": "pending",
+      "human_acceptance": "pending"
+    }
+  ],
+  "gates": {
+    "engineering_command": "npm run check:commercial",
+    "data": "Isolated databases and synthetic accounts; preserve user data.",
+    "browser": "Headless isolated profile; no desktop mouse control.",
+    "wechat": {
+      "status": "deferred",
+      "since": "2026-10-30",
+      "scope": [
+        "WeChat/public-account tests",
+        "WeChat desktop collector/agent"
+      ],
+      "auto_start": false
+    },
+    "memory": {
+      "local_contract": "Historical R3 tests recorded",
+      "real_memos": "external_acceptance_pending",
+      "real_memmy": "external_acceptance_pending",
+      "business_uplift": "external_acceptance_pending",
+      "default_external_enabled": false
+    },
+    "publication": {
+      "github": "not_performed",
+      "modelscope": "not_performed",
+      "package_version_bump": "not_performed"
+    },
+    "historical_test_counts_reused": false,
+    "current_non_wechat_receipt": "ux/non-wechat-check-result.json"
+  },
+  "schedule": {
+    "calendar_commitments": null,
+    "remaining_effort": null,
+    "note": "Historical 121.5 person-days is not a remaining estimate; re-estimate after feature contracts and staffing."
+  }
+}

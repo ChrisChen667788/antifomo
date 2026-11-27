@@ -1,3 +1,6 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -26,6 +29,39 @@ from app.api.system import router as system_router
 from app.api.task_envelopes import router as task_envelopes_router
 from app.api.tasks import router as tasks_router
 from app.api.workbuddy import router as workbuddy_router
+from app.api.commercial_service_pack import router as commercial_service_pack_router
+from app.api.commercial_service_cases import router as commercial_service_cases_router
+from app.api.commercial_quality import router as commercial_quality_router
+from app.api.commercial_r8_revenue import router as commercial_r8_revenue_router
+from app.api.commercial_r8_materials import router as commercial_r8_materials_router
+from app.api.commercial_r8_radar import router as commercial_r8_radar_router
+from app.api.commercial_r8_portfolio import router as commercial_r8_portfolio_router
+from app.api.commercial_r7_outcomes import router as commercial_outcomes_router
+from app.api.commercial_r7_radar import router as commercial_r7_radar_router
+from app.api.commercial_r7_sales import router as commercial_r7_sales_router
+from app.api.commercial_r7_service import router as commercial_r7_service_router
+from app.api.commercial_pilot import router as commercial_pilot_router
+from app.api.commercial_poc import router as commercial_poc_router
+from app.api.commercial_policy import router as commercial_policy_router
+from app.api.commercial_citations import router as commercial_citations_router
+from app.api.commercial_radar_operations import router as commercial_radar_operations_router
+from app.api.commercial_field_checks import router as commercial_field_checks_router
+from app.api.commercial_meetings import router as commercial_meetings_router
+from app.api.commercial_triage import router as commercial_triage_router
+from app.api.commercial_auth import router as commercial_auth_router
+from app.api.commercial_workspace import router as commercial_workspace_router
+from app.api.commercial_migration import router as commercial_migration_router
+from app.api.commercial_playbook import router as commercial_playbook_router
+from app.api.commercial_knowledge import router as commercial_knowledge_router
+from app.api.commercial_advisory import router as commercial_advisory_router
+from app.api.commercial_bid import router as commercial_bid_router
+from app.api.commercial_delivery import router as commercial_delivery_router
+from app.api.commercial_runs import router as commercial_runs_router
+from app.api.commercial_intelligence import router as commercial_intelligence_router
+from app.api.commercial_business import router as commercial_business_router
+from app.api.commercial_memory import router as commercial_memory_router
+from app.api.commercial_connectors import router as commercial_connector_router
+from app.services.commercial_identity import CommercialTeamModeMiddleware
 from app.core.config import get_settings
 from app.db.base import Base
 from app.db.session import engine
@@ -38,15 +74,148 @@ from app import models  # noqa: F401
 
 settings = get_settings()
 
-app = FastAPI(title=settings.app_name)
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    startup_init_db()
+    try:
+        yield
+    finally:
+        shutdown_background_workers()
+
+
+app = FastAPI(title=settings.app_name, lifespan=lifespan)
+from app.services.commercial_memory_config import load_memory_runtime
+from app.services.commercial_intelligence import source_guard, source_subject_allowed
+app.state.commercial_memory_runtime = load_memory_runtime(
+    settings.commercial_memory_config_path,
+    source_guard=source_guard,
+    source_subject_allowed=source_subject_allowed,
+)
+app.state.commercial_assessment_memory_recall = app.state.commercial_memory_runtime.assessment_memory_recall
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=[value.strip() for value in settings.commercial_cors_origins.split(",") if value.strip()] if settings.commercial_team_mode else ["*"],
+    expose_headers=["X-Content-Digest", "X-Snapshot-Digest", "Content-Disposition"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Team deployments expose only migrated, identity-bound contracts. Legacy
+# single-user handlers are deliberately not made multi-tenant by adding a token.
+app.add_middleware(CommercialTeamModeMiddleware, allowed_routes=[
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/(?:signal-search|signal-search-views)"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/signal-search-views"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:change-impacts|research-brief(?:/export)?)"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:change-impacts|research-brief(?:/review)?)"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/team-work/(?:agenda|handoff|renewal)"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/team-work/(?:agenda|handoff|renewal)(?:/[0-9a-fA-F-]{36})?"),
+    ("POST", r"/api/intelligence/sources/[0-9a-fA-F-]{36}/material-(?:preview|import)"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/advice-runs"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/advice-runs(?:/[0-9a-fA-F-]{36}/decision)?"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/portfolio/(?:demands|pipeline|checkpoints/[0-9a-fA-F-]{36})"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/portfolio/(?:demands/[0-9a-f]{64}|checkpoints)"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/outcomes(?:/export)?"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/coverage-periods"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/coverage-periods"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:policy-opportunity-actions|bid-qualification-decisions)"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:policy-opportunity-actions|bid-qualification-decisions)"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/sales-development/objections"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/sales-development/objections(?:/[0-9a-fA-F-]{36})?"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/sales-development/coaching/[0-9a-fA-F-]{36}/debrief"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/sales-development/reviews/[0-9a-fA-F-]{36}/acknowledge"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/fulfillment(?:/metrics/[0-9a-fA-F-]{36}/history)?"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/fulfillment/metrics(?:/[0-9a-fA-F-]{36}/(?:measurements|verification))?"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/fulfillment/cases/[0-9a-fA-F-]{36}/(?:followups|replies|outcomes|expansions)"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/coaching/first-visits"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/coaching/first-visits"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/quality"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/quality/(?:policy|samples(?:/[0-9a-fA-F-]{36}/(?:observations|reviews|replay))?)"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/pilot(?:/archive)?"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/pilot(?:/(?:exit|erasure-review|[0-9a-fA-F-]{36}/(?:confirm|observation|decision|option-comparisons|option-votes|option-decisions)))?"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/field-checks/(?:summary|policy-source/[0-9a-fA-F-]{36}|(?:bid|policy)/[0-9a-fA-F-]{36}/[^/]+(?:/segments)?)"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/field-checks/policy-source/[0-9a-fA-F-]{36}"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/field-checks/(?:bid|policy)/[0-9a-fA-F-]{36}/[^/]+/(?:subject|action|time|amount|unit)"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/service-contracts"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/service-contracts"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/radar-operations"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/radar-operations/subscriptions(?:/[0-9a-fA-F-]{36}/refresh)?"),
+    ("PATCH", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/radar-operations/subscriptions/[0-9a-fA-F-]{36}"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/service-cases"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/service-cases(?:/[0-9a-fA-F-]{36})?"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/service-cases(?:/[0-9a-fA-F-]{36}/(?:events|reviews|expansions|crm))?"),
+    ("GET", r"/api/organization/profile(?:/revisions)?"),
+    ("PUT", r"/api/organization/profile"),
+    ("GET", r"/api/commercial/drafts(?:/[0-9a-fA-F-]{36})?"),
+    ("POST", r"/api/commercial/drafts"),
+    ("PUT", r"/api/commercial/drafts/[0-9a-fA-F-]{36}"),
+    ("GET", r"/api/reviews"),
+    ("POST", r"/api/reviews(?:/[0-9a-fA-F-]{36}/decision)?"),
+    ("GET", r"/api/commercial/runs(?:/[0-9a-fA-F-]{36})?"),
+    ("POST", r"/api/commercial/runs(?:/[0-9a-fA-F-]{36}/(?:cancel|reconcile))?"),
+    ("GET", r"/api/intelligence/(?:sources|signals|watchlists)"),
+    ("POST", r"/api/intelligence/(?:sources|watchlists)"),
+    ("PATCH", r"/api/intelligence/(?:sources|watchlists)/[0-9a-fA-F-]{36}"),
+    ("GET", r"/api/intelligence/sources/[0-9a-fA-F-]{36}/health"),
+    ("POST", r"/api/intelligence/sources/[0-9a-fA-F-]{36}/(?:fetch|imports)"),
+    ("GET", r"/api/intelligence/signals/[0-9a-fA-F-]{36}(?:/revisions)?"),
+    ("POST", r"/api/intelligence/signals/[0-9a-fA-F-]{36}/feedback"),
+    ("GET", r"/api/intelligence/evidence/[0-9a-fA-F-]{36}"),
+    ("GET", r"/api/(?:policies|procurement/cases)"),
+    ("GET", r"/api/commercial/(?:accounts|opportunities)(?:/[0-9a-fA-F-]{36})?"),
+    ("POST", r"/api/commercial/(?:accounts|opportunities)"),
+    ("POST", r"/api/commercial/accounts/[0-9a-fA-F-]{36}/merge"),
+    ("POST", r"/api/commercial/account-merges/[0-9a-fA-F-]{36}/undo"),
+    ("PATCH", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:stage|assessments|procurement/deadlines)"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/assessments/[0-9a-fA-F-]{36}/replay"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:assessments|procurement)"),
+    ("GET", r"/api/commercial/migrations/(?:candidates|batches(?:/[0-9a-fA-F-]{36})?|items/[0-9a-fA-F-]{36}|originals/(?:report|action_card|focus_reference)/[0-9a-fA-F-]{36})"),
+    ("POST", r"/api/commercial/migrations/(?:grants|preview|apply|batches/[0-9a-fA-F-]{36}/withdraw)"),
+    ("DELETE", r"/api/commercial/migrations/grants/[0-9a-fA-F-]{36}"),
+    ("GET", r"/api/intelligence/(?:signals/[0-9a-fA-F-]{36}/(?:duplicates|attachments)|attachments/[0-9a-fA-F-]{36})"),
+    ("POST", r"/api/intelligence/signals/[0-9a-fA-F-]{36}/(?:duplicates|attachments)"),
+    ("GET", r"/api/commercial/(?:focus|opportunities/[0-9a-fA-F-]{36}/(?:assignments|playbooks(?:/[1-9][0-9]*/compare)?))"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:assignments|playbooks(?:/preview)?)"),
+    ("PATCH", r"/api/commercial/assignments/[0-9a-fA-F-]{36}"),
+    ("GET", r"/api/commercial/(?:capability-claims|knowledge-review-queue|knowledge-entries(?:/[0-9a-fA-F-]{36}/revisions(?:/[1-9][0-9]*)?)?)"),
+    ("POST", r"/api/commercial/(?:capability-claims|knowledge-entries(?:/[0-9a-fA-F-]{36}/(?:revisions|review))?)"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:decision-reviews|decision-drafts|coaching(?:/sessions)?)"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:decision-reviews(?:/[0-9a-fA-F-]{36}/(?:opinions|decision))?|coaching(?:/[0-9a-fA-F-]{36}/comments)?)"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/bids(?:/calendar|/[0-9a-fA-F-]{36}/(?:export|revisions|requirements))?"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/bids(?:/[0-9a-fA-F-]{36}/(?:decision|corrections|requirements(?:/[0-9a-fA-F-]{36})?))?"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/delivery-projects(?:/[0-9a-fA-F-]{36}/(?:revisions|signers|snapshots/[1-9][0-9]*|acceptance/[0-9a-fA-F-]{36}/challenge))?"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/delivery-projects(?:/[0-9a-fA-F-]{36}/(?:freeze|changes(?:/[0-9a-fA-F-]{36}/review)?|handoffs(?:/[0-9a-fA-F-]{36}/(?:resubmit|review))?|acceptance/[0-9a-fA-F-]{36}/(?:tests|confirm|receipts(?:/[0-9a-fA-F-]{36}/review)?)))?"),
+    ("GET", r"/api/commercial/today"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:meeting-guide|meetings|bid-decision)"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:meetings|bid-decision|followup-priority|meetings/[0-9a-fA-F-]{36}/comments)"),
+    ("GET", r"/api/commercial/(?:product-gaps|opportunities/[0-9a-fA-F-]{36}/citations)"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/citations(?:/[0-9a-fA-F-]{36}/(?:review|revisions))?"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/policy-checks"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/policy-checks"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/pocs"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/pocs(?:/[0-9a-fA-F-]{36}/(?:review|measurements))?"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/service-packs(?:/[0-9a-fA-F-]{36}/export)?"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/service-packs(?:/[0-9a-fA-F-]{36}/claim)?"),
+    ("GET", r"/api/commercial/signal-inbox"),
+    ("POST", r"/api/commercial/signal-inbox/[0-9a-fA-F-]{36}/triage"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/assignees"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/connectors(?:/[0-9a-fA-F-]{36}/revisions/[1-9][0-9]*)?"),
+    ("PUT", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/connectors/(?:memmy|memos)"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/memories(?:/configuration|/[0-9a-fA-F-]{36}(?:/receipt)?)?"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/memories/(?:candidates|recall|[0-9a-fA-F-]{36}/(?:review|approve|publish|revoke|feedback|delete-projection|reconcile))"),
+])
+
+
+@app.middleware("http")
+async def private_workspace_cache_policy(request, call_next):
+    response = await call_next(request)
+    if (settings.commercial_team_mode and request.url.path.startswith("/api/")) or request.url.path.startswith(("/api/commercial", "/api/organization", "/api/reviews", "/api/intelligence", "/api/policies", "/api/procurement")) or request.url.path == "/api/me":
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Pragma"] = "no-cache"
+    return response
 
 
 @app.get("/healthz", tags=["system"])
@@ -54,14 +223,13 @@ def healthz() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.on_event("startup")
 def startup_init_db() -> None:
     # Zero-dependency local demo mode: auto create schema on SQLite.
-    if settings.database_url.startswith("sqlite"):
+    if settings.database_url.startswith("sqlite") and not settings.commercial_team_mode:
         Base.metadata.create_all(bind=engine)
         ensure_sqlite_compat_columns(engine)
 
-    if settings.wechat_agent_auto_start:
+    if settings.wechat_agent_auto_start and not settings.commercial_team_mode:
         status = read_wechat_agent_status()
         if not status.running:
             try:
@@ -70,14 +238,15 @@ def startup_init_db() -> None:
                 # Best-effort startup; keep API available even if desktop automation fails.
                 pass
 
-    start_item_recovery_worker()
-    start_research_job_worker()
+    if not settings.commercial_team_mode:
+        start_item_recovery_worker()
+        start_research_job_worker()
 
 
-@app.on_event("shutdown")
 def shutdown_background_workers() -> None:
-    stop_item_recovery_worker()
-    stop_research_job_worker()
+    if not settings.commercial_team_mode:
+        stop_item_recovery_worker()
+        stop_research_job_worker()
 
 
 app.include_router(items_router)
@@ -105,3 +274,42 @@ app.include_router(decision_program_router)
 app.include_router(product_strategy_router)
 app.include_router(product_strategy_operations_router)
 app.include_router(product_strategy_human_acceptance_router)
+app.include_router(commercial_auth_router)
+app.include_router(commercial_workspace_router)
+app.include_router(commercial_migration_router)
+app.include_router(commercial_playbook_router)
+app.include_router(commercial_knowledge_router)
+app.include_router(commercial_advisory_router)
+app.include_router(commercial_bid_router)
+app.include_router(commercial_delivery_router)
+app.include_router(commercial_runs_router)
+app.include_router(commercial_intelligence_router)
+app.include_router(commercial_business_router)
+app.include_router(commercial_memory_router)
+app.include_router(commercial_connector_router)
+
+app.include_router(commercial_triage_router)
+
+app.include_router(commercial_radar_operations_router)
+app.include_router(commercial_field_checks_router)
+app.include_router(commercial_meetings_router)
+
+app.include_router(commercial_citations_router)
+
+app.include_router(commercial_policy_router)
+
+app.include_router(commercial_poc_router)
+
+app.include_router(commercial_service_pack_router)
+app.include_router(commercial_service_cases_router)
+app.include_router(commercial_quality_router)
+
+app.include_router(commercial_pilot_router)
+app.include_router(commercial_r7_radar_router)
+app.include_router(commercial_r7_sales_router)
+app.include_router(commercial_r7_service_router)
+app.include_router(commercial_r8_revenue_router)
+app.include_router(commercial_r8_materials_router)
+app.include_router(commercial_r8_radar_router)
+app.include_router(commercial_r8_portfolio_router)
+app.include_router(commercial_outcomes_router)

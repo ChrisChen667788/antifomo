@@ -1,0 +1,24 @@
+{
+  "environment": "loopback authenticated disposable rehearsal",
+  "version": "2.36",
+  "journeys": [
+    {
+      "target": "02",
+      "activations_to_qualification": 3,
+      "clause_reader": false
+    },
+    {
+      "target": "02",
+      "activations_to_qualification": 3,
+      "clause_reader": false
+    },
+    {
+      "target": "02",
+      "activations_to_qualification": 3,
+      "clause_reader": false
+    }
+  ],
+  "viewport_checks": [],
+  "percentile_baseline": "2.36 has no row-selection action in this list",
+  "page_errors": 0
+}

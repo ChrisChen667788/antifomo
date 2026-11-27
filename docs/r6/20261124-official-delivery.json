@@ -1,0 +1,41 @@
+{
+  "checked_at": "2026-11-24T08:39:52.819448+00:00",
+  "scope": "disposable SQLite; authenticated team HTTP APIs; no field work",
+  "source_documents": [
+    {
+      "url": "http://www.ccgp.gov.cn/cggg/zygg/gkzb/202610/t20261016_27507704.htm",
+      "sha256": "a4a733c3cc10fbbe60d70f4bc06c6e2ab9d1c8fd965104e46d105cb8cf59d54a",
+      "selected_paragraphs": 1
+    },
+    {
+      "url": "http://www.ccgp.gov.cn/cggg/zygg/gzgg/202610/t20261029_27586854.htm",
+      "sha256": "5859b134c62137fd41b3a52bb36522640589da5c9ded241d79a5fa46aae90b92",
+      "selected_paragraphs": 2
+    }
+  ],
+  "delivery_requirement": "交货期：在2026年12月31日前完成软硬件产品到货安装部署工作。",
+  "source_contains_deadline_hour": false,
+  "due_at_instant": null,
+  "tender_proof": "Technical items 27 and 28, third-party test report for GB/T 25000.51-2016",
+  "source_revisions_pinned": 2,
+  "source_spans_pinned": 3,
+  "scoped_handoff_received": true,
+  "service_snapshot_revision": 4,
+  "matching_acceptance_exports": [
+    "markdown",
+    "docx"
+  ],
+  "field_tests_recorded": 0,
+  "customer_receipts": 0,
+  "customer_confirmation": false,
+  "contract_sla": null,
+  "contract_calendar": null,
+  "renewal_outcome": null,
+  "synthetic_parts": [
+    "isolated actors/account",
+    "won precondition only",
+    "knowledge review validity window",
+    "internal handoff and pending verification wording",
+    "pack rollback instruction"
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "milestone": "2.21",
+  "kind": "independent_local_engineering",
+  "runtime": {
+    "python": "Python 3.11.2",
+    "node": "v22.22.2",
+    "platform": "macOS arm64",
+    "python_lock_count": 98,
+    "python_lock_sha256": "766e89029153d01b2690642f2b739c03c386045ba7713b535a5263535790832d",
+    "npm_ci_installed_packages": 519,
+    "package_lock_sha256": "4f8d2b353c0142c70f13d8762d10d1086fbae815b68556480e2ba4f4436e3e08"
+  },
+  "clean_install": true,
+  "git_bundle_cloned_and_compared_to_manifest": true,
+  "synthetic_role_walkthrough": {
+    "milestone": "2.14.x",
+    "scope": "scripted multi-role HTTP readback using packaged synthetic source texts",
+    "participant_count": 0,
+    "cases": [
+      {
+        "case": "AI 项目售前",
+        "http_calls_by_role": {
+          "manager": 7,
+          "sales": 6,
+          "sa": 7
+        },
+        "elapsed_seconds": 0.349,
+        "stale_update_blocked": true,
+        "qualification_unknown_continuation_blocked": true,
+        "manager_readback": true,
+        "assignment_visible_to_assignee": true,
+        "focus_and_today_same_id": true
+      },
+      {
+        "case": "常规数字化采购",
+        "http_calls_by_role": {
+          "manager": 7,
+          "sales": 6,
+          "sa": 7
+        },
+        "elapsed_seconds": 0.382,
+        "stale_update_blocked": true,
+        "qualification_unknown_continuation_blocked": true,
+        "manager_readback": true,
+        "assignment_visible_to_assignee": true,
+        "focus_and_today_same_id": true
+      },
+      {
+        "case": "资格待补",
+        "http_calls_by_role": {
+          "manager": 7,
+          "sales": 6,
+          "sa": 7
+        },
+        "elapsed_seconds": 0.395,
+        "stale_update_blocked": true,
+        "qualification_unknown_continuation_blocked": true,
+        "manager_readback": true,
+        "assignment_visible_to_assignee": true,
+        "focus_and_today_same_id": true
+      }
+    ],
+    "isolated_synthetic_report_controls": {
+      "formal": {
+        "mode": "formal",
+        "types": [
+          "buyer_entry",
+          "solution_differentiation",
+          "project_timing",
+          "visit_sequence",
+          "ecosystem_bridge",
+          "two_week_attack_plan"
+        ]
+      },
+      "recovery": {
+        "mode": "recovery",
+        "types": [
+          "evidence_recovery"
+        ]
+      }
+    },
+    "role_timing": "Automated request time on this machine; excludes human reading, preparation and deliberation."
+  },
+  "early_authenticated_browser": {
+    "status": "passed",
+    "path_count": 43,
+    "page_errors": [],
+    "stages": [
+      "2.12",
+      "2.13",
+      "2.14.x",
+      "2.15",
+      "2.16",
+      "2.17",
+      "2.18"
+    ],
+    "superseded_deadline_rejected": true,
+    "accepted_new_date_read_by_second_role": true
+  },
+  "late_authenticated_browser": {
+    "milestone": "2.18–2.21",
+    "status": "passed",
+    "page_errors": 0,
+    "downloads": 9,
+    "service_readback_in_restored_reader": true
+  },
+  "source_artifact_identity": "Final ZIP SHA-256 and detached snapshot commit are kept next to the ZIP to avoid a self-referential checksum.",
+  "human_participants": 0,
+  "published_release": false,
+  "full_non_wechat": {
+    "frontend": 125,
+    "backend": 884,
+    "failures": 0,
+    "skipped_selected": 0,
+    "excluded_files": 33,
+    "excluded_node_groups": 2,
+    "postgres": "16.15"
+  }
+}

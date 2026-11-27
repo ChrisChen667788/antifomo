@@ -13,6 +13,7 @@ from app.schemas.workbuddy import (
 )
 from app.services.task_runtime import create_and_execute_task
 from app.services.user_context import ensure_demo_user
+from app.services.commercial_identity import reject_legacy_team_route
 from app.services.workbuddy_adapter import (
     dispatch_workbuddy_callback,
     probe_official_gateway,
@@ -20,7 +21,7 @@ from app.services.workbuddy_adapter import (
 )
 
 
-router = APIRouter(prefix="/api/workbuddy", tags=["workbuddy"])
+router = APIRouter(prefix="/api/workbuddy", tags=["workbuddy"], dependencies=[Depends(reject_legacy_team_route)])
 settings = get_settings()
 
 
@@ -78,6 +79,7 @@ async def workbuddy_webhook(
     request: Request,
     db: Session = Depends(get_db),
 ) -> WorkBuddyWebhookResponse:
+    reject_legacy_team_route()
     ensure_demo_user(db)
 
     raw_body = await request.body()

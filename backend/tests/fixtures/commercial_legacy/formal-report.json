@@ -1,0 +1,29 @@
+{
+  "generated_at": "2026-11-01T09:00:00Z",
+  "keyword": "港口设备巡检数字化",
+  "research_focus": "比较设备巡检与数据治理的投入顺序",
+  "report_title": "设备巡检平台采购研究（合成兼容样本）",
+  "executive_summary": "演练公告载明，海岬港务集团采购设备巡检平台，需要核对接口、资产清单和上线窗口。",
+  "consulting_angle": "先访谈安全生产部，确认设备编码、缺陷处置流程和验收口径。",
+  "target_accounts": ["海岬港务集团有限公司"],
+  "target_departments": ["安全生产部", "信息中心"],
+  "public_contact_channels": ["演练采购公告 https://procurement.example.invalid/cases/PORT-26"],
+  "budget_signals": ["采购公告列明预算 125 万元，包含接口配置与运维移交。"],
+  "tender_timeline": ["澄清截止 2026-11-07，投标截止 2026-11-20，均为演练日期。"],
+  "ecosystem_partners": ["海岬设备服务有限公司"],
+  "sections": [
+    {"title": "预算与采购", "items": ["演练项目预算 125 万元。"], "evidence_links": [{"title": "PORT-26 采购公告", "url": "https://procurement.example.invalid/cases/PORT-26", "source_tier": "official", "anchor_text": "预算上限与报名程序"}]},
+    {"title": "拜访准备", "items": ["首次拜访确认资产清单及验收接口人。"]}
+  ],
+  "source_count": 2, "evidence_density": "high", "source_quality": "high",
+  "sources": [
+    {"title":"PORT-26 合成公告","url":"https://procurement.example.invalid/cases/PORT-26","domain":"procurement.example.invalid","snippet":"海岬港务集团有限公司，设备巡检，预算125万元。","search_query":"设备巡检采购公告","source_type":"government","content_status":"extracted","source_tier":"official","source_origin":"user_supplied"},
+    {"title":"PORT-26 合成澄清","url":"https://procurement.example.invalid/cases/PORT-26/correction","domain":"procurement.example.invalid","snippet":"澄清截止与投标截止分列。","search_query":"设备巡检更正","source_type":"government","content_status":"extracted","source_tier":"official","source_origin":"user_supplied"}
+  ],
+  "research_scope_contract": {"keyword":"港口设备巡检数字化","research_focus":"相关行业研究","research_mode":"deep","task_type":"industry_research","regions":["演练区域"],"industries":["交通运输"],"status":"ready"},
+  "research_evidence_gate": {"enforced":true,"status":"evidence_ready","passed":true,"formal_report_allowed":true,"accepted_source_count":2},
+  "research_citation_gate": {"enforced":true,"status":"pass","passed":true,"claim_count":1,"supported_claim_count":1},
+  "research_entity_authenticity_gate": {"enforced":true,"status":"pass","passed":true},
+  "report_readiness": {"status":"ready","score":90,"actionable":true,"evidence_gate_passed":true},
+  "source_diagnostics": {"official_source_ratio":1.0}
+}

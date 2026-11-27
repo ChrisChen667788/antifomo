@@ -1,0 +1,125 @@
+{
+  "environment": "loopback authenticated disposable rehearsal",
+  "version": "2.36.1",
+  "journeys": [
+    {
+      "target": "02",
+      "activations_to_source": 3,
+      "full_text_extra": 1,
+      "lot_to_full_text_ms": 641,
+      "pinned_source_render_ms": 48,
+      "full_text_render_ms": 45,
+      "source_http_to_headers_ms": 6
+    },
+    {
+      "target": "02",
+      "activations_to_source": 3,
+      "full_text_extra": 1,
+      "lot_to_full_text_ms": 591,
+      "pinned_source_render_ms": 46,
+      "full_text_render_ms": 48,
+      "source_http_to_headers_ms": 14
+    },
+    {
+      "target": "02",
+      "activations_to_source": 3,
+      "full_text_extra": 1,
+      "lot_to_full_text_ms": 578,
+      "pinned_source_render_ms": 48,
+      "full_text_render_ms": 29,
+      "source_http_to_headers_ms": 4
+    }
+  ],
+  "viewport_checks": [
+    {
+      "width": 1440,
+      "scroll_width": 1440,
+      "heading_y": 112,
+      "action_y": 324.984375,
+      "height": 900,
+      "theme": "light"
+    },
+    {
+      "width": 1280,
+      "scroll_width": 1280,
+      "heading_y": 112,
+      "action_y": 320.390625,
+      "height": 800,
+      "theme": "dark"
+    },
+    {
+      "width": 390,
+      "scroll_width": 390,
+      "heading_y": 133,
+      "action_y": 372.390625,
+      "height": 844,
+      "theme": "light"
+    }
+  ],
+  "mobile_lot_actions": [
+    {
+      "package": "01",
+      "left": 295.625,
+      "right": 355.625,
+      "height": 44,
+      "table_width": 332,
+      "table_viewport": 332
+    },
+    {
+      "package": "02",
+      "left": 295.625,
+      "right": 355.625,
+      "height": 44,
+      "table_width": 332,
+      "table_viewport": 332
+    }
+  ],
+  "radar_return": true,
+  "keyboard": {
+    "queue_to_pinned_source": true,
+    "escape_restores_focus": true
+  },
+  "reflow_640_css_px": true,
+  "classic_readback": true,
+  "local_selection": {
+    "rows": 100,
+    "n": 30,
+    "alternating_ab": 20,
+    "wrong": 0,
+    "median_ms": 33,
+    "p95_ms": 34,
+    "samples_ms": [
+      16,
+      33,
+      33,
+      33,
+      33,
+      33,
+      33,
+      33,
+      34,
+      33,
+      33,
+      33,
+      33,
+      33,
+      33,
+      33,
+      33,
+      33,
+      33,
+      34,
+      33,
+      33,
+      33,
+      33,
+      33,
+      33,
+      33,
+      33,
+      33,
+      33
+    ]
+  },
+  "page_errors": 0
+}

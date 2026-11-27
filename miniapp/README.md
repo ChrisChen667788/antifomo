@@ -2,14 +2,14 @@
 
 原生微信小程序版本路径：
 
-`/Users/chenhaorui/PyCharmMiscProject/.idea/anti-fomo-demo/miniapp`
+`./miniapp`
 
 ## 在微信开发者工具中运行
 
 1. 启动后端（必须，真机预览请确保监听局域网）：
 
 ```bash
-cd /Users/chenhaorui/PyCharmMiscProject/.idea/anti-fomo-demo
+cd .
 npm run demo:backend
 ```
 

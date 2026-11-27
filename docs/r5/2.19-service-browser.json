@@ -1,0 +1,18 @@
+{
+  "case_opened": true,
+  "queue_mine_closed_filters_verified": true,
+  "queue_targeted_nondefault_case": true,
+  "closure_events": 2,
+  "reopen_count": 1,
+  "sla_unknown_preserved": true,
+  "mobile_width": 390,
+  "offline_posts": 0,
+  "local_note_submitted_after_reconnect": true,
+  "delivery_assigned_to_service": true,
+  "second_role_approved_experience": true,
+  "sales_accepted_new_opportunity": true,
+  "unknown_renewal_date_preserved": true,
+  "approved_experience_visible_after_new_login": true,
+  "natural_customer_incidents": 0,
+  "page_errors": 0
+}

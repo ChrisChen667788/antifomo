@@ -1,0 +1,375 @@
+.cu-desk,
+.cu-dossier {
+  min-width: 0;
+  color: var(--work-text);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.cu-desk-head,
+.cu-desk-controls,
+.cu-desk-views {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.cu-desk-head {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.cu-desk-head h2,
+.cu-desk-section h3,
+.cu-dossier-side h3 {
+  font-size: 17px;
+  font-weight: 650;
+  margin: 0;
+}
+.cu-desk-head h2 small {
+  margin-inline-start: 9px;
+}
+.cu-desk small,
+.cu-dossier small,
+.cu-object-id {
+  color: var(--work-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.cu-object-id {
+  display: block;
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.cu-desk .cu-desk-views {
+  border-bottom: 1px solid var(--work-border);
+  gap: 4px;
+  padding: 0 0 6px;
+}
+.cu-desk .cu-desk-views button {
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--work-body);
+  min-height: 34px;
+}
+.cu-desk .cu-desk-views button[aria-pressed="true"] {
+  color: var(--work-accent);
+  background: var(--work-selected);
+  border-color: var(--work-border);
+}
+.cu-desk-views button span {
+  margin-inline-start: 6px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.cu-desk-controls {
+  padding: 10px 0;
+  gap: 8px 16px;
+  color: var(--work-body);
+}
+.cu-desk-controls label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.cu-desk-controls select {
+  padding: 4px 5px;
+  border: 1px solid var(--work-border-strong);
+  border-radius: 3px;
+  background: var(--work-surface);
+  color: var(--work-text);
+  max-width: 12rem;
+}
+.cu-desk-controls small {
+  margin-inline-start: auto;
+}
+.cu-ledger {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+}
+.cu-ledger th,
+.cu-ledger td {
+  text-align: left;
+  vertical-align: middle;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--work-border);
+  overflow-wrap: anywhere;
+}
+.cu-ledger thead th {
+  background: var(--work-inset);
+  border-top: 1px solid var(--work-border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--work-muted);
+}
+.cu-ledger tr[data-selected="true"] {
+  background: var(--work-selected);
+}
+.cu-ledger tr[data-selected="true"] > th:first-child {
+  box-shadow: inset 2px 0 var(--work-accent);
+}
+.cu-ledger small,
+.cu-ledger .cu-citation {
+  display: block;
+}
+.cu-ledger small {
+  margin-top: 2px;
+}
+.cu-ledger tbody th {
+  font-weight: 600;
+}
+.cu-ledger th:first-child {
+  width: 29%;
+}
+.cu-ledger th:nth-child(2) {
+  width: 9%;
+}
+.cu-ledger th:nth-child(3) {
+  width: 27%;
+}
+.cu-ledger th:nth-child(4) {
+  width: 10%;
+}
+.cu-ledger th:nth-child(5) {
+  width: 15%;
+}
+.cu-ledger .cu-text-action {
+  font-size: 13px;
+}
+.cu-ledger time,
+.cu-dossier time {
+  font-variant-numeric: tabular-nums;
+}
+.cu-record-link,
+.cu-citation {
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  line-height: 1.5;
+}
+.cu-record-link {
+  font: inherit;
+  color: var(--work-text);
+  overflow-wrap: anywhere;
+}
+.cu-record-link:hover,
+.cu-citation:hover {
+  color: var(--work-accent);
+  text-decoration: underline;
+}
+.cu-citation {
+  font-size: 12px;
+  color: var(--work-accent);
+  font-weight: 500;
+  min-height: 26px;
+}
+.cu-desk-section {
+  border-top: 1px solid var(--work-border);
+  margin-top: 22px;
+  padding: 18px 0 4px;
+}
+.cu-desk-section ol,
+.cu-desk-section ul {
+  padding: 0;
+  list-style: none;
+  margin: 8px 0 0;
+}
+.cu-desk-section li {
+  padding: 7px 0;
+}
+.cu-desk-section li small {
+  display: block;
+}
+.cu-desk-section li time,
+.cu-desk-section li span {
+  margin-right: 0.8em;
+  color: var(--work-body);
+}
+.cu-desk-section li strong {
+  margin-right: 0.5em;
+}
+.cu-desk-section summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.cu-dossier {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 25%);
+  gap: 24px;
+}
+.cu-dossier.cu-with-evidence {
+  grid-template-columns: minmax(0, 1fr) minmax(265px, 34%);
+}
+.cu-dossier-side {
+  border-left: 1px solid var(--work-border);
+  padding: 4px 0 0 18px;
+  min-width: 0;
+}
+.cu-dossier-side dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 12px;
+  margin: 12px 0 24px;
+}
+.cu-dossier-side dt {
+  color: var(--work-muted);
+}
+.cu-dossier-side dd {
+  overflow-wrap: anywhere;
+}
+.cu-dossier-side > .cu-text-action {
+  display: block;
+}
+.cu-lots thead th:nth-child(1) {
+  width: 48%;
+}
+.cu-lots thead th:nth-child(2) {
+  width: 23%;
+}
+.cu-lots thead th:nth-child(3) {
+  width: 13%;
+}
+.cu-lots thead th:nth-child(4) {
+  width: 16%;
+}
+.cu-lots td,
+.cu-lots th {
+  padding: 12px 7px;
+  vertical-align: top;
+}
+.cu-lot-key {
+  display: inline-block;
+  border: 1px solid var(--work-border-strong);
+  padding: 0 4px;
+  border-radius: 3px;
+  font-size: 12px;
+}
+.cu-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--work-body);
+}
+.cu-state::before {
+  content: "";
+  display: inline-block;
+  border-radius: 50%;
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  flex: none;
+}
+.cu-state[data-tone="warning"] {
+  color: var(--work-warning);
+}
+.cu-with-evidence .cu-dossier-side aside {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.cu-dossier-work {
+  min-width: 0;
+}
+@media (max-width: 1100px) {
+  .cu-dossier,
+  .cu-dossier.cu-with-evidence {
+    grid-template-columns: 1fr;
+  }
+  .cu-dossier-side {
+    border: 0;
+    border-top: 1px solid var(--work-border);
+    padding: 14px 0;
+  }
+  .cu-with-evidence .cu-dossier-work {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .cu-desk-controls {
+    gap: 6px;
+  }
+  .cu-desk-controls small {
+    margin: 0;
+  }
+  .cu-ledger,
+  .cu-ledger tbody {
+    display: block;
+  }
+  .cu-ledger thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .cu-ledger tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(96px, 35%);
+    padding: 10px 0;
+    border-bottom: 1px solid var(--work-border);
+    gap: 4px 8px;
+  }
+  .cu-ledger tbody th,
+  .cu-ledger tbody td {
+    width: auto !important;
+    border: 0;
+    padding: 0 4px;
+  }
+  .cu-ledger tbody th {
+    grid-column: 1/-1;
+  }
+  .cu-ledger td[data-label]::before {
+    content: attr(data-label) " ";
+    color: var(--work-muted);
+    font-size: 12px;
+  }
+  .cu-ledger .cu-queue-action,
+  .cu-ledger .cu-queue-basis td {
+    grid-column: 1/-1;
+  }
+  .cu-lots tbody th {
+    grid-column: 1/2;
+    grid-row: 1/3;
+  }
+  .cu-lots td[data-label="资格与时点"] {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .cu-lots td[data-label="资格与时点"]::before,
+  .cu-ledger td[data-label="办理"]::before {
+    content: none;
+  }
+  .cu-lots td[data-label="办理"] {
+    grid-column: 2;
+    grid-row: 2/4;
+    align-self: end;
+  }
+  .cu-desk button,
+  .cu-dossier button,
+  .cu-desk select {
+    min-height: 44px;
+  }
+  .cu-with-evidence .cu-dossier-side {
+    border: 0;
+  }
+}
+.cu-queue-action[data-blocked="true"] {
+  color: var(--work-warning);
+}
+.cu-queue-pages {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 10px;
+  color: var(--work-muted);
+  font-size: 13px;
+}
+.cu-queue-pages span { margin-right: auto; }
+.cu-queue-pages button:disabled { color: var(--work-muted); opacity: 0.65; }

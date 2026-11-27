@@ -1,0 +1,1399 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'"
+    />
+    <title>港区智能巡检改造 · Anti-FOMO 设计评审</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: light dark;
+        --page: light-dark(#f5f7fb, #10151c);
+        --paper: light-dark(#fff, #171e27);
+        --rail: light-dark(#f9fafc, #131922);
+        --text: light-dark(#172a42, #e6edf6);
+        --body: light-dark(#344861, #d1dbe7);
+        --muted: light-dark(#52647a, #a9b7c8);
+        --line: light-dark(#d9e1eb, #34404e);
+        --soft: light-dark(#f3f6fa, #222c37);
+        --brand: light-dark(#194fb3, #a3c4ff);
+        --selected: light-dark(#e7effc, #223653);
+        --warn: light-dark(#885000, #f6c779);
+        --warm: light-dark(#fff3dc, #372e1e);
+        --good: light-dark(#216848, #94dab6);
+        --green-bg: light-dark(#eaf6ef, #1e352b);
+        --filled: light-dark(#2058bf, #accbff);
+        --on-fill: light-dark(white, #101d32);
+        --overlay: light-dark(#152a4440, #04070c99);
+      }
+      body {
+        margin: 0;
+        font:
+          14px/1.55 system-ui,
+          -apple-system,
+          "PingFang SC",
+          "Microsoft Yahei",
+          sans-serif;
+        color: var(--text);
+        background: var(--page);
+        -webkit-font-smoothing: antialiased;
+      }
+      button,
+      a,
+      input,
+      select {
+        font: inherit;
+      }
+      button,
+      a {
+        touch-action: manipulation;
+      }
+      button {
+        color: inherit;
+        cursor: pointer;
+      }
+      a {
+        color: var(--brand);
+        text-decoration: none;
+      }
+      a:focus-visible,
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid var(--brand);
+        outline-offset: 3px;
+      }
+      button:disabled {
+        cursor: default;
+      }
+      svg.ic {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.65;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      .i14 svg {
+        width: 14px;
+        height: 14px;
+      }
+      .i16 svg {
+        width: 16px;
+        height: 16px;
+      }
+      .shell {
+        display: grid;
+        grid-template-columns: 204px minmax(0, 1fr);
+        min-height: 100vh;
+      }
+      .rail {
+        background: var(--rail);
+        border-right: 1px solid var(--line);
+        padding: 25px 15px;
+        display: flex;
+        flex-direction: column;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+      }
+      .brand {
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.8px;
+        padding: 0 8px;
+      }
+      .brandmark {
+        display: grid;
+        place-items: center;
+        background: #235cc6;
+        color: white;
+        border-radius: 8px;
+        width: 31px;
+        height: 31px;
+      }
+      .brandmark svg {
+        width: 22px;
+        height: 22px;
+        stroke-width: 1.8;
+      }
+      .rail-head {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 35px 10px 7px;
+      }
+      .rail nav a,
+      .recent a {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        min-height: 39px;
+        padding: 7px 12px;
+        margin: 3px 0;
+        border-radius: 6px;
+        color: var(--body);
+        font-weight: 530;
+      }
+      .rail a:hover {
+        background: var(--soft);
+      }
+      .rail a[aria-current="page"] {
+        color: var(--brand);
+        background: var(--selected);
+        font-weight: 650;
+      }
+      .recent a {
+        font-size: 13px;
+      }
+      .recent .ic {
+        width: 14px;
+      }
+      .foot {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: auto;
+        border-top: 1px solid var(--line);
+        padding: 15px 6px 0;
+      }
+      .foot small,
+      .sub {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .avatar {
+        width: 30px;
+        height: 30px;
+        background: var(--selected);
+        color: var(--brand);
+        border-radius: 50%;
+        display: inline-grid;
+        place-items: center;
+        font-size: 12px;
+        font-weight: 650;
+      }
+      header.top {
+        height: 57px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 clamp(18px, 3.1vw, 54px);
+        gap: 15px;
+        background: var(--paper);
+        border-bottom: 1px solid var(--line);
+      }
+      .crumb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .crumb .ic {
+        width: 12px;
+        height: 12px;
+      }
+      .demo {
+        font-size: 12px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .mobile-nav {
+        display: none;
+      }
+      .main {
+        padding: 28px clamp(18px, 3.1vw, 54px) 42px;
+        max-width: 1600px;
+        margin: auto;
+      }
+      .back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        margin-bottom: 12px;
+      }
+      .recordhead {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+      }
+      .record-icon {
+        width: 46px;
+        height: 46px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        color: var(--brand);
+        background: var(--paper);
+      }
+      .record-icon .ic {
+        width: 25px;
+        height: 25px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(24px, 2.3vw, 33px);
+        letter-spacing: -0.045em;
+        font-weight: 670;
+        line-height: 1.26;
+      }
+      h2 {
+        font-size: 17px;
+        letter-spacing: -0.025em;
+      }
+      h3 {
+        font-size: 15px;
+        line-height: 1.45;
+      }
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px 20px;
+        align-items: center;
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 16px;
+      }
+      .meta span {
+        display: inline-flex;
+        gap: 7px;
+        align-items: center;
+      }
+      .meta strong {
+        font-weight: 570;
+        color: var(--text);
+      }
+      .id {
+        font:
+          12px ui-monospace,
+          monospace;
+        letter-spacing: 0.015em;
+      }
+      .tabs {
+        display: flex;
+        gap: 26px;
+        border-bottom: 1px solid var(--line);
+        margin: 18px 0 20px;
+        overflow: auto;
+        white-space: nowrap;
+      }
+      .tabs a {
+        color: var(--muted);
+        padding: 10px 1px 12px;
+        border-bottom: 3px solid transparent;
+        font-weight: 570;
+      }
+      .tabs a[aria-current="page"] {
+        color: var(--brand);
+        border-color: var(--brand);
+        font-weight: 680;
+      }
+      .tabs a:hover,
+      .text:hover,
+      .back:hover,
+      .table a:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .panel {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        min-width: 0;
+      }
+      .ph {
+        padding: 17px 19px 13px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .pbody {
+        padding: 0 19px 18px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.75fr) minmax(250px, 0.85fr);
+        gap: 16px;
+        align-items: start;
+      }
+      .stack {
+        display: grid;
+        gap: 16px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .spread {
+        justify-content: space-between;
+      }
+      .secondary {
+        color: var(--muted);
+      }
+      .small {
+        font-size: 12px;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        white-space: nowrap;
+        border-radius: 4px;
+        padding: 2px 7px;
+        font-size: 12px;
+        font-weight: 580;
+        background: var(--soft);
+        color: var(--muted);
+      }
+      .pill .ic {
+        width: 13px;
+        height: 13px;
+        stroke-width: 1.8;
+      }
+      .pill.warn {
+        background: var(--warm);
+        color: var(--warn);
+      }
+      .pill.info {
+        background: var(--selected);
+        color: var(--brand);
+      }
+      .pill.good {
+        background: var(--green-bg);
+        color: var(--good);
+      }
+      .btn,
+      .text,
+      .close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 34px;
+        padding: 5px 11px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--paper);
+        color: var(--body);
+        font-size: 13px;
+        font-weight: 550;
+      }
+      .btn:hover,
+      .close:hover {
+        background: var(--soft);
+      }
+      .primary {
+        background: var(--filled);
+        border-color: var(--filled);
+        color: var(--on-fill);
+      }
+      .primary:hover {
+        filter: brightness(0.92);
+        background: var(--filled);
+      }
+      .text {
+        background: transparent;
+        border: 0;
+        color: var(--brand);
+        padding: 2px 0;
+      }
+      .attention {
+        padding: 15px 19px;
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        border-left: 3px solid var(--warn);
+        margin-bottom: 16px;
+      }
+      .attention .mainwarn {
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        color: var(--warn);
+        background: var(--warm);
+        border-radius: 7px;
+      }
+      .attention .action {
+        margin-left: auto;
+      }
+      .table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        text-align: left;
+      }
+      .table td,
+      .table th {
+        padding: 11px 14px;
+        border-top: 1px solid var(--line);
+      }
+      .table th {
+        font-size: 12px;
+        background: var(--soft);
+        font-weight: 530;
+        color: var(--muted);
+      }
+      .table td:first-child,
+      .table th:first-child {
+        padding-left: 19px;
+      }
+      .table td:last-child,
+      .table th:last-child {
+        padding-right: 19px;
+      }
+      .table tr:last-child td:first-child {
+        border-bottom-left-radius: 10px;
+      }
+      .table tr:last-child td:last-child {
+        border-bottom-right-radius: 10px;
+      }
+      .table td strong {
+        display: block;
+        font-size: 14px;
+        font-weight: 590;
+      }
+      .table .text {
+        font-size: 12px;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      .lotno {
+        font-size: 12px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .log {
+        padding: 1px 19px 16px;
+      }
+      .entry {
+        display: grid;
+        grid-template-columns: 48px 13px 1fr;
+        gap: 8px;
+        position: relative;
+        padding: 6px 0;
+      }
+      .entry > time {
+        font-size: 12px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .dot {
+        border: 2px solid var(--line);
+        background: var(--paper);
+        width: 9px;
+        height: 9px;
+        border-radius: 100%;
+        margin-top: 6px;
+        position: relative;
+      }
+      .entry + .entry .dot:before {
+        content: "";
+        position: absolute;
+        bottom: 8px;
+        height: 37px;
+        border-left: 1px solid var(--line);
+        left: 2px;
+      }
+      .entry p {
+        color: var(--body);
+        font-size: 13px;
+      }
+      .entry .sub {
+        margin-top: 2px;
+      }
+      .sideitem {
+        padding: 15px 0;
+        border-top: 1px solid var(--line);
+      }
+      .sideitem:first-child {
+        border-top: 0;
+        padding-top: 2px;
+      }
+      .sideitem:last-child {
+        padding-bottom: 0;
+      }
+      .sideitem p,
+      .desc {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 5px 0 8px;
+      }
+      .details {
+        margin: 0;
+        display: grid;
+        grid-template-columns: 100px 1fr;
+        gap: 8px 12px;
+        font-size: 13px;
+      }
+      .details dt {
+        color: var(--muted);
+      }
+      .details dd {
+        margin: 0;
+      }
+      .headline {
+        margin: 5px 0 19px;
+      }
+      .list-action {
+        width: 100%;
+        border: 0;
+        background: none;
+        text-align: left;
+        color: var(--brand);
+        padding: 0;
+        font-weight: 590;
+      }
+      dialog {
+        color: var(--text);
+        background: var(--paper);
+        border: 0;
+        padding: 0;
+        width: min(505px, 100%);
+        max-width: 100%;
+        height: 100dvh;
+        max-height: 100dvh;
+        margin: 0 0 0 auto;
+        box-shadow: -12px 0 34px var(--overlay);
+      }
+      dialog::backdrop {
+        background: var(--overlay);
+      }
+      .drawerhead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        border-bottom: 1px solid var(--line);
+        padding: 18px 23px;
+      }
+      .drawerhead h2 {
+        font-size: 17px;
+      }
+      .close {
+        padding: 6px;
+      }
+      .drawbody {
+        padding: 23px;
+      }
+      .drawbody h3 {
+        font-size: 18px;
+        margin: 14px 0 12px;
+      }
+      .quote {
+        border-left: 3px solid var(--brand);
+        background: var(--soft);
+        padding: 15px;
+        margin: 20px 0;
+        font-size: 15px;
+        line-height: 1.75;
+      }
+      .drawbody .details {
+        margin-top: 20px;
+      }
+      .notebox {
+        padding: 14px;
+        background: var(--soft);
+        border-radius: 6px;
+      }
+      .checks {
+        display: grid;
+        gap: 0;
+        margin: 12px 0;
+      }
+      .checks label {
+        display: flex;
+        gap: 9px;
+        align-items: flex-start;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--filled);
+        margin-top: 3px;
+      }
+      .toast:not(:empty) {
+        position: fixed;
+        bottom: 22px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--text);
+        color: var(--paper);
+        padding: 10px 17px;
+        border-radius: 6px;
+        z-index: 5;
+        max-width: 88%;
+      }
+      .skip {
+        position: absolute;
+        left: -9999px;
+      }
+      .skip:focus {
+        left: 12px;
+        top: 8px;
+        z-index: 8;
+        background: var(--paper);
+        padding: 8px;
+      }
+      .mobile-title {
+        display: none;
+      }
+      @media (max-width: 1030px) {
+        .shell {
+          grid-template-columns: 174px minmax(0, 1fr);
+        }
+        .grid {
+          grid-template-columns: minmax(0, 1.4fr) minmax(225px, 0.8fr);
+        }
+        .main {
+          padding-left: 22px;
+          padding-right: 22px;
+        }
+        .tabs {
+          gap: 20px;
+        }
+        .table td,
+        .table th {
+          padding: 10px;
+        }
+      }
+      @media (max-width: 830px) {
+        .shell {
+          display: block;
+        }
+        .rail {
+          display: none;
+        }
+        header.top {
+          padding: 0 15px;
+        }
+        .mobile-nav {
+          display: flex;
+          gap: 12px;
+          font-size: 12px;
+        }
+        .crumb {
+          display: none;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .main {
+          padding: 17px 15px 34px;
+        }
+        .ph {
+          padding: 15px 15px 12px;
+        }
+        .pbody {
+          padding: 0 15px 15px;
+        }
+        .attention {
+          align-items: flex-start;
+          flex-wrap: wrap;
+        }
+        .attention .action {
+          margin: 2px 0 0;
+        }
+        .tabs {
+          gap: 14px;
+          font-size: 13px;
+        }
+        .record-icon {
+          width: 37px;
+          height: 37px;
+        }
+        .meta {
+          gap: 5px 13px;
+        }
+        .demo {
+          font-size: 11px;
+        }
+        .table th,
+        .table td {
+          padding: 8px;
+        }
+        .table td:first-child,
+        .table th:first-child {
+          padding-left: 12px;
+        }
+        .table td:last-child,
+        .table th:last-child {
+          padding-right: 12px;
+        }
+        .table .optional {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          scroll-behavior: auto !important;
+        }
+      }
+      dialog {
+        position: fixed;
+        inset: 0 0 0 auto;
+        z-index: 8;
+      }
+      @media (min-width: 960px) {
+        dialog {
+          width: 410px;
+          border-left: 1px solid var(--line);
+          box-shadow: none;
+        }
+        .shell:has(~ dialog[open]) {
+          margin-right: 410px;
+          grid-template-columns: 194px minmax(0, 1fr);
+        }
+        .shell:has(~ dialog[open]) .grid {
+          grid-template-columns: 1fr;
+        }
+        .shell:has(~ dialog[open]) .main {
+          padding-inline: 20px;
+        }
+        .shell:has(~ dialog[open]) .attention {
+          align-items: flex-start;
+          flex-wrap: wrap;
+        }
+      }
+      .subnav {
+        display: inline-flex;
+        margin-bottom: 14px;
+        padding: 3px;
+        gap: 2px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: var(--soft);
+      }
+      .subnav-link {
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 13px;
+        font-weight: 550;
+        color: var(--muted);
+      }
+      .subnav-link[aria-current="page"] {
+        color: var(--brand);
+        background: var(--paper);
+        box-shadow: 0 0 0 1px var(--line);
+      }
+      @media (min-width: 960px) and (max-width: 1150px) {
+        .shell:has(~ dialog[open]) .rail {
+          display: none;
+        }
+        .shell:has(~ dialog[open]) {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .shell:has(~ dialog[open]) .mobile-nav {
+          display: flex;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#content" id="skip">跳到工作内容</a>
+    <div class="shell">
+      <aside class="rail">
+        <div class="brand">
+          <span class="brandmark" data-icon="radar"></span>Anti-FOMO
+        </div>
+        <div class="rail-head">商业工作台</div>
+        <nav aria-label="工作台">
+          <a href="#queue" data-nav="queue"><i data-icon="queue"></i>工作队列</a
+          ><a href="#deals" data-nav="deals"
+            ><i data-icon="brief"></i>商机名单</a
+          >
+        </nav>
+        <div class="rail-head">最近查看</div>
+        <div class="recent">
+          <a href="#overview" data-nav="record"
+            ><i data-icon="file"></i>港区智能巡检改造</a
+          >
+        </div>
+        <div class="foot">
+          <span class="avatar">林</span>
+          <div><strong>林岚</strong><small>方案架构师 · 售前</small></div>
+        </div>
+      </aside>
+      <div>
+        <header class="top">
+          <div id="crumb" class="crumb"></div>
+          <nav class="mobile-nav" aria-label="工作台">
+            <a href="#queue">工作队列</a><a href="#deals">商机名单</a>
+          </nav>
+          <span class="demo">2.36.1 交互样稿 · 合成数据</span>
+        </header>
+        <main class="main" id="content" tabindex="-1"></main>
+      </div>
+    </div>
+    <dialog id="drawer" aria-labelledby="drawer-title">
+      <div class="drawerhead">
+        <h2 id="drawer-title">证据原文</h2>
+        <button class="close" id="close" aria-label="关闭证据侧栏">
+          <i data-icon="close"></i>
+        </button>
+      </div>
+      <div class="drawbody" id="drawbody"></div>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script>
+      const paths = {
+        radar: "M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 12l8-8",
+        queue: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+        brief: "M3 7h18v14H3zM8 7V3h8v4M3 12h18M10 12v3h4v-3",
+        file: "M5 3h10l4 4v14H5zM14 3v5h5M8 13h8M8 17h5",
+        right: "m9 6 6 6-6 6",
+        back: "m12 6-6 6 6 6M6 12h13",
+        warn: "m12 3 10 18H2zM12 9v5M12 17h.01",
+        stop: "M4 12a8 8 0 1 0 16 0 8 8 0 0 0-16 0M8 12h8",
+        todo: "M5 4h14v16H5zM9 8h6M9 12h6",
+        clock: "M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0M12 7v5l4 2",
+        link: "M9 15l6-6M7 11l-2 2a4 4 0 0 0 6 6l2-2M17 13l2-2a4 4 0 0 0-6-6l-2 2",
+        close: "M6 6l12 12M18 6 6 18",
+        check: "m4 12 5 5L20 6",
+        building: "M4 21V5l11-2v18M15 9h5v12M2 21h20M8 8h2m-2 4h2m-2 4h2",
+      };
+      const icon = (name) =>
+        '<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="' +
+        paths[name] +
+        '"/></svg>';
+      document
+        .querySelectorAll("[data-icon]")
+        .forEach((e) =>
+          e.replaceChildren(
+            document
+              .createRange()
+              .createContextualFragment(icon(e.dataset.icon)),
+          ),
+        );
+      const name = "港区智能巡检改造",
+        tabs = {
+          overview: "概览与行动",
+          presales: "售前与投标",
+          service: "交付与服务",
+          history: "资料与历史",
+        },
+        docData = {
+          cancellation: {
+            title: "01 包终止公告",
+            rev: "第 2 版",
+            where: "项目公告 · 01 包",
+            page: "第 1 页，公告事项",
+            quote:
+              "本次港区智能巡检改造项目 01 包设备采购终止。其余标包按各自采购文件执行。",
+            meaning: "01 包停止办理。此次变更不影响 02 包。",
+          },
+          eligibility: {
+            title: "02 包采购文件",
+            rev: "第 1 版",
+            where: "采购公告 · 02 包",
+            page: "第 6 页，资格条款 3.2",
+            quote:
+              "投标人须提交制造商签署的供应商授权书，并在授权书上注明本项目名称、标包号与授权期限。",
+            meaning:
+              "当前档案只有合作说明。须取得面向 02 包的供应商授权书并完成独立复核，才能重新研判投标。",
+          },
+        };
+      let lastList = "deals",
+        checkState = [false, false],
+        actionSaved = false,
+        toastTimer;
+      const main = document.getElementById("content"),
+        drawer = document.getElementById("drawer");
+      function pill(text, kind, which) {
+        return (
+          '<span class="pill ' + kind + '">' + icon(which) + text + "</span>"
+        );
+      }
+      function evidence(key, text) {
+        return (
+          '<button class="text i14" data-doc="' +
+          key +
+          '">' +
+          icon("file") +
+          text +
+          "</button>"
+        );
+      }
+      function panel(title, body, header = "") {
+        return (
+          '<section class="panel"><div class="ph"><h2>' +
+          title +
+          "</h2>" +
+          header +
+          "</div>" +
+          body +
+          "</section>"
+        );
+      }
+      function actLink(url, label, style = "btn") {
+        return '<a class="' + style + '" href="#' + url + '">' + label + "</a>";
+      }
+      function statusNeeded() {
+        return pill("待补证", "warn", "warn");
+      }
+      function titleBlock() {
+        return (
+          actLink(
+            lastList,
+            "" +
+              icon("back") +
+              "返回" +
+              (lastList === "queue" ? "工作队列" : "商机名单"),
+            "back i14",
+          ) +
+          '<div class="recordhead"><div class="record-icon">' +
+          icon("brief") +
+          "</div><h1>" +
+          name +
+          '</h1></div><div class="meta"><span class="id">OPP-0268</span><span>' +
+          icon("building") +
+          '东湾港运营公司</span><span>商机阶段 <strong>方案验证</strong></span><span>负责人 <strong>陈淮</strong></span></div><nav class="tabs" aria-label="商机视图">' +
+          Object.entries(tabs)
+            .map(
+              ([k, v]) =>
+                '<a href="#' +
+                k +
+                '" ' +
+                (section() === k ? 'aria-current="page"' : "") +
+                ">" +
+                v +
+                "</a>",
+            )
+            .join("") +
+          "</nav>"
+        );
+      }
+      function lotTable() {
+        return (
+          '<div class="scroll"><table class="table"><thead><tr><th scope="col">标包</th><th scope="col">当前判断</th><th scope="col" class="optional">经办人</th><th scope="col">原文</th></tr></thead><tbody><tr><td><span class="lotno">01 包</span><strong>巡检设备采购</strong></td><td>' +
+          pill("已终止", "", "stop") +
+          '</td><td class="optional">陈淮</td><td>' +
+          evidence("cancellation", "终止公告") +
+          '</td></tr><tr><td><span class="lotno">02 包</span><strong>巡检平台集成</strong></td><td>' +
+          statusNeeded() +
+          '</td><td class="optional">林岚</td><td>' +
+          evidence("eligibility", "资格条款") +
+          "</td></tr></tbody></table></div>"
+        );
+      }
+      function timeline() {
+        const entries = [
+          ...(actionSaved
+            ? [["本次", "已记录首访跟进", "林岚 · 核实供应商授权书"]]
+            : []),
+          ["11/27", "02 包资格核查发现材料缺口", "林岚 · 供应商授权书缺失"],
+          ["11/26", "01 包终止公告已登记", "陈淮 · 东湾港运营公司"],
+          ["11/25", "建立商机并指定售前负责人", "陈淮 · 林岚接手方案核查"],
+        ];
+        return (
+          '<div class="log">' +
+          entries
+            .map(
+              ([d, v, u]) =>
+                '<div class="entry"><time>' +
+                d +
+                '</time><span class="dot"></span><div><p>' +
+                v +
+                '</p><span class="sub">' +
+                u +
+                "</span></div></div>",
+            )
+            .join("") +
+          "</div>"
+        );
+      }
+      function overview() {
+        const banner =
+          '<div class="attention panel"><span class="mainwarn">' +
+          icon("warn") +
+          '</span><div><h3>02 包还有 1 份资格证明待补</h3><p class="secondary small">林岚负责 · 11 月 30 日前核对供应商授权书</p></div>' +
+          actLink(
+            "presales",
+            "办理补证 " + icon("right"),
+            "btn primary i14 action",
+          ) +
+          "</div>";
+        const reminders =
+          '<div class="pbody"><div class="sideitem"><div class="row spread"><h3>核实供应商授权书</h3></div><p>售前 · 林岚　11 月 30 日前</p>' +
+          actLink(
+            "presales-coach",
+            "查看新人该问什么 " + icon("right"),
+            "text i14",
+          ) +
+          '</div><div class="sideitem"><h3>准备客户的竞品异议</h3><p>销售 · 陈淮　首访前</p>' +
+          actLink(
+            "presales-objection",
+            "查看待核问题 " + icon("right"),
+            "text i14",
+          ) +
+          "</div></div>";
+        return (
+          banner +
+          '<div class="grid"><div class="stack">' +
+          panel(
+            "标包判断",
+            lotTable(),
+            '<span class="secondary small">2 个标包</span>',
+          ) +
+          panel(
+            "办理记录",
+            timeline(),
+            actLink("history", "查看资料 " + icon("right"), "text i14"),
+          ) +
+          '</div><div class="stack">' +
+          panel("下一步行动", reminders) +
+          panel(
+            "客户与协作人",
+            '<div class="pbody"><dl class="details"><dt>客户主体</dt><dd>东湾港运营公司</dd><dt>商机负责人</dt><dd>陈淮 · 销售</dd><dt>资格核查</dt><dd>林岚 · 售前</dd></dl></div>',
+          ) +
+          "</div></div>"
+        );
+      }
+      function subnav(key) {
+        return (
+          '<nav class="subnav" aria-label="售前工作">' +
+          [
+            ["presales", "标包资格"],
+            ["presales-coach", "新人首访"],
+            ["presales-objection", "竞品异议"],
+          ]
+            .map(
+              ([k, l]) =>
+                '<a href="#' +
+                k +
+                '" class="subnav-link" ' +
+                (k === key ? 'aria-current="page"' : "") +
+                ">" +
+                l +
+                "</a>",
+            )
+            .join("") +
+          "</nav>"
+        );
+      }
+      function presales(key) {
+        let body;
+        if (key === "presales-coach") {
+          const questions = [
+            "这份授权书由哪家制造商签发，其授权期限能否覆盖本次投标？",
+            "可以提供含项目名称、02 包包号和制造商签章的原件页吗？",
+          ];
+          body = panel(
+            "首访追问",
+            '<div class="pbody"><div class="row">' +
+              statusNeeded() +
+              '<span>02 包 · 供应商授权书</span></div><p class="desc">选择准备向客户核实的问题，可以将它记入本次样稿的跟进记录。</p><div class="checks">' +
+              questions
+                .map(
+                  (q, i) =>
+                    '<label><input type="checkbox" data-check="' +
+                    i +
+                    '" ' +
+                    (actionSaved ? "disabled " : "") +
+                    (checkState[i] ? "checked" : "") +
+                    ">" +
+                    q +
+                    "</label>",
+                )
+                .join("") +
+              '</div><div class="row spread"><span class="secondary small" id="coaching-state">' +
+              (actionSaved
+                ? "跟进已登记 · 经办人林岚"
+                : "准备首访 · 经办人林岚") +
+              '</span><button class="btn primary" id="save-action" ' +
+              (actionSaved || !checkState.some(Boolean) ? "disabled" : "") +
+              ">" +
+              (actionSaved ? "已记入本页跟进" : "记入本页跟进") +
+              "</button></div></div>",
+          );
+        } else if (key === "presales-objection") {
+          body = panel(
+            "客户提出的异议",
+            '<div class="pbody"><h3>现有平台能否沿用部署方案？</h3><p class="desc">销售负责核实实际部署版本与接口授权，当前缺少可引用的竞品资料。</p><div class="notebox"><div class="row">' +
+              pill("待核实", "warn", "todo") +
+              '<strong>首访确认</strong></div><p class="desc">请客户确认部署版本、现网拓扑及允许调用的接口。核实前保留为问题。</p></div></div>',
+          );
+        } else {
+          body = panel(
+            "02 包资格核查",
+            '<div class="pbody"><div class="row">' +
+              statusNeeded() +
+              '<strong>巡检平台集成</strong></div><p class="desc">缺少制造商签署的供应商授权书。现有合作说明未注明包号和授权期限。</p><dl class="details"><dt>条款依据</dt><dd>' +
+              evidence("eligibility", "3.2 供应商授权书") +
+              '</dd><dt>责任人</dt><dd>林岚 · 售前</dd><dt>下一步</dt><dd>向对接人核实签发人和授权页</dd><dt>决策</dt><dd>暂缓推荐，待补证并独立复核</dd></dl><div class="row" style="margin-top:17px">' +
+              actLink(
+                "presales-coach",
+                "准备首访问题 " + icon("right"),
+                "btn i14",
+              ) +
+              "</div></div>",
+          );
+        }
+        return (
+          subnav(key) +
+          '<div class="grid"><div class="stack">' +
+          body +
+          panel("同一商机的标包对照", lotTable()) +
+          "</div>" +
+          panel(
+            "业务依据",
+            '<div class="pbody"><h3>02 包采购文件</h3><p class="desc">第 1 版 · 资格条款 3.2</p>' +
+              evidence("eligibility", "侧阅资格原文") +
+              '<div class="sideitem" style="margin-top:11px"><h3>01 包终止公告</h3><p class="desc">仅适用于巡检设备采购。</p>' +
+              evidence("cancellation", "侧阅终止公告") +
+              "</div></div>",
+          ) +
+          "</div>"
+        );
+      }
+      function service() {
+        return (
+          '<div class="grid">' +
+          panel(
+            "交付承诺",
+            '<div class="pbody"><div class="row">' +
+              pill("尚未冻结", "", "clock") +
+              '</div><p class="desc">当前商机处于方案验证阶段。交付与售前需共同确认范围及验收标准，之后才可登记现场实测。</p>' +
+              actLink(
+                "presales",
+                "查看售前资格核查 " + icon("right"),
+                "text i14",
+              ) +
+              "</div>",
+          ) +
+          panel(
+            "服务移交",
+            '<div class="pbody"><h3>尚无服务工单</h3><p class="desc">本商机尚未登记有效服务合同、计时日历或移交范围。</p></div>',
+          ) +
+          "</div>"
+        );
+      }
+      function history() {
+        return (
+          '<div class="grid">' +
+          panel(
+            "商机资料",
+            '<div class="pbody"><div class="sideitem"><h3>02 包采购文件</h3><p class="desc">第 1 版 · 资格条款 3.2</p>' +
+              evidence("eligibility", "查看原文") +
+              '</div><div class="sideitem"><h3>01 包终止公告</h3><p class="desc">第 2 版 · 公告事项</p>' +
+              evidence("cancellation", "查看原文") +
+              "</div></div>",
+          ) +
+          panel("办理记录", timeline()) +
+          "</div>"
+        );
+      }
+      function listing(key) {
+        const q = key === "queue";
+        return (
+          '<div class="headline"><h1>' +
+          (q ? "工作队列" : "商机名单") +
+          '</h1><p class="desc">' +
+          (q ? "待我核查的事项" : "商业化团队正在跟进的项目") +
+          "</p></div>" +
+          panel(
+            q ? "我的待办" : "当前商机",
+            '<div class="scroll"><table class="table"><thead><tr><th>' +
+              (q ? "事项" : "商机") +
+              '</th><th>状态</th><th class="optional">负责人</th><th>办理</th></tr></thead><tbody><tr><td><strong>' +
+              (q ? "核实 02 包供应商授权书" : name) +
+              '</strong><span class="sub">' +
+              (q ? name : "东湾港运营公司") +
+              "</span></td><td>" +
+              statusNeeded() +
+              '</td><td class="optional">' +
+              (q ? "林岚" : "陈淮") +
+              "</td><td>" +
+              actLink(
+                q ? "presales" : "overview",
+                q ? "办理补证" : "打开商机",
+                "text",
+              ) +
+              "</td></tr>" +
+              (q && actionSaved
+                ? '<tr><td><strong>首访跟进</strong><span class="sub">' +
+                  name +
+                  '</span></td><td>已登记</td><td class="optional">林岚</td><td>' +
+                  actLink("presales-coach", "查看问题", "text") +
+                  "</td></tr>"
+                : "") +
+              "</tbody></table></div>",
+            '<span class="secondary small">' +
+              (q && actionSaved ? 2 : 1) +
+              " 条</span>",
+          )
+        );
+      }
+      function route() {
+        const key = location.hash.slice(1);
+        return [
+          ...Object.keys(tabs),
+          "presales-coach",
+          "presales-objection",
+          "queue",
+          "deals",
+        ].includes(key)
+          ? key
+          : "overview";
+      }
+      function section() {
+        return route().startsWith("presales") ? "presales" : route();
+      }
+      function render() {
+        if (drawer.open) drawer.close();
+        const key = route(),
+          list = ["queue", "deals"].includes(key);
+        if (list) lastList = key;
+        document.getElementById("crumb").innerHTML =
+          icon("building") +
+          " 企业数字化团队 " +
+          icon("right") +
+          (list
+            ? key === "queue"
+              ? "工作队列"
+              : "商机名单"
+            : actLink("deals", "商机名单", "") +
+              " " +
+              icon("right") +
+              " 商机详情");
+        document.querySelectorAll("[data-nav]").forEach((el) => {
+          if (el.dataset.nav === (list ? key : "record"))
+            el.setAttribute("aria-current", "page");
+          else el.removeAttribute("aria-current");
+        });
+        main.dataset.view = key;
+        main.innerHTML = list
+          ? listing(key)
+          : titleBlock() +
+            (key === "overview"
+              ? overview()
+              : section() === "presales"
+                ? presales(key)
+                : key === "service"
+                  ? service()
+                  : history());
+        document.title =
+          (list
+            ? key === "queue"
+              ? "工作队列"
+              : "商机名单"
+            : tabs[section()] + " · " + name) + " · Anti-FOMO 设计评审";
+      }
+      let sourceTrigger;
+      const desktop = window.matchMedia("(min-width:960px)");
+      function closeDoc() {
+        drawer.close();
+        if (sourceTrigger?.isConnected) sourceTrigger.focus();
+      }
+      function openDoc(id) {
+        sourceTrigger = document.activeElement;
+        const d = docData[id];
+        if (!d) return;
+        document.getElementById("drawbody").innerHTML =
+          '<div class="row">' +
+          pill("合成原件", "info", "file") +
+          '<span class="secondary small">' +
+          d.rev +
+          "</span></div><h3>" +
+          d.title +
+          '</h3><p class="secondary">' +
+          d.where +
+          '</p><div class="quote">' +
+          d.quote +
+          '</div><dl class="details"><dt>定位</dt><dd>' +
+          d.page +
+          "</dd><dt>适用范围</dt><dd>" +
+          d.where +
+          '</dd></dl><h3 style="margin-top:28px">对当前判断的影响</h3><p>' +
+          d.meaning +
+          "</p>";
+        if (!drawer.open) {
+          if (desktop.matches) drawer.show();
+          else drawer.showModal();
+        }
+        document.getElementById("close").focus();
+      }
+      document.addEventListener("click", (e) => {
+        const doc = e.target.closest("[data-doc]");
+        if (doc) openDoc(doc.dataset.doc);
+        if (e.target.closest("#close") || e.target === drawer) closeDoc();
+        if (
+          e.target.closest("#save-action") &&
+          checkState.some(Boolean) &&
+          !actionSaved
+        ) {
+          actionSaved = true;
+          render();
+          const confirm = document.getElementById("coaching-state");
+          confirm.tabIndex = -1;
+          confirm.focus();
+          const toast = document.getElementById("toast");
+          toast.textContent = "已登记到本页跟进，刷新后清空。";
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => (toast.textContent = ""), 3500);
+        }
+      });
+      drawer.addEventListener("cancel", (e) => {
+        e.preventDefault();
+        closeDoc();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && drawer.open) {
+          e.preventDefault();
+          closeDoc();
+        }
+      });
+      desktop.addEventListener("change", () => {
+        if (drawer.open) {
+          drawer.close();
+          if (desktop.matches) drawer.show();
+          else drawer.showModal();
+          document.getElementById("close").focus();
+        }
+      });
+      document.addEventListener("change", (e) => {
+        if (e.target.matches("[data-check]")) {
+          checkState[Number(e.target.dataset.check)] = e.target.checked;
+          document.getElementById("save-action").disabled =
+            !checkState.some(Boolean);
+        }
+      });
+      document.getElementById("skip").addEventListener("click", (e) => {
+        e.preventDefault();
+        main.focus();
+      });
+      window.addEventListener("hashchange", () => {
+        render();
+        main.focus({ preventScroll: true });
+        window.scrollTo(0, 0);
+      });
+      render();
+    </script>
+  </body>
+</html>

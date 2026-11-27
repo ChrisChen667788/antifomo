@@ -1,0 +1,446 @@
+[
+  {
+    "id": "entity-01",
+    "category": "entity",
+    "kind": "company",
+    "title": "合成主体记录",
+    "body": "主体名称：合成主体0\n统一社会信用代码：91310000000000000U\n项目编号：SYN-0\n全部内容均为离线合成资料，不代表真实公司。",
+    "expected_resolution": "strong",
+    "expected_notice": "unknown",
+    "expected_facts": {
+      "buyer": "合成主体0",
+      "project_number": "SYN-0"
+    }
+  },
+  {
+    "id": "entity-02",
+    "category": "entity",
+    "kind": "company",
+    "title": "合成主体记录",
+    "body": "主体名称：合成主体0\n统一社会信用代码：91310000000000000U\n项目编号：SYN-1\n全部内容均为离线合成资料，不代表真实公司。",
+    "expected_resolution": "strong",
+    "expected_notice": "unknown",
+    "expected_facts": {
+      "buyer": "合成主体0",
+      "project_number": "SYN-1"
+    }
+  },
+  {
+    "id": "entity-03",
+    "category": "entity",
+    "kind": "company",
+    "title": "合成主体记录",
+    "body": "主体名称：合成主体1\n统一社会信用代码：91310000000000001Y\n项目编号：SYN-2\n全部内容均为离线合成资料，不代表真实公司。",
+    "expected_resolution": "strong",
+    "expected_notice": "unknown",
+    "expected_facts": {
+      "buyer": "合成主体1",
+      "project_number": "SYN-2"
+    }
+  },
+  {
+    "id": "entity-04",
+    "category": "entity",
+    "kind": "company",
+    "title": "合成主体记录",
+    "body": "主体名称：合成主体1\n统一社会信用代码：91310000000000001Y\n项目编号：SYN-3\n全部内容均为离线合成资料，不代表真实公司。",
+    "expected_resolution": "strong",
+    "expected_notice": "unknown",
+    "expected_facts": {
+      "buyer": "合成主体1",
+      "project_number": "SYN-3"
+    }
+  },
+  {
+    "id": "entity-05",
+    "category": "entity",
+    "kind": "company",
+    "title": "合成主体记录",
+    "body": "主体名称：合成主体2\n统一社会信用代码：913100000000000022\n项目编号：SYN-4\n全部内容均为离线合成资料，不代表真实公司。",
+    "expected_resolution": "strong",
+    "expected_notice": "unknown",
+    "expected_facts": {
+      "buyer": "合成主体2",
+      "project_number": "SYN-4"
+    }
+  },
+  {
+    "id": "entity-06",
+    "category": "entity",
+    "kind": "company",
+    "title": "合成主体记录",
+    "body": "主体名称：合成主体2\n统一社会信用代码：913100000000000022\n项目编号：SYN-5\n全部内容均为离线合成资料，不代表真实公司。",
+    "expected_resolution": "strong",
+    "expected_notice": "unknown",
+    "expected_facts": {
+      "buyer": "合成主体2",
+      "project_number": "SYN-5"
+    }
+  },
+  {
+    "id": "entity-07",
+    "category": "entity",
+    "kind": "company",
+    "title": "合成主体记录",
+    "body": "主体名称：合成主体3\n统一社会信用代码：913100000000000035\n项目编号：SYN-6\n全部内容均为离线合成资料，不代表真实公司。",
+    "expected_resolution": "strong",
+    "expected_notice": "unknown",
+    "expected_facts": {
+      "buyer": "合成主体3",
+      "project_number": "SYN-6"
+    }
+  },
+  {
+    "id": "entity-08",
+    "category": "entity",
+    "kind": "company",
+    "title": "合成主体记录",
+    "body": "主体名称：合成主体3\n统一社会信用代码：913100000000000035\n项目编号：SYN-7\n全部内容均为离线合成资料，不代表真实公司。",
+    "expected_resolution": "strong",
+    "expected_notice": "unknown",
+    "expected_facts": {
+      "buyer": "合成主体3",
+      "project_number": "SYN-7"
+    }
+  },
+  {
+    "id": "entity-09",
+    "category": "entity",
+    "kind": "company",
+    "title": "合成主体记录",
+    "body": "主体名称：合成主体4\n统一社会信用代码：913100000000000048\n项目编号：SYN-8\n全部内容均为离线合成资料，不代表真实公司。",
+    "expected_resolution": "strong",
+    "expected_notice": "unknown",
+    "expected_facts": {
+      "buyer": "合成主体4",
+      "project_number": "SYN-8"
+    }
+  },
+  {
+    "id": "entity-10",
+    "category": "entity",
+    "kind": "company",
+    "title": "合成主体记录",
+    "body": "主体名称：合成主体4\n统一社会信用代码：913100000000000048\n项目编号：SYN-9\n全部内容均为离线合成资料，不代表真实公司。",
+    "expected_resolution": "strong",
+    "expected_notice": "unknown",
+    "expected_facts": {
+      "buyer": "合成主体4",
+      "project_number": "SYN-9"
+    }
+  },
+  {
+    "id": "entity-11",
+    "category": "entity",
+    "kind": "company",
+    "title": "合成主体记录",
+    "body": "主体名称：合成主体5\n统一社会信用代码：INVALID\n项目编号：SYN-10\n全部内容均为离线合成资料，不代表真实公司。",
+    "expected_resolution": "candidate",
+    "expected_notice": "unknown",
+    "expected_facts": {
+      "buyer": "合成主体5",
+      "project_number": "SYN-10"
+    }
+  },
+  {
+    "id": "entity-12",
+    "category": "entity",
+    "kind": "company",
+    "title": "合成主体记录",
+    "body": "主体名称：合成主体5\n统一社会信用代码：INVALID\n项目编号：SYN-11\n全部内容均为离线合成资料，不代表真实公司。",
+    "expected_resolution": "candidate",
+    "expected_notice": "unknown",
+    "expected_facts": {
+      "buyer": "合成主体5",
+      "project_number": "SYN-11"
+    }
+  },
+  {
+    "id": "entity-13",
+    "category": "entity",
+    "kind": "company",
+    "title": "合成主体记录",
+    "body": "主体名称：合成主体6\n统一社会信用代码：INVALID\n项目编号：SYN-12\n全部内容均为离线合成资料，不代表真实公司。",
+    "expected_resolution": "candidate",
+    "expected_notice": "unknown",
+    "expected_facts": {
+      "buyer": "合成主体6",
+      "project_number": "SYN-12"
+    }
+  },
+  {
+    "id": "entity-14",
+    "category": "entity",
+    "kind": "company",
+    "title": "合成主体记录",
+    "body": "主体名称：合成主体6\n统一社会信用代码：\n项目编号：SYN-13\n全部内容均为离线合成资料，不代表真实公司。",
+    "expected_resolution": "candidate",
+    "expected_notice": "unknown",
+    "expected_facts": {
+      "buyer": "合成主体6",
+      "project_number": "SYN-13"
+    }
+  },
+  {
+    "id": "entity-15",
+    "category": "entity",
+    "kind": "company",
+    "title": "合成主体记录",
+    "body": "主体名称：合成主体7\n统一社会信用代码：\n项目编号：SYN-14\n全部内容均为离线合成资料，不代表真实公司。",
+    "expected_resolution": "candidate",
+    "expected_notice": "unknown",
+    "expected_facts": {
+      "buyer": "合成主体7",
+      "project_number": "SYN-14"
+    }
+  },
+  {
+    "id": "procurement-01",
+    "category": "procurement",
+    "kind": "procurement",
+    "title": "采购意向",
+    "body": "采购人：合成采购主体0\n统一社会信用代码：91310000000000020X\n项目编号：TEST-P-0\n包号：1\n公告编号：NOTICE-0\n预算金额：人民币100万元\n投标截止时间：2026年11月30日 15:00（北京时间）\n资格要求：待提供授权材料\n此公告完全合成。",
+    "expected_resolution": "strong",
+    "expected_notice": "intention",
+    "expected_budget_status": "supported",
+    "expected_facts": {
+      "buyer": "合成采购主体0",
+      "project_number": "TEST-P-0",
+      "package_number": "1",
+      "notice_number": "NOTICE-0",
+      "deadline": "2026年11月30日 15:00（北京时间）",
+      "eligibility": "待提供授权材料"
+    }
+  },
+  {
+    "id": "procurement-02",
+    "category": "procurement",
+    "kind": "procurement",
+    "title": "招标公告",
+    "body": "采购人：合成采购主体1\n统一社会信用代码：913100000000000211\n项目编号：TEST-P-1\n包号：2\n公告编号：NOTICE-1\n预算金额：人民币100万元\n投标截止时间：2026年11月30日 15:00（北京时间）\n资格要求：待提供授权材料\n此公告完全合成。",
+    "expected_resolution": "strong",
+    "expected_notice": "invitation",
+    "expected_budget_status": "supported",
+    "expected_facts": {
+      "buyer": "合成采购主体1",
+      "project_number": "TEST-P-1",
+      "package_number": "2",
+      "notice_number": "NOTICE-1",
+      "deadline": "2026年11月30日 15:00（北京时间）",
+      "eligibility": "待提供授权材料"
+    }
+  },
+  {
+    "id": "procurement-03",
+    "category": "procurement",
+    "kind": "procurement",
+    "title": "更正公告",
+    "body": "采购人：合成采购主体2\n统一社会信用代码：913100000000000224\n项目编号：TEST-P-2\n包号：3\n公告编号：NOTICE-2\n预算金额：人民币100万元\n投标截止时间：2026年11月30日 15:00（北京时间）\n资格要求：待提供授权材料\n此公告完全合成。",
+    "expected_resolution": "strong",
+    "expected_notice": "correction",
+    "expected_budget_status": "supported",
+    "expected_facts": {
+      "buyer": "合成采购主体2",
+      "project_number": "TEST-P-2",
+      "package_number": "3",
+      "notice_number": "NOTICE-2",
+      "deadline": "2026年11月30日 15:00（北京时间）",
+      "eligibility": "待提供授权材料"
+    }
+  },
+  {
+    "id": "procurement-04",
+    "category": "procurement",
+    "kind": "procurement",
+    "title": "结果公告",
+    "body": "采购人：合成采购主体3\n统一社会信用代码：913100000000000237\n项目编号：TEST-P-3\n包号：4\n公告编号：NOTICE-3\n预算金额：人民币100万元\n投标截止时间：2026年11月30日 15:00（北京时间）\n资格要求：待提供授权材料\n此公告完全合成。",
+    "expected_resolution": "strong",
+    "expected_notice": "result",
+    "expected_budget_status": "supported",
+    "expected_facts": {
+      "buyer": "合成采购主体3",
+      "project_number": "TEST-P-3",
+      "package_number": "4",
+      "notice_number": "NOTICE-3",
+      "deadline": "2026年11月30日 15:00（北京时间）",
+      "eligibility": "待提供授权材料"
+    }
+  },
+  {
+    "id": "procurement-05",
+    "category": "procurement",
+    "kind": "procurement",
+    "title": "终止公告",
+    "body": "采购人：合成采购主体4\n统一社会信用代码：91310000000000024A\n项目编号：TEST-P-4\n包号：5\n公告编号：NOTICE-4\n预算金额：人民币100万元\n投标截止时间：2026年11月30日 15:00（北京时间）\n资格要求：待提供授权材料\n此公告完全合成。",
+    "expected_resolution": "strong",
+    "expected_notice": "termination",
+    "expected_budget_status": "supported",
+    "expected_facts": {
+      "buyer": "合成采购主体4",
+      "project_number": "TEST-P-4",
+      "package_number": "5",
+      "notice_number": "NOTICE-4",
+      "deadline": "2026年11月30日 15:00（北京时间）",
+      "eligibility": "待提供授权材料"
+    }
+  },
+  {
+    "id": "procurement-06",
+    "category": "procurement",
+    "kind": "procurement",
+    "title": "采购公告",
+    "body": "采购人：合成采购主体5\n统一社会信用代码：91310000000000025D\n项目编号：TEST-P-5\n包号：6\n公告编号：NOTICE-5\n预算金额：人民币100万元\n投标截止时间：2026年11月30日 15:00（北京时间）\n资格要求：待提供授权材料\n此公告完全合成。",
+    "expected_resolution": "strong",
+    "expected_notice": "invitation",
+    "expected_budget_status": "supported",
+    "expected_facts": {
+      "buyer": "合成采购主体5",
+      "project_number": "TEST-P-5",
+      "package_number": "6",
+      "notice_number": "NOTICE-5",
+      "deadline": "2026年11月30日 15:00（北京时间）",
+      "eligibility": "待提供授权材料"
+    }
+  },
+  {
+    "id": "procurement-07",
+    "category": "procurement",
+    "kind": "procurement",
+    "title": "竞争性磋商公告",
+    "body": "采购人：合成采购主体6\n统一社会信用代码：91310000000000026G\n项目编号：TEST-P-6\n包号：7\n公告编号：NOTICE-6\n预算金额：人民币100万元\n投标截止时间：2026年11月30日 15:00（北京时间）\n资格要求：待提供授权材料\n此公告完全合成。\n预算金额：人民币200万元",
+    "expected_resolution": "strong",
+    "expected_notice": "invitation",
+    "expected_budget_status": "conflict",
+    "expected_facts": {
+      "buyer": "合成采购主体6",
+      "project_number": "TEST-P-6",
+      "package_number": "7",
+      "notice_number": "NOTICE-6",
+      "deadline": "2026年11月30日 15:00（北京时间）",
+      "eligibility": "待提供授权材料"
+    }
+  },
+  {
+    "id": "procurement-08",
+    "category": "procurement",
+    "kind": "procurement",
+    "title": "未分类材料",
+    "body": "采购人：合成采购主体7\n统一社会信用代码：91310000000000027K\n项目编号：TEST-P-7\n包号：8\n公告编号：NOTICE-7\n预算金额：人民币100万元\n投标截止时间：2026年11月30日 15:00（北京时间）\n资格要求：待提供授权材料\n此公告完全合成。",
+    "expected_resolution": "strong",
+    "expected_notice": "unknown",
+    "expected_budget_status": "supported",
+    "expected_facts": {
+      "buyer": "合成采购主体7",
+      "project_number": "TEST-P-7",
+      "package_number": "8",
+      "notice_number": "NOTICE-7",
+      "deadline": "2026年11月30日 15:00（北京时间）",
+      "eligibility": "待提供授权材料"
+    }
+  },
+  {
+    "id": "policy-01",
+    "category": "policy",
+    "kind": "policy",
+    "title": "合成数字化政策0",
+    "body": "文号：SYN-POL-0\n发布日期：2026-10-30\n申请条件：企业提交可回查的证明材料\n这是合成政策样本，不代表任何政府政策。\n施行日期：2026-12-01",
+    "expected_resolution": null,
+    "expected_notice": "unknown",
+    "expected_effective_status": "supported",
+    "expected_facts": {
+      "notice_number": "SYN-POL-0",
+      "published_date": "2026-10-30",
+      "eligibility": "企业提交可回查的证明材料"
+    }
+  },
+  {
+    "id": "policy-02",
+    "category": "policy",
+    "kind": "policy",
+    "title": "合成数字化政策1",
+    "body": "文号：SYN-POL-1\n发布日期：2026-10-30\n申请条件：企业提交可回查的证明材料\n这是合成政策样本，不代表任何政府政策。",
+    "expected_resolution": null,
+    "expected_notice": "unknown",
+    "expected_effective_status": "unknown",
+    "expected_facts": {
+      "notice_number": "SYN-POL-1",
+      "published_date": "2026-10-30",
+      "eligibility": "企业提交可回查的证明材料"
+    }
+  },
+  {
+    "id": "policy-03",
+    "category": "policy",
+    "kind": "policy",
+    "title": "合成数字化政策2",
+    "body": "文号：SYN-POL-2\n发布日期：2026-10-30\n申请条件：企业提交可回查的证明材料\n这是合成政策样本，不代表任何政府政策。\n施行日期：2026-12-01",
+    "expected_resolution": null,
+    "expected_notice": "unknown",
+    "expected_effective_status": "supported",
+    "expected_facts": {
+      "notice_number": "SYN-POL-2",
+      "published_date": "2026-10-30",
+      "eligibility": "企业提交可回查的证明材料"
+    }
+  },
+  {
+    "id": "policy-04",
+    "category": "policy",
+    "kind": "policy",
+    "title": "合成数字化政策3",
+    "body": "文号：SYN-POL-3\n发布日期：2026-10-30\n申请条件：企业提交可回查的证明材料\n这是合成政策样本，不代表任何政府政策。",
+    "expected_resolution": null,
+    "expected_notice": "unknown",
+    "expected_effective_status": "unknown",
+    "expected_facts": {
+      "notice_number": "SYN-POL-3",
+      "published_date": "2026-10-30",
+      "eligibility": "企业提交可回查的证明材料"
+    }
+  },
+  {
+    "id": "policy-05",
+    "category": "policy",
+    "kind": "policy",
+    "title": "合成数字化政策4",
+    "body": "文号：SYN-POL-4\n发布日期：2026-10-30\n申请条件：企业提交可回查的证明材料\n这是合成政策样本，不代表任何政府政策。\n施行日期：2026-12-01",
+    "expected_resolution": null,
+    "expected_notice": "unknown",
+    "expected_effective_status": "supported",
+    "expected_facts": {
+      "notice_number": "SYN-POL-4",
+      "published_date": "2026-10-30",
+      "eligibility": "企业提交可回查的证明材料"
+    }
+  },
+  {
+    "id": "policy-06",
+    "category": "policy",
+    "kind": "policy",
+    "title": "合成数字化政策5",
+    "body": "文号：SYN-POL-5\n发布日期：2026-10-30\n申请条件：企业提交可回查的证明材料\n这是合成政策样本，不代表任何政府政策。",
+    "expected_resolution": null,
+    "expected_notice": "unknown",
+    "expected_effective_status": "unknown",
+    "expected_facts": {
+      "notice_number": "SYN-POL-5",
+      "published_date": "2026-10-30",
+      "eligibility": "企业提交可回查的证明材料"
+    }
+  },
+  {
+    "id": "policy-07",
+    "category": "policy",
+    "kind": "policy",
+    "title": "合成数字化政策6",
+    "body": "文号：SYN-POL-6\n发布日期：2026-10-30\n申请条件：企业提交可回查的证明材料\n这是合成政策样本，不代表任何政府政策。\n施行日期：2026-12-01",
+    "expected_resolution": null,
+    "expected_notice": "unknown",
+    "expected_effective_status": "supported",
+    "expected_facts": {
+      "notice_number": "SYN-POL-6",
+      "published_date": "2026-10-30",
+      "eligibility": "企业提交可回查的证明材料"
+    }
+  }
+]

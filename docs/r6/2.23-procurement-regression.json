@@ -1,0 +1,51 @@
+{
+  "milestone": "2.17",
+  "scope": "persisted HTTP signal facts, R3 frozen corpus plus separately labelled official document fields",
+  "per_group": {
+    "synthetic_procurement": {
+      "documents": 8,
+      "answerable_fields": 63,
+      "certain_assertions": 63,
+      "correct_grounded_fields": 63,
+      "negative_controls": 1,
+      "wrong_certain_assertions": 0
+    },
+    "synthetic_policy": {
+      "documents": 7,
+      "answerable_fields": 25,
+      "certain_assertions": 25,
+      "correct_grounded_fields": 25,
+      "negative_controls": 3,
+      "wrong_certain_assertions": 0
+    },
+    "official_procurement": {
+      "documents": 3,
+      "answerable_fields": 21,
+      "certain_assertions": 21,
+      "correct_grounded_fields": 21,
+      "wrong_certain_assertions": 0,
+      "negative_controls": 0
+    },
+    "official_policy": {
+      "documents": 1,
+      "answerable_fields": 2,
+      "certain_assertions": 2,
+      "correct_grounded_fields": 2,
+      "wrong_certain_assertions": 0,
+      "negative_controls": 0
+    }
+  },
+  "total": {
+    "documents": 19,
+    "answerable_fields": 111,
+    "certain_assertions": 111,
+    "correct_grounded_fields": 111,
+    "negative_controls": 4,
+    "wrong_certain_assertions": 0
+  },
+  "coverage_fraction": 1.0,
+  "passes_target": true,
+  "failures": [],
+  "labels": "official-field-labels.json and commercial_intelligence/gold_cases.json",
+  "business_signoff": false
+}

@@ -1,0 +1,32 @@
+{
+  "checked_at": "2026-11-24T08:34:31.711152+00:00",
+  "scope": "Two frozen official notices, disposable SQLite and authenticated HTTP",
+  "original": "http://www.ccgp.gov.cn/cggg/zygg/gkzb/202610/t20261016_27507704.htm",
+  "correction": "http://www.ccgp.gov.cn/cggg/zygg/gzgg/202610/t20261029_27586854.htm",
+  "sha256_verified": 2,
+  "project_number": "TC260N09N-KBF044",
+  "package": "01",
+  "package_basis": "Single package stated in the original; operator selected it in the exercise",
+  "first_notice_date": "2026年10月16日",
+  "correction_date": "2026年10月29日",
+  "before_beijing_time": {
+    "submission": "2026-11-06T09:30:00+08:00",
+    "opening": "2026-11-06T09:30:00+08:00"
+  },
+  "after_beijing_time": {
+    "submission": "2026-11-13T09:30:00+08:00",
+    "opening": "2026-11-13T09:30:00+08:00"
+  },
+  "requirement_status": {
+    "submission": "needs_review",
+    "opening": "needs_review",
+    "technical": "needs_review",
+    "delivery": "open"
+  },
+  "unique_corrections": 3,
+  "in_app_role_reminders": 6,
+  "reviewer_calendar_reminders": 3,
+  "production_notifications": 0,
+  "retry_preserved_revisions": true,
+  "human_signoff": false
+}

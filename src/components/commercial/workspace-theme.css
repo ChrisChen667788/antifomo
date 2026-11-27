@@ -1,0 +1,26 @@
+/* The preference bootstrap resolves System, Light or Dark on the root element.
+   Solid workspace surfaces keep tables, raised panels and dialogs readable. */
+:where(.commercial-shell, .r4-app) {
+  --work-page: var(--af-page);
+  --work-text: var(--af-text-primary);
+  --work-body: var(--af-text-secondary);
+  --work-muted: light-dark(#526580, #a7b6cb);
+  --work-surface: light-dark(#fff, #111822);
+  --work-inset: light-dark(#f4f7fc, #192331);
+  --work-border: light-dark(#d6e1f0, #354256);
+  --work-border-strong: light-dark(#8194b0, #70839f);
+  --work-accent: light-dark(#2055bc, #8db8ff);
+  --work-accent-fill: light-dark(#265ed5, #94bdff);
+  --work-on-accent: light-dark(#fff, #0a1729);
+  --work-accent-hover: light-dark(#174ebc, #b4ceff);
+  --work-selected: light-dark(#e9f1ff, #192e4b);
+  --work-focus: light-dark(#3566c7, #9dcbff);
+  --work-warning: light-dark(#835009, #ffd282);
+  --work-warning-bg: light-dark(#fff5df, #352817);
+  --work-success: light-dark(#146343, #83dfb2);
+  --work-success-bg: light-dark(#e9f7ef, #17322a);
+  --work-danger: light-dark(#a12b32, #ffb4b3);
+  --work-danger-bg: light-dark(#fff0f0, #382225);
+  --work-shadow: light-dark(rgb(27 52 93 / 8%), rgb(0 0 0 / 24%));
+  --work-overlay: light-dark(rgb(15 26 45 / 32%), rgb(0 0 0 / 64%));
+}

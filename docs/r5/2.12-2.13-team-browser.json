@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "actual_login": true,
+  "synthetic_account": true,
+  "paths": [
+    "/api/commercial/auth/login",
+    "/api/me",
+    "/api/commercial/today",
+    "/api/commercial/migrations/candidates",
+    "/api/commercial/migrations/batches",
+    "/api/intelligence/signals",
+    "/api/commercial/signal-inbox"
+  ],
+  "stages": [
+    "2.12",
+    "2.13"
+  ],
+  "browser_errors": [],
+  "headless": true
+}

@@ -1,0 +1,91 @@
+.side {
+  flex: 1 1 24rem;
+  min-width: 0;
+  max-width: 42rem;
+  background: #f4f7fc;
+  color: #182b43;
+}
+.dialog {
+  max-height: 90dvh;
+  width: min(64rem, 94vw);
+  max-width: none;
+  margin: auto;
+  overflow: auto;
+  border: 1px solid #b9c8dc;
+  border-radius: 10px;
+  padding: clamp(1rem, 3vw, 2rem);
+  background: #ffffff;
+  color: #182b43;
+  box-shadow: 0 20px 60px rgb(10 26 45 / 25%);
+}
+.dialog::backdrop {
+  background: rgb(9 18 31 / 65%);
+}
+.dialog header {
+  align-items: baseline;
+  border-bottom: 1px solid #8997ab;
+  padding-bottom: 0.8rem;
+}
+.text {
+  max-width: 72ch;
+  line-height: 1.8;
+}
+:global(html[data-af-theme="dark"]) .dialog,
+:global(html[data-af-theme="dark"]) .side {
+  color-scheme: dark;
+  background: #151e2b;
+  color: #edf2fa;
+  border-color: #465974;
+}
+@media (prefers-color-scheme: dark) {
+  :global(html:not([data-af-theme="light"])) .dialog,
+  :global(html:not([data-af-theme="light"])) .side {
+    color-scheme: dark;
+    background: #151e2b;
+    color: #edf2fa;
+    border-color: #465974;
+  }
+}
+@media (max-width: 42rem) {
+  .side {
+    flex-basis: 100%;
+  }
+  .dialog {
+    width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+}
+
+.printEvidence {
+  display: none;
+}
+@media print {
+  :global(body):has(> .printEvidence) > :not(.printEvidence) {
+    display: none !important;
+  }
+  .printEvidence {
+    display: block;
+    color: #171b21;
+    background: #fff;
+    font:
+      11pt/1.6 system-ui,
+      sans-serif;
+    overflow-wrap: anywhere;
+  }
+  .printEvidence h1 {
+    font-size: 18pt;
+    margin-bottom: 6pt;
+  }
+  .printEvidence h2 {
+    font-size: 10pt;
+    margin: 12pt 0 3pt;
+    break-after: avoid;
+  }
+  .printEvidence p {
+    white-space: pre-wrap;
+    orphans: 2;
+    widows: 2;
+  }
+}

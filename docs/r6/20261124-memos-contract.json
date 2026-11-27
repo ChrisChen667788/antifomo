@@ -1,0 +1,124 @@
+{
+  "upstream_commit": "64388b50e2a15528bcdf032e65a1ac792bcf63ee",
+  "upstream_python_tree_sha256": "e382856f47d4178eaf184c44766b5132d877758042e27334a850f6274e4d2bc5",
+  "upstream_python_version": "2.0.33",
+  "upstream_files_sha256": {
+    "api/product_models.py": "2c52d881402182650e72bec6c8d64132ae49bf886390dc20eadd1769e3c12ee4",
+    "api/routers/server_router.py": "54cc289dc4cd34ca4d57083d5b59e0985783aeafd72f00ba95f6268c30a786d2",
+    "api/handlers/component_init.py": "b331577730b018684d319682a797a20aaf8e7f70e5352d68a9da967b1953961c",
+    "api/handlers/memory_handler.py": "5a4449f0cd647715824e3b1881636abc294784a3ca0e82d6e0a48b0bf04072c4",
+    "multi_mem_cube/single_cube.py": "a43b3f2f1bd2cdb54df35a6d0fec7b848d24ec0ebca9b7dca74f226035ec835d",
+    "memories/textual/naive.py": "e46693f1238197678d34502f74caa2ca8e119d6af509f260ee1b4e72b1f9f606"
+  },
+  "dependencies": {
+    "pydantic": "2.12.5",
+    "concurrent-log-handler": "0.9.29",
+    "portalocker": "3.2.0",
+    "prometheus-client": "0.23.1",
+    "ollama": "0.5.0"
+  },
+  "input": "synthetic",
+  "transport": "in-process fixture envelopes, no HTTP",
+  "engine": "unmodified upstream NaiveTextMemory, explicit text insertion, lexical search, dump and reload",
+  "calls": [
+    {
+      "method": "POST",
+      "path": "/product/add",
+      "request_fields": [
+        "async_mode",
+        "chat_history",
+        "custom_tags",
+        "info",
+        "messages",
+        "user_id",
+        "writable_cube_ids"
+      ],
+      "request_model": "APIADDRequest",
+      "response_model": "MemoryResponse"
+    },
+    {
+      "method": "POST",
+      "path": "/product/search",
+      "request_fields": [
+        "query",
+        "readable_cube_ids",
+        "top_k",
+        "user_id"
+      ],
+      "request_model": "APISearchRequest",
+      "response_model": "SearchResponse"
+    },
+    {
+      "method": "POST",
+      "path": "/product/search",
+      "request_fields": [
+        "query",
+        "readable_cube_ids",
+        "top_k",
+        "user_id"
+      ],
+      "request_model": "APISearchRequest",
+      "response_model": "SearchResponse"
+    },
+    {
+      "method": "POST",
+      "path": "/product/delete_memory",
+      "request_fields": [
+        "memory_ids",
+        "writable_cube_ids"
+      ],
+      "request_model": "DeleteMemoryRequest",
+      "response_model": "DeleteMemoryResponse"
+    },
+    {
+      "method": "POST",
+      "path": "/product/search",
+      "request_fields": [
+        "query",
+        "readable_cube_ids",
+        "top_k",
+        "user_id"
+      ],
+      "request_model": "APISearchRequest",
+      "response_model": "SearchResponse"
+    }
+  ],
+  "rejected_invalid_request_models": [
+    "APIADDRequest",
+    "APISearchRequest",
+    "DeleteMemoryRequest"
+  ],
+  "mismatched_project_blocked_before_transport": true,
+  "same_id_after_reopen": true,
+  "absent_after_delete_and_reopen": true,
+  "llm_extraction_calls": 0,
+  "full_product": {
+    "clean_env": {
+      "started": false,
+      "error_type": "ValidationError",
+      "model": "InternetRetrieverConfigFactory",
+      "invalid_fields": [
+        [
+          "reader",
+          "llm",
+          "model_name_or_path"
+        ],
+        [
+          "reader",
+          "llm",
+          "api_base"
+        ]
+      ]
+    },
+    "local_reader_configured": {
+      "started": false,
+      "error_type": "ImportError",
+      "message": "Missing required module - 'qdrant_client'\n💡 Install command: pip install qdrant-client\n💡 Install guide:   https://python-client.qdrant.tech/\n"
+    }
+  },
+  "network_attempts_blocked": [
+    "socket.getaddrinfo",
+    "socket.getaddrinfo"
+  ],
+  "network_requests_completed": 0
+}

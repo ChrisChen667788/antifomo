@@ -1,0 +1,18 @@
+.r7-obligations {width:100%;border-collapse:collapse;font-size:14px;overflow-wrap:anywhere}
+.r7-obligations th,.r7-obligations td {padding:10px 12px;border-bottom:1px solid var(--work-border);text-align:left;vertical-align:top}
+.r7-obligations thead {background:var(--work-inset)}
+.r7-obligations small {display:block;color:var(--work-muted);font-size:13px}
+@media(max-width:760px){
+  .r7-obligations,.r7-obligations tbody,.r7-obligations tr,.r7-obligations td,.r7-obligations th {display:block}
+  .r7-obligations thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .r7-obligations tr {padding-block:8px;border-bottom:1px solid var(--work-border)}
+  .r7-obligations :is(td,th) {border:0;padding:4px 0}
+  .r7-obligations [data-label]::before {content:attr(data-label)"　";color:var(--work-muted)}
+  .r7-obligations button {min-height:44px}
+}
+
+.r7-change-roles {display:flex;align-items:center;gap:4px;margin-block:8px;font-size:13px;color:var(--work-muted)}
+.r7-change-roles span {margin-inline-end:8px}
+.r7-change-roles .cu-button {border:0}
+.r7-change-roles button[aria-pressed=true] {background:var(--work-selected);color:var(--work-accent)}
+.r7-obligations summary {cursor:pointer;font-size:13px;color:var(--work-body);padding-block:6px}

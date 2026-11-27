@@ -1,0 +1,154 @@
+"use client";
+import { useEffect, useState } from "react";
+import { IntelligenceSignal, SignalFact, SignalOutcome } from "@/lib/api/intelligence";
+import { CommercialIcon } from "./icons";
+import { EvidenceReader } from "./evidence-reader";
+import { useReturnState, useWorkspaceNavigation } from "./workspace-navigation";
+import { businessApi, type Opportunity, type EvidenceRef } from "@/lib/api/commercial-business";
+import { useCommercialAction } from "./use-commercial-action";
+import { buttonClass, canReview, Field, fieldClass, Notice, secondaryClass } from "./ui";
+import { RadarSearch } from "./r8-radar-search";
+import { R7Coverage } from "./r7-radar";
+import { useCommercialRedesign } from "./workbench-edition";
+import { RadarOperations } from "./radar-operations";
+import { SignalInbox } from "./signal-inbox";
+import { formatTime, IntelligenceProps, SourcePanel, WatchlistPanel } from "./source-panels";
+
+const kindLabels = { industry: "行业", company: "企业", policy: "政策", procurement: "采购" };
+const noticeLabels: Record<string, string> = { intention: "采购意向", invitation: "采购公告", correction: "更正", result: "结果", termination: "终止", unknown: "公告阶段待核" };
+export const factLabels: Record<string, string> = { buyer: "采购主体", buyer_identifier: "主体强标识", project_number: "项目编号", package_number: "包号", notice_number: "公告编号", budget: "原文金额", ceiling: "最高限价", award_amount: "成交金额", contract_amount: "合同金额", deadline: "原文截止说明", registration_deadline: "报名截止", clarification_deadline: "答疑截止", opening_time: "开标时间", published_date: "原文发布日期", effective_date: "生效时间", eligibility: "资格条款" };
+export const signalEvidence = (signal?: IntelligenceSignal): EvidenceRef[] => signal?.spans.filter((span) => span.text.trim()).map((span) => ({ signal_id: signal.id, revision_id: signal.revision_id, span_id: span.id, quote: span.text.slice(0, 2000) })) ?? [];
+export function SafeSourceLink({ url, label = "查看原始出处" }: { url: string; label?: string }) {
+  let valid = false;
+  try { const parsed = new URL(url); valid = ["http:", "https:"].includes(parsed.protocol); } catch { /* Invalid URLs remain visible as text. */ }
+  if (valid && new URL(url).hostname.endsWith(".invalid")) return <span className="text-xs text-slate-500">合成原文 · 仅供界面预览</span>;
+  if (!valid) return <span className="text-sm text-amber-800">出处网址待核</span>;
+  return <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 break-words text-sm font-medium text-indigo-700 underline decoration-indigo-200 underline-offset-4 hover:decoration-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600">{label}<CommercialIcon name="external" size={16}/></a>;
+}
+export function IntelligencePanel({ teamRadar = false, ...props }: IntelligenceProps & {teamRadar?: boolean}) {
+  const nav=useWorkspaceNavigation();
+  const redesign = useCommercialRedesign();
+  const [revision, setRevision] = useReturnState("radar-change-revision","");
+  const [section, setSection] = useReturnState<"search" | "changes" | "signals" | "sources" | "watchlists" | "inbox" | "operations" | "settings">("radar-section",() => teamRadar && typeof window !== "undefined" && new URL(window.location.href).searchParams.has("radar_view") ? "inbox" : "signals");
+  const [sourceId, setSourceId] = useState<string>();
+  const [legacySignal, setLegacySignal] = useState<string>();
+  return <div className="space-y-5">
+    <nav aria-label="情报功能" className="flex flex-wrap gap-1 border-b border-slate-200">
+      {([["signals", "雷达收件箱"], ["search","信号检索"], ["changes", "公告更正"], ["inbox", "机会分派"], ["sources", "来源与健康"], ["watchlists", "订阅"], ["operations", nav.modern?"来源运营":"雷达运营"],["settings","关注配置"]] as const).filter(([key]) => (key!=="changes" || (teamRadar && redesign)) && (key!=="settings" || nav.modern) && (teamRadar || !["search","settings","inbox","operations"].includes(key))).map(([key, label]) => <button key={key} aria-pressed={section === key} className={`min-h-11 border-b-2 px-4 pb-3 pt-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${section === key ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-500 hover:text-slate-900"}`} onClick={() => {if(key==="changes")setRevision("");setSection(key);}}>{label}</button>)}
+    </nav>
+    {teamRadar && section === "search" && <RadarSearch {...props} openSignal={signalId=>{setSection("signals");if(nav.modern)nav.go({tab:"intelligence",signalId});else setLegacySignal(signalId);}}/>}
+    {teamRadar && section === "inbox" && <SignalInbox {...props} />}
+    {section === "signals" && <SignalsPanel {...props} legacySignal={legacySignal} openChange={teamRadar && redesign ? id=>{setRevision(id);setSection("changes");} : undefined}/>}
+    {teamRadar && redesign && section === "changes" && <RadarOperations {...props} mode="changes" initialRevision={revision} openSource={id=>{setSourceId(id);setSection("sources");}}/>}
+    {section === "sources" && <SourcePanel {...props} initialSourceId={sourceId} />}
+    {teamRadar && nav.modern && section === "operations" && <R7Coverage {...props} />}
+    {teamRadar && (section === "operations" || section==="settings") && <RadarOperations key={section} mode={nav.modern?(section==="settings"?"settings":"operations"):undefined} {...props} openSource={id => {setSourceId(id);setSection("sources");}} />}
+    {teamRadar && !nav.modern && section === "operations" && <R7Coverage {...props} />}
+    {section === "watchlists" && <WatchlistPanel {...props} />}
+  </div>;
+}
+function SignalsPanel({ api, token, space, onExpired, onForbidden, legacySignal, openChange }: IntelligenceProps & {legacySignal?:string;openChange?:(id:string)=>void}) {
+  const nav=useWorkspaceNavigation();
+  const [linkedSignal,setLinkedSignal]=useState<IntelligenceSignal|null>(null);
+  const [signals, setSignals] = useState<IntelligenceSignal[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [filter, setFilter] = useReturnState("radar-filter","");
+  const [kind, setKind] = useReturnState("radar-kind","");
+  const action = useCommercialAction({ onExpired, onForbidden });
+  const { perform } = action;
+  useEffect(() => { void perform(() => api.signals(token, space.space_id)).then((result) => { if (result) { setSignals(result.value); setLoaded(true); } }); }, [api, token, space.space_id, perform]);
+  async function refresh() { const result = await perform(() => api.signals(token, space.space_id)); if (result) { setSignals(result.value); setLoaded(true); } }
+  const query = filter.trim().toLocaleLowerCase();
+  const visible = signals.filter((signal) => (!kind || signal.kind === kind) && `${signal.title} ${signal.entity?.name ?? ""} ${signal.publisher ?? ""}`.toLocaleLowerCase().includes(query));
+  const requested=nav.modern?nav.route.signalId:(selected??legacySignal);
+  const shown=visible.find(s=>s.id===requested);
+  const known=signals.some(s=>s.id===requested);
+  useEffect(()=>{
+    if(!requested || known || !loaded)return;
+    let live=true;void perform(()=>api.signal(token,requested)).then(r=>{
+      if(live)setLinkedSignal(r && r.value.id===requested && r.value.space_id===space.space_id?r.value:null);
+    });return ()=>{live=false;};
+  },[requested,known,loaded,space.space_id,token,api,perform]);
+  const current=requested?(shown??(!known && linkedSignal?.id===requested?linkedSignal:undefined)):(visible.find(s=>s.id===selected)??visible[0]);
+  return <div className="space-y-4">
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div><h2 className="text-xl font-semibold tracking-tight text-slate-900">雷达收件箱</h2><p className="mt-1.5 text-sm leading-6 text-slate-500">先核对来源，再判断是否值得跟进。原文陈述与业务判断分开保留。</p></div>
+      <button className={secondaryClass} disabled={action.busy} onClick={() => void refresh()}>刷新情报</button>
+    </div>
+    <Notice error={action.error} />
+    <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(290px,0.82fr)_minmax(0,1.3fr)]">
+      <section aria-label="情报事件列表" aria-busy={!loaded && !action.error} className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="space-y-3 border-b border-slate-100 p-4">
+          <Field label="筛选事件或主体"><input type="search" className={fieldClass} placeholder="搜索事件、主体或来源" value={filter} onChange={(e) => setFilter(e.target.value)} /></Field>
+          <div role="group" aria-label="情报类型" className="flex flex-wrap gap-1.5">
+            {[["", "全部"], ...Object.entries(kindLabels)].map(([key, label]) => <button key={key} aria-pressed={kind === key} className={`min-h-9 rounded-lg px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${kind === key ? "bg-indigo-50 text-indigo-800" : "text-slate-600 hover:bg-slate-100"}`} onClick={() => setKind(key)}>{label}</button>)}
+          </div>
+        </div>
+        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5 text-xs text-slate-500"><span>{loaded ? `${visible.length} 条可读事件` : action.error ? "未能载入情报" : "正在读取情报"}</span><span>按来源保留修订</span></div>
+        {!loaded && !action.error && <div role="status" className="space-y-4 p-5"><span className="text-sm text-slate-500">正在读取当前有权访问的情报…</span>{[1, 2, 3].map((item) => <div key={item} aria-hidden="true" className="space-y-2 rounded-lg bg-slate-50 p-4"><div className="h-3 w-3/4 rounded bg-slate-200" /><div className="h-3 w-1/2 rounded bg-slate-100" /></div>)}</div>}
+        {loaded && !signals.length && <div className="space-y-2 p-6"><p className="text-sm font-medium text-slate-800">当前没有可读信号</p><p className="text-sm leading-6 text-slate-500">请结合来源健康确认是尚未收录还是采集失败，不能据此判断需求不存在。</p></div>}
+        {loaded && !!signals.length && !visible.length && <div className="space-y-3 p-6"><p className="text-sm font-medium text-slate-800">没有符合当前筛选的情报</p><p className="text-sm leading-6 text-slate-500">调整关键词或类型即可继续查看已收录内容。</p><button className={secondaryClass} onClick={() => { setFilter(""); setKind(""); }}>清除筛选</button></div>}
+        <ul className="max-h-80 divide-y divide-slate-100 overflow-y-auto xl:max-h-[calc(100vh-340px)]">
+          {visible.map((signal) => <li key={signal.id}>
+            <button aria-controls="commercial-signal-detail" aria-pressed={current?.id === signal.id} className={`relative w-full space-y-2.5 px-4 py-4 text-left transition-colors focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600 ${current?.id === signal.id ? "bg-indigo-50/60 before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-indigo-600" : "hover:bg-slate-50"}`} data-return-focus={"signal-"+signal.id} onClick={() => nav.modern?nav.go({signalId:signal.id}):setSelected(signal.id)}>
+              <span className="flex flex-wrap items-center gap-2 text-[11px]"><span className="rounded bg-white px-2 py-1 font-semibold text-slate-700 ring-1 ring-slate-200">{kindLabels[signal.kind]}</span>{["result", "termination"].includes(signal.notice_kind) ? <span className="font-medium text-amber-800">已结束 · 不推荐投标</span> : <span className="text-slate-500">{signal.kind === "procurement" ? noticeLabels[signal.notice_kind] ?? signal.notice_kind : "待业务判断"}</span>}</span>
+              <span className="block text-sm font-semibold leading-6 text-slate-900">{signal.title}</span>
+              <span className="block text-xs leading-5 text-slate-500">{signal.entity?.name ?? "主体待核"} · 第 {signal.version} 版</span>
+              <span className="flex flex-wrap justify-between gap-x-2 gap-y-1 text-xs text-slate-500"><span className="break-all">{signal.publisher || "来源待核"}</span><span>发布：{formatTime(signal.published_at)}</span></span>
+              {!!signal.duplicate_signal_ids?.length && <span className="block text-xs text-slate-500">相同正文另有 {signal.duplicate_signal_ids.length} 个来源，不增加独立证据</span>}
+              {signal.verification_status === "authorized_manual_source_unverified" && <span className="block text-xs text-amber-800">人工导入 · 来源待核</span>}
+              {!signal.spans.length && <span className="block text-xs text-amber-800">缺少原文证据片段</span>}
+              {signal.source_health === "failed" && <span className="block text-xs text-amber-800">来源最近刷新失败 · 历史内容仍需核查</span>}
+            </button>
+          </li>)}
+        </ul>
+      </section>
+      {current ? <SignalDetail key={`${current.id}:${current.version}`} signal={current} openChange={openChange} api={api} token={token} space={space} onExpired={onExpired} onForbidden={onForbidden} /> : <section className="flex min-h-72 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white/60 p-8 text-center"><div><p className="text-sm font-medium text-slate-600">{requested?"指定情报未出现在当前可读结果或筛选内":"在这里核对情报依据"}</p><p className="mt-2 max-w-xs text-sm leading-6 text-slate-500">选择一条事件，查看原文、字段出处和变化，再记录跟进判断。</p></div></section>}
+    </div>
+  </div>;
+}
+function FactValue({ fact }: { fact?: SignalFact }) {
+  return <>{fact?.value === null || fact?.value === undefined ? "未明确" : typeof fact.value === "string" ? fact.value : JSON.stringify(fact.value)}</>;
+}
+function SignalDetail({ signal, api, token, space, onExpired, onForbidden, openChange }: IntelligenceProps & { signal: IntelligenceSignal;openChange?:(id:string)=>void }) {
+  const nav=useWorkspaceNavigation();
+  const [linked,setLinked]=useState<Opportunity[]|null>(null);
+  const [members, setMembers] = useState<{ user_id: string; name: string }[]>([]);
+  const [target, setTarget] = useState("");
+  const [outcome, setOutcome] = useState<SignalOutcome>("needs_evidence");
+  const [reason, setReason] = useState("");
+  const [revisions, setRevisions] = useState<IntelligenceSignal[]>([]);
+  const action = useCommercialAction({ onExpired, onForbidden });
+  const primaryKeys = signal.kind === "policy" ? ["published_date", "effective_date", "eligibility"] : signal.kind === "procurement" ? ["buyer", "budget", "deadline"] : ["buyer", "published_date", "project_number"];
+  const secondaryFacts = Object.entries(signal.facts).filter(([key]) => !primaryKeys.includes(key));
+  async function feedback() { const result = await action.perform(() => api.feedback(token, signal.id, { revision_id: signal.revision_id, outcome, reason: reason.trim(), ...(outcome === "handoff" ? { target_user_id: target } : {}) })); if (result) action.setMessage("已记录对当前版本的明确反馈；转交仅为本地记录，没有向外发送消息。"); }
+  async function history() { const result = await action.perform(() => api.signalRevisions(token, signal.id)); if (result) setRevisions(result.value); }
+  return <section id="commercial-signal-detail" aria-label="情报证据详情" className="min-w-0 rounded-xl border border-slate-200 bg-white">
+    <header className="space-y-3 border-b border-slate-100 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs"><span className="font-semibold text-indigo-700">{kindLabels[signal.kind]}情报 · 第 {signal.version} 版</span><span className="rounded-md bg-amber-50 px-2.5 py-1 text-amber-900">{signal.verification_status === "authorized_manual_source_unverified" ? "人工导入，来源仍待核" : "原文陈述 · 待业务判断"}</span></div>
+      <h3 className="text-lg font-semibold leading-7 tracking-tight text-slate-900">{signal.title}</h3>
+      <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-slate-500">来源：{signal.publisher || "待核"}</span><SafeSourceLink url={signal.url} /></div>
+      <dl className="grid grid-cols-2 gap-3 text-xs"><div><dt className="text-slate-400">发布日期</dt><dd className="mt-1 text-slate-600">{formatTime(signal.published_at)}</dd></div><div><dt className="text-slate-400">收录时间</dt><dd className="mt-1 text-slate-600">{formatTime(signal.fetched_at)}</dd></div></dl>
+      {["result", "termination"].includes(signal.notice_kind) && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">历史/已结束信号，不推荐当前投标。</p>}
+    </header>
+    <div className="space-y-5 p-5">
+      <Notice error={action.error} message={action.message} />
+      <section aria-label="优先核对字段"><div className="mb-3 flex items-center justify-between gap-2"><h4 className="text-sm font-semibold text-slate-900">先核对这三项</h4><span className="text-[11px] text-slate-500">字段来自原文，尚非业务确认</span></div><div className="grid gap-2 sm:grid-cols-3">{primaryKeys.map((key) => <div key={key} className="rounded-lg border border-slate-100 bg-slate-50/70 p-3"><p className="text-xs text-slate-500">{factLabels[key] ?? key}</p><p className="mt-2 whitespace-pre-wrap break-words text-sm font-medium leading-6 text-slate-800"><FactValue fact={signal.facts[key]} /></p><p className={`mt-2 text-[11px] ${signal.facts[key]?.status === "supported" ? "text-indigo-700" : "text-amber-800"}`}>{signal.facts[key]?.status === "supported" ? "有原文定位" : "未知/待核"}</p></div>)}</div></section>
+      {signal.changed_fields.length > 0 && <p className="rounded-lg bg-indigo-50 px-3 py-2.5 text-xs leading-5 text-indigo-900">本版变化：{signal.changed_fields.map((key) => factLabels[key] ?? key).join("、")}</p>}
+      {openChange && (signal.notice_kind==="correction" || signal.version>1) && <button className={secondaryClass} onClick={()=>openChange(signal.revision_id)}>核对本版变更事项</button>}
+      {nav.modern && <div className="space-y-2"><EvidenceReader revisionApi={api} token={token} spaceId={space.space_id} signalId={signal.id} revisionId={signal.revision_id} context={signal.title} label="核对公告原文" onExpired={onExpired} onForbidden={onForbidden}/>
+        <button type="button" className={secondaryClass} disabled={action.busy} onClick={async()=>{const r=await action.perform(()=>businessApi.opportunities(token,space.space_id));setLinked(r?r.value.filter(o=>o.space_id===space.space_id && o.signal_id===signal.id):null);}}>查找关联商机</button>
+        {linked && !linked.length && <p>当前没有源自这条公告的可读商机。</p>}
+        {linked?.map(o=><div key={o.id}><strong>{o.title}</strong> <button className={secondaryClass} data-return-focus={"coach-"+o.id} onClick={()=>nav.go({tab:"business",opportunityId:o.id,section:"presales",tool:"coaching"})}>准备首访</button> <button className={secondaryClass} onClick={()=>nav.go({tab:"business",opportunityId:o.id,section:"presales",tool:"bid"})}>核查标包</button></div>)}</div>}
+      <details open={!nav.modern} className="rounded-lg border border-slate-200">
+        <summary className="min-h-11 cursor-pointer px-3 py-3 text-sm font-semibold text-slate-800 focus-visible:outline-2 focus-visible:outline-indigo-600">阅读原文片段（{signal.spans.length}）</summary>
+        <div className="max-h-64 space-y-4 overflow-y-auto border-t border-slate-100 p-4">{signal.spans.length ? signal.spans.map((span, index) => <blockquote key={span.id} className="border-l-2 border-indigo-200 pl-3"><p className="mb-1 text-[10px] font-medium uppercase tracking-wider text-slate-400">片段 {String(index + 1).padStart(2, "0")}{span.page_no !== null ? ` · 第 ${span.page_no} 页` : ""}</p><p className="whitespace-pre-wrap break-words text-sm leading-6 text-slate-600">{span.text}</p></blockquote>) : <p className="text-sm text-amber-800">缺少原文证据片段，先补齐资料后再判断。</p>}</div>
+      </details>
+      {!!secondaryFacts.length && <details className="border-b border-slate-100 pb-4"><summary className="min-h-10 cursor-pointer py-2 text-sm font-medium text-slate-600">其余原文字段（{secondaryFacts.length}）</summary><dl className="mt-2 grid gap-3 sm:grid-cols-2">{secondaryFacts.map(([key, fact]) => <div key={key} className="rounded-lg bg-slate-50 p-3"><dt className="text-xs text-slate-500">{factLabels[key] ?? key} · {fact.status === "supported" ? "有原文定位" : "未知/待核"}</dt><dd className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-slate-700"><FactValue fact={fact} /></dd></div>)}</dl></details>}
+      {signal.attachments.length > 0 && <div className="space-y-2 rounded-lg bg-amber-50/60 p-3"><p className="text-xs font-medium text-amber-900">附件链接 · 尚未下载或解析</p><ul className="space-y-2">{signal.attachments.map((attachment) => <li key={attachment.url}><SafeSourceLink url={attachment.url} label={attachment.url} /></li>)}</ul></div>}
+      {!nav.modern && <div><button className={secondaryClass} disabled={action.busy} onClick={() => void history()}>查看来源修订</button>{revisions.map((item) => <p key={item.signal_revision_id} className="mt-2 text-xs leading-5 text-slate-500">第 {item.version} 版 · 收录 {formatTime(item.fetched_at)} · {item.changed_fields?.map((key) => factLabels[key] ?? key).join("、") || "初始或无字段变化"}</p>)}</div>}
+      {canReview(space.role) && <section className="space-y-3 border-t border-slate-100 pt-5"><div><h4 className="text-sm font-semibold text-slate-900">记录你的判断</h4><p className="mt-1 text-xs leading-5 text-slate-500">反馈绑定当前原文版本；未点击不会被当作负反馈。</p></div><Field label="对这条信号的反馈"><select className={fieldClass} value={outcome} onChange={(e) => { setOutcome(e.target.value as SignalOutcome); if (e.target.value === "handoff") void action.perform(() => api.assignees(token, space.space_id)).then((result) => { if (result) setMembers(result.value); }); }}><option value="needs_evidence">待补证/继续研究</option><option value="useful">有帮助</option><option value="not_relevant">与当前范围无关</option><option value="duplicate">重复信号</option><option value="expired">已过期</option><option value="research_only">仅研究</option><option value="handoff">转交空间成员（仅本地记录）</option></select></Field>{outcome === "handoff" && <Field label="转交给"><select className={fieldClass} value={target} onChange={(e) => setTarget(e.target.value)}><option value="">请选择成员</option>{members.map((member) => <option key={member.user_id} value={member.user_id}>{member.name}</option>)}</select></Field>}<Field label="反馈理由"><textarea className={fieldClass} placeholder="说明接受、暂缓或补证的依据" maxLength={1000} rows={2} value={reason} onChange={(e) => setReason(e.target.value)} /></Field><button className={buttonClass} disabled={action.busy || !reason.trim() || (outcome === "handoff" && !target)} onClick={() => void feedback()}>记录反馈</button></section>}
+    </div>
+  </section>;
+}

@@ -1,0 +1,29 @@
+{
+  "scope": "Authenticated synthetic commercial roles and adoption of two genuine, locally installed vendor distributions; no commercial partnership asserted.",
+  "sources": [
+    {
+      "category": "competitor",
+      "distribution": "langgraph",
+      "version": "1.2.5",
+      "metadata_sha256": "4f289a77b8aa8167d30cfe6543bc19b7c8371d7feb29618fe025098ac7afeacb",
+      "source_url": "https://pypi.org/project/langgraph/1.2.5/"
+    },
+    {
+      "category": "partner",
+      "distribution": "pypdf",
+      "version": "5.9.0",
+      "metadata_sha256": "35c3989508fd615f39e54a387b562d6e862815494e0a7195b98522bcb1e85a59",
+      "source_url": "https://pypi.org/project/pypdf/5.9.0/"
+    }
+  ],
+  "roles_read": [
+    "sales",
+    "sa"
+  ],
+  "self_review_denied": 2,
+  "draft_adoption_denied": 2,
+  "approved_and_adopted": 2,
+  "expired_to_pending": 1,
+  "withdrawn_claim_hidden": 1,
+  "source_revoked_hidden": 1
+}

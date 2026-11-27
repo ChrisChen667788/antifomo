@@ -1,0 +1,32 @@
+{
+  "at": "2026-11-18T11:33:54.314046+00:00",
+  "scope": "single public page probes from this host",
+  "subscriptions_enabled": 0,
+  "scheduled_fetches": 0,
+  "results": [
+    {
+      "adapter": "ccgp",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202610/t20261016_27507704.htm",
+      "fetched": false,
+      "parsed": false,
+      "stage": "robots",
+      "outcome": "ConnectError"
+    },
+    {
+      "adapter": "ggzy",
+      "url": "https://www.ggzy.gov.cn/information/deal/html/a/620000/0201/20261014/00625a645e8a4599459386c2d5c8a920c03e.html",
+      "fetched": false,
+      "parsed": false,
+      "stage": "robots",
+      "outcome": "ConnectError"
+    },
+    {
+      "adapter": "gov_policy",
+      "url": "https://www.gov.cn/zhengce/content/202508/content_7037861.htm",
+      "fetched": false,
+      "parsed": false,
+      "stage": "robots",
+      "outcome": "ConnectError"
+    }
+  ]
+}

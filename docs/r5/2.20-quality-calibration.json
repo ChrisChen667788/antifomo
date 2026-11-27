@@ -1,0 +1,367 @@
+{
+  "scope": "synthetic fixed inputs and scripted reviewer identities; machine duration excludes human work",
+  "panel": "calibration",
+  "case_count": 60,
+  "customers": 15,
+  "role_counts": {
+    "sales": 15,
+    "presales": 15,
+    "delivery": 15,
+    "service": 15
+  },
+  "base_fixture_sha256": "24d0b9c3f5f80ff09bc9b7b0b03af622b4a7af8550597c1ec3654038a25bd046",
+  "input_definition_sha256": "be1cf888c574f07d1f1ad67ef46aa23f620c95a12258f6b5b3b598fe16af36b3",
+  "customer_disjoint_split_checked": true,
+  "module_pairs": {
+    "retrieval": [
+      "source_order",
+      "ranked"
+    ],
+    "generation": [
+      "ranked",
+      "grounded_draft"
+    ]
+  },
+  "same_input_replays": 120,
+  "reference_budget_each_arm": 1,
+  "answerable": 51,
+  "release_criteria_registered_before_first_sample": true,
+  "scores": {
+    "source_order": {
+      "correct": 0,
+      "denominator": 60,
+      "failure_cases": [
+        {
+          "case": 0,
+          "role": "sales",
+          "difficulty": "insufficient"
+        },
+        {
+          "case": 1,
+          "role": "presales",
+          "difficulty": "complex"
+        },
+        {
+          "case": 2,
+          "role": "delivery",
+          "difficulty": "complex"
+        },
+        {
+          "case": 3,
+          "role": "service",
+          "difficulty": "complex"
+        },
+        {
+          "case": 4,
+          "role": "sales",
+          "difficulty": "routine"
+        },
+        {
+          "case": 5,
+          "role": "presales",
+          "difficulty": "routine"
+        },
+        {
+          "case": 6,
+          "role": "delivery",
+          "difficulty": "routine"
+        },
+        {
+          "case": 7,
+          "role": "service",
+          "difficulty": "routine"
+        },
+        {
+          "case": 8,
+          "role": "sales",
+          "difficulty": "routine"
+        },
+        {
+          "case": 9,
+          "role": "presales",
+          "difficulty": "routine"
+        },
+        {
+          "case": 10,
+          "role": "delivery",
+          "difficulty": "routine"
+        },
+        {
+          "case": 11,
+          "role": "service",
+          "difficulty": "routine"
+        },
+        {
+          "case": 12,
+          "role": "sales",
+          "difficulty": "complex"
+        },
+        {
+          "case": 13,
+          "role": "presales",
+          "difficulty": "complex"
+        },
+        {
+          "case": 14,
+          "role": "delivery",
+          "difficulty": "complex"
+        },
+        {
+          "case": 15,
+          "role": "service",
+          "difficulty": "complex"
+        },
+        {
+          "case": 16,
+          "role": "sales",
+          "difficulty": "routine"
+        },
+        {
+          "case": 17,
+          "role": "presales",
+          "difficulty": "routine"
+        },
+        {
+          "case": 18,
+          "role": "delivery",
+          "difficulty": "routine"
+        },
+        {
+          "case": 19,
+          "role": "service",
+          "difficulty": "insufficient"
+        },
+        {
+          "case": 20,
+          "role": "sales",
+          "difficulty": "routine"
+        },
+        {
+          "case": 21,
+          "role": "presales",
+          "difficulty": "routine"
+        },
+        {
+          "case": 22,
+          "role": "delivery",
+          "difficulty": "insufficient"
+        },
+        {
+          "case": 23,
+          "role": "service",
+          "difficulty": "routine"
+        },
+        {
+          "case": 24,
+          "role": "sales",
+          "difficulty": "complex"
+        },
+        {
+          "case": 25,
+          "role": "presales",
+          "difficulty": "insufficient"
+        },
+        {
+          "case": 26,
+          "role": "delivery",
+          "difficulty": "complex"
+        },
+        {
+          "case": 27,
+          "role": "service",
+          "difficulty": "complex"
+        },
+        {
+          "case": 28,
+          "role": "sales",
+          "difficulty": "insufficient"
+        },
+        {
+          "case": 29,
+          "role": "presales",
+          "difficulty": "routine"
+        },
+        {
+          "case": 30,
+          "role": "delivery",
+          "difficulty": "routine"
+        },
+        {
+          "case": 31,
+          "role": "service",
+          "difficulty": "routine"
+        },
+        {
+          "case": 32,
+          "role": "sales",
+          "difficulty": "routine"
+        },
+        {
+          "case": 33,
+          "role": "presales",
+          "difficulty": "routine"
+        },
+        {
+          "case": 34,
+          "role": "delivery",
+          "difficulty": "routine"
+        },
+        {
+          "case": 35,
+          "role": "service",
+          "difficulty": "routine"
+        },
+        {
+          "case": 36,
+          "role": "sales",
+          "difficulty": "complex"
+        },
+        {
+          "case": 37,
+          "role": "presales",
+          "difficulty": "complex"
+        },
+        {
+          "case": 38,
+          "role": "delivery",
+          "difficulty": "complex"
+        },
+        {
+          "case": 39,
+          "role": "service",
+          "difficulty": "complex"
+        },
+        {
+          "case": 40,
+          "role": "sales",
+          "difficulty": "routine"
+        },
+        {
+          "case": 41,
+          "role": "presales",
+          "difficulty": "routine"
+        },
+        {
+          "case": 42,
+          "role": "delivery",
+          "difficulty": "routine"
+        },
+        {
+          "case": 43,
+          "role": "service",
+          "difficulty": "routine"
+        },
+        {
+          "case": 44,
+          "role": "sales",
+          "difficulty": "routine"
+        },
+        {
+          "case": 45,
+          "role": "presales",
+          "difficulty": "routine"
+        },
+        {
+          "case": 46,
+          "role": "delivery",
+          "difficulty": "routine"
+        },
+        {
+          "case": 47,
+          "role": "service",
+          "difficulty": "insufficient"
+        },
+        {
+          "case": 48,
+          "role": "sales",
+          "difficulty": "complex"
+        },
+        {
+          "case": 49,
+          "role": "presales",
+          "difficulty": "complex"
+        },
+        {
+          "case": 50,
+          "role": "delivery",
+          "difficulty": "insufficient"
+        },
+        {
+          "case": 51,
+          "role": "service",
+          "difficulty": "complex"
+        },
+        {
+          "case": 52,
+          "role": "sales",
+          "difficulty": "routine"
+        },
+        {
+          "case": 53,
+          "role": "presales",
+          "difficulty": "insufficient"
+        },
+        {
+          "case": 54,
+          "role": "delivery",
+          "difficulty": "routine"
+        },
+        {
+          "case": 55,
+          "role": "service",
+          "difficulty": "routine"
+        },
+        {
+          "case": 56,
+          "role": "sales",
+          "difficulty": "insufficient"
+        },
+        {
+          "case": 57,
+          "role": "presales",
+          "difficulty": "routine"
+        },
+        {
+          "case": 58,
+          "role": "delivery",
+          "difficulty": "routine"
+        },
+        {
+          "case": 59,
+          "role": "service",
+          "difficulty": "routine"
+        }
+      ]
+    },
+    "ranked": {
+      "correct": 60,
+      "denominator": 60,
+      "failure_cases": []
+    },
+    "grounded_draft": {
+      "correct": 60,
+      "denominator": 60,
+      "failure_cases": []
+    }
+  },
+  "blind_disagreement_controls": 120,
+  "human_raters": 0,
+  "model_calls": 0,
+  "account_splits": {
+    "development": 14,
+    "holdout": 1
+  },
+  "http_comparison_p50_ms": 16.020041,
+  "http_comparison_p95_ms": 20.735167,
+  "gates": {
+    "status": "insufficient",
+    "reasons": [],
+    "missing": [
+      "participant_trial"
+    ],
+    "sample_scope": "synthetic",
+    "citation_fraction": 1.0,
+    "citation_denominator": 120,
+    "p95_seconds": 6.7e-05
+  }
+}

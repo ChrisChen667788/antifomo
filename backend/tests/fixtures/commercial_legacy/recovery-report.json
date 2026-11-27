@@ -1,0 +1,10 @@
+{
+  "generated_at": "2026-11-01T09:00:00Z",
+  "keyword": "未具名设备采购",
+  "report_title": "设备采购待核验清单与补证路径",
+  "executive_summary": "演练材料缺少采购单位、公告原文及预算依据。",
+  "consulting_angle": "向材料提供方取得原始公告、标包编号和采购联系人。",
+  "source_count": 0,
+  "research_evidence_gate": {"enforced":true,"status":"evidence_gap","passed":false,"formal_report_allowed":false,"blockers":["无可核公告"]},
+  "report_readiness":{"status":"needs_evidence","actionable":false}
+}

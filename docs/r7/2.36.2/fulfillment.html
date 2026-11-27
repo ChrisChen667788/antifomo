@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>园区运维知识平台服务续约 · Anti-FOMO</title>
+  <style>
+
+:root{color-scheme:light dark;--page:#fff;--nav:#f6f7f9;--soft:#f7f8fa;--paper:#fafbfc;--text:#202633;--ink:#344253;--mut:#546272;--line:#dce1e8;--rule:#b7c1cc;--blue:#174fae;--cta:#2053a9;--cta-ink:white;--sel:#edf3fd;--amb:#855000;--amb-bg:#fbf2df;--avatar:#e6eaf2;--ring:#2d5fae;--diff:#26624b;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.005em}
+@media(prefers-color-scheme:dark){:root{--page:#15191f;--nav:#101318;--soft:#1e232b;--paper:#191e25;--text:#e4e8ef;--ink:#c6cedb;--mut:#a4afbd;--line:#333b46;--rule:#596778;--blue:#99bdff;--cta:#99bdff;--cta-ink:#121b2a;--sel:#202e44;--amb:#eac17a;--amb-bg:#382f21;--avatar:#303b4c;--ring:#94b8f7;--diff:#89c1a1}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--text)}body,button,input,textarea,select{font-family:inherit}button,input,textarea,select{font-size:inherit;color:inherit}button,a,select{touch-action:manipulation}button{border:0;border-radius:5px;cursor:pointer;background:transparent;line-height:1.4;text-align:inherit}button:disabled{cursor:default;opacity:.55}button:hover:not(:disabled),summary:hover{background:var(--soft)}:focus-visible{outline:2px solid var(--ring);outline-offset:3px}button svg,.glyph{width:17px;height:17px;fill:currentColor;flex-shrink:0;vertical-align:middle}h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,2.15vw,32px);line-height:1.34;letter-spacing:-.035em;font-weight:660}h2{font-size:18px;line-height:1.45;letter-spacing:-.02em;font-weight:650}h3{font-size:14px;font-weight:600}[hidden]{display:none!important}.mono,.num,time{font-variant-numeric:tabular-nums}.mono{font-family:var(--mono);font-size:.88em;letter-spacing:.015em}.mut,.meta,small{color:var(--mut)}small,.meta{font-size:12px}.skip{position:absolute;z-index:8;top:-100px;left:10px;padding:9px;background:var(--page);color:var(--blue)}.skip:focus{top:6px}.app{display:grid;grid-template-columns:192px minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:28px 13px 16px;background:var(--nav);border-right:1px solid var(--line)}.brand{display:flex;align-items:center;gap:9px;margin:0 10px 30px;font-size:20px;font-weight:720;letter-spacing:-.055em}.brand-mark{display:grid;place-items:center;width:31px;height:31px;background:#1b4f9e;border-radius:8px;color:#fff}.brand-mark svg{width:21px;height:21px}.workspace{margin:0 9px 24px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}.workspace svg{color:var(--mut)}.sidebar nav{display:grid;gap:3px}.sidebar nav button,.mobile-nav button{display:flex;gap:10px;align-items:center;padding:9px 11px;font-size:13px;color:var(--ink)}.sidebar nav button[aria-current],.mobile-nav button[aria-current]{background:var(--sel);color:var(--blue);font-weight:650;box-shadow:inset 2px 0 0 var(--blue)}.sidebar nav button:hover{background:var(--line)}.sidebar .grow{flex:1}.user{border-top:1px solid var(--line);padding:15px 4px 0;display:flex;align-items:center;gap:10px}.avatar{width:31px;height:31px;border-radius:50%;background:var(--avatar);display:inline-grid;place-items:center;font-size:12px;color:var(--ink);font-weight:650}.user strong{font-size:13px}.user small{display:block}.main{min-width:0}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;height:49px;padding:0 clamp(18px,2.6vw,44px);border-bottom:1px solid var(--line);font-size:12px;background:var(--page)}.crumbs,.top-meta,.row,.links,.group-title,.actions,.status,.inline{display:flex;align-items:center;gap:8px}.crumbs{color:var(--mut)}.crumbs b{font-weight:550;color:var(--ink)}.crumbs i{font-style:normal;color:var(--rule)}.top-meta{font-size:11px;color:var(--mut)}.prototype-dot{width:6px;height:6px;background:var(--mut);border-radius:50%}.mobile-menu{display:none}.mobile-nav{display:none}.view{padding:30px clamp(18px,2.6vw,44px) 32px;max-width:1760px;margin:auto}.heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:7px 0 15px}.heading>div{min-width:0}.object-id{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut)}.heading .actions{flex-shrink:0}.meta-line{display:flex;align-items:center;flex-wrap:wrap;gap:8px 23px;color:var(--ink);font-size:13px}.meta-line span{display:inline-flex;gap:7px;align-items:center}.meta-line em,dt{font-style:normal;color:var(--mut)}.record-head{padding-bottom:23px;border-bottom:1px solid var(--rule)}.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:6px 12px;background:var(--page);border:1px solid var(--rule);border-radius:5px;font-weight:550;font-size:13px}.btn.primary{background:var(--cta);color:var(--cta-ink);border-color:var(--cta)}.btn.primary:hover:not(:disabled){background:var(--blue);color:var(--cta-ink)}.link{display:inline-flex;align-items:center;gap:5px;color:var(--blue);padding:3px 1px;font-size:13px;font-weight:550}.link:hover{color:var(--blue);text-decoration:underline}.link svg{width:14px;height:14px}
+a{color:var(--blue)}
+.rail-link{display:flex;gap:9px;align-items:center;border-radius:5px;padding:9px 11px;font-size:13px;font-weight:550;color:var(--ink);text-decoration:none}
+.rail-link:hover{background:var(--line)}
+.rail-link[aria-current]{background:var(--sel);color:var(--blue);box-shadow:inset 2px 0 0 var(--blue)}
+.tabs{display:flex;gap:25px;border-bottom:1px solid var(--rule);margin:9px 0 0}
+.tabs button{border-radius:0;padding:13px 1px 10px;border-bottom:2px solid transparent;font-weight:550;color:var(--mut)}
+.tabs button[aria-current]{border-color:var(--blue);color:var(--blue)}
+h1{font-size:clamp(23px,2.1vw,30px)}h2{font-size:18px}h3{font-size:14px}
+.area{margin-top:23px}.bar{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 11px}.bar h2 small{font-weight:400;margin-left:5px}.bar button{flex-shrink:0}
+.pair{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(238px,1fr);gap:31px}.aside-block{border-left:1px solid var(--line);padding-left:23px}
+.ticket-list{display:grid;border-top:1px solid var(--line)}
+.ticket{width:100%;padding:11px 12px;display:grid;grid-template-columns:minmax(225px,2fr) minmax(116px,.88fr) minmax(160px,1.2fr) minmax(105px,.72fr);gap:18px;align-items:center;border-radius:0;border-bottom:1px solid var(--line);border-left:2px solid transparent;line-height:1.5}
+.ticket>span,.ticket>strong{min-width:0}.ticket strong{font-size:14px;font-weight:600}.ticket small{display:block}.ticket[aria-pressed="true"]{background:var(--sel);border-left-color:var(--blue)}.ticket.thead{background:var(--soft);font-size:12px;padding:7px 12px;color:var(--mut)}
+.warning{color:var(--amb)}.slot{display:grid;grid-template-columns:1fr 1fr;gap:0;border-block:1px solid var(--line);margin:14px 0 10px}.slot>div{padding:14px 10px 15px 0}.slot>div+div{border-left:1px solid var(--line);padding-left:20px}.slot span,.field-title{color:var(--mut);font-size:12px;display:block}.slot strong{display:block;font-size:22px;line-height:1.4;font-weight:620;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.slot small{display:block;margin-top:3px}.slot .short{font-size:18px}.compact{margin-top:11px}.secondary{color:var(--mut);font-size:13px}
+.step-list{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}.step-list li{display:grid;grid-template-columns:99px 1fr;padding:12px 0;border-bottom:1px solid var(--line);gap:12px}.step-list b{color:var(--ink);font-size:13px}.step-list small{display:block;margin-top:2px}
+.notes{list-style:none;margin:0;padding:0}.notes li{border-top:1px solid var(--line);padding:10px 0}.notes span{display:block;color:var(--mut);font-size:12px;margin-top:1px}
+.actions{flex-wrap:wrap;margin-top:14px}.head-tool{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;color:var(--mut)}.head-tool select{border-radius:4px;padding:4px 6px;border:1px solid var(--line);background:var(--page);font-size:13px}.tag{font-size:12px;color:var(--amb);font-weight:550}.hero-intro{margin:8px 0;color:var(--ink);line-height:1.65}
+details{margin:12px 0 0}summary{color:var(--blue);cursor:pointer;width:fit-content;font-size:13px}details p{border-left:2px solid var(--rule);margin:8px 0;padding:5px 12px;background:var(--soft);font-size:13px}
+dialog{width:min(460px,92vw);padding:24px;border:1px solid var(--rule);border-radius:8px;background:var(--page);color:var(--text)}dialog::backdrop{background:rgba(15,23,34,.38)}
+form label{display:block;font-weight:600;margin-top:14px;font-size:13px}textarea,input{width:100%;margin-top:4px;border:1px solid var(--rule);border-radius:4px;background:var(--page);padding:8px 10px}textarea{resize:vertical;min-height:70px}
+.branch-note{border-left:2px solid var(--rule);padding:8px 12px;margin:16px 0;background:var(--soft);color:var(--ink);font-size:13px}
+#announce:empty{display:none}#announce{padding:7px 10px;background:var(--sel);color:var(--blue);margin-top:10px;font-size:13px}
+.footer{margin:25px 0 4px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:12px}
+@media(max-width:1050px){.app{grid-template-columns:158px minmax(0,1fr)}.ticket{gap:9px;grid-template-columns:minmax(185px,1.8fr) minmax(94px,.8fr) minmax(105px,1fr) minmax(90px,.8fr)}.pair{gap:22px}}
+@media(max-width:800px){.app{display:block}.sidebar{display:none}.view{padding:17px 16px}.top{height:44px;padding:0 16px}.pair{grid-template-columns:1fr;gap:17px}.aside-block{border-left:0;padding:15px 0 0;border-top:1px solid var(--line)}.ticket{grid-template-columns:1.7fr 1fr}.ticket>span:last-child,.ticket>span:nth-last-child(2){display:none}.heading{align-items:flex-start;flex-direction:column;margin-bottom:10px}.area{margin-top:17px}.top-meta{font-size:10px}.head-tool select{font-size:12px}.slot{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.slot strong{font-size:19px}.slot>div+div{padding-left:12px}}
+@media(max-width:420px){.tabs{gap:17px}.ticket{grid-template-columns:1.65fr 1fr}.step-list li{grid-template-columns:76px 1fr}.slot .short{font-size:16px}.meta-line{gap:4px 12px}.crumbs{gap:4px}.area .bar{align-items:flex-start}}
+.nav-site-links{display:grid;gap:3px}.nav-site-links .rail-link{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:5px;font-size:13px;line-height:1.4;text-decoration:none;color:var(--text)}.nav-site-links .rail-link:hover{background:var(--soft)}.nav-site-links .rail-link[aria-current="page"]{color:var(--blue);background:var(--sel);font-weight:650;box-shadow:inset 2px 0 0 var(--blue)}.nav-site-links svg,.global-nav-menu summary svg{width:17px;height:17px;fill:currentColor;stroke:none;vertical-align:middle;flex-shrink:0}.global-nav-menu{display:none}.radar-crumb{display:flex;align-items:center;gap:5px}
+@media(max-width:800px){.global-nav-menu{position:relative;display:block}.global-nav-menu summary{display:grid;place-items:center;min-width:36px;min-height:44px;cursor:pointer}.global-nav-menu summary::-webkit-details-marker{display:none}.global-nav-menu nav{position:absolute;z-index:6;top:100%;left:0;width:195px;background:var(--page);border:1px solid var(--line);padding:6px;border-radius:5px;box-shadow:0 5px 16px rgb(0 0 0 / 10%)}.global-nav-menu nav a.rail-link{color:var(--text);min-height:44px}.global-nav-menu nav a[aria-current="page"]{color:var(--blue)}}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">跳到办理内容</a>
+<!-- MIT License
+
+Copyright (c) 2020 Microsoft Corporation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="glyph-today" viewBox="0 0 20 20"><path d="M12.85 9.85a.5.5 0 0 0-.7-.7L9 12.29l-1.15-1.14a.5.5 0 0 0-.7.7l1.5 1.5c.2.2.5.2.7 0zM8.5 2c-.65 0-1.2.42-1.41 1H5.5C4.67 3 4 3.67 4 4.5v12c0 .83.67 1.5 1.5 1.5h9c.83 0 1.5-.67 1.5-1.5v-12c0-.83-.67-1.5-1.5-1.5h-1.59c-.2-.58-.76-1-1.41-1zM8 3.5c0-.28.22-.5.5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5M5.5 4h1.59c.2.58.76 1 1.41 1h3c.65 0 1.2-.42 1.41-1h1.59c.28 0 .5.22.5.5v12a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5v-12c0-.28.22-.5.5-.5"/></symbol><symbol id="glyph-business" viewBox="0 0 20 20"><path d="M11.25 2c.97 0 1.75.78 1.75 1.75V5h2a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H5a3 3 0 0 1-3-2.85V8a3 3 0 0 1 3-3h2V3.75C7 2.78 7.78 2 8.75 2zM17 11.23c-.53.48-1.23.77-2 .77h-4v.5a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5V12H5c-.77 0-1.47-.3-2-.77V14l.01.2A2 2 0 0 0 5 16h10a2 2 0 0 0 2-2zM5 6a2 2 0 0 0-2 2v1c0 1.1.9 2 2 2h4v-.5c0-.28.22-.5.5-.5h1c.28 0 .5.22.5.5v.5h4a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm3.75-3a.75.75 0 0 0-.75.75V5h4V3.75a.75.75 0 0 0-.75-.75z"/></symbol><symbol id="glyph-review" viewBox="0 0 20 20"><path d="M6 2a2 2 0 0 0-2 2v5.2q.49-.13 1-.18V4a1 1 0 0 1 1-1h4v3.5c0 .83.67 1.5 1.5 1.5H15v8a1 1 0 0 1-1 1h-3.6q-.27.54-.66 1H14a2 2 0 0 0 2-2V7.41c0-.4-.16-.78-.44-1.06l-3.91-3.91A1.5 1.5 0 0 0 10.59 2zm8.8 5h-3.3a.5.5 0 0 1-.5-.5V3.2zM10 14.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0m-2.15-1.85a.5.5 0 0 0-.7 0L4.5 15.29l-.65-.64a.5.5 0 0 0-.7.7l1 1c.2.2.5.2.7 0l3-3a.5.5 0 0 0 0-.7"/></symbol><symbol id="glyph-people" viewBox="0 0 20 20"><path d="M10 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M7.5 4.5a2.5 2.5 0 1 1 5 0 2.5 2.5 0 0 1-5 0m8-.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2m-2 1a2 2 0 1 1 4 0 2 2 0 0 1-4 0m-10 0a1 1 0 1 1 2 0 1 1 0 0 1-2 0m1-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4m.6 12H5a2 2 0 0 1-2-2V9.25c0-.14.11-.25.25-.25h1.76q.06-.55.37-1H3.25C2.56 8 2 8.56 2 9.25V13a3 3 0 0 0 3.4 2.97 5 5 0 0 1-.3-.97m9.5.97q.2.03.4.03a3 3 0 0 0 3-3V9.25C18 8.56 17.44 8 16.75 8h-2.13q.3.45.37 1h1.76q.23.02.25.25V13a2 2 0 0 1-2.1 2q-.1.5-.3.97M7.25 8C6.56 8 6 8.56 6 9.25V14a4 4 0 0 0 8 0V9.25C14 8.56 13.44 8 12.75 8zM7 9.25c0-.14.11-.25.25-.25h5.5q.23.02.25.25V14a3 3 0 1 1-6 0z"/></symbol><symbol id="glyph-menu" viewBox="0 0 20 20"><path d="M2 4.5c0-.28.22-.5.5-.5h15a.5.5 0 0 1 0 1h-15a.5.5 0 0 1-.5-.5m0 5c0-.28.22-.5.5-.5h15a.5.5 0 0 1 0 1h-15a.5.5 0 0 1-.5-.5m.5 4.5a.5.5 0 0 0 0 1h15a.5.5 0 0 0 0-1z"/></symbol><symbol id="glyph-radar" viewBox="0 0 20 20"><path d="m14.5 3.38-.72.72a7 7 0 1 0 1.17 10.85.5.5 0 0 1 .7.7A8 8 0 1 1 14.5 3.39m-2.94 2.94.75-.75a5 5 0 1 0 1.23 7.97.5.5 0 1 0-.71-.71 4 4 0 1 1-1.27-6.51m4.3-2.17c.19.2.19.5 0 .7l-4.9 4.9a1 1 0 1 1-.7-.72l4.89-4.88c.2-.2.5-.2.7 0M17 13.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0M16.5 7a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1m1.5 4.25a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0m-.5-2a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1m-2.5 2a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0m-.5-2a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1"/></symbol><symbol id="glyph-ticket" viewBox="0 0 20 20"><path d="M9.94 2.6a2 2 0 0 1 2.83 0l.9.9c.3.3.27.74.07 1.01q-.23.31-.24.74a1.25 1.25 0 0 0 1.99 1l.1-.06a.8.8 0 0 1 .85.08l.06.05.92.92a2 2 0 0 1 0 2.83l-7.36 7.35a2 2 0 0 1-2.82 0l-.92-.92a.8.8 0 0 1-.06-1.01l.1-.16q.14-.27.14-.58a1.25 1.25 0 0 0-1.99-1 .8.8 0 0 1-1.01-.07l-.91-.9a2 2 0 0 1 0-2.84zm2.12.7a1 1 0 0 0-1.41 0L8.83 5.12 9.9 6.19a.5.5 0 0 1-.7.7L8.13 5.82 3.3 10.65a1 1 0 0 0 0 1.42l.77.77q.52-.34 1.18-.34a2.25 2.25 0 0 1 1.91 3.43l.78.78a1 1 0 0 0 1.42 0l4.83-4.83-1.08-1.07a.5.5 0 0 1 .7-.71l1.08 1.08 1.82-1.82a1 1 0 0 0 0-1.42l-.78-.78q-.52.34-1.18.34a2.25 2.25 0 0 1-1.91-3.43zm-1.45 4.3c.2-.2.51-.2.7 0l1.1 1.09a.5.5 0 0 1-.71.7l-1.1-1.08a.5.5 0 0 1 0-.71"/></symbol></defs></svg>
+
+<div class="app"><aside class="sidebar"><div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 12l8-8"/></svg></span>Anti-FOMO</div><div class="workspace"><svg class="glyph"><use href="#glyph-people"/></svg>商业化团队</div>
+<nav class="nav-site-links" aria-label="工作区"><a class="rail-link" href="prototype.html#v=queue"><svg class="glyph" aria-hidden="true"><use href="#glyph-today"></use></svg>工作队列</a><a class="rail-link" href="change-review.html#radar"><svg class="glyph" aria-hidden="true"><use href="#glyph-radar"></use></svg>情报雷达</a><a class="rail-link" href="prototype.html#v=record"><svg class="glyph" aria-hidden="true"><use href="#glyph-business"></use></svg>商机档案</a><a class="rail-link" href="prototype.html#v=docs"><svg class="glyph" aria-hidden="true"><use href="#glyph-review"></use></svg>依据目录</a><a class="rail-link" href="#service" aria-current="page"><svg class="glyph" aria-hidden="true"><use href="#glyph-ticket"></use></svg>交付与服务</a></nav><div class="grow"></div><div class="user"><span class="avatar" id="avatar">陈</span><div><strong id="user-name">陈乔</strong><small id="user-role">服务负责人</small></div></div></aside>
+<main class="main"><div class="top"><div class="crumbs"><details class="global-nav-menu"><summary aria-label="工作区导航"><svg class="glyph" aria-hidden="true"><use href="#glyph-menu"></use></svg></summary><nav class="nav-site-links" aria-label="手机工作区导航"><a class="rail-link" href="prototype.html#v=queue"><svg class="glyph" aria-hidden="true"><use href="#glyph-today"></use></svg>工作队列</a><a class="rail-link" href="change-review.html#radar"><svg class="glyph" aria-hidden="true"><use href="#glyph-radar"></use></svg>情报雷达</a><a class="rail-link" href="prototype.html#v=record"><svg class="glyph" aria-hidden="true"><use href="#glyph-business"></use></svg>商机档案</a><a class="rail-link" href="prototype.html#v=docs"><svg class="glyph" aria-hidden="true"><use href="#glyph-review"></use></svg>依据目录</a><a class="rail-link" href="#service" aria-current="page"><svg class="glyph" aria-hidden="true"><use href="#glyph-ticket"></use></svg>交付与服务</a></nav></details><a href="prototype.html#v=queue">工作队列</a><i>/</i><b>交付与服务</b></div><span class="top-meta"><i class="prototype-dot"></i>设计样稿 · 合成项目</span></div>
+<div class="view" id="content" tabindex="-1">
+<div class="object-id">服务项目 <span class="mono">SV-0261</span></div>
+<div class="heading"><h1>园区运维知识平台服务续约</h1><label class="head-tool">模拟经办身份 <select id="actor"><option value="service">陈乔 · 服务</option><option value="delivery">陆行 · 交付实施</option><option value="review">沈佳 · 独立复验</option><option value="sales">顾航 · 销售</option></select></label></div>
+<div class="meta-line"><span><em>客户</em>东湾园区服务处</span><span><em>标包</em>01 · 年度支持服务</span><span><em>场景时点</em>12/02 16:00</span></div>
+<nav class="tabs" aria-label="项目工作区"><button type="button" data-tab="delivery">交付验收</button><button type="button" data-tab="service">服务工单</button><button type="button" data-tab="renewal">续约交接</button></nav>
+<div id="panel"></div><p id="announce" role="status" aria-live="polite"></p>
+<footer class="footer">合成演练 · 点击记录只查看，办理记录保留至本页刷新。场景日期为 2026 年，时间按北京时间展示。 <a href="prototype.html#v=brief&amp;id=b4">查看原队列事项</a></footer>
+</div></main></div>
+<dialog id="modal" aria-labelledby="modal-title"><form id="edit">
+<h2 id="modal-title"></h2><p id="modal-help" class="secondary compact"></p><div id="fields"></div><div class="actions"><button class="btn primary" type="submit" id="save"></button><button class="btn" type="button" id="cancel">取消</button></div>
+</form></dialog>
+<script>
+"use strict";
+const $ = selector => document.querySelector(selector);
+const safe = value => String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+const people = {service:["陈乔","服务负责人"],delivery:["陆行","交付实施"],review:["沈佳","独立复验人"],sales:["顾航","销售负责人"]};
+const tickets = {
+  "184": {subject:"复测环境联调窗口待确认",status:"待客户",owner:"陈乔",source:"服务工单回访记录 v2 · 第 3 节",next:"2026-12-03T10:00",
+    intro:"客户已提供复测环境。陈乔需向客户经办人确认联调窗口，收到明确答复后再恢复合同计时。",sourceText:"12/02 15:40 经办人已提供复测环境，联调窗口待客户另行确认。服务人员在双方确认后恢复合同计时，并留存回执。"},
+  "191": {subject:"新增巡检接口支持范围",status:"待核实合同",owner:"陈乔",source:"范围核对单 v1 · 第 2 项",next:"2026-12-04T14:00",
+    intro:"客户提出新增巡检接口。现有工单缺少签署后的适用范围与时限附件，需向经办人核对。",sourceText:"12/02 15:10 客户询问新增巡检接口支持范围。经办人需补齐适用服务附件，当前无法据此确定约定时限。"}
+};
+const state = {actor:"service",ticket:"184",review:null,handoff:null,logs:[],sequence:0};
+const pages = ["service","delivery","renewal"];
+let page = "service";
+let editing = "";
+let opener = "";
+const clockText = value => value.slice(5,10).replace("-","/")+" "+value.slice(11,16);
+function log(scope, title, detail) {
+  state.logs.unshift({scope,title,detail,who:people[state.actor][0],sequence:++state.sequence});
+}
+function historyArea(scope, initial) {
+  const entries = state.logs.filter(entry => entry.scope===scope);
+  const added = entries.map(entry => '<li><strong>'+safe(entry.title)+'</strong><span>本页办理 #'+entry.sequence+' · '+safe(entry.who)+'</span><p class="secondary">'+safe(entry.detail)+'</p></li>').join("");
+  return '<aside class="aside-block"><div class="bar"><h3>办理记录</h3><small>最新在上</small></div><ul class="notes">'+added+initial+'</ul></aside>';
+}
+function taskButton(action, label, enabled, primary) {
+  return '<button type="button" class="btn'+(primary?" primary":"")+'" id="do-'+action+'" data-action="'+action+'"'+(enabled?"":" disabled")+'>'+label+'</button>';
+}
+function panelTabs() {
+  document.querySelectorAll("[data-tab]").forEach(button => {
+    if(button.dataset.tab===page) button.setAttribute("aria-current","page");
+    else button.removeAttribute("aria-current");
+  });
+}
+function servicePanel() {
+  const item=tickets[state.ticket];
+  const attached=state.ticket==="184";
+  const rows=Object.entries(tickets).map(([id,ticket]) => '<button type="button" id="ticket-'+id+'" class="ticket" aria-pressed="'+(id===state.ticket)+'" data-ticket="'+id+'"><strong>'+ticket.subject+'<small class="mono">SR-'+id+'</small></strong><span>'+ticket.status+'</span><span>'+(id==="184"?"已暂停 · 余 6 小时 20 分":"未知 · 缺合同依据")+'</span><span>'+clockText(ticket.next)+'</span></button>').join("");
+  const contract=attached ? '<span>合同计时 · 已暂停</span><strong>6 小时 20 分</strong><small>约定 8 个服务小时，暂停前已用 1 小时 40 分。</small>' : '<span>合同计时 · 缺少适用附件</span><strong class="short">时限未知</strong><small>须先确认适用范围与时限，当前无法判定超期。</small>';
+  const timeline=attached ? '<li><strong>等待客户确认联调窗口</strong><span>12/02 15:40 · 陈乔 · 合成记录</span></li><li><strong>工单处理计时开始</strong><span>12/02 14:00 · 服务台 · 合成记录</span></li>' : '<li><strong>登记范围核对单</strong><span>12/02 15:10 · 陈乔 · 合成记录</span></li>';
+  const terms=attached ? '<details><summary>查看服务合同及回访依据</summary><p>示例合同 HT-0261 · 服务附件 v2 §6.2。该工单适用 8 个服务小时的工单处理时限，等待客户确认联调窗口期间计时暂停。</p><p>'+item.source+'。'+item.sourceText+'</p></details>' : '<details><summary>查看范围核对依据</summary><p>'+item.source+'。'+item.sourceText+'</p></details>';
+  return '<section class="area"><div class="bar"><h2>服务工单 <small>2 条</small></h2><small>项目负责人 · 陈乔</small></div><div class="ticket-list"><div class="ticket thead" aria-hidden="true"><span>工单</span><span>处理状态</span><span>合同计时</span><span>下次回访</span></div>'+rows+'</div></section>'+
+    '<section class="area pair"><div><div class="object-id"><span class="mono">SR-'+state.ticket+'</span><span>／</span><span>'+item.status+'</span></div><h2 class="compact">'+item.subject+'</h2><p class="hero-intro">'+item.intro+'</p><div class="slot"><div>'+contract+'</div><div><span>下次主动回访</span><strong>'+clockText(item.next)+'</strong><small>服务负责人 · '+item.owner+'</small></div></div>'+terms+'<div class="actions">'+taskButton("visit","登记回访",state.actor==="service",true)+'</div>'+(state.actor!=="service"?'<p class="secondary compact">服务负责人陈乔可登记本工单回访。</p>':'')+'</div>'+historyArea("ticket-"+state.ticket,timeline)+'</section>';
+}
+function deliveryPanel() {
+  const checked=state.review;
+  const status=checked?(checked.count===20?"独立复验通过":"独立复验未通过"):"待独立复验";
+  const timeline='<li><strong>实施人提交实测</strong><span>12/01 14:20 · 陆行 · 合成记录</span></li><li><strong>冻结承诺及验收条件</strong><span>11/24 10:00 · 林芮 · 合成记录</span></li>';
+  return '<section class="area pair"><div><div class="bar"><h2>检索结果回链核验</h2><span class="tag">'+status+'</span></div><div class="object-id"><span class="mono">AC-0261-01</span>／ 阶段验收</div><ol class="step-list compact">'+
+    '<li><b>冻结承诺</b><div>从检索结果打开对应的园区制度原件。<small>11/24 冻结 · 交付承诺单 v2 §4 · 林芮</small><details><summary>查看冻结条款</summary><p>交付承诺单 v2 §4（冻结摘录）要求检索结果指向生效的园区制度原件。验收时以阶段验收方案 v2 的抽样结果为据。</p></details></div></li>'+
+    '<li><b>验收条件</b><div>复验人独立抽取 20 条结果，20 条均须对应正确的原件与版本。<small>园区阶段验收方案 v2 §3 · 样本由复验人另取</small><details><summary>查看验收条件原文</summary><p>阶段验收方案 v2 §3 规定，实施人先行实测。复验人须另取 20 条检索结果，逐项核对链接目标及版本，全部匹配方可登记通过。</p></details></div></li>'+
+    '<li><b>实施人实测</b><div>20 / 20 正确回链<small>12/01 · 陆行 · 实施样本 A / 记录 A-12</small><details><summary>查看实测记录</summary><p>实测记录 A-12，样本批次 A。20 条均可打开原件，复核 20 条版本号一致。登记人为交付实施人陆行。</p></details></div></li>'+
+    '<li><b>独立复验</b><div>'+status+'<small>'+(checked?'沈佳 · '+safe(checked.ref)+' · 独立样本中 '+checked.count+'/20 条正确回链':'指定复验人沈佳，待登记独立样本和复验结果。')+'</small></div></li></ol>'+
+    '<div class="actions">'+taskButton("review","登记独立复验",state.actor==="review"&&(!checked||checked.count!==20),true)+'</div><p class="secondary compact">'+(state.actor!=="review"?'可在模拟经办身份中选择独立复验人沈佳。':checked&&checked.count===20?'本轮复验结果已登记。':'请核对冻结标准，填写独立样本编号与通过条数。')+'</p></div>'+historyArea("delivery",timeline)+'</section>';
+}
+function renewalPanel() {
+  const transfer=state.handoff;
+  const status=!transfer?"待服务交出":transfer.accepted?"销售已接手":"待销售接手";
+  const source=tickets["184"];
+  return '<section class="area pair"><div><div class="bar"><h2>年度支持服务续约线索</h2><span class="tag">'+status+'</span></div><div class="object-id"><span class="mono">RN-0261</span>／ 东湾园区服务处</div><ol class="step-list compact">'+
+   '<li><b>来源工单</b><div><button type="button" class="link" data-source="184">SR-184 · '+source.subject+'</button><small>'+source.source+' · 下次回访 '+clockText(source.next)+'</small></div></li>'+
+   '<li><b>客户信号</b><div>经办人希望了解下一年度支持安排。<small>12/01 客户沟通纪要 §2 · 预算与续约意向均待核实</small></div></li>'+
+   '<li><b>移交方</b><div>陈乔 · 服务负责人<small>'+(transfer?'已交出 · '+safe(transfer.note):'待整理客户线索和需验证的问题。')+'</small></div></li>'+
+   '<li><b>接收方</b><div>顾航 · 销售负责人<small>'+(transfer?.accepted?'已接手 · '+safe(transfer.next):'接手后核实年度计划、预算负责人和约见时间。')+'</small></div></li></ol><div class="actions">'+
+   (!transfer?taskButton("handoff","提交续约交接",state.actor==="service",true):taskButton("accept","确认接手",state.actor==="sales"&&!transfer.accepted,true))+
+   '</div><p class="secondary compact">'+(!transfer?'提交后由顾航确认接手。':transfer.accepted?'销售下一步已登记。':'请由销售顾航确认下一步。')+'</p></div>'+
+   historyArea("renewal",'<li><strong>收到年度支持安排咨询</strong><span>12/01 11:10 · 陈乔 · 合成记录</span></li>')+'</section>';
+}
+function render() {
+  panelTabs();
+  $("#panel").innerHTML=page==="service"?servicePanel():page==="delivery"?deliveryPanel():renewalPanel();
+  const [name,role]=people[state.actor];
+  $("#user-name").textContent=name;
+  $("#user-role").textContent=role;
+  $("#avatar").textContent=name[0];
+}
+function setPage(next) {
+  page=pages.includes(next)?next:"service";
+  $("#announce").textContent="";
+  render();
+}
+function renderHash() {
+  setPage(location.hash.slice(1));
+}
+function changePage(next) {
+  if(location.hash==="#"+next) setPage(next);
+  else location.hash=next;
+}
+function field(id,label,placeholder) {
+  return '<label for="'+id+'">'+label+'</label><textarea id="'+id+'" name="'+id+'" placeholder="'+placeholder+'" required maxlength="240"></textarea>';
+}
+function begin(action) {
+  const item=tickets[state.ticket];
+  let [title,help,fields,submit]=[];
+  if(action==="visit"&&state.actor==="service") {
+    title="登记回访"; help="陈乔 · SR-"+state.ticket+"。记录本次联系与下次回访，合同计时状态继续沿用工单依据。";
+    fields=field("note","本次联系结果","填写已确认事项与待回复的问题")+'<label for="follow">下次主动回访（北京时间）</label><input type="datetime-local" id="follow" name="follow" min="2026-12-02T16:01" required value="'+safe(item.next)+'">';
+    submit="保存回访记录";
+  } else if(action==="review"&&state.actor==="review"&&(!state.review||state.review.count!==20)) {
+    title="登记独立复验"; help="沈佳 · AC-0261-01。另取 20 条结果，逐一核对原件与版本后登记。";
+    fields='<label for="ref">独立样本编号</label><input id="ref" name="ref" required maxlength="60" placeholder="填写与实施样本 A-12 不同的编号"><label for="passed">20 条中正确回链的条数</label><input id="passed" name="passed" type="number" min="0" max="20" step="1" required>';
+    submit="确认复验结果";
+  } else if(action==="handoff"&&state.actor==="service"&&!state.handoff) {
+    title="提交续约交接"; help="陈乔交给顾航 · RN-0261。销售接手前，交接保持待确认。";
+    fields=field("note","客户表示了什么，销售需核实什么","例如下一年度支持范围、预算负责人或约见时间");
+    submit="提交给顾航";
+  } else if(action==="accept"&&state.actor==="sales"&&state.handoff&&!state.handoff.accepted) {
+    title="确认接手续约线索"; help="顾航 · RN-0261。接手后由你跟进，并保留工单来源。";
+    fields=field("note","你的下一次行动","填写要联系的人、核实的问题与时间");
+    submit="确认接手并登记行动";
+  } else return;
+  editing=action; opener="do-"+action;
+  $("#modal-title").textContent=title;
+  $("#modal-help").textContent=help;
+  $("#fields").innerHTML=fields;
+  $("#save").textContent=submit;
+  $("#modal").showModal();
+  $("#fields").querySelector("textarea,input").focus();
+}
+function onSave(event) {
+  event.preventDefault();
+  const action=editing;
+  const form=event.currentTarget;
+  for (const el of form.querySelectorAll("textarea,input:not([type])")) {
+    el.setCustomValidity(el.value.trim()?"":"请填写具体内容。");
+    if(!el.reportValidity()) return;
+  }
+  const data=new FormData(form);
+  const note=String(data.get("note")??"").trim();
+  let message;
+  if(action==="visit"&&state.actor==="service") {
+    const follow=data.get("follow");
+    tickets[state.ticket].next=follow;
+    log("ticket-"+state.ticket,"登记回访",note+" · 下次回访 "+clockText(follow));
+    message="已登记 SR-"+state.ticket+" 回访。";
+  } else if(action==="review"&&state.actor==="review"&&(!state.review||state.review.count!==20)) {
+    const ref=String(data.get("ref")).trim();
+    if(/^A[-－ ]?12$/i.test(ref)){
+      $("#ref").setCustomValidity("请填写独立样本编号。A-12 为实施人样本。"); $("#ref").reportValidity(); return;
+    }
+    state.review={ref,count:Number(data.get("passed"))};
+    message="独立复验"+(state.review.count===20?"通过":"未通过");
+    log("delivery",message,ref+" · "+state.review.count+"/20 条正确回链");
+  } else if(action==="handoff"&&state.actor==="service"&&!state.handoff) {
+    state.handoff={note,accepted:false};
+    message="已交出，待销售顾航接手。";
+    log("renewal","陈乔向顾航提交交接",note+" · 来源 SR-184");
+  } else if(action==="accept"&&state.actor==="sales"&&state.handoff&&!state.handoff.accepted) {
+    state.handoff.accepted=true;state.handoff.next=note;
+    message="顾航已接手本条续约线索。";
+    log("renewal","顾航确认接手",note+" · 来源 SR-184");
+  } else return;
+  $("#modal").close();render();
+  $("#announce").textContent=message;
+  const target=$("#do-"+action);
+  if(target&&!target.disabled) target.focus();
+  else document.querySelector('[data-tab][aria-current]').focus();
+}
+document.querySelector(".tabs").addEventListener("click",event=>{
+  const tab=event.target.closest("[data-tab]");if(tab) changePage(tab.dataset.tab);
+});
+$("#panel").addEventListener("click",event=>{
+  const row=event.target.closest("[data-ticket]");
+  if(row){state.ticket=row.dataset.ticket;$("#announce").textContent="";render();$("#ticket-"+state.ticket).focus();return}
+  const source=event.target.closest("[data-source]");
+  if(source){state.ticket=source.dataset.source;changePage("service");return}
+  const button=event.target.closest("[data-action]");if(button)begin(button.dataset.action);
+});
+$("#actor").addEventListener("change",event=>{state.actor=event.target.value;render();$("#announce").textContent="模拟经办身份已切换为"+people[state.actor][0]+"。"});
+$("#edit").addEventListener("submit",onSave);
+$("#edit").addEventListener("input",event=>event.target.setCustomValidity(""));
+$("#cancel").addEventListener("click",()=>$("#modal").close());
+$("#modal").addEventListener("close",()=>{const button=$("#"+opener);if(button&&button.isConnected&&!button.disabled) button.focus();editing="";});
+window.addEventListener("hashchange",renderHash);
+renderHash();
+</script>
+<script>
+const workspaceMenu=document.querySelector(".global-nav-menu");
+document.addEventListener("keydown",e=>{if(e.key==="Escape" && workspaceMenu.open){workspaceMenu.open=false;workspaceMenu.querySelector("summary").focus()}});
+document.addEventListener("click",e=>{if(workspaceMenu.open && (!workspaceMenu.contains(e.target)||e.target.closest(".global-nav-menu a")))workspaceMenu.open=false;});
+</script></body>
+</html>
