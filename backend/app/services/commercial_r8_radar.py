@@ -25,7 +25,7 @@ ACTION = "r8_impact_action"
 BRIEF = "r8_project_brief"
 
 
-def search(db, actor, sid, filters, offset, limit):
+def search(db, actor, sid, filters, offset, limit, *, group_duplicates=True):
     # Apply text predicates to the current revision before hydrating or grouping matches.
     # list_signals still enforces membership, per-source visibility and current URL scope.
     revision = IntelligenceSignalRevision
@@ -64,7 +64,8 @@ def search(db, actor, sid, filters, offset, limit):
             )
     items = []
     for row in intel.list_signals(
-        db, actor, sid, filters.kind or None, limit=None, matching_ids=matching
+        db, actor, sid, filters.kind or None, limit=None, matching_ids=matching,
+        group_duplicates=group_duplicates,
     ):
         buyer = (row.get("buyer") or {}).get("name") or ""
         items.append(

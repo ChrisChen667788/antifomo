@@ -11,7 +11,14 @@ team = commercial_team_fixture
 def test_247_baseline_diff_replay_scope_and_revocation(team):
     req, ids = team
     src = source(team, "procurement")
-    first = capture(req, src, "上海采购", "initial", BODY)
+    def published(title, slug):
+        return ok(req("editor", "POST", f"/api/intelligence/sources/{src['id']}/imports", {
+            "title": title, "url": src["config"]["entry_url"] + slug, "body": BODY,
+            "published_at": "2026-11-16T09:00:00+08:00",
+            "authorization_ref": "isolated fixture", "idempotency_key": slug,
+        }))["signals"][0]
+
+    first = published("上海采购", "initial")
     base = f"/api/commercial/spaces/{ids['space']}/signal-search-views"
     data = dict(
         expected_revision=0,
@@ -37,8 +44,13 @@ def test_247_baseline_diff_replay_scope_and_revocation(team):
     saved = ok(req("editor", "POST", path, cmd))
     assert saved["initialized"] and saved["items"] == []
     assert ok(req("editor", "POST", path, cmd))["revision"] == 1
-    second = capture(req, src, "新上海采购", "next", BODY)
+    second = published("新上海采购", "next")
     changed = ok(req("editor", "GET", path))
+    # Independent notice URLs may have identical body text and publication times.
+    # The grouped search stays compact, while the monitor tracks every matching origin.
+    grouped = ok(req("editor", "GET", f"/api/commercial/spaces/{ids['space']}/signal-search?region=上海"))
+    assert grouped["total"] == 1
+    assert changed["matched"] == 2
     assert [(h["id"], h["change"]) for h in changed["items"]] == [(second["id"], "new")]
     capture(req, src, "上海采购", "initial", BODY + "更正版", "rev2")
     assert (

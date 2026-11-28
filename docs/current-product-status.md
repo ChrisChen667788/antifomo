@@ -1,5 +1,7 @@
 # Anti-FOMO Current Product Status
 
+> **2026-11-28 · Topic discovery pilot.** The local command-line pilot tests public indexes, registered columns, stage and procurement-scope checks, and a team-inbox replay. A continuously monitored team subscription is planned. [Live findings](r10/README.md) · [Milestones 2.57–2.62](r10/iteration-plan.md).
+
 > **2026-11-28 · R9 commercial workbench.** Ten additional business milestones connect radar updates, stakeholder and tender checks, delivery controls and manager coordination. [Workflows and evidence](r9/README.md).
 
 > **2026-11-27 · Commercial workbench R8** connects authorized intake and search with project research, visits, delivery, renewal, product decisions and portfolio review. [Ten business milestones and local verification](r8/README.md).

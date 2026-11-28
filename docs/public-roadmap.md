@@ -1,6 +1,8 @@
 # Anti-FOMO Public Roadmap
 
-The next ten commercial milestones, **2.47–2.56**, connect signal changes and customer roles to tender response, delivery and weekly coordination. [Tasks and dependencies](r9/iteration-plan.md) · [Local verification](r9/README.md)
+**Next business milestones · 2.57–2.62.** Discover public procurement opportunities by industry or topic, verify the original notice and deliver candidates to the commercial team. [Version tasks and acceptance](r10/iteration-plan.md) · [Live pilot and known gaps](r10/README.md)
+
+The R9 commercial milestones, **2.47–2.56**, connect signal changes and customer roles to tender response, delivery and weekly coordination. [Tasks and dependencies](r9/iteration-plan.md) · [Local verification](r9/README.md)
 
 The **2.46.3 visual update** comes between business milestone 2.46 and the next feature release. It adds a consistent workspace mark, project navigation icons and an illustrated empty queue. [Implementation and screenshots](r8/2.46.3/README.md)
 

@@ -29,7 +29,9 @@ def personal_view(db, actor, sid, view_id):
 
 def view_matches(db, actor, sid, view):
     filters = Filters.model_validate(view.data["filters"])
-    return radar.search(db, actor, sid, filters, 0, None)["items"]
+    # The visible representative of a duplicate group can change on republication.
+    # Each independently addressable notice has its own revision and seen state.
+    return radar.search(db, actor, sid, filters, 0, None, group_duplicates=False)["items"]
 
 
 def changes(db, actor, sid, view_id):

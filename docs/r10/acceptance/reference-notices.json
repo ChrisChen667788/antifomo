@@ -1,0 +1,29 @@
+{
+  "method": "独立公开检索人工核对的三条公告，用于检查已知例子的检出情况。非随机样本，公告时期不同；不作为搜索种子或全网召回率分母。深圳栏目是在选源阶段看过案例后选入。",
+  "records": [
+    {
+      "source": "深圳市医疗保障局",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13050968.html",
+      "published": "2026-11-03",
+      "stage": "intention",
+      "finding": "医保基金监管服务含知识图谱与大数据筛查。预计12月采购，整个项目预算300万元；12月2日为意向公告期末。",
+      "action": "跟踪正式公告，核实分项预算与采购方式。"
+    },
+    {
+      "source": "北京市公共资源交易服务平台",
+      "url": "https://ggzyfw.beijing.gov.cn/jyxxzbjggg/20260622/5581677.html",
+      "published": "2026-06-22",
+      "stage": "result",
+      "finding": "北京应急知识库第11包已中标，金额9.9万元。",
+      "action": "可用于客户和供应商研究。"
+    },
+    {
+      "source": "北京市公共资源交易服务平台（天津共享）",
+      "url": "https://ggzyfw.beijing.gov.cn/xtggtjcjjg/20261019/5753347.html",
+      "published": "2026-10-19",
+      "stage": "result",
+      "finding": "天津渤海职业技术学院专业知识图谱建设采购已中标，12月25日为履约日期。",
+      "action": "记录历史需求，观察下一轮采购。"
+    }
+  ]
+}

@@ -597,7 +597,7 @@ def signal_for(db, principal, signal_id, *, check_current_url=True):
 def get_signal(db, principal, signal_id):
     return _signal_out(db, signal_for(db, principal, signal_id, check_current_url=False))
 
-def list_signals(db,principal,space_id,kind=None,source_id=None,*,limit=100,matching_ids=None):
+def list_signals(db,principal,space_id,kind=None,source_id=None,*,limit=100,matching_ids=None,group_duplicates=True):
     require_role(db,space_id,principal)
     query=select(IntelligenceSignal).where(IntelligenceSignal.space_id==space_id)
     if matching_ids is not None: query=query.where(IntelligenceSignal.id.in_(matching_ids))
@@ -623,6 +623,8 @@ def list_signals(db,principal,space_id,kind=None,source_id=None,*,limit=100,matc
                 continue
             if limit is not None and len(result) >= limit:
                 break
+    if not group_duplicates:
+        return result
     from app.services.commercial_signal_evidence import group_signals
     return group_signals(db,space_id,result)
 
