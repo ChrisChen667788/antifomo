@@ -89,13 +89,14 @@ async function checkWorkspace() {
   const candidateJourneys = process.argv.includes("--r7-journeys-redesign");
   const visualAssets = process.argv.includes("--visual-assets");
   const r8 = process.argv.includes("--r8");
-  const stableR8 = r8 && process.env.R8_BROWSER_LAYOUT === "stable";
-  if (r8) env.ANTIFOMO_R8_FIXTURE = "1";
+  const r9 = process.argv.includes("--r9");
+  const stableR8 = (r8 && process.env.R8_BROWSER_LAYOUT === "stable") || (r9 && process.env.R9_BROWSER_LAYOUT === "stable");
+  if (r8 || r9) env.ANTIFOMO_R8_FIXTURE = "1";
   if (stableR8) {
     delete env.NEXT_PUBLIC_COMMERCIAL_REDESIGN_SPACES;
     delete env.NEXT_PUBLIC_COMMERCIAL_PILOT_SPACES;
     delete env.NEXT_PUBLIC_COMMERCIAL_LAYOUT;
-  } else if (visualAssets || r8 || candidateJourneys || process.argv.includes("--r7-redesign")) {
+  } else if (visualAssets || r8 || r9 || candidateJourneys || process.argv.includes("--r7-redesign")) {
     env.NEXT_PUBLIC_COMMERCIAL_REDESIGN_SPACES = "*";
   }
   const production=process.env.R7_BROWSER_BUILD==="production";
@@ -198,6 +199,14 @@ async function checkWorkspace() {
     assert.deepEqual(pageErrors, []);
     await fs.writeFile(receipt, JSON.stringify({...report, page_errors: 0}, null, 2) + "\n");
     console.log("Verified commercial visual assets:", receipt);
+    return;
+  }
+  if (r9) {
+    const { verifyR9 } = await import("./r9_workspace_browser.mjs");
+    const report = await verifyR9({page, fixture, web, api, click, downloads, downloaded, production, stableR8});
+    assert.deepEqual(pageErrors, []);
+    await fs.writeFile(receipt, JSON.stringify({...report, page_errors: 0}, null, 2) + "\n");
+    console.log("Verified R9 business milestones:", receipt);
     return;
   }
   if (r8) {

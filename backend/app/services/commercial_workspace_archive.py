@@ -133,6 +133,15 @@ def process_record(db, actor, space_id, row, item):
             opportunity_id=project,
             for_use=False,
         )
+    if kind in {"r9_view_seen", "r9_impact_assignment"}:
+        from app.services import commercial_r9_intake
+        return commercial_r9_intake.archive_item(db, actor, space_id, row, item)
+    if kind in {"r9_stakeholder", "r9_stakeholder_followup", "r9_scoring", "r9_readiness"}:
+        from app.services import commercial_r9_deal
+        return commercial_r9_deal.archive_item(db, actor, space_id, row, item)
+    if kind in {"r9_scope_change", "r9_delivery_risk", "r9_service_recurrence"}:
+        from app.services import commercial_r9_delivery
+        return commercial_r9_delivery.archive_item(db, actor, space_id, row, item)
     if kind in {"r8_signal_view", "r8_impact_action", "r8_project_brief"}:
         from app.services import commercial_r8_radar
         return commercial_r8_radar.archive_item(db, actor, space_id, row, item)

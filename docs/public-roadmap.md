@@ -1,5 +1,7 @@
 # Anti-FOMO Public Roadmap
 
+The next ten commercial milestones, **2.47–2.56**, connect signal changes and customer roles to tender response, delivery and weekly coordination. [Tasks and dependencies](r9/iteration-plan.md) · [Local verification](r9/README.md)
+
 The **2.46.3 visual update** comes between business milestone 2.46 and the next feature release. It adds a consistent workspace mark, project navigation icons and an illustrated empty queue. [Implementation and screenshots](r8/2.46.3/README.md)
 
 > **R8 implementation · 2.37–2.46.** The seven themes below now have ten local business milestones and twenty testable increments in the authenticated workbench. [Scope and sequence](r8/iteration-plan.md) · [Engineering verification and field acceptance](r8/README.md)
@@ -8,7 +10,7 @@ The **2.46.3 visual update** comes between business milestone 2.46 and the next 
 
 This page is the stable, repository-local companion to the [public roadmap issue](https://github.com/ChrisChen667788/antifomo/issues/1). It explains product direction in contributor-sized themes without treating a local implementation, demo fixture, or documentation update as production release approval.
 
-Updated 2026-11-27. The [R5 iteration plan](./r5/iteration-plan.md) covers `2.12`–`2.21`. The [task register](./r5/tasks.json) maps each R4 work package to its successor. The [legacy capability contract](./r4/legacy-capability-contract.md) defines preservation tests for the six action cards, newcomer preparation, bid strategy and two-week plan.
+Updated 2026-11-28. The [R5 iteration plan](./r5/iteration-plan.md) covers `2.12`–`2.21`. The [task register](./r5/tasks.json) maps each R4 work package to its successor. The [legacy capability contract](./r4/legacy-capability-contract.md) defines preservation tests for the six action cards, newcomer preparation, bid strategy and two-week plan.
 
 The [WorkBuddy plan](./workbuddy-integration-plan-2026-09-18.md), [WeChat work packages](./wechat-incremental-ingestion-and-card-evidence-plan-2026-10-03.md), [deep comparison](./workbuddy-deep-dive-2026-09-18.md) and [marketing overhaul](./marketing-overhaul-2026-09.md) are historical design/research context. The 2.22–2.26 allocation is in the [R6 iteration plan](r6/iteration-plan.md), with older package identifiers preserved for traceability. `WX` and `R01–R10` are work-package identifiers, not separate release series. Current implementation and evidence labels remain in [Current product status](./current-product-status.md).
 

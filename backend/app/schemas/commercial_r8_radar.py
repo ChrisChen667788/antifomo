@@ -28,6 +28,7 @@ class Impact(RevisionWrite):
 
 
 class Claim(StrictModel):
+    claim_id: UUID | None = None
     statement: Reason
     signal_id: UUID | None = None
     revision_id: UUID | None = None

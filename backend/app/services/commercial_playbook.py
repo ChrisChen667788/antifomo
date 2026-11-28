@@ -163,6 +163,10 @@ def assignment_out(row):
 
 def authorized(db, actor, row, role="viewer"):
     opp = business._opportunity(db, actor, row.opportunity_id, role)
+    if row.origin_key.startswith("impact:"):
+        from app.services.commercial_r9_intake import authorize_task
+
+        authorize_task(db, actor, opp, UUID(row.origin_key.partition(":")[2]))
     if row.origin_key.startswith("advice:"):
         from app.api.commercial_r8_materials import KIND, can_read_pin
         from app.services.commercial_work_record import lookup
@@ -328,7 +332,7 @@ def update_assignment(db, actor, aid, payload):
     row = db.get(ActionAssignment, aid, populate_existing=True)
     if not row:
         raise HTTPException(404, "Assignment not found")
-    if row.origin_key.startswith(("coaching:", "first-visit:", "strategy-review:")):
+    if row.origin_key.startswith(("impact:", "coaching:", "first-visit:", "strategy-review:")):
         from app.services.commercial_r7_sales import require_open_space
         project = business._opportunity(db, actor, row.opportunity_id, "reviewer")
         require_open_space(db, project.space_id)
@@ -369,6 +373,14 @@ def update_assignment(db, actor, aid, payload):
         raise HTTPException(422, "Use edit to change the owner; title and focus cannot be null")
     if "owner_id" in fields and payload.owner_id:
         business._owner(db, actor, opp.space_id, payload.owner_id)
+        if row.origin_key.startswith("impact:"):
+            from app.models.commercial_identity import CommercialCredential
+            from app.services.commercial_identity import Principal
+
+            member = db.get(CommercialCredential, payload.owner_id)
+            authorized(db, Principal(member.user_id, persona=member.persona), row, "reviewer")
+    if row.origin_key.startswith("impact:") and "due_at" in fields and payload.due_at is None:
+        raise HTTPException(422, "标包落实任务须保留截止时间")
     for key in fields & {"title", "due_at", "in_focus", "owner_id"}:
         setattr(row, key, getattr(payload, key))
     if payload.action == "return":
@@ -400,9 +412,16 @@ def assignments(db, actor, *, oid=None, space_id=None, focus_only=False, only_mi
         stmt = stmt.where(ActionAssignment.owner_id == actor.user_id)
     if focus_only:
         stmt = stmt.where(ActionAssignment.in_focus.is_(True))
+    coordination = (
+        select(AssignmentEvent.reason)
+        .where(AssignmentEvent.assignment_id == ActionAssignment.id, AssignmentEvent.action == "weekly_coordination")
+        .order_by(AssignmentEvent.revision.desc()).limit(1).scalar_subquery()
+    )
     result = []
-    for row in db.scalars(
-        stmt.order_by(ActionAssignment.due_at.asc().nullslast(), ActionAssignment.created_at, ActionAssignment.id)
+    for row, note in db.execute(
+        stmt.add_columns(coordination).order_by(
+            ActionAssignment.due_at.asc().nullslast(), ActionAssignment.created_at, ActionAssignment.id
+        )
     ):
         try:
             authorized(db, actor, row)
@@ -410,5 +429,5 @@ def assignments(db, actor, *, oid=None, space_id=None, focus_only=False, only_mi
             if exc.status_code in (403, 404):
                 continue
             raise
-        result.append(assignment_out(row))
+        result.append({**assignment_out(row), **({"weekly_decision": note} if note else {})})
     return {"items": result}

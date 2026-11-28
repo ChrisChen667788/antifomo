@@ -308,7 +308,7 @@ def case_action(db, actor, oid, cid, cmd):
     return cases.write(db, actor, oid, cid, cmd, update)
 
 
-def scope_choices(db, actor, opp):
+def scope_choices(db, actor, opp, *, additional_fields=()):
     scopes = []
     for project in delivery.projects(db, actor, opp.id)["items"]:
         for purpose, freeze in project["data"]["freezes"].items():
@@ -332,6 +332,7 @@ def scope_choices(db, actor, opp):
                         "title": item["title"],
                         "criteria": item["acceptance_criteria"],
                         "owner_id": item["owner_id"],
+                        **{key: item[key] for key in additional_fields},
                     }
                 )
     return scopes

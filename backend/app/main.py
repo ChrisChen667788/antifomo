@@ -35,6 +35,10 @@ from app.api.commercial_quality import router as commercial_quality_router
 from app.api.commercial_r8_revenue import router as commercial_r8_revenue_router
 from app.api.commercial_r8_materials import router as commercial_r8_materials_router
 from app.api.commercial_r8_radar import router as commercial_r8_radar_router
+from app.api.commercial_r9_intake import router as commercial_r9_intake_router
+from app.api.commercial_r9_deal import router as commercial_r9_deal_router
+from app.api.commercial_r9_delivery import router as commercial_r9_delivery_router
+from app.api.commercial_r9_weekly import router as commercial_r9_weekly_router
 from app.api.commercial_r8_portfolio import router as commercial_r8_portfolio_router
 from app.api.commercial_r7_outcomes import router as commercial_outcomes_router
 from app.api.commercial_r7_radar import router as commercial_r7_radar_router
@@ -106,6 +110,16 @@ app.add_middleware(
 # Team deployments expose only migrated, identity-bound contracts. Legacy
 # single-user handlers are deliberately not made multi-tenant by adding a token.
 app.add_middleware(CommercialTeamModeMiddleware, allowed_routes=[
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/portfolio/weekly"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/portfolio/weekly/[0-9a-fA-F-]{36}"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/signal-search-views/[0-9a-fA-F-]{36}/changes"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/signal-search-views/[0-9a-fA-F-]{36}/changes"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:change-impacts/packages|research-brief/compare)"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:change-impacts/assign|research-brief/supplement)"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/deal-review/(?:stakeholders|scoring|readiness)"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/deal-review/(?:stakeholders|scoring|readiness)(?:/[0-9a-fA-F-]{36})?"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/delivery-control/(?:scope-change|risk|recurrence)"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/delivery-control/(?:scope-change|risk|recurrence)(?:/[0-9a-fA-F-]{36})?"),
     ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/(?:signal-search|signal-search-views)"),
     ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/signal-search-views"),
     ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:change-impacts|research-brief(?:/export)?)"),
@@ -312,4 +326,8 @@ app.include_router(commercial_r8_revenue_router)
 app.include_router(commercial_r8_materials_router)
 app.include_router(commercial_r8_radar_router)
 app.include_router(commercial_r8_portfolio_router)
+app.include_router(commercial_r9_intake_router)
+app.include_router(commercial_r9_deal_router)
+app.include_router(commercial_r9_delivery_router)
+app.include_router(commercial_r9_weekly_router)
 app.include_router(commercial_outcomes_router)

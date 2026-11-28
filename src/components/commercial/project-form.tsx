@@ -15,6 +15,7 @@ export interface ProjectField {
   initial?: string;
   min?: number;
   max?: number;
+  step?: number;
   placeholder?: string;
 }
 export function ProjectForm({
@@ -136,6 +137,7 @@ export function ProjectForm({
                     type={f.kind ?? "text"}
                     min={f.min}
                     max={f.max}
+                    step={f.step}
                     placeholder={f.placeholder}
                     value={value}
                     onChange={(e) => change(e.target.value)}

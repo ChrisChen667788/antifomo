@@ -391,7 +391,7 @@ def test_235_won_conversion_requires_winning_the_linked_opportunity(service_basi
     assert totals["accepted"] == totals["won"] == 1 and totals["won_per_accepted"] == 1.0
 
 
-def test_2362_customer_visit_is_independent_of_contract_and_replays(service_basis):
+def test_2362_customer_visit_is_independent_of_contract_and_replays(service_basis, monkeypatch):
     call, ids, path, inp, _ = service_basis
     board = path.replace("service-cases", "fulfillment")
     row = call("editor", "POST", path, inp)
@@ -402,13 +402,29 @@ def test_2362_customer_visit_is_independent_of_contract_and_replays(service_basi
     first = post(call, "editor", followups, row, {**action, "plan": "schedule"})
     assert first["next_visit_status"] == "overdue"
     assert first["data"]["r7_followup"]["clock_at_open"] is None
-    update = {**action, "due_on": "2100-12-03", "plan": "reschedule", "idempotency_key": "replan"}
+    next_visit = (datetime.now(UTC).date() + timedelta(days=2)).isoformat()
+    update = {**action, "due_on": next_visit, "plan": "reschedule", "idempotency_key": "replan"}
     moved = post(call, "editor", followups, first, update)
+    # A retry on a later day must return the same receipt while the live case keeps accruing work.
+    from app.services import commercial_service_cases, commercial_service_clocks
+
+    future = datetime.now(UTC) + timedelta(days=4)
+
+    class LaterClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return future.astimezone(tz) if tz else future.replace(tzinfo=None)
+
+    monkeypatch.setattr(commercial_service_cases, "datetime", LaterClock)
+    monkeypatch.setattr(commercial_service_clocks, "datetime", LaterClock)
     assert moved == post(call, "editor", followups, first, update)
+    live = call("editor", "GET", path + "/" + row["id"])
+    assert live["clocks"]["work_minutes"] > moved["clocks"]["work_minutes"]
+    assert live["next_visit_status"] == "overdue"
     assert moved["next_visit_status"] == "pending"
     previous = moved["data"]["r7_followup_history"]
     assert [(r["status"], r["due_on"]) for r in previous] == [("rescheduled", "2000-01-01")]
-    assert moved["data"]["r7_followup"]["due_on"] == "2100-12-03"
+    assert moved["data"]["r7_followup"]["due_on"] == next_visit
     assert moved["data"]["events"] == first["data"]["events"]
     call("external", "GET", board, code=403)
     assert call("editor", "GET", board)["cases"][0]["diagnosis"]["state"] == "no_terms"

@@ -1,6 +1,8 @@
 # Anti-FOMO · 销售、售前与交付的 AI 商业工作台
 
-[English](./README.en.md) · [团队版启动指南](./docs/r5/team-quickstart.md) · [工作台实机与版本说明](./docs/r8/README.md) · [MIT 许可证](./LICENSE)
+**2.47–2.56 商业工作台**把招采更正和客户角色缺口转成项目行动，支持售前按标包核分、交付追踪范围变更与风险、经理在周会上重新分派并查看办结结果。[十个版本与验收记录](./docs/r9/README.md)
+
+[English](./README.en.md) · [团队版启动指南](./docs/r5/team-quickstart.md) · [工作台实机与版本说明](./docs/r9/README.md) · [MIT 许可证](./LICENSE)
 
 客户转来一份招标更正。销售要判断值不值得跟，售前要弄清改了哪个包、首次拜访该问什么，交付最后要知道团队到底答应了什么。Anti-FOMO 是为企业 AI、软件与数字化项目团队开发的开源工作台。它把公告原文、客户答复、方案判断、责任人和交付条件留在同一笔商机上，让每个接手的人都能查到**判断的依据、尚未确认的问题和自己要完成的下一步**。
 
@@ -58,7 +60,7 @@ npm ci
 
 前端使用 Next.js 和 TypeScript，后端使用 FastAPI。研究任务支持 LangGraph 编排，团队工作流用 SQL 保存商机、材料修订、人工处置和任务回执。访问原文、导出简报及历史归档时重新检查来源权限。可选 MemOS 与 Memmy 适配器承接个人召回及审阅后的经验共享。[工程结构](./docs/product-surface-map.md) · [当前功能边界](./docs/current-product-status.md)
 
-本仓库收录 2.37–2.46 十个业务里程碑，共 20 个小版本。默认和候选两套界面均已在隔离环境中从登录走完 20 项操作。商业回归通过后端 954 项、前端 194 项和两组 Node 测试共 9 项。上面展示的是合成项目的工程验收。真实团队的新人上手时间、节时和赢单率仍待现场验证。[版本任务与截图](./docs/r8/README.md) · [登录回放回执](./docs/r8/acceptance/stable-r8.json) · [回归记录](./docs/r8/acceptance/commercial-regression.json)
+2.47–2.56 的二十项业务流程均已在默认和候选界面的隔离环境中通过真实登录验收。商业回归通过后端 979 项、前端 201 项及两组 Node 测试共 9 项。早期 2.37–2.46 的二十项操作也在本分支默认界面完成复测。工程演练使用合成项目；新人上手时间、团队节时和赢单率仍待真实试点测量。[本轮任务与截图](./docs/r9/README.md) · [默认界面回执](./docs/r9/acceptance/stable.json) · [回归结果](./docs/r9/acceptance/commercial-regression.json)
 
 [迭代路线图](./docs/public-roadmap.md) · [R5 商机与交付](./docs/r5/README.md) · [R6 岗位协作](./docs/r6/README.md) · [R7 新人辅导与履约](./docs/r7/README.md) · [贡献指南](./CONTRIBUTING.zh-CN.md) · [安全反馈](./SECURITY.md)
 

@@ -1,4 +1,5 @@
 "use client";
+import { DealReview } from "./r9-deal-review";
 import { TeamWork } from "./r8-team-work";
 import { FormEvent, useEffect, useState } from "react";
 import {
@@ -207,6 +208,7 @@ export function ProjectMeetings(props: ProjectProps) {
   return (
     <div className="space-y-4">
       <TeamWork {...props} domain="agenda" />
+      <DealReview {...props} domain="stakeholders" />
       <Panel title="会前准备">
         <Field label="拜访角色">
           <select

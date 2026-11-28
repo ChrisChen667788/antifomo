@@ -7,6 +7,7 @@ export interface ProjectRecord<T> {
   created_at: string;
 }
 export interface WorkAssignment {
+  weekly_decision?: string;
   id: string;
   title: string;
   opportunity_id: string;

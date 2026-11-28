@@ -1,6 +1,8 @@
 # Anti-FOMO · An AI workbench for sales, presales and delivery
 
-[简体中文](./README.md) · [Team setup guide](./docs/r5/team-quickstart.md) · [Workbench tour and milestones](./docs/r8/README.md) · [MIT license](./LICENSE)
+The next ten local business milestones, **2.47–2.56**, cover radar changes, tender scoring, stakeholder coverage, POC approval, delivery risks and weekly task reassignment. [Capabilities and verification](./docs/r9/README.md)
+
+[简体中文](./README.md) · [Team setup guide](./docs/r5/team-quickstart.md) · [Workbench tour and milestones](./docs/r9/README.md) · [MIT license](./LICENSE)
 
 A buyer sends an amended tender. The account executive needs to decide whether to pursue it. The solution architect needs the exact clause that changed. If the team wins, delivery will need to know which commitments it inherited. Anti-FOMO is an open-source workbench for teams selling enterprise AI, software and digital transformation projects. The notice, buyer's reply, technical judgment, owner and delivery conditions stay with the same opportunity. A colleague picking it up can see **what the team knows, what still needs checking and who acts next**.
 
@@ -56,7 +58,7 @@ Follow the team setup guide to provision a trial database, migrate the schema, c
 
 The frontend uses Next.js and TypeScript, with FastAPI on the backend. Research workflows support LangGraph orchestration. The team workspace persists opportunities, source revisions, decisions and action receipts in SQL. It rechecks source permissions when accessing original evidence, exporting a brief or reading historical records. Optional MemOS and Memmy adapters support private recall and reviewed sharing. [Code and surface map](./docs/product-surface-map.md) · [Implementation scope](./docs/current-product-status.md)
 
-This repository includes ten commercial milestones from 2.37 to 2.46, with twenty increments. Both the default and opt-in interfaces completed all twenty authenticated workflows in isolated browser runs. The commercial regression passed 954 backend tests, 194 frontend tests and nine tests across two Node test groups. The examples use synthetic projects. Time to proficiency, staff time saved and win-rate impact still require real-team trials. [Milestones and screenshots](./docs/r8/README.md) · [Authenticated browser results](./docs/r8/acceptance/stable-r8.json) · [Regression results](./docs/r8/acceptance/commercial-regression.json)
+Both workspace layouts passed the twenty authenticated workflows for 2.47–2.56 with isolated projects. Regression checks passed 979 backend tests, 201 frontend tests and nine Node tests. The twenty workflows from 2.37–2.46 were also replayed in the default layout. Time to proficiency, staff time saved and win-rate impact still require real-team trials. [Milestones and screenshots](./docs/r9/README.md) · [Default layout results](./docs/r9/acceptance/stable.json) · [Regression results](./docs/r9/acceptance/commercial-regression.json)
 
 [Public roadmap](./docs/public-roadmap.md) · [R5 opportunities and delivery](./docs/r5/README.md) · [R6 role collaboration](./docs/r6/README.md) · [R7 coaching and fulfilment](./docs/r7/README.md) · [Contributing](./CONTRIBUTING.md) · [Security](./SECURITY.md)
 

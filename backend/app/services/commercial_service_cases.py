@@ -17,7 +17,7 @@ from app.services import (
     commercial_work_record as records,
 )
 from app.services.commercial_delivery import frozen_delivery
-from app.services.commercial_identity import require_role
+from app.services.commercial_identity import require_role, utc
 from app.services.commercial_runtime import digest
 from app.services.commercial_service_clocks import ZONE, clocks
 
@@ -82,7 +82,8 @@ def readable_ref(db, actor, sid, ref):
         return False
 
 
-def output(db, actor, opp, record, read_scope=None, measures=None):
+def output(db, actor, opp, record, read_scope=None, measures=None, *, at=None):
+    measured_at = utc(at) if at is not None else datetime.now(UTC)
     data = dict(record["data"])
     user = str(actor.user_id)
     scope = baseline(db, actor, opp, data, read_scope)
@@ -98,14 +99,14 @@ def output(db, actor, opp, record, read_scope=None, measures=None):
     ]
     follow = data.get("r7_followup") or {}
     next_visit_status = follow.get("status")
-    if next_visit_status == "pending" and follow["due_on"] < datetime.now(ZONE).date().isoformat():
+    if next_visit_status == "pending" and follow["due_on"] < measured_at.astimezone(ZONE).date().isoformat():
         next_visit_status = "overdue"
     return {
         **record,
         "next_visit_status": next_visit_status,
         "data": data,
         "baseline": scope,
-        "clocks": measures if measures is not None else clocks(data),
+        "clocks": measures if measures is not None else clocks(data, measured_at),
         "opportunity_title": opp.title,
     }
 
@@ -197,7 +198,7 @@ def create(db, actor, oid, cmd):
         expected=0,
         create_data=lambda _id, _old: data,
     )
-    return output(db, actor, opp, rec)
+    return output(db, actor, opp, rec, at=rec["created_at"])
 
 
 def get(db, actor, oid, cid):
@@ -226,7 +227,8 @@ def write(db, actor, oid, cid, cmd, apply):
         expected=cmd.expected_revision,
         create_data=update,
     )
-    return output(db, actor, opp, result)
+    # Return clocks as of the committed revision on both the first write and a later retry.
+    return output(db, actor, opp, result, at=result["created_at"])
 
 
 def owner_or_manager(db, actor, opp, data):

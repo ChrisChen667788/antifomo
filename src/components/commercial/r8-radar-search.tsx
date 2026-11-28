@@ -12,6 +12,8 @@ import {
 } from "./ui";
 import { post, useAuthorizedRead } from "./r8-radar-ui";
 
+import { ViewChanges } from "./r9-intake";
+
 const initial = { buyer: "", region: "", industry: "", kind: "" };
 type Filters = typeof initial;
 interface Saved {
@@ -37,6 +39,7 @@ export function RadarSearch(
 ) {
   const { space, token } = props;
   const base = "/api/commercial/spaces/" + space.space_id + "/signal-search";
+  const [tracking, setTracking] = useState("");
   const [draft, setDraft] = useState(initial),
     [active, setActive] = useState(initial),
     [name, setName] = useState(""),
@@ -156,7 +159,21 @@ export function RadarSearch(
                   onClick={() => apply(v.data.filters)}
                 >
                   {v.data.name}
+                </button>{" "}
+                <button
+                  className="cu-text-action"
+                  aria-expanded={tracking === v.id}
+                  onClick={() => setTracking(tracking === v.id ? "" : v.id)}
+                >
+                  查看新增命中
                 </button>
+                {tracking === v.id && (
+                  <ViewChanges
+                    key={v.id + ":" + v.revision}
+                    {...props}
+                    path={base + "-views/" + v.id + "/changes"}
+                  />
+                )}
               </li>
             ))}
           </ul>

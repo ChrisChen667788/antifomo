@@ -1,4 +1,5 @@
 "use client";
+import { DealReview } from "./r9-deal-review";
 import { ChangeImpacts } from "./r8-project-research";
 import { EvidenceReader } from "./evidence-reader";
 import type { EvidenceRef } from "@/lib/api/commercial-business";
@@ -587,6 +588,7 @@ export function ProjectBid(props: ProjectProps) {
       {!nav.modern && <><ProjectPolicy {...props} /><R7PolicyAction {...props} /></>}
       <R7BidDecision {...props} />
       <ChangeImpacts {...props}/>
+      <DealReview {...props} domain="scoring" />
       <Panel title="投标响应矩阵">
         <button
           className={secondaryClass}

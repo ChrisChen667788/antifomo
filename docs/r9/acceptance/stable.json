@@ -1,0 +1,135 @@
+{
+  "verified_at": "2026-11-28T07:03:34.401Z",
+  "milestone": "2.56",
+  "workbench": "2.36.1",
+  "scope": "all",
+  "build": "production",
+  "environment": "authenticated loopback, disposable SQLite, headless Chrome",
+  "checks": {
+    "2.47.1": {
+      "personal_baseline": 1,
+      "matched": 1
+    },
+    "2.47.2": {
+      "added": 1,
+      "remaining_unread": 0,
+      "revision": 2
+    },
+    "2.48.1": {
+      "packages": 2,
+      "open": 1,
+      "scope": "02"
+    },
+    "2.48.2": {
+      "package": "02",
+      "assigned": true,
+      "due_on": "2030-12-10"
+    },
+    "2.49.1": {
+      "amended_claim": 2,
+      "revision": 3,
+      "review_state": "draft"
+    },
+    "2.49.2": {
+      "from": 2,
+      "to": 3,
+      "changes": 1,
+      "source_paragraph": 5,
+      "capture_date_visible": true
+    },
+    "2.50.1": {
+      "role": "procurement",
+      "certainty": "confirmed",
+      "visible_to_sales": true
+    },
+    "2.50.2": {
+      "coverage": {
+        "decision": "missing",
+        "user": "missing",
+        "procurement": "confirmed",
+        "technical": "missing"
+      },
+      "assigned_to_sales": true
+    },
+    "2.51.1": {
+      "lot": "02",
+      "points": 40,
+      "cited_original": true
+    },
+    "2.51.2": {
+      "forecast": 32.5,
+      "gap": 7.5,
+      "missing": 0
+    },
+    "2.52.1": {
+      "approved_revision": 2,
+      "evidence_pinned": true,
+      "required_metric_score": 100,
+      "measurement_evidence": "verified",
+      "observed_field_verified": true
+    },
+    "2.52.2": {
+      "independent_signer": true,
+      "decision": "go",
+      "readback": true
+    },
+    "2.53.1": {
+      "frozen_revision": 9,
+      "frozen_field": "acceptance_criteria",
+      "original_read_from_baseline": true
+    },
+    "2.53.2": {
+      "actions": [
+        "register",
+        "return",
+        "resubmit",
+        "approve"
+      ],
+      "boundary": "仅用于演练环境验收",
+      "independent_review": true
+    },
+    "2.54.1": {
+      "score": 20,
+      "priority": "high",
+      "owner_role": "delivery"
+    },
+    "2.54.2": {
+      "actions": [
+        "register",
+        "submit",
+        "return",
+        "submit",
+        "close"
+      ],
+      "frozen_evidence_submissions": 2,
+      "independent_verifier": true
+    },
+    "2.55.1": {
+      "pinned_service_cases": 2,
+      "unknowns": "高负荷待验证"
+    },
+    "2.55.2": {
+      "actions": [
+        "register",
+        "observe",
+        "recurred",
+        "observe",
+        "verified"
+      ],
+      "opened_recurrence_case": true
+    },
+    "2.56.1": {
+      "upstream": "2.50 stakeholder follow-up",
+      "blocker": "returned",
+      "project_drilldown": true
+    },
+    "2.56.2": {
+      "rescheduled": true,
+      "recipient": "sa",
+      "completed_via_project": true,
+      "revision": 4,
+      "management_readback": "completed"
+    }
+  },
+  "page_errors": 0
+}

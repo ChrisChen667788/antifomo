@@ -1,4 +1,6 @@
 "use client";
+import { DealReview } from "./r9-deal-review";
+import { DeliveryControl } from "./r9-delivery-control";
 import { TeamWork } from "./r8-team-work";
 import { useEffect, useState } from "react";
 import { commercialRequest } from "@/lib/api/commercial";
@@ -86,6 +88,8 @@ function DeliveryWorkspace(props: ProjectProps) {
   return (
     <div className="space-y-4">
       <TeamWork {...props} domain="handoff" />
+      <DeliveryControl {...props} domain="scope-change" />
+      <DeliveryControl {...props} domain="risk" />
       <Notice error={error} />
       <nav aria-label="交付协作" className="flex flex-wrap gap-2">
         {[
@@ -152,6 +156,7 @@ function DeliveryWorkspace(props: ProjectProps) {
           ))}
         </Panel>
       )}
+      {context && tab === "poc" && <DealReview {...props} domain="readiness" />}
       {context && tab === "poc" && (
         <PocWorkspace
           {...props}

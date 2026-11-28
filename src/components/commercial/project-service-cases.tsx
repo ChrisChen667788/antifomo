@@ -1,4 +1,5 @@
 "use client";
+import { DeliveryControl } from "./r9-delivery-control";
 import { TeamWork } from "./r8-team-work";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { commercialRequest } from "@/lib/api/commercial";
@@ -207,6 +208,11 @@ function ServiceWorkspace(props: ProjectProps & { initialCaseId?: string }) {
   return (
     <Panel title="工单与回访">
       <TeamWork {...props} domain="renewal" />
+      <DeliveryControl {...props} domain="recurrence" openCase={(id) => {
+        setFilter("project");
+        setSelected(id);
+        if (navigation.modern) navigation.go({ tab: "business", section: "delivery", tool: "service", opportunityId: o.id, caseId: id });
+      }} />
       <Notice error={error} message={message} />
       <ServiceContracts
         {...props}

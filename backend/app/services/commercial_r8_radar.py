@@ -1,6 +1,6 @@
 """Private radar views, source-bound package actions and independently reviewed project briefs."""
 
-from uuid import UUID
+from uuid import UUID, uuid4, uuid5
 
 from fastapi import HTTPException
 from sqlalchemy import or_, select
@@ -77,7 +77,10 @@ def search(db, actor, sid, filters, offset, limit):
                 version=row["version"],
             )
         )
-    return {"items": items[offset : offset + limit], "total": len(items)}
+    return {
+        "items": items[offset : None if limit is None else offset + limit],
+        "total": len(items),
+    }
 
 
 def views(db, actor, sid):
@@ -133,8 +136,9 @@ def project_signals(db, actor, opp):
                 raise
 
 
-def impact_rows(db, actor, opp):
-    lots = bid_options(db, actor, opp.id)["items"]
+def impact_rows(db, actor, opp, *, lots=None):
+    if lots is None:
+        lots = bid_options(db, actor, opp.id)["items"]
     actions = {
         r["data"]["impact_key"]: r
         for r in records.documents(db, actor, opp.space_id, ACTION, opp.id)
@@ -216,6 +220,8 @@ def source_options(db, actor, opp):
                 span_id=span["id"],
                 title=row["title"],
                 url=row["url"],
+                published_at=row.get("published_at"),
+                fetched_at=row.get("fetched_at"),
                 version=row["version"],
                 paragraph=index,
                 quote=span["text"][:2000],
@@ -229,6 +235,12 @@ def pick_source(claim, options):
     )
 
 
+def claim_identity(oid, index, claim):
+    # Old revisions tracked claims by position and text. Give those claims consistent
+    # identities when they are opened and carried forward into newer revisions.
+    return claim.get("claim_id") or str(uuid5(oid, f"{index}:{claim['statement']}"))
+
+
 def brief_state(db, actor, opp):
     options = source_options(db, actor, opp)
     docs = records.documents(db, actor, opp.space_id, BRIEF, opp.id)
@@ -240,6 +252,12 @@ def brief_state(db, actor, opp):
             for c in record["data"]["claims"]
         )
     )
+    if record and not changed:
+        claims = [
+            {**claim, "claim_id": claim_identity(opp.id, i, claim)}
+            for i, claim in enumerate(record["data"]["claims"])
+        ]
+        record = {**record, "data": {**record["data"], "claims": claims}}
     # The next writer must know the revision for optimistic replacement, even if content has been withdrawn.
     return {
         "sources": list(options.values()),
@@ -263,6 +281,29 @@ def save_brief(db, actor, oid, cmd):
         status="draft",
         review=None,
     )
+
+    def identified(_id, old):
+        previous = {
+            claim_identity(oid, i, claim): claim
+            for i, claim in enumerate(old.get("claims", []))
+        }
+        used = set()
+        for claim in claims:
+            identifier = claim.get("claim_id")
+            if identifier and (identifier not in previous or identifier in used):
+                raise HTTPException(409, "简报判断标识已失效或重复")
+            if not identifier:
+                # Clients predating stable identifiers can still resubmit unchanged statements.
+                matches = [
+                    key
+                    for key, prior in previous.items()
+                    if key not in used and prior["statement"] == claim["statement"]
+                ]
+                identifier = matches[0] if len(matches) == 1 else str(uuid4())
+            used.add(identifier)
+            claim["claim_id"] = identifier
+        return data
+
     records.write(
         db,
         actor,
@@ -272,7 +313,7 @@ def save_brief(db, actor, oid, cmd):
         object_key=str(oid),
         command=cmd,
         expected=cmd.expected_revision,
-        create_data=lambda *_: data,
+        create_data=identified,
     )
     return brief_state(db, actor, opp)
 

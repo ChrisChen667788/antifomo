@@ -159,3 +159,111 @@ it("separates closed and undated projects, leaves their date unset and opens the
   fireEvent.click(screen.getByText("尚约时间"));
   expect(props.onOpen).toHaveBeenCalledWith("b");
 });
+
+it("discards an unsaved weekly handoff when the underlying action leaves the manager's readable queue", async () => {
+  const row = {
+    id: "a1",
+    title: "联络采购接口人",
+    project: "数据项目",
+    opportunity_id: "p1",
+    owner_id: null,
+    blocker: "returned",
+    revision: 2,
+    due_at: null,
+    decision: null,
+    status: "returned",
+  };
+  const queue = {
+    day: "2026-11-28",
+    items: [row],
+    assignees: [{ user_id: "sa", name: "方案架构师" }],
+  };
+  let data = queue;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) =>
+      Response.json(url.includes("/weekly?") ? data : { items: [] }),
+    ),
+  );
+  render(<PortfolioPanel {...props} />);
+  fireEvent.click(screen.getByText("周会协调"));
+  fireEvent.click(await screen.findByText(row.title));
+  fireEvent.change(screen.getByLabelText("决议和下一步"), {
+    target: { value: "草稿协调意见" },
+  });
+  fireEvent.focus(window);
+  await screen.findByDisplayValue("草稿协调意见");
+  data = { ...queue, items: [] };
+  fireEvent.focus(window);
+  await screen.findByText(/近七天也没有周会决议/);
+  data = queue;
+  fireEvent.focus(window);
+  expect(await screen.findByLabelText("决议和下一步")).toHaveValue("");
+  fireEvent.click(screen.getByText("打开项目行动"));
+  expect(props.onOpen).toHaveBeenCalledWith("p1", "a1");
+});
+
+it("rechecks the current action after a competing coordination decision", async () => {
+  const row = {
+    id: "a2",
+    title: "核实服务条件",
+    project: "联合验证",
+    opportunity_id: "p2",
+    owner_id: null,
+    blocker: "unassigned",
+    revision: 1,
+    due_at: null,
+    decision: null,
+    status: "open",
+  };
+  const queue = {
+    day: "2026-11-28",
+    total: 1,
+    items: [row],
+    assignees: [{ user_id: "sa", name: "陈工" }],
+  };
+  let committed = false;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init?: RequestInit) => {
+      if (init?.method === "POST") {
+        committed = true;
+        return Response.json({ detail: "revision changed" }, { status: 409 });
+      }
+      return Response.json(
+        url.includes("/weekly?")
+          ? {
+              ...queue,
+              items: committed
+                ? [
+                    {
+                      ...row,
+                      blocker: null,
+                      owner_id: "sa",
+                      revision: 2,
+                      decision: "同事已安排现场核对",
+                    },
+                  ]
+                : [row],
+            }
+          : { items: [] },
+      );
+    }),
+  );
+  render(<PortfolioPanel {...props} />);
+  fireEvent.click(screen.getByText("周会协调"));
+  fireEvent.click(await screen.findByText(row.title));
+  fireEvent.change(screen.getByLabelText("协调后负责人"), {
+    target: { value: "sa" },
+  });
+  fireEvent.change(screen.getByLabelText(/跟进日期/), {
+    target: { value: "2031-05-01" },
+  });
+  fireEvent.change(screen.getByLabelText("决议和下一步"), {
+    target: { value: "重复分派" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "确认分派并加入待办" }));
+  await screen.findByText(/同事已安排现场核对/);
+  expect(screen.queryByLabelText("决议和下一步")).not.toBeInTheDocument();
+  expect(screen.getByRole("alert")).toHaveTextContent("请按最新清单处理");
+});

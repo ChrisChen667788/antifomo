@@ -29,7 +29,7 @@ def output(record, version):
     }
 
 
-def documents(db, actor, space_id, kind, opportunity_id=None):
+def documents(db, actor, space_id, kind, opportunity_id=None, *, object_key=None):
     require_role(db, space_id, actor)
     query = (
         select(WorkRecord, Revision)
@@ -38,6 +38,8 @@ def documents(db, actor, space_id, kind, opportunity_id=None):
             WorkRecord.space_id == space_id, WorkRecord.kind == kind, WorkRecord.opportunity_id == opportunity_id
         )
     )
+    if object_key is not None:
+        query = query.where(WorkRecord.object_key == object_key)
     return [
         output(record, version)
         for record, version in db.execute(query.order_by(Revision.created_at.desc(), WorkRecord.id))
