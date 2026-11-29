@@ -171,7 +171,8 @@ def triage(
         reason=payload.reason.strip(),
         owner_id=payload.owner_id,
         opportunity_id=payload.opportunity_id,
-        due_at=payload.due_at,
+        # SQLite drops offsets. Store UTC in both the record and its replay event.
+        due_at=utc(payload.due_at) if payload.due_at else None,
         revision=current + 1,
     )
     try:

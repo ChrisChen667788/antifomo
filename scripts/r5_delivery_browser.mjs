@@ -87,6 +87,7 @@ async function checkWorkspace() {
   env.NEXT_PUBLIC_API_BASE_URL = api;
   env.COMMERCIAL_CORS_ORIGINS = web;
   const candidateJourneys = process.argv.includes("--r7-journeys-redesign");
+  const workspaceViews = process.argv.includes("--workspace-views");
   const visualAssets = process.argv.includes("--visual-assets");
   const r8 = process.argv.includes("--r8");
   const r9 = process.argv.includes("--r9");
@@ -96,7 +97,7 @@ async function checkWorkspace() {
     delete env.NEXT_PUBLIC_COMMERCIAL_REDESIGN_SPACES;
     delete env.NEXT_PUBLIC_COMMERCIAL_PILOT_SPACES;
     delete env.NEXT_PUBLIC_COMMERCIAL_LAYOUT;
-  } else if (visualAssets || r8 || r9 || candidateJourneys || process.argv.includes("--r7-redesign")) {
+  } else if (workspaceViews || visualAssets || r8 || r9 || candidateJourneys || process.argv.includes("--r7-redesign")) {
     env.NEXT_PUBLIC_COMMERCIAL_REDESIGN_SPACES = "*";
   }
   const production=process.env.R7_BROWSER_BUILD==="production";
@@ -132,6 +133,7 @@ async function checkWorkspace() {
     "from r5_delivery_replay import run",
     "folder = Path(sys.argv[1])",
     "run(folder, browser_fixture=folder / 'access.json')",
+    ...(workspaceViews ? ["from r10_workspace_views_fixture import create_team", "create_team(folder)"] : []),
   ].join("\n");
   const webReady = waitServer(web + "/commercial", webServer);
   await Promise.all([webReady, run(python, ["-c", seedCode, tmp], { cwd: root, env, timeout: 180000 })]);
@@ -193,6 +195,14 @@ async function checkWorkspace() {
     await target.dispose();
   }
   await page.goto(web + "/commercial", { waitUntil: "networkidle2" });
+  if (workspaceViews) {
+    const { verifyWorkspaceViews } = await import("./r10_workspace_views_browser.mjs");
+    const report = await verifyWorkspaceViews({page, web, api, fixture, receipt, click, production});
+    assert.deepEqual(pageErrors, []);
+    await fs.writeFile(receipt, JSON.stringify({...report, page_errors: 0}, null, 2) + "\n");
+    console.log("Verified workspace views:", receipt);
+    return;
+  }
   if (visualAssets) {
     const { verifyCommercialVisualAssets } = await import("./r8_visual_assets_browser.mjs");
     const report = await verifyCommercialVisualAssets({page, web, api, fixture, receipt, production});

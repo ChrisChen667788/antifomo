@@ -1,0 +1,108 @@
+{
+  "build": "production",
+  "mode": "baseline",
+  "fixture": "synthetic records in a disposable team space",
+  "checked_at": "2026-11-29T04:16:23.873Z",
+  "timezone": "Asia/Shanghai",
+  "signed_in": true,
+  "cases_seeded": 6,
+  "expected_local_follow_up": "2026-12-01T10:00",
+  "rendered_local_follow_up": "2026-12-01T18:00",
+  "console_errors": 0,
+  "project_from_queue": true,
+  "dispatch_filters_switched": true,
+  "keyboard_return_checked_at_width": [],
+  "screens": [
+    {
+      "file": "before-queue-light.png",
+      "viewport": [
+        1440,
+        960
+      ],
+      "scroll_y": 0,
+      "page_width": 1440,
+      "theme": "light",
+      "page_background": "rgba(0, 0, 0, 0)",
+      "controls": []
+    },
+    {
+      "file": "before-project-light.png",
+      "viewport": [
+        1440,
+        960
+      ],
+      "scroll_y": 0,
+      "page_width": 1440,
+      "theme": "light",
+      "page_background": "rgba(0, 0, 0, 0)",
+      "controls": []
+    },
+    {
+      "file": "before-radar-search-light.png",
+      "viewport": [
+        1440,
+        960
+      ],
+      "scroll_y": 0,
+      "page_width": 1440,
+      "theme": "light",
+      "page_background": "rgba(0, 0, 0, 0)",
+      "controls": []
+    },
+    {
+      "file": "before-dispatch-light.png",
+      "viewport": [
+        1440,
+        960
+      ],
+      "scroll_y": 0,
+      "page_width": 1440,
+      "theme": "light",
+      "page_background": "rgba(0, 0, 0, 0)",
+      "controls": [
+        {
+          "text": "刷新队列",
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(52, 66, 83)"
+        }
+      ]
+    },
+    {
+      "file": "before-dispatch-dark.png",
+      "viewport": [
+        1280,
+        850
+      ],
+      "scroll_y": 0,
+      "page_width": 1280,
+      "theme": "dark",
+      "page_background": "rgba(0, 0, 0, 0)",
+      "controls": [
+        {
+          "text": "刷新队列",
+          "background": "rgb(21, 25, 31)",
+          "color": "rgb(198, 206, 219)"
+        }
+      ]
+    },
+    {
+      "file": "before-dispatch-mobile.png",
+      "viewport": [
+        390,
+        844
+      ],
+      "scroll_y": 0,
+      "page_width": 390,
+      "theme": "light",
+      "page_background": "rgba(0, 0, 0, 0)",
+      "controls": [
+        {
+          "text": "刷新队列",
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(52, 66, 83)"
+        }
+      ]
+    }
+  ],
+  "page_errors": 0
+}

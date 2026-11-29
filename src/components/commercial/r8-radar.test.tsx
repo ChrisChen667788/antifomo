@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { RadarSearch } from "./r8-radar-search";
@@ -48,7 +49,16 @@ it("loads only the current search and opens the selected authorized signal", asy
           resume = resolve;
         });
       return Response.json({
-        items: [{ id: "visible", title: "苏州设备", version: 1 }],
+        items: [
+          {
+            id: "visible",
+            title: "苏州设备",
+            kind: "procurement",
+            buyer: "测试采购中心",
+            package: "02",
+            version: 1,
+          },
+        ],
         total: 1,
       });
     }),
@@ -79,6 +89,17 @@ it("loads only the current search and opens the selected authorized signal", asy
     );
   });
   expect(screen.queryByText("旧地区已限制")).toBeNull();
+  const results = within(screen.getByRole("table", { name: "信号检索结果" }));
+  expect(
+    results.getAllByRole("columnheader").map((cell) => cell.textContent),
+  ).toEqual(["公告名称", "信号类别", "采购主体", "标包", "修订"]);
+  expect(results.getByRole("cell", { name: "02 包" })).toBeInTheDocument();
+  expect(screen.getByText("地域关键词 · 苏州")).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("地域关键词"), {
+    target: { value: "北京" },
+  });
+  expect(screen.getByText("地域关键词 · 苏州")).toBeInTheDocument();
+  expect(screen.queryByText("地域关键词 · 北京")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "苏州设备" }));
   expect(openSignal).toHaveBeenCalledWith("visible");
 });

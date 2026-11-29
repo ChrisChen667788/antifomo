@@ -33,8 +33,8 @@ export function IntelligencePanel({ teamRadar = false, ...props }: IntelligenceP
   const [sourceId, setSourceId] = useState<string>();
   const [legacySignal, setLegacySignal] = useState<string>();
   return <div className="space-y-5">
-    <nav aria-label="情报功能" className="flex flex-wrap gap-1 border-b border-slate-200">
-      {([["signals", "雷达收件箱"], ["search","信号检索"], ["changes", "公告更正"], ["inbox", "机会分派"], ["sources", "来源与健康"], ["watchlists", "订阅"], ["operations", nav.modern?"来源运营":"雷达运营"],["settings","关注配置"]] as const).filter(([key]) => (key!=="changes" || (teamRadar && redesign)) && (key!=="settings" || nav.modern) && (teamRadar || !["search","settings","inbox","operations"].includes(key))).map(([key, label]) => <button key={key} aria-pressed={section === key} className={`min-h-11 border-b-2 px-4 pb-3 pt-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${section === key ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-500 hover:text-slate-900"}`} onClick={() => {if(key==="changes")setRevision("");setSection(key);}}>{label}</button>)}
+    <nav aria-label="情报功能" className="cu-radar-destinations">
+      {([["signals", "雷达收件箱"], ["search","信号检索"], ["changes", "公告更正"], ["inbox", "机会分派"], ["sources", "来源与健康"], ["watchlists", "订阅"], ["operations", nav.modern?"来源运营":"雷达运营"],["settings","关注配置"]] as const).filter(([key]) => (key!=="changes" || (teamRadar && redesign)) && (key!=="settings" || nav.modern) && (teamRadar || !["search","settings","inbox","operations"].includes(key))).map(([key, label]) => <button key={key} aria-pressed={section === key} onClick={() => {if(key==="changes")setRevision("");setSection(key);}}>{label}</button>)}
     </nav>
     {teamRadar && section === "search" && <RadarSearch {...props} openSignal={signalId=>{setSection("signals");if(nav.modern)nav.go({tab:"intelligence",signalId});else setLegacySignal(signalId);}}/>}
     {teamRadar && section === "inbox" && <SignalInbox {...props} />}

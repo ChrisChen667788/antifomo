@@ -13,6 +13,7 @@ import {
 import { post, useAuthorizedRead } from "./r8-radar-ui";
 
 import { ViewChanges } from "./r9-intake";
+import "./signal-search.css";
 
 const initial = { buyer: "", region: "", industry: "", kind: "" };
 type Filters = typeof initial;
@@ -34,6 +35,13 @@ const fields = {
   region: "地域关键词",
   industry: "行业关键词",
 } as const;
+const kinds: Record<string, string> = {
+  procurement: "采购",
+  policy: "政策",
+  industry: "行业",
+  company: "企业",
+};
+
 export function RadarSearch(
   props: IntelligenceProps & { openSignal: (id: string) => void },
 ) {
@@ -85,10 +93,9 @@ export function RadarSearch(
   };
   return (
     <Panel title="机会信号检索">
-      <div className="grid gap-3">
-        <p>采购主体按公告字段查找，地域和行业关键词在标题与原文中匹配。</p>
+      <div className="cu-signal-search">
         <form
-          className="grid gap-3 sm:grid-cols-2"
+          className="cu-search-fields"
           onSubmit={(e) => {
             e.preventDefault();
             apply(draft);
@@ -97,6 +104,9 @@ export function RadarSearch(
           {Object.entries(fields).map(([key, label]) => (
             <Field key={key} label={label}>
               <input
+                placeholder={
+                  key === "buyer" ? "采购单位名称" : "匹配标题与原文"
+                }
                 maxLength={100}
                 className={fieldClass}
                 value={draft[key as keyof Filters]}
@@ -123,7 +133,7 @@ export function RadarSearch(
               ))}
             </select>
           </Field>
-          <div>
+          <div className="cu-search-actions">
             <button className={buttonClass}>应用检索条件</button>{" "}
             <button
               type="button"
@@ -134,7 +144,7 @@ export function RadarSearch(
             </button>
           </div>
         </form>
-        <details>
+        <details className="cu-search-saved">
           <summary>我的检索视图</summary>
           <Field label="视图名称">
             <input
@@ -179,26 +189,67 @@ export function RadarSearch(
           </ul>
         </details>
         <Notice error={hits.error || views.error} />
+        {!hits.data && hits.busy && <p role="status">正在读取信号…</p>}
         {hits.data && (
           <>
-            <p role="status">命中 {hits.data.total} 条</p>
-            <ul>
-              {hits.data.items.map((row) => (
-                <li key={row.id} className="border-b py-2">
-                  <button
-                    className="cu-object-link"
-                    onClick={() => props.openSignal(row.id)}
-                  >
-                    {row.title}
-                  </button>
-                  <p>
-                    {row.buyer || "主体待核"} ·{" "}
-                    {row.package ? row.package + " 包" : "范围待核"} · 第{" "}
-                    {row.version} 版
-                  </p>
-                </li>
-              ))}
-            </ul>
+            <div className="cu-search-summary">
+              <p role="status">命中 {hits.data.total} 条</p>
+              {Object.entries(active)
+                .filter(([, value]) => value)
+                .map(([field, value]) => (
+                  <span key={field}>
+                    {field === "kind"
+                      ? "信号类别"
+                      : fields[field as keyof typeof fields]}{" "}
+                    · {field === "kind" ? kinds[value] : value}
+                  </span>
+                ))}
+            </div>
+            {hits.data.items.length > 0 ? (
+              <table className="cu-search-results" aria-label="信号检索结果">
+                <thead>
+                  <tr>
+                    <th scope="col">公告名称</th>
+                    <th scope="col">信号类别</th>
+                    <th scope="col">采购主体</th>
+                    <th scope="col">标包</th>
+                    <th scope="col">修订</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {hits.data.items.map((row) => (
+                    <tr key={row.id}>
+                      <td>
+                        <button
+                          className="cu-object-link"
+                          onClick={() => props.openSignal(row.id)}
+                        >
+                          {row.title}
+                        </button>
+                        <small className="cu-search-compact">
+                          {kinds[row.kind] ?? "类别待核"} ·{" "}
+                          {row.buyer || "主体待核"} ·{" "}
+                          {row.package ? row.package + " 包" : "范围待核"} · 第{" "}
+                          {row.version} 版
+                        </small>
+                      </td>
+                      <td>
+                        <span className="cu-search-kind">
+                          {kinds[row.kind] ?? "待核"}
+                        </span>
+                      </td>
+                      <td>{row.buyer || "主体待核"}</td>
+                      <td>{row.package ? row.package + " 包" : "范围待核"}</td>
+                      <td>第 {row.version} 版</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <p className="cu-search-empty">
+                当前空间没有匹配信号。可以调整检索条件，或到“来源与健康”核对采集情况。
+              </p>
+            )}
             {hits.data.total > 25 && (
               <nav aria-label="信号结果翻页">
                 <button

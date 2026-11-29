@@ -187,10 +187,14 @@ def test_213_assignment_filters_cas_and_link_replay(team):
         "status": "assigned",
         "owner_id": ids["editor"],
         "reason": "核实范围",
-        "due_at": "2026-01-01T12:00:00Z",
+        "due_at": "2026-01-01T10:00:00+08:00",
     }
     result = request("admin", "POST", action, data)
     assert result.is_success, result.text
+    # Assignment response, persisted row and idempotent replay must agree on the instant.
+    assert result.json()["due_at"] in {"2026-01-01T02:00:00+00:00", "2026-01-01T02:00:00Z"}
+    assert request("editor", "GET", queue).json()["items"][0]["due_at"] == result.json()["due_at"]
+    assert request("admin", "POST", action, data).json() == result.json()
     assert request("editor", "GET", queue + "&view=mine").json()["items"][0]["owner_id"] == ids["editor"]
     assert request("admin", "GET", queue + "&view=mine").json()["items"] == []
     assert request("editor", "GET", queue + "&view=due").json()["items"][0]["status"] == "assigned"

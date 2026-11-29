@@ -1,25 +1,82 @@
-.commercial-shell[data-workbench="2.36.2"] {
-  --work-page: light-dark(#fff, #15191f);
-  --work-text: light-dark(#202633, #e4e8ef);
-  --work-body: light-dark(#344253, #c6cedb);
-  --work-muted: light-dark(#546272, #a4afbd);
+/* Modern team workspaces share a palette. Edition switches select workflows. */
+.commercial-shell[data-workbench] {
+  --work-page: light-dark(#ffffff, #17181a);
+  --work-text: light-dark(#1f2329, #f0f1f3);
+  --work-body: light-dark(#373c43, #d0d3d8);
+  --work-muted: light-dark(#5e6672, #a8adb6);
   --work-surface: var(--work-page);
-  --work-inset: light-dark(#f6f7f9, #1e232b);
-  --work-border: light-dark(#dce1e8, #39404a);
-  --work-border-strong: light-dark(#798695, #778493);
-  --work-accent: light-dark(#174fae, #99bdff);
-  --work-accent-fill: light-dark(#2053a9, #99bdff);
-  --work-on-accent: light-dark(#fff, #121b2a);
-  --work-selected: light-dark(#edf3fd, #202e44);
-  --work-warning: light-dark(#855000, #eac17a);
-  --work-focus: light-dark(#2d5fae, #94b8f7);
+  --work-inset: light-dark(#f5f6f7, #222428);
+  --work-border: light-dark(#dee0e3, #393c42);
+  --work-border-strong: light-dark(#858b96, #757b86);
+  --work-accent: light-dark(#1456f0, #75a4ff);
+  --work-accent-fill: var(--work-accent);
+  --work-on-accent: light-dark(#ffffff, #101c34);
+  --work-accent-hover: light-dark(#1146c7, #95b9ff);
+  --work-selected: light-dark(#edf3ff, #202f4b);
+  --work-focus: var(--work-accent);
+  --work-teal: light-dark(#006f72, #73d6d0);
+  --work-teal-bg: light-dark(#e7f6f4, #173331);
+  --work-warning: light-dark(#894b04, #ffc681);
+  --work-warning-bg: light-dark(#fff3de, #382e20);
+  --work-success: light-dark(#176442, #8dd7ae);
+  --work-success-bg: light-dark(#e9f6ed, #1d3328);
+  --work-danger: light-dark(#ad302e, #ffaba5);
+  --work-danger-bg: light-dark(#fff0ee, #392626);
   font-variant-numeric: tabular-nums;
 }
-[data-workbench="2.36.2"] .cu-sidebar {
-  background: light-dark(#f6f7f9, #101318);
+[data-workbench] .cu-sidebar {
+  background: var(--work-inset);
 }
-[data-workbench="2.36.2"] .cu-nav-button[aria-current="page"] {
+[data-workbench] .cu-nav-button:hover:not([aria-current="page"]) {
+  background: var(--work-border);
+}
+[data-workbench] .cu-nav-button[aria-current="page"] {
   box-shadow: inset 2px 0 var(--work-accent);
+}
+[data-workbench] .cu-space {
+  border-radius: 6px;
+  border-color: var(--work-border);
+  background: var(--work-surface);
+}
+[data-workbench] .cu-topbar .cu-pill {
+  color: var(--work-muted);
+  border: 0;
+  background: transparent;
+}
+.cu-radar-destinations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 1px solid var(--work-border);
+}
+.cu-radar-destinations button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-bottom: 2px solid transparent;
+  color: var(--work-muted);
+  font-weight: 500;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.cu-radar-destinations button:hover { color: var(--work-text); }
+.cu-radar-destinations button[aria-pressed="true"] {
+  color: var(--work-accent);
+  border-color: var(--work-accent);
+}
+@media (max-width: 800px) {
+  [data-workbench] .cu-radar-destinations {
+    max-width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding-inline: 3px;
+  }
+  [data-workbench] .cu-radar-destinations button:focus-visible {
+    outline-offset: -3px;
+  }
+}
+[data-workbench] .cu-button {
+  border-radius: 6px;
 }
 [data-workbench="2.36.2"] .cu-space {
   padding: 5px 8px;
