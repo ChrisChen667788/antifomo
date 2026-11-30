@@ -111,7 +111,7 @@ def _digest(values):
     return sha256(json.dumps(values, ensure_ascii=False).encode()).hexdigest()
 
 
-def _url(raw):
+def canonical_notice_url(raw):
     if not isinstance(raw, str) or any(ch.isspace() for ch in raw):
         return None
     normalized = canonicalize_persisted_url(raw)
@@ -353,7 +353,7 @@ def classify_candidates(hits, *, terms, as_of):
         if not isinstance(hit, Mapping) or not isinstance(hit.get("title"), str):
             continue
         title = hit["title"].strip()
-        url = _url(hit.get("url"))
+        url = canonical_notice_url(hit.get("url"))
         if not title or not url:
             continue
         body = hit.get("source_text")

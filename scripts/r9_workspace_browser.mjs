@@ -63,7 +63,7 @@ export async function verifyR9(context) {
     ".commercial-shell",
     (el) => el.dataset.commercialMilestone,
   );
-  assert.equal(milestone, "2.56");
+  assert.ok(/^2\.\d+$/.test(milestone) && Number(milestone.split(".")[1]) >= 56, "R9 business flows require at least milestone 2.56");
   const workbench = await page.$eval(
     ".commercial-shell",
     (el) => el.dataset.workbench,

@@ -66,7 +66,7 @@ def create_watchlist(payload:WatchlistCreate,db:Session=Depends(get_db),principa
 def update_watchlist(watch_id:UUID,payload:WatchlistUpdate,db:Session=Depends(get_db),principal:Principal=Depends(current_principal)):
     return service.update_watchlist(db,principal,watch_id,payload)
 
-from app.schemas.commercial_signal_evidence import AttachmentImport, DuplicateChoice
+from app.schemas.commercial_signal_evidence import AttachmentCapture, AttachmentImport, DuplicateChoice
 from app.services import commercial_signal_evidence as filing
 
 
@@ -78,6 +78,12 @@ def attachments(signal_id: UUID, db: Session = Depends(get_db), principal: Princ
 @router.post("/api/intelligence/signals/{signal_id}/attachments")
 def save_attachment(signal_id: UUID, payload: AttachmentImport, db: Session = Depends(get_db), principal: Principal = Depends(current_principal)):
     return filing.add_attachment(db, principal, signal_id, payload)
+
+
+@router.post("/api/intelligence/signals/{signal_id}/attachments/capture")
+def capture_attachment(signal_id: UUID, payload: AttachmentCapture, db: Session = Depends(get_db), principal: Principal = Depends(current_principal)):
+    from app.services.commercial_attachment_capture import capture
+    return capture(db, principal, signal_id, payload)
 
 
 @router.get("/api/intelligence/attachments/{attachment_id}")

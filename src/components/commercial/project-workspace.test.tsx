@@ -156,7 +156,7 @@ it("does not mount a mismatched cross-section deep link and exposes all legacy t
   const labels = ["概览与行动", "售前与投标", "交付与服务", "资料与历史"];
   expect(groupNav.getAllByRole("button")).toHaveLength(labels.length);
   const glyphs = labels.map((name) => {
-    const button = groupNav.getByRole("button", { name, exact: true });
+    const button = groupNav.getByRole("button", { name });
     const glyph = button.querySelector("svg");
     expect(glyph).toHaveAttribute("aria-hidden", "true");
     expect(glyph).toHaveAttribute("focusable", "false");

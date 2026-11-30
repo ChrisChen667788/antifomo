@@ -7,7 +7,6 @@ import hashlib
 import json
 import os
 import re
-import ssl
 import sys
 import tempfile
 import time
@@ -18,7 +17,6 @@ from urllib import error, request
 from urllib.parse import urlencode, urljoin, urlsplit
 from zoneinfo import ZoneInfo
 
-import certifi
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
@@ -29,6 +27,7 @@ from app.services.commercial_source_parsers import (
     Tree,
     decode_portal_html,
     portal_robots_policy,
+    portal_tls_context,
 )
 from app.services.public_url_guard import (
     PublicOnlyHTTPSHandler,
@@ -121,9 +120,7 @@ class NoRedirect(request.HTTPRedirectHandler):
 
 class PublicReader:
     def __init__(self):
-        ctx = ssl.create_default_context(cafile=certifi.where())
-        # This verified P-256 handshake also works with the municipal e-government TLS gateways.
-        ctx.set_ecdh_curve("prime256v1")
+        ctx = portal_tls_context()
         self.opener = request.build_opener(
             request.ProxyHandler({}), NoRedirect(), PublicOnlyHTTPSHandler(context=ctx)
         )

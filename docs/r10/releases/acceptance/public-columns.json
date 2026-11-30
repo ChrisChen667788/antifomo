@@ -1,0 +1,486 @@
+{
+  "schema": "r10.public-source-sample.v1",
+  "started_at_utc": "2026-11-30T16:05:55+00:00",
+  "finished_at_utc": "2026-11-30T16:06:14+00:00",
+  "terms": [
+    "知识图谱",
+    "知识库",
+    "数字化转型"
+  ],
+  "limits": {
+    "request_budget_including_robots": 48,
+    "bytes_per_response": 1048576,
+    "wall_time_budget_seconds": 180,
+    "recent_list_pages_per_column": 1,
+    "shenzhen_body_budget": 20,
+    "other_column_detail_budget_each": 4,
+    "onsite_form_queries_per_origin": 1
+  },
+  "method": "两个全国招标栏目逐标题筛选，当日全国站内检索各请求一次。西藏与河北栏目经公开研究选定；深圳栏目经人工对照后选定，按列表原顺序检索近期公告正文。程序输入仅含栏目和关键词，无详情种子。各栏目为便利样本，名单分母与各站点检索结果分别记录；未知截止时间留空，附件与后续变更未核查。主题命中须另行核实采购范围、项目阶段与时效。",
+  "evidence": "source_title 为详情页可见标题或发布元数据与列表标题逐字折叠空白核对。source_text 为分行排列的有限原文摘录，可含标的、时间和收件时段。deadline 为明确提交截止时间（含明确的最后收件时段）。",
+  "queries": [
+    {
+      "source": "中国政府采购网·中央公开招标",
+      "scope": "national_list",
+      "entry_url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/",
+      "terms": [
+        "知识图谱",
+        "知识库",
+        "数字化转型"
+      ],
+      "list_rows": 20,
+      "details_attempted": 0,
+      "details_read": 0,
+      "matches": 0,
+      "failures": [],
+      "status": "ok"
+    },
+    {
+      "source": "中国政府采购网·地方公开招标",
+      "scope": "national_list",
+      "entry_url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/",
+      "terms": [
+        "知识图谱",
+        "知识库",
+        "数字化转型"
+      ],
+      "list_rows": 20,
+      "details_attempted": 0,
+      "details_read": 0,
+      "matches": 0,
+      "failures": [],
+      "status": "ok"
+    },
+    {
+      "source": "西藏自治区自然资源厅·公示公告",
+      "scope": "research_selected_list",
+      "entry_url": "https://zrzyt.xizang.gov.cn/gk/gsgg/",
+      "terms": [
+        "知识图谱",
+        "知识库",
+        "数字化转型"
+      ],
+      "list_rows": 20,
+      "details_attempted": 1,
+      "details_read": 1,
+      "matches": 1,
+      "failures": [],
+      "status": "ok"
+    },
+    {
+      "source": "河北工业大学招标采购管理中心·采购公告",
+      "scope": "research_selected_list",
+      "entry_url": "https://zbcg.hebut.edu.cn/cggg/",
+      "terms": [
+        "知识图谱",
+        "知识库",
+        "数字化转型"
+      ],
+      "list_rows": 20,
+      "details_attempted": 1,
+      "details_read": 1,
+      "matches": 1,
+      "failures": [],
+      "status": "ok"
+    },
+    {
+      "source": "深圳市医疗保障局·政府采购",
+      "scope": "research_selected_body_scan",
+      "entry_url": "https://hsa.sz.gov.cn/xwzx/zfcg/",
+      "terms": [
+        "知识图谱",
+        "知识库",
+        "数字化转型"
+      ],
+      "list_rows": 15,
+      "details_attempted": 15,
+      "details_read": 15,
+      "matches": 1,
+      "failures": [],
+      "status": "ok"
+    },
+    {
+      "scope": "national_site_search",
+      "term": "知识图谱",
+      "source": "中国政府采购网·站内检索",
+      "entry_url": "https://search.ccgp.gov.cn/bxsearch?searchtype=1&page_index=1&timeType=4&bidSort=0&pinMu=0&bidType=0&dbselect=bidx&kw=%E7%9F%A5%E8%AF%86%E5%9B%BE%E8%B0%B1&start_time=2026%3A09%3A02&end_time=2026%3A12%3A01",
+      "list_rows": null,
+      "matches": 0,
+      "status": "access_limited"
+    },
+    {
+      "scope": "national_site_search",
+      "term": "知识图谱",
+      "source": "全国公共资源交易平台",
+      "entry_url": "https://www.ggzy.gov.cn/information/pubTradingInfo/getTradList",
+      "list_rows": null,
+      "matches": 0,
+      "status": "transport_TimeoutError"
+    }
+  ],
+  "requests": [
+    {
+      "at_utc": "2026-11-30T16:05:55+00:00",
+      "source": "中国政府采购网·中央公开招标",
+      "stage": "robots",
+      "url": "https://www.ccgp.gov.cn/robots.txt",
+      "method": "GET",
+      "http_status": 404,
+      "status": "http_404"
+    },
+    {
+      "at_utc": "2026-11-30T16:05:55+00:00",
+      "source": "中国政府采购网·中央公开招标",
+      "stage": "list",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 21569,
+      "sha256": "71d66f9d9d32ff18a20e174f3a56dc1325bdf4528360eaf478b91be53c7182bf",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-11-30T16:05:56+00:00",
+      "source": "中国政府采购网·地方公开招标",
+      "stage": "list",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 22968,
+      "sha256": "b2c0e366c84cc5fa597db6f63351df1221f79881ef469fd94f282de8e5f459d8",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-11-30T16:05:56+00:00",
+      "source": "西藏自治区自然资源厅·公示公告",
+      "stage": "robots",
+      "url": "https://zrzyt.xizang.gov.cn/robots.txt",
+      "method": "GET",
+      "http_status": 404,
+      "status": "http_404"
+    },
+    {
+      "at_utc": "2026-11-30T16:05:56+00:00",
+      "source": "西藏自治区自然资源厅·公示公告",
+      "stage": "list",
+      "url": "https://zrzyt.xizang.gov.cn/gk/gsgg/",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 28072,
+      "sha256": "0350605c0c7346f5bbc922e61929ab4320ff0c985f9f00cfd2f14eaf80a01502",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-11-30T16:05:57+00:00",
+      "source": "西藏自治区自然资源厅·公示公告",
+      "stage": "detail",
+      "url": "https://zrzyt.xizang.gov.cn/gk/gsgg/202611/t20261125_570567.html",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 44374,
+      "sha256": "9f27a376d99c064e4878813c80f3b0201212a89033d8e2c94aa9720ee042bbd8",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-11-30T16:05:57+00:00",
+      "source": "河北工业大学招标采购管理中心·采购公告",
+      "stage": "robots",
+      "url": "https://zbcg.hebut.edu.cn/robots.txt",
+      "method": "GET",
+      "http_status": 404,
+      "status": "http_404"
+    },
+    {
+      "at_utc": "2026-11-30T16:05:58+00:00",
+      "source": "河北工业大学招标采购管理中心·采购公告",
+      "stage": "list",
+      "url": "https://zbcg.hebut.edu.cn/cggg/",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 17614,
+      "sha256": "04986d1ffb7247970fe696532a85383a357cb60d3c139b443133f5a43445e0a7",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-11-30T16:05:58+00:00",
+      "source": "河北工业大学招标采购管理中心·采购公告",
+      "stage": "detail",
+      "url": "https://zbcg.hebut.edu.cn/cggg/0e05a9243646447ea4fabcefffd49245.htm",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 30111,
+      "sha256": "2fab68ca95972c8240c581d5a7fedee4cb73c090d6a1abaae22c209786ab7d11",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-11-30T16:05:58+00:00",
+      "source": "深圳市医疗保障局·政府采购",
+      "stage": "robots",
+      "url": "https://hsa.sz.gov.cn/robots.txt",
+      "method": "GET",
+      "http_status": 404,
+      "status": "http_404"
+    },
+    {
+      "at_utc": "2026-11-30T16:05:59+00:00",
+      "source": "深圳市医疗保障局·政府采购",
+      "stage": "list",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 32629,
+      "sha256": "2bff367cfc7fe6331040828aafd0f69704f1ae97d0717d3654f744eb5d892af8",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-11-30T16:05:59+00:00",
+      "source": "深圳市医疗保障局·政府采购",
+      "stage": "detail",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13084548.html",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 27863,
+      "sha256": "d9899fcf7cf26118126e38920d42a7c8d63153cc30664e03b65ff08069d777f0",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-11-30T16:06:00+00:00",
+      "source": "深圳市医疗保障局·政府采购",
+      "stage": "detail",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13070469.html",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 32779,
+      "sha256": "e3103d64f9307494c6d953491c4b6cb9fc9081328e8bb2137114ebbde23c96f8",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-11-30T16:06:00+00:00",
+      "source": "深圳市医疗保障局·政府采购",
+      "stage": "detail",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13064253.html",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 39824,
+      "sha256": "1a4df75e1ffd2881b6f5fbf7f97f8b948321cc959a8559563f53db7109b3491c",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-11-30T16:06:00+00:00",
+      "source": "深圳市医疗保障局·政府采购",
+      "stage": "detail",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13063645.html",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 26117,
+      "sha256": "0e232dab04859c3bdc77171531c9359bdaa682c22f1e04be80e5faa82476baad",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-11-30T16:06:01+00:00",
+      "source": "深圳市医疗保障局·政府采购",
+      "stage": "detail",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13063641.html",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 25762,
+      "sha256": "a11e58cc8967c57019ec32e940c41fa5fd69a171a911066c86edcea383a85bfe",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-11-30T16:06:01+00:00",
+      "source": "深圳市医疗保障局·政府采购",
+      "stage": "detail",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13055060.html",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 27928,
+      "sha256": "9b5b627b1cf6c13b93028b5503fbf6179754f3f07ae3677f0de4d67aecd33ca1",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-11-30T16:06:02+00:00",
+      "source": "深圳市医疗保障局·政府采购",
+      "stage": "detail",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13051224.html",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 26136,
+      "sha256": "4661e597a4f29328375c32b50f8da7bfb07a5a8ad2e9e98f1d5b41833c999ecd",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-11-30T16:06:02+00:00",
+      "source": "深圳市医疗保障局·政府采购",
+      "stage": "detail",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13050968.html",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 22897,
+      "sha256": "8f937974bdc4350a692bc6fdf5adfba2243c7245e20864fb1b3c63d7997e5e9d",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-11-30T16:06:02+00:00",
+      "source": "深圳市医疗保障局·政府采购",
+      "stage": "detail",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13018018.html",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 27641,
+      "sha256": "40d48594d6e740c66ef309758d8fe71f4dca40ca7cfd88c0d4d9f111f4f74b75",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-11-30T16:06:03+00:00",
+      "source": "深圳市医疗保障局·政府采购",
+      "stage": "detail",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13006376.html",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 23148,
+      "sha256": "e983466b37a0db32bc5c8403b35da2fe80659d854c93e206af2d23a3da13360b",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-11-30T16:06:03+00:00",
+      "source": "深圳市医疗保障局·政府采购",
+      "stage": "detail",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_12988385.html",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 26949,
+      "sha256": "4220aa5cf14138e42714581a58f55c80e842738ec65bc2f7d32e53b96b7f57a6",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-11-30T16:06:04+00:00",
+      "source": "深圳市医疗保障局·政府采购",
+      "stage": "detail",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_12959622.html",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 25625,
+      "sha256": "99e83169e2670c4d31e41e0fc43770f786872a10bf9d3e5bcafb16617998dbde",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-11-30T16:06:04+00:00",
+      "source": "深圳市医疗保障局·政府采购",
+      "stage": "detail",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_12944855.html",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 26917,
+      "sha256": "aeaff6e6238d627013627111e4fc7476a5c513c1f234964330d71429b80da150",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-11-30T16:06:04+00:00",
+      "source": "深圳市医疗保障局·政府采购",
+      "stage": "detail",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_12932048.html",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 28376,
+      "sha256": "ff64c3e40f37ef12cf804e60fa096e7b5a16d85e2dce39d686200947d05f60fd",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-11-30T16:06:05+00:00",
+      "source": "深圳市医疗保障局·政府采购",
+      "stage": "detail",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_12908795.html",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 27560,
+      "sha256": "0b436121b3373a2183dcafce1c2524b8091d4fc4baf3bee65b5ff25df7407f97",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-11-30T16:06:05+00:00",
+      "source": "中国政府采购网·站内检索",
+      "stage": "robots",
+      "url": "https://search.ccgp.gov.cn/robots.txt",
+      "method": "GET",
+      "http_status": 404,
+      "status": "http_404"
+    },
+    {
+      "at_utc": "2026-11-30T16:06:05+00:00",
+      "source": "中国政府采购网·站内检索",
+      "stage": "site_search",
+      "url": "https://search.ccgp.gov.cn/bxsearch?searchtype=1&page_index=1&timeType=4&bidSort=0&pinMu=0&bidType=0&dbselect=bidx&kw=%E7%9F%A5%E8%AF%86%E5%9B%BE%E8%B0%B1&start_time=2026%3A09%3A02&end_time=2026%3A12%3A01",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 2946,
+      "sha256": "62ee207154d9d0f84ec663af711f15dcb05d09b27b4366c9a12d66d78258e8e4",
+      "status": "access_limited"
+    },
+    {
+      "at_utc": "2026-11-30T16:06:06+00:00",
+      "source": "全国公共资源交易平台",
+      "stage": "robots",
+      "url": "https://www.ggzy.gov.cn/robots.txt",
+      "method": "GET",
+      "http_status": null,
+      "status": "transport_TimeoutError"
+    }
+  ],
+  "hits": [
+    {
+      "title": "西藏自治区测绘院科技项目-“融合大模型和知识库的藏区多场景时空智能体建设 与应用技术研究”项目设备 采购比选公告",
+      "url": "https://zrzyt.xizang.gov.cn/gk/gsgg/202611/t20261125_570567.html",
+      "published_at": "2026-11-25",
+      "source": "西藏自治区自然资源厅·公示公告",
+      "entry_url": "https://zrzyt.xizang.gov.cn/gk/gsgg/",
+      "scope": "research_selected_list",
+      "source_title": "西藏自治区测绘院科技项目-“融合大模型和知识库的藏区多场景时空智能体建设 与应用技术研究”项目设备 采购比选公告",
+      "matched_terms": [
+        "知识库"
+      ],
+      "matched_in": "title_and_body",
+      "verified_detail": true,
+      "snippet": "政府采购管理内部控制制度》要求，拟就“融合大模型和知识库的藏区多场景时空智能体建设与应用技术研究”项目设备采购进行比选采购，本着公开、公平、公正的原则，现邀请符合条件且有意向承接该项工作的供应商参加比选",
+      "source_text": "政府采购管理内部控制制度》要求，拟就“融合大模型和知识库的藏区多场景时空智能体建设与应用技术研究”项目设备采购进行比选采购，本着公开、公平、公正的原则，现邀请符合条件且有意向承接该项工作的供应商参加比选\n四、采购内容： 深度学习GPU服务器、移动图形工作站、服务器内存条、高性能图形显卡、企业级硬盘等设备，具体技术要求详见附件1。\n提交响应文件时间 2026年11月25日至11月27日（北京时间9:30-13:00，15:30-18:00）",
+      "deadline": "2026-11-27T18:00+08:00",
+      "deadline_text": "提交响应文件时间 2026年11月25日至11月27日（北京时间9:30-13:00，15:30-18:00）"
+    },
+    {
+      "title": "河北工业大学AI知识库及资源中心公开招标公告",
+      "url": "https://zbcg.hebut.edu.cn/cggg/0e05a9243646447ea4fabcefffd49245.htm",
+      "published_at": "2026-11-04",
+      "source": "河北工业大学招标采购管理中心·采购公告",
+      "entry_url": "https://zbcg.hebut.edu.cn/cggg/",
+      "scope": "research_selected_list",
+      "source_title": "河北工业大学AI知识库及资源中心公开招标公告",
+      "matched_terms": [
+        "知识库"
+      ],
+      "matched_in": "title_and_body",
+      "verified_detail": true,
+      "snippet": "项目名称： 河北工业大学AI知识库及资源中心",
+      "source_text": "项目名称： 河北工业大学AI知识库及资源中心\n采购需求：河北工业大学AI知识库及资源中心项目，主要采购内容:AI知识库及资源中心。具体需求详见招标文件。\n提交投标文件截止时间、开标时间和地点 2026年11月25日09点00分",
+      "deadline": "2026-11-25T09:00+08:00",
+      "deadline_text": "提交投标文件截止时间、开标时间和地点 2026年11月25日09点00分"
+    },
+    {
+      "title": "深圳市医疗保障局智能监管相关服务项目采购意向公告",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13050968.html",
+      "published_at": "2026-11-03",
+      "source": "深圳市医疗保障局·政府采购",
+      "entry_url": "https://hsa.sz.gov.cn/xwzx/zfcg/",
+      "scope": "research_selected_body_scan",
+      "source_title": "深圳市医疗保障局智能监管相关服务项目采购意向公告",
+      "matched_terms": [
+        "知识图谱"
+      ],
+      "matched_in": "body",
+      "verified_detail": true,
+      "snippet": "（二）知识图谱与大数据筛查服务",
+      "source_text": "（二）知识图谱与大数据筛查服务\n二、拟采购时间 2026年12月。",
+      "deadline": null,
+      "deadline_text": null
+    }
+  ]
+}

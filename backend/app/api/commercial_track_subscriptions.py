@@ -1,0 +1,45 @@
+from uuid import UUID
+
+from fastapi import APIRouter, BackgroundTasks, Query
+from sqlalchemy.orm import sessionmaker
+
+from app.api.commercial_intelligence import wrap
+from app.api.commercial_r8_radar import DB, Actor
+from app.services import commercial_track_subscriptions as tracks
+
+router = APIRouter(prefix="/api/commercial/spaces/{space_id}/tracks", tags=["track-subscriptions"])
+
+
+@router.get("")
+def subscriptions(space_id: UUID, db: DB, actor: Actor):
+    return {"items": tracks.list_tracks(db, actor, space_id)}
+
+
+@router.post("", status_code=201)
+def create(space_id: UUID, payload: tracks.Definition, db: DB, actor: Actor):
+    return tracks.save(db, actor, space_id, payload)
+
+
+@router.put("/{track_id}")
+def update(space_id: UUID, track_id: UUID, payload: tracks.Update, db: DB, actor: Actor):
+    return tracks.save(db, actor, space_id, payload, track_id)
+
+
+@router.get("/{track_id}/runs")
+def runs(space_id: UUID, track_id: UUID, db: DB, actor: Actor, limit: int = Query(25, ge=1, le=100)):
+    return tracks.history(db, actor, space_id, track_id, limit)
+
+
+@router.post("/{track_id}/runs", status_code=202)
+def launch(
+    space_id: UUID, track_id: UUID, payload: tracks.Command, db: DB, actor: Actor, tasks: BackgroundTasks
+):
+    job = wrap(lambda: tracks.enqueue(db, actor, space_id, track_id, payload.idempotency_key))
+    if job.status == "queued":
+        tasks.add_task(tracks.execute, sessionmaker(bind=db.get_bind()), job.id)
+    return tracks.run_view(db, actor, job)
+
+
+@router.get("/{track_id}/health")
+def health(space_id: UUID, track_id: UUID, db: DB, actor: Actor):
+    return tracks.health(db, actor, space_id, track_id)

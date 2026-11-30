@@ -79,6 +79,7 @@ function WorkspaceBody({ api = commercialApi, intelligenceApi = defaultIntellige
   // Intentionally memory-only. Reloading/unmounting requires authentication again.
   const [session, setSession] = useState<SessionState | null>(initialSession ?? null);
   const [spaceId, setSpaceId] = useState(()=>preferredSpace(initialSession?.me.spaces.map(s=>s.space_id) ?? []));
+  const [classicRadar,setClassicRadar]=useState<{space:string;signal:string}>();
   const [classicTarget, setProjectTarget] = useState<{ opportunityId: string; assignmentId?: string; caseId?: string }>();
   const [classicTab, setTab] = useState<Tab>("today");
   const candidate = redesignEnabled(nav.modern && !previewMode, spaceId,
@@ -209,10 +210,16 @@ function WorkspaceBody({ api = commercialApi, intelligenceApi = defaultIntellige
   const workbenchLabels: Partial<Record<Tab,string>> = { today: "工作队列", business: "商机档案", service: "交付与服务" };
   const title = (candidate && workbenchLabels[tab]) || tabs.find(item => item.key === tab)?.label || "今日工作";
   function navigate(next: Tab) {
-    if(nav.modern) nav.go({tab:next,opportunityId:undefined,signalId:undefined});
+    setClassicRadar(undefined);
+    if(nav.modern) nav.go({tab:next,radarWorkId:undefined,opportunityId:undefined,signalId:undefined});
     else {setTab(next);setProjectTarget(undefined);}
     setSourceNotice(""); setMenuOpen(false);
     if(!nav.modern) requestAnimationFrame(() => document.getElementById("commercial-content")?.focus({ preventScroll: true }));
+  }
+  function openRadarWork(signalId:string) {
+    if(nav.modern) nav.go({tab:"intelligence",radarWorkId:signalId,signalId:undefined});
+    else if(space) {setClassicRadar({space:space.space_id,signal:signalId});setTab("intelligence");}
+    setMenuOpen(false);setSourceNotice("");
   }
   function openProject(opportunityId:string,assignmentId?:string,caseId?:string) {
     if(nav.modern) nav.go({tab:"business",opportunityId,assignmentId,caseId,section:caseId ? "delivery" : "overview",tool:caseId ? (candidate ? "fulfillment" : "service") : undefined});
@@ -228,7 +235,7 @@ function WorkspaceBody({ api = commercialApi, intelligenceApi = defaultIntellige
     requestAnimationFrame(() => navigationToggleRef.current?.focus());
   }
   const brand = <><Image src="/icon.svg" width={32} height={32} alt="" aria-hidden="true" className="shrink-0" unoptimized /><span>Anti-FOMO</span></>;
-  return <WorkbenchEditionProvider value={candidate}><div className="commercial-shell" data-commercial-milestone={session && space && !blocked && !previewMode ? "2.56" : undefined} data-workbench={candidate ? "2.36.2" : nav.modern ? "2.36.1" : undefined}>
+  return <WorkbenchEditionProvider value={candidate}><div className="commercial-shell" data-commercial-milestone={session && space && !blocked && !previewMode ? "2.66" : undefined} data-workbench={candidate ? "2.36.2" : nav.modern ? "2.36.1" : undefined}>
     <a className="cu-skip" href="#commercial-content" tabIndex={drawerOpen ? -1 : undefined}>跳到主要内容</a>
     {previewMode && <div className="cu-preview-bar" inert={drawerOpen}><span><strong>R3 · 交互预览</strong>　合成资料 · 操作仅保留在当前页面 · 不连接外部服务</span><div className="flex gap-2"><button onClick={() => window.location.reload()}>重置预览</button><a href="/commercial">进入真实工作台</a></div></div>}
     {!session ? <main id="commercial-content" className="cu-login">
@@ -246,8 +253,8 @@ function WorkspaceBody({ api = commercialApi, intelligenceApi = defaultIntellige
         {!space && <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-800">当前账号尚无可访问空间，请联系空间负责人分配权限。</p>}
         {space && !blocked && <div key={spaceId + ":" + generation + ":" + tab}>
           {props && tab === "today" && <TodayPanel {...props} api={businessApi} userId={session.me.user_id} onOpen={openProject} onNavigate={(target) => navigate(target)} />}
-          {props && tab === "intelligence" && <IntelligencePanel {...props} api={intelligenceApi} teamRadar={!previewMode} />}
-          {props && tab === "business" && <BusinessPanel {...props} persona={session.me.persona} teamProjects={!previewMode} onGoReviews={()=>navigate("drafts")} api={businessApi} intelligenceApi={intelligenceApi} workspaceApi={api} userId={session.me.user_id} initialOpportunityId={projectTarget?.opportunityId} initialAssignmentId={projectTarget?.assignmentId} initialCaseId={projectTarget?.caseId} />}
+          {props && tab === "intelligence" && <IntelligencePanel {...props} initialWork={nav.modern?nav.route.radarWorkId:(classicRadar?.space===props.space.space_id?classicRadar.signal:undefined)} openOpportunity={openProject} userId={session.me.user_id} persona={session.me.persona} api={intelligenceApi} teamRadar={!previewMode} />}
+          {props && tab === "business" && <BusinessPanel {...props} onRadarWork={openRadarWork} persona={session.me.persona} teamProjects={!previewMode} onGoReviews={()=>navigate("drafts")} api={businessApi} intelligenceApi={intelligenceApi} workspaceApi={api} userId={session.me.user_id} initialOpportunityId={projectTarget?.opportunityId} initialAssignmentId={projectTarget?.assignmentId} initialCaseId={projectTarget?.caseId} />}
           {props && candidate && tab === "evidence" && <EvidenceDirectory {...props} spaceId={spaceId} api={intelligenceApi} />}
           {props && tab === "memory" && !previewMode && <ConnectorPanel {...props} />}
           {props && tab === "memory" && <MemoryPanel {...props} api={memoryApi} intelligenceApi={intelligenceApi} workspaceApi={api} onGoReviews={() => navigate("drafts")} />}

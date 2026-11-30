@@ -686,10 +686,11 @@ def serialize_run(db: Session, run: CommercialRun) -> dict:
                        .order_by(CommercialStageCheckpoint.created_at)).all()
     calls = db.scalars(select(CommercialToolCall).where(CommercialToolCall.run_id == run.id)
                       .order_by(CommercialToolCall.created_at)).all()
+    track_output = run.workflow_key == "radar.track" or (run.workflow_key == "intelligence.source" and "track_cursor" in run.input_payload)
     return {"id": str(run.id), "space_id": str(run.space_id), "actor_id": str(run.actor_id),
         "task_envelope_id": str(run.task_envelope_id), "workflow_key": run.workflow_key,
         "status": run.status, "fence": run.fence, "revision": run.revision,
-        "output_digest": run.output_digest, "output_payload": run.output_payload,
+        "output_digest": run.output_digest, "output_payload": {} if track_output else run.output_payload,
         "error_code": run.error_code, "budget_minor_units": run.budget_minor_units,
         "spent_minor_units": run.spent_minor_units, "reserved_minor_units": run.reserved_minor_units,
         "tool_calls_used": run.tool_calls_used, "max_tool_calls": run.max_tool_calls,

@@ -1,0 +1,78 @@
+{
+  "window_id": "isolated-week-01",
+  "as_of": "2026-11-20T12:00:00+08:00",
+  "terms": {
+    "企业知识管理": [
+      "知识库"
+    ],
+    "工业数字化": [
+      "工业质检",
+      "智能质检"
+    ]
+  },
+  "hits": [
+    {
+      "source": "地方采购",
+      "url": "https://tender.example/trial/1",
+      "title": "知识库软件平台招标公告",
+      "source_title": "知识库软件平台招标公告",
+      "source_text": "知识库软件平台招标公告\n采购人：演练采购中心\n项目编号：DEMO-01\n包号：01\n采购标的：知识库软件平台\n投标截止时间：2026年11月28日 16时30分",
+      "verified_detail": true,
+      "first_seen_at": "2026-11-16T10:00:00+08:00"
+    },
+    {
+      "source": "高校采购",
+      "url": "https://tender.example/trial/2",
+      "title": "知识库建设项目服务器采购公告",
+      "source_title": "知识库建设项目服务器采购公告",
+      "source_text": "知识库建设项目服务器采购公告\n采购人：演练采购中心\n项目编号：DEMO-02\n包号：01\n采购标的：计算服务器\n投标截止时间：2026年11月28日 16时30分",
+      "verified_detail": true,
+      "first_seen_at": "2026-11-16T10:00:00+08:00"
+    },
+    {
+      "source": "行业门户",
+      "url": "https://tender.example/trial/3",
+      "title": "城市服务平台采购意向",
+      "source_title": "城市服务平台采购意向",
+      "source_text": "城市服务平台采购意向\n采购人：演练采购中心\n项目编号：DEMO-03\n包号：01\n采购标的：知识库软件平台\n投标截止时间：2026年11月28日 16时30分",
+      "verified_detail": true,
+      "first_seen_at": "2026-11-16T10:00:00+08:00"
+    },
+    {
+      "source": "地方采购",
+      "url": "https://tender.example/trial/5",
+      "title": "工业质检软件平台招标公告",
+      "source_title": "工业质检软件平台招标公告",
+      "source_text": "工业质检软件平台招标公告\n采购人：演练采购中心\n项目编号：DEMO-05\n包号：01\n采购标的：工业质检软件平台\n投标截止时间：2026年11月28日 16时30分",
+      "verified_detail": true,
+      "first_seen_at": "2026-11-16T10:00:00+08:00"
+    },
+    {
+      "source": "行业门户",
+      "url": "https://tender.example/trial/6",
+      "title": "智能质检成交结果公告",
+      "source_title": "智能质检成交结果公告",
+      "source_text": "智能质检成交结果公告\n采购人：演练采购中心\n项目编号：DEMO-06\n包号：01\n采购标的：智能质检软件\n投标截止时间：2026年11月28日 16时30分",
+      "verified_detail": true,
+      "first_seen_at": "2026-11-16T10:00:00+08:00"
+    },
+    {
+      "source": "高校采购",
+      "url": "https://tender.example/trial/7",
+      "title": "实训平台招标公告",
+      "source_title": "实训平台招标公告",
+      "source_text": "实训平台招标公告\n采购人：演练采购中心\n项目编号：DEMO-07\n包号：01\n采购标的：机器视觉教学模块\n投标截止时间：2026年11月28日 16时30分",
+      "verified_detail": true,
+      "first_seen_at": "2026-11-16T10:00:00+08:00"
+    },
+    {
+      "source": "行业门户",
+      "url": "https://tender.example/trial/8",
+      "title": "智能质检数据平台招标公告",
+      "source_title": "智能质检数据平台招标公告",
+      "source_text": "智能质检数据平台招标公告\n采购人：演练采购中心\n项目编号：DEMO-08\n包号：01\n采购标的：智能质检软件\n投标截止时间：2026年11月28日 16时30分",
+      "verified_detail": true,
+      "first_seen_at": "2026-11-16T10:00:00+08:00"
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 "use client";
+import { OfficialSourceCatalog } from "./source-catalog";
 import { MaterialIntake } from "./r8-material-intake";
 import { FormEvent, useEffect, useState } from "react";
 import { CommercialSpace } from "@/lib/api/commercial";
@@ -26,6 +27,7 @@ export function SourcePanel(props: IntelligenceProps & { initialSourceId?: strin
   const current = sources.find((source) => source.id === selected);
   return <div className="space-y-5"><Panel title="来源与健康" description="只登记官方或已获授权的来源。启用配置不等于采集成功；最近失败和缺失原文会单独标明。">
     <div className="flex flex-wrap gap-2"><button className={secondaryClass} disabled={action.busy} onClick={() => void refresh()}>刷新来源</button>{space.role === "owner" && <button className={buttonClass} onClick={() => { setCreating(true); setSelected(null); }}>登记来源</button>}</div>
+    <OfficialSourceCatalog token={token} space={space} onSaved={replace} onExpired={onExpired} onForbidden={onForbidden} />
     <Notice error={action.error} message={action.message} />
     {loaded && !sources.length && <p className="py-4 text-sm text-slate-500">尚未登记可读来源。</p>}
     <ul className="mt-4 grid gap-3 md:grid-cols-2">{sources.map((source) => <li key={source.id}><button className={`w-full rounded-xl border p-4 text-left ${selected === source.id ? "border-teal-500 bg-teal-50" : "border-slate-200"}`} onClick={() => { setCreating(false); setSelected(source.id); }}><span className="font-medium">{source.name}</span><span className="ml-2 text-xs text-slate-500">{statuses[source.status]} · {kinds[source.config.kind]} · 第 {source.revision} 版</span><span className="mt-2 block text-xs text-slate-600">最近状态：{source.health.last_status ?? "尚无采集回执"} · 最近成功：{formatTime(source.health.last_success_at)}</span>{source.health.error_code && <span className="mt-1 block text-sm text-amber-800">失败原因：{source.health.error_code}</span>}{source.access_revoked && <span className="block text-sm text-rose-700">来源访问已撤销</span>}</button></li>)}</ul>
@@ -41,7 +43,8 @@ function SourceEditor({ api, token, space, source, onSaved, onExpired, onForbidd
   const [entry, setEntry] = useState(source?.config.entry_url ?? "");
   const [hosts, setHosts] = useState(source?.config.approved_domains.join("\n") ?? "");
   const [kind, setKind] = useState<SourceKind>(source?.config.kind ?? "policy");
-  const [parser, setParser] = useState<"html" | "rss" | "ccgp" | "ggzy" | "gov_policy">(source?.config.parser_key ?? "html");
+  const [parser, setParser] = useState<SourceConfig["parser_key"]>(source?.config.parser_key ?? "html");
+  const [originMode, setOriginMode] = useState<NonNullable<SourceConfig["origin_mode"]>>(source?.config.origin_mode ?? "registered_column");
   const [authorization, setAuthorization] = useState(source?.config.authorization_ref ?? "");
   const [scope, setScope] = useState<NonNullable<SourceConfig["readable_scope"]>>(source?.config.readable_scope ?? "body_only");
   const [method, setMethod] = useState<NonNullable<SourceConfig["collection_method"]>>(source?.config.collection_method ?? "both");
@@ -70,7 +73,7 @@ function SourceEditor({ api, token, space, source, onSaved, onExpired, onForbidd
   const [fetchAttempt, setFetchAttempt] = useState(0);
   async function save(event: FormEvent) {
     event.preventDefault();
-    const value = { name: name.trim(), column_name: column.trim(), path_prefixes: lines(paths), operator_id: operator || null, entry_url: entry.trim(), approved_domains: lines(hosts), kind, parser_key: parser, authorization_ref: authorization.trim(), readable_scope:scope, collection_method:method, audience, status, interval_minutes: interval, max_pages: pages, max_items: items, max_bytes: bytes };
+    const value = { name: name.trim(), column_name: column.trim(), path_prefixes: lines(paths), operator_id: operator || null, entry_url: entry.trim(), approved_domains: lines(hosts), kind, parser_key: parser, authorization_ref: authorization.trim(), readable_scope:scope, collection_method:originMode === "registered_column" ? method : "authorized_import" as const, origin_mode: originMode, audience, status, interval_minutes: interval, max_pages: pages, max_items: items, max_bytes: bytes };
     const result = await action.perform(() => source ? api.updateSource(token, source.id, { ...value, expected_revision: source.revision, access_revoked: revoked }) : api.createSource(token, { ...value, space_id: space.space_id, idempotency_key: keyFor(value) } as SourceCreate));
     if (result) onSaved(result.value);
   }
@@ -92,7 +95,7 @@ function SourceEditor({ api, token, space, source, onSaved, onExpired, onForbidd
   }
   return <Panel title={source ? `${source.name} · 来源配置` : "登记来源"} description="批准域名按完整主机名填写；仅保存授权依据或服务端凭据引用，不填写密码和令牌。">
     <Notice error={action.error || memberError} message={action.message} /><form onSubmit={save}><fieldset disabled={space.role !== "owner" || action.busy} className="space-y-4">
-      <div className="grid gap-4 md:grid-cols-2"><Field label="来源名称"><input required maxLength={120} className={fieldClass} value={name} onChange={(e) => setName(e.target.value)} /></Field><Field label="入口网址"><input required type="url" className={fieldClass} value={entry} onChange={(e) => setEntry(e.target.value)} /></Field><Field label="来源类型"><select className={fieldClass} value={kind} onChange={(e) => setKind(e.target.value as SourceKind)}>{Object.entries(kinds).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></Field><Field label="采集方式"><select className={fieldClass} value={parser} onChange={(e) => setParser(e.target.value as typeof parser)}><option value="html">通用静态正文</option><option value="rss">RSS订阅</option><option value="ccgp">中国政府采购网静态模板</option><option value="ggzy">全国公共资源交易静态模板</option><option value="gov_policy">国务院政策静态模板</option></select></Field></div>
+      <div className="grid gap-4 md:grid-cols-2"><Field label="来源名称"><input required maxLength={120} className={fieldClass} value={name} onChange={(e) => setName(e.target.value)} /></Field><Field label="入口网址"><input required type="url" className={fieldClass} value={entry} onChange={(e) => setEntry(e.target.value)} /></Field><Field label="来源类型"><select className={fieldClass} value={kind} onChange={(e) => setKind(e.target.value as SourceKind)}>{Object.entries(kinds).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></Field><Field label="采集方式"><select className={fieldClass} value={parser} onChange={(e) => setParser(e.target.value as typeof parser)}><option value="html">通用静态正文</option><option value="rss">RSS订阅</option><option value="ccgp">中国政府采购网静态模板</option><option value="ggzy">全国公共资源交易静态模板</option><option value="gov_policy">国务院政策静态模板</option><option value="hebut">河北工业大学采购公告</option><option value="tibet_nr">西藏自然资源厅公示公告</option><option value="shenzhen_hsa">深圳医保局政府采购</option></select></Field></div>
       <Field label="批准域名（每行一个完整主机名）"><textarea required rows={2} className={fieldClass} value={hosts} onChange={(e) => setHosts(e.target.value)} placeholder="例如：www.example.gov.cn" /></Field><Field label="授权或公开来源依据"><input required className={fieldClass} value={authorization} onChange={(e) => setAuthorization(e.target.value)} /></Field>
       <div className="grid gap-4 md:grid-cols-2">
         <Field label="获准栏目"><input className={fieldClass} value={column} onChange={e=>setColumn(e.target.value)} placeholder="如交易公告／采购更正" /></Field>
@@ -102,7 +105,13 @@ function SourceEditor({ api, token, space, source, onSaved, onExpired, onForbidd
         <Field label="获准路径（每行一条目录或页面，留空沿用登记域名）"><textarea className={fieldClass} value={paths} onChange={e=>setPaths(e.target.value)} placeholder="/notices" /></Field>
       </div>
       <div className="grid gap-4 md:grid-cols-3"><Field label="来源状态"><select className={fieldClass} value={status} onChange={(e) => setStatus(e.target.value as SourceStatus)}>{Object.entries(statuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></Field><Field label="可读范围"><select className={fieldClass} value={audience} onChange={(e) => setAudience(e.target.value as "space" | "owner")}><option value="space">当前空间成员</option><option value="owner">仅来源负责人</option></select></Field><Field label="刷新间隔（分钟）"><input required type="number" min={5} max={10080} className={fieldClass} value={interval} onChange={(e) => setInterval(Number(e.target.value))} /></Field></div>
-      <div className="grid gap-4 sm:grid-cols-2"><Field label="获准收录的内容"><select className={fieldClass} value={scope} onChange={e=>setScope(e.target.value as typeof scope)}><option value="body_only">仅正文</option><option value="body_and_attachments">正文与附件</option></select></Field><Field label="获准采集方式"><select className={fieldClass} value={method} onChange={e=>setMethod(e.target.value as typeof method)}><option value="both">登记采集和授权导入</option><option value="registered_http">仅登记采集</option><option value="authorized_import">仅授权导入</option></select></Field></div>
+      <Field label="材料进入团队的途径"><select className={fieldClass} value={originMode} onChange={e => setOriginMode(e.target.value as typeof originMode)}>
+        <option value="registered_column">登记栏目</option><option value="known_link">已知公开链接补录</option>
+        <option value="member_submission">成员主动提交</option><option value="authorized_push">获授权的上游接口推送</option>
+      </select></Field>
+      {originMode === "known_link" && <p>补录时须使用此处登记的同一条原文链接。</p>}
+      {originMode === "authorized_push" && <p>由指定执行成员通过已登录的来源导入接口推送。未指定时由来源负责人执行。</p>}
+      <div className="grid gap-4 sm:grid-cols-2"><Field label="获准收录的内容"><select className={fieldClass} value={scope} onChange={e=>setScope(e.target.value as typeof scope)}><option value="body_only">仅正文</option><option value="body_and_attachments">正文与附件</option></select></Field><Field label="获准采集方式"><select className={fieldClass} disabled={originMode !== "registered_column"} value={originMode === "registered_column" ? method : "authorized_import"} onChange={e=>setMethod(e.target.value as typeof method)}><option value="both">登记采集和授权导入</option><option value="registered_http">仅登记采集</option><option value="authorized_import">仅授权导入</option></select></Field></div>
       <details><summary className="cursor-pointer text-sm text-slate-500">单次读取上限</summary><div className="mt-3 grid gap-3 md:grid-cols-3"><Field label="最多页面"><input type="number" required min={1} max={5} className={fieldClass} value={pages} onChange={(e) => setPages(Number(e.target.value))} /></Field><Field label="最多条目"><input type="number" required min={1} max={30} className={fieldClass} value={items} onChange={(e) => setItems(Number(e.target.value))} /></Field><Field label="最多字节"><input type="number" required min={1024} max={262144} className={fieldClass} value={bytes} onChange={(e) => setBytes(Number(e.target.value))} /></Field></div></details>
       {source && <label className="flex items-center gap-2 text-sm text-rose-800"><input type="checkbox" checked={revoked} onChange={(e) => setRevoked(e.target.checked)} />撤销此来源及其资料的访问权限</label>}
       {space.role === "owner" && <button type="submit" className={buttonClass}>保存来源配置</button>}

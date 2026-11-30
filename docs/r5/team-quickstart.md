@@ -32,7 +32,7 @@ export LANGSMITH_TRACING=false
 .venv311/bin/python -m app.services.commercial_identity --username trial-owner --name '试用负责人' --persona product --space-name '商业工作台试用'
 ```
 
-此工程的迁移头为 `20261118_0048`。管理员命令交互读取口令并返回空间 ID。在同一终端使用该空间 ID 创建销售、售前、交付和服务成员。每人使用独立账号，可以检验跨人读回和独立复核。
+此工程的迁移头为 `20261201_0049`。管理员命令交互读取口令并返回空间 ID。在同一终端使用该空间 ID 创建销售、售前、交付和服务成员。每人使用独立账号，可以检验跨人读回和独立复核。
 
 ```sh
 R5_SPACE_ID='<上一步返回的 space_id>'

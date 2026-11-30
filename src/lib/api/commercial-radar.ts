@@ -34,6 +34,8 @@ export interface AttachmentRevision {
   filename: string;
   page_no: number | null;
   parse_status: string;
+  review_reason?: string | null;
+  table_rows?: {table: string; row: number; lot: string; quote: string}[];
   revision_id: string;
   changed_fields: string[];
 }

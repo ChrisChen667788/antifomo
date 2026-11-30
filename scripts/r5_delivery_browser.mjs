@@ -87,17 +87,18 @@ async function checkWorkspace() {
   env.NEXT_PUBLIC_API_BASE_URL = api;
   env.COMMERCIAL_CORS_ORIGINS = web;
   const candidateJourneys = process.argv.includes("--r7-journeys-redesign");
+  const workTracks = process.argv.includes("--track-releases");
   const workspaceViews = process.argv.includes("--workspace-views");
   const visualAssets = process.argv.includes("--visual-assets");
   const r8 = process.argv.includes("--r8");
   const r9 = process.argv.includes("--r9");
-  const stableR8 = (r8 && process.env.R8_BROWSER_LAYOUT === "stable") || (r9 && process.env.R9_BROWSER_LAYOUT === "stable");
+  const stableR8 = (workTracks && process.env.R10_BROWSER_LAYOUT === "stable") || (r8 && process.env.R8_BROWSER_LAYOUT === "stable") || (r9 && process.env.R9_BROWSER_LAYOUT === "stable");
   if (r8 || r9) env.ANTIFOMO_R8_FIXTURE = "1";
   if (stableR8) {
     delete env.NEXT_PUBLIC_COMMERCIAL_REDESIGN_SPACES;
     delete env.NEXT_PUBLIC_COMMERCIAL_PILOT_SPACES;
     delete env.NEXT_PUBLIC_COMMERCIAL_LAYOUT;
-  } else if (workspaceViews || visualAssets || r8 || r9 || candidateJourneys || process.argv.includes("--r7-redesign")) {
+  } else if (workTracks || workspaceViews || visualAssets || r8 || r9 || candidateJourneys || process.argv.includes("--r7-redesign")) {
     env.NEXT_PUBLIC_COMMERCIAL_REDESIGN_SPACES = "*";
   }
   const production=process.env.R7_BROWSER_BUILD==="production";
@@ -133,13 +134,23 @@ async function checkWorkspace() {
     "from r5_delivery_replay import run",
     "folder = Path(sys.argv[1])",
     "run(folder, browser_fixture=folder / 'access.json')",
-    ...(workspaceViews ? ["from r10_workspace_views_fixture import create_team", "create_team(folder)"] : []),
+    ...(workspaceViews || workTracks ? ["from r10_workspace_views_fixture import create_team", "create_team(folder)"] : []),
   ].join("\n");
   const webReady = waitServer(web + "/commercial", webServer);
   await Promise.all([webReady, run(python, ["-c", seedCode, tmp], { cwd: root, env, timeout: 180000 })]);
+  let migrationRevision;
+  if (workTracks) {
+    const migrationOptions = { cwd: path.join(root, "backend"), env, timeout: 120000 };
+    await run(python, ["-m", "alembic", "upgrade", "head"], migrationOptions);
+    const current = await run(python, ["-m", "alembic", "current"], migrationOptions);
+    migrationRevision = current.stdout.trim().split(/\s+/)[0];
+    assert.match(migrationRevision, /^\d{8}_\d{4}$/);
+  }
   const fixture = JSON.parse(await fs.readFile(path.join(tmp, "access.json"), "utf8"));
   assert.equal(fixture.synthetic, true);
-  const backend = start(python, ["-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", String(apiPort)], path.join(root, "backend"));
+  const backendArgs = workTracks ? [path.join(root, "scripts/r10_browser_origin.py"), tmp, String(apiPort)] : ["-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", String(apiPort)];
+  if (workTracks) env.PYTHONPATH = path.join(root, "backend");
+  const backend = start(python, backendArgs, path.join(root, "backend"));
   await waitServer(api + "/healthz", backend);
   browser = await puppeteer.launch({
     headless: true, userDataDir: path.join(tmp, "chrome-profile"),
@@ -195,6 +206,13 @@ async function checkWorkspace() {
     await target.dispose();
   }
   await page.goto(web + "/commercial", { waitUntil: "networkidle2" });
+  if (workTracks) {
+    const { verifyTracks } = await import("./r10_release_browser.mjs");
+    const report = await verifyTracks({ page, web, api, fixture, receipt, click, production, stable: stableR8 });
+    assert.deepEqual(pageErrors, []);
+    await fs.writeFile(receipt, JSON.stringify({...report, migration_revision: migrationRevision, page_errors: 0}, null, 2) + "\n");
+    return;
+  }
   if (workspaceViews) {
     const { verifyWorkspaceViews } = await import("./r10_workspace_views_browser.mjs");
     const report = await verifyWorkspaceViews({page, web, api, fixture, receipt, click, production});

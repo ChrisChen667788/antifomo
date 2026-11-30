@@ -54,6 +54,7 @@ const ids = [
   "bidId",
   "rowId",
   "signalId",
+  "radarWorkId",
 ] as const;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export type WorkspaceRoute = {
@@ -97,9 +98,10 @@ function sanitize(input: Patch): WorkspaceRoute {
   };
   if (out.tab === "intelligence" && input.signalId)
     out.signalId = input.signalId;
+  if (out.tab==="intelligence" && input.radarWorkId)out.radarWorkId=input.radarWorkId;
   if (out.tab !== "business" || !input.opportunityId) return out;
   for (const key of ids)
-    if (key !== "signalId" && input[key]) out[key] = input[key];
+    if (key !== "signalId" && key!=="radarWorkId" && input[key]) out[key] = input[key];
   if (sections.includes(input.section ?? "")) out.section = input.section;
   if (tools.includes(input.tool ?? "")) out.tool = input.tool;
   return out;

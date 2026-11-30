@@ -15,7 +15,7 @@ SITE_PROFILES = {
     'ccgp': {
         'hosts': {'www.ccgp.gov.cn', 'ccgp.gov.cn'}, 'kind': 'procurement',
         'body': {'.vF_detail_content'},
-        'list': {'.vF_detail_main_list', '.vF_detail_main_content'},
+        'list': {'.vF_detail_main_list', '.vF_detail_main_content', '.c_list_bid'},
         'detail_path': r'/cggg/[^?#]+/t\d{8}_\d+\.htm$',
     },
     'ggzy': {
@@ -31,6 +31,16 @@ SITE_PROFILES = {
         'detail_path': r'/zhengce/[^?#]*content_\d+\.htm$',
     },
 }
+# These columns identify notice links by a narrowly scoped, origin-specific path.
+# Page chrome often includes news and navigation that share the same generic list class.
+SITE_PROFILES.update({
+    "hebut": {"hosts": {"zbcg.hebut.edu.cn"}, "kind": "procurement", "body": {".art"}, "list": set(),
+              "detail_path": r"^/cggg/[a-f0-9]{32}\.htm$", "path_list": True},
+    "tibet_nr": {"hosts": {"zrzyt.xizang.gov.cn"}, "kind": "procurement", "body": {".TRS_UEDITOR"}, "list": set(),
+                 "detail_path": r"^/gk/gsgg/\d{6}/t\d{8}_\d+\.html$", "path_list": True},
+    "shenzhen_hsa": {"hosts": {"hsa.sz.gov.cn"}, "kind": "procurement", "body": {".table-responsive"}, "list": set(),
+                     "detail_path": r"^/xwzx/zfcg/content/post_\d+\.html$", "path_list": True},
+})
 PAGERS = {'.pagination', '.pager', '.page', '.pages', '.pageNav', '.pagenav', '.vF_detail_page'}
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'}
 IGNORED = {'script', 'style', 'nav', 'header', 'footer', 'noscript', 'template'}
@@ -135,6 +145,15 @@ GGZY_RECORD = re.compile(
 )
 
 
+def portal_tls_context():
+    import certifi
+    import ssl
+
+    context = ssl.create_default_context(cafile=certifi.where())
+    context.set_ecdh_curve("prime256v1")
+    return context
+
+
 def portal_robots_policy(status, raw):
     if status in (404, 410):
         return None
@@ -223,6 +242,48 @@ def _ggzy_wrapper_target(nodes, url, record):
     return _url(target, url, SITE_PROFILES["ggzy"])
 
 
+def _gov_policy_home(nodes, url, profile):
+    """Use the official latest-policy section, excluding interpretations, infographics and news."""
+    sections = []
+    for holder in nodes:
+        children = [child for child in holder.children if isinstance(child, Node)]
+        for heading, section in zip(children, children[1:]):
+            if not heading.matches({".title"}) or not section.matches({".item03"}):
+                continue
+            if any(a.tag == "a" and _normal(a.text()) == "最新政策"
+                   and urljoin(url, a.attrs.get("href", "")) == urljoin(url, "./zuixin/")
+                   for a in heading.walk()):
+                sections.append(section)
+    if not sections:
+        if (any(node.matches({".zc_list", ".policy_list"}) for node in nodes)
+                and not any(node.matches({".wrapper", ".item03"}) for node in nodes)):
+            return None  # Preserve the separately scoped older explicit policy-list template.
+        raise ValueError("site_layout_changed")
+    if len(sections) != 1:
+        raise ValueError("site_layout_changed")
+    links = []
+    for box in sections[0].children:
+        if not isinstance(box, Node) or not box.matches({".list"}):
+            continue
+        for entry in box.walk():
+            if entry.tag != "li":
+                continue
+            for link in entry.children:
+                if not isinstance(link, Node) or link.tag != "a" or not _normal(link.text()):
+                    continue
+                target = urljoin(url, link.attrs.get("href", ""))
+                parts = urlsplit(target)
+                if (re.fullmatch(r"/zhengce/(?:content/)?[0-9]{6}/content_[0-9]+\.htm", parts.path)
+                        and not parts.query and not parts.fragment):
+                    origin = urlsplit(url)
+                    if (parts.scheme, parts.netloc) != (origin.scheme, origin.netloc):
+                        continue
+                    links.append(_url(target, url, profile))
+    if not links:
+        raise ValueError("site_listing_empty_or_navigation")
+    return {"document": None, "links": list(dict.fromkeys(links)), "next": None}
+
+
 def parse_site_page(body, url, parser_key, *, expected="entry"):
     """Return either a document or an explicit list; never capture navigation."""
     profile = SITE_PROFILES[parser_key]
@@ -233,6 +294,20 @@ def parse_site_page(body, url, parser_key, *, expected="entry"):
     dynamic = any(node.tag == "iframe" for node in nodes) or bool(
         re.search(r"\{\{\s*(?:item|page|showMore|advanced)", body)
     )
+    if parser_key == "gov_policy" and expected != "detail":
+        path = urlsplit(url).path.rstrip("/")
+        if path == "/zhengce":
+            homepage = _gov_policy_home(nodes, url, profile)
+            if homepage:
+                return homepage
+        if path == "/zhengce/zhengcewenjianku" and any(
+            n.tag == "script" and any(isinstance(v, str) and "sousuo.www.gov.cn/zcwjk/" in v for v in n.children)
+            for n in nodes
+        ):
+            raise ValueError("site_dynamic_content_unsupported")
+        if path == "/zhengce/zuixin" and any(n.attrs.get("id") == "list-1-ajax-id"
+                                               and not any(c.tag == "a" for c in n.walk()) for n in nodes):
+            raise ValueError("site_dynamic_content_unsupported")
     next_url = _next_page(tree.root, url, profile)
     candidates = [node for node in nodes if node.matches(profile["body"])]
     record = GGZY_RECORD.fullmatch(urlsplit(url).path) if parser_key == "ggzy" else None
@@ -287,6 +362,11 @@ def parse_site_page(body, url, parser_key, *, expected="entry"):
         article_title = _normal(headings[0].text())
         if not article_title:
             raise ValueError("site_body_selector_missing")
+    if profile.get("path_list"):
+        if not re.fullmatch(profile["detail_path"], urlsplit(url).path):
+            candidates = []
+        elif len(candidates) != 1:
+            raise ValueError("site_body_selector_missing")
     if candidates and expected != 'listing':
         # Prefer the narrowest matching container, avoiding duplicated nested text.
         container = candidates[-1]
@@ -300,7 +380,7 @@ def parse_site_page(body, url, parser_key, *, expected="entry"):
         attachments = []
         for node in container.walk():
             href = node.attrs.get('href', '') if node.tag == 'a' else ''
-            if re.search(r'\.(?:pdf|docx?|xlsx?|zip)(?:\?|$)', href, re.I):
+            if re.search(r'\.(?:pdf|docx?|xlsx?|csv|txt|zip)(?:\?|$)', href, re.I):
                 # Metadata only. A later attachment reader must re-authorize it.
                 joined = urljoin(url, href)
                 if urlsplit(joined).scheme in {'http', 'https'}:
@@ -311,6 +391,8 @@ def parse_site_page(body, url, parser_key, *, expected="entry"):
     if expected == 'detail':
         raise ValueError('site_dynamic_content_unsupported' if dynamic else 'site_body_selector_missing')
     lists = [node for node in nodes if node.matches(profile['list'])]
+    if profile.get("path_list"):
+        lists = [tree.root]
     if parser_key == 'ggzy':
         # Same transaction/award section boundary used by the legacy pure regex;
         # no legacy network transport, search fallback or insecure TLS is reused.

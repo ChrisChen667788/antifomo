@@ -151,6 +151,7 @@ def _unique_url(url):
 
 async def _search_one(client, host, query, limit, deadline):
     loop = asyncio.get_running_loop()
+    started = loop.time()
     attempts = []
     hits = {}
     for index, provider in enumerate(PROVIDERS):
@@ -213,6 +214,7 @@ async def _search_one(client, host, query, limit, deadline):
         "domain": host,
         "status": status,
         "count": len(hits),
+        "elapsed_ms": round((loop.time() - started) * 1000),
         "attempts": attempts,
     }, hits
 

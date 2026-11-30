@@ -1,11 +1,12 @@
 import { commercialRequest, CommercialRun, readCommercialPages } from "./commercial";
 
 export type SourceKind = "industry" | "company" | "policy" | "procurement";
-export type SourceParser = "html" | "rss" | "ccgp" | "ggzy" | "gov_policy";
+export type SourceParser = "html" | "rss" | "ccgp" | "ggzy" | "gov_policy" | "hebut" | "tibet_nr" | "shenzhen_hsa";
 export type SourceStatus = "draft" | "active" | "paused";
 export interface SourceConfig {
   column_name?: string; path_prefixes?: string[]; operator_id?: string | null;
   entry_url: string; kind: SourceKind; parser_key: SourceParser; approved_domains: string[];
+  origin_mode?: "registered_column" | "known_link" | "member_submission" | "authorized_push";
   readable_scope?: "body_only" | "body_and_attachments"; collection_method?: "both" | "registered_http" | "authorized_import";
   authorization_ref: string; audience: "space" | "owner"; max_pages: number; max_items: number;
   max_bytes: number; interval_minutes: number;

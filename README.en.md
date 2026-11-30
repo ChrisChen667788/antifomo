@@ -1,8 +1,10 @@
 # Anti-FOMO · An AI workbench for sales, presales and delivery
 
-The next ten local business milestones, **2.47–2.56**, cover radar changes, tender scoring, stakeholder coverage, POC approval, delivery risks and weekly task reassignment. [Capabilities and verification](./docs/r9/README.md)
+**2.57–2.66** add team-owned topic subscriptions, public procurement scans with source receipts, per-lot evidence, owner-specific correction notices and signed-in sales-to-presales handoffs. [Business scope, live source results and verification](./docs/r10/releases/README.md)
 
-[简体中文](./README.md) · [Team setup guide](./docs/r5/team-quickstart.md) · [Workbench tour and milestones](./docs/r9/README.md) · [MIT license](./LICENSE)
+The **2.47–2.56** commercial milestones cover radar changes, tender scoring, stakeholder coverage, POC approval, delivery risks and weekly task reassignment. [Capabilities and verification](./docs/r9/README.md)
+
+[简体中文](./README.md) · [Team setup guide](./docs/r5/team-quickstart.md) · [Workbench tour and milestones](./docs/r10/releases/README.md) · [MIT license](./LICENSE)
 
 A buyer sends an amended tender. The account executive needs to decide whether to pursue it. The solution architect needs the exact clause that changed. If the team wins, delivery will need to know which commitments it inherited. Anti-FOMO is an open-source workbench for teams selling enterprise AI, software and digital transformation projects. The notice, buyer's reply, technical judgment, owner and delivery conditions stay with the same opportunity. A colleague picking it up can see **what the team knows, what still needs checking and who acts next**.
 

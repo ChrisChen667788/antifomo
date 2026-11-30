@@ -1,12 +1,16 @@
 "use client";
 import { useEffect, useState } from "react";
 import { IntelligenceSignal, SignalFact, SignalOutcome } from "@/lib/api/intelligence";
-import { CommercialIcon } from "./icons";
+import { SafeSourceLink } from "./source-link";
+export { SafeSourceLink } from "./source-link";
 import { EvidenceReader } from "./evidence-reader";
 import { useReturnState, useWorkspaceNavigation } from "./workspace-navigation";
 import { businessApi, type Opportunity, type EvidenceRef } from "@/lib/api/commercial-business";
 import { useCommercialAction } from "./use-commercial-action";
 import { buttonClass, canReview, Field, fieldClass, Notice, secondaryClass } from "./ui";
+import { TrackMonitor } from "./track-monitor";
+import { RadarWork } from "./radar-work";
+import "./track-work.css";
 import { RadarSearch } from "./r8-radar-search";
 import { R7Coverage } from "./r7-radar";
 import { useCommercialRedesign } from "./workbench-edition";
@@ -18,25 +22,22 @@ const kindLabels = { industry: "行业", company: "企业", policy: "政策", pr
 const noticeLabels: Record<string, string> = { intention: "采购意向", invitation: "采购公告", correction: "更正", result: "结果", termination: "终止", unknown: "公告阶段待核" };
 export const factLabels: Record<string, string> = { buyer: "采购主体", buyer_identifier: "主体强标识", project_number: "项目编号", package_number: "包号", notice_number: "公告编号", budget: "原文金额", ceiling: "最高限价", award_amount: "成交金额", contract_amount: "合同金额", deadline: "原文截止说明", registration_deadline: "报名截止", clarification_deadline: "答疑截止", opening_time: "开标时间", published_date: "原文发布日期", effective_date: "生效时间", eligibility: "资格条款" };
 export const signalEvidence = (signal?: IntelligenceSignal): EvidenceRef[] => signal?.spans.filter((span) => span.text.trim()).map((span) => ({ signal_id: signal.id, revision_id: signal.revision_id, span_id: span.id, quote: span.text.slice(0, 2000) })) ?? [];
-export function SafeSourceLink({ url, label = "查看原始出处" }: { url: string; label?: string }) {
-  let valid = false;
-  try { const parsed = new URL(url); valid = ["http:", "https:"].includes(parsed.protocol); } catch { /* Invalid URLs remain visible as text. */ }
-  if (valid && new URL(url).hostname.endsWith(".invalid")) return <span className="text-xs text-slate-500">合成原文 · 仅供界面预览</span>;
-  if (!valid) return <span className="text-sm text-amber-800">出处网址待核</span>;
-  return <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 break-words text-sm font-medium text-indigo-700 underline decoration-indigo-200 underline-offset-4 hover:decoration-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600">{label}<CommercialIcon name="external" size={16}/></a>;
-}
-export function IntelligencePanel({ teamRadar = false, ...props }: IntelligenceProps & {teamRadar?: boolean}) {
+export function IntelligencePanel({ teamRadar = false, userId, persona, openOpportunity, initialWork, ...props }: IntelligenceProps & {teamRadar?: boolean; initialWork?:string; userId?:string; persona?:string; openOpportunity?:(id:string)=>void}) {
   const nav=useWorkspaceNavigation();
   const redesign = useCommercialRedesign();
   const [revision, setRevision] = useReturnState("radar-change-revision","");
-  const [section, setSection] = useReturnState<"search" | "changes" | "signals" | "sources" | "watchlists" | "inbox" | "operations" | "settings">("radar-section",() => teamRadar && typeof window !== "undefined" && new URL(window.location.href).searchParams.has("radar_view") ? "inbox" : "signals");
+  const [section, setSection] = useReturnState<"tracks" | "work" | "search" | "changes" | "signals" | "sources" | "watchlists" | "inbox" | "operations" | "settings">("radar-section",() => teamRadar && initialWork ? "work" : teamRadar && typeof window !== "undefined" && new URL(window.location.href).searchParams.has("radar_view") ? "inbox" : "signals");
+  const [workSignal,setWorkSignal] = useReturnState("radar-work-signal",initialWork??"");
   const [sourceId, setSourceId] = useState<string>();
   const [legacySignal, setLegacySignal] = useState<string>();
+  const openSignal=(signalId:string)=>{setSection("signals");if(nav.modern)nav.go({tab:"intelligence",signalId,radarWorkId:undefined});else setLegacySignal(signalId);};
   return <div className="space-y-5">
     <nav aria-label="情报功能" className="cu-radar-destinations">
-      {([["signals", "雷达收件箱"], ["search","信号检索"], ["changes", "公告更正"], ["inbox", "机会分派"], ["sources", "来源与健康"], ["watchlists", "订阅"], ["operations", nav.modern?"来源运营":"雷达运营"],["settings","关注配置"]] as const).filter(([key]) => (key!=="changes" || (teamRadar && redesign)) && (key!=="settings" || nav.modern) && (teamRadar || !["search","settings","inbox","operations"].includes(key))).map(([key, label]) => <button key={key} aria-pressed={section === key} onClick={() => {if(key==="changes")setRevision("");setSection(key);}}>{label}</button>)}
+      {([["signals", "雷达收件箱"], ["tracks","赛道监测"], ["work","岗位协作"], ["search","信号检索"], ["changes", "公告更正"], ["inbox", "机会分派"], ["sources", "来源与健康"], ["watchlists", "订阅"], ["operations", nav.modern?"来源运营":"雷达运营"],["settings","关注配置"]] as const).filter(([key]) => (key!=="changes" || (teamRadar && redesign)) && (key!=="settings" || nav.modern) && (teamRadar || !["tracks","work","search","settings","inbox","operations"].includes(key))).map(([key, label]) => <button key={key} aria-pressed={section === key} onClick={() => {if(key==="changes")setRevision("");setSection(key);}}>{label}</button>)}
     </nav>
-    {teamRadar && section === "search" && <RadarSearch {...props} openSignal={signalId=>{setSection("signals");if(nav.modern)nav.go({tab:"intelligence",signalId});else setLegacySignal(signalId);}}/>}
+    {teamRadar && section==="tracks" && <TrackMonitor key={props.space.space_id} {...props} openSignal={openSignal} openWork={id=>{setWorkSignal(id);setSection("work");}}/>}
+    {teamRadar && section==="work" && <RadarWork key={props.space.space_id} {...props} userId={userId} persona={persona} openOpportunity={openOpportunity} initialSignal={workSignal} openSignal={openSignal}/>}
+    {teamRadar && section === "search" && <RadarSearch {...props} openSignal={openSignal}/>}
     {teamRadar && section === "inbox" && <SignalInbox {...props} />}
     {section === "signals" && <SignalsPanel {...props} legacySignal={legacySignal} openChange={teamRadar && redesign ? id=>{setRevision(id);setSection("changes");} : undefined}/>}
     {teamRadar && redesign && section === "changes" && <RadarOperations {...props} mode="changes" initialRevision={revision} openSource={id=>{setSourceId(id);setSection("sources");}}/>}

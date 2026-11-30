@@ -205,6 +205,10 @@ def add_attachment(db, actor, sid, payload):
     if payload.expected_version != (latest.version if latest else 0):
         intelligence.fail("attachment_version_conflict")
     text, page = extract_page(raw, payload.filename, payload.page_no)
+    from app.services.commercial_attachment_rows import located_rows
+    table_rows, row_error = located_rows(raw, payload.filename)
+    if not text and table_rows:
+        text = "\n".join(f"【{r['table']} 第{r['row']}行】 {r['quote']}" for r in table_rows)[:16000]
     parsed = intelligence._extract(text)
     before = latest.details.get("parsed_fields", {}) if latest else {}
     fields = {field: value["value"] for field, value in parsed.items() if value["status"] == "supported"}
@@ -231,8 +235,10 @@ def add_attachment(db, actor, sid, payload):
                 if page
                 else None
             ),
+            "table_rows": table_rows,
+            "review_reason": row_error or ("text_unreadable" if not text.strip() else None),
             "text": text.strip(),
-            "parse_status": "parsed" if text.strip() else "needs_manual_review",
+            "parse_status": "parsed" if text.strip() and not row_error else "needs_manual_review",
             "changed_fields": sorted(set(changes) | set(payload.changed_fields)),
             "declared_changed_fields": payload.changed_fields,
             "parsed_fields": fields,

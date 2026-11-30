@@ -14,11 +14,12 @@ import { TodayOpportunityRow } from "./today-opportunity-row";
 import { CompactWorkQueue } from "./compact-work-queue";
 import { isWorkQueueEmpty, WorkQueueEmpty } from "./work-queue-empty";
 import { useCommercialRedesign } from "./workbench-edition";
+import { RadarProjectSources } from "./radar-work";
 import { ProjectTools } from "./project-tools";
 import { CommercialIcon } from "./icons";
 import { useWorkspaceNavigation, useReturnState, useWorkspaceUnsaved } from "./workspace-navigation";
 
-type Props = { persona?:string; teamProjects?: boolean; onGoReviews?:()=>void; api: BusinessApi; intelligenceApi: IntelligenceApi; workspaceApi: CommercialApi; token: string; space: CommercialSpace; userId: string; initialOpportunityId?: string; initialAssignmentId?: string; initialCaseId?: string } & AuthBoundary;
+type Props = { onRadarWork?:(id:string)=>void; persona?:string; teamProjects?: boolean; onGoReviews?:()=>void; api: BusinessApi; intelligenceApi: IntelligenceApi; workspaceApi: CommercialApi; token: string; space: CommercialSpace; userId: string; initialOpportunityId?: string; initialAssignmentId?: string; initialCaseId?: string } & AuthBoundary;
 export function TodayPanel({ api, token, space, userId, onOpen, onNavigate, onExpired, onForbidden }: { api: BusinessApi; token: string; space: CommercialSpace; userId?: string; onOpen: (id: string, assignmentId?: string) => void; onNavigate?: (target: "intelligence" | "drafts") => void } & AuthBoundary) {
   const candidate = useCommercialRedesign();
   const [today, setToday] = useState<TodayWork | null>(null);
@@ -180,6 +181,7 @@ export function BusinessPanel(props: Props) {
         </div>
       </header>
       <Notice error={action.error}/>
+      {props.teamProjects && (!route.section || route.section==="overview") && !route.tool && <RadarProjectSources {...props} opportunityId={current.id} onSelect={props.onRadarWork}/>}
       <ProjectTools {...props} onRecheckSources={refresh} key={current.id} opportunity={current} assignees={assignees}
         initialCaseId={route.caseId} initialAssignmentId={route.assignmentId}/>
       {(!route.section || route.section === "overview") && !route.tool && <RecordDisclosure key={"record-"+current.id}>
@@ -197,6 +199,7 @@ export function BusinessPanel(props: Props) {
     {creating && section === "accounts" && <AccountEditor {...props} accounts={accounts} signals={signals} onSaved={replaceAccount} />}
     {currentAccount && !creating && section === "accounts" && <AccountDetail key={`${currentAccount.id}:${currentAccount.revision}`} {...props} account={currentAccount} accounts={accounts} signals={signals} onChanged={refresh} />}
     {creating && section === "opportunities" && <OpportunityCreator {...props} assignees={assignees} accounts={accounts} signals={signals} onSaved={replaceOpportunity} />}
+    {props.teamProjects && current && !creating && section==="opportunities" && <RadarProjectSources {...props} opportunityId={current.id} onSelect={props.onRadarWork}/>}
     {props.teamProjects && current && !creating && section === "opportunities" && <ProjectTools key={current.id} {...props} onRecheckSources={refresh} initialCaseId={current.id === props.initialOpportunityId ? props.initialCaseId : undefined} initialAssignmentId={current.id === props.initialOpportunityId ? props.initialAssignmentId : undefined} opportunity={current} assignees={assignees} />}
     {current && !creating && section === "opportunities" && <OpportunityDetail assignees={assignees} key={`${current.id}:${current.revision}`} {...props} opportunity={current} accounts={accounts} signals={signals} reviews={reviews} onSaved={replaceOpportunity} />}
   </div>;

@@ -2,7 +2,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { AttachmentRevision, DuplicateCandidate, RadarApi } from "@/lib/api/commercial-radar";
 import { IntelligenceSignal } from "@/lib/api/intelligence";
-import { CommercialApiError, CommercialSpace } from "@/lib/api/commercial";
+import { commercialRequest, CommercialApiError, CommercialSpace } from "@/lib/api/commercial";
 import { factLabels } from "./intelligence-panel";
 import { AuthBoundary, useCommercialAction } from "./use-commercial-action";
 import { buttonClass, canEdit, Field, fieldClass, Notice, Panel, secondaryClass } from "./ui";
@@ -102,6 +102,15 @@ export function SignalAttachments({
       setMessage("附件版本已保存。");
     }
   }
+  async function capture(link: string) {
+    const version = Math.max(0, ...attachments.filter(row => row.url === link).map(row => row.version));
+    const result = await perform(async () => {
+      await commercialRequest("/api/intelligence/signals/" + encodeURIComponent(signal.id) + "/attachments/capture", token, {
+        method: "POST", body: JSON.stringify({url: link, revision_id: signal.revision_id, expected_version: version})});
+      return radar.attachments(token, signal.id);
+    });
+    if (result) { setAttachments(result.value.items); setMessage("已读取公告所列附件。"); }
+  }
   async function download(record: AttachmentRevision) {
     const res = await perform(() => radar.content(token, record.id));
     if (!res) return;
@@ -134,6 +143,8 @@ export function SignalAttachments({
       <Panel title="附件版本">
         {loaded && !scopeAllowed && <p>当前来源仅授权正文。收录附件需要来源负责人更新授权范围。</p>}
         {loaded && scopeAllowed && !attachments.length && <p>尚未收录附件。</p>}
+        {editable && scopeAllowed && [...new Set(signal.attachments.map(a => a.url))].map(link =>
+          <button key={link} className={secondaryClass} disabled={busy} onClick={() => void capture(link)}>读取公告附件 · {link.split("/").at(-1)}</button>)}
         <ul className="divide-y divide-slate-200">
           {attachments.map((item) => (
             <li className="py-3" key={item.id}>
@@ -151,6 +162,10 @@ export function SignalAttachments({
               </p>
               <details>
                 <summary>核对文件原文、摘要与来源</summary>
+                {item.review_reason && <p>需要补证，请取得清晰原件并重新收录。</p>}
+                {!!item.table_rows?.length && <table aria-label="附件标包定位"><thead><tr><th>标包</th><th>原表位置</th><th>条款</th></tr></thead><tbody>
+                  {item.table_rows.map(r => <tr key={r.table + ":" + r.row}><td>{r.lot}</td><td>{r.table} 第 {r.row} 行</td><td>{r.quote}</td></tr>)}
+                </tbody></table>}
                 {item.text && <blockquote className="my-2 whitespace-pre-wrap">{item.text}</blockquote>}
                 <p className="break-all">{item.sha256}</p>
                 <p className="break-all">{item.url}</p>
