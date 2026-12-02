@@ -14,6 +14,7 @@ from unicodedata import normalize
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from zoneinfo import ZoneInfo
 
+from app.services.commercial_notice_fields import quotation_clocks
 from app.services.source_url_privacy import canonicalize_persisted_url
 
 BEIJING = ZoneInfo("Asia/Shanghai")
@@ -150,7 +151,7 @@ def _moment(value):
             return _moment(datetime.fromisoformat(raw.replace("Z", "+00:00")))
     except ValueError:
         return None
-    raw = raw.replace("年", "-").replace("月", "-").replace("日", " ")
+    raw = raw.replace("：", ":").replace("年", "-").replace("月", "-").replace("日", " ")
     raw = (
         raw.replace("时", ":")
         .replace("点", ":")
@@ -390,7 +391,9 @@ def classify_candidates(hits, *, terms, as_of):
             body and stage in {"result", "termination", "correction"}
         ):
             continue
-        due_fields = list(DUE.finditer(body))
+        due_fields = [(m[0], m[1]) for m in DUE.finditer(body)]
+        quote_matches, unclear_quotation = quotation_clocks(body.splitlines(), source_title or title)
+        due_fields.extend((clause, stamp.replace("（北京时间）","").replace("(北京时间)","")) for stamp, clause, _ in quote_matches)
         windows = list(SUBMISSION_WINDOW.finditer(body))
         deadlines = {_moment(m[1]) for m in due_fields}
         window_ends = {_submission_window(m) for m in windows}
@@ -401,7 +404,7 @@ def classify_candidates(hits, *, terms, as_of):
             for w in window_ends
         ):
             deadlines = set()
-        due = deadlines.pop() if len(deadlines) == 1 else None
+        due = deadlines.pop() if len(deadlines) == 1 and not unclear_quotation else None
         supplied = _moment(hit.get("deadline"))
         if (
             supplied

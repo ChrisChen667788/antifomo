@@ -120,8 +120,35 @@ def view(call, *args, **kwargs):
         raise
 
 
+def subscription_projection(db, actor, sid, row, item):
+    """Export the current operating configuration, without watch terms or execution details."""
+    from app.services import commercial_track_subscriptions as tracks
+
+    if row.space_id != sid or row.opportunity_id is not None or item["revision"] != row.revision:
+        return None
+    data = item["data"]
+    if not isinstance(data, dict) or not isinstance(data.get("source_ids"), list):
+        return None
+    try:
+        config = tracks.Definition.model_validate({**data, "idempotency_key": "archive"})
+    except (TypeError, ValueError):
+        return None
+    for source_id in config.source_ids:
+        # A private source can be readable to its owner, but cannot authorize a shared subscription.
+        tracks._source(db, actor, sid, source_id, active=False)
+    public_stages = {"invitation", "intention", "correction", "result", "termination", "policy", "unknown"}
+    safe = config.model_dump(mode="json", include={
+        "name", "enabled", "schedule_enabled", "timezone", "interval_minutes", "source_ids", "max_queries"
+    })
+    safe["stages"] = [stage for stage in config.stages if stage in public_stages]
+    safe["index_domain_count"] = len(config.index_domains)
+    return {"id": str(row.id), "space_id": str(sid), "revision": item["revision"], "data": safe}
+
+
 def process_record(db, actor, space_id, row, item):
     kind, data = row.kind, item["data"]
+    if kind == "track_subscription":
+        return subscription_projection(db, actor, space_id, row, item)
     if kind in (knowledge.ANSWER, knowledge.CLAIM):
         project = UUID(data["project_id"]) if data.get("project_id") else None
         return knowledge.pinned(
@@ -133,6 +160,12 @@ def process_record(db, actor, space_id, row, item):
             opportunity_id=project,
             for_use=False,
         )
+    if kind == "r11_pursuit":
+        from app.services import commercial_r11_pursuit
+        return commercial_r11_pursuit.archive_item(db, actor, space_id, row, item)
+    if kind == "r11_acceptance_lot":
+        from app.services import commercial_r11_delivery
+        return commercial_r11_delivery.archive_item(db, actor, space_id, row, item)
     if kind in {"r10_radar_work", "r10_radar_view"}:
         from app.services import commercial_r10_work
         return commercial_r10_work.archive_item(db, actor, space_id, row, item)

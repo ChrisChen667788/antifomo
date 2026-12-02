@@ -87,7 +87,8 @@ async function checkWorkspace() {
   env.NEXT_PUBLIC_API_BASE_URL = api;
   env.COMMERCIAL_CORS_ORIGINS = web;
   const candidateJourneys = process.argv.includes("--r7-journeys-redesign");
-  const workTracks = process.argv.includes("--track-releases");
+  const r11 = process.argv.includes("--r11");
+  const workTracks = r11 || process.argv.includes("--track-releases");
   const workspaceViews = process.argv.includes("--workspace-views");
   const visualAssets = process.argv.includes("--visual-assets");
   const r8 = process.argv.includes("--r8");
@@ -209,6 +210,10 @@ async function checkWorkspace() {
   if (workTracks) {
     const { verifyTracks } = await import("./r10_release_browser.mjs");
     const report = await verifyTracks({ page, web, api, fixture, receipt, click, production, stable: stableR8 });
+    if (r11) {
+      const { verifyCommercialR11 } = await import("./r11_workbench_browser.mjs");
+      report.r11 = await verifyCommercialR11({page, web, api, fixture, receipt, stable:stableR8});
+    }
     assert.deepEqual(pageErrors, []);
     await fs.writeFile(receipt, JSON.stringify({...report, migration_revision: migrationRevision, page_errors: 0}, null, 2) + "\n");
     return;

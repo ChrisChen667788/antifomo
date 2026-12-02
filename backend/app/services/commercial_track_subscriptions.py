@@ -555,6 +555,17 @@ def _scan_source(ctx, req, actor, sid, source_id):
     return receipt, hits, refs
 
 
+def scope_filter(hit, config):
+    """Return the first scope decision used by both actual scans and stored-notice trials."""
+    text = " ".join(str(hit.get(k, "")) for k in ("title", "source_text", "snippet")).casefold()
+    excluded = next((w for w in config["exclude_terms"] if w.casefold() in text), None)
+    if excluded:
+        return {"reason": "excluded", "word": excluded}
+    if config["regions"] and not any(region.casefold() in text for region in config["regions"]):
+        return {"reason": "region"}
+    return None
+
+
 def _search(ctx, stage_input):
     req = stage_input["request"]
     actor, sid, config = _guard(ctx)
@@ -581,14 +592,7 @@ def _search(ctx, stage_input):
             ),
         )
         hits.extend(index["hits"])
-    selected = []
-    for hit in hits:
-        text = " ".join(str(hit.get(k, "")) for k in ("title", "source_text", "snippet")).casefold()
-        if any(word.casefold() in text for word in config["exclude_terms"]):
-            continue
-        if config["regions"] and not any(region.casefold() in text for region in config["regions"]):
-            continue
-        selected.append(hit)
+    selected = [hit for hit in hits if scope_filter(hit, config) is None]
     now = datetime.now(UTC)
     candidates = classify_candidates(selected, terms=terms, as_of=now.isoformat())
     for item in candidates:

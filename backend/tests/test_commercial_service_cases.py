@@ -13,9 +13,16 @@ from test_r5_commercial_journey import sample_opportunity, team
 
 @pytest.fixture
 def service_basis(team, tmp_path):
+    engine = create_engine(f"sqlite:///{tmp_path / 'r5.sqlite'}")
+    try:
+        return seed_service_basis(team, engine)
+    finally:
+        engine.dispose()
+
+
+def seed_service_basis(team, engine):
     request, ids = team
     source, opp = sample_opportunity(team)
-    engine = create_engine(f"sqlite:///{tmp_path / 'r5.sqlite'}")
     with Session(engine) as db:
         db.execute(
             update(CommercialOpportunity)
@@ -23,7 +30,6 @@ def service_basis(team, tmp_path):
             .values(stage="proposal")
         )
         db.commit()
-    engine.dispose()
     root = "/api/commercial/opportunities/" + opp["id"]
 
     def call(actor, method, path, data=None, code=200):

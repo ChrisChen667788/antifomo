@@ -1,5 +1,7 @@
 # Anti-FOMO · An AI workbench for sales, presales and delivery
 
+**2.67–2.96** add coverage operations, an opportunity pursuit notebook and a delivery acceptance ledger. Teams can test search terms against captured notices, compare options and bid conditions, and track sampled delivery results through remediation and service handover. [Thirty milestones and local verification](./docs/r11/README.md)
+
 **2.57–2.66** add team-owned topic subscriptions, public procurement scans with source receipts, per-lot evidence, owner-specific correction notices and signed-in sales-to-presales handoffs. [Business scope, live source results and verification](./docs/r10/releases/README.md)
 
 The **2.47–2.56** commercial milestones cover radar changes, tender scoring, stakeholder coverage, POC approval, delivery risks and weekly task reassignment. [Capabilities and verification](./docs/r9/README.md)

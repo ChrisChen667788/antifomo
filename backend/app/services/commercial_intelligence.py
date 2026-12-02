@@ -515,8 +515,8 @@ def valid_uscc(value):
     chars='0123456789ABCDEFGHJKLMNPQRTUWXY'; weights=[1,3,9,27,19,26,16,17,20,29,25,13,8,24,10,30,28]
     return len(value)==18 and all(c in chars for c in value) and chars[(31-sum(chars.index(c)*w for c,w in zip(value[:17],weights))%31)%31]==value[-1]
 
-def _extract(body):
-    from app.services.commercial_notice_fields import contextual_matches, qualification_clause
+def _extract(body, *, title=""):
+    from app.services.commercial_notice_fields import contextual_matches, qualification_clause, quotation_clocks, notice_instant
     lines=body.splitlines()
     context=contextual_matches(lines)
     result={}
@@ -528,6 +528,18 @@ def _extract(body):
                 matches.append((match.group(1),line.strip()))
         values=list(dict.fromkeys(v for v,_ in matches))
         result[field]={'value':values[0] if len(values)==1 else None,'status':'supported' if len(values)==1 else 'conflict' if values else 'unknown','raw_text':matches[0][1] if len(values)==1 else None,'span_ids':[]}
+    quote_matches, unresolved = quotation_clocks(lines, title)
+    if quote_matches or unresolved:
+        prior = result["deadline"]
+        values = {notice_instant(stamp) for stamp, _, _ in quote_matches}
+        if prior["status"] == "supported":
+            values.add(notice_instant(prior["value"]))
+        if unresolved or prior["status"] == "conflict" or len(values) != 1:
+            result["deadline"] = {"value":None, "status":"conflict" if values or prior["status"]=="conflict" else "unknown",
+                                  "raw_text":None, "span_ids":[]}
+        elif quote_matches:
+            stamp, clause, line = quote_matches[0]
+            result["deadline"] = {"value":stamp, "status":"supported", "raw_text":clause, "raw_lines":[line], "span_ids":[]}
     clauses=qualification_clause(lines)
     if clauses and result["eligibility"]["status"]=="unknown":
         result["eligibility"]={"value":"\n".join(clauses),"status":"supported","raw_text":"\n".join(clauses),
@@ -535,7 +547,7 @@ def _extract(body):
     return result
 
 def notice_kind(text):
-    for label,words in [('termination',['终止公告','废标公告','撤销公告','撤稿公告','撤回公告']),('correction',['更正公告','变更公告','延期公告']),('result',['中标公告','成交公告','结果公告']),('intention',['采购意向']),('invitation',['招标公告','采购公告','竞争性磋商公告'])]:
+    for label,words in [('termination',['终止公告','废标公告','撤销公告','撤稿公告','撤回公告']),('correction',['更正公告','变更公告','延期公告']),('result',['中标公告','成交公告','结果公告']),('intention',['采购意向']),('invitation',['招标公告','采购公告','竞争性磋商公告','询价公告'])]:
         if any(word in text for word in words): return label
     return 'unknown'
 
@@ -552,6 +564,9 @@ def _record(db,source,doc,authorization_ref,manual=False,*,pin_provenance=False)
     if asset is None:
         asset=CollectorRawAsset(id=uuid4(),user_id=source.owner_id,sha256=sha(raw),mime_type='text/plain' if manual else 'text/html',byte_size=len(raw.encode()),raw_text=raw,metadata_payload={});db.add(asset);db.flush()
     parser_version = (doc['parser_version'] + '+' + PARSER_VERSION) if doc.get('parser_version') else PARSER_VERSION
+    from app.services.commercial_notice_fields import QUOTATION_LABEL
+    if QUOTATION_LABEL.search(body) or "询价公告" in doc["title"] or "询价公告" in body:
+        parser_version += "+quotation-clock-v1"
     identity = {'raw':sha(raw),'normalized':sha(body),'parser':parser_version,'title':doc['title'],'published_at':doc.get('published_at'),'manual':manual}
     if pin_provenance:
         identity.update(url=url, authorization_ref=authorization_ref)
@@ -566,7 +581,7 @@ def _record(db,source,doc,authorization_ref,manual=False,*,pin_provenance=False)
         if text:
             start=offset+len(line)-len(line.lstrip()); span=CollectorSourceSpan(id=uuid4(),revision_id=revision.id,span_key=f'line:{offset}',kind='text',text=text,text_sha256=sha(text),char_start=start,char_end=start+len(text),metadata_payload={});db.add(span);spans.setdefault(text,[]).append(str(span.id))
         offset+=len(line)
-    facts=_extract(body)
+    facts=_extract(body, title=doc["title"])
     for fact in facts.values():
         fact['span_ids']=[sid for line in fact.get('raw_lines',[fact['raw_text']]) for sid in spans.get(line,[])]
     buyer=facts['buyer']['value']; code=facts['buyer_identifier']['value']; entity=None

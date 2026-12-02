@@ -84,8 +84,15 @@ def test_agenda_card_selection_and_revocation(ctx):
 
 @pytest.fixture
 def roles(service_basis, tmp_path):
-    call, ids, path, inp, source = service_basis
     engine = create_engine(f"sqlite:///{tmp_path / 'r5.sqlite'}")
+    try:
+        yield from signed_service_roles(service_basis, engine)
+    finally:
+        engine.dispose()
+
+
+def signed_service_roles(service_basis, engine):
+    call, ids, path, inp, source = service_basis
     password = str(uuid4())
     with Session(engine) as db:
         for name in ("service", "delivery"):
@@ -99,7 +106,6 @@ def roles(service_basis, tmp_path):
                 name="岗位" + name,
             )
             ids[name] = str(user.id)
-    engine.dispose()
     with TestClient(app) as client:
         headers = {}
         for name in ("service", "delivery"):

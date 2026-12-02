@@ -1,6 +1,8 @@
 # Anti-FOMO Current Product Status
 
-当前本地商业版本已推进到 **2.66**。赛道订阅、标包研判、已认领项目更正与跨岗接收已接进团队工作台。[本轮范围、真实来源实测与验收边界](r10/releases/README.md)
+当前本地商业版本为 **2.96**。覆盖运营、追单推演和项目验收台账均已接入团队工作台。[三十个版本、六十项任务与实测](r11/README.md)
+
+2.66 及此前的开发中，赛道订阅、标包研判、已认领项目更正与跨岗接收已接进团队工作台。[本轮范围、真实来源实测与验收边界](r10/releases/README.md)
 
 > **2026-11-28 · Topic discovery pilot.** The local command-line pilot tests public indexes, registered columns, stage and procurement-scope checks, and a team-inbox replay. The subsequent 2.57–2.66 work connects team subscriptions to the commercial workbench and a separately deployed worker. [Live findings](r10/README.md) · [Milestones 2.57–2.62](r10/iteration-plan.md).
 
@@ -8,11 +10,13 @@
 
 > **2026-11-27 · Commercial workbench R8** connects authorized intake and search with project research, visits, delivery, renewal, product decisions and portfolio review. [Ten business milestones and local verification](r8/README.md).
 
-Latest commercial engineering scope: 2.66
+Latest commercial engineering scope: 2.96
 
 This is the canonical status page for public documentation. The repository is an active local-first development prototype. A working route, test result, preview, or generated artifact does not by itself establish production readiness, customer acceptance, or a signed commercial deployment.
 
 ## Current line
+
+- **R11 local business milestones.** 2.67–2.96 add sampled subscription tuning, evidence-linked pursuit decisions, cross-role acceptance checks and project coaching. [Scope and verification](r11/README.md).
 
 - **R10 local business milestones.** 2.57–2.66 connect scheduled team subscriptions to per-lot evidence, qualified follow-up, correction acknowledgement and handoff. [Twenty increments and test receipts](r10/releases/README.md) · [Worker operations](r10/track-worker.md).
 

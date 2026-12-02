@@ -41,6 +41,10 @@ SITE_PROFILES.update({
     "shenzhen_hsa": {"hosts": {"hsa.sz.gov.cn"}, "kind": "procurement", "body": {".table-responsive"}, "list": set(),
                      "detail_path": r"^/xwzx/zfcg/content/post_\d+\.html$", "path_list": True},
 })
+def static_parser_version(parser):
+    return f"commercial-{parser}-static-v{2 if parser == 'shenzhen_hsa' else 1}"
+
+
 PAGERS = {'.pagination', '.pager', '.page', '.pages', '.pageNav', '.pagenav', '.vF_detail_page'}
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'}
 IGNORED = {'script', 'style', 'nav', 'header', 'footer', 'noscript', 'template'}
@@ -377,17 +381,30 @@ def parse_site_page(body, url, parser_key, *, expected="entry"):
         if next_url:
             raise ValueError('site_detail_pagination_unsupported')
         title = article_title or next((_normal(node.text()) for node in nodes if node.tag == 'title'), '') or text[:80]
-        attachments = []
-        for node in container.walk():
-            href = node.attrs.get('href', '') if node.tag == 'a' else ''
-            if re.search(r'\.(?:pdf|docx?|xlsx?|csv|txt|zip)(?:\?|$)', href, re.I):
-                # Metadata only. A later attachment reader must re-authorize it.
-                joined = urljoin(url, href)
-                if urlsplit(joined).scheme in {'http', 'https'}:
-                    attachments.append({'url': joined, 'state': 'not_fetched', 'sha256': None, 'revision_id': None})
-        version = "ggzy-article-v2" if article_title else f"{parser_key}-static-v1"
+        attachment_sections = [container]
+        if parser_key == "shenzhen_hsa":
+            # This portal renders related files next to the article. Only the adjacent
+            # labelled section belongs to this notice; sidebars also contain downloads.
+            for parent in nodes:
+                children = [child for child in parent.children if isinstance(child, Node)]
+                for article, sibling in zip(children, children[1:]):
+                    if article is container and sibling.matches({".article_pdf"}) and any(
+                        isinstance(h, Node) and h.tag == "h3" and h.text().strip() == "相关附件"
+                        for h in sibling.children
+                    ):
+                        attachment_sections.append(sibling)
+        links = {}
+        for section in attachment_sections:
+            for node in section.walk():
+                href = node.attrs.get("href", "") if node.tag == "a" else ""
+                if re.search(r"\.(?:pdf|docx?|xlsx?|csv|txt|zip)(?:\?|$)", href, re.I):
+                    joined = urljoin(url, href)
+                    if urlsplit(joined).scheme in {"http", "https"}:
+                        links[joined] = {"url": joined, "state": "not_fetched", "sha256": None, "revision_id": None}
+        attachments = list(links.values())
+        version = "commercial-ggzy-article-v2" if article_title else static_parser_version(parser_key)
         return {'document': {'title': title, 'body': text, 'raw': body, 'url': url, 'attachments': attachments,
-                             'parser_version': f'commercial-{version}'}, 'links': [], 'next': None}
+                             'parser_version': version}, 'links': [], 'next': None}
     if expected == 'detail':
         raise ValueError('site_dynamic_content_unsupported' if dynamic else 'site_body_selector_missing')
     lists = [node for node in nodes if node.matches(profile['list'])]

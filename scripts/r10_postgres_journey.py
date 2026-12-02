@@ -1,4 +1,4 @@
-"""Run three signed-in R10 HTTP journeys on a disposable Unix-socket PostgreSQL cluster."""
+"""Run signed-in R10 or R11 HTTP journeys on a disposable Unix-socket PostgreSQL cluster."""
 import argparse
 import json
 import os
@@ -18,6 +18,7 @@ TEMP_PREFIX = "af-r10-pg-"
 CHILD = "R10_TEMPORARY_PG_CHILD"
 TEMP_ROOT = "R10_TEMPORARY_PG_ROOT"
 JOURNEYS = ("handoff", "review", "subscription")
+R11 = ("coverage", "coverage-runs", "hypothesis", "options", "bid", "exchange", "forecast", "acceptance", "archive")
 
 
 def validate_socket(url, expected_root):
@@ -117,6 +118,32 @@ def exercise(selected):
         "review": test_independent_reviews_views_and_package_scope,
         "subscription": test_real_queue_source_cursor_index_and_frozen_revisions,
     }
+    if any(item in R11 for item in selected):
+        from contextlib import closing
+        from test_r11_coverage import (
+            test_real_run_window_comparison_filters_old_sensitive_receipts,
+            test_subscription_archive_exports_only_current_authorized_operating_configuration,
+            test_trial_identifies_changed_documents_rechecks_evidence_and_publishes,
+        )
+        from test_r11_pursuit import (
+            test_277_278_counterevidence_and_buyer_interview, test_279_280_tradeoffs_and_rebuttal_signoff,
+            test_281_282_go_gates_and_deadline_sequence, test_283_284_clarification_ranking_and_exchange_floor,
+            test_285_286_sealed_forecasts_and_crm_result,
+        )
+        from test_commercial_r11_delivery import test_acceptance_lot_to_field_lesson
+        from test_commercial_r8_revenue import signed_service_roles
+        from test_commercial_service_cases import seed_service_basis
+        cases.update({
+            "coverage": test_trial_identifies_changed_documents_rechecks_evidence_and_publishes,
+            "coverage-runs": test_real_run_window_comparison_filters_old_sensitive_receipts,
+            "hypothesis": test_277_278_counterevidence_and_buyer_interview,
+            "options": test_279_280_tradeoffs_and_rebuttal_signoff,
+            "bid": test_281_282_go_gates_and_deadline_sequence,
+            "exchange": test_283_284_clarification_ranking_and_exchange_floor,
+            "forecast": test_285_286_sealed_forecasts_and_crm_result,
+            "acceptance": test_acceptance_lot_to_field_lesson,
+            "archive": test_subscription_archive_exports_only_current_authorized_operating_configuration,
+        })
     passed, elapsed = [], {}
     with MonkeyPatch.context() as bindings, TestClient(app) as client:
         # The shared worker journey also needs the same session factory for its simulated restart.
@@ -126,7 +153,10 @@ def exercise(selected):
             team = team_session(client, engine, label)
             started = monotonic()
             with MonkeyPatch.context() as patch:
-                if label == "subscription":
+                if label == "acceptance":
+                    with closing(signed_service_roles(seed_service_basis(team, engine), engine)) as roles:
+                        run(next(roles), team)
+                elif label in {"subscription", "coverage-runs"}:
                     run(team, patch)
                 else:
                     run(team)
@@ -162,8 +192,8 @@ def rehearse(pg_bin, selected):
             )
             result = json.loads(worker.stdout.strip().splitlines()[-1])
             return dict(
-                result, db="disposable PostgreSQL", complete=set(selected) == set(JOURNEYS),
-                synthetic=True, signed_in_roles=["admin", "editor", "external"],
+                result, db="disposable PostgreSQL", complete=set(selected) in (set(JOURNEYS), set(R11)),
+                synthetic=True, signed_in_roles=["admin", "editor", "external"] + (["delivery", "service"] if "acceptance" in selected else []),
             )
 
         return pg_rehearsal(Path(directory), pg_bin.resolve(), verify)
@@ -172,7 +202,7 @@ def rehearse(pg_bin, selected):
 def main():
     if os.environ.get(CHILD) == "1":
         selected = sys.argv[1:] or list(JOURNEYS)
-        if any(label not in JOURNEYS for label in selected):
+        if any(label not in JOURNEYS + R11 for label in selected):
             raise ValueError("Unrecognized temporary-cluster journey")
         print(json.dumps(exercise(selected)))
         return
@@ -180,9 +210,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pg-bin", type=Path, required=True)
     parser.add_argument("--receipt", type=Path)
-    parser.add_argument("--journey", action="append", choices=JOURNEYS, help="Run a subset for diagnosis")
+    parser.add_argument("--r11", action="store_true", help="Exercise coverage, pursuit, and delivery milestone workflows")
+    parser.add_argument("--journey", action="append", choices=JOURNEYS + R11, help="Run a subset for diagnosis")
     args = parser.parse_args()
-    selected = list(dict.fromkeys(args.journey or JOURNEYS))
+    selected = list(dict.fromkeys(args.journey or (R11 if args.r11 else JOURNEYS)))
     result = json.dumps(rehearse(args.pg_bin, selected), ensure_ascii=False, indent=2) + "\n"
     if args.receipt:
         args.receipt.write_text(result, encoding="utf-8")

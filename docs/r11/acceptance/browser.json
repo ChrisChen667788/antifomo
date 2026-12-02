@@ -1,0 +1,79 @@
+{
+  "verified_at": "2026-12-02T10:06:26.311Z",
+  "build": "production",
+  "synthetic": true,
+  "layout": "candidate",
+  "signed_in_roles": [
+    "sales",
+    "presales"
+  ],
+  "milestones": [
+    "register_official_column",
+    "create_subscription",
+    "scan_registered_origin",
+    "read_candidate_evidence",
+    "open_same_signal",
+    "claim",
+    "handoff",
+    "accept_as_recipient",
+    "read_back_owner"
+  ],
+  "accepted": 1,
+  "layouts": [
+    {
+      "width": 390,
+      "pageWidth": 390,
+      "tableWidth": 384,
+      "visibleTableWidth": 356,
+      "headers": [
+        "公告名称",
+        "办理状态",
+        "岗位",
+        "公告修订"
+      ],
+      "theme": "light",
+      "keyboardFocus": true,
+      "rowAvailable": true
+    },
+    {
+      "width": 800,
+      "pageWidth": 800,
+      "tableWidth": 766,
+      "visibleTableWidth": 766,
+      "headers": [
+        "公告名称",
+        "办理状态",
+        "岗位",
+        "公告修订"
+      ],
+      "theme": "dark",
+      "keyboardFocus": true,
+      "rowAvailable": true
+    }
+  ],
+  "screens": [
+    "track-run.png",
+    "role-handoff.png",
+    "radar-mobile.png",
+    "radar-dark.png"
+  ],
+  "r11": {
+    "verified_at": "2026-12-02T10:06:29.810Z",
+    "stages": [
+      "从本空间原文试算并发布新订阅修订",
+      "销售定位标包原文并登记可证伪假设，重新登录读回",
+      "交付按冻结范围建立独立批次，重新登录读回"
+    ],
+    "preview_samples": 1,
+    "published_revision": 2,
+    "color_scheme": "dark",
+    "extra_page_errors": 0,
+    "screenshots": [
+      "coverage.png",
+      "pursuit.png",
+      "delivery.png"
+    ]
+  },
+  "migration_revision": "20261201_0049",
+  "page_errors": 0
+}

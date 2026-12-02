@@ -10,6 +10,7 @@ from sqlalchemy import select
 from app.api.commercial_r8_radar import DB, Actor
 from app.models.commercial_intelligence import SourceConfigRevision, SourceRegistration
 from app.schemas.commercial_intelligence import SourceCreate, SourceUpdate, Strict
+from app.services.commercial_source_parsers import static_parser_version
 from app.services.commercial_identity import require_role
 from app.services.commercial_intelligence import (
     create_source,
@@ -95,7 +96,7 @@ def catalog(sid: UUID, db: DB, actor: Actor):
                 if key == "gov-policy"
                 else ["栏目列表", "同域详情", "静态下一页", "附件链接"]
             ),
-            "parser_version": f"commercial-{parser}-static-v1",
+            "parser_version": static_parser_version(parser),
         }
         for key, (name, region, parser, url) in COLUMNS.items()
     ]

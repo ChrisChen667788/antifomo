@@ -46,6 +46,8 @@ const tools = [
   "service",
   "fulfillment",
   "coaching",
+  "pursuit",
+  "acceptance",
 ];
 const ids = [
   "opportunityId",
