@@ -1,0 +1,186 @@
+"""Clause-level tender response editing, bound to an existing commercial bid."""
+
+from typing import Annotated, Literal
+from uuid import UUID
+
+from fastapi import APIRouter, Response
+from pydantic import AwareDatetime, Field, model_validator
+
+from app.api.commercial_r8_radar import DB, Actor
+from app.schemas.commercial_business import EvidenceRef
+from app.schemas.commercial_workspace import StrictModel
+from app.services import commercial_r12_bid as book
+
+router = APIRouter(
+    prefix="/api/commercial/opportunities/{oid}/response-book/{bid_id}",
+    tags=["commercial-response-book"],
+)
+Text = Annotated[str, Field(min_length=1, max_length=2000)]
+Label = Annotated[str, Field(min_length=1, max_length=160)]
+IDs = Annotated[list[UUID], Field(min_length=1, max_length=300)]
+
+
+class Command(StrictModel):
+    expected_revision: int = Field(ge=0)
+    bid_revision: int = Field(ge=1)
+    idempotency_key: Label
+
+
+class Clause(Command):
+    action: Literal["split", "rebase"]
+    row_id: UUID
+    target: UUID | None = None
+    source_key: str = Field(min_length=1, max_length=80)
+    quote: Text
+    check: Label
+    obligation: Literal["required", "optional"]
+
+    @model_validator(mode="after")
+    def target_if_rebasing(self):
+        if bool(self.target) != (self.action == "rebase"):
+            raise ValueError("重新定位时须选择原子项")
+        return self
+
+
+class Retire(Command):
+    action: Literal["retire"]
+    target: UUID
+    source_key: Label
+    quote: Text
+    removed_term: str = Field(min_length=2, max_length=160)
+
+
+class Assess(Command):
+    action: Literal["assess", "remedy"]
+    target: UUID
+    result: Literal["full", "partial", "gap"]
+    note: Text
+    use_row_proof: bool = False
+    entry_id: UUID | None = None
+    entry_revision: int | None = Field(default=None, ge=1)
+
+    @model_validator(mode="after")
+    def proof_pair(self):
+        if bool(self.entry_id) != bool(self.entry_revision) or (
+            self.entry_id and self.use_row_proof
+        ):
+            raise ValueError("请选择一个有效的版本化证明")
+        return self
+
+
+class Assign(Command):
+    action: Literal["assign"]
+    target: UUID
+    owner_id: UUID
+    due_at: AwareDatetime
+    reason: Text
+
+
+class Review(Command):
+    action: Literal["review"]
+    target: UUID
+    decision: Literal["accept", "return"]
+    reason: Text
+
+
+class Ask(Command):
+    action: Literal["ask"]
+    target: UUID
+    question: Text
+
+
+class Reply(Command):
+    action: Literal["reply"]
+    target: UUID
+    source_key: Label | None = None
+    evidence: EvidenceRef | None = None
+    quote: Text
+
+    @model_validator(mode="after")
+    def select_one_basis(self):
+        if bool(self.source_key) == bool(self.evidence):
+            raise ValueError("选择已归并答复或显式关联一处采购原文")
+        return self
+
+
+class Paragraph(Command):
+    action: Literal["paragraph"]
+    target: UUID | None = None
+    heading: Label
+    wording: Text
+    criteria: IDs
+
+
+class Order(Command):
+    action: Literal["order"]
+    sections: IDs
+
+
+class Remove(Command):
+    action: Literal["remove_paragraph"]
+    target: UUID
+
+
+class Sign(Command):
+    action: Literal["sign"]
+    expected_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+class Restart(Command):
+    action: Literal["restart"]
+    confirmation: Literal["封存旧稿并重新建稿"]
+    reason: Text
+
+
+class Recall(Command):
+    action: Literal["recall"]
+    reason: Text
+
+
+Action = Annotated[
+    Clause
+    | Retire
+    | Assess
+    | Assign
+    | Review
+    | Ask
+    | Reply
+    | Paragraph
+    | Order
+    | Remove
+    | Sign
+    | Recall
+    | Restart,
+    Field(discriminator="action"),
+]
+
+
+@router.get("")
+def read(oid: UUID, bid_id: UUID, db: DB, actor: Actor, recovery: bool = False):
+    if recovery:
+        return book.recovery(db, actor, oid, bid_id)
+    return book.read(db, actor, oid, bid_id)
+
+
+@router.post("")
+def act(oid: UUID, bid_id: UUID, command: Action, db: DB, actor: Actor):
+    return book.act(db, actor, oid, bid_id, command)
+
+
+@router.get("/download")
+def download(oid: UUID, bid_id: UUID, receipt_id: UUID, db: DB, actor: Actor):
+    content, sha = book.download(db, actor, oid, bid_id, receipt_id)
+    return Response(
+        content,
+        media_type="text/markdown; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="bid-response-{receipt_id}.md"',
+            "Cache-Control": "no-store",
+            "X-Content-SHA256": sha,
+        },
+    )
+
+
+@router.get("/verify/{receipt_id}")
+def verify(oid: UUID, bid_id: UUID, receipt_id: UUID, db: DB, actor: Actor):
+    return book.verify(db, actor, oid, bid_id, receipt_id)

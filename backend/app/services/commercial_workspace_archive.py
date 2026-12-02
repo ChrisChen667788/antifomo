@@ -160,6 +160,12 @@ def process_record(db, actor, space_id, row, item):
             opportunity_id=project,
             for_use=False,
         )
+    if kind == "r12_bid_book":
+        from app.services import commercial_r12_bid
+        return commercial_r12_bid.archive_item(db, actor, space_id, row, item)
+    if kind == "r12_success_plan":
+        from app.services import commercial_r12_success
+        return commercial_r12_success.archive_item(db, actor, space_id, row, item)
     if kind == "r11_pursuit":
         from app.services import commercial_r11_pursuit
         return commercial_r11_pursuit.archive_item(db, actor, space_id, row, item)

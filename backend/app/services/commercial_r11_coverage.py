@@ -248,7 +248,7 @@ def report(db, actor, sid, tid, days):
         "previous": summary(previous, previous_window, "previous"),
         "sources": rows,
         "domains": index_summary(current, cfg["index_domains"]),
-        "rules": {f: cfg[f] for f in ("aliases", "exclude_terms", "regions")},
+        "rules": {f: cfg[f] for f in ("aliases", "exclude_terms", "regions", "title_exclusions") if f in cfg},
         "terms": cfg["terms"],
         "can_trial": len(sources) == len(cfg["source_ids"]) and bool(sources),
         "revision_runs": [
@@ -306,7 +306,10 @@ def validated_rules(cfg, rules):
         raise HTTPException(
             422, "赛道主题与别名合计最多 24 项，且必须为普通检索词"
         ) from exc
-    return trial.model_dump(mode="json", exclude={"idempotency_key"})
+    data = trial.model_dump(mode="json", exclude={"idempotency_key"})
+    if not data.get("title_exclusions"):
+        data.pop("title_exclusions", None)
+    return data
 
 
 def sample(db, actor, sid, sources, cfg, revised, at):
@@ -448,6 +451,6 @@ def adopt(db, actor, sid, tid, cmd):
         "revision": result["revision"],
         "track_id": str(tid),
         "rules": {
-            k: result["data"][k] for k in ("aliases", "exclude_terms", "regions")
+            k: result["data"][k] for k in ("aliases", "exclude_terms", "regions", "title_exclusions") if k in result["data"]
         },
     }

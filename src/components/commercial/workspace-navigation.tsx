@@ -46,6 +46,8 @@ const tools = [
   "service",
   "fulfillment",
   "coaching",
+  "responseBook",
+  "successPlan",
   "pursuit",
   "acceptance",
 ];

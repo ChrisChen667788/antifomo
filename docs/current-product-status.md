@@ -1,6 +1,8 @@
 # Anti-FOMO Current Product Status
 
-当前本地商业版本为 **2.96**。覆盖运营、追单推演和项目验收台账均已接入团队工作台。[三十个版本、六十项任务与实测](r11/README.md)
+当前本地商业版本为 **2.126**。新增连续采集、投标响应编审和客户成功计划。[本轮任务与验收](r12/README.md)
+
+2.96 交付的覆盖运营、追单推演和项目验收台账均已接入团队工作台。[三十个版本、六十项任务与实测](r11/README.md)
 
 2.66 及此前的开发中，赛道订阅、标包研判、已认领项目更正与跨岗接收已接进团队工作台。[本轮范围、真实来源实测与验收边界](r10/releases/README.md)
 
@@ -10,11 +12,13 @@
 
 > **2026-11-27 · Commercial workbench R8** connects authorized intake and search with project research, visits, delivery, renewal, product decisions and portfolio review. [Ten business milestones and local verification](r8/README.md).
 
-Latest commercial engineering scope: 2.96
+Latest commercial engineering scope: 2.126
 
 This is the canonical status page for public documentation. The repository is an active local-first development prototype. A working route, test result, preview, or generated artifact does not by itself establish production readiness, customer acceptance, or a signed commercial deployment.
 
 ## Current line
+
+- **R12 local business milestones.** 2.97–2.126 add bounded collection, tender response review and customer success plans. [Scope, operating instructions and acceptance](r12/README.md).
 
 - **R11 local business milestones.** 2.67–2.96 add sampled subscription tuning, evidence-linked pursuit decisions, cross-role acceptance checks and project coaching. [Scope and verification](r11/README.md).
 

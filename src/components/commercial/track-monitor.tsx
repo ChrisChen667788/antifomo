@@ -24,6 +24,7 @@ type Config = {
   aliases: string[];
   regions: string[];
   exclude_terms: string[];
+  title_exclusions?: string[];
   source_ids: string[];
   index_domains: string[];
   max_queries: number;
@@ -149,6 +150,7 @@ const wordFields = [
   ["aliases", "同义词"],
   ["regions", "地区"],
   ["exclude_terms", "排除词"],
+  ["title_exclusions", "仅在公告标题中排除"],
   ["index_domains", "公开索引域名"],
 ] as const;
 const fresh: Config = {
@@ -279,7 +281,7 @@ function TrackForm(
   const start = props.track?.data ?? fresh;
   const [config, setConfig] = useState<Config>(start);
   const [words, setWords] = useState(() =>
-    Object.fromEntries(wordFields.map(([k]) => [k, start[k].join("，")])),
+    Object.fromEntries(wordFields.map(([k]) => [k, (start[k] ?? []).join("，")])),
   );
   const [sources, setSources] = useState<IntelligenceSource[]>([]);
   const body = useCommercialAction(props);

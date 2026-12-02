@@ -7,7 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { R11Coverage } from "./r11-coverage";
-import type { IntelligenceProps } from "./source-panels";
+import { intelligenceApi } from "@/lib/api/intelligence";
 import type { SpaceRole } from "@/lib/api/commercial";
 
 afterEach(() => {
@@ -88,11 +88,11 @@ function setup(role: SpaceRole) {
     <R11Coverage
       {...({
         token: "t",
-        api: {},
-        space: { space_id: "S", role },
+        api: intelligenceApi,
+        space: { space_id: "S", name: "覆盖验证", role },
         onExpired: vi.fn(),
         onForbidden: vi.fn(),
-      } as IntelligenceProps)}
+      })}
     />,
   );
   return requests;

@@ -8,6 +8,7 @@ import { useReturnState, useWorkspaceNavigation } from "./workspace-navigation";
 import { businessApi, type Opportunity, type EvidenceRef } from "@/lib/api/commercial-business";
 import { useCommercialAction } from "./use-commercial-action";
 import { buttonClass, canReview, Field, fieldClass, Notice, secondaryClass } from "./ui";
+import { R12Radar } from "./r12-radar";
 import { R11Coverage } from "./r11-coverage";
 import { TrackMonitor } from "./track-monitor";
 import { RadarWork } from "./radar-work";
@@ -27,15 +28,16 @@ export function IntelligencePanel({ teamRadar = false, userId, persona, openOppo
   const nav=useWorkspaceNavigation();
   const redesign = useCommercialRedesign();
   const [revision, setRevision] = useReturnState("radar-change-revision","");
-  const [section, setSection] = useReturnState<"coverage" | "tracks" | "work" | "search" | "changes" | "signals" | "sources" | "watchlists" | "inbox" | "operations" | "settings">("radar-section",() => teamRadar && initialWork ? "work" : teamRadar && typeof window !== "undefined" && new URL(window.location.href).searchParams.has("radar_view") ? "inbox" : "signals");
+  const [section, setSection] = useReturnState<"cycles" | "coverage" | "tracks" | "work" | "search" | "changes" | "signals" | "sources" | "watchlists" | "inbox" | "operations" | "settings">("radar-section",() => teamRadar && initialWork ? "work" : teamRadar && typeof window !== "undefined" && new URL(window.location.href).searchParams.has("radar_view") ? "inbox" : "signals");
   const [workSignal,setWorkSignal] = useReturnState("radar-work-signal",initialWork??"");
   const [sourceId, setSourceId] = useState<string>();
   const [legacySignal, setLegacySignal] = useState<string>();
   const openSignal=(signalId:string)=>{setSection("signals");if(nav.modern)nav.go({tab:"intelligence",signalId,radarWorkId:undefined});else setLegacySignal(signalId);};
   return <div className="space-y-5">
     <nav aria-label="情报功能" className="cu-radar-destinations">
-      {([["signals", "雷达收件箱"], ["tracks","赛道监测"], ["coverage","覆盖运营"], ["work","岗位协作"], ["search","信号检索"], ["changes", "公告更正"], ["inbox", "机会分派"], ["sources", "来源与健康"], ["watchlists", "订阅"], ["operations", nav.modern?"来源运营":"雷达运营"],["settings","关注配置"]] as const).filter(([key]) => (key!=="changes" || (teamRadar && redesign)) && (key!=="settings" || nav.modern) && (teamRadar || !["coverage","tracks","work","search","settings","inbox","operations"].includes(key))).map(([key, label]) => <button key={key} aria-pressed={section === key} onClick={() => {if(key==="changes")setRevision("");setSection(key);}}>{label}</button>)}
+      {([["signals", "雷达收件箱"], ["tracks","赛道监测"], ["coverage","覆盖运营"], ["cycles","连续采集"], ["work","岗位协作"], ["search","信号检索"], ["changes", "公告更正"], ["inbox", "机会分派"], ["sources", "来源与健康"], ["watchlists", "订阅"], ["operations", nav.modern?"来源运营":"雷达运营"],["settings","关注配置"]] as const).filter(([key]) => (key!=="changes" || (teamRadar && redesign)) && (key!=="settings" || nav.modern) && (teamRadar || !["cycles","coverage","tracks","work","search","settings","inbox","operations"].includes(key))).map(([key, label]) => <button key={key} aria-pressed={section === key} onClick={() => {if(key==="changes")setRevision("");setSection(key);}}>{label}</button>)}
     </nav>
+    {teamRadar && section==="cycles" && <R12Radar key={props.space.space_id} {...props}/>}
     {teamRadar && section==="coverage" && <R11Coverage key={props.space.space_id} {...props}/>}
     {teamRadar && section==="tracks" && <TrackMonitor key={props.space.space_id} {...props} openSignal={openSignal} openWork={id=>{setWorkSignal(id);setSection("work");}}/>}
     {teamRadar && section==="work" && <RadarWork key={props.space.space_id} {...props} userId={userId} persona={persona} openOpportunity={openOpportunity} initialSignal={workSignal} openSignal={openSignal}/>}

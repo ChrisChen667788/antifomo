@@ -43,6 +43,9 @@ from app.api.commercial_r9_weekly import router as commercial_r9_weekly_router
 from app.api.commercial_source_catalog import router as commercial_source_catalog_router
 from app.api.commercial_r11_coverage import router as commercial_r11_coverage_router
 from app.api.commercial_r11_pursuit import router as commercial_r11_pursuit_router
+from app.api.commercial_r12_radar import router as commercial_r12_radar_router
+from app.api.commercial_r12_bid import router as commercial_r12_bid_router
+from app.api.commercial_r12_success import router as commercial_r12_success_router
 from app.api.commercial_r11_delivery import router as commercial_r11_delivery_router
 from app.api.commercial_r10_work import router as commercial_r10_work_router
 from app.api.commercial_r8_portfolio import router as commercial_r8_portfolio_router
@@ -116,6 +119,12 @@ app.add_middleware(
 # Team deployments expose only migrated, identity-bound contracts. Legacy
 # single-user handlers are deliberately not made multi-tenant by adding a token.
 app.add_middleware(CommercialTeamModeMiddleware, allowed_routes=[
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/radar-cycles(?:/[0-9a-fA-F-]{36})?"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/radar-cycles(?:/[0-9a-fA-F-]{36}/(?:actions|advance))?"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/response-book/[0-9a-fA-F-]{36}(?:/download|/verify/[0-9a-fA-F-]{36})?"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/response-book/[0-9a-fA-F-]{36}"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/success-plans"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/success-plans(?:/[0-9a-fA-F-]{36})?"),
     ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/coverage/tracks(?:/[0-9a-fA-F-]{36}/report)?"),
     ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/coverage/tracks/[0-9a-fA-F-]{36}/(?:preview|adopt)"),
     ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:pursuit|acceptance-ledger(?:/[0-9a-fA-F-]{36})?)"),
@@ -351,6 +360,9 @@ app.include_router(commercial_r9_weekly_router)
 app.include_router(commercial_r11_coverage_router)
 app.include_router(commercial_r11_pursuit_router)
 app.include_router(commercial_r11_delivery_router)
+app.include_router(commercial_r12_success_router)
+app.include_router(commercial_r12_bid_router)
+app.include_router(commercial_r12_radar_router)
 app.include_router(commercial_r10_work_router)
 app.include_router(commercial_source_catalog_router)
 app.include_router(commercial_outcomes_router)

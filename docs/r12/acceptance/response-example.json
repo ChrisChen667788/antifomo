@@ -1,0 +1,11 @@
+{
+  "synthetic": true,
+  "read_back": {
+    "id": "6eb0803c-ba19-4d70-bbf5-a0e8825f43dd",
+    "sha256": "30117f19bc411ae5f3e8e50a1c2c8fa936fb0092e3dd7ad950ea5ffe1381861c",
+    "valid": true,
+    "purpose": "bid_response",
+    "signed_at": "2026-12-02T15:40:44.605403+00:00",
+    "bid_revision": 5
+  }
+}

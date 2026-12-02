@@ -8,6 +8,8 @@ import { commercialApi, CommercialSpace } from "@/lib/api/commercial";
 import { AuthBoundary } from "./use-commercial-action";
 import { ProjectServiceCases } from "./project-service-cases";
 import { ProjectDelivery } from "./project-delivery";
+import { R12BidBook } from "./r12-bid";
+import { R12Success } from "./r12-success";
 import { R11Pursuit } from "./r11-pursuit";
 import { R11Delivery } from "./r11-delivery";
 import { ProjectBid } from "./project-bid";
@@ -50,6 +52,8 @@ const sections = [
   { id: "library", group: "history", label: "资料与引用" },
   { id: "memory", group: "history", label: "项目经验" },
   { id: "review", group: "presales", label: "会审与演练", modernLabel: "项目会审" },
+  { id: "responseBook", group: "presales", label: "标包响应编审" },
+  { id: "successPlan", group: "delivery", label: "客户成功计划" },
   { id: "pursuit", group: "presales", label: "追单推演" },
   { id: "acceptance", group: "delivery", label: "项目验收台账" },
   { id: "competitors", group: "presales", label: "竞品异议" },
@@ -205,6 +209,8 @@ export function ProjectTools(props: ProjectProps) {
             />
           )}
           {section === "delivery" && <ProjectDelivery {...props} />}
+          {section === "responseBook" && <R12BidBook {...props} />}
+          {section === "successPlan" && <R12Success {...props} />}
           {section === "pursuit" && <R11Pursuit {...props} />}
           {section === "acceptance" && <R11Delivery {...props} />}
           {section === "competitors" && <R7Sales {...props} />}

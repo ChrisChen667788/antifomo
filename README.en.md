@@ -1,5 +1,7 @@
 # Anti-FOMO · An AI workbench for sales, presales and delivery
 
+**2.97–2.126** introduce bounded monitoring campaigns, evidence-linked tender response editing and customer success plans. Sales operations can compare successive collection rounds. Presales can verify a package against its source clauses. Delivery and service can document adoption and support renewal decisions before the notice window closes. [Milestones and verification](./docs/r12/README.md)
+
 **2.67–2.96** add coverage operations, an opportunity pursuit notebook and a delivery acceptance ledger. Teams can test search terms against captured notices, compare options and bid conditions, and track sampled delivery results through remediation and service handover. [Thirty milestones and local verification](./docs/r11/README.md)
 
 **2.57–2.66** add team-owned topic subscriptions, public procurement scans with source receipts, per-lot evidence, owner-specific correction notices and signed-in sales-to-presales handoffs. [Business scope, live source results and verification](./docs/r10/releases/README.md)

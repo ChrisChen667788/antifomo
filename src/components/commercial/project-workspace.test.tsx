@@ -166,7 +166,9 @@ it("does not mount a mismatched cross-section deep link and exposes all legacy t
   expect(groupNav.getByRole("button", { name: "资料与历史" })).toHaveAttribute("aria-current", "page");
   fireEvent.click(screen.getByText("全部工具"));
   const index = screen.getByText("全部工具").closest("details")!;
-  expect(within(index).getAllByRole("button")).toHaveLength(14);
+  expect(within(index).getAllByRole("button")).toHaveLength(16);
+  expect(within(index).getByRole("button", { name: "标包响应编审" })).toBeVisible();
+  expect(within(index).getByRole("button", { name: "客户成功计划" })).toBeVisible();
   expect(within(index).getByRole("button", { name: "追单推演" })).toBeVisible();
   expect(within(index).getByRole("button", { name: "项目验收台账" })).toBeVisible();
   expect(within(index).getByRole("button", { name: "新人首访准备" })).toBeVisible();

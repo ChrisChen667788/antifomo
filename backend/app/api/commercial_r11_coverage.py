@@ -24,10 +24,12 @@ class Rules(StrictModel):
     regions: list[Term] = Field(max_length=16)
     exclude_terms: list[Term] = Field(max_length=24)
 
-    @field_validator("aliases", "regions", "exclude_terms")
+    title_exclusions: list[Term] | None = Field(default=None, max_length=24, exclude_if=lambda v: v is None)
+
+    @field_validator("aliases", "regions", "exclude_terms", "title_exclusions")
     @classmethod
     def unique(cls, terms):
-        return list(dict.fromkeys(terms))
+        return list(dict.fromkeys(terms)) if terms is not None else None
 
 
 class Adopt(StrictModel):

@@ -3,14 +3,14 @@ import path from "node:path";
 import { signInFromForm } from "./r5_browser_signin.mjs";
 import { seedUxCase } from "./r7_ux_fixture.mjs";
 
-async function button(page, name) {
+export async function button(page, name) {
   const node = await page.waitForFunction((label) => [...document.querySelectorAll("button")]
     .find(el => !el.disabled && el.checkVisibility() && el.textContent.trim() === label), {}, name);
   await node.asElement().click();
   await node.dispose();
 }
 
-async function fill(page, name, value, root) {
+export async function fill(page, name, value, root) {
   const field = await page.waitForFunction((label, region) => {
     const scope = region ? document.querySelector(region) : document;
     const named = [...(scope?.querySelectorAll("input,select,textarea") || [])]
@@ -35,7 +35,7 @@ async function fill(page, name, value, root) {
   await field.dispose();
 }
 
-async function submit(page, name, suffix) {
+export async function submit(page, name, suffix) {
   const [response] = await Promise.all([
     page.waitForResponse(r => r.request().method() === "POST" && new URL(r.url()).pathname.endsWith(suffix)),
     button(page, name),

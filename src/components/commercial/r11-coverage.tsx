@@ -16,7 +16,7 @@ import {
 } from "./ui";
 import { SafeSourceLink } from "./source-link";
 
-type Rules = { aliases: string[]; regions: string[]; exclude_terms: string[] };
+type Rules = { title_exclusions?: string[]; aliases: string[]; regions: string[]; exclude_terms: string[] };
 type Window = {
   start: string;
   end: string;
@@ -118,6 +118,7 @@ const labels: Record<string, string> = {
   outside: "持续未命中",
   retained: "持续命中",
   excluded: "排除词",
+  excluded_title: "标题排除词",
   region: "地域不符",
   stage: "阶段不符",
   no_terms: "主题未命中",
@@ -126,6 +127,7 @@ const labels: Record<string, string> = {
 const ruleFields: [keyof Rules, string][] = [
   ["aliases", "行业别名"],
   ["exclude_terms", "排除词"],
+  ["title_exclusions", "仅在公告标题中排除"],
   ["regions", "地域条件"],
 ];
 const changeFilters = ["all", "added", "lost", "retained", "outside"];
@@ -147,7 +149,7 @@ function Tuning({
   const [draft, setDraft] = useState(
     () =>
       Object.fromEntries(
-        ruleFields.map(([key]) => [key, report.rules[key].join("，")]),
+        ruleFields.map(([key]) => [key, (report.rules[key] ?? []).join("，")]),
       ) as Record<keyof Rules, string>,
   );
   const [preview, setPreview] = useState<Trial | null>(null);

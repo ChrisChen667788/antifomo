@@ -44,6 +44,7 @@ class Definition(Command):
     terms: list[str] = Field(min_length=1, max_length=24)
     aliases: list[str] = Field(default_factory=list, max_length=24)
     regions: list[str] = Field(default_factory=list, max_length=16)
+    title_exclusions: list[str] | None = Field(default=None, max_length=24, exclude_if=lambda v: v is None)
     exclude_terms: list[str] = Field(default_factory=list, max_length=24)
     stages: list[str] = Field(default_factory=list, max_length=12)
     source_ids: list[UUID] = Field(default_factory=list, max_length=6)
@@ -68,8 +69,10 @@ class Definition(Command):
             raise ValueError("Invalid public search domain") from exc
         if self.index_domains:
             self.index_domains = hosts
-        for field in ("terms", "aliases", "regions", "exclude_terms", "stages"):
+        for field in ("terms", "aliases", "regions", "exclude_terms", "title_exclusions", "stages"):
             values = getattr(self, field)
+            if values is None:
+                continue
             if any(not value.strip() or len(value) > 100 for value in values):
                 raise ValueError("Empty or oversized filter")
             setattr(self, field, list(dict.fromkeys(v.strip() for v in values)))
@@ -107,7 +110,12 @@ def save(db, actor, sid, payload, tid=None):
         if payload.enabled:
             for source_id in payload.source_ids:
                 _source(db, actor, sid, source_id)
-        return payload.model_dump(mode="json", exclude={"idempotency_key", "expected_revision"})
+        data = payload.model_dump(mode="json", exclude={"idempotency_key", "expected_revision"})
+        if payload.title_exclusions is None and _old.get("title_exclusions"):
+            data["title_exclusions"] = _old["title_exclusions"]
+        if not data.get("title_exclusions"):
+            data.pop("title_exclusions", None)
+        return data
 
     key = (
         records.lookup(db, actor, sid, KIND, tid)[0].object_key
@@ -165,6 +173,7 @@ def _frozen_conditions(db, actor, job):
         "aliases",
         "regions",
         "exclude_terms",
+        "title_exclusions",
         "stages",
         "max_queries",
         "index_domains",
@@ -351,10 +360,12 @@ def health(db, actor, sid, tid):
     }
 
 
-def enqueue(db, actor, sid, tid, key, *, slot=None):
+def enqueue(db, actor, sid, tid, key, *, slot=None, campaign=None):
     require_role(db, sid, actor, "editor")
     track, state = records.lookup(db, actor, sid, KIND, tid)
     key = "track:" + runtime.digest([str(tid), slot if slot is not None else str(actor.user_id), key])
+    if campaign:
+        key = "cycle:" + runtime.digest(campaign)
     old = db.scalar(run_query(sid, tid).where(CommercialRun.idempotency_key == key))
     if old:
         return old
@@ -372,6 +383,7 @@ def enqueue(db, actor, sid, tid, key, *, slot=None):
             "frozen_config": state.data,
             "capture_linked_files": True,
             "scheduled_slot": slot,
+            **({"campaign": campaign} if campaign else {}),
         },
         idempotency_key=key,
         max_runtime_seconds=3600,
@@ -394,6 +406,10 @@ def _guard(ctx):
         # Source grants always come from the live registry. Do not execute removed sources.
         if not set(req["source_revisions"]).issubset(current.data["source_ids"]):
             raise runtime.RuntimeFailure("track_sources_changed")
+        if req.get("campaign"):
+            from app.services.commercial_r12_radar import guard_round
+
+            guard_round(db, actor, sid, req)
         return actor, sid, state.data
 
 
@@ -561,6 +577,10 @@ def scope_filter(hit, config):
     excluded = next((w for w in config["exclude_terms"] if w.casefold() in text), None)
     if excluded:
         return {"reason": "excluded", "word": excluded}
+    title = str(hit.get("source_title") or hit.get("title") or "").casefold()
+    excluded_title = next((w for w in config.get("title_exclusions", []) if w.casefold() in title), None)
+    if excluded_title:
+        return {"reason": "excluded_title", "word": excluded_title}
     if config["regions"] and not any(region.casefold() in text for region in config["regions"]):
         return {"reason": "region"}
     return None
@@ -571,11 +591,17 @@ def _search(ctx, stage_input):
     actor, sid, config = _guard(ctx)
     terms = list(dict.fromkeys(config["terms"] + config["aliases"]))
     hits, refs, receipts = [], {}, []
+    review_pool = []
     for source_id in req["source_revisions"]:
         receipt, originals, ids = _scan_source(ctx, req, actor, sid, source_id)
         receipts.append(receipt)
         hits.extend(originals)
         refs.update(ids)
+        if req.get("campaign") and receipt.get("status") in ("succeeded", "partial"):
+            review_pool.extend(
+                {"signal_id": ref["signal_id"], "revision_id": ref["revision_id"], "source_id": source_id}
+                for ref in ids.values()
+            )
     index = {"hits": [], "queries": [], "skipped_domains": []}
     if config["index_domains"]:
         _guard(ctx)
@@ -627,6 +653,7 @@ def _search(ctx, stage_input):
             "empty_queries": sum(q["status"] == "no_results" for q in index["queries"]),
         },
         "coverage": "partial" if skipped or errors or any(r.get("cursor") for r in receipts) else "covered",
+        **({"review_pool": review_pool} if req.get("campaign") else {}),
         "completed_at": now.isoformat(),
     }
 
