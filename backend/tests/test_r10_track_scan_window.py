@@ -104,7 +104,7 @@ def test_rss_skips_denied_links_and_cleans_unread_entries_of_old_cursors(monkeyp
     denied = [
         "https://other.example.org/foreign-marker",
         "https://example.org/private/column-marker",
-        "https://example.org/allowed/private?token=sensitive-marker",
+        "https://example.org/allowed/private?token=fixture-only",
     ]
     cfg = dict(entry_url=entry, parser_key="rss", approved_domains=["example.org"], path_prefixes=["/allowed"],
                max_items=1, max_pages=1, max_bytes=8192)

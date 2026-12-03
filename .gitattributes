@@ -2,3 +2,4 @@
 # Authored scripts and documentation continue to use the normal whitespace checks.
 videos/anti-fomo-promo/assets/gsap.min.js -text -whitespace
 videos/anti-fomo-promo/assets/fonts/*-OFL.txt -text -whitespace
+docs/media/commercial-team-r12/film-source/fonts/*-OFL.txt -text -whitespace

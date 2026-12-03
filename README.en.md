@@ -1,71 +1,74 @@
 # Anti-FOMO · An AI workbench for sales, presales and delivery
 
-**2.97–2.126** introduce bounded monitoring campaigns, evidence-linked tender response editing and customer success plans. Sales operations can compare successive collection rounds. Presales can verify a package against its source clauses. Delivery and service can document adoption and support renewal decisions before the notice window closes. [Milestones and verification](./docs/r12/README.md)
+Anti-FOMO helps teams selling enterprise AI, software and digital transformation projects follow an opportunity from the first procurement notice through a bid, delivery and renewal. A new rep can see why a notice matters and whom to speak to. A solution architect can trace a claim to the tender and its supporting evidence. Delivery and service can see exactly what the team promised.
 
-**2.67–2.96** add coverage operations, an opportunity pursuit notebook and a delivery acceptance ledger. Teams can test search terms against captured notices, compare options and bid conditions, and track sampled delivery results through remediation and service handover. [Thirty milestones and local verification](./docs/r11/README.md)
+[简体中文](./README.md) · [Team setup guide (Chinese)](./docs/r5/team-quickstart.md) · [Test evidence](./docs/media/commercial-team-r12/evidence.md) · [MIT license](./LICENSE)
 
-**2.57–2.66** add team-owned topic subscriptions, public procurement scans with source receipts, per-lot evidence, owner-specific correction notices and signed-in sales-to-presales handoffs. [Business scope, live source results and verification](./docs/r10/releases/README.md)
+[![Watch the narrated Anti-FOMO commercial workbench walkthrough](./docs/media/commercial-team-r12/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/commercial-team-r12/walkthrough.mp4)
 
-The **2.47–2.56** commercial milestones cover radar changes, tender scoring, stakeholder coverage, POC approval, delivery risks and weekly task reassignment. [Capabilities and verification](./docs/r9/README.md)
+[Play the 80-second HD walkthrough in Mandarin](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/commercial-team-r12/walkthrough.mp4) · [Download MP4](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/walkthrough.mp4) · [Chinese captions](./docs/media/commercial-team-r12/subtitles.vtt) · [Full-resolution UI gallery](./docs/media/commercial-team-r12/gallery.md)
 
-[简体中文](./README.md) · [Team setup guide](./docs/r5/team-quickstart.md) · [Workbench tour and milestones](./docs/r10/releases/README.md) · [MIT license](./LICENSE)
+**Commercial Workbench · independent product line 2.126.** Clone the `commercial-workbench` branch to run the features in the film. The role walkthrough uses an isolated team and synthetic data. The public procurement trial has separate collection receipts. [Milestones and acceptance records](./docs/r12/README.md) · [Classic 2.46.2 homepage](https://github.com/ChrisChen667788/antifomo)
 
-A buyer sends an amended tender. The account executive needs to decide whether to pursue it. The solution architect needs the exact clause that changed. If the team wins, delivery will need to know which commitments it inherited. Anti-FOMO is an open-source workbench for teams selling enterprise AI, software and digital transformation projects. The notice, buyer's reply, technical judgment, owner and delivery conditions stay with the same opportunity. A colleague picking it up can see **what the team knows, what still needs checking and who acts next**.
+## What each teammate hands over
 
-[![Tour of the running Chinese-language workbench showing signal search, a first-visit agenda, a tender amendment and a delivery sign-off](./docs/media/commercial-team-workflow.gif)](./docs/media/commercial-team-workflow.mp4)
+| Role | What the teammate does | What the next person receives |
+| --- | --- | --- |
+| Sales and sales operations | Subscribe to public sources using industry terms, synonyms and exclusions. Check the buyer, deadline and original notice. Separate policy eligibility from questions for the buyer. | An owned lead with its source and a concrete first-visit agenda. |
+| Presales and solution architects | Break down eligibility, scoring and technical requirements by lot. Check competitor objections against reviewed material, record gaps and route the bid draft for independent review. | A response with source clauses, supporting materials and outstanding questions. |
+| Delivery | Accept or return items against the frozen scope. Record sampling, remediation and retesting against the same revision. | A record of accepted commitments, unresolved conditions and who owns them. |
+| Service and customer success | Check service commitments against tickets and adoption observations. Review outstanding risks with sales before the contractual notice window closes. | A renewal recommendation with evidence, dates and residual risk. |
 
-*Tour assembled from authenticated workbench screenshots using synthetic project data.* [Open the MP4 to pause or enlarge a screen](./docs/media/commercial-team-workflow.mp4)
+A manager can run a deal review around a specific overdue item or missing proof. A product lead can follow a recurring request back to the individual accounts and projects that raised it.
 
-## How a deal moves between roles
+## Teach a new teammate using one deal
 
-| Stage | What the team does | What the next person receives |
-|---|---|---|
-| Qualify a signal | Sales searches authorized procurement notices by buyer, region and industry terms, saves repeat searches and checks policy eligibility where relevant. | A sourced opportunity, the conditions already checked and questions worth taking to the buyer. |
-| Plan the first meeting | Sales and presales choose topics from the project's action cards, prepare questions and record answers after the visit. | Buyer-confirmed facts and open items, each with an owner and a due date. |
-| Respond to a tender | Presales compares requirements before and after an amendment for the affected lot. Each claim in the brief can cite a particular source revision and passage. A colleague reviews it. | A brief with retrievable citations, a list of missing documents and a disposition for each change. |
-| Hand over to implementation | Presales picks an item in the frozen scope and lists the supporting materials and outstanding conditions. Delivery can accept or return it with a reason. | The accepted handoff revision, the correction history and any conditions that still need the buyer's confirmation. |
-| Prepare for renewal | Service checks the contract, follow-up date and customer feedback against a case. Service and sales record their own actions. Product owners can drill into repeated gaps by customer and opportunity. | A sales follow-up with service context and an evidence trail for decisions to schedule, validate or defer a product request. |
+- **Sales.** Pick an objective from six first-visit action cards, identify the buyer role, then record the actual reply and owner. A coach can flag a missed question and assign the next follow-up. [First-visit action cards in motion](./docs/media/commercial-team-r12/sales-visit.gif) · [First-visit screen](./docs/media/commercial-team-r12/sales-visit.png) · [Coaching workflow](./docs/r7/2.30-2.32-sales.md)
+- **Presales.** A tender clause requiring a permission audit report establishes what the buyer wants. The bidder needs separate evidence to claim compliance. The author can mark partial coverage, request proof and ask a second member to review before signing off. [Response editor](./docs/media/commercial-team-r12/presales-response.png) · [Competitor objection with evidence](./docs/r7/screens/competitor-objection.png)
+- **Delivery.** Compare an incoming item with the frozen commitment. If a prerequisite is missing, return the item with a reason and an owner. The service team can read the resolution at handover. [Delivery acceptance](./docs/media/commercial-team-r12/delivery-acceptance.png) · [Customer success](./docs/media/commercial-team-r12/customer-success.png)
 
-[Lot amendment](./docs/r8/acceptance/screens/lot-impact.png) · [Delivery handoff](./docs/r8/acceptance/screens/delivery-manifest.png) · [Renewal readiness](./docs/r8/acceptance/screens/renewal-readiness.png)
+[![Full-resolution first-visit screen from the sales workspace](./docs/media/commercial-team-r12/sales-visit.png)](./docs/media/commercial-team-r12/sales-visit.png)
 
-## A first deal for a new team member
+*The sales view for a first visit. Open the image at full size or use the gallery for the presales, delivery and service views.*
 
-Give a new account executive, solution architect and delivery engineer separate logins to the same training project. In the synthetic procurement example, lot 01 has been terminated and lot 02 still needs the proposed product's authorization letter. Each person has a concrete standard to meet.
+## Two workflows on screen
 
-1. **Sales can run a focused first meeting.** Read the lot 02 clause and decide which buyer role can clarify the authorization requirement. Six action cards cover buyer engagement, solution differentiation, timing, visit sequence, partner coordination and a two-week plan. Choose what matters for this visit. Afterwards, ask the solution architect to find the recorded answer, owner and date from their own account. [Visit agenda](./docs/r8/acceptance/screens/visit-agenda.png)
-2. **Presales can defend a claim.** Cite the clause for the exact lot, identify the material already available and leave any gap open. A competitor objection can stay pending until there is supporting evidence. A second person should be able to trace each supported claim in the brief and identify what to ask the buyer. [Lot and first-visit example](./docs/r7/2.36.2/implementation.md) · [Competitor objection](./docs/r7/screens/competitor-objection.png)
-3. **Delivery can tell whether a handoff is ready.** Check the frozen scope, materials and outstanding conditions. If something is missing, return the item with a specific reason. After correction, accept the revised handoff. A colleague can then reconstruct which commitment was handed over and who accepted it. [Handoff workflow](./docs/r8/revenue.md)
+**Pick up a procurement lead.** Inspect the search result and its source, claim the lead and hand the qualification question to presales. The recording uses an isolated team and synthetic project data.
 
-The newcomer exercise records questions missed during a first-visit rehearsal. The trainee or coach can choose a missed question, write how they would ask it, identify who can answer it, and assign an owner and deadline. The owner sees the follow-up in their own action list. [Newcomer exercise and coaching workflow](./docs/r7/2.30-2.32-sales.md)
+[![Commercial radar, lead ownership and handoff to presales](./docs/media/commercial-team-r12/radar-to-handoff.gif)](./docs/media/commercial-team-r12/radar-to-handoff.gif)
 
-In a team pilot, compare time to independent completion for similar tasks by role, reasons for rework and missed items. Keep cases where assisted work took longer. [Role-level measurement method](./docs/r7/README.md)
+**Turn a tender clause into an acceptance item.** Open the lot, add an item, save it and read the result back in the workbench.
 
-## Where AI and automation help
+[![Lot selection, response checklist and persisted result](./docs/media/commercial-team-r12/bid-response.gif)](./docs/media/commercial-team-r12/bid-response.gif)
 
-- **Prepare research for a customer conversation.** With a research model configured, the team can draft research and solution materials around authorized evidence, candidate approaches and questions to validate. A formal report that meets the evidence requirements can supply the action cards for a visit. When evidence is thin, the next job is to gather it. [Research and commercial capabilities](./docs/current-product-status.md)
-- **Find the next clause to check.** Within an opportunity, the role-advice tool shows the steps taken, the passage found and the proposed follow-up. The current executor uses one or two fixed local tool steps to read the opportunity and find a role-relevant clause. The assignee can cancel or adopt the suggestion. Adoption creates one dated follow-up. [Execution and evidence rules](./docs/r8/materials.md)
-- **Carry judgments across a team.** The brief keeps supported claims and open questions distinct. A colleague can approve, return or export the reviewed version. In an isolated run, sales approved only the first of two email passages, presales retrieved that signal, sales opened the opportunity and drafted the brief, and presales reviewed it. The downloaded file retained the source URL and revision and omitted the unselected passage. [Read the exported sample brief in Chinese](./docs/r8/acceptance/brief-example.txt)
+## How it works
 
-## Quick start
+A monitoring worker collects from registered sources within a topic, time and page budget. It retains source revisions and collection progress. A research model can be configured for LangGraph-based research and drafting. A separate local role-advice workflow uses fixed tools to find relevant source passages. People decide whether to adopt a suggestion and whether a bid is ready to sign off.
 
-Use Node.js 22, Python 3.11 and npm. Install the dependencies in a separate checkout.
+Next.js presents role-specific views. FastAPI and SQL persist the opportunity, source revisions, decisions and handoffs. Reading evidence, signing off and exporting recheck access. MemOS and Memmy adapters are optional for private recall and reviewed shared experience. [Architecture and implementation boundaries](./docs/current-product-status.md) · [Role-advice workflow](./docs/r8/materials.md)
+
+## What was measured
+
+On December 2, 2026, a bounded scan of the Shenzhen Healthcare Security Bureau procurement column read two notices, then an independently started worker resumed the cursor and read two more. One digital-platform design consultancy inquiry entered the review queue. A supervision inquiry was filtered by its title. Eleven links remained unscanned. Opening the buyer’s notice reveals a CNY 201,200 budget cap for the design consultancy and a December 9, 23:59 quotation deadline (China Standard Time). Site-wide recall, conversion and time saved by new hires require separately labelled business samples. [Buyer's notice](https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13092187.html) · [Evidence and methodology](./docs/media/commercial-team-r12/evidence.md)
+
+[![Recorded two-round collection results and engineering regression results](./docs/media/commercial-team-r12/evidence.png)](./docs/media/commercial-team-r12/evidence.png)
+
+The recorded backend regression passed **1,094 checks**. The final standalone frontend run passed **236**. Six workflows also ran on PostgreSQL 16.15. Both browser layouts completed four current-milestone scenarios, each reporting zero page errors. Browser checks used synthetic accounts. Live team outcomes, a continuous 24-hour run and desktop WeChat collection remain outside this evidence. [Detailed results and provenance](./docs/media/commercial-team-r12/evidence.md)
+
+## Run locally
+
+Install Node.js 22, Python 3.11 and npm, then run from a fresh directory.
 
 ```sh
-git clone https://github.com/ChrisChen667788/antifomo.git
+git clone --branch commercial-workbench --single-branch https://github.com/ChrisChen667788/antifomo.git
 cd antifomo
 python3.11 -m venv backend/.venv311
 backend/.venv311/bin/python -m pip install -r backend/requirements.txt
 npm ci
 ```
 
-Follow the team setup guide to provision a trial database, migrate the schema, create a workspace and role accounts, and start both services. Open `http://127.0.0.1:3010/commercial`. A fresh workspace starts empty. Register an authorized synthetic notice, open an opportunity and pass one follow-up between roles. The walkthrough and exported sample are available without installation. [Team setup commands](./docs/r5/team-quickstart.md) · [Research providers and optional services](./backend/README.md)
+Follow the team setup guide to migrate the database, create a workspace and role-specific accounts, and start both services. Open `http://127.0.0.1:3010/commercial`. For a first exercise, have sales register a synthetic notice, presales cite a clause and delivery accept a handover from its own account. [Full setup commands](./docs/r5/team-quickstart.md) · [Backend and optional model configuration](./backend/README.md)
 
-## Engineering and verification
+[Deal coaching](./docs/r7/README.md) · [Topic monitoring and handoff](./docs/r10/releases/README.md) · [Pursuit and delivery acceptance](./docs/r11/README.md) · [Monitoring worker](./docs/r10/track-worker.md) · [Bid response workflow](./docs/r12/bid.md) · [Signed sample](./docs/r12/acceptance/response-example.md) · [Customer success and renewals](./docs/r12/success.md)
 
-The frontend uses Next.js and TypeScript, with FastAPI on the backend. Research workflows support LangGraph orchestration. The team workspace persists opportunities, source revisions, decisions and action receipts in SQL. It rechecks source permissions when accessing original evidence, exporting a brief or reading historical records. Optional MemOS and Memmy adapters support private recall and reviewed sharing. [Code and surface map](./docs/product-surface-map.md) · [Implementation scope](./docs/current-product-status.md)
-
-Both workspace layouts passed the twenty authenticated workflows for 2.47–2.56 with isolated projects. Regression checks passed 979 backend tests, 201 frontend tests and nine Node tests. The twenty workflows from 2.37–2.46 were also replayed in the default layout. Time to proficiency, staff time saved and win-rate impact still require real-team trials. [Milestones and screenshots](./docs/r9/README.md) · [Default layout results](./docs/r9/acceptance/stable.json) · [Regression results](./docs/r9/acceptance/commercial-regression.json)
-
-[Public roadmap](./docs/public-roadmap.md) · [R5 opportunities and delivery](./docs/r5/README.md) · [R6 role collaboration](./docs/r6/README.md) · [R7 coaching and fulfilment](./docs/r7/README.md) · [Contributing](./CONTRIBUTING.md) · [Security](./SECURITY.md)
-
-Source mirrors · [GitHub](https://github.com/ChrisChen667788/antifomo) · [ModelScope](https://modelscope.cn/models/haozi667788/antifomo)
+[Contributing](./CONTRIBUTING.md) · [Security](./SECURITY.md) · [GitHub](https://github.com/ChrisChen667788/antifomo) · [ModelScope](https://modelscope.cn/models/haozi667788/antifomo)
