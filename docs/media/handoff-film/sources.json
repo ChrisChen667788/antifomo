@@ -1,0 +1,36 @@
+{
+  "build": "2.156.2",
+  "capture_date": "2026-12-14",
+  "synthetic_case": true,
+  "public_source_build": "2.126",
+  "input_screens_sha256": {
+    "acceptance-branch.png": "b774903a0abfbd7154d1000a085b62752353ff93dd3f3687920e23d849a51011",
+    "acceptance-saved.png": "47c324fd386f35bb17603fe4a39ed4f17df81fbf40adcc9129fba748a7d1cb69",
+    "audit-checked.png": "f6684c4399dc320966c1c45c31a14f6417fec1c801733dd9c2d09c050724be88",
+    "audit-compare.png": "f0414e37e23bc1b050e852abcf07b69f7518e12c30c1af0735b3a67f2fbeaad7",
+    "audit-gap.png": "58d964ce08a602478310d43c03f1de6a488bce20f44d672e23d141196fa2216e",
+    "coaching-cards.png": "21c5635e3eb577074759a80edf5dabe3f3464c9270b858b5c1bca65355163fda",
+    "coaching-filled.png": "dd39e011bdb789b539fad73f93b48ac2ff2cd6954920d3079020f72a8d944571",
+    "coaching-sales.png": "477503235d12376e72f098b95a0bed99fa439d1d3181227e53af91ecbb23bcf3",
+    "delivery-failed.png": "26c0b1dad781a2bed144c73a51216a248eda1dd5574dd9a8ebcfb1080c584579",
+    "delivery-pass.png": "49f55a682cfb22a4507650eb9c131e2ae75c2db75385adad33aa5875fc96522b",
+    "delivery-retry.png": "a081325c874b4507afca5db80a8560f129cec17e9b31544050fcdc0a2fbd9f6a",
+    "mem-proof.png": "87be2b603104c8655de51088d1353788c267a23930722697a64d925550940a36",
+    "mem-result.png": "e5a0e9e47a0534f74d5587451fbb28a03db571cd59921ab3453e61b88561901b",
+    "radar-claim.png": "868990b40feb485e9a1524b34108eac3311787cc04b4bed518b88919b3e03125",
+    "radar-handoff.png": "aa4018d9a81011f1d62d5b4a9e43b4ce2530388cfa780f7d51df995bbac6e320",
+    "radar-hit.png": "ef58c6959607688228a21add16c06dc1ccb20287e91897576758b0711e40d918",
+    "radar-list.png": "dd5fb96ffdf66ae191a9ee3ec2c3cfd755f06138b4287d2a0942ac2ab3f1c0c0",
+    "renewal-check.png": "dfeba36fef03f03b86f2ef45961921d1c723b57f93cd2edb3ec40dcc059b54df",
+    "renewal-read-sales-expand.png": "24e0ca6cc701107b33bfc8c2445aceb090e175dd0a393be09146fb9e7592f16d",
+    "service-focus.png": "2820658d5157500f7b79b4a57060b897c86b9d0cd41c0cda750405dd09f123a4"
+  },
+  "included_originals": [
+    "audit-checked.png",
+    "coaching-filled.png",
+    "delivery-pass.png",
+    "mem-proof.png",
+    "radar-hit.png",
+    "renewal-read-sales-expand.png"
+  ]
+}

@@ -9,17 +9,21 @@ Anti-FOMO 为企业 AI、软件和数字化项目团队保存一笔商机的来�
 
 [English](./README.en.md) · [重构版完整中文介绍与安装](https://github.com/ChrisChen667788/antifomo/tree/commercial-workbench) · [经典版 MIT 许可证](./LICENSE)
 
-[![点击观看重构版商业工作台的中文讲解](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/commercial-team-r12/walkthrough.mp4)
+[![投标时的承诺，今天怎么验？点击观看 Anti-FOMO 产品片](./docs/media/handoff-film/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/film.mp4)
 
-**重构版实机演示**　[播放 80 秒中文讲解](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/commercial-team-r12/walkthrough.mp4) · [下载 MP4](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/walkthrough.mp4) · [中文字幕](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/subtitles.vtt) · [九张岗位原图](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/media/commercial-team-r12/gallery.md)
+[播放 83 秒中文讲解](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/film.mp4) · [下载高清 MP4](https://raw.githubusercontent.com/ChrisChen667788/antifomo/main/docs/media/handoff-film/film.mp4) · [20 秒横版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/teaser.mp4) · [20 秒竖版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/vertical.mp4) · [中文字幕](https://raw.githubusercontent.com/ChrisChen667788/antifomo/main/docs/media/handoff-film/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/main/docs/media/handoff-film/en.vtt)
 
-- **带新销售跑首访。** 按当前商机选择行动卡和客户问题，记录下一步，在跟进清单回查。[首访动图](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/sales-visit.gif)
-- **带新售前练应标。** 从采购原句拆解可以验收的子项，保存后重新登录核对。[标包编审动图](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/bid-response.gif)
-- **让交付与服务接得住。** 从项目里核对交付材料、验收和遗留风险，再把有依据的续约意见交回销售。[交付原图](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/delivery-acceptance.png) · [服务原图](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/customer-success.png)
+**本地 2.156.2 实机预览**　从一份权限审计报告看四个岗位如何协作。影片与下方新版动图使用虚构项目和隔离数据，抽验、履约数字均为演练记录。本次只更新宣传物料，公开源码仍为商业工作台 2.126 和经典版 2.46.2。[分镜、六张动图与原始截图](./docs/media/handoff-film/README.md)
 
-[![重构版商机雷达里的认领与岗位移交动图](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/radar-to-handoff.gif)](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/radar-to-handoff.gif)
+**新人跟一单，先看三个决策。**
 
-[![新销售的首访议程与行动卡实机，点击查看原图](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/sales-visit.png)](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/sales-visit.png)
+- [销售准备首访](./docs/media/handoff-film/visit.gif)　缺一份授权书，谁来签、何时补？
+- [售前核验证明](./docs/media/handoff-film/proof.gif)　采购要求写得很清楚，手头的材料足够吗？
+- [交付组织复验](./docs/media/handoff-film/verify.gif) · [服务跟进续约](./docs/media/handoff-film/review.gif)　哪次访问漏记了，哪一项服务还欠客户？
+
+[![从雷达原文到销售认领和售前接手](./docs/media/handoff-film/radar.gif)](./docs/media/handoff-film/radar.gif)
+
+[新人如何查已审核经验并对照原件](./docs/media/handoff-film/learn.gif) · [下载动效片头](./docs/media/handoff-film/loop.gif)
 
 **公开栏目实测。** 2026 年 12 月 2 日，两轮试搜从深圳市医保局政府采购栏目读到四份公告，一份数智化平台设计咨询询价进入待评估队列。采购人原文写明预算上限 20.12 万元。另有 11 个链接待扫，销售仍需判断是否跟进。[采购公告原文](https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13092187.html) · [实测数据截图](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/evidence.png) · [回执与统计口径](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/media/commercial-team-r12/evidence.md)
 

@@ -9,17 +9,21 @@ Anti-FOMO follows the work behind an enterprise AI or digital transformation dea
 
 [简体中文](./README.md) · [Redesigned edition and setup](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/README.en.md) · [MIT license](./LICENSE)
 
-[![Watch the commercial workbench in action, narrated in Mandarin](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/commercial-team-r12/walkthrough.mp4)
+[![How do we test what we promised in the bid? Watch the Anti-FOMO film.](./docs/media/handoff-film/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/film.mp4)
 
-[Play the 80-second Mandarin walkthrough](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/commercial-team-r12/walkthrough.mp4) · [Download MP4](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/walkthrough.mp4) · [Chinese captions](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/subtitles.vtt) · [Nine full-resolution UI captures](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/media/commercial-team-r12/gallery.md)
+[Watch the 83-second film in Mandarin](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/film.mp4) · [Download MP4](https://raw.githubusercontent.com/ChrisChen667788/antifomo/main/docs/media/handoff-film/film.mp4) · [20s landscape](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/teaser.mp4) · [20s vertical](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/vertical.mp4) · [Chinese VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/main/docs/media/handoff-film/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/main/docs/media/handoff-film/en.vtt)
 
-- **Coach a new salesperson.** Select a first-visit action card for the opportunity, identify a question and record the next action. [First-visit GIF](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/sales-visit.gif)
-- **Coach a new solution architect.** Turn the buyer's wording into a testable requirement and verify that a second login reads the saved item. [Bid response GIF](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/bid-response.gif)
-- **Hand over to delivery and service.** Trace accepted items and outstanding risks into a renewal recommendation that sales can use. [Delivery screen](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/delivery-acceptance.png) · [Service screen](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/customer-success.png)
+**Local 2.156.2 preview.** Follow an audit-report requirement across four roles. The new film and GIFs use a synthetic project. All sample counts and service results are illustrative. The public source releases remain Commercial Workbench 2.126 and Classic 2.46.2. [Chapters, six GIFs and original screenshots](./docs/media/handoff-film/README.md)
 
-[![Sales claims a lead from the commercial radar and hands it to presales](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/radar-to-handoff.gif)](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/radar-to-handoff.gif)
+**Three decisions to practice on a first deal.**
 
-[![First-visit screen for a new salesperson. Open for the original resolution.](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/sales-visit.png)](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/sales-visit.png)
+- [Prepare for the first meeting](./docs/media/handoff-film/visit.gif) — Who can sign the authorization and when can we get it?
+- [Check the evidence](./docs/media/handoff-film/proof.gif) — Does the evidence actually support the claim?
+- [Retest the fix](./docs/media/handoff-film/verify.gif) · [Review commitments before renewal](./docs/media/handoff-film/review.gif) — Which access event was missed and what do we still owe the customer?
+
+[![From the original notice to lead ownership and handoff](./docs/media/handoff-film/radar.gif)](./docs/media/handoff-film/radar.gif)
+
+[Look up approved guidance and verify the source](./docs/media/handoff-film/learn.gif) · [Animated title](./docs/media/handoff-film/loop.gif)
 
 **Public-source trial.** On December 2, 2026, two bounded rounds read four procurement notices published by the Shenzhen Healthcare Security Bureau. One digital-platform design consultancy inquiry entered the queue for sales review. The buyer stated a CNY 201,200 budget cap. Eleven links remained unscanned. [Original notice](https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13092187.html) · [Evidence screenshot](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/evidence.png) · [Run details](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/media/commercial-team-r12/evidence.md)
 
