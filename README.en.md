@@ -4,11 +4,13 @@ Anti-FOMO helps teams selling enterprise AI, software and digital transformation
 
 [简体中文](./README.md) · [Team setup guide (Chinese)](./docs/r5/team-quickstart.md) · [Test evidence](./docs/media/commercial-team-r12/evidence.md) · [MIT license](./LICENSE)
 
-[![Watch the narrated Anti-FOMO commercial workbench walkthrough](./docs/media/commercial-team-r12/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/commercial-team-r12/walkthrough.mp4)
+[![How do we test what we promised in the bid? Watch the Anti-FOMO film.](./docs/media/handoff-film/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/film.mp4)
 
-[Play the 80-second HD walkthrough in Mandarin](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/commercial-team-r12/walkthrough.mp4) · [Download MP4](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/walkthrough.mp4) · [Chinese captions](./docs/media/commercial-team-r12/subtitles.vtt) · [Full-resolution UI gallery](./docs/media/commercial-team-r12/gallery.md)
+[Watch the 83-second film in Mandarin](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/film.mp4) · [Download MP4](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/handoff-film/film.mp4) · [20s landscape](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/teaser.mp4) · [20s vertical](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/vertical.mp4) · [Chinese VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/handoff-film/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/handoff-film/en.vtt)
 
-**Commercial Workbench · independent product line 2.126.** Clone the `commercial-workbench` branch to run the features in the film. The role walkthrough uses an isolated team and synthetic data. The public procurement trial has separate collection receipts. [Milestones and acceptance records](./docs/r12/README.md) · [Classic 2.46.2 homepage](https://github.com/ChrisChen667788/antifomo)
+**Local 2.156.2 preview.** Follow an audit-report requirement across four roles. The new film and GIFs use a synthetic project. All sample counts and service results are illustrative. The public source releases remain Commercial Workbench 2.126 and Classic 2.46.2. [Chapters, six GIFs and original screenshots](./docs/media/handoff-film/README.md)
+
+**Public Commercial Workbench 2.126.** Install from the `commercial-workbench` branch. [Milestones and acceptance records](./docs/r12/README.md) · [Classic 2.46.2 homepage](https://github.com/ChrisChen667788/antifomo)
 
 ## What each teammate hands over
 
@@ -23,7 +25,7 @@ A manager can run a deal review around a specific overdue item or missing proof.
 
 ## Teach a new teammate using one deal
 
-- **Sales.** Pick an objective from six first-visit action cards, identify the buyer role, then record the actual reply and owner. A coach can flag a missed question and assign the next follow-up. [First-visit action cards in motion](./docs/media/commercial-team-r12/sales-visit.gif) · [First-visit screen](./docs/media/commercial-team-r12/sales-visit.png) · [Coaching workflow](./docs/r7/2.30-2.32-sales.md)
+- **Sales.** Pick an objective from six first-visit action cards, identify the buyer role, then record the actual reply and owner. A coach can flag a missed question and assign the next follow-up. [2.126 first-visit action cards](./docs/media/commercial-team-r12/sales-visit.gif) · [First-visit screen](./docs/media/commercial-team-r12/sales-visit.png) · [Coaching workflow](./docs/r7/2.30-2.32-sales.md)
 - **Presales.** A tender clause requiring a permission audit report establishes what the buyer wants. The bidder needs separate evidence to claim compliance. The author can mark partial coverage, request proof and ask a second member to review before signing off. [Response editor](./docs/media/commercial-team-r12/presales-response.png) · [Competitor objection with evidence](./docs/r7/screens/competitor-objection.png)
 - **Delivery.** Compare an incoming item with the frozen commitment. If a prerequisite is missing, return the item with a reason and an owner. The service team can read the resolution at handover. [Delivery acceptance](./docs/media/commercial-team-r12/delivery-acceptance.png) · [Customer success](./docs/media/commercial-team-r12/customer-success.png)
 
@@ -31,15 +33,19 @@ A manager can run a deal review around a specific overdue item or missing proof.
 
 *The sales view for a first visit. Open the image at full size or use the gallery for the presales, delivery and service views.*
 
-## Two workflows on screen
+## One commitment, from bid to acceptance
 
-**Pick up a procurement lead.** Inspect the search result and its source, claim the lead and hand the qualification question to presales. The recording uses an isolated team and synthetic project data.
+**Presales checks the claim.** The buyer asks for an access audit report. Compare the clause with the evidence and assign the gap.
 
-[![Commercial radar, lead ownership and handoff to presales](./docs/media/commercial-team-r12/radar-to-handoff.gif)](./docs/media/commercial-team-r12/radar-to-handoff.gif)
+[![The clause, evidence gap and owner in the workbench](./docs/media/handoff-film/proof.gif)](./docs/media/handoff-film/proof.gif)
 
-**Turn a tender clause into an acceptance item.** Open the lot, add an item, save it and read the result back in the workbench.
+**Delivery verifies the fix.** One access event was missing. Presales reruns the same sample, then service verifies it independently. These are synthetic checks.
 
-[![Lot selection, response checklist and persisted result](./docs/media/commercial-team-r12/bid-response.gif)](./docs/media/commercial-team-r12/bid-response.gif)
+[![Three rounds of testing and independent verification](./docs/media/handoff-film/verify.gif)](./docs/media/handoff-film/verify.gif)
+
+[Lead handoff](./docs/media/handoff-film/radar.gif) · [First visit](./docs/media/handoff-film/visit.gif) · [Renewal review](./docs/media/handoff-film/review.gif) · [Team guidance](./docs/media/handoff-film/learn.gif) · [Animated title](./docs/media/handoff-film/loop.gif)
+
+**Public 2.126 archive**　[Play the 80-second HD walkthrough in Mandarin](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/commercial-team-r12/walkthrough.mp4) · [Download MP4](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/walkthrough.mp4) · [Chinese captions](./docs/media/commercial-team-r12/subtitles.vtt) · [Full-resolution UI gallery](./docs/media/commercial-team-r12/gallery.md)
 
 ## How it works
 

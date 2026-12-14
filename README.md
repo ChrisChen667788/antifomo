@@ -4,11 +4,13 @@ Anti-FOMO 帮助企业 AI、软件和数字化转型团队跟进一笔项目，�
 
 [English](./README.en.md) · [团队版启动指南](./docs/r5/team-quickstart.md) · [实测记录](./docs/media/commercial-team-r12/evidence.md) · [MIT 许可证](./LICENSE)
 
-[![Anti-FOMO 商业工作台讲解片封面，点击观看中文配音演示](./docs/media/commercial-team-r12/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/commercial-team-r12/walkthrough.mp4)
+[![投标时的承诺，今天怎么验？点击观看 Anti-FOMO 产品片](./docs/media/handoff-film/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/film.mp4)
 
-**观看中文讲解**　[播放 80 秒高清讲解](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/commercial-team-r12/walkthrough.mp4) · [下载 MP4](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/walkthrough.mp4) · [中文字幕](./docs/media/commercial-team-r12/subtitles.vtt) · [按岗位查看实机原图](./docs/media/commercial-team-r12/gallery.md)
+[播放 83 秒中文讲解](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/film.mp4) · [下载高清 MP4](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/handoff-film/film.mp4) · [20 秒横版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/teaser.mp4) · [20 秒竖版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/vertical.mp4) · [中文字幕](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/handoff-film/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/handoff-film/en.vtt)
 
-**商业工作台 · 独立产品线 2.126**　源码与片中功能可从 `commercial-workbench` 分支安装。岗位画面使用隔离团队与合成项目，公开栏目试搜另有实际采集回执。[逐版功能与验收](./docs/r12/README.md) · [经典版 2.46.2 首页](https://github.com/ChrisChen667788/antifomo)
+**本地 2.156.2 实机预览**　从一份权限审计报告看四个岗位如何协作。影片与下方新版动图使用虚构项目和隔离数据，抽验、履约数字均为演练记录。本次只更新宣传物料，公开源码仍为商业工作台 2.126 和经典版 2.46.2。[分镜、六张动图与原始截图](./docs/media/handoff-film/README.md)
+
+**公开商业工作台 2.126**　可从 `commercial-workbench` 分支安装。[逐版功能与验收](./docs/r12/README.md) · [经典版 2.46.2 首页](https://github.com/ChrisChen667788/antifomo)
 
 ## 一条采购公告，四个岗位怎么接
 
@@ -23,7 +25,7 @@ Anti-FOMO 帮助企业 AI、软件和数字化转型团队跟进一笔项目，�
 
 ## 新人第一单怎么带
 
-**新销售先练一次有结果的首访。** 面对一个缺拟投产品授权书的标包，从六张行动卡中挑本次要问的议题，写下要见的角色和要带的材料。会后登记客户原话、负责人和日期。带教人打开同一笔商机，就能指出漏问项并安排下一次跟进。[新人首访行动卡动图](./docs/media/commercial-team-r12/sales-visit.gif) · [首访议程原图](./docs/media/commercial-team-r12/sales-visit.png) · [演练与带教说明](./docs/r7/2.30-2.32-sales.md)
+**新销售先练一次有结果的首访。** 面对一个缺拟投产品授权书的标包，从六张行动卡中挑本次要问的议题，写下要见的角色和要带的材料。会后登记客户原话、负责人和日期。带教人打开同一笔商机，就能指出漏问项并安排下一次跟进。[2.126 首访行动卡动图](./docs/media/commercial-team-r12/sales-visit.gif) · [首访议程原图](./docs/media/commercial-team-r12/sales-visit.png) · [演练与带教说明](./docs/r7/2.30-2.32-sales.md)
 
 **新售前先练一句可签发的承诺。** “必须提供权限审计报告”是采购要求。售前要另找能证明拟投方案满足要求的材料。缺证明时可以登记“部分满足”、指定补证人，另一位成员核对修订和引文后再签发。练习时让新人解释一处缺口，比只检查有没有交文档更具体。[响应编审原图](./docs/media/commercial-team-r12/presales-response.png) · [竞品异议举证原图](./docs/r7/screens/competitor-objection.png)
 
@@ -33,15 +35,19 @@ Anti-FOMO 帮助企业 AI、软件和数字化转型团队跟进一笔项目，�
 
 *销售岗位实机。打开原图可以放大阅读，再到图册对照售前、交付与服务看到的内容。*
 
-## 看两段实机操作
+## 从标书到验收，看同一项承诺
 
-**从雷达认领并移交一条线索。** 销售先看本次试搜命中什么、出处在哪里，再把需核资质的项目移交售前。动图使用隔离团队账号和合成项目。
+**售前怎样发现缺口？** 公告写着“必须提供权限审计报告”。把采购原句、已有证明和责任人放在一起，先看清还缺什么。
 
-[![商机雷达中的匹配结果、销售认领和岗位移交操作](./docs/media/commercial-team-r12/radar-to-handoff.gif)](./docs/media/commercial-team-r12/radar-to-handoff.gif)
+[![在工作台核对采购原句、能力证明与责任人](./docs/media/handoff-film/proof.gif)](./docs/media/handoff-film/proof.gif)
 
-**把标包原句拆成可以验收的子项。** 售前在项目中选择标包，登记子项并保存，再次打开时能读回办理结果。
+**交付怎样确认修好？** 第一次抽验漏记一条访问。按原样本重跑后，由服务同事独立复验。下图为合成演练。
 
-[![标包响应编审中的条款、验收子项和保存结果](./docs/media/commercial-team-r12/bid-response.gif)](./docs/media/commercial-team-r12/bid-response.gif)
+[![三轮抽验、整改与独立复验记录](./docs/media/handoff-film/verify.gif)](./docs/media/handoff-film/verify.gif)
+
+[商机认领与移交](./docs/media/handoff-film/radar.gif) · [销售首访](./docs/media/handoff-film/visit.gif) · [服务续约](./docs/media/handoff-film/review.gif) · [新人查已审核经验](./docs/media/handoff-film/learn.gif) · [片头动图](./docs/media/handoff-film/loop.gif)
+
+**公开版 2.126 旧片与原图**　[播放 80 秒高清讲解](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/commercial-team-r12/walkthrough.mp4) · [下载 MP4](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/walkthrough.mp4) · [中文字幕](./docs/media/commercial-team-r12/subtitles.vtt) · [按岗位查看实机原图](./docs/media/commercial-team-r12/gallery.md)
 
 ## AI 在哪里帮忙，关键判断由谁负责
 

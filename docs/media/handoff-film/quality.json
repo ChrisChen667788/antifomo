@@ -1,0 +1,156 @@
+{
+  "en.vtt": {
+    "bytes": 1535,
+    "cues": 17,
+    "sha256": "cba02ec021c4aceb0b6c5f4f8e0facdffd62a9a83038d32b447ddfa5025f63cb"
+  },
+  "film.mp4": {
+    "black_0_1s": 0,
+    "bytes": 17852561,
+    "chapters": 8,
+    "codec": "H.264 / AAC 48 kHz stereo",
+    "fps": 30,
+    "frames": 2490,
+    "freeze_2_6s": 0,
+    "integrated_lufs": -16.2,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "seconds": 83,
+    "sha256": "a919a5c36af046ae8e34ad85d71fd23c8ea3530ecf776b5466ccc8fc35154f8b",
+    "true_peak_dbtp": -1.7
+  },
+  "learn.gif": {
+    "bytes": 402196,
+    "frames": 60,
+    "pixels": [
+      960,
+      540
+    ],
+    "seconds": 7.51,
+    "sha256": "3b8b1a6689c3c3559f2200ef6918a973e6b5ea3f7084cd031a97dd97b0f3f41a",
+    "unique_frames": 60
+  },
+  "loop.gif": {
+    "bytes": 3204395,
+    "frames": 40,
+    "pixels": [
+      768,
+      432
+    ],
+    "seconds": 4.0,
+    "sha256": "8b4a04c720bfd868019ea149739d733dbad675daf45d357212a90323e310aacd",
+    "unique_frames": 40
+  },
+  "poster.jpg": {
+    "bytes": 301396,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "sha256": "1cd01d73add67d44ff9227bb0c34fc07bea02fbc0dc40c5d5a29fd796a5077b2"
+  },
+  "proof.gif": {
+    "bytes": 392786,
+    "frames": 60,
+    "pixels": [
+      960,
+      540
+    ],
+    "seconds": 7.51,
+    "sha256": "960fd376c24b88fad47d9763208b4a193da145db26b52518f01af7000e6b8dff",
+    "unique_frames": 60
+  },
+  "radar.gif": {
+    "bytes": 482154,
+    "frames": 80,
+    "pixels": [
+      960,
+      540
+    ],
+    "seconds": 10.01,
+    "sha256": "47e7577ced8ebab9d82bc3b4905f019a8a4a0305c4b9452d3c9e5c2bb578cd6b",
+    "unique_frames": 80
+  },
+  "review.gif": {
+    "bytes": 515975,
+    "frames": 60,
+    "pixels": [
+      960,
+      540
+    ],
+    "seconds": 7.51,
+    "sha256": "6b2366df1a4f5e55cdea776688710cfe4403915a4d59efad71be5885cab28f3f",
+    "unique_frames": 60
+  },
+  "teaser.mp4": {
+    "black_0_1s": 0,
+    "bytes": 7999672,
+    "chapters": 0,
+    "codec": "H.264 / AAC 48 kHz stereo",
+    "fps": 30,
+    "frames": 600,
+    "freeze_2_6s": 0,
+    "integrated_lufs": -16.8,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "seconds": 20,
+    "sha256": "3d844807bbf67072c7f19536290242daa22b3eb1e8ccb9ea7f07b34bea4ba113",
+    "true_peak_dbtp": -4.0
+  },
+  "verify.gif": {
+    "bytes": 662173,
+    "frames": 80,
+    "pixels": [
+      960,
+      540
+    ],
+    "seconds": 10.01,
+    "sha256": "b92dadaa06a1b20f76150065004c9e6bf3581fc94a88819e81a541df6144cc98",
+    "unique_frames": 80
+  },
+  "vertical.jpg": {
+    "bytes": 263627,
+    "pixels": [
+      1080,
+      1920
+    ],
+    "sha256": "82135ee6629d461ebbaba667aebf7bf003a1cd23133e44f57b80550ca60fa8a0"
+  },
+  "vertical.mp4": {
+    "black_0_1s": 0,
+    "bytes": 7153421,
+    "chapters": 0,
+    "codec": "H.264 / AAC 48 kHz stereo",
+    "fps": 30,
+    "frames": 600,
+    "freeze_2_6s": 0,
+    "integrated_lufs": -16.8,
+    "pixels": [
+      1080,
+      1920
+    ],
+    "seconds": 20,
+    "sha256": "5030ed4e5688a106ced29e92258d604cb3dd0aa1086bac3f1e8e5545f2dab27c",
+    "true_peak_dbtp": -4.0
+  },
+  "visit.gif": {
+    "bytes": 354849,
+    "frames": 60,
+    "pixels": [
+      960,
+      540
+    ],
+    "seconds": 7.51,
+    "sha256": "6c0b99bda5795938980b55cb9b4dcf6b1990bc28d388bc69ea42723a9f72c8ae",
+    "unique_frames": 60
+  },
+  "zh-CN.vtt": {
+    "bytes": 1967,
+    "cues": 29,
+    "sha256": "fff14534712ddba311945f8947dac7e6c9ce1f673a63b53f70676c26be4a39fe"
+  }
+}
