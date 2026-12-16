@@ -1,15 +1,15 @@
 {
   "mode": "install",
-  "archive_sha256": "31a9232d87a1ada8de5aaa88b1afd6a935fa52645ce5f6888b7487d97e5d3235",
+  "archive_sha256": "cef16c0636534af892b6d72a18fec37eaa561cd69518645ebc76683222bc76ce",
   "scope": "isolated_engineering",
   "independent_operator": false,
   "release_approved": false,
   "ok": true,
   "durations_ms": {
-    "archive": 603.559,
-    "preflight": 119.177,
-    "empty_install": 5831.766,
-    "frontend_install": 9034.974
+    "archive": 564.74,
+    "preflight": 192.491,
+    "empty_install": 5701.46,
+    "frontend_install": 5717.004
   },
   "stage": "complete",
   "environment": {
@@ -29,7 +29,7 @@
     },
     "missing_wheels": [],
     "ok": true,
-    "build_digest": "c8a92629c986c4ea39904550022cb5e98fdfe4ddce0d096fcc9bb340d73c1275",
+    "build_digest": "ae175e3438f13526b4c657dc6e6893fcc87868c3bc4b9e7c61059b12da41474a",
     "schema_revision": "20261213_0052",
     "version": "2.163.3",
     "file_count": 1720

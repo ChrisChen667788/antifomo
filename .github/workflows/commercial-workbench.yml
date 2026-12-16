@@ -12,6 +12,8 @@ jobs:
     env:
       WECHAT_AGENT_AUTO_START: "false"
       COMMERCIAL_CHECK_OUTPUT: /tmp/commercial-check.json
+      COMMERCIAL_CHECK_PROVENANCE: "1"
+      COMMERCIAL_CHECK_GROUPS: "4"
       NEXT_TELEMETRY_DISABLED: "1"
     services:
       postgres:
@@ -34,6 +36,7 @@ jobs:
       - run: |
           python -m venv backend/.venv311
           backend/.venv311/bin/pip install -r backend/requirements.txt
+          backend/.venv311/bin/python -m pip check
           sudo apt-get update -qq
           sudo apt-get install -y libreoffice-writer fonts-noto-cjk poppler-utils fontconfig postgresql
           echo "ANTIFOMO_TEST_PG_BIN=$(pg_config --bindir)" >> "$GITHUB_ENV"

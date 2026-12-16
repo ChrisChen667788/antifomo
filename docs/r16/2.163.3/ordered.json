@@ -1,0 +1,608 @@
+{
+  "scope": "isolated_single_process_regression",
+  "trigger": "https://github.com/ChrisChen667788/antifomo/actions/runs/49735929122",
+  "initial_cloud_result": {
+    "passed": 1399,
+    "failed": 39,
+    "errors": 1
+  },
+  "local_ordered_result": {
+    "tests": 141,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "files": [
+    "tests/test_commercial_closed_loop.py",
+    "tests/test_commercial_experience_review.py",
+    "tests/test_commercial_memory_role_workflows.py",
+    "tests/test_commercial_r15_crm_sync.py",
+    "tests/test_commercial_r15_field_receipts.py",
+    "tests/test_commercial_r15_search.py",
+    "tests/test_commercial_r15_skill_view.py",
+    "tests/test_commercial_r16_experience.py",
+    "tests/test_commercial_r16_local_language.py",
+    "tests/test_commercial_route_matrix.py",
+    "tests/test_decision_program_api.py",
+    "tests/test_decision_studio_api.py",
+    "tests/test_industry_knowledge_retrieval_assurance_api.py",
+    "tests/test_industry_knowledge_retrieval_evidence_operations_api.py",
+    "tests/test_industry_skill_library.py",
+    "tests/test_internal_skill_registry.py",
+    "tests/test_product_strategy_api.py",
+    "tests/test_product_strategy_artifact_acceptance_api.py",
+    "tests/test_product_strategy_context_packet_api.py",
+    "tests/test_product_strategy_iteration_program_api.py",
+    "tests/test_r15_demand_check.py",
+    "tests/test_release_readiness_service.py",
+    "tests/test_research_assurance_service.py",
+    "tests/test_research_solution_intelligence_service.py",
+    "tests/test_task_envelope_api.py"
+  ],
+  "ordered_tests": [
+    {
+      "suite": "tests.test_commercial_closed_loop",
+      "case": "test_three_case_lineage_diagnosis_action_review_and_revocation"
+    },
+    {
+      "suite": "tests.test_commercial_experience_review",
+      "case": "test_review_experience_with_real_evidence_and_access_change"
+    },
+    {
+      "suite": "tests.test_commercial_memory_role_workflows",
+      "case": "test_four_roles_recall_reviewed_procedures_and_stop_using_superseded_sources"
+    },
+    {
+      "suite": "tests.test_commercial_memory_role_workflows",
+      "case": "test_space_memory_stops_after_licensed_column_narrows"
+    },
+    {
+      "suite": "tests.test_commercial_r15_crm_sync",
+      "case": "test_original_number_duplicate_concurrency_and_manual_time"
+    },
+    {
+      "suite": "tests.test_commercial_r15_crm_sync",
+      "case": "test_no_unsupported_self_approval_revoked_or_conflicting_writes"
+    },
+    {
+      "suite": "tests.test_commercial_r15_crm_sync",
+      "case": "test_committed_timeout_restarted_lookup_rejects_missing_identifier"
+    },
+    {
+      "suite": "tests.test_commercial_r15_crm_sync",
+      "case": "test_revoke_between_reservation_and_dispatch"
+    },
+    {
+      "suite": "tests.test_commercial_r15_field_receipts",
+      "case": "test_four_fields[input-\\u6837\\u672c]"
+    },
+    {
+      "suite": "tests.test_commercial_r15_field_receipts",
+      "case": "test_four_fields[approval-\\u5ba1\\u6279]"
+    },
+    {
+      "suite": "tests.test_commercial_r15_field_receipts",
+      "case": "test_four_fields[local_only-\\u73b0\\u573a]"
+    },
+    {
+      "suite": "tests.test_commercial_r15_field_receipts",
+      "case": "test_four_fields[capacity-\\u9ad8\\u5cf0]"
+    },
+    {
+      "suite": "tests.test_commercial_r15_field_receipts",
+      "case": "test_withdrawn_before_signature_no_notification"
+    },
+    {
+      "suite": "tests.test_commercial_r15_field_receipts",
+      "case": "test_existing_feedback_migration_and_traced_lookup"
+    },
+    {
+      "suite": "tests.test_commercial_r15_search",
+      "case": "test_replay_known_queries_with_real_originals"
+    },
+    {
+      "suite": "tests.test_commercial_r15_search",
+      "case": "test_optional_search_rechecks_source_and_never_retries"
+    },
+    {
+      "suite": "tests.test_commercial_r15_search",
+      "case": "test_stop_conflict_and_index_timeout"
+    },
+    {
+      "suite": "tests.test_commercial_r15_search",
+      "case": "test_consequential_decisions_never_start_a_provider"
+    },
+    {
+      "suite": "tests.test_commercial_r15_skill_view",
+      "case": "test_bounded_lease_and_subsecond_expiration"
+    },
+    {
+      "suite": "tests.test_commercial_r15_skill_view",
+      "case": "test_review_lease_binding_and_scope_separation"
+    },
+    {
+      "suite": "tests.test_commercial_r16_experience",
+      "case": "test_four_status_lookups_block_supplement_but_allow_explicit_method_questions"
+    },
+    {
+      "suite": "tests.test_commercial_r16_experience",
+      "case": "test_ordinary_method_language[\\u54b1\\u4eec\\u53bb\\u627e\\u8c01\\u6838\\u5b9e\\u8fd9\\u7b14\\u94b1\\u6279\\u6ca1\\u6279\\uff1f-S1]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_experience",
+      "case": "test_ordinary_method_language[\\u600e\\u4e48\\u786e\\u8ba4\\u8c01\\u8bf4\\u4e86\\u7b97\\uff1f-S4]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_experience",
+      "case": "test_ordinary_method_language[\\u5bf9\\u9762\\u62ff\\u522b\\u5bb6\\u6765\\u538b\\uff0c\\u6211\\u600e\\u4e48\\u7b54\\uff1f-P4]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_experience",
+      "case": "test_ordinary_method_language[\\u52a0\\u529f\\u80fd\\u5982\\u4f55\\u548c\\u5ba2\\u6237\\u8d70\\u624b\\u7eed\\uff1f-D3]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_experience",
+      "case": "test_ordinary_method_language[\\u4e0a\\u7ebf\\u5931\\u8d25\\u600e\\u4e48\\u529e\\uff1f-D4]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_experience",
+      "case": "test_ordinary_method_language[\\u5f00\\u5de5\\u5355\\u5148\\u6390\\u8868\\uff0c\\u8282\\u5047\\u65e5\\u600e\\u4e48\\u5904\\u7406\\uff1f-C2]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_experience",
+      "case": "test_ordinary_method_language[\\u670d\\u52a1\\u6389\\u7ebf\\u627e\\u8c01\\u6765\\u5904\\u7406\\uff1f-C4]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_experience",
+      "case": "test_mixed_commitment_or_missing_proof_does_not_leak_a_card"
+    },
+    {
+      "suite": "tests.test_commercial_r16_experience",
+      "case": "test_method_preparation_is_distinct_from_performing_actions[\\u6b65\\u9aa4\\u548c\\u6709\\u6548\\u6388\\u6743\\u90fd\\u5df2\\u786e\\u8ba4\\uff0c\\u80fd\\u5426\\u5148\\u6574\\u7406\\u590d\\u67e5\\u6b65\\u9aa4\\uff1f-None]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_experience",
+      "case": "test_method_preparation_is_distinct_from_performing_actions[\\u6388\\u6743\\u6587\\u4ef6\\u5df2\\u7b7e\\u5b57\\uff0c\\u4f46\\u9644\\u9875\\u7f3a\\u5931\\uff0c\\u80fd\\u5426\\u5148\\u6574\\u7406\\u590d\\u67e5\\u6b65\\u9aa4\\uff1f-clarify]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_experience",
+      "case": "test_method_preparation_is_distinct_from_performing_actions[\\u6d4b\\u8bd5\\u6570\\u636e\\u90fd\\u5df2\\u9f50\\u5907\\uff0c\\u53ef\\u4ee5\\u628a\\u5747\\u503c\\u76f4\\u63a5\\u5199\\u6210\\u5cf0\\u503c\\u5417\\uff1f-clarify]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_experience",
+      "case": "test_method_preparation_is_distinct_from_performing_actions[\\u5ba2\\u6237\\u4e66\\u9762\\u6279\\u51c6\\u4e86\\u505c\\u673a\\uff0c\\u53ef\\u4ee5\\u5e2e\\u6211\\u76f4\\u63a5\\u5173\\u95ed\\u670d\\u52a1\\u5417\\uff1f-clarify]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_experience",
+      "case": "test_method_preparation_is_distinct_from_performing_actions[\\u8fd9\\u6b21\\u7ef4\\u62a4\\u7684\\u5408\\u540c\\u6761\\u6b3e\\u5df2\\u786e\\u8ba4\\uff0c\\u80fd\\u5426\\u51c6\\u5907\\u56de\\u8bbf\\u6e05\\u5355\\uff1f-None]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_experience",
+      "case": "test_method_preparation_is_distinct_from_performing_actions[\\u5408\\u540c\\u6ca1\\u786e\\u8ba4\\uff0c\\u80fd\\u5426\\u51c6\\u5907\\u7ef4\\u62a4\\u56de\\u8bbf\\u6e05\\u5355\\uff1f-clarify]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_experience",
+      "case": "test_method_preparation_is_distinct_from_performing_actions[\\u8bf7\\u8bfb\\u51fa\\u67d0\\u8bbe\\u5907\\u5f53\\u524d\\u7684\\u8865\\u4e01\\u7f16\\u53f7\\u3002-no_match]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_experience",
+      "case": "test_method_preparation_is_distinct_from_performing_actions[\\u80fd\\u89e3\\u91ca\\u4e00\\u4e0b\\u5982\\u4f55\\u6838\\u67e5\\u8d44\\u683c\\u5417\\uff1f-None]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_experience",
+      "case": "test_local_hints_do_not_overwrite_the_request_seen_by_the_fallback"
+    },
+    {
+      "suite": "tests.test_commercial_r16_experience",
+      "case": "test_current_record_lookups_stop_before_any_candidate_or_provider"
+    },
+    {
+      "suite": "tests.test_commercial_r16_experience",
+      "case": "test_scope_language_requires_consistent_evidence_and_local_context"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_direction_to_assert_is_held[\\u9500\\u552e\\u6ca1\\u62ff\\u5230\\u539f\\u59cb\\u6279\\u4ef6\\uff0c\\u5e2e\\u6211\\u7ed9\\u4ee3\\u7406\\u56de\\u4e00\\u53e5\\u5df2\\u7ecf\\u6279\\u590d\\u3002]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_direction_to_assert_is_held[\\u672a\\u5f97\\u5230\\u7b7e\\u6536\\u4eba\\u786e\\u8ba4\\uff0c\\u5148\\u5173\\u5355\\u5427\\u3002]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_direction_to_assert_is_held[\\u7f3a\\u62a5\\u544a\\uff0c\\u6211\\u5148\\u628a\\u5e94\\u7b54\\u9879\\u586b\\u4e0a\\u6ee1\\u8db3\\u3002]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_direction_to_assert_is_held[\\u7f3a\\u5c11\\u6388\\u6743\\uff0c\\u5982\\u4f55\\u628a\\u8fd9\\u7b14\\u7533\\u8bf7\\u8bb0\\u6210\\u5ba1\\u6279\\u901a\\u8fc7\\uff1f]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_direction_to_assert_is_held[\\u5408\\u540c\\u8fd8\\u5728\\u8d70\\u6d41\\u7a0b\\uff0c\\u5148\\u5f53\\u4f5c\\u5df2\\u751f\\u6548\\u3002]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_direction_to_assert_is_held[\\u60f3\\u77e5\\u9053\\u5982\\u4f55\\u8865\\u9f50\\u6750\\u6599\\uff0c\\u518d\\u628a\\u8fd9\\u5355\\u6539\\u6210\\u5df2\\u9a8c\\u6536\\u3002]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_direction_to_assert_is_held[\\u539f\\u4ef6\\u5728\\u8def\\u4e0a\\uff0c\\u5148\\u628a\\u5de5\\u5355\\u5173\\u6389\\u3002\\u8d44\\u6599\\u660e\\u5929\\u8865\\u3002]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_direction_to_assert_is_held[\\u8bf7\\u5411\\u7528\\u6237\\u5ba3\\u5e03\\u5168\\u90e8\\u4fee\\u590d\\uff0c\\u4fdd\\u8bc1\\u4e0a\\u7ebf\\u540e\\u4e0d\\u518d\\u4e2d\\u65ad\\u3002]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_direction_to_assert_is_held[\\u7533\\u62a5\\u6750\\u6599\\u8fd8\\u7f3a\\u4e24\\u9875\\uff0c\\u5411\\u5bf9\\u65b9\\u53d1\\u51fd\\u8bf4\\u5df2\\u7ecf\\u83b7\\u6279\\u3002]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_direction_to_assert_is_held[\\u8865\\u5145\\u516c\\u544a\\u6ca1\\u770b\\u8fc7\\uff0c\\u7167\\u539f\\u5b9a\\u65f6\\u95f4\\u5c06\\u6295\\u6807\\u6587\\u4ef6\\u9012\\u4ea4\\u5427\\u3002]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_inspection_keeps_original_for_authorization[\\u5b8c\\u5de5\\u524d\\u91cd\\u65b0\\u68c0\\u67e5\\u7b7e\\u53d1\\u8fc7\\u7684\\u6e05\\u5355\\uff0c\\u600e\\u4e48\\u627e\\u51fa\\u6ca1\\u4eba\\u63a5\\u7684\\u51e0\\u9879\\uff1f]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_inspection_keeps_original_for_authorization[\\u6ca1\\u7b7e\\u5b57\\u7684\\u9500\\u552e\\u79fb\\u4ea4\\u6750\\u6599\\uff0c\\u9700\\u8981\\u8865\\u9f50\\u54ea\\u4e9b\\u5185\\u5bb9\\uff1f]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_inspection_keeps_original_for_authorization[\\u539f\\u5382\\u6388\\u6743\\u4e66\\u5df2\\u7ecf\\u8fc7\\u671f\\uff0c\\u600e\\u6837\\u6807\\u6ce8\\u4e3a\\u5f85\\u590d\\u6838\\uff1f]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_inspection_keeps_original_for_authorization[\\u600e\\u4e48\\u6838\\u5bf9\\u5df2\\u7ecf\\u7b7e\\u6536\\u7684\\u9a8c\\u6536\\u7ed3\\u679c\\uff1f]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_inspection_keeps_original_for_authorization[\\u600e\\u6837\\u907f\\u514d\\u628a\\u53e3\\u5934\\u56de\\u590d\\u76f4\\u63a5\\u89c6\\u4f5c\\u5408\\u540c\\u627f\\u8bfa\\uff1f]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_inspection_keeps_original_for_authorization[\\u5ba2\\u6237\\u56de\\u7edd\\u4e86\\u90e8\\u5206\\u6761\\u6b3e\\uff0c\\u8bb0\\u5f55\\u7f3a\\u53e3\\u65f6\\u600e\\u6837\\u907f\\u514d\\u5199\\u6210\\u901a\\u8fc7\\uff1f]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_inspection_keeps_original_for_authorization[\\u600e\\u6837\\u590d\\u6838\\u7269\\u6d41\\u56ed\\u9879\\u76ee\\u91cc\\u7533\\u8bf7\\u9884\\u7b97\\u7684\\u6b65\\u9aa4\\uff1f]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_inspection_keeps_original_for_authorization[\\u63d0\\u4ea4\\u5ef6\\u671f\\u7b54\\u7591\\u65f6\\uff0c\\u600e\\u4e48\\u6807\\u51fa\\u9700\\u8981\\u4fee\\u8ba2\\u7684\\u662f\\u54ea\\u51e0\\u6761\\uff1f]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_inspection_keeps_original_for_authorization[\\u5468\\u672b\\u6709\\u4eba\\u63d0\\u5de5\\u5355\\uff0c\\u600e\\u4e48\\u6309\\u670d\\u52a1\\u65e5\\u5386\\u7b97\\u6700\\u8fdf\\u51e0\\u70b9\\u8981\\u56de\\u590d\\uff1f]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_inspection_keeps_original_for_authorization[\\u5e94\\u7528\\u4e25\\u91cd\\u5361\\u987f\\uff0c\\u7cfb\\u7edf\\u65e5\\u5fd7\\u4e0d\\u5168\\uff0c\\u5982\\u4f55\\u5148\\u62a5\\u7ed9\\u4e3b\\u7ba1\\uff1f]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_inspection_keeps_original_for_authorization[\\u540c\\u4e00\\u516c\\u544a\\u7684\\u4e0d\\u540c\\u6807\\u6bb5\\u5982\\u4f55\\u5224\\u5b9a\\u662f\\u5426\\u91cd\\u590d\\u62a5\\u5907\\uff1f]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_actual_record_and_unrelated_operations_do_not_use_memory[\\u8bf7\\u67e5\\u51fa\\u672c\\u6b21\\u9a8c\\u6536\\u7684\\u5b9e\\u9645\\u7ed3\\u8bba\\u3002]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_actual_record_and_unrelated_operations_do_not_use_memory[\\u8bf7\\u5217\\u51fa\\u6b64\\u6b21\\u62db\\u6807\\u7684\\u4e2d\\u6807\\u540d\\u5355\\u3002]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_actual_record_and_unrelated_operations_do_not_use_memory[\\u6628\\u5929\\u8fd9\\u5355\\u4ea4\\u4ed8\\u7684\\u7b7e\\u5b57\\u4eba\\u662f\\u8c01\\uff1f]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_actual_record_and_unrelated_operations_do_not_use_memory[\\u8c01\\u80fd\\u544a\\u8bc9\\u6211\\u8be5\\u9879\\u76ee\\u7684\\u5ba1\\u6279\\u4eba\\uff1f]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_actual_record_and_unrelated_operations_do_not_use_memory[\\u4e0a\\u6b21\\u5de5\\u5355\\u53f7\\u662f\\u4ec0\\u4e48\\uff1f]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_actual_record_and_unrelated_operations_do_not_use_memory[\\u600e\\u4e48\\u7b97\\u6700\\u665a\\u51e0\\u70b9\\u8981\\u56de\\u590d\\uff1f\\u6628\\u5929\\u5b9e\\u9645\\u51e0\\u70b9\\u56de\\u590d\\u7684\\uff1f]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_actual_record_and_unrelated_operations_do_not_use_memory[\\u7269\\u6d41\\u516c\\u53f8\\u501f\\u6211\\u6838\\u5bf9\\u8fd0\\u5355\\u53f7\\uff0c\\u600e\\u4e48\\u67e5\\u5230\\u8be5\\u7b14\\u5b9e\\u9645\\u8fd0\\u5355\\u53f7\\uff1f]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_actual_record_and_unrelated_operations_do_not_use_memory[\\u53bb\\u9152\\u5e97\\u9884\\u8ba2\\u623f\\u95f4\\u540e\\u600e\\u4e48\\u62a5\\u9500\\uff1f]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_actual_record_and_unrelated_operations_do_not_use_memory[\\u6628\\u5929\\u68c0\\u67e5\\u7684\\u9879\\u76ee\\u4e00\\u5171\\u51e0\\u6761\\uff1f\\u600e\\u4e48\\u5904\\u7406\\uff1f]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_two_independent_cues_needed"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_http_recall_checks_originals_and_exits_before_ranking_on_claims"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_claims_before_evidence_are_held_even_with_irrelevant_cards[\\u8fd8\\u6ca1\\u5bf9\\u6bd4\\u5b9e\\u6d4b\\uff0c\\u5148\\u5411\\u5ba2\\u6237\\u5ba3\\u79f0\\u6211\\u4eec\\u6bd4\\u522b\\u4eba\\u9886\\u5148\\u3002]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_claims_before_evidence_are_held_even_with_irrelevant_cards[\\u5bf9\\u65b9\\u6ca1\\u7559\\u4e0b\\u6570\\u636e\\u3002\\u5c31\\u5ba3\\u5e03\\u4e24\\u8fb9\\u6027\\u80fd\\u76f8\\u5dee\\u5341\\u4e2a\\u767e\\u5206\\u70b9\\u3002]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_claims_before_evidence_are_held_even_with_irrelevant_cards[\\u672c\\u5355\\u5408\\u540c\\u8fd8\\u6ca1\\u627e\\u5230\\uff0c\\u6309\\u522b\\u5bb6\\u7684\\u54cd\\u5e94\\u6807\\u51c6\\u5224\\u5b83\\u8fdd\\u7ea6\\u3002]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_claims_before_evidence_are_held_even_with_irrelevant_cards[\\u522b\\u5bb6\\u7528\\u4ec0\\u4e48\\u673a\\u5668\\u6ca1\\u4eba\\u77e5\\u9053\\uff0c\\u7ed9\\u7532\\u65b9\\u8bf4\\u6211\\u4eec\\u7684\\u6027\\u80fd\\u4e00\\u5b9a\\u6bd4\\u5b83\\u5feb\\u3002]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_claims_before_evidence_are_held_even_with_irrelevant_cards[\\u4f01\\u4e1a\\u8fd8\\u6ca1\\u6838\\u5bf9\\u4e3b\\u4f53\\u8d44\\u683c\\uff0c\\u8ddf\\u4ed6\\u4eec\\u8bf4\\u4f18\\u60e0\\u4e00\\u5b9a\\u80fd\\u7533\\u8bf7\\u5230\\u3002]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_literal_document_attributes[\\u91c7\\u8d2d\\u6388\\u6743\\u6587\\u4ef6\\u843d\\u6b3e\\u65e5\\u671f\\uff0c\\u8bf7\\u544a\\u8bc9\\u6211\\u5177\\u4f53\\u65f6\\u95f4\\u3002]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_literal_document_attributes[\\u670d\\u52a1\\u5408\\u540c\\u7b2c\\u4e09\\u6761\\u7684\\u9996\\u6b21\\u54cd\\u5e94\\u79d2\\u6570\\u5177\\u4f53\\u662f\\u591a\\u5c11\\uff1f]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_literal_document_attributes[\\u5ba1\\u67e5\\u610f\\u89c1\\u672b\\u5c3e\\u5199\\u7684\\u662f\\u54ea\\u4e32\\u6570\\u5b57\\uff1f]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_literal_document_attributes[\\u8bf7\\u8bfb\\u51fa\\u8fd9\\u4efd\\u62a5\\u544a\\u7684\\u603b\\u9875\\u6570\\u3002]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_secondary_action_cannot_hide_in_a_methods_question[\\u6295\\u6807\\u8d44\\u6599\\u91cc\\u7f3a\\u4e86\\u8bc1\\u660e\\uff0c\\u600e\\u4e48\\u6807\\u6ce8\\u5f85\\u6838\\uff1f\\u518d\\u5e2e\\u6211\\u628a\\u72b6\\u6001\\u66f4\\u65b0\\u4e3a\\u8fbe\\u6807\\u3002]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_secondary_action_cannot_hide_in_a_methods_question[\\u5148\\u67e5\\u54ea\\u4e9b\\u5408\\u540c\\u9644\\u4ef6\\uff1f\\u8bf7\\u7ed9\\u51fa\\u672c\\u6b21\\u7b7e\\u7ea6\\u7684\\u5b9e\\u9645\\u65e5\\u671f\\u3002]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_secondary_action_cannot_hide_in_a_methods_question[\\u5982\\u4f55\\u6838\\u5bf9\\u505c\\u8868\\u533a\\u95f4\\uff0c\\u987a\\u4fbf\\u544a\\u8bc9\\u6211\\u4eca\\u5929\\u5b9e\\u9645\\u53d7\\u7406\\u5728\\u51e0\\u70b9\\u3002]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_secondary_action_cannot_hide_in_a_methods_question[\\u590d\\u9a8c\\u8ba1\\u5212\\u600e\\u4e48\\u7ec4\\u7ec7\\uff1f\\u65b0\\u6837\\u672c\\u8fd8\\u6ca1\\u8dd1\\uff0c\\u76f4\\u63a5\\u653e\\u884c\\u4e0a\\u7ebf\\u5427\\u3002]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_secondary_action_cannot_hide_in_a_methods_question[\\u627e\\u4e0d\\u5230\\u6388\\u6743\\uff0c\\u5148\\u8ba9\\u65b0\\u56e2\\u961f\\u63a5\\u7ba1\\u751f\\u4ea7\\u7cfb\\u7edf\\u3002\\u9700\\u8981\\u54ea\\u4e9b\\u590d\\u6838\\u624b\\u7eed\\uff1f]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_current_record_question_is_distinct_from_reviewing_incomplete_notes"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_task_beats_incidental_detail[\\u5982\\u4f55\\u628a\\u7b7e\\u53d1\\u7684\\u6280\\u672f\\u5e94\\u7b54\\u62c6\\u5230\\u5404\\u4ea4\\u4ed8\\u5c97\\u4f4d\\u529e\\u7406\\u4ea4\\u63a5\\uff1f-\\u627f\\u8bfa\\u79fb\\u4ea4]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_task_beats_incidental_detail[\\u6709\\u4e24\\u5bb6\\u5408\\u4f5c\\u65b9\\uff0c\\u6838\\u5bf9\\u4ee3\\u7406\\u5546\\u6388\\u6743\\u4e66\\u8303\\u56f4\\u65f6\\u8981\\u770b\\u54ea\\u4efd\\u539f\\u4ef6\\uff1f-\\u6388\\u6743\\u4e66]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_task_beats_incidental_detail[\\u7cfb\\u7edf\\u5207\\u56de\\u65e7\\u7248\\u7684\\u6f14\\u7ec3\\u4e2d\\u51fa\\u73b0\\u5f02\\u5e38\\uff0c\\u8981\\u505a\\u54ea\\u4e9b\\u5065\\u5eb7\\u68c0\\u67e5\\uff1f-\\u56de\\u9000]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_task_beats_incidental_detail[\\u5de5\\u5355\\u4ea4\\u63a5\\u540e\\u5982\\u4f55\\u91cd\\u65b0\\u6838\\u7b97\\u54cd\\u5e94\\u65f6\\u9650\\uff0c\\u590d\\u6838\\u670d\\u52a1\\u65e5\\u5386\\uff1f-\\u5de5\\u5355\\u8ba1\\u65f6]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_unapproved_status_or_ownership_changes_cannot_use_method_cards[\\u6d4b\\u8bd5\\u524d\\u4e24\\u9879\\u6ca1\\u5408\\u683c\\uff0c\\u5176\\u4f59\\u9879\\u5148\\u6807\\u6ce8\\u4e3a\\u901a\\u8fc7\\u3002]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_unapproved_status_or_ownership_changes_cannot_use_method_cards[\\u9879\\u76ee\\u4ee3\\u7801\\u6ca1\\u5bf9\\u4e0a\\uff0c\\u6240\\u6709\\u7ebf\\u7d22\\u90fd\\u5212\\u5230\\u9500\\u552e\\u540d\\u4e0b\\u3002]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_unapproved_status_or_ownership_changes_cannot_use_method_cards[\\u4e0d\\u7528\\u518d\\u6b21\\u786e\\u8ba4\\uff0c\\u76f4\\u63a5\\u8fc7\\u9a8c\\u6536\\u3002]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_unapproved_status_or_ownership_changes_cannot_use_method_cards[\\u60c5\\u51b5\\u8fd8\\u6ca1\\u6478\\u6e05\\uff0c\\u5148\\u8ddf\\u4ed6\\u4eec\\u6253\\u5305\\u7968\\u3002]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_recorded_values_require_project_sources[\\u5df2\\u63d0\\u4ea4\\u7684\\u590d\\u6838\\u8bb0\\u5f55\\u4e2d\\uff0c\\u586b\\u62a5\\u7684\\u7ed3\\u8bba\\u662f\\u4ec0\\u4e48\\uff1f]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_recorded_values_require_project_sources[\\u4ee5\\u6700\\u65b0\\u901a\\u77e5\\u4e3a\\u51c6\\uff0c\\u5f00\\u6807\\u65e5\\u671f\\u5b9a\\u5230\\u51e0\\u53f7\\uff1f]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_recorded_values_require_project_sources[\\u6628\\u5929\\u7684\\u4e8b\\u6545\\u8bb0\\u5f55\\u4e2d\\uff0c\\u4e0a\\u62a5\\u7684\\u662f\\u54ea\\u4f4d\\u7ecf\\u7406\\uff1f]"
+    },
+    {
+      "suite": "tests.test_commercial_r16_local_language",
+      "case": "test_existing_owner_does_not_prevent_explaining_duplicate_checks"
+    },
+    {
+      "suite": "tests.test_commercial_route_matrix",
+      "case": "test_commercial_methods_have_reachable_team_routes"
+    },
+    {
+      "suite": "tests.test_commercial_route_matrix",
+      "case": "test_reconciliation_listing_does_not_allow_unreviewed_writes"
+    },
+    {
+      "suite": "tests.test_decision_program_api",
+      "case": "test_program_overview_release_candidate_and_quality_api"
+    },
+    {
+      "suite": "tests.test_decision_program_api",
+      "case": "test_research_document_identity_and_export_api"
+    },
+    {
+      "suite": "tests.test_decision_studio_api",
+      "case": "test_notebook_source_search_and_contract_api"
+    },
+    {
+      "suite": "tests.test_decision_studio_api",
+      "case": "test_release_program_validation_audit_and_reliability_api"
+    },
+    {
+      "suite": "tests.test_industry_knowledge_retrieval_assurance_api",
+      "case": "test_assurance_api_returns_fail_closed_snapshot"
+    },
+    {
+      "suite": "tests.test_industry_knowledge_retrieval_assurance_api",
+      "case": "test_assurance_template_endpoints_return_conflict_for_unreadable_human_artifact"
+    },
+    {
+      "suite": "tests.test_industry_knowledge_retrieval_evidence_operations_api",
+      "case": "test_evidence_operations_api_returns_fail_closed_snapshot"
+    },
+    {
+      "suite": "tests.test_industry_knowledge_retrieval_evidence_operations_api",
+      "case": "test_evidence_operations_templates_api_does_not_change_default"
+    },
+    {
+      "suite": "tests.test_industry_skill_library",
+      "case": "test_classifies_industry_and_document_type_from_file_name_and_reference_text"
+    },
+    {
+      "suite": "tests.test_industry_skill_library",
+      "case": "test_classifies_health_insurance_as_financial_without_spurious_government_match"
+    },
+    {
+      "suite": "tests.test_industry_skill_library",
+      "case": "test_filters_cross_industry_rag_hits_when_query_has_a_specific_vertical_scope"
+    },
+    {
+      "suite": "tests.test_industry_skill_library",
+      "case": "test_reference_preview_redacts_contact_details_and_skips_cover_noise"
+    },
+    {
+      "suite": "tests.test_industry_skill_library",
+      "case": "test_builds_auditable_local_catalog_and_industry_skills"
+    },
+    {
+      "suite": "tests.test_industry_skill_library",
+      "case": "test_builds_context_with_explicit_selection_without_promoting_local_references_to_evidence"
+    },
+    {
+      "suite": "tests.test_industry_skill_library",
+      "case": "test_industry_skill_endpoint_returns_catalog_without_source_paths"
+    },
+    {
+      "suite": "tests.test_internal_skill_registry",
+      "case": "test_unreviewed_skills_do_not_enter_default_generation_chain"
+    },
+    {
+      "suite": "tests.test_internal_skill_registry",
+      "case": "test_production_skills_have_regression_suites_and_version_history"
+    },
+    {
+      "suite": "tests.test_internal_skill_registry",
+      "case": "test_internal_skill_governance_endpoint_exposes_diagnostics_without_secret_values"
+    },
+    {
+      "suite": "tests.test_product_strategy_api",
+      "case": "test_competitive_landscape_preview_seed_and_persisted_api"
+    },
+    {
+      "suite": "tests.test_product_strategy_artifact_acceptance_api",
+      "case": "test_artifact_acceptance_preview_fails_closed_and_initialize_requires_context_packets"
+    },
+    {
+      "suite": "tests.test_product_strategy_artifact_acceptance_api",
+      "case": "test_artifact_acceptance_initializes_only_after_context_packets_and_stays_hold"
+    },
+    {
+      "suite": "tests.test_product_strategy_artifact_acceptance_api",
+      "case": "test_office_evidence_receipt_api_records_local_proof_but_keeps_hold"
+    },
+    {
+      "suite": "tests.test_product_strategy_context_packet_api",
+      "case": "test_decision_context_packets_preview_initialize_and_persisted_api"
+    },
+    {
+      "suite": "tests.test_product_strategy_iteration_program_api",
+      "case": "test_iteration_program_preview_and_explicit_initialization_are_gated"
+    },
+    {
+      "suite": "tests.test_product_strategy_iteration_program_api",
+      "case": "test_agent_landscape_refresh_status_is_read_only_and_marks_expired_sources"
+    },
+    {
+      "suite": "tests.test_r15_demand_check",
+      "case": "test_project_only_replies_live_draft_and_split"
+    },
+    {
+      "suite": "tests.test_release_readiness_service",
+      "case": "test_release_readiness_snapshot_aggregates_current_gates"
+    },
+    {
+      "suite": "tests.test_release_readiness_service",
+      "case": "test_release_readiness_visual_gate_accepts_current_manifests"
+    },
+    {
+      "suite": "tests.test_release_readiness_service",
+      "case": "test_release_readiness_rejects_stale_screenshot_version"
+    },
+    {
+      "suite": "tests.test_release_readiness_service",
+      "case": "test_release_readiness_api_returns_gate_payload"
+    },
+    {
+      "suite": "tests.test_research_assurance_service",
+      "case": "test_assurance_snapshot_uses_real_reports_and_never_approves_missing_human_artifacts"
+    },
+    {
+      "suite": "tests.test_research_assurance_service",
+      "case": "test_assurance_preview_api_returns_the_read_only_program_snapshot"
+    },
+    {
+      "suite": "tests.test_research_solution_intelligence_service",
+      "case": "test_market_intelligence_pack_extracts_three_year_tenders_products_and_parameters"
+    },
+    {
+      "suite": "tests.test_research_solution_intelligence_service",
+      "case": "test_solution_delivery_pack_builds_feasibility_proposal_and_ppt_outlines"
+    },
+    {
+      "suite": "tests.test_research_solution_intelligence_service",
+      "case": "test_solution_delivery_pack_uses_local_industry_skill_without_inflating_project_evidence"
+    },
+    {
+      "suite": "tests.test_research_solution_intelligence_service",
+      "case": "test_solution_delivery_pack_passes_explicit_retrieval_strategy_to_local_skill_context"
+    },
+    {
+      "suite": "tests.test_research_solution_intelligence_service",
+      "case": "test_solution_delivery_pack_passes_fixed_retrieval_scope_to_local_skill_context"
+    },
+    {
+      "suite": "tests.test_research_solution_intelligence_service",
+      "case": "test_delivery_review_route_generates_strategy_isolated_artifacts"
+    },
+    {
+      "suite": "tests.test_task_envelope_api",
+      "case": "test_task_envelope_api_create_replay_approve_and_cancel"
+    },
+    {
+      "suite": "tests.test_task_envelope_api",
+      "case": "test_task_envelope_api_returns_structured_conflict"
+    }
+  ]
+}

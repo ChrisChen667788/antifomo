@@ -24,8 +24,10 @@
 
 ## 工程复验
 
+[首次 Linux 检查](https://github.com/ChrisChen667788/antifomo/actions/runs/49735929122)新装了与原生包不同的框架和测试依赖，出现 39 项失败与 1 项清理错误。最小复现实验显示 pytest 9.2.0 无法正确恢复动态 State 属性，导致后续用例丢失共享运行时，清理中断还会让团队模式继续生效。FastAPI 0.168.1 的新路由包装也导致原路由清单断言失败。现将请求、数据层及测试核心依赖固定到本地通过的版本。未修改权限校验，未排除失败用例。最终[同进程复测](ordered.json)按文件名顺序运行 25 个文件，141 项通过，其中包括原失败文件及相关前置状态。此组与完整回归重叠。云端复验请查看[该分支最新任务](https://github.com/ChrisChen667788/antifomo/actions/workflows/commercial-workbench.yml?query=branch%3Acommercial-workbench)。
+
 最终后端 1,438 项、前端 378 项、监测与公开网址 9 项全部通过，生产构建通过。测试前后 1,590 个源文件与配置的摘要相同。首次联测发现采购网解析器版本断言仍为 v1，已按来源区分 v1 与 v2 并重跑。静态检查无错误，本地历史影片制作目录有 5 条警告，未纳入分发。
 
 - [商业回归回执](release.json)记录源文件摘要、前端测试、生产构建、分组后端测试与排除项。在隔离环境运行 `npm run check:commercial`，需要 Node 22、Python 3.11、测试专用 PostgreSQL、中文字体与文档转换工具。数据库仅用空白测试实例。未执行公众号、桌面鼠标或连续 24 小时测试。
-- [隔离安装](install.json)和[恢复回退](recover.json)验证原生包。空库、恢复、回退三条路径各 7/7，均检查签发件与撤权。原生候选 SHA-256 为 `31a9232d87a1ada8de5aaa88b1afd6a935fa52645ce5f6888b7487d97e5d3235`，共 1,720 个文件。打包命令为 `python3.11 scripts/r15_handoff.py pack /tmp/Anti-FOMO-commercial-native-2.163.3.zip --version 2.163.3`。生成与部署说明见[交接手册](../handoff.md)，使用本版文件及其实际摘要。
+- [隔离安装](install.json)和[恢复回退](recover.json)验证原生包。空库、恢复、回退三条路径各 7/7，均检查签发件与撤权。原生候选 SHA-256 为 `cef16c0636534af892b6d72a18fec37eaa561cd69518645ebc76683222bc76ce`，共 1,720 个文件。打包命令为 `python3.11 scripts/r15_handoff.py pack /tmp/Anti-FOMO-commercial-native-2.163.3.zip --version 2.163.3`。生成与部署说明见[交接手册](../handoff.md)，使用本版文件及其实际摘要。
 - 这是源码和隔离工程验证。独立人员部署、真实新人通过率、目标环境容量与生产验收仍未确认。后续应单独测试售前多轮答疑、不同标包的时间归属、设备搭售软件的渠道适配，并用下一批从未参与调词的公告跟踪漏报。
