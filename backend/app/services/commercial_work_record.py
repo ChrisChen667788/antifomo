@@ -71,6 +71,7 @@ def write(
     expected,
     create_data: Callable,
     role="reviewer",
+    skill_target=None,
 ):
     """Build the revision and its related writes within one transaction, replay a successful request."""
     require_role(db, space_id, actor, role)
@@ -80,7 +81,13 @@ def write(
         WorkRecord.object_key == object_key,
         WorkRecord.opportunity_id == opportunity_id,
     )
-    fingerprint = digest(command.model_dump(mode="json"))
+    body = command.model_dump(mode="json")
+    for key in ("brief", "skill_ref"):
+        if body.get(key) is None:
+            body.pop(key, None)
+    if skill_target is not None and "skill_ref" in body:
+        body["skill_target"] = str(skill_target)
+    fingerprint = digest(body)
 
     def prior(record):
         if record is None:
@@ -139,6 +146,9 @@ def write(
             data=data,
         )
         db.add(event)
+        if body.get("skill_ref") or kind == "r12_bid_book":
+            from app.services.commercial_skill_use import register
+            register(db, actor, record, command, data, expected + 1, fingerprint, skill_target)
         db.commit()
         return output(record, event)
     except IntegrityError:

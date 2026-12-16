@@ -1,4 +1,6 @@
 "use client";
+import { DemandSubmission } from "./demand-events";
+import { RenewalResults } from "./renewal-results";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CommercialApiError, commercialRequest } from "@/lib/api/commercial";
 import { projectPath, sendJSON } from "@/lib/api/commercial-project";
@@ -123,6 +125,7 @@ const states: Record<string, string> = {
   closed_on_time: "按时关闭",
   paused: "按约暂停",
   running: "计时中",
+  review: "计时依据待核",
   no_future_window: "后续无可排工作时段",
 };
 const ops: Record<string, string> = { at_least: "≥", at_most: "≤", equal: "=" };
@@ -699,6 +702,7 @@ function BoardView(props: ProjectProps) {
       )}
       {board && tab !== "metrics" && (
         <>
+          {tab === "renewal" && <RenewalResults props={props} />}
           {tab === "renewal" && (
             <p>
               当前商机可见的续约与扩展候选 · 待接 {board.funnel.proposed} ·
@@ -791,6 +795,7 @@ function BoardView(props: ProjectProps) {
           )}
           {c && (
             <div key={c.id + ":" + tab}>
+              {tab === "sla" && <DemandSubmission props={props} kind="service_case" id={c.id} revision={c.revision} />}
               <p className="cu-meta">当前工单修订 {c.revision}</p>
               {tab === "sla" && (
                 <>

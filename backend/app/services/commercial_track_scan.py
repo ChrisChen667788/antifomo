@@ -1,6 +1,7 @@
 """Bounded, resumable polling of registered notice columns using the existing source lease."""
 
 import re
+from datetime import timedelta
 from functools import partial
 from itertools import takewhile
 from xml.etree import ElementTree
@@ -52,7 +53,11 @@ def granted_cursor(cursor, config):
             pending.append([approved, kind])
     overlap = granted_url(cursor.get("overlap"), config)
     size = cursor.get("overlap_bytes")
+    times = cursor.get("queued_at") or {}
+    retries = cursor.get("retry_at") or {}
     return {
+        "queued_at": {u: times[u] for u, _ in pending if u in times},
+        "retry_at": {u: retries[u] for u, _ in pending if u in retries},
         "pending": pending,
         "visited_pages": [valid for url in cursor.get("visited_pages", []) if (valid := granted_url(url, config))],
         "overlap": overlap,
@@ -71,7 +76,7 @@ def previous_cursor(db, source, track_id):
             CommercialRun.input_payload["source_revision"].as_integer() == source.revision,
             CommercialRun.input_payload["track_id"].as_string() == track_id,
         )
-        .order_by(CommercialRun.created_at.desc())
+        .order_by(CommercialRun.created_at.desc(), CommercialRun.id.desc())
         .limit(1)
     )
     previous = db.scalar(query)
@@ -86,12 +91,21 @@ def scan(ctx, stage_input, transport):
         transport = partial(transport, robots_cache={})
     old = granted_cursor(req.get("track_cursor"), cfg) or {}
     pending = list(old.get("pending", [[entry, "entry"]]))
+    queued_at = old.get("queued_at", {})
+    retry_at = old.get("retry_at", {})
+    start = intel.now().isoformat()
+    for url, _ in pending:
+        queued_at.setdefault(url, start)
+    # Keep stable order for equally old notices. Explicit retry dates never
+    # bypass the live source cadence checked at queue reservation.
+    pending.sort(key=lambda pair: (retry_at.get(pair[0], ""), queued_at[pair[0]]))
     overlap_size = old.get("overlap_bytes")
     overlap = old.get("overlap") if cfg["max_items"] > 1 and overlap_size is not None else None
     last_detail = None
     last_size = None
     seen, visited_pages = set(), set(old.get("visited_pages", []))
     docs, review = [], []
+    deferred = []
     pages = total = 0
     while (pending or overlap) and total < cfg["max_bytes"] and len(docs) < cfg["max_items"]:
         # Drain newly discovered pages before spending remaining bytes or requests on a replay.
@@ -103,6 +117,8 @@ def scan(ctx, stage_input, transport):
             overlap = None
         else:
             url, kind = pending[0]
+            if retry_at.get(url, "") > start:
+                break
         if len(seen) >= cfg["max_items"] + cfg["max_pages"]:
             break
         if kind != "detail" and pages >= cfg["max_pages"]:
@@ -158,9 +174,10 @@ def scan(ctx, stage_input, transport):
                     continue
                 pair = [approved, target_kind]
                 if approved not in seen and approved not in visited_pages and pair not in pending:
-                    if len(pending) >= 1000:
+                    if len(pending) + len(deferred) >= 1000:
                         raise ValueError("source_cursor_capacity_exceeded")
                     pending.append(pair)
+                    queued_at.setdefault(approved, intel.now().isoformat())
         except (ValueError, HTTPException, ElementTree.ParseError) as exc:
             reason = str(exc) if not isinstance(exc, HTTPException) else "source_scope_changed"
             reason = reason if re.fullmatch(r"[a-z0-9_]{1,100}", reason) else "source_parse_failed"
@@ -174,13 +191,24 @@ def scan(ctx, stage_input, transport):
                 # This page exceeded a full fresh window. Keep its authorized review reference
                 # and process the next notice as soon as any byte/request budget remains.
                 continue
+            # The failing detail is retained once. Never continue past a
+            # source-wide throttle, denial or site failure.
+            if not replay and kind == "detail" and reason in {
+                "source_timeout", "source_parse_failed", "source_detail_failed", "source_http_404"
+            }:
+                deferred.append([url, kind])
+                retry_at[url] = (intel.now() + timedelta(minutes=cfg.get("interval_minutes", 5))).isoformat()
+                continue
             # Transport or site failures stop this origin; retry this URL, keeping completed material.
             if not replay:
                 pending.insert(0, [url, kind])
             break
+    pending.extend(deferred)
     cursor = None
     if pending:
         cursor = {
+            "queued_at": {u: queued_at[u] for u, _ in pending},
+            "retry_at": {u: retry_at[u] for u, _ in pending if u in retry_at},
             "pending": pending,
             "visited_pages": sorted(visited_pages)[-256:],
             "overlap": last_detail,
@@ -192,8 +220,8 @@ def scan(ctx, stage_input, transport):
         "keywords": keywords,
         "review": review,
         "cursor": cursor,
-        "status": ("partial" if docs or old else "failed")
+        "status": ("partial" if docs or old or deferred else "failed")
         if review
         else ("success" if docs or cursor else "empty"),
-        "error_code": review[0]["error_code"] if review else None,
+        "error_code": review[-1]["error_code"] if review else None,
     }

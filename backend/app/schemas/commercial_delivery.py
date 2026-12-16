@@ -1,6 +1,7 @@
 from typing import Literal
 from uuid import UUID
 from pydantic import AwareDatetime, Field, model_validator
+from app.schemas.commercial_skill_use import Pin
 from app.schemas.commercial_workspace import StrictModel
 from app.schemas.commercial_business import EvidenceRef
 from app.schemas.commercial_bid import Amendment
@@ -25,14 +26,48 @@ class BidPin(StrictModel):
     row_id: UUID
 
 
+class SignedPin(StrictModel):
+    bid_id: UUID
+    bid_revision: int = Field(ge=1)
+    book_revision: int = Field(ge=1)
+    receipt_id: UUID
+    section_id: UUID
+    criterion_id: UUID
+
+
+class MetricPlan(StrictModel):
+    metric: str = Field(min_length=1, max_length=160, pattern=r"\S")
+    threshold: float = Field(allow_inf_nan=False)
+    unit: str = Field(min_length=1, max_length=60, pattern=r"\S")
+    comparison: Literal["at_least", "at_most", "equal"]
+    statistic: Literal["peak", "mean", "p95", "count", "ratio"]
+    baseline: str = Field(min_length=1, max_length=500, pattern=r"\S")
+    environment: str = Field(min_length=1, max_length=500, pattern=r"\S")
+    sample: str = Field(min_length=1, max_length=500, pattern=r"\S")
+
+
+class SignedCommitment(Amendment):
+    measurement: MetricPlan | None = None
+    expected_sha256: str | None = Field(default=None, pattern="^[a-f0-9]{64}$")
+    source: SignedPin
+    owner_id: UUID
+    acceptance_criteria: str = Field(min_length=1, max_length=3000)
+    audience: Literal["internal", "customer"] = "internal"
+
+
+class ExcludeSigned(Amendment):
+    reason: str = Field(min_length=1, max_length=2000, pattern=r"\S")
+
+
 class Handoff(Amendment):
+    measurement: MetricPlan | None = None
     title: str = Field(min_length=1, max_length=240)
     deliverable: str = Field(min_length=1, max_length=4000)
     owner_id: UUID
     prerequisites: str = Field(default="", max_length=3000)
     exclusions: str = Field(default="", max_length=3000)
     acceptance_criteria: str = Field(min_length=1, max_length=3000)
-    source: AnswerPin | BidPin
+    source: AnswerPin | BidPin | SignedPin
     source_quote: str = Field(default="", max_length=2000)
     audience: Literal["internal", "customer"] = "internal"
     milestone: str = Field(default="", max_length=240)
@@ -40,15 +75,39 @@ class Handoff(Amendment):
 
 
 class Review(Amendment):
+    skill_ref: Pin | None = None
     decision: Literal["accept", "approve", "return"]
     reason: str = Field(min_length=1, max_length=2000)
 
 
 class Change(Amendment):
+    effort_days: float = Field(default=0, ge=0, allow_inf_nan=False)
+    additional_cost: float = Field(default=0, ge=0, allow_inf_nan=False)
+    delay_days: int = Field(default=0, ge=0)
+    dependencies: str = Field(default="", max_length=1000)
+    acceptance_impact: str = Field(default="", max_length=1000)
+    scope_record_id: UUID | None = None
     item_id: UUID
     field: Literal["deliverable", "prerequisites", "exclusions", "acceptance_criteria", "milestone"]
     new_value: str = Field(min_length=1, max_length=4000)
     impact: str = Field(min_length=1, max_length=2000)
+
+
+class ConfirmChange(Amendment):
+    item_revision: int = Field(ge=1)
+    signer_name: str = Field(min_length=1, max_length=160, pattern=r"\S")
+    attachment_id: UUID
+    quote: str = Field(min_length=1, max_length=4000, pattern=r"\S")
+    confirmed_at: AwareDatetime
+    measurement: MetricPlan | None = None
+
+
+class SiteMeasurement(Amendment):
+    observed_value: float = Field(allow_inf_nan=False)
+    statistic: Literal["peak", "mean", "p95", "count", "ratio"]
+    environment: str = Field(min_length=1, max_length=500, pattern=r"\S")
+    sample: str = Field(min_length=1, max_length=500, pattern=r"\S")
+    evidence: EvidenceRef | None = None
 
 
 class FieldMetric(StrictModel):

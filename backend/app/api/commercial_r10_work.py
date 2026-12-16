@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Query
-from pydantic import Field, model_serializer, model_validator
+from pydantic import AwareDatetime, Field, model_serializer, model_validator
 
 from app.api.commercial_r8_radar import Actor, DB
 from app.schemas.commercial_workspace import StrictModel
@@ -99,3 +99,43 @@ def detail(sid: UUID, signal_id: UUID, db: DB, actor: Actor):
 @router.post("/signals/{signal_id}/actions")
 def act(sid: UUID, signal_id: UUID, cmd: RadarAction, db: DB, actor: Actor):
     return work.act(db, actor, sid, signal_id, cmd)
+
+
+class MatchCommand(StrictModel):
+    action: Literal["reuse", "link", "verify"]
+    account_id: UUID
+    opportunity_id: UUID | None = None
+    lot_id: str | None = Field(default=None, max_length=80)
+    token: str = Field(pattern="^[0-9a-f]{64}$")
+    expected_revision: int = Field(ge=0)
+    idempotency_key: str = Field(min_length=1, max_length=120)
+
+
+@router.post("/signals/{signal_id}/match")
+def match(sid: UUID, signal_id: UUID, cmd: MatchCommand, db: DB, actor: Actor):
+    from app.services.commercial_claim_match import verify
+    return verify(db, actor, sid, signal_id, cmd)
+
+
+class DispatchCommand(StrictModel):
+    action: Literal["dispatch", "accept", "return", "defer", "withdraw", "abandon", "reassign", "confirm_customer", "realign", "reclaim"]
+    role: Literal["sales", "presales"]
+    lot_id: str | None = Field(default=None, max_length=80)
+    assignee_id: UUID | None = None
+    due_at: AwareDatetime | None = None
+    expected_revision: int = Field(ge=0)
+    match_revision: int | None = Field(default=None, ge=1)
+    owner_revision: int = Field(ge=0)
+    note: str = Field(default="", max_length=1000)
+    purpose: str = Field(default="", max_length=400)
+    customer_todo: str = Field(default="", max_length=400)
+    next_contact: str = Field(default="", max_length=400)
+    hypothesis: str = Field(default="", max_length=400)
+    deliverable: str = Field(default="", max_length=400)
+    idempotency_key: str = Field(min_length=1, max_length=120)
+
+
+@router.post("/signals/{signal_id}/assignments")
+def dispatch(sid: UUID, signal_id: UUID, cmd: DispatchCommand, db: DB, actor: Actor):
+    from app.services.commercial_claim_pair import dispatch
+    return dispatch(db, actor, sid, signal_id, cmd)

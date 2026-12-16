@@ -1,0 +1,178 @@
+{
+  "synthetic_time": true,
+  "people_minutes_per_notice": 4,
+  "hourly_CNY": 120,
+  "groups": {
+    "all": {
+      "counts": {
+        "invalid": 161,
+        "valid": 15,
+        "uncertain": 16,
+        "expired": 25,
+        "intent": 1,
+        "policy": 9
+      },
+      "old": {
+        "TP": 3,
+        "FP": 1,
+        "FN": 12,
+        "TN": 160,
+        "comparable": 176,
+        "precision_pct": 75.0,
+        "false_discovery_pct": 25.0,
+        "false_positive_pct": 0.62,
+        "miss_pct": 80.0,
+        "queue": 5,
+        "outside_comparison": 1,
+        "minutes": 20,
+        "CNY": 40.0,
+        "CNY_per_valid": 13.33
+      },
+      "frozen": {
+        "TP": 14,
+        "FP": 2,
+        "FN": 1,
+        "TN": 159,
+        "comparable": 176,
+        "precision_pct": 87.5,
+        "false_discovery_pct": 12.5,
+        "false_positive_pct": 1.24,
+        "miss_pct": 6.67,
+        "queue": 17,
+        "outside_comparison": 1,
+        "minutes": 68,
+        "CNY": 136.0,
+        "CNY_per_valid": 9.71
+      },
+      "new": {
+        "TP": 15,
+        "FP": 2,
+        "FN": 0,
+        "TN": 159,
+        "comparable": 176,
+        "precision_pct": 88.24,
+        "false_discovery_pct": 11.76,
+        "false_positive_pct": 1.24,
+        "miss_pct": 0.0,
+        "queue": 18,
+        "outside_comparison": 1,
+        "minutes": 72,
+        "CNY": 144.0,
+        "CNY_per_valid": 9.6
+      }
+    },
+    "unseen": {
+      "counts": {
+        "invalid": 28,
+        "uncertain": 4,
+        "valid": 2
+      },
+      "old": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 2,
+        "TN": 28,
+        "comparable": 30,
+        "precision_pct": null,
+        "false_discovery_pct": null,
+        "false_positive_pct": 0.0,
+        "miss_pct": 100.0,
+        "queue": 0,
+        "outside_comparison": 0,
+        "minutes": 0,
+        "CNY": 0.0,
+        "CNY_per_valid": null
+      },
+      "frozen": {
+        "TP": 1,
+        "FP": 0,
+        "FN": 1,
+        "TN": 28,
+        "comparable": 30,
+        "precision_pct": 100.0,
+        "false_discovery_pct": 0.0,
+        "false_positive_pct": 0.0,
+        "miss_pct": 50.0,
+        "queue": 2,
+        "outside_comparison": 1,
+        "minutes": 8,
+        "CNY": 16.0,
+        "CNY_per_valid": 16.0
+      },
+      "new": {
+        "TP": 2,
+        "FP": 0,
+        "FN": 0,
+        "TN": 28,
+        "comparable": 30,
+        "precision_pct": 100.0,
+        "false_discovery_pct": 0.0,
+        "false_positive_pct": 0.0,
+        "miss_pct": 0.0,
+        "queue": 3,
+        "outside_comparison": 1,
+        "minutes": 12,
+        "CNY": 24.0,
+        "CNY_per_valid": 12.0
+      }
+    },
+    "earlier": {
+      "counts": {
+        "invalid": 133,
+        "valid": 13,
+        "uncertain": 12,
+        "expired": 25,
+        "intent": 1,
+        "policy": 9
+      },
+      "old": {
+        "TP": 3,
+        "FP": 1,
+        "FN": 10,
+        "TN": 132,
+        "comparable": 146,
+        "precision_pct": 75.0,
+        "false_discovery_pct": 25.0,
+        "false_positive_pct": 0.75,
+        "miss_pct": 76.92,
+        "queue": 5,
+        "outside_comparison": 1,
+        "minutes": 20,
+        "CNY": 40.0,
+        "CNY_per_valid": 13.33
+      },
+      "frozen": {
+        "TP": 13,
+        "FP": 2,
+        "FN": 0,
+        "TN": 131,
+        "comparable": 146,
+        "precision_pct": 86.67,
+        "false_discovery_pct": 13.33,
+        "false_positive_pct": 1.5,
+        "miss_pct": 0.0,
+        "queue": 15,
+        "outside_comparison": 0,
+        "minutes": 60,
+        "CNY": 120.0,
+        "CNY_per_valid": 9.23
+      },
+      "new": {
+        "TP": 13,
+        "FP": 2,
+        "FN": 0,
+        "TN": 131,
+        "comparable": 146,
+        "precision_pct": 86.67,
+        "false_discovery_pct": 13.33,
+        "false_positive_pct": 1.5,
+        "miss_pct": 0.0,
+        "queue": 15,
+        "outside_comparison": 0,
+        "minutes": 60,
+        "CNY": 120.0,
+        "CNY_per_valid": 9.23
+      }
+    }
+  }
+}

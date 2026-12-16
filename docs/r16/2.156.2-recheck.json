@@ -1,0 +1,121 @@
+{
+  "mode": "empty",
+  "archive_sha256": "3a7a84e6e5bb2149aeb89ab99c2707c41fca15fad50ae59e0c952495ecd27701",
+  "scope": "isolated_engineering",
+  "independent_operator": false,
+  "release_approved": false,
+  "ok": true,
+  "durations_ms": {
+    "archive": 586.877,
+    "preflight": 183.773,
+    "empty_install": 6542.38,
+    "empty": 46792.849
+  },
+  "stage": "complete",
+  "environment": {
+    "checks": {
+      "python_3_11": true,
+      "tool_soffice": true,
+      "tool_pdftotext": true,
+      "tool_pdffonts": true,
+      "tool_pdftoppm": true,
+      "tool_node": true,
+      "tool_npm": true,
+      "node_22": true,
+      "npm_lock": true,
+      "native_only": true,
+      "font_pair": true,
+      "locked_wheels": true
+    },
+    "missing_wheels": [],
+    "ok": true,
+    "build_digest": "9055ea5f945c760de5670a9e8880bb77125e3eb6de5082a2b449d0ea108d8e56",
+    "schema_revision": "20261213_0052",
+    "version": "2.156.2",
+    "file_count": 1647
+  },
+  "empty": {
+    "steps": [
+      {
+        "step_id": "claim",
+        "operator_role": "sales",
+        "result": "passed",
+        "help_count": 0,
+        "manual_repairs": 0,
+        "expected_digest": "ad26f267d7084560805111f165d78aab713f360efb0e4f8bb028c8f6b19e2c71",
+        "actual_digest": "ad26f267d7084560805111f165d78aab713f360efb0e4f8bb028c8f6b19e2c71",
+        "duplicates_blocked": 1
+      },
+      {
+        "step_id": "check_lot",
+        "operator_role": "sa",
+        "result": "passed",
+        "help_count": 0,
+        "manual_repairs": 0,
+        "expected_digest": "b64e3448a83a5b86466465080361c1a7e1157a27ddccd4b68069cb18caffb74a",
+        "actual_digest": "b64e3448a83a5b86466465080361c1a7e1157a27ddccd4b68069cb18caffb74a",
+        "separate_sources": true
+      },
+      {
+        "step_id": "create_card",
+        "operator_role": "sa",
+        "result": "passed",
+        "help_count": 0,
+        "manual_repairs": 0,
+        "expected_digest": "62297cceeead1a8ae5d003580c8cb34140724c1d2dacc61ffe717bd94f56e570",
+        "actual_digest": "62297cceeead1a8ae5d003580c8cb34140724c1d2dacc61ffe717bd94f56e570",
+        "card_id": "a20a8191-00b5-4415-a6ac-02cf3e8d1ea0"
+      },
+      {
+        "step_id": "independent_review",
+        "operator_role": "sales",
+        "result": "passed",
+        "help_count": 0,
+        "manual_repairs": 0,
+        "expected_digest": "8a556618e563b11e40b3bdf136979e2f0d0c3963b671e1aaeaab879b6b038dcb",
+        "actual_digest": "8a556618e563b11e40b3bdf136979e2f0d0c3963b671e1aaeaab879b6b038dcb",
+        "self_approval_denied": true,
+        "original_checked": true
+      },
+      {
+        "step_id": "issue_word_pdf",
+        "operator_role": "sa+sales",
+        "result": "passed",
+        "help_count": 0,
+        "manual_repairs": 0,
+        "expected_digest": "844df275c3dbe98bad68f85431c392e25c66cbfafb3e21a6133315b12592a9a2",
+        "actual_digest": "844df275c3dbe98bad68f85431c392e25c66cbfafb3e21a6133315b12592a9a2",
+        "version": 5,
+        "revoked_statuses": [
+          403,
+          403
+        ],
+        "pages": 1,
+        "visible_chinese_word_boxes": 8
+      },
+      {
+        "step_id": "delivery_accept",
+        "operator_role": "delivery",
+        "result": "passed",
+        "help_count": 0,
+        "manual_repairs": 0,
+        "expected_digest": "aec4a2d8efecf894f21864b70e895dcbdbe1917be08fd422a29b8847632f005b",
+        "actual_digest": "aec4a2d8efecf894f21864b70e895dcbdbe1917be08fd422a29b8847632f005b",
+        "accepted_items": 1
+      },
+      {
+        "step_id": "service_first_response",
+        "operator_role": "service",
+        "result": "passed",
+        "help_count": 0,
+        "manual_repairs": 0,
+        "expected_digest": "e04390da551750f10ce9e19bfaf5a04321e40317738ec499f0a89e1a6ed9aaa0",
+        "actual_digest": "e04390da551750f10ce9e19bfaf5a04321e40317738ec499f0a89e1a6ed9aaa0",
+        "response_count": 1
+      }
+    ],
+    "external_calls": 0,
+    "revoked_downloads": 0,
+    "approved_downloads": 2
+  }
+}

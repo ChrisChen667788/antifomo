@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { commercialRequest } from "@/lib/api/commercial";
 import { projectPath, sendJSON } from "@/lib/api/commercial-project";
 import type { ProjectProps } from "./project-tools";
+import { SuccessPeriod } from "./success-period";
 import { ProjectForm, type ProjectField } from "./project-form";
 import { canReview, Field, fieldClass, Notice, secondaryClass } from "./ui";
 import { useCommercialAction, useIdempotency } from "./use-commercial-action";
@@ -211,6 +212,7 @@ function PlanView({
           {row.source.current_revision} 版
         </p>
       </header>
+      <SuccessPeriod props={props} planId={row.id} today={row.today} />
       <dl className="grid gap-3 sm:grid-cols-3">
         <div>
           <dt>服务承诺</dt>

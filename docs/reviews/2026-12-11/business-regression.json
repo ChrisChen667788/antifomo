@@ -1,0 +1,194 @@
+{
+  "review_date": "2026-12-11",
+  "source_commit": "639e1c3b2382ba3506b5d275be9c1be42994a088",
+  "evidence_scope": "商业业务后端自动化回归（隔离夹具）；工时、客户签收、真实岗位采用与 ROI 须另有现场证据。用例按 backend 目录起算。",
+  "completed_run": {
+    "source_file": "af-field-review-dec11-complete.xml",
+    "source_sha256": "96ef33b2f84011363b022f78ecf4da2d97423657141291e15530f4edb7797b0f",
+    "started_at": "2026-12-11T15:45:15.111929+08:00",
+    "elapsed_seconds": 46.101,
+    "tests": 29,
+    "passed": 29,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "test_cases": [
+    {
+      "nodeid": "tests/test_commercial_r7_sales.py::test_230_role_specific_gap_creates_exactly_one_owned_action",
+      "outcome": "passed",
+      "seconds": 1.976
+    },
+    {
+      "nodeid": "tests/test_commercial_r7_sales.py::test_231_verified_competitor_scope_expiry_revocation_and_pending_claim",
+      "outcome": "passed",
+      "seconds": 1.969
+    },
+    {
+      "nodeid": "tests/test_commercial_r7_sales.py::test_232_four_independent_roles_decision_reconciliation_and_assignment",
+      "outcome": "passed",
+      "seconds": 1.269
+    },
+    {
+      "nodeid": "tests/test_commercial_r7_outcomes.py::test_v236_owner_report_rechecks_access_environment_and_denominators",
+      "outcome": "passed",
+      "seconds": 1.359
+    },
+    {
+      "nodeid": "tests/test_commercial_r8_portfolio.py::test_pipeline_uses_one_business_date_for_display_and_due_status_across_midnight",
+      "outcome": "passed",
+      "seconds": 1.652
+    },
+    {
+      "nodeid": "tests/test_commercial_r8_portfolio.py::test_narrowed_url_hides_deal_demand_and_historical_checkpoint_but_keeps_permitted_column",
+      "outcome": "passed",
+      "seconds": 2.026
+    },
+    {
+      "nodeid": "tests/test_commercial_r8_portfolio.py::test_demand_counts_distinct_customers_pins_decisions_and_rechecks_basis",
+      "outcome": "passed",
+      "seconds": 1.838
+    },
+    {
+      "nodeid": "tests/test_commercial_r8_portfolio.py::test_checkpoint_cohort_replay_new_changed_and_scope",
+      "outcome": "passed",
+      "seconds": 1.667
+    },
+    {
+      "nodeid": "tests/test_commercial_r8_materials.py::test_mime_and_webvtt_decode_and_locator",
+      "outcome": "passed",
+      "seconds": 0.007
+    },
+    {
+      "nodeid": "tests/test_commercial_r8_materials.py::test_identical_material_pins_url_and_authorization_to_each_receipt",
+      "outcome": "passed",
+      "seconds": 1.637
+    },
+    {
+      "nodeid": "tests/test_commercial_r8_materials.py::test_review_import_selected_only_replay_and_revocation",
+      "outcome": "passed",
+      "seconds": 1.655
+    },
+    {
+      "nodeid": "tests/test_commercial_r8_materials.py::test_advice_budget_review_once_and_scope",
+      "outcome": "passed",
+      "seconds": 1.866
+    },
+    {
+      "nodeid": "tests/test_commercial_r8_materials.py::test_adopted_advice_retains_readable_receipt_and_hides_withdrawn_history",
+      "outcome": "passed",
+      "seconds": 1.742
+    },
+    {
+      "nodeid": "tests/test_r11_pursuit.py::test_277_278_counterevidence_and_buyer_interview",
+      "outcome": "passed",
+      "seconds": 2.028
+    },
+    {
+      "nodeid": "tests/test_r11_pursuit.py::test_279_280_tradeoffs_and_rebuttal_signoff",
+      "outcome": "passed",
+      "seconds": 2.198
+    },
+    {
+      "nodeid": "tests/test_r11_pursuit.py::test_281_282_go_gates_and_deadline_sequence",
+      "outcome": "passed",
+      "seconds": 2.589
+    },
+    {
+      "nodeid": "tests/test_r11_pursuit.py::test_283_284_clarification_ranking_and_exchange_floor",
+      "outcome": "passed",
+      "seconds": 1.987
+    },
+    {
+      "nodeid": "tests/test_r11_pursuit.py::test_285_286_sealed_forecasts_and_crm_result",
+      "outcome": "passed",
+      "seconds": 1.89
+    },
+    {
+      "nodeid": "tests/test_r11_pursuit.py::test_two_concurrent_writes_and_reopening_a_revised_gap",
+      "outcome": "passed",
+      "seconds": 1.958
+    },
+    {
+      "nodeid": "tests/test_r11_pursuit.py::test_owner_can_reassign_an_open_gap_after_assignee_departure",
+      "outcome": "passed",
+      "seconds": 2.061
+    },
+    {
+      "nodeid": "tests/test_commercial_r6_preparation.py::test_approved_public_capability_and_partner_current_expired_revoked",
+      "outcome": "passed",
+      "seconds": 2.166
+    },
+    {
+      "nodeid": "tests/test_commercial_r6_preparation.py::test_meeting_uses_the_authorized_lot_status_for_both_roles",
+      "outcome": "passed",
+      "seconds": 1.973
+    },
+    {
+      "nodeid": "tests/test_commercial_knowledge.py::test_approved_version_private_scope_expiry_authorized_search",
+      "outcome": "passed",
+      "seconds": 0.418
+    },
+    {
+      "nodeid": "tests/test_commercial_knowledge.py::test_capability_unknowns_independent_approval_and_revoke",
+      "outcome": "passed",
+      "seconds": 0.341
+    },
+    {
+      "nodeid": "tests/test_commercial_knowledge.py::test_thirty_frozen_questions_and_use_permissions",
+      "outcome": "passed",
+      "seconds": 0.885
+    },
+    {
+      "nodeid": "tests/test_commercial_knowledge.py::test_changed_signal_retains_original_reference_and_enters_review",
+      "outcome": "passed",
+      "seconds": 0.22
+    },
+    {
+      "nodeid": "tests/test_r5_commercial_journey.py::test_217_policy_window_follow_up_and_applicant_counterexample",
+      "outcome": "passed",
+      "seconds": 1.754
+    },
+    {
+      "nodeid": "tests/test_commercial_pilot.py::test_four_roles_cannot_attest_for_each_other_or_promote_a_rehearsal[internal]",
+      "outcome": "passed",
+      "seconds": 1.445
+    },
+    {
+      "nodeid": "tests/test_commercial_pilot.py::test_four_roles_cannot_attest_for_each_other_or_promote_a_rehearsal[rehearsal]",
+      "outcome": "passed",
+      "seconds": 1.422
+    }
+  ],
+  "initial_narrow_run": {
+    "source_file": "af-field-review-dec11-result.xml",
+    "source_sha256": "6eb3b11cd685419b07d72ccaf839e96b4bacacc738904abd5b7ee94663f0e8ff",
+    "started_at": "2026-12-11T15:43:54.153029+08:00",
+    "elapsed_seconds": 45.654,
+    "tests": 29,
+    "passed": 27,
+    "errors": 2,
+    "failures": 0,
+    "skipped": 0,
+    "setup_error_cases": [
+      "tests/test_commercial_r6_preparation.py::test_approved_public_capability_and_partner_current_expired_revoked",
+      "tests/test_commercial_r6_preparation.py::test_meeting_uses_the_authorized_lot_status_for_both_roles"
+    ],
+    "diagnosis": "选取用例的第一次运行未加载 team 夹具，27 项通过，2 项在 setup 阶段报错。补齐夹具后的完整重跑覆盖相同的 29 个用例，两个用例均通过。该次 setup 错误归类为运行配置问题。",
+    "fixture_definition": "backend/tests/test_r5_commercial_journey.py:22",
+    "fixture_registration": "backend/tests/test_commercial_r6_preparation.py:13"
+  },
+  "cross_check": {
+    "other_evidence": "commercial-checks.json",
+    "other_run_count": 6,
+    "same_nodeids_count": 4,
+    "same_nodeids": [
+      "tests/test_commercial_knowledge.py::test_capability_unknowns_independent_approval_and_revoke",
+      "tests/test_commercial_r7_sales.py::test_231_verified_competitor_scope_expiry_revocation_and_pending_claim",
+      "tests/test_commercial_r7_sales.py::test_232_four_independent_roles_decision_reconciliation_and_assignment",
+      "tests/test_r11_pursuit.py::test_281_282_go_gates_and_deadline_sequence"
+    ],
+    "distinct_nodeids_across_two_runs": 31,
+    "counting_rule": "29 项回归与另组 6 项在能力覆盖上可能重合。按 pytest 文件及用例标识核对，4 项完全相同，合计 31 个不同标识。31 只描述这两次执行的用例覆盖，不作独立业务功能或真人通过数。"
+  }
+}

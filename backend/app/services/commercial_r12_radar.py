@@ -17,7 +17,7 @@ from app.models.commercial_runtime import CommercialRun
 from app.models.commercial_work_record import WorkRecordRevision
 from app.services import commercial_track_subscriptions as tracks
 from app.services import commercial_work_record as records
-from app.services.commercial_identity import Principal, require_role
+from app.services.commercial_identity import Principal, require_role, utc
 from app.services.commercial_r7_radar import readable_revision, writable
 from app.services.commercial_runtime import RuntimeFailure, digest
 
@@ -290,12 +290,52 @@ def advance(db, actor, sid, cid, cmd):
     return job.id
 
 
+def health_rows(state, origins, hits, job, real=(), query_complete=False, at=None):
+    """A completed zero-result observation must be provable for this source and round."""
+    last = utc(job.updated_at).isoformat() if getattr(job, "updated_at", None) else None
+    lease = getattr(job, "lease_expires_at", None)
+    expired = bool(lease and utc(lease) <= (at or now()) and job.status not in TERMINAL)
+    visited = {r["source_id"] for r in real}
+    rows = []
+    for sid in state["source_revisions"]:
+        entry = origins.get(sid, {})
+        waiting = entry.get("list", 0) + entry.get("detail", 0)
+        if expired:
+            status = "stalled"
+        elif entry.get("failures", 0) >= 2:
+            status = "source_failure"
+        elif waiting:
+            status = "backlog"
+        elif job.status not in TERMINAL:
+            status = "running"
+        elif entry.get("clear") and sid in visited and query_complete and job.status == "succeeded":
+            status = "matched" if any(x["source_id"] == sid for x in hits) else "no_match"
+        else:
+            status = "incomplete"
+        rows.append(
+            {
+                "source_id": sid,
+                "run_id": str(job.id),
+                "state": status,
+                "heartbeat_at": last if job.status not in TERMINAL else entry.get("heartbeat_at"),
+                "last_progress_at": entry.get("last_progress_at"),
+                "last_success_at": entry.get("last_success_at"),
+                "oldest_pending_at": entry.get("oldest_pending_at"),
+                "pending": waiting,
+                "responsible": "operator"
+                if status in ("stalled", "source_failure", "incomplete")
+                else "sales"
+                if status in ("matched", "no_match")
+                else "collector",
+            }
+        )
+    return rows
+
+
 def _run_summary(state, job):
     out = (job.output_payload or {}).get(tracks.STAGE, {})
     pool = out.get("review_pool", [])
-    captured_refs = {
-        (ref["source_id"], ref["signal_id"], ref["revision_id"]) for ref in pool
-    }
+    captured_refs = {(ref["source_id"], ref["signal_id"], ref["revision_id"]) for ref in pool}
     previous_keys = {hit["key"] for r in state["rounds"] for hit in r["hits"]}
     hits = {}
     for item in out.get("candidates", []):
@@ -317,7 +357,9 @@ def _run_summary(state, job):
     new = sum(not hit["repeated"] for hit in hits.values())
     hits = list(hits.values())
     previous = state["rounds"][-1] if state["rounds"] else {}
-    latest = dict(previous.get("origins", {}))
+    # Keep pending ages by hash only, never persist URLs to diagnostics.
+    latest = {k: dict(v) for k, v in previous.get("origins", {}).items()}
+    at = utc(getattr(job, "updated_at", None) or now()).isoformat()
     real = []
     for receipt in out.get("sources", []):
         if receipt["status"] not in ("succeeded", "partial", "failed"):
@@ -326,19 +368,35 @@ def _run_summary(state, job):
             continue
         real.append(receipt)
         if receipt["status"] in ("succeeded", "partial"):
-            pending = {
-                tuple(p) for p in (receipt.get("cursor") or {}).get("pending", [])
-            }
+            pending = {tuple(p) for p in (receipt.get("cursor") or {}).get("pending", [])}
+            prior = latest.get(receipt["source_id"], {})
+            waiting = {digest(list(p)): prior.get("waiting", {}).get(digest(list(p)), at) for p in pending}
+            fingerprint = digest(sorted(pending)) if pending else None
+            progress = (
+                at if (not pending or prior.get("cursor") != fingerprint) else prior.get("last_progress_at")
+            )
             latest[receipt["source_id"]] = {
+                "failures": 0,
+                "waiting": waiting,
+                "oldest_pending_at": min(waiting.values(), default=None),
+                "heartbeat_at": at,
+                "last_progress_at": progress,
+                "last_success_at": at if receipt["status"] == "succeeded" else prior.get("last_success_at"),
                 "list": sum(kind != "detail" for _, kind in pending),
                 "detail": sum(kind == "detail" for _, kind in pending),
                 "cursor": digest(sorted(pending)) if pending else None,
                 "clear": receipt["status"] == "succeeded" and not receipt.get("cursor"),
             }
-        elif receipt["source_id"] in latest:
+        else:
+            prior = latest.get(receipt["source_id"], {})
             latest[receipt["source_id"]] = {
-                **latest[receipt["source_id"]],
+                "list": 0,
+                "detail": 0,
+                "cursor": None,
+                **prior,
+                "heartbeat_at": at,
                 "clear": False,
+                "failures": prior.get("failures", 0) + 1,
             }
     pending_list = sum(v["list"] for v in latest.values())
     pending_detail = sum(v["detail"] for v in latest.values())
@@ -354,14 +412,11 @@ def _run_summary(state, job):
         bool(fresh)
         and not new
         and all(
-            latest[i]["cursor"]
-            and latest[i]["cursor"] == previous_origins.get(i, {}).get("cursor")
+            latest[i]["cursor"] and latest[i]["cursor"] == previous_origins.get(i, {}).get("cursor")
             for i in fresh
         )
     )
-    prior_refs = {
-        (v["signal_id"], v["revision_id"]) for r in state["rounds"] for v in r["pool"]
-    }
+    prior_refs = {(v["signal_id"], v["revision_id"]) for r in state["rounds"] for v in r["pool"]}
     newly_seen = any((v["signal_id"], v["revision_id"]) not in prior_refs for v in pool)
     stalls = (
         previous.get("stalls", 0) + 1
@@ -383,9 +438,20 @@ def _run_summary(state, job):
         "pool": pool,
         "pending_list": pending_list,
         "pending_detail": pending_detail,
-        "known_sources": len(latest),
+        "known_sources": sum(
+            bool(row.get("last_progress_at") or "failures" not in row) for row in latest.values()
+        ),
         "source_count": len(state["source_revisions"]),
         "origins": latest,
+        "health": health_rows(
+            state,
+            latest,
+            hits,
+            job,
+            real,
+            not out.get("skipped_domains")
+            and all(q.get("status") in ("ok", "no_results") for q in out.get("queries", [])),
+        ),
         "new_count": new,
         "repeat_count": len(hits) - new,
         "failure_streak": failure_streak,
@@ -602,6 +668,17 @@ def detail(db, actor, sid, cid):
             ]
         }
 
+    health = state["rounds"][-1].get("health",[]) if state["rounds"] else []
+    if state.get("pending"):
+        identifier=_job_id(db,sid,cid,state["pending"])
+        pending=db.get(CommercialRun,identifier,populate_existing=True) if identifier else None
+        origins=state["rounds"][-1]["origins"] if state["rounds"] else {}
+        health=health_rows(state,origins,[],pending) if pending else []
+    source_rows=_sources(db,actor,sid,state)
+    if source_rows is None:
+        return {"id":str(cid),"status":"restricted","reason":"source_changed","rounds":[],"sample":None,"quality":None}
+    health=[{**row,"source_name":source_rows[row["source_id"]].name}
+        for row in health if row["source_id"] in source_rows]
     sample, quality = _quality(db, actor, sid, state)
     _, frozen = records.lookup(
         db,
@@ -626,6 +703,7 @@ def detail(db, actor, sid, cid):
         **view,
         "scope": scope,
         "rounds": [round_view(r) for r in state["rounds"]],
+        "health":health,
         "sample": sample,
         "quality": quality,
     }

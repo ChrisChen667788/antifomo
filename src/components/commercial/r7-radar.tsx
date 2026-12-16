@@ -1,6 +1,7 @@
 "use client";
 import { FormEvent, useEffect, useState } from "react";
-import { commercialRequest } from "@/lib/api/commercial";
+import {PolicyFollowup, type PolicyTicket, type DueSummary} from "./policy-followup";
+import { CommercialApiError, commercialRequest } from "@/lib/api/commercial";
 import { projectPath, sendJSON } from "@/lib/api/commercial-project";
 import type { ProjectRecord } from "@/lib/api/commercial-project";
 import type { ProjectProps } from "./project-tools";
@@ -25,26 +26,32 @@ import type { EvidenceRef } from "@/lib/api/commercial-business";
 import { EvidenceReader } from "./evidence-reader";
 import { useWorkspaceNavigation } from "./workspace-navigation";
 
+import { ManifestActions } from "./manifest-actions";
+import { categoryKeys, CoverageGaps, type GapSummary } from "./coverage-gaps";
+
 interface Manifest {
+  manifest_complete?: boolean;
+  categories?: string[];
   source_id: string;
   start: string;
   end: string;
   manifest_ref: string;
   expected_urls: string[];
 }
-interface Period extends ProjectRecord<Manifest> {
+interface Period extends ProjectRecord<Manifest>, GapSummary {
   source_name: string;
   covered_on_time: number;
   late: number;
   missing: number;
   period_closed: boolean;
-  rows: {
-    url: string;
-    status: "covered" | "late" | "missing";
-    captured_at?: string;
-  }[];
 }
 interface Policy {
+  applicant_id?:string;
+  check_revision?:number;
+  revision_id?:string;
+  valid_until?:string;
+  window_end_time?:string;
+  window_tz?:string;
   check_id: string;
   source_url: string;
   title: string;
@@ -59,6 +66,7 @@ interface Policy {
     quote?: string;
   }[];
   decision: ProjectRecord<{
+    followup?:PolicyTicket;
     owner_id: string;
     next_step: string;
     disposition: string;
@@ -144,6 +152,7 @@ const statusNames: Record<string, string> = {
 function useRegister<T>(props: AuthBoundary & { token: string }, path: string) {
   const { modern } = useWorkspaceNavigation();
   const [items, setItems] = useState<T[] | null>(null);
+  const [due,setDue]=useState<DueSummary>();
   const [generation, refresh] = useState(0);
   const action = useCommercialAction(props);
   const { perform } = action;
@@ -151,30 +160,40 @@ function useRegister<T>(props: AuthBoundary & { token: string }, path: string) {
   useEffect(() => {
     let active = true;
     void perform(() =>
-      commercialRequest<{ items: T[] }>(path, props.token),
+      commercialRequest<{ items: T[];due?:DueSummary }>(path, props.token),
     ).then((r) => {
-      if (active && r) setItems(r.value.items);
+      if (active && r) { setItems(r.value.items);setDue(r.value.due); }
     });
     return () => {
       active = false;
     };
   }, [path, props.token, perform, generation]);
   useEffect(() => {
-    if (!modern) return;
+    if (!modern && !path.endsWith("/coverage-periods")&&!path.endsWith("/policy-opportunity-actions")) return;
     const recheck = () => {
       setItems(null);
       refresh((n) => n + 1);
     };
     window.addEventListener("focus", recheck);
     return () => window.removeEventListener("focus", recheck);
-  }, [modern]);
+  }, [modern, path]);
   async function save(payload: object) {
     const result = await perform(() =>
       commercialRequest(
         path,
         props.token,
         sendJSON({ ...payload, idempotency_key: idem(payload) }),
-      ),
+      ).catch((err: unknown) => {
+        if (
+          (path.endsWith("/coverage-periods")||path.endsWith("/policy-opportunity-actions")) &&
+          err instanceof CommercialApiError &&
+          ([401, 403, 404].includes(err.status) ||
+            err.code === "source_column_outside_grant")
+        ) {
+          setItems(null);
+        }
+        throw err;
+      }),
     );
     if (result) reload();
     return Boolean(result);
@@ -185,6 +204,7 @@ function useRegister<T>(props: AuthBoundary & { token: string }, path: string) {
   }
   return {
     items,
+    due:items?due:undefined,
     save,
     busy: action.busy,
     error: action.error,
@@ -267,15 +287,24 @@ function Coverage(props: IntelligenceProps) {
     const source_id = field(form, "source"),
       start = field(form, "start"),
       end = field(form, "end");
+    const text = field(form, "urls")
+      .split(/\r?\n/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const entries = text.map((line) => {
+      const [name, ...url] = line.split(/\s+/);
+      return categoryKeys[name] && url.length
+        ? { url: url.join(" "), category: categoryKeys[name] }
+        : { url: line, category: "unknown" };
+    });
     const saved = await reg.save({
       source_id,
       start,
       end,
       manifest_ref: field(form, "manifest"),
-      expected_urls: field(form, "urls")
-        .split(/\r?\n/)
-        .map((s) => s.trim())
-        .filter(Boolean),
+      expected_urls: entries.map((entry) => entry.url),
+      categories: entries.map((entry) => entry.category),
+      manifest_complete: form.has("complete"),
       expected_revision: item?.revision ?? 0,
     });
     if (saved) setEditing(false);
@@ -319,26 +348,12 @@ function Coverage(props: IntelligenceProps) {
       {item && (
         <section className="mb-4">
           <p>目录依据 · {item.data.manifest_ref}</p>
-          {modern && !item.rows.length && <p>已核对目录，本周期零公告。</p>}
-          <ul>
-            {(modern
-              ? [...item.rows].sort(
-                  (a, b) =>
-                    ["missing", "late", "covered"].indexOf(a.status) -
-                    ["missing", "late", "covered"].indexOf(b.status),
-                )
-              : item.rows
-            ).map((r) => (
-              <li key={r.url} className="break-all">
-                {statusNames[r.status]} · {r.url}
-                {r.captured_at &&
-                  " · " +
-                    new Date(r.captured_at).toLocaleString("zh-CN", {
-                      timeZone: "Asia/Shanghai",
-                    })}
-              </li>
-            ))}
-          </ul>
+          <ManifestActions key={item.id + ":" + item.revision} auth={props} item={item} source={item.data.source_id} refresh={reg.refresh} />
+          <CoverageGaps
+            key={item.id + ":" + item.revision}
+            item={item}
+            complete={item.data.manifest_complete !== false}
+          />
         </section>
       )}
       {canEdit(props.space.role) && reg.items && (
@@ -433,12 +448,35 @@ function Coverage(props: IntelligenceProps) {
                   placeholder="例如 栏目本周公告目录"
                 />
               </Field>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  name="complete"
+                  defaultChecked={
+                    !!item && item.data.manifest_complete !== false
+                  }
+                />
+                已核全本期目录，可计算覆盖率
+              </label>
+              <p>
+                每行可在网址前加上“政策”“采购意向”或“招标”和一个空格。不确定时只写网址。
+              </p>
               <Field label="应收录公告网址（每行一个；零公告留空）">
                 <textarea
                   name="urls"
                   rows={4}
                   className={fieldClass}
-                  defaultValue={item?.data.expected_urls.join("\n")}
+                  defaultValue={item?.data.expected_urls
+                    .map((url, index) => {
+                      const key = item.data.categories?.[index];
+                      const label = Object.keys(categoryKeys).find(
+                        (name) => categoryKeys[name] === key,
+                      );
+                      return label && key !== "unknown"
+                        ? label + " " + url
+                        : url;
+                    })
+                    .join("\n")}
                 />
               </Field>
               <button
@@ -455,17 +493,18 @@ function Coverage(props: IntelligenceProps) {
   );
 }
 
-export function R7PolicyAction(props: ProjectProps) {
+type PolicyActionProps = ProjectProps & { initialCheck?: string; onSaved?: () => void };
+export function R7PolicyAction(props: PolicyActionProps) {
   return <PolicyActions key={props.opportunity.id + props.token} {...props} />;
 }
-function PolicyActions(props: ProjectProps) {
+function PolicyActions(props: PolicyActionProps) {
   const reg = useRegister<Policy>(
     props,
     projectPath(props.opportunity.id) + "/policy-opportunity-actions",
   );
   const [selected, select] = useState("");
   const item =
-    reg.items?.find((r) => r.check_id === selected) ?? reg.items?.[0];
+    reg.items?.find((r) => r.check_id === (props.initialCheck ?? selected)) ?? (props.initialCheck ? undefined : reg.items?.[0]);
   const decision = item?.decision;
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -473,6 +512,7 @@ function PolicyActions(props: ProjectProps) {
     const form = new FormData(event.currentTarget);
     await reg.save({
       check_id: item.check_id,
+      check_revision:item.check_revision,
       owner_id: field(form, "owner"),
       disposition: field(form, "outcome"),
       next_step: field(form, "reason"),
@@ -493,6 +533,7 @@ function PolicyActions(props: ProjectProps) {
       >
         刷新政策条件
       </button>
+      {reg.due&&<p>我的到期回访 {reg.due.due} 项 · 按时 {reg.due.on_time} · 逾期完成 {reg.due.late} · 放弃 {reg.due.abandoned} · 补证 {reg.due.supplement} · 待办 {reg.due.pending}</p>}
       {reg.items && !item && (
         <p className="my-3">请先为当前项目完成一份政策适用性核对。</p>
       )}
@@ -502,6 +543,7 @@ function PolicyActions(props: ProjectProps) {
             <select
               className={fieldClass}
               value={item.check_id}
+              disabled={!!props.initialCheck||reg.busy}
               onChange={(e) => select(e.target.value)}
             >
               {reg.items?.map((r) => (
@@ -514,6 +556,7 @@ function PolicyActions(props: ProjectProps) {
           <p>
             {statusNames[item.status]} ·{" "}
             <Dates start={item.window_start} end={item.window_end} />
+            {item.window_end_time} {item.window_tz} · 政策有效至 {item.valid_until||"未注明"}
           </p>
           {item.source_url && (
             <a
@@ -545,7 +588,9 @@ function PolicyActions(props: ProjectProps) {
               {decision.data.next_step}
             </p>
           )}
-          {canReview(props.space.role) && (
+          {item.applicant_id&&<PolicyFollowup key={item.check_id+":"+item.check_revision+":"+item.decision_revision}
+             props={props} item={item} ticket={decision?.data.followup} save={async data=>{const ok=await reg.save(data);if(ok)props.onSaved?.();return ok;}} busy={reg.busy}/>}
+          {canReview(props.space.role) && !decision?.data.followup && (
             <form
               key={item.check_id + ":" + decision?.revision}
               className="space-y-3"
@@ -977,8 +1022,9 @@ export function CoachingClause(props: ProjectProps) {
       </p>
     );
   const owner = props.assignees.find((a) => a.user_id === row.owner_id)?.name;
-  const sourceQuote=row.requirement_ref?.quote;
-  const excerpt=sourceQuote && sourceQuote.includes(row.quote) ? sourceQuote : row.quote;
+  const sourceQuote = row.requirement_ref?.quote;
+  const excerpt =
+    sourceQuote && sourceQuote.includes(row.quote) ? sourceQuote : row.quote;
   return (
     <section
       aria-label="本次首访的依据"
@@ -987,7 +1033,9 @@ export function CoachingClause(props: ProjectProps) {
       <h3 className="font-semibold">
         {item.package_key} · {row.label}
       </h3>
-      {excerpt && excerpt.trim()!==row.label.trim() && <blockquote>原文 · {excerpt}</blockquote>}
+      {excerpt && excerpt.trim() !== row.label.trim() && (
+        <blockquote>原文 · {excerpt}</blockquote>
+      )}
       <p>
         资格状态 · {statusNames[row.state]}　责任人 · {owner || "待核对"}
       </p>

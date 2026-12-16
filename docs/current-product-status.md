@@ -1,6 +1,8 @@
 # Anti-FOMO Current Product Status
 
-当前本地商业版本为 **2.126**。新增连续采集、投标响应编审和客户成功计划。[本轮任务与验收](r12/README.md)
+商业工作台分支目前为 **2.163.3**。[售前操作、岗位经验检索与公开线索实测](r16/2.163.3/README.md)列出操作入口、模拟成本、误报与未核样本。经典版独立维护。
+
+2.126 引入连续采集、投标响应编审和客户成功计划。[当时的任务与验收](r12/README.md)
 
 2.96 交付的覆盖运营、追单推演和项目验收台账均已接入团队工作台。[三十个版本、六十项任务与实测](r11/README.md)
 
@@ -12,11 +14,14 @@
 
 > **2026-11-27 · Commercial workbench R8** connects authorized intake and search with project research, visits, delivery, renewal, product decisions and portfolio review. [Ten business milestones and local verification](r8/README.md).
 
-Latest commercial engineering scope: 2.126
+Latest commercial engineering scope is 2.163.3.
 
 This is the canonical status page for public documentation. The repository is an active local-first development prototype. A working route, test result, preview, or generated artifact does not by itself establish production readiness, customer acceptance, or a signed commercial deployment.
 
 ## Current line
+
+- **2.163.3** reduces the number of controls needed to assign missing bid evidence, distinguishes how-to requests from actions and factual lookups, and compares a new software discovery preset against reviewed public notices. [Acceptance notes](r16/2.163.3/README.md).
+- **2.127–2.163.2** cover [commercial trials](r13/README.md), [memory comparisons](r14/README.md), [local-first experience](r15/README.md) and [handoff and verification](r16/README.md). MemOS remains optional.
 
 - **R12 local business milestones.** 2.97–2.126 add bounded collection, tender response review and customer success plans. [Scope, operating instructions and acceptance](r12/README.md).
 

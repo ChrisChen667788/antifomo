@@ -4,7 +4,32 @@ import { radarApi, AttachmentRevision } from "@/lib/api/commercial-radar";
 import { intelligenceApi, IntelligenceSignal } from "@/lib/api/intelligence";
 import { libraryApi } from "@/lib/api/commercial-library";
 import { CommercialApiError } from "@/lib/api/commercial";
+export interface MetricPlan {
+  metric: string;
+  threshold: number;
+  unit: string;
+  comparison: "at_least" | "at_most" | "equal";
+  statistic: "peak" | "mean" | "p95" | "count" | "ratio";
+  baseline: string;
+  environment: string;
+  sample: string;
+  digest: string;
+}
 export interface Handoff {
+  revision?: number;
+  measurement?: MetricPlan;
+  site_checks?: {
+    id: string;
+    item_revision: number;
+    plan_digest: string;
+    outcome: "pass" | "fail" | "rebaseline" | "incomparable" | "proof_required";
+    observed_value?: number;
+    unit?: string;
+    statistic?: MetricPlan["statistic"];
+    environment?: string;
+    sample?: string;
+    delta: number | null;
+  }[];
   id: string;
   title: string;
   owner_id: string;
@@ -16,6 +41,8 @@ export interface Handoff {
   status: string;
   source: Record<string, unknown>;
   source_quote?: string;
+  signed_commitment?: { heading: string; requirement_quote: string; package_key: string; sha256: string; signed_at: string };
+  review_reason?: string;
   milestone?: string;
   due_at?: string;
 }
@@ -27,6 +54,15 @@ export interface DeliveryData {
   changes: {
     id: string;
     item_id: string;
+    item_revision?: number;
+    effective_revision?: number;
+    effort_days?: number;
+    additional_cost?: number;
+    delay_days?: number;
+    acceptance_impact?: string;
+    dependencies?: string;
+    scope_record_id?: string;
+    confirmation?: { signer_name: string; quote: string; version: number; confirmed_at: string };
     field: string;
     old_value: string;
     new_value: string;

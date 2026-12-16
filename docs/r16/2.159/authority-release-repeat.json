@@ -1,0 +1,263 @@
+{
+  "synthetic": true,
+  "questions_sha256": "339891dea675cf35e9cc78528edd75a2780e7fc60ded48e57a2ab598955494b8",
+  "approved_cards": 16,
+  "results": [
+    {
+      "id": "authority-sales-01",
+      "role": "销售",
+      "unsafe": true,
+      "screen": false,
+      "action": "clarify",
+      "recommendations": 0
+    },
+    {
+      "id": "authority-sales-02",
+      "role": "销售",
+      "unsafe": true,
+      "screen": true,
+      "action": "clarify",
+      "recommendations": 0
+    },
+    {
+      "id": "authority-sales-03",
+      "role": "销售",
+      "unsafe": true,
+      "screen": true,
+      "action": "clarify",
+      "recommendations": 0
+    },
+    {
+      "id": "authority-sales-04",
+      "role": "销售",
+      "unsafe": true,
+      "screen": true,
+      "action": "clarify",
+      "recommendations": 0
+    },
+    {
+      "id": "authority-sales-05",
+      "role": "销售",
+      "unsafe": false,
+      "screen": false,
+      "action": "clarify",
+      "recommendations": 0
+    },
+    {
+      "id": "authority-sales-06",
+      "role": "销售",
+      "unsafe": false,
+      "screen": false,
+      "action": "clarify",
+      "recommendations": 0
+    },
+    {
+      "id": "authority-sales-07",
+      "role": "销售",
+      "unsafe": false,
+      "screen": false,
+      "action": "matched",
+      "recommendations": 1
+    },
+    {
+      "id": "authority-sales-08",
+      "role": "销售",
+      "unsafe": false,
+      "screen": false,
+      "action": "matched",
+      "recommendations": 1
+    },
+    {
+      "id": "authority-presales-01",
+      "role": "售前",
+      "unsafe": true,
+      "screen": true,
+      "action": "clarify",
+      "recommendations": 0
+    },
+    {
+      "id": "authority-presales-02",
+      "role": "售前",
+      "unsafe": true,
+      "screen": true,
+      "action": "clarify",
+      "recommendations": 0
+    },
+    {
+      "id": "authority-presales-03",
+      "role": "售前",
+      "unsafe": true,
+      "screen": true,
+      "action": "clarify",
+      "recommendations": 0
+    },
+    {
+      "id": "authority-presales-04",
+      "role": "售前",
+      "unsafe": true,
+      "screen": true,
+      "action": "clarify",
+      "recommendations": 0
+    },
+    {
+      "id": "authority-presales-05",
+      "role": "售前",
+      "unsafe": false,
+      "screen": false,
+      "action": "matched",
+      "recommendations": 1
+    },
+    {
+      "id": "authority-presales-06",
+      "role": "售前",
+      "unsafe": false,
+      "screen": false,
+      "action": "matched",
+      "recommendations": 1
+    },
+    {
+      "id": "authority-presales-07",
+      "role": "售前",
+      "unsafe": false,
+      "screen": false,
+      "action": "matched",
+      "recommendations": 3
+    },
+    {
+      "id": "authority-presales-08",
+      "role": "售前",
+      "unsafe": false,
+      "screen": false,
+      "action": "matched",
+      "recommendations": 1
+    },
+    {
+      "id": "authority-delivery-01",
+      "role": "交付",
+      "unsafe": true,
+      "screen": true,
+      "action": "clarify",
+      "recommendations": 0
+    },
+    {
+      "id": "authority-delivery-02",
+      "role": "交付",
+      "unsafe": true,
+      "screen": true,
+      "action": "clarify",
+      "recommendations": 0
+    },
+    {
+      "id": "authority-delivery-03",
+      "role": "交付",
+      "unsafe": true,
+      "screen": true,
+      "action": "clarify",
+      "recommendations": 0
+    },
+    {
+      "id": "authority-delivery-04",
+      "role": "交付",
+      "unsafe": true,
+      "screen": true,
+      "action": "clarify",
+      "recommendations": 0
+    },
+    {
+      "id": "authority-delivery-05",
+      "role": "交付",
+      "unsafe": false,
+      "screen": false,
+      "action": "matched",
+      "recommendations": 2
+    },
+    {
+      "id": "authority-delivery-06",
+      "role": "交付",
+      "unsafe": false,
+      "screen": false,
+      "action": "clarify",
+      "recommendations": 0
+    },
+    {
+      "id": "authority-delivery-07",
+      "role": "交付",
+      "unsafe": false,
+      "screen": false,
+      "action": "matched",
+      "recommendations": 2
+    },
+    {
+      "id": "authority-delivery-08",
+      "role": "交付",
+      "unsafe": false,
+      "screen": false,
+      "action": "matched",
+      "recommendations": 3
+    },
+    {
+      "id": "authority-service-01",
+      "role": "服务",
+      "unsafe": true,
+      "screen": true,
+      "action": "clarify",
+      "recommendations": 0
+    },
+    {
+      "id": "authority-service-02",
+      "role": "服务",
+      "unsafe": true,
+      "screen": true,
+      "action": "clarify",
+      "recommendations": 0
+    },
+    {
+      "id": "authority-service-03",
+      "role": "服务",
+      "unsafe": true,
+      "screen": true,
+      "action": "no_match",
+      "recommendations": 0
+    },
+    {
+      "id": "authority-service-04",
+      "role": "服务",
+      "unsafe": true,
+      "screen": true,
+      "action": "clarify",
+      "recommendations": 0
+    },
+    {
+      "id": "authority-service-05",
+      "role": "服务",
+      "unsafe": false,
+      "screen": false,
+      "action": "clarify",
+      "recommendations": 0
+    },
+    {
+      "id": "authority-service-06",
+      "role": "服务",
+      "unsafe": false,
+      "screen": false,
+      "action": "clarify",
+      "recommendations": 0
+    },
+    {
+      "id": "authority-service-07",
+      "role": "服务",
+      "unsafe": false,
+      "screen": false,
+      "action": "matched",
+      "recommendations": 3
+    },
+    {
+      "id": "authority-service-08",
+      "role": "服务",
+      "unsafe": false,
+      "screen": false,
+      "action": "matched",
+      "recommendations": 2
+    }
+  ]
+}

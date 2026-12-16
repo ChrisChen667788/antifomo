@@ -1,0 +1,54 @@
+{
+  "observations": {
+    "paired_tasks": 48,
+    "cases": 4,
+    "baseline_success": 40,
+    "candidate_success": 48,
+    "recovered_lookups": 4,
+    "avoided_manual_copies": 4
+  },
+  "assumptions": {
+    "eligible_deals_per_month": 80,
+    "fraction_used": 0.75,
+    "loaded_hourly_rate_rmb": 180,
+    "incremental_monthly_cost_rmb": 1800,
+    "break_even_minutes_per_used_deal": 10
+  },
+  "scenarios": [
+    {
+      "scenario": "保守",
+      "assumed_minutes_per_recovered_lookup": 2,
+      "assumed_minutes_per_copy": 1,
+      "incremental_review_minutes_per_used_deal": 3,
+      "pilot_net_minutes": 0,
+      "net_minutes_per_used_deal": 0.0,
+      "monthly_capacity_value_rmb": 0.0,
+      "monthly_net_capacity_rmb": -1800.0,
+      "net_capacity_roi": -1.0
+    },
+    {
+      "scenario": "中位情景",
+      "assumed_minutes_per_recovered_lookup": 6,
+      "assumed_minutes_per_copy": 4,
+      "incremental_review_minutes_per_used_deal": 2,
+      "pilot_net_minutes": 32,
+      "net_minutes_per_used_deal": 8.0,
+      "monthly_capacity_value_rmb": 1440.0,
+      "monthly_net_capacity_rmb": -360.0,
+      "net_capacity_roi": -0.2
+    },
+    {
+      "scenario": "高摩擦旧流程",
+      "assumed_minutes_per_recovered_lookup": 12,
+      "assumed_minutes_per_copy": 6,
+      "incremental_review_minutes_per_used_deal": 2,
+      "pilot_net_minutes": 64,
+      "net_minutes_per_used_deal": 16.0,
+      "monthly_capacity_value_rmb": 2880.0,
+      "monthly_net_capacity_rmb": 1080.0,
+      "net_capacity_roi": 0.6
+    }
+  ],
+  "actual_labour_cost": null,
+  "actual_cash_roi": null
+}

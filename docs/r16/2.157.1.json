@@ -1,0 +1,128 @@
+{
+  "mode": "empty",
+  "archive_sha256": "9ce738c7d7abdb300d8a2eed153c2b0dbb00b428d6b11b25e8863ee7692eab87",
+  "scope": "isolated_engineering",
+  "independent_operator": false,
+  "release_approved": false,
+  "ok": true,
+  "durations_ms": {
+    "archive": 583.093,
+    "preflight": 159.553,
+    "empty_install": 6807.681,
+    "empty": 36804.511
+  },
+  "stage": "complete",
+  "environment": {
+    "checks": {
+      "python_3_11": true,
+      "tool_soffice": true,
+      "tool_pdftotext": true,
+      "tool_pdffonts": true,
+      "tool_pdftoppm": true,
+      "tool_node": true,
+      "tool_npm": true,
+      "node_22": true,
+      "npm_lock": true,
+      "native_only": true,
+      "font_pair": true,
+      "locked_wheels": true
+    },
+    "missing_wheels": [],
+    "ok": true,
+    "build_digest": "af2df81d586a64e3f07a1e042ad2a47f8b3ffcebf373386430f47ec0d1d741de",
+    "schema_revision": "20261213_0052",
+    "version": "2.157.1",
+    "file_count": 1659
+  },
+  "empty": {
+    "steps": [
+      {
+        "step_id": "claim",
+        "elapsed_ms": 1580.661,
+        "operator_role": "sales",
+        "result": "passed",
+        "help_count": 0,
+        "manual_repairs": 0,
+        "expected_digest": "5fc204f0600543141e61a2fca29448f65817cdcc2b42ccbe172dccdb94bfd9dd",
+        "actual_digest": "5fc204f0600543141e61a2fca29448f65817cdcc2b42ccbe172dccdb94bfd9dd",
+        "duplicates_blocked": 1
+      },
+      {
+        "step_id": "check_lot",
+        "elapsed_ms": 1216.821,
+        "operator_role": "sa",
+        "result": "passed",
+        "help_count": 0,
+        "manual_repairs": 0,
+        "expected_digest": "b64e3448a83a5b86466465080361c1a7e1157a27ddccd4b68069cb18caffb74a",
+        "actual_digest": "b64e3448a83a5b86466465080361c1a7e1157a27ddccd4b68069cb18caffb74a",
+        "separate_sources": true
+      },
+      {
+        "step_id": "create_card",
+        "elapsed_ms": 24.065,
+        "operator_role": "sa",
+        "result": "passed",
+        "help_count": 0,
+        "manual_repairs": 0,
+        "expected_digest": "62297cceeead1a8ae5d003580c8cb34140724c1d2dacc61ffe717bd94f56e570",
+        "actual_digest": "62297cceeead1a8ae5d003580c8cb34140724c1d2dacc61ffe717bd94f56e570",
+        "card_id": "e856baaf-3d01-4e76-a036-f7da15d329ce"
+      },
+      {
+        "step_id": "independent_review",
+        "elapsed_ms": 91.085,
+        "operator_role": "sales",
+        "result": "passed",
+        "help_count": 0,
+        "manual_repairs": 0,
+        "expected_digest": "a90dae72133c4e6e750b9baea8928dd16f4e97e24e88ba1396de71d606fe25ff",
+        "actual_digest": "a90dae72133c4e6e750b9baea8928dd16f4e97e24e88ba1396de71d606fe25ff",
+        "self_approval_denied": true,
+        "original_checked": true
+      },
+      {
+        "step_id": "issue_word_pdf",
+        "elapsed_ms": 5857.472,
+        "operator_role": "sa+sales",
+        "result": "passed",
+        "help_count": 0,
+        "manual_repairs": 0,
+        "expected_digest": "d97be9163ec667e22439f37654ecc230a59ecf2c4c2cbbcbd2251a3c9dc22059",
+        "actual_digest": "d97be9163ec667e22439f37654ecc230a59ecf2c4c2cbbcbd2251a3c9dc22059",
+        "version": 5,
+        "revoked_statuses": [
+          403,
+          403
+        ],
+        "pages": 1,
+        "visible_chinese_word_boxes": 8
+      },
+      {
+        "step_id": "delivery_accept",
+        "elapsed_ms": 722.779,
+        "operator_role": "delivery",
+        "result": "passed",
+        "help_count": 0,
+        "manual_repairs": 0,
+        "expected_digest": "9f2edb8ab2c6f83eabd504bb7a46099a82081d0731f48a2e5882da20e1a13a0e",
+        "actual_digest": "9f2edb8ab2c6f83eabd504bb7a46099a82081d0731f48a2e5882da20e1a13a0e",
+        "accepted_items": 1
+      },
+      {
+        "step_id": "service_first_response",
+        "elapsed_ms": 232.675,
+        "operator_role": "service",
+        "result": "passed",
+        "help_count": 0,
+        "manual_repairs": 0,
+        "expected_digest": "7b6d2716acf64605a210a833d950d8c4c64be66b59ed5251790d3d95cd04d3d0",
+        "actual_digest": "7b6d2716acf64605a210a833d950d8c4c64be66b59ed5251790d3d95cd04d3d0",
+        "response_count": 1
+      }
+    ],
+    "external_calls": 0,
+    "revoked_downloads": 0,
+    "approved_downloads": 2
+  }
+}

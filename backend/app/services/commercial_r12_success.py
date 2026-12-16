@@ -335,7 +335,7 @@ def create(db, actor, oid, cmd):
 def facts(data, cmd, who, today):
     if cmd.action == "check":
         item = pick(data["commitments"], cmd.item)
-        item.update(finding=cmd.finding, evidence=cmd.evidence, by=who)
+        item.update(finding=cmd.finding, evidence=cmd.evidence, by=who, checked_on=today.isoformat())
         return item["title"] + " · " + cmd.evidence
     if cmd.action == "targets":
         data["targets"] = fields(cmd)

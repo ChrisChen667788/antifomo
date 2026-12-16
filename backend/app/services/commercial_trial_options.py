@@ -231,6 +231,9 @@ def decision(db, actor, sid, pid, cmd):
             ):
                 comparable.append(c)
         outcome = cmd.choice
+        evidence = cmd.mobile_evidence
+        if evidence and (cmd.capability != "mobile_offline" or outcome != "scoped_trial"):
+            raise HTTPException(422, "仅在跨设备试用申请中登记本人授权与丢稿证据")
         if outcome == "scoped_trial":
             if (
                 data["status"] != "active"
@@ -268,8 +271,11 @@ def decision(db, actor, sid, pid, cmd):
                     raise HTTPException(
                         422, "幂等请求号与已核销沙箱回执须能在本项目工单上核对"
                     )
-            if cmd.capability == "mobile_offline" and not cmd.measured_loss_minutes:
-                raise HTTPException(422, "须有实际断网损失")
+            if cmd.capability == "mobile_offline" and (
+                not cmd.measured_loss_minutes or not evidence
+                or len(set(evidence.fields)) != len(evidence.fields)
+            ):
+                raise HTTPException(422, "请补齐现场丢稿次数、重录人分钟、损失凭据、本人同意、唯一字段及期限")
             if cmd.capability in PROVIDERS:
                 usable = [c for c in comparable if c["provenance"] == "observed"]
                 if not any(c["opportunity_id"] == str(opp.id) for c in usable) or any(
@@ -298,6 +304,8 @@ def decision(db, actor, sid, pid, cmd):
         entry = cmd.model_dump(
             mode="json", exclude={"expected_revision", "idempotency_key"}
         )
+        if not evidence:
+            entry.pop("mobile_evidence", None)
         entry.update(
             actor_id=str(actor.user_id),
             at=pilot.now(),

@@ -1,4 +1,5 @@
 "use client";
+import { DemandSubmission } from "./demand-events";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { commercialRequest } from "@/lib/api/commercial";
@@ -11,6 +12,7 @@ import {
   type Action,
   type Board,
   type Lot,
+  type CustomerReport,
   actionLabels,
   lotActions,
   operationBody,
@@ -198,6 +200,7 @@ function Ledger(props: ProjectProps) {
               </select>
             </Field>
           )}
+          {current && current.data.samples.some(s => !s.meets) && <DemandSubmission props={props} kind="r11_acceptance_lot" id={current.id} revision={current.revision} />}
           {current && (
             <LotDetail
               key={current.id + ":" + current.revision}
@@ -220,6 +223,34 @@ function Ledger(props: ProjectProps) {
   );
 }
 
+const runLabels: Record<string, string> = {
+  sample: "首测",
+  retest: "整改重跑",
+  verify_sample: "独立复验",
+};
+const methods = { process: "流程调整", data: "数据改进", ai: "新增 AI" };
+
+export function publicRecord(report: CustomerReport) {
+  return [
+    "验收测试记录 · 证据包第 " + report.revision + " 版",
+    "SHA-256 " + report.packet_digest,
+    "技术合格率要求 " + report.minimum_percent + "%",
+    ...report.runs.map(
+      (r) =>
+        runLabels[r.kind] +
+        " · 检查 " +
+        r.tested +
+        " 项，合格 " +
+        r.passed +
+        " 项（" +
+        r.percent +
+        "%） · " +
+        (r.meets ? "达标" : "未达标"),
+    ),
+    "本记录仅列测试结果，签收状态以客户原件及其核对记录为准。",
+  ].join("\n");
+}
+
 function PacketView({ row }: { row: Lot }) {
   return (
     <div className="space-y-2">
@@ -233,6 +264,18 @@ function PacketView({ row }: { row: Lot }) {
             {packet.contents.boundary} · {packet.contents.protocol.population}
           </p>
           <p className="break-all">SHA-256 {packet.digest}</p>
+          {packet.customer_report && !packet.withdrawn && (
+            <a
+              className={secondaryClass}
+              download={"验收测试记录-" + packet.revision + ".txt"}
+              href={
+                "data:text/plain;charset=utf-8," +
+                encodeURIComponent(publicRecord(packet.customer_report))
+              }
+            >
+              下载对客测试记录
+            </a>
+          )}
           {packet.contents.samples.map((s, i) => (
             <p key={i}>
               检查 {s.tested}，合格 {s.passed} · {s.proof}
@@ -252,6 +295,12 @@ function PacketView({ row }: { row: Lot }) {
               </p>
               <p className="break-all">回执指纹 {packet.receipt.file_hash}</p>
               <p>{packet.receipt.checked?.finding ?? "等待第二人核对回执"}</p>
+              {packet.receipt.checked &&
+                packet.receipt.decision === "accepted" &&
+                !packet.withdrawn &&
+                packet.customer_report && (
+                  <strong>本版回执已核，客户已签</strong>
+                )}
             </>
           )}
         </details>
@@ -294,7 +343,8 @@ function LotDetail({
   return (
     <article className="space-y-3 border-t pt-4">
       <h4 className="font-semibold">
-        {d.title} · {stateLabels[d.state]}
+        {d.title} ·{" "}
+        {d.history_only ? "历史记录，缺基线摘要" : stateLabels[d.state]}
       </h4>
       <p>
         {row.scope_title} · {row.criteria}
@@ -317,6 +367,34 @@ function LotDetail({
           ))}
         </div>
       ))}
+      {d.state === "draft" &&
+        board.needs_proposal &&
+        !board.proposals?.length && (
+          <p role="alert">请先恢复有效的客户验证许可并确认启动版本。</p>
+        )}
+      {d.protocol?.basis_digest && (
+        <div className="rounded-md border p-3">
+          <p>
+            {d.protocol.route && methods[d.protocol.route]} ·{" "}
+            {d.protocol.sample_name} · {d.protocol.environment} · 脚本{" "}
+            {d.protocol.script_version}
+          </p>
+          <p>原方法 {d.protocol.baseline_minutes} 人分钟/件</p>
+          {d.protocol.poc ? (
+            <p>
+              客户验证 · {d.protocol.poc.success} · {d.protocol.poc.acceptance}
+            </p>
+          ) : (
+            <p>直接签约 · 按冻结交付项复核</p>
+          )}
+          <details>
+            <summary>检查原始清单和基线摘要</summary>
+            <p className="break-all">{d.protocol.basis_digest}</p>
+            <p>{d.protocol.sample_ids?.join("、")}</p>
+          </details>
+        </div>
+      )}
+      {d.verifier_id && <p>当前复验人 · {memberName(d.verifier_id)}</p>}
       {d.protocol && (
         <p>
           抽样计划 · {d.protocol.population} · 检查 {d.protocol.sample_size}{" "}
@@ -325,8 +403,21 @@ function LotDetail({
       )}
       {d.samples.map((s, i) => (
         <p key={i}>
-          第 {i + 1} 轮 · {s.passed}/{s.tested} 合格（{s.percent}%）·{" "}
-          {s.meets ? "达标" : "待整改"} · {s.proof}
+          第 {i + 1} 轮 · {s.kind && runLabels[s.kind]}{" "}
+          {s.author && memberName(s.author)} · {s.passed}/{s.tested} 合格（
+          {s.percent}%）· {s.meets ? "达标" : "待整改"} · {s.proof}
+          {s.workflow_minutes != null && (
+            <span className="block">
+              全流程 {s.workflow_minutes} 人分钟/件
+              {s.minutes_saved != null &&
+                (s.minutes_saved > 0
+                  ? " · 较原方法减少 " + s.minutes_saved
+                  : s.minutes_saved < 0
+                    ? " · 较原方法增加 " + Math.abs(s.minutes_saved)
+                    : " · 与原方法相同")}
+            </span>
+          )}
+          {s.trace_id && <small className="block">追踪号 {s.trace_id}</small>}
         </p>
       ))}
       {d.correction && (
@@ -452,6 +543,29 @@ function OperationForm({
   const [hash, setHash] = useState(""),
     [problem, setProblem] = useState("");
   const attempts = useRef(0);
+  const [values, change] = useState<Record<string, string>>({});
+  const plan = row.data.protocol;
+  const checking = ["sample", "retest", "verify_sample"].includes(action.key);
+  const altered =
+    checking &&
+    plan &&
+    [
+      values.environment &&
+        values.environment.trim() !== plan.environment &&
+        "环境",
+      values.script_version &&
+        values.script_version.trim() !== plan.script_version &&
+        "脚本",
+      values.sample_ids &&
+        JSON.stringify(
+          values.sample_ids
+            .split(/\r?\n/)
+            .map((s) => s.trim())
+            .filter(Boolean)
+            .sort(),
+        ) !== JSON.stringify([...(plan.sample_ids ?? [])].sort()) &&
+        "样本清单",
+    ].filter(Boolean);
   async function fingerprint(file?: File) {
     const turn = ++attempts.current;
     setHash("");
@@ -490,11 +604,19 @@ function OperationForm({
             {problem ||
               (hash
                 ? "SHA-256 " + hash
-                : "原件保存在团队档案中。选择文件后登记指纹，用于两人核对同一份文件。")}
+                : "先在项目来源附件归档含本版证据包 SHA-256 的回执。选择同一原件，在本机计算文件指纹。")}
           </p>
         </>
       )}
       <ProjectForm
+        draft={{ values, change }}
+        beforeFields={
+          altered && altered.length > 0 ? (
+            <p role="alert">
+              {altered.join("、")}与原基线不一致。核对输入，条件调整请另建批次。
+            </p>
+          ) : null
+        }
         fields={action.fields}
         submit={actionLabels[action.key]}
         busy={busy || Boolean(action.file && !hash)}

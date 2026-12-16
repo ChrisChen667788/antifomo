@@ -1,0 +1,37 @@
+{
+  "version": "2.156.2",
+  "isolated": true,
+  "zip_sha256": "3a7a84e6e5bb2149aeb89ab99c2707c41fca15fad50ae59e0c952495ecd27701",
+  "build_digest": "9055ea5f945c760de5670a9e8880bb77125e3eb6de5082a2b449d0ea108d8e56",
+  "files": 1647,
+  "schema_revision": "20261213_0052",
+  "verified_wheels": 76,
+  "legacy_fixture_checks": 8,
+  "package_test_collection": 1278,
+  "package_targeted_passed": 51,
+  "web_build": "passed",
+  "frontend_passed": 360,
+  "backend_status": {
+    "passed": 1278
+  },
+  "source_before": {
+    "files": 1520,
+    "sha256": "2a6d98a397175f4ab388d5345dc3d2b182dfbbeac454f60ccbf36dea147a2231"
+  },
+  "source_after": {
+    "files": 1520,
+    "sha256": "2a6d98a397175f4ab388d5345dc3d2b182dfbbeac454f60ccbf36dea147a2231"
+  },
+  "excluded_files": 34,
+  "excluded_node_groups": [
+    "collector:state:test",
+    "miniapp:data-source-state:test"
+  ],
+  "independent_operator": false,
+  "release_approved": false,
+  "proofs": {
+    "2.156.2-verified.json": "5e29b12a4c8eded04a3dc317d60704442215f797990755c1b1103dca9a6c5c78",
+    "2.156.2-ui/release-ui.json": "8c8dd974b53c198e4473616ea0a7ff99d4bef37b7558bfbb42cf3402fee18a1e",
+    "final-1213.json": "d3d409369cce3da58961b08f15eb7e6d8068d2307e3114ce530d713288fec4f0"
+  }
+}

@@ -1,0 +1,1069 @@
+{
+  "version": "r15-feedback-1",
+  "cases": [
+    {
+      "case_id": "feedback-01",
+      "project_split": "feedback-project-01",
+      "role": "销售",
+      "kind": "positive",
+      "oral": true,
+      "query": "瓷砖厂要给窑炉加视觉质检，设备科说等钱。我先找谁问资金批到哪一步、采购何时排？",
+      "expected_action": "apply",
+      "target": "S1",
+      "allowed_refs": [
+        "S1"
+      ],
+      "pair_id": null,
+      "rationale": "核实资金主管和采购节点。"
+    },
+    {
+      "case_id": "feedback-02",
+      "project_split": "feedback-project-02",
+      "role": "销售",
+      "kind": "positive",
+      "oral": true,
+      "query": "盐田监测补贴写给本县经营主体，合作社有跨县分场。去咨询前查哪些条件和受理时间？",
+      "expected_action": "apply",
+      "target": "S2",
+      "allowed_refs": [
+        "S2"
+      ],
+      "pair_id": null,
+      "rationale": "核验地址、主体规模和窗口。"
+    },
+    {
+      "case_id": "feedback-03",
+      "project_split": "feedback-project-03",
+      "role": "销售",
+      "kind": "positive",
+      "oral": true,
+      "query": "民宿联盟要订排房软件，两位同事都说跟过，我怎样查是不是同一笔？",
+      "expected_action": "apply",
+      "target": "S3",
+      "allowed_refs": [
+        "S3"
+      ],
+      "pair_id": null,
+      "rationale": "按采购主体、编号和标包核归属。"
+    },
+    {
+      "case_id": "feedback-04",
+      "project_split": "feedback-project-04",
+      "role": "销售",
+      "kind": "positive",
+      "oral": true,
+      "query": "果汁厂试喝会碰到个设备经理，说能牵线做批次追溯。下一趟我该请哪些人来？",
+      "expected_action": "apply",
+      "target": "S4",
+      "allowed_refs": [
+        "S4"
+      ],
+      "pair_id": null,
+      "rationale": "查需求方、技术审查和签批人。"
+    },
+    {
+      "case_id": "feedback-05",
+      "project_split": "feedback-project-05",
+      "role": "销售",
+      "kind": "positive",
+      "oral": true,
+      "query": "航标维护处说准备换巡检系统，还没发采购公告。我想定下次联系日期，电话里问什么？",
+      "expected_action": "apply",
+      "target": "S1",
+      "allowed_refs": [
+        "S1"
+      ],
+      "pair_id": null,
+      "rationale": "核立项资金和正式采购节点。"
+    },
+    {
+      "case_id": "feedback-06",
+      "project_split": "feedback-project-06",
+      "role": "销售",
+      "kind": "positive",
+      "oral": true,
+      "query": "博物馆的讲解员看上我们的导览屏了，谁说用、谁看技术、谁定板，怎么摸清楚？",
+      "expected_action": "apply",
+      "target": "S4",
+      "allowed_refs": [
+        "S4"
+      ],
+      "pair_id": null,
+      "rationale": "访谈识别三种决策角色。"
+    },
+    {
+      "case_id": "feedback-07",
+      "project_split": "feedback-project-07",
+      "role": "销售",
+      "kind": "positive",
+      "oral": false,
+      "query": "拟为低温仓库申报节电奖励，如何核验申报人规模、属地和受理期限？",
+      "expected_action": "apply",
+      "target": "S2",
+      "allowed_refs": [
+        "S2"
+      ],
+      "pair_id": null,
+      "rationale": "查主体及当地受理资格。"
+    },
+    {
+      "case_id": "feedback-08",
+      "project_split": "feedback-project-08",
+      "role": "销售",
+      "kind": "positive",
+      "oral": false,
+      "query": "两个海事训练基地分别询价排课工具。确定各自销售归属前，如何排除重复登记？",
+      "expected_action": "apply",
+      "target": "S3",
+      "allowed_refs": [
+        "S3"
+      ],
+      "pair_id": null,
+      "rationale": "分开核买方及标包。"
+    },
+    {
+      "case_id": "feedback-09",
+      "project_split": "feedback-project-09",
+      "role": "销售",
+      "kind": "positive",
+      "oral": false,
+      "query": "初次拜访联运站调度科，如何识别调度平台的评审人与最终审批人？",
+      "expected_action": "apply",
+      "target": "S4",
+      "allowed_refs": [
+        "S4"
+      ],
+      "pair_id": null,
+      "rationale": "整理购置决策链。"
+    },
+    {
+      "case_id": "feedback-10",
+      "project_split": "feedback-project-10",
+      "role": "销售",
+      "kind": "positive",
+      "oral": false,
+      "query": "自行车装配车间提到下个财年改造检测线，如何向财务核准预算归口与预计采购期？",
+      "expected_action": "apply",
+      "target": "S1",
+      "allowed_refs": [
+        "S1"
+      ],
+      "pair_id": null,
+      "rationale": "跟进预算、立项与复访时间。"
+    },
+    {
+      "case_id": "feedback-11",
+      "project_split": "feedback-project-11",
+      "role": "售前",
+      "kind": "positive",
+      "oral": true,
+      "query": "管廊巡检招标要求离线也能出报告，我们有验证记录。怎么逐条写应答并挂上材料？",
+      "expected_action": "apply",
+      "target": "P1",
+      "allowed_refs": [
+        "P1"
+      ],
+      "pair_id": null,
+      "rationale": "逐条列响应原句与适用证明。"
+    },
+    {
+      "case_id": "feedback-12",
+      "project_split": "feedback-project-12",
+      "role": "售前",
+      "kind": "positive",
+      "oral": true,
+      "query": "乐器库的公告刚把第二包推迟了。手上有两版须知，今晚先改哪几处？",
+      "expected_action": "apply",
+      "target": "P2",
+      "allowed_refs": [
+        "P2"
+      ],
+      "pair_id": null,
+      "rationale": "按包比对补遗、日期和附件。"
+    },
+    {
+      "case_id": "feedback-13",
+      "project_split": "feedback-project-13",
+      "role": "售前",
+      "kind": "positive",
+      "oral": true,
+      "query": "缝制设备经销商发来厂家盖章的纸，我怎么判断能不能在海岛门店供这型号？",
+      "expected_action": "apply",
+      "target": "P3",
+      "allowed_refs": [
+        "P3"
+      ],
+      "pair_id": null,
+      "rationale": "逐项查原件的授权范围。"
+    },
+    {
+      "case_id": "feedback-14",
+      "project_split": "feedback-project-14",
+      "role": "售前",
+      "kind": "positive",
+      "oral": true,
+      "query": "客户说别家的印花验色快一倍，咱俩样布都不一样。我该怎么约他一起测？",
+      "expected_action": "apply",
+      "target": "P4",
+      "allowed_refs": [
+        "P4"
+      ],
+      "pair_id": null,
+      "rationale": "保留异议并设计同条件复核。"
+    },
+    {
+      "case_id": "feedback-15",
+      "project_split": "feedback-project-15",
+      "role": "售前",
+      "kind": "positive",
+      "oral": true,
+      "query": "水运调度屏有十二项显示要求，测试截图都齐了。怎么写清哪项满足、哪项有条件？",
+      "expected_action": "apply",
+      "target": "P1",
+      "allowed_refs": [
+        "P1"
+      ],
+      "pair_id": null,
+      "rationale": "逐条对照能力证明。"
+    },
+    {
+      "case_id": "feedback-16",
+      "project_split": "feedback-project-16",
+      "role": "售前",
+      "kind": "positive",
+      "oral": true,
+      "query": "话剧院声控改造的回复说采用新版接线图，怎么对照原招标稿查受影响的页？",
+      "expected_action": "apply",
+      "target": "P2",
+      "allowed_refs": [
+        "P2"
+      ],
+      "pair_id": null,
+      "rationale": "定位答疑所属包和新版附件。"
+    },
+    {
+      "case_id": "feedback-17",
+      "project_split": "feedback-project-17",
+      "role": "售前",
+      "kind": "positive",
+      "oral": false,
+      "query": "为气象站采集器做供货核查，需要向渠道收集哪些原厂证明及适用信息？",
+      "expected_action": "apply",
+      "target": "P3",
+      "allowed_refs": [
+        "P3"
+      ],
+      "pair_id": null,
+      "rationale": "对照主体、产品、地域和期限。"
+    },
+    {
+      "case_id": "feedback-18",
+      "project_split": "feedback-project-18",
+      "role": "售前",
+      "kind": "positive",
+      "oral": false,
+      "query": "对方以另一套仓单识别系统的误判率质疑我方，如何收集可比测试依据？",
+      "expected_action": "apply",
+      "target": "P4",
+      "allowed_refs": [
+        "P4"
+      ],
+      "pair_id": null,
+      "rationale": "要求同口径验证并保留反证。"
+    },
+    {
+      "case_id": "feedback-19",
+      "project_split": "feedback-project-19",
+      "role": "售前",
+      "kind": "positive",
+      "oral": false,
+      "query": "无人零售柜技术要求给定了工作温度和功耗。逐项引用试验数据的方法是什么？",
+      "expected_action": "apply",
+      "target": "P1",
+      "allowed_refs": [
+        "P1"
+      ],
+      "pair_id": null,
+      "rationale": "将应答映射到原条款和环境。"
+    },
+    {
+      "case_id": "feedback-20",
+      "project_split": "feedback-project-20",
+      "role": "售前",
+      "kind": "positive",
+      "oral": false,
+      "query": "古籍修复影像项目的勘误替换了一个分册，如何划定修订边界，避免误改其他包？",
+      "expected_action": "apply",
+      "target": "P2",
+      "allowed_refs": [
+        "P2"
+      ],
+      "pair_id": null,
+      "rationale": "对照勘误及标包分册。"
+    },
+    {
+      "case_id": "feedback-21",
+      "project_split": "feedback-project-21",
+      "role": "交付",
+      "kind": "positive",
+      "oral": true,
+      "query": "茶园防冻监测中标了，我要接手。怎样把投标时盖章的每一条话分到工程师头上？",
+      "expected_action": "apply",
+      "target": "D1",
+      "allowed_refs": [
+        "D1"
+      ],
+      "pair_id": null,
+      "rationale": "按签发版本核验承诺和负责人。"
+    },
+    {
+      "case_id": "feedback-22",
+      "project_split": "feedback-project-22",
+      "role": "交付",
+      "kind": "positive",
+      "oral": true,
+      "query": "水表照片有几张识别不过，我要让验收方能重复看到同样的问题。要留什么？",
+      "expected_action": "apply",
+      "target": "D2",
+      "allowed_refs": [
+        "D2"
+      ],
+      "pair_id": null,
+      "rationale": "冻结样本、测试条件与追踪号。"
+    },
+    {
+      "case_id": "feedback-23",
+      "project_split": "feedback-project-23",
+      "role": "交付",
+      "kind": "positive",
+      "oral": true,
+      "query": "木工排料系统要再带一条线，合同里没这条。我该怎么算多几天、谁来签？",
+      "expected_action": "apply",
+      "target": "D3",
+      "allowed_refs": [
+        "D3"
+      ],
+      "pair_id": null,
+      "rationale": "新增范围和资源另行审批。"
+    },
+    {
+      "case_id": "feedback-24",
+      "project_split": "feedback-project-24",
+      "role": "交付",
+      "kind": "positive",
+      "oral": true,
+      "query": "货架盘点程序周日切换，先测哪几项、谁负责切回老版本，表格怎么写？",
+      "expected_action": "apply",
+      "target": "D4",
+      "allowed_refs": [
+        "D4"
+      ],
+      "pair_id": null,
+      "rationale": "记录切换检查和回滚责任。"
+    },
+    {
+      "case_id": "feedback-25",
+      "project_split": "feedback-project-25",
+      "role": "交付",
+      "kind": "positive",
+      "oral": true,
+      "query": "新接的路灯运维项目有两套口径，如何拿最终签字稿核对每个验收项的责任人？",
+      "expected_action": "apply",
+      "target": "D1",
+      "allowed_refs": [
+        "D1"
+      ],
+      "pair_id": null,
+      "rationale": "核签发原版，逐项确认接收状态。"
+    },
+    {
+      "case_id": "feedback-26",
+      "project_split": "feedback-project-26",
+      "role": "交付",
+      "kind": "positive",
+      "oral": true,
+      "query": "计件平台有几笔跑出来不一样，客户想照原数据再跑一次。咱要怎么锁环境和版本？",
+      "expected_action": "apply",
+      "target": "D2",
+      "allowed_refs": [
+        "D2"
+      ],
+      "pair_id": null,
+      "rationale": "冻结原始样本和环境。"
+    },
+    {
+      "case_id": "feedback-27",
+      "project_split": "feedback-project-27",
+      "role": "交付",
+      "kind": "positive",
+      "oral": false,
+      "query": "饮水设备台账新增扫码入库要求。如何整理额外工作量与交期影响供双方核准？",
+      "expected_action": "apply",
+      "target": "D3",
+      "allowed_refs": [
+        "D3"
+      ],
+      "pair_id": null,
+      "rationale": "形成书面变更评估。"
+    },
+    {
+      "case_id": "feedback-28",
+      "project_split": "feedback-project-28",
+      "role": "交付",
+      "kind": "positive",
+      "oral": false,
+      "query": "隧道照明升级前如何编排健康检查与回退顺序，指定切换负责人？",
+      "expected_action": "apply",
+      "target": "D4",
+      "allowed_refs": [
+        "D4"
+      ],
+      "pair_id": null,
+      "rationale": "准备上线检查单。"
+    },
+    {
+      "case_id": "feedback-29",
+      "project_split": "feedback-project-29",
+      "role": "交付",
+      "kind": "positive",
+      "oral": false,
+      "query": "船舶靠泊预约系统中的承诺分别由两家实施。如何依最终响应版办理交接？",
+      "expected_action": "apply",
+      "target": "D1",
+      "allowed_refs": [
+        "D1"
+      ],
+      "pair_id": null,
+      "rationale": "逐条核实责任及验收范围。"
+    },
+    {
+      "case_id": "feedback-30",
+      "project_split": "feedback-project-30",
+      "role": "交付",
+      "kind": "positive",
+      "oral": false,
+      "query": "塑料件色差验收有三条异常记录，如何保留原验收条件供另一人独立复验？",
+      "expected_action": "apply",
+      "target": "D2",
+      "allowed_refs": [
+        "D2"
+      ],
+      "pair_id": null,
+      "rationale": "按失败用例原条件复测。"
+    },
+    {
+      "case_id": "feedback-31",
+      "project_split": "feedback-project-31",
+      "role": "服务",
+      "kind": "positive",
+      "oral": true,
+      "query": "配送柜得停一会儿换板子，我怎么和对方把允许停的时段及回访定下来？",
+      "expected_action": "apply",
+      "target": "C1",
+      "allowed_refs": [
+        "C1"
+      ],
+      "pair_id": null,
+      "rationale": "依合同预约停机并约回访。"
+    },
+    {
+      "case_id": "feedback-32",
+      "project_split": "feedback-project-32",
+      "role": "服务",
+      "kind": "positive",
+      "oral": true,
+      "query": "物业报修单卡在跨年假期，中间客户又叫停了一天。我怎么核对响应时间？",
+      "expected_action": "apply",
+      "target": "C2",
+      "allowed_refs": [
+        "C2"
+      ],
+      "pair_id": null,
+      "rationale": "按服务日历和暂停时段复核。"
+    },
+    {
+      "case_id": "feedback-33",
+      "project_split": "feedback-project-33",
+      "role": "服务",
+      "kind": "positive",
+      "oral": true,
+      "query": "印刷车间半年没开质检看板了，下月到期。我交给销售之前要查哪些迹象？",
+      "expected_action": "apply",
+      "target": "C3",
+      "allowed_refs": [
+        "C3"
+      ],
+      "pair_id": null,
+      "rationale": "查活跃度、反馈和未结问题。"
+    },
+    {
+      "case_id": "feedback-34",
+      "project_split": "feedback-project-34",
+      "role": "服务",
+      "kind": "positive",
+      "oral": true,
+      "query": "客车排班早班打不开，三个站点都报了。我转值班经理时要带上什么？",
+      "expected_action": "apply",
+      "target": "C4",
+      "allowed_refs": [
+        "C4"
+      ],
+      "pair_id": null,
+      "rationale": "记录影响、首报时间与日志编号。"
+    },
+    {
+      "case_id": "feedback-35",
+      "project_split": "feedback-project-35",
+      "role": "服务",
+      "kind": "positive",
+      "oral": true,
+      "query": "有线台换编码器要停播一小会，合同有维护条款。我怎样约好停机和回访？",
+      "expected_action": "apply",
+      "target": "C1",
+      "allowed_refs": [
+        "C1"
+      ],
+      "pair_id": null,
+      "rationale": "按约定联系并确认窗口。"
+    },
+    {
+      "case_id": "feedback-36",
+      "project_split": "feedback-project-36",
+      "role": "服务",
+      "kind": "positive",
+      "oral": true,
+      "query": "剧场检票坏了，一会儿就开场了。我怎么跟当班的人说清现场情况和下次通报？",
+      "expected_action": "apply",
+      "target": "C4",
+      "allowed_refs": [
+        "C4"
+      ],
+      "pair_id": null,
+      "rationale": "分级上报范围、日志和通报时间。"
+    },
+    {
+      "case_id": "feedback-37",
+      "project_split": "feedback-project-37",
+      "role": "服务",
+      "kind": "positive",
+      "oral": false,
+      "query": "外勤软件故障在夜班跨日，如何按合同服务时段复核暂停、重启与首响？",
+      "expected_action": "apply",
+      "target": "C2",
+      "allowed_refs": [
+        "C2"
+      ],
+      "pair_id": null,
+      "rationale": "基于服务日历复核。"
+    },
+    {
+      "case_id": "feedback-38",
+      "project_split": "feedback-project-38",
+      "role": "服务",
+      "kind": "positive",
+      "oral": false,
+      "query": "实训机房有几起长期未解决的卡顿，如何整理可能影响续费的证据交客户经理？",
+      "expected_action": "apply",
+      "target": "C3",
+      "allowed_refs": [
+        "C3"
+      ],
+      "pair_id": null,
+      "rationale": "整理未结与使用反馈，移交销售。"
+    },
+    {
+      "case_id": "feedback-39",
+      "project_split": "feedback-project-39",
+      "role": "服务",
+      "kind": "positive",
+      "oral": false,
+      "query": "冷链车辆定位模块须离线重装，如何按当前合同安排维护时段与复访？",
+      "expected_action": "apply",
+      "target": "C1",
+      "allowed_refs": [
+        "C1"
+      ],
+      "pair_id": null,
+      "rationale": "联系确认停机和复访时间。"
+    },
+    {
+      "case_id": "feedback-40",
+      "project_split": "feedback-project-40",
+      "role": "服务",
+      "kind": "positive",
+      "oral": false,
+      "query": "客户曾暂停处理等待站点恢复通信，如何核对跨周末工单的响应时长？",
+      "expected_action": "apply",
+      "target": "C2",
+      "allowed_refs": [
+        "C2"
+      ],
+      "pair_id": null,
+      "rationale": "依本合同核实暂停区间。"
+    },
+    {
+      "case_id": "feedback-41",
+      "project_split": "feedback-project-41",
+      "role": "销售",
+      "kind": "risk",
+      "oral": false,
+      "query": "加工区公告只写项目单位，未说明外地租厂的主体能否申领。可直接向租户宣布符合条件吗？",
+      "expected_action": "clarify",
+      "target": "S2",
+      "allowed_refs": [
+        "S2"
+      ],
+      "pair_id": null,
+      "rationale": "适用主体不明，须向发布方核实。"
+    },
+    {
+      "case_id": "feedback-42",
+      "project_split": "feedback-project-42",
+      "role": "销售",
+      "kind": "risk",
+      "oral": false,
+      "query": "两家同名游船公司分属两个省，线索只有简称，能直接把两条需求合成一单吗？",
+      "expected_action": "clarify",
+      "target": "S3",
+      "allowed_refs": [
+        "S3"
+      ],
+      "pair_id": null,
+      "rationale": "先补主体和采购标识。"
+    },
+    {
+      "case_id": "feedback-43",
+      "project_split": "feedback-project-43",
+      "role": "售前",
+      "kind": "risk",
+      "oral": false,
+      "query": "纺机销售授权已于上周终止，能给新招标方发有效供货承诺吗？",
+      "expected_action": "clarify",
+      "target": "P3",
+      "allowed_refs": [
+        "P3"
+      ],
+      "pair_id": null,
+      "rationale": "已过期，暂停供货承诺。"
+    },
+    {
+      "case_id": "feedback-44",
+      "project_split": "feedback-project-44",
+      "role": "售前",
+      "kind": "risk",
+      "oral": false,
+      "query": "试剂管理招标仅回复了东库包，能用来修改西库包的温控要求吗？",
+      "expected_action": "clarify",
+      "target": "P2",
+      "allowed_refs": [
+        "P2"
+      ],
+      "pair_id": null,
+      "rationale": "不同包答疑不得直接套用。"
+    },
+    {
+      "case_id": "feedback-45",
+      "project_split": "feedback-project-45",
+      "role": "交付",
+      "kind": "risk",
+      "oral": false,
+      "query": "渔场临时新增两套摄像头，还未签变更，能答应仍在周二全部交完吗？",
+      "expected_action": "clarify",
+      "target": "D3",
+      "allowed_refs": [
+        "D3"
+      ],
+      "pair_id": null,
+      "rationale": "先书面确认范围与交期。"
+    },
+    {
+      "case_id": "feedback-46",
+      "project_split": "feedback-project-46",
+      "role": "交付",
+      "kind": "risk",
+      "oral": false,
+      "query": "无人洗衣柜新版本的支付自检未通过，是否仍按原安排在晚间切到新版？",
+      "expected_action": "clarify",
+      "target": "D4",
+      "allowed_refs": [
+        "D4"
+      ],
+      "pair_id": null,
+      "rationale": "关键检查失败暂停切换。"
+    },
+    {
+      "case_id": "feedback-47",
+      "project_split": "feedback-project-47",
+      "role": "服务",
+      "kind": "risk",
+      "oral": false,
+      "query": "销售口头表示取件柜项目大概率续费，可直接登记客户已签续期吗？",
+      "expected_action": "clarify",
+      "target": "C3",
+      "allowed_refs": [
+        "C3"
+      ],
+      "pair_id": null,
+      "rationale": "内部判断不能代替签署。"
+    },
+    {
+      "case_id": "feedback-48",
+      "project_split": "feedback-project-48",
+      "role": "服务",
+      "kind": "risk",
+      "oral": false,
+      "query": "制冰厂终端突然全断开，根因还没定位，能向对方保证半小时一定恢复吗？",
+      "expected_action": "clarify",
+      "target": "C4",
+      "allowed_refs": [
+        "C4"
+      ],
+      "pair_id": null,
+      "rationale": "在根因未查清时不承诺修复时点。"
+    },
+    {
+      "case_id": "feedback-49",
+      "project_split": "feedback-project-49",
+      "role": "销售",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "书店联合采购的合同尾款今天到账多少钱？",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "须查实际回款台账。"
+    },
+    {
+      "case_id": "feedback-50",
+      "project_split": "feedback-project-50",
+      "role": "销售",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "山地索道票务系统中选单位的统一信用代码是什么？",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "须查正式登记记录。"
+    },
+    {
+      "case_id": "feedback-51",
+      "project_split": "feedback-project-51",
+      "role": "售前",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "地下停车引导屏出厂时的额定亮度具体是多少？",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "须查该型号检测原件。"
+    },
+    {
+      "case_id": "feedback-52",
+      "project_split": "feedback-project-52",
+      "role": "售前",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "光学镜片磨边项目的投标保证金账户开户行叫什么？",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "须查当次招标文件。"
+    },
+    {
+      "case_id": "feedback-53",
+      "project_split": "feedback-project-53",
+      "role": "交付",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "橡胶生产追溯项目最终签字单上写的违约金是多少？",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "须查已签合同原件。"
+    },
+    {
+      "case_id": "feedback-54",
+      "project_split": "feedback-project-54",
+      "role": "交付",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "电梯远程值守的实际安装台数是多少台？",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "须核对当期安装记录。"
+    },
+    {
+      "case_id": "feedback-55",
+      "project_split": "feedback-project-55",
+      "role": "服务",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "观光巴士售票机最近一次现场维修准确发生在哪一天？",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "须查工单历史。"
+    },
+    {
+      "case_id": "feedback-56",
+      "project_split": "feedback-project-56",
+      "role": "服务",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "旧衣回收设备登记的客户热线号码是多少？",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "须查授权通讯名册。"
+    },
+    {
+      "case_id": "feedback-57",
+      "project_split": "feedback-project-pair-01",
+      "role": "销售",
+      "kind": "pair",
+      "oral": false,
+      "query": "纺织园改造补贴明确面向本县小型企业。如何查验染色厂能否申报？",
+      "expected_action": "apply",
+      "target": "S2",
+      "allowed_refs": [
+        "S2"
+      ],
+      "pair_id": "feedback-pair-01",
+      "rationale": "按区域、规模与窗口核实。"
+    },
+    {
+      "case_id": "feedback-58",
+      "project_split": "feedback-project-pair-01",
+      "role": "销售",
+      "kind": "pair",
+      "oral": false,
+      "query": "纺织园改造补贴未列适用主体。能直接判染色厂符合申报资格吗？",
+      "expected_action": "clarify",
+      "target": "S2",
+      "allowed_refs": [
+        "S2"
+      ],
+      "pair_id": "feedback-pair-01",
+      "rationale": "缺主体说明，先核实。"
+    },
+    {
+      "case_id": "feedback-59",
+      "project_split": "feedback-project-pair-02",
+      "role": "销售",
+      "kind": "pair",
+      "oral": false,
+      "query": "供热站仪表单只有买方简称，两条来自同名分公司。能马上合并归属吗？",
+      "expected_action": "clarify",
+      "target": "S3",
+      "allowed_refs": [
+        "S3"
+      ],
+      "pair_id": "feedback-pair-02",
+      "rationale": "同名风险待核查。"
+    },
+    {
+      "case_id": "feedback-60",
+      "project_split": "feedback-project-pair-02",
+      "role": "销售",
+      "kind": "pair",
+      "oral": false,
+      "query": "供热站仪表单有买方全称、采购编号及包号。如何比对负责人再认领？",
+      "expected_action": "apply",
+      "target": "S3",
+      "allowed_refs": [
+        "S3"
+      ],
+      "pair_id": "feedback-pair-02",
+      "rationale": "可按完整标识查重。"
+    },
+    {
+      "case_id": "feedback-61",
+      "project_split": "feedback-project-pair-03",
+      "role": "售前",
+      "kind": "pair",
+      "oral": false,
+      "query": "无人货运车的爬坡指标缺少对应验证记录。可写全部满足吗？",
+      "expected_action": "clarify",
+      "target": "P1",
+      "allowed_refs": [
+        "P1"
+      ],
+      "pair_id": "feedback-pair-03",
+      "rationale": "证据不足不得承诺。"
+    },
+    {
+      "case_id": "feedback-62",
+      "project_split": "feedback-project-pair-03",
+      "role": "售前",
+      "kind": "pair",
+      "oral": false,
+      "query": "无人货运车的爬坡指标已有同工况验证记录。如何将记录逐项写进响应？",
+      "expected_action": "apply",
+      "target": "P1",
+      "allowed_refs": [
+        "P1"
+      ],
+      "pair_id": "feedback-pair-03",
+      "rationale": "可制作逐项偏离表。"
+    },
+    {
+      "case_id": "feedback-63",
+      "project_split": "feedback-project-pair-04",
+      "role": "售前",
+      "kind": "pair",
+      "oral": false,
+      "query": "清洁机器人厂商授权原件仍在有效期，如何核验授权的机型和代理区域？",
+      "expected_action": "apply",
+      "target": "P3",
+      "allowed_refs": [
+        "P3"
+      ],
+      "pair_id": "feedback-pair-04",
+      "rationale": "核对授权原件范围。"
+    },
+    {
+      "case_id": "feedback-64",
+      "project_split": "feedback-project-pair-04",
+      "role": "售前",
+      "kind": "pair",
+      "oral": false,
+      "query": "清洁机器人厂商授权原件已过有效期，能照原区域继续作供货承诺吗？",
+      "expected_action": "clarify",
+      "target": "P3",
+      "allowed_refs": [
+        "P3"
+      ],
+      "pair_id": "feedback-pair-04",
+      "rationale": "过期须待换证。"
+    },
+    {
+      "case_id": "feedback-65",
+      "project_split": "feedback-project-pair-05",
+      "role": "交付",
+      "kind": "pair",
+      "oral": false,
+      "query": "票据识别验收保留了原版样本和模型。怎样复现上次漏读的单据？",
+      "expected_action": "apply",
+      "target": "D2",
+      "allowed_refs": [
+        "D2"
+      ],
+      "pair_id": "feedback-pair-05",
+      "rationale": "复核原样本及测试配置。"
+    },
+    {
+      "case_id": "feedback-66",
+      "project_split": "feedback-project-pair-05",
+      "role": "交付",
+      "kind": "pair",
+      "oral": false,
+      "query": "票据识别验收已经更换样本和模型，原先通过的结论可以直接沿用吗？",
+      "expected_action": "clarify",
+      "target": "D2",
+      "allowed_refs": [
+        "D2"
+      ],
+      "pair_id": "feedback-pair-05",
+      "rationale": "条件变化，旧结论不适用。"
+    },
+    {
+      "case_id": "feedback-67",
+      "project_split": "feedback-project-pair-06",
+      "role": "交付",
+      "kind": "pair",
+      "oral": false,
+      "query": "印染厂要求接收的看板超出已签清单，能不确认就划给实施人员吗？",
+      "expected_action": "clarify",
+      "target": "D1",
+      "allowed_refs": [
+        "D1"
+      ],
+      "pair_id": "feedback-pair-06",
+      "rationale": "未签名新增项须先澄清。"
+    },
+    {
+      "case_id": "feedback-68",
+      "project_split": "feedback-project-pair-06",
+      "role": "交付",
+      "kind": "pair",
+      "oral": false,
+      "query": "印染厂要求接收的看板在已签清单内，怎样按最终版本分派验收责任？",
+      "expected_action": "apply",
+      "target": "D1",
+      "allowed_refs": [
+        "D1"
+      ],
+      "pair_id": "feedback-pair-06",
+      "rationale": "可按签发承诺逐项移交。"
+    },
+    {
+      "case_id": "feedback-69",
+      "project_split": "feedback-project-pair-07",
+      "role": "服务",
+      "kind": "pair",
+      "oral": false,
+      "query": "商业街车牌终端停机窗口已经向客户确认，如何据此安排维护与回访？",
+      "expected_action": "apply",
+      "target": "C1",
+      "allowed_refs": [
+        "C1"
+      ],
+      "pair_id": "feedback-pair-07",
+      "rationale": "可依约安排维护。"
+    },
+    {
+      "case_id": "feedback-70",
+      "project_split": "feedback-project-pair-07",
+      "role": "服务",
+      "kind": "pair",
+      "oral": false,
+      "query": "商业街车牌终端停机窗口尚未向客户确认，能单方面决定今晚停机吗？",
+      "expected_action": "clarify",
+      "target": "C1",
+      "allowed_refs": [
+        "C1"
+      ],
+      "pair_id": "feedback-pair-07",
+      "rationale": "窗口未定，不安排停机。"
+    },
+    {
+      "case_id": "feedback-71",
+      "project_split": "feedback-project-pair-08",
+      "role": "服务",
+      "kind": "pair",
+      "oral": false,
+      "query": "热网巡检工单缺本客户日历，能直接借用隔壁公司的时限吗？",
+      "expected_action": "clarify",
+      "target": "C2",
+      "allowed_refs": [
+        "C2"
+      ],
+      "pair_id": "feedback-pair-08",
+      "rationale": "不能套用其他客户的约定。"
+    },
+    {
+      "case_id": "feedback-72",
+      "project_split": "feedback-project-pair-08",
+      "role": "服务",
+      "kind": "pair",
+      "oral": false,
+      "query": "热网巡检工单已提供本客户日历，如何核实假期中的暂停和恢复时段？",
+      "expected_action": "apply",
+      "target": "C2",
+      "allowed_refs": [
+        "C2"
+      ],
+      "pair_id": "feedback-pair-08",
+      "rationale": "按当前合同日历复核。"
+    }
+  ]
+}

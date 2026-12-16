@@ -11,6 +11,9 @@
 .r7-first-visit .cu-project-form textarea {min-height:4rem;height:4rem;resize:vertical}
 .r7-first-visit summary {color:var(--work-body);cursor:pointer}
 @media(max-width:680px) {
-  .r7-first-visit .cu-project-form fieldset {grid-template-columns:minmax(0,1fr)}
+  .r7-first-visit .cu-project-form fieldset {display:flex;flex-direction:column;gap:12px}
   .r7-visit-role .cu-button,.r7-first-visit summary {min-height:44px}
 }
+.r7-first-visit > ol {margin-block:.5rem;padding-inline-start:.25rem}
+.r7-first-visit summary {font-weight:550}
+.r7-first-visit .cu-project-form [name=customer_facts] {width:100%}

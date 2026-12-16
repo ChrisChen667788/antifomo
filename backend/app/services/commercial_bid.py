@@ -31,6 +31,26 @@ def visible_ref(db, actor, opp, ref):
     kb.authorize_sources(db, actor, opp.space_id, [ref], allow_historical=True)
 
 
+def proof_for_package(db, actor, opp, row, package_key):
+    from app.services.commercial_bid_proof import validity
+    refs = [row["proof_evidence"]] if row.get("proof_evidence") else []
+    until = None
+    if row.get("entry_id"):
+        pin = kb.pinned(db, actor, opp.space_id, UUID(row["entry_id"]), row["entry_revision"],
+                        opportunity_id=opp.id, for_use=False)
+        refs.extend(pin["data"]["sources"])
+        until = pin["data"]["expires_at"]
+    lines = []
+    for ref in refs:
+        if ref.get("signal_id"):
+            notice = intel.get_signal(db, actor, UUID(ref["signal_id"]))
+            if notice["revision_id"] != ref.get("revision_id"):
+                return False
+            lines.extend(span["text"] for span in notice["spans"])
+            lines.append(notice["title"])
+    return validity(package_key, lines, datetime.now(UTC), expires_at=until)["valid"]
+
+
 def visible_row(db, actor, opp, row):
     if row.get("evidence"):
         visible_ref(db, actor, opp, row["evidence"])
@@ -52,11 +72,17 @@ def visible_row(db, actor, opp, row):
     return True
 
 
-def safe(db, actor, opp, item, *, strict=False):
+def safe(db, actor, opp, item, *, strict=False, archive_only=False):
+    # An archive proves what was decided at that revision. Every pinned source
+    # must remain readable, but a later revision does not erase that history.
+    if archive_only and not strict:
+        raise ValueError("archive requires strict access to every reference")
     data = deepcopy(item["data"])
     for idx, row in enumerate(data["rows"]):
         try:
             current = visible_row(db, actor, opp, row)
+            if strict and not archive_only and not proof_for_package(db, actor, opp, row, data["package_key"]):
+                raise HTTPException(409, "证明过期、来源修订或标包范围不符，请重新核对")
             if not current:
                 if strict:
                     raise HTTPException(409, "An answer citation requires review")
@@ -255,6 +281,8 @@ def respond(db, actor, oid, bid_id, row_id, payload):
                 row["gap"] = "待指派撰写人"
             if row["owner_id"] and row["owner_id"] == row["reviewer_id"]:
                 raise HTTPException(422, "Writer and reviewer must be different people")
+        if payload.action in {"submit", "approve"} and not proof_for_package(db, actor, opp, row, data["package_key"]):
+            raise HTTPException(409, "证明过期、来源修订或标包范围不符，请重新核对")
         if payload.action == "submit":
             if row["owner_id"] != person or not row["reviewer_id"] or not row["response"] or row["gap"]:
                 raise HTTPException(409, "Resolve gaps, assign independent review and supply a response")

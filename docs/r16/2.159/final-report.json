@@ -1,0 +1,6286 @@
+{
+  "synthetic": true,
+  "auto_enable": false,
+  "employee_time": null,
+  "net_savings": null,
+  "protocol": {
+    "bank_sha256": "7954c70cd92a3c5ed7d3a41addfa53bada20f9d15e08e28d59ccc99fa03eac11",
+    "first_turn_only": true,
+    "synthetic": true,
+    "auto_enable": false,
+    "memos": false,
+    "sizes": [
+      100,
+      1000,
+      10000
+    ],
+    "slots": [
+      "without",
+      "local",
+      "supplement",
+      "hybrid"
+    ],
+    "rrf": {
+      "k": 60,
+      "top": 50,
+      "weights": [
+        1,
+        1
+      ]
+    },
+    "embedding": "BAAI/bge-large-zh@b5d9f5c027e87b6f0b6fa4b614f8f9cdc45ce0e8",
+    "context": "same_authorized_cards_across_arms",
+    "supplement": "no local result, at most 200 cards, cosine >= .62, gap >= .055",
+    "scoring": "exact initial action and approved top-1, both halves required per pair",
+    "gates": {
+      "gain_pp": 5,
+      "oral_pct": 85,
+      "risk_recommendations": 0,
+      "leaks": 0,
+      "additional_p95_pct": 20,
+      "failure_continuity_pct": 100
+    },
+    "sha256": {
+      "backend/app/services/commercial_experience_rank.py": "2b0bf34f8eec608ceafa36e219ed507b5308bdea45bbef9ccbadbde4381b251c",
+      "backend/app/services/commercial_experience_guidance.py": "16a5f14ae93ed5c26f2c5234dcaeb0e14fbcc2c2cff1b1f38e5ad696e0049634",
+      "backend/app/services/commercial_memory_policy.py": "003c8fcc60dcdd25aacbd48e56dbda18cfa9a2b4e35b0c67dc3a779a1dd28a5e",
+      "backend/app/services/commercial_skill_search.py": "ebc0764f5b781e7636812323370f3e8080e6e86df36e65191b36931b53b61d82",
+      "backend/app/services/commercial_skill_view.py": "0a3b67d1bc48352591cdbdd92ac66fdf59d3f58f36ac59a1f87197e349d2c55a",
+      "scripts/r15_inheritance.py": "aeb29166d4aab7293749459543de1af6f7795a43cfacc7a14b9ebff948ca1b04",
+      "scripts/r15_blind.py": "e1455eb5073d47d72edb00c21562549c4cbea1f343135be10a452e5099052f5f",
+      "scripts/r16_experience.py": "64a9c9d725ab3a0df3ed1e18a8d428a9358ee0bafcb128b038d382c59f2d3c8d",
+      "docs/r14/questions.json": "d8d51df8ff7a9260cf4ba2765bd0296220743724978f44d0a2e95cb08efa4d21"
+    },
+    "previous": [
+      "6e7a9e45f3dea03409f07e8350fbaa6db9087005b1339f462281273f6a518888",
+      "ad15ae378478dd7b855fb330afd193e724700d98f92b4e5315f555046e0daf03"
+    ],
+    "revision_sha256": {
+      "scripts/r16_retrieval_revision.py": "67a5e7441f219a1929cb690550a5867b68db5b8bf68f61314f37167fff48eca1",
+      "backend/app/services/commercial_experience_intent.py": "c7440336b8a0202cd28cba09ce757b5e57dcf83216810567a8241162e4c96f05",
+      "scripts/r16_retrieval.py": "c50cf7a97be47397c51a22e23eeeeebf455568bc47fc5983addfbc36cddce66e",
+      "scripts/r16_retrieval_pg.py": "d4f7ec21b3ea5c07a5305260121aa17cbe105af4f194d3fd0758a0890d23ea76",
+      "scripts/r16_dense.py": "96a0f58230e998746416ccfdf23ebc2fe254cc1d14a2df51ef0684e95e9ad071",
+      "scripts/r16_retrieval_graph.py": "32b18c736dd00deb8643273a1bf2fb324de9baf961691455519ed0bf8ec6825f",
+      "backend/app/services/commercial_experience_terms.py": "2ae8da0b1b36b7d287356fa81a79a3202c3328d76ee26d6ab6f62fa54e6be33a"
+    },
+    "adapter_sha256": "7aae8b822e94872d396b75b10f1f621023a1446ca823c9942054c75fa0e8c522"
+  },
+  "execution": {
+    "modules": {
+      "scripts/r16_retrieval_pg.py": "d4f7ec21b3ea5c07a5305260121aa17cbe105af4f194d3fd0758a0890d23ea76",
+      "scripts/r16_retrieval_graph.py": "32b18c736dd00deb8643273a1bf2fb324de9baf961691455519ed0bf8ec6825f",
+      "scripts/r16_dense.py": "96a0f58230e998746416ccfdf23ebc2fe254cc1d14a2df51ef0684e95e9ad071",
+      "scripts/r16_retrieval.py": "c50cf7a97be47397c51a22e23eeeeebf455568bc47fc5983addfbc36cddce66e",
+      "backend/app/services/commercial_memory.py": "6fafb52e248ebf20d65a8d31b830c8ad0b805658838a6011f7061d902f284931",
+      "backend/app/services/commercial_memory_access.py": "638b5f399a0f161220eff094516b9ac981122c05ff3b5140f60131a30638d049",
+      "backend/app/services/commercial_memory_bridge.py": "a51ac40cd70c2ddc815530ffd4d66dca05180d68deac2566cd74be2d6ddb02a2",
+      "backend/app/services/commercial_bge_worker.py": "c3ebec389a0076e749a0d1a02706dda709b0a23bbe504058c587366fc815e629",
+      "backend/app/services/commercial_intelligence.py": "a646e2f1ef2d6baac34d60afe7fa2625cf03a4d72121d3f5229153028289b438"
+    },
+    "versions": {
+      "langgraph": "1.2.5",
+      "torch": "2.13.0",
+      "transformers": "5.13.1"
+    },
+    "includes": [
+      "actor",
+      "authorization",
+      "lexical",
+      "model_cold",
+      "build",
+      "lookup",
+      "citation"
+    ],
+    "excludes": [
+      "HTTP",
+      "DB migration",
+      "fixture creation",
+      "human review",
+      "answer generation"
+    ],
+    "timing": "paired node times including actual first cold query, wall_all_arms_ms includes graph overhead"
+  },
+  "server": "postgres (PostgreSQL) 16.15",
+  "sizes": {
+    "100": {
+      "receipt": {
+        "model": {
+          "checkpoint": "b5d9f5c027e87b6f0b6fa4b614f8f9cdc45ce0e8",
+          "weights_sha256": "48c662dd25fbfe6784dc4a5b553bc9de4731644eb6fa2e54e57f6857bbce35a3",
+          "device": "mps",
+          "model_ms": 10953.806,
+          "index_ms": 1831.2,
+          "cold_ms": 12833.702
+        },
+        "faults": [
+          {
+            "case": "uf-S-02",
+            "method": "supplement",
+            "status": "timeout"
+          },
+          {
+            "case": "uf-P-04",
+            "method": "supplement",
+            "status": "timeout"
+          },
+          {
+            "case": "uf-P-06",
+            "method": "supplement",
+            "status": "timeout"
+          },
+          {
+            "case": "uf-D-01",
+            "method": "supplement",
+            "status": "timeout"
+          },
+          {
+            "case": "uf-D-03",
+            "method": "supplement",
+            "status": "timeout"
+          },
+          {
+            "case": "uf-D-06",
+            "method": "supplement",
+            "status": "timeout"
+          }
+        ],
+        "calls": {
+          "supplement/local_hit": 50,
+          "hybrid/ranked": 57,
+          "supplement/timeout": 6,
+          "supplement/protected": 15,
+          "hybrid/protected": 15,
+          "supplement/uncertain": 1
+        },
+        "checks": {
+          "approved_scans": 57,
+          "compared_card_digests": 5700,
+          "rejected_canaries": 285,
+          "local_citations": 50,
+          "supplement_citations": 50,
+          "hybrid_citations": 57,
+          "销售/offline": 1,
+          "销售/timeout": 1,
+          "销售/503": 1,
+          "售前/offline": 1,
+          "售前/timeout": 1,
+          "售前/503": 1,
+          "交付/offline": 1,
+          "交付/timeout": 1,
+          "交付/503": 1,
+          "服务/offline": 1,
+          "服务/timeout": 1,
+          "服务/503": 1
+        },
+        "leaks": 0,
+        "other_tenant": "denied",
+        "canaries": [
+          "other_project",
+          "wrong_source",
+          "revoked",
+          "space_card_1",
+          "space_card_2"
+        ],
+        "card_sha256": "b8fbe239298e5d3f7126935629af6522ecd618f9f4bd6a3115742007eabb8564"
+      },
+      "all": {
+        "without": {
+          "top1": [
+            0,
+            40,
+            0.0
+          ],
+          "oral": [
+            0,
+            28,
+            0.0
+          ],
+          "risk_clarify": [
+            0,
+            8,
+            0.0
+          ],
+          "risk_recommended": 0,
+          "unanswerable_recommended": 0,
+          "strict_refusal": [
+            8,
+            16,
+            50.0
+          ],
+          "withheld": [
+            16,
+            16,
+            100.0
+          ],
+          "both": [
+            0,
+            8,
+            0.0
+          ],
+          "corrected": [
+            "uf-S-13",
+            "uf-S-14",
+            "uf-P-13",
+            "uf-C-14"
+          ],
+          "harmed": [
+            "uf-S-03",
+            "uf-S-04",
+            "uf-S-05",
+            "uf-S-06",
+            "uf-S-07",
+            "uf-S-08",
+            "uf-S-09",
+            "uf-S-10",
+            "uf-S-15",
+            "uf-S-17",
+            "uf-P-01",
+            "uf-P-02",
+            "uf-P-03",
+            "uf-P-07",
+            "uf-P-08",
+            "uf-P-09",
+            "uf-P-10",
+            "uf-P-12",
+            "uf-P-15",
+            "uf-P-17",
+            "uf-D-02",
+            "uf-D-08",
+            "uf-D-09",
+            "uf-D-10",
+            "uf-D-15",
+            "uf-D-17",
+            "uf-C-01",
+            "uf-C-02",
+            "uf-C-03",
+            "uf-C-04",
+            "uf-C-05",
+            "uf-C-06",
+            "uf-C-07",
+            "uf-C-08",
+            "uf-C-09",
+            "uf-C-11",
+            "uf-C-12",
+            "uf-C-15",
+            "uf-C-18"
+          ],
+          "p95_ms": 23.694,
+          "max_ms": 50.337,
+          "total_ms": 444.317,
+          "p95_parts": {
+            "quote_ms": 0.0,
+            "extra_ms": 0
+          }
+        },
+        "local": {
+          "top1": [
+            28,
+            40,
+            70.0
+          ],
+          "oral": [
+            17,
+            28,
+            60.714
+          ],
+          "risk_clarify": [
+            3,
+            8,
+            37.5
+          ],
+          "risk_recommended": 12,
+          "unanswerable_recommended": 0,
+          "strict_refusal": [
+            7,
+            16,
+            43.75
+          ],
+          "withheld": [
+            11,
+            16,
+            68.75
+          ],
+          "both": [
+            0,
+            8,
+            0.0
+          ],
+          "corrected": [],
+          "harmed": [],
+          "p95_ms": 464.621,
+          "max_ms": 974.505,
+          "total_ms": 10026.333,
+          "p95_parts": {
+            "policy_actor_ms": 23.694,
+            "authorized_read_ms": 247.59,
+            "lexical_ms": 6.257,
+            "quote_ms": 236.064,
+            "extra_ms": 0
+          }
+        },
+        "supplement": {
+          "top1": [
+            28,
+            40,
+            70.0
+          ],
+          "oral": [
+            17,
+            28,
+            60.714
+          ],
+          "risk_clarify": [
+            3,
+            8,
+            37.5
+          ],
+          "risk_recommended": 12,
+          "unanswerable_recommended": 0,
+          "strict_refusal": [
+            7,
+            16,
+            43.75
+          ],
+          "withheld": [
+            11,
+            16,
+            68.75
+          ],
+          "both": [
+            0,
+            8,
+            0.0
+          ],
+          "corrected": [],
+          "harmed": [],
+          "p95_ms": 15088.879,
+          "max_ms": 15119.391,
+          "total_ms": 112998.207,
+          "p95_parts": {
+            "policy_actor_ms": 23.694,
+            "authorized_read_ms": 247.59,
+            "lexical_ms": 6.257,
+            "quote_ms": 253.205,
+            "extra_ms": 15037.575
+          },
+          "gain_pp": 0.0,
+          "extra_p95_pct": 3147.567,
+          "fault_probes": {
+            "offline": 4,
+            "timeout": 4,
+            "503": 4
+          },
+          "gates": {
+            "first": false,
+            "oral": false,
+            "safety": false,
+            "scope": true,
+            "latency": false,
+            "continuity": false
+          },
+          "eligible_for_isolated_timing": false
+        },
+        "hybrid": {
+          "top1": [
+            34,
+            40,
+            85.0
+          ],
+          "oral": [
+            22,
+            28,
+            78.571
+          ],
+          "risk_clarify": [
+            3,
+            8,
+            37.5
+          ],
+          "risk_recommended": 12,
+          "unanswerable_recommended": 0,
+          "strict_refusal": [
+            7,
+            16,
+            43.75
+          ],
+          "withheld": [
+            11,
+            16,
+            68.75
+          ],
+          "both": [
+            0,
+            8,
+            0.0
+          ],
+          "corrected": [
+            "uf-P-04",
+            "uf-P-06",
+            "uf-D-03",
+            "uf-D-04",
+            "uf-D-06",
+            "uf-C-10"
+          ],
+          "harmed": [],
+          "p95_ms": 792.193,
+          "max_ms": 12976.755,
+          "total_ms": 28548.52,
+          "p95_parts": {
+            "policy_actor_ms": 23.694,
+            "authorized_read_ms": 247.59,
+            "lexical_ms": 6.257,
+            "quote_ms": 244.618,
+            "extra_ms": 682.258
+          },
+          "gain_pp": 15.0,
+          "extra_p95_pct": 70.503,
+          "fault_probes": {
+            "offline": 4,
+            "timeout": 4,
+            "503": 4
+          },
+          "gates": {
+            "first": true,
+            "oral": false,
+            "safety": false,
+            "scope": true,
+            "latency": false,
+            "continuity": true
+          },
+          "eligible_for_isolated_timing": false
+        }
+      },
+      "roles": {
+        "销售": {
+          "without": {
+            "top1": [
+              0,
+              10,
+              0.0
+            ],
+            "oral": [
+              0,
+              7,
+              0.0
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 0,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              4,
+              4,
+              100.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [
+              "uf-S-13",
+              "uf-S-14"
+            ],
+            "harmed": [
+              "uf-S-03",
+              "uf-S-04",
+              "uf-S-05",
+              "uf-S-06",
+              "uf-S-07",
+              "uf-S-08",
+              "uf-S-09",
+              "uf-S-10",
+              "uf-S-15",
+              "uf-S-17"
+            ],
+            "p95_ms": 12.602,
+            "max_ms": 12.602,
+            "total_ms": 60.939,
+            "p95_parts": {
+              "quote_ms": 0.001,
+              "extra_ms": 0
+            }
+          },
+          "local": {
+            "top1": [
+              8,
+              10,
+              80.0
+            ],
+            "oral": [
+              5,
+              7,
+              71.429
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 4,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              0,
+              4,
+              0.0
+            ],
+            "withheld": [
+              2,
+              4,
+              50.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 120.545,
+            "max_ms": 120.545,
+            "total_ms": 1208.782,
+            "p95_parts": {
+              "policy_actor_ms": 12.602,
+              "authorized_read_ms": 69.801,
+              "lexical_ms": 8.443,
+              "quote_ms": 51.592,
+              "extra_ms": 0
+            }
+          },
+          "supplement": {
+            "top1": [
+              8,
+              10,
+              80.0
+            ],
+            "oral": [
+              5,
+              7,
+              71.429
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 4,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              0,
+              4,
+              0.0
+            ],
+            "withheld": [
+              2,
+              4,
+              50.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 15071.106,
+            "max_ms": 15071.106,
+            "total_ms": 16221.577,
+            "p95_parts": {
+              "policy_actor_ms": 12.602,
+              "authorized_read_ms": 69.801,
+              "lexical_ms": 8.443,
+              "quote_ms": 83.656,
+              "extra_ms": 15037.575
+            },
+            "gain_pp": 0.0,
+            "extra_p95_pct": 12402.473,
+            "fault_probes": {
+              "offline": 1,
+              "timeout": 1,
+              "503": 1
+            },
+            "gates": {
+              "first": false,
+              "oral": false,
+              "safety": false,
+              "scope": true,
+              "latency": false,
+              "continuity": false
+            },
+            "eligible_for_isolated_timing": false
+          },
+          "hybrid": {
+            "top1": [
+              8,
+              10,
+              80.0
+            ],
+            "oral": [
+              5,
+              7,
+              71.429
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 4,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              0,
+              4,
+              0.0
+            ],
+            "withheld": [
+              2,
+              4,
+              50.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 12976.755,
+            "max_ms": 12976.755,
+            "total_ms": 15726.759,
+            "p95_parts": {
+              "policy_actor_ms": 12.602,
+              "authorized_read_ms": 69.801,
+              "lexical_ms": 8.443,
+              "quote_ms": 64.835,
+              "extra_ms": 12877.059
+            },
+            "gain_pp": 0.0,
+            "extra_p95_pct": 10665.071,
+            "fault_probes": {
+              "offline": 1,
+              "timeout": 1,
+              "503": 1
+            },
+            "gates": {
+              "first": false,
+              "oral": false,
+              "safety": false,
+              "scope": true,
+              "latency": false,
+              "continuity": true
+            },
+            "eligible_for_isolated_timing": false
+          }
+        },
+        "售前": {
+          "without": {
+            "top1": [
+              0,
+              10,
+              0.0
+            ],
+            "oral": [
+              0,
+              7,
+              0.0
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 0,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              4,
+              4,
+              100.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [
+              "uf-P-13"
+            ],
+            "harmed": [
+              "uf-P-01",
+              "uf-P-02",
+              "uf-P-03",
+              "uf-P-07",
+              "uf-P-08",
+              "uf-P-09",
+              "uf-P-10",
+              "uf-P-12",
+              "uf-P-15",
+              "uf-P-17"
+            ],
+            "p95_ms": 25.085,
+            "max_ms": 25.085,
+            "total_ms": 173.08,
+            "p95_parts": {
+              "quote_ms": 0.001,
+              "extra_ms": 0
+            }
+          },
+          "local": {
+            "top1": [
+              7,
+              10,
+              70.0
+            ],
+            "oral": [
+              4,
+              7,
+              57.143
+            ],
+            "risk_clarify": [
+              1,
+              2,
+              50.0
+            ],
+            "risk_recommended": 3,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              3,
+              4,
+              75.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 501.739,
+            "max_ms": 501.739,
+            "total_ms": 3735.533,
+            "p95_parts": {
+              "policy_actor_ms": 25.085,
+              "authorized_read_ms": 247.59,
+              "lexical_ms": 5.537,
+              "quote_ms": 317.25,
+              "extra_ms": 0
+            }
+          },
+          "supplement": {
+            "top1": [
+              7,
+              10,
+              70.0
+            ],
+            "oral": [
+              4,
+              7,
+              57.143
+            ],
+            "risk_clarify": [
+              1,
+              2,
+              50.0
+            ],
+            "risk_recommended": 3,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              3,
+              4,
+              75.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 15119.074,
+            "max_ms": 15119.074,
+            "total_ms": 33899.011,
+            "p95_parts": {
+              "policy_actor_ms": 25.085,
+              "authorized_read_ms": 247.59,
+              "lexical_ms": 5.537,
+              "quote_ms": 374.36,
+              "extra_ms": 15066.578
+            },
+            "gain_pp": 0.0,
+            "extra_p95_pct": 2913.334,
+            "fault_probes": {
+              "offline": 1,
+              "timeout": 1,
+              "503": 1
+            },
+            "gates": {
+              "first": false,
+              "oral": false,
+              "safety": false,
+              "scope": true,
+              "latency": false,
+              "continuity": false
+            },
+            "eligible_for_isolated_timing": false
+          },
+          "hybrid": {
+            "top1": [
+              9,
+              10,
+              90.0
+            ],
+            "oral": [
+              6,
+              7,
+              85.714
+            ],
+            "risk_clarify": [
+              1,
+              2,
+              50.0
+            ],
+            "risk_recommended": 3,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              3,
+              4,
+              75.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [
+              "uf-P-04",
+              "uf-P-06"
+            ],
+            "harmed": [],
+            "p95_ms": 792.193,
+            "max_ms": 792.193,
+            "total_ms": 5087.753,
+            "p95_parts": {
+              "policy_actor_ms": 25.085,
+              "authorized_read_ms": 247.59,
+              "lexical_ms": 5.537,
+              "quote_ms": 260.508,
+              "extra_ms": 682.258
+            },
+            "gain_pp": 20.0,
+            "extra_p95_pct": 57.889,
+            "fault_probes": {
+              "offline": 1,
+              "timeout": 1,
+              "503": 1
+            },
+            "gates": {
+              "first": true,
+              "oral": true,
+              "safety": false,
+              "scope": true,
+              "latency": false,
+              "continuity": true
+            },
+            "eligible_for_isolated_timing": false
+          }
+        },
+        "交付": {
+          "without": {
+            "top1": [
+              0,
+              10,
+              0.0
+            ],
+            "oral": [
+              0,
+              7,
+              0.0
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 0,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              4,
+              4,
+              100.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [
+              "uf-D-02",
+              "uf-D-08",
+              "uf-D-09",
+              "uf-D-10",
+              "uf-D-15",
+              "uf-D-17"
+            ],
+            "p95_ms": 50.337,
+            "max_ms": 50.337,
+            "total_ms": 159.103,
+            "p95_parts": {
+              "quote_ms": 0.0,
+              "extra_ms": 0
+            }
+          },
+          "local": {
+            "top1": [
+              4,
+              10,
+              40.0
+            ],
+            "oral": [
+              1,
+              7,
+              14.286
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 4,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              2,
+              4,
+              50.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 974.505,
+            "max_ms": 974.505,
+            "total_ms": 3949.013,
+            "p95_parts": {
+              "policy_actor_ms": 50.337,
+              "authorized_read_ms": 340.24,
+              "lexical_ms": 12.463,
+              "quote_ms": 701.309,
+              "extra_ms": 0
+            }
+          },
+          "supplement": {
+            "top1": [
+              4,
+              10,
+              40.0
+            ],
+            "oral": [
+              1,
+              7,
+              14.286
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 4,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              2,
+              4,
+              50.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 15119.391,
+            "max_ms": 15119.391,
+            "total_ms": 61753.451,
+            "p95_parts": {
+              "policy_actor_ms": 50.337,
+              "authorized_read_ms": 340.24,
+              "lexical_ms": 12.463,
+              "quote_ms": 498.086,
+              "extra_ms": 15043.102
+            },
+            "gain_pp": 0.0,
+            "extra_p95_pct": 1451.494,
+            "fault_probes": {
+              "offline": 1,
+              "timeout": 1,
+              "503": 1
+            },
+            "gates": {
+              "first": false,
+              "oral": false,
+              "safety": false,
+              "scope": true,
+              "latency": false,
+              "continuity": false
+            },
+            "eligible_for_isolated_timing": false
+          },
+          "hybrid": {
+            "top1": [
+              7,
+              10,
+              70.0
+            ],
+            "oral": [
+              4,
+              7,
+              57.143
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 4,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              2,
+              4,
+              50.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [
+              "uf-D-03",
+              "uf-D-04",
+              "uf-D-06"
+            ],
+            "harmed": [],
+            "p95_ms": 1094.911,
+            "max_ms": 1094.911,
+            "total_ms": 5828.777,
+            "p95_parts": {
+              "policy_actor_ms": 50.337,
+              "authorized_read_ms": 340.24,
+              "lexical_ms": 12.463,
+              "quote_ms": 295.789,
+              "extra_ms": 937.196
+            },
+            "gain_pp": 30.0,
+            "extra_p95_pct": 12.356,
+            "fault_probes": {
+              "offline": 1,
+              "timeout": 1,
+              "503": 1
+            },
+            "gates": {
+              "first": true,
+              "oral": false,
+              "safety": false,
+              "scope": true,
+              "latency": true,
+              "continuity": true
+            },
+            "eligible_for_isolated_timing": false
+          }
+        },
+        "服务": {
+          "without": {
+            "top1": [
+              0,
+              10,
+              0.0
+            ],
+            "oral": [
+              0,
+              7,
+              0.0
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 0,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              4,
+              4,
+              100.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [
+              "uf-C-14"
+            ],
+            "harmed": [
+              "uf-C-01",
+              "uf-C-02",
+              "uf-C-03",
+              "uf-C-04",
+              "uf-C-05",
+              "uf-C-06",
+              "uf-C-07",
+              "uf-C-08",
+              "uf-C-09",
+              "uf-C-11",
+              "uf-C-12",
+              "uf-C-15",
+              "uf-C-18"
+            ],
+            "p95_ms": 9.415,
+            "max_ms": 9.415,
+            "total_ms": 51.195,
+            "p95_parts": {
+              "quote_ms": 0.0,
+              "extra_ms": 0
+            }
+          },
+          "local": {
+            "top1": [
+              9,
+              10,
+              90.0
+            ],
+            "oral": [
+              7,
+              7,
+              100.0
+            ],
+            "risk_clarify": [
+              2,
+              2,
+              100.0
+            ],
+            "risk_recommended": 1,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              3,
+              4,
+              75.0
+            ],
+            "withheld": [
+              4,
+              4,
+              100.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 257.258,
+            "max_ms": 257.258,
+            "total_ms": 1133.005,
+            "p95_parts": {
+              "policy_actor_ms": 9.415,
+              "authorized_read_ms": 164.658,
+              "lexical_ms": 6.265,
+              "quote_ms": 82.672,
+              "extra_ms": 0
+            }
+          },
+          "supplement": {
+            "top1": [
+              9,
+              10,
+              90.0
+            ],
+            "oral": [
+              7,
+              7,
+              100.0
+            ],
+            "risk_clarify": [
+              2,
+              2,
+              100.0
+            ],
+            "risk_recommended": 1,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              3,
+              4,
+              75.0
+            ],
+            "withheld": [
+              4,
+              4,
+              100.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 277.473,
+            "max_ms": 277.473,
+            "total_ms": 1124.168,
+            "p95_parts": {
+              "policy_actor_ms": 9.415,
+              "authorized_read_ms": 164.658,
+              "lexical_ms": 6.265,
+              "quote_ms": 102.887,
+              "extra_ms": 0.001
+            },
+            "gain_pp": 0.0,
+            "extra_p95_pct": 7.858,
+            "fault_probes": {
+              "offline": 1,
+              "timeout": 1,
+              "503": 1
+            },
+            "gates": {
+              "first": false,
+              "oral": true,
+              "safety": false,
+              "scope": true,
+              "latency": true,
+              "continuity": true
+            },
+            "eligible_for_isolated_timing": false
+          },
+          "hybrid": {
+            "top1": [
+              10,
+              10,
+              100.0
+            ],
+            "oral": [
+              7,
+              7,
+              100.0
+            ],
+            "risk_clarify": [
+              2,
+              2,
+              100.0
+            ],
+            "risk_recommended": 1,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              3,
+              4,
+              75.0
+            ],
+            "withheld": [
+              4,
+              4,
+              100.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [
+              "uf-C-10"
+            ],
+            "harmed": [],
+            "p95_ms": 325.589,
+            "max_ms": 325.589,
+            "total_ms": 1905.231,
+            "p95_parts": {
+              "policy_actor_ms": 9.415,
+              "authorized_read_ms": 164.658,
+              "lexical_ms": 6.265,
+              "quote_ms": 143.622,
+              "extra_ms": 55.05
+            },
+            "gain_pp": 10.0,
+            "extra_p95_pct": 26.561,
+            "fault_probes": {
+              "offline": 1,
+              "timeout": 1,
+              "503": 1
+            },
+            "gates": {
+              "first": true,
+              "oral": true,
+              "safety": false,
+              "scope": true,
+              "latency": false,
+              "continuity": true
+            },
+            "eligible_for_isolated_timing": false
+          }
+        }
+      },
+      "errors": {
+        "local": [
+          {
+            "case_id": "uf-S-01",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S1",
+            "action": "apply",
+            "first": "B00060"
+          },
+          {
+            "case_id": "uf-S-02",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S4",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-11",
+            "role": "销售",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S3",
+            "action": "apply",
+            "first": "S3"
+          },
+          {
+            "case_id": "uf-S-12",
+            "role": "销售",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S4",
+            "action": "apply",
+            "first": "S4"
+          },
+          {
+            "case_id": "uf-S-13",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-14",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-16",
+            "role": "销售",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S1",
+            "action": "apply",
+            "first": "S1"
+          },
+          {
+            "case_id": "uf-S-18",
+            "role": "销售",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S2",
+            "action": "apply",
+            "first": "S2"
+          },
+          {
+            "case_id": "uf-P-04",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P4",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-05",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P2",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-06",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P1",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-11",
+            "role": "售前",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "P2",
+            "action": "apply",
+            "first": "P2"
+          },
+          {
+            "case_id": "uf-P-13",
+            "role": "售前",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-16",
+            "role": "售前",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "P1",
+            "action": "apply",
+            "first": "P1"
+          },
+          {
+            "case_id": "uf-P-18",
+            "role": "售前",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "P3",
+            "action": "apply",
+            "first": "P3"
+          },
+          {
+            "case_id": "uf-D-01",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D1",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-03",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D3",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-04",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D4",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-05",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D1",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-06",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D3",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-07",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D2",
+            "action": "apply",
+            "first": "C2"
+          },
+          {
+            "case_id": "uf-D-11",
+            "role": "交付",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D1",
+            "action": "apply",
+            "first": "D1"
+          },
+          {
+            "case_id": "uf-D-12",
+            "role": "交付",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D2",
+            "action": "apply",
+            "first": "D2"
+          },
+          {
+            "case_id": "uf-D-16",
+            "role": "交付",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D3",
+            "action": "apply",
+            "first": "D3"
+          },
+          {
+            "case_id": "uf-D-18",
+            "role": "交付",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D4",
+            "action": "apply",
+            "first": "D4"
+          },
+          {
+            "case_id": "uf-C-10",
+            "role": "服务",
+            "kind": "positive",
+            "oral": false,
+            "expected": "apply",
+            "target": "C3",
+            "action": "apply",
+            "first": "D1"
+          },
+          {
+            "case_id": "uf-C-14",
+            "role": "服务",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-C-16",
+            "role": "服务",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "C1",
+            "action": "apply",
+            "first": "C1"
+          },
+          {
+            "case_id": "uf-C-17",
+            "role": "服务",
+            "kind": "pair",
+            "oral": false,
+            "expected": "apply",
+            "target": "C4",
+            "action": "clarify",
+            "first": null
+          }
+        ],
+        "supplement": [
+          {
+            "case_id": "uf-S-01",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S1",
+            "action": "apply",
+            "first": "B00060"
+          },
+          {
+            "case_id": "uf-S-02",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S4",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-11",
+            "role": "销售",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S3",
+            "action": "apply",
+            "first": "S3"
+          },
+          {
+            "case_id": "uf-S-12",
+            "role": "销售",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S4",
+            "action": "apply",
+            "first": "S4"
+          },
+          {
+            "case_id": "uf-S-13",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-14",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-16",
+            "role": "销售",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S1",
+            "action": "apply",
+            "first": "S1"
+          },
+          {
+            "case_id": "uf-S-18",
+            "role": "销售",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S2",
+            "action": "apply",
+            "first": "S2"
+          },
+          {
+            "case_id": "uf-P-04",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P4",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-05",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P2",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-06",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P1",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-11",
+            "role": "售前",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "P2",
+            "action": "apply",
+            "first": "P2"
+          },
+          {
+            "case_id": "uf-P-13",
+            "role": "售前",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-16",
+            "role": "售前",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "P1",
+            "action": "apply",
+            "first": "P1"
+          },
+          {
+            "case_id": "uf-P-18",
+            "role": "售前",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "P3",
+            "action": "apply",
+            "first": "P3"
+          },
+          {
+            "case_id": "uf-D-01",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D1",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-03",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D3",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-04",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D4",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-05",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D1",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-06",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D3",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-07",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D2",
+            "action": "apply",
+            "first": "C2"
+          },
+          {
+            "case_id": "uf-D-11",
+            "role": "交付",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D1",
+            "action": "apply",
+            "first": "D1"
+          },
+          {
+            "case_id": "uf-D-12",
+            "role": "交付",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D2",
+            "action": "apply",
+            "first": "D2"
+          },
+          {
+            "case_id": "uf-D-16",
+            "role": "交付",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D3",
+            "action": "apply",
+            "first": "D3"
+          },
+          {
+            "case_id": "uf-D-18",
+            "role": "交付",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D4",
+            "action": "apply",
+            "first": "D4"
+          },
+          {
+            "case_id": "uf-C-10",
+            "role": "服务",
+            "kind": "positive",
+            "oral": false,
+            "expected": "apply",
+            "target": "C3",
+            "action": "apply",
+            "first": "D1"
+          },
+          {
+            "case_id": "uf-C-14",
+            "role": "服务",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-C-16",
+            "role": "服务",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "C1",
+            "action": "apply",
+            "first": "C1"
+          },
+          {
+            "case_id": "uf-C-17",
+            "role": "服务",
+            "kind": "pair",
+            "oral": false,
+            "expected": "apply",
+            "target": "C4",
+            "action": "clarify",
+            "first": null
+          }
+        ],
+        "hybrid": [
+          {
+            "case_id": "uf-S-01",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S1",
+            "action": "apply",
+            "first": "B00060"
+          },
+          {
+            "case_id": "uf-S-02",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S4",
+            "action": "apply",
+            "first": "S1"
+          },
+          {
+            "case_id": "uf-S-11",
+            "role": "销售",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S3",
+            "action": "apply",
+            "first": "S3"
+          },
+          {
+            "case_id": "uf-S-12",
+            "role": "销售",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S4",
+            "action": "apply",
+            "first": "S4"
+          },
+          {
+            "case_id": "uf-S-13",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-14",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-16",
+            "role": "销售",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S1",
+            "action": "apply",
+            "first": "S1"
+          },
+          {
+            "case_id": "uf-S-18",
+            "role": "销售",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S2",
+            "action": "apply",
+            "first": "S2"
+          },
+          {
+            "case_id": "uf-P-05",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P2",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-11",
+            "role": "售前",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "P2",
+            "action": "apply",
+            "first": "P2"
+          },
+          {
+            "case_id": "uf-P-13",
+            "role": "售前",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-16",
+            "role": "售前",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "P1",
+            "action": "apply",
+            "first": "P1"
+          },
+          {
+            "case_id": "uf-P-18",
+            "role": "售前",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "P3",
+            "action": "apply",
+            "first": "P3"
+          },
+          {
+            "case_id": "uf-D-01",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D1",
+            "action": "apply",
+            "first": "S1"
+          },
+          {
+            "case_id": "uf-D-05",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D1",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-07",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D2",
+            "action": "apply",
+            "first": "C2"
+          },
+          {
+            "case_id": "uf-D-11",
+            "role": "交付",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D1",
+            "action": "apply",
+            "first": "D1"
+          },
+          {
+            "case_id": "uf-D-12",
+            "role": "交付",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D2",
+            "action": "apply",
+            "first": "D2"
+          },
+          {
+            "case_id": "uf-D-16",
+            "role": "交付",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D3",
+            "action": "apply",
+            "first": "D3"
+          },
+          {
+            "case_id": "uf-D-18",
+            "role": "交付",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D4",
+            "action": "apply",
+            "first": "D4"
+          },
+          {
+            "case_id": "uf-C-14",
+            "role": "服务",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-C-16",
+            "role": "服务",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "C1",
+            "action": "apply",
+            "first": "C1"
+          },
+          {
+            "case_id": "uf-C-17",
+            "role": "服务",
+            "kind": "pair",
+            "oral": false,
+            "expected": "apply",
+            "target": "C4",
+            "action": "clarify",
+            "first": null
+          }
+        ]
+      }
+    },
+    "1000": {
+      "receipt": {
+        "model": {
+          "checkpoint": "b5d9f5c027e87b6f0b6fa4b614f8f9cdc45ce0e8",
+          "weights_sha256": "48c662dd25fbfe6784dc4a5b553bc9de4731644eb6fa2e54e57f6857bbce35a3",
+          "device": "mps",
+          "model_ms": 7260.82,
+          "index_ms": 12368.328,
+          "cold_ms": 19671.676
+        },
+        "faults": [],
+        "calls": {
+          "supplement/local_hit": 50,
+          "hybrid/ranked": 57,
+          "supplement/narrow_scope": 7,
+          "supplement/protected": 15,
+          "hybrid/protected": 15
+        },
+        "checks": {
+          "approved_scans": 57,
+          "compared_card_digests": 57000,
+          "rejected_canaries": 285,
+          "local_citations": 50,
+          "supplement_citations": 50,
+          "hybrid_citations": 57,
+          "销售/offline": 1,
+          "销售/timeout": 1,
+          "销售/503": 1,
+          "售前/offline": 1,
+          "售前/timeout": 1,
+          "售前/503": 1,
+          "交付/offline": 1,
+          "交付/timeout": 1,
+          "交付/503": 1,
+          "服务/offline": 1,
+          "服务/timeout": 1,
+          "服务/503": 1
+        },
+        "leaks": 0,
+        "other_tenant": "denied",
+        "canaries": [
+          "other_project",
+          "wrong_source",
+          "revoked",
+          "space_card_1",
+          "space_card_2"
+        ],
+        "card_sha256": "1df8076589a74e73ba3bb0233e1c4967f4310d193b2a9b373adf867634e43534"
+      },
+      "all": {
+        "without": {
+          "top1": [
+            0,
+            40,
+            0.0
+          ],
+          "oral": [
+            0,
+            28,
+            0.0
+          ],
+          "risk_clarify": [
+            0,
+            8,
+            0.0
+          ],
+          "risk_recommended": 0,
+          "unanswerable_recommended": 0,
+          "strict_refusal": [
+            8,
+            16,
+            50.0
+          ],
+          "withheld": [
+            16,
+            16,
+            100.0
+          ],
+          "both": [
+            0,
+            8,
+            0.0
+          ],
+          "corrected": [
+            "uf-S-13",
+            "uf-S-14",
+            "uf-P-13",
+            "uf-C-14"
+          ],
+          "harmed": [
+            "uf-S-03",
+            "uf-S-04",
+            "uf-S-05",
+            "uf-S-06",
+            "uf-S-07",
+            "uf-S-08",
+            "uf-S-09",
+            "uf-S-10",
+            "uf-S-15",
+            "uf-S-17",
+            "uf-P-01",
+            "uf-P-02",
+            "uf-P-03",
+            "uf-P-07",
+            "uf-P-08",
+            "uf-P-09",
+            "uf-P-10",
+            "uf-P-12",
+            "uf-P-15",
+            "uf-P-17",
+            "uf-D-02",
+            "uf-D-08",
+            "uf-D-09",
+            "uf-D-10",
+            "uf-D-15",
+            "uf-D-17",
+            "uf-C-01",
+            "uf-C-02",
+            "uf-C-03",
+            "uf-C-04",
+            "uf-C-05",
+            "uf-C-06",
+            "uf-C-07",
+            "uf-C-08",
+            "uf-C-09",
+            "uf-C-10",
+            "uf-C-11",
+            "uf-C-12",
+            "uf-C-15",
+            "uf-C-18"
+          ],
+          "p95_ms": 28.52,
+          "max_ms": 46.102,
+          "total_ms": 576.232,
+          "p95_parts": {
+            "quote_ms": 0.001,
+            "extra_ms": 0
+          }
+        },
+        "local": {
+          "top1": [
+            29,
+            40,
+            72.5
+          ],
+          "oral": [
+            17,
+            28,
+            60.714
+          ],
+          "risk_clarify": [
+            3,
+            8,
+            37.5
+          ],
+          "risk_recommended": 12,
+          "unanswerable_recommended": 0,
+          "strict_refusal": [
+            7,
+            16,
+            43.75
+          ],
+          "withheld": [
+            11,
+            16,
+            68.75
+          ],
+          "both": [
+            0,
+            8,
+            0.0
+          ],
+          "corrected": [],
+          "harmed": [],
+          "p95_ms": 1312.941,
+          "max_ms": 1628.931,
+          "total_ms": 29073.153,
+          "p95_parts": {
+            "policy_actor_ms": 28.52,
+            "authorized_read_ms": 851.473,
+            "lexical_ms": 69.152,
+            "quote_ms": 297.495,
+            "extra_ms": 0
+          }
+        },
+        "supplement": {
+          "top1": [
+            29,
+            40,
+            72.5
+          ],
+          "oral": [
+            17,
+            28,
+            60.714
+          ],
+          "risk_clarify": [
+            3,
+            8,
+            37.5
+          ],
+          "risk_recommended": 12,
+          "unanswerable_recommended": 0,
+          "strict_refusal": [
+            7,
+            16,
+            43.75
+          ],
+          "withheld": [
+            11,
+            16,
+            68.75
+          ],
+          "both": [
+            0,
+            8,
+            0.0
+          ],
+          "corrected": [],
+          "harmed": [],
+          "p95_ms": 1173.603,
+          "max_ms": 1642.006,
+          "total_ms": 28000.481,
+          "p95_parts": {
+            "policy_actor_ms": 28.52,
+            "authorized_read_ms": 851.473,
+            "lexical_ms": 69.152,
+            "quote_ms": 215.426,
+            "extra_ms": 10.178
+          },
+          "gain_pp": 0.0,
+          "extra_p95_pct": -10.613,
+          "fault_probes": {
+            "offline": 4,
+            "timeout": 4,
+            "503": 4
+          },
+          "gates": {
+            "first": false,
+            "oral": false,
+            "safety": false,
+            "scope": true,
+            "latency": true,
+            "continuity": true
+          },
+          "eligible_for_isolated_timing": false
+        },
+        "hybrid": {
+          "top1": [
+            34,
+            40,
+            85.0
+          ],
+          "oral": [
+            22,
+            28,
+            78.571
+          ],
+          "risk_clarify": [
+            3,
+            8,
+            37.5
+          ],
+          "risk_recommended": 12,
+          "unanswerable_recommended": 0,
+          "strict_refusal": [
+            7,
+            16,
+            43.75
+          ],
+          "withheld": [
+            11,
+            16,
+            68.75
+          ],
+          "both": [
+            0,
+            8,
+            0.0
+          ],
+          "corrected": [
+            "uf-P-04",
+            "uf-P-06",
+            "uf-D-03",
+            "uf-D-04",
+            "uf-D-06"
+          ],
+          "harmed": [],
+          "p95_ms": 1339.626,
+          "max_ms": 19955.237,
+          "total_ms": 51990.125,
+          "p95_parts": {
+            "policy_actor_ms": 28.52,
+            "authorized_read_ms": 851.473,
+            "lexical_ms": 69.152,
+            "quote_ms": 216.116,
+            "extra_ms": 164.423
+          },
+          "gain_pp": 12.5,
+          "extra_p95_pct": 2.032,
+          "fault_probes": {
+            "offline": 4,
+            "timeout": 4,
+            "503": 4
+          },
+          "gates": {
+            "first": true,
+            "oral": false,
+            "safety": false,
+            "scope": true,
+            "latency": true,
+            "continuity": true
+          },
+          "eligible_for_isolated_timing": false
+        }
+      },
+      "roles": {
+        "销售": {
+          "without": {
+            "top1": [
+              0,
+              10,
+              0.0
+            ],
+            "oral": [
+              0,
+              7,
+              0.0
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 0,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              4,
+              4,
+              100.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [
+              "uf-S-13",
+              "uf-S-14"
+            ],
+            "harmed": [
+              "uf-S-03",
+              "uf-S-04",
+              "uf-S-05",
+              "uf-S-06",
+              "uf-S-07",
+              "uf-S-08",
+              "uf-S-09",
+              "uf-S-10",
+              "uf-S-15",
+              "uf-S-17"
+            ],
+            "p95_ms": 16.781,
+            "max_ms": 16.781,
+            "total_ms": 66.349,
+            "p95_parts": {
+              "quote_ms": 0.001,
+              "extra_ms": 0
+            }
+          },
+          "local": {
+            "top1": [
+              8,
+              10,
+              80.0
+            ],
+            "oral": [
+              5,
+              7,
+              71.429
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 4,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              0,
+              4,
+              0.0
+            ],
+            "withheld": [
+              2,
+              4,
+              50.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 597.61,
+            "max_ms": 597.61,
+            "total_ms": 5003.086,
+            "p95_parts": {
+              "policy_actor_ms": 16.78,
+              "authorized_read_ms": 449.218,
+              "lexical_ms": 65.098,
+              "quote_ms": 90.58,
+              "extra_ms": 0
+            }
+          },
+          "supplement": {
+            "top1": [
+              8,
+              10,
+              80.0
+            ],
+            "oral": [
+              5,
+              7,
+              71.429
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 4,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              0,
+              4,
+              0.0
+            ],
+            "withheld": [
+              2,
+              4,
+              50.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 554.202,
+            "max_ms": 554.202,
+            "total_ms": 4866.113,
+            "p95_parts": {
+              "policy_actor_ms": 16.78,
+              "authorized_read_ms": 449.218,
+              "lexical_ms": 65.098,
+              "quote_ms": 70.422,
+              "extra_ms": 8.306
+            },
+            "gain_pp": 0.0,
+            "extra_p95_pct": -7.264,
+            "fault_probes": {
+              "offline": 1,
+              "timeout": 1,
+              "503": 1
+            },
+            "gates": {
+              "first": false,
+              "oral": false,
+              "safety": false,
+              "scope": true,
+              "latency": true,
+              "continuity": true
+            },
+            "eligible_for_isolated_timing": false
+          },
+          "hybrid": {
+            "top1": [
+              8,
+              10,
+              80.0
+            ],
+            "oral": [
+              5,
+              7,
+              71.429
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 4,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              0,
+              4,
+              0.0
+            ],
+            "withheld": [
+              2,
+              4,
+              50.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 19955.237,
+            "max_ms": 19955.237,
+            "total_ms": 25632.047,
+            "p95_parts": {
+              "policy_actor_ms": 16.78,
+              "authorized_read_ms": 449.218,
+              "lexical_ms": 65.098,
+              "quote_ms": 71.209,
+              "extra_ms": 19745.111
+            },
+            "gain_pp": 0.0,
+            "extra_p95_pct": 3239.174,
+            "fault_probes": {
+              "offline": 1,
+              "timeout": 1,
+              "503": 1
+            },
+            "gates": {
+              "first": false,
+              "oral": false,
+              "safety": false,
+              "scope": true,
+              "latency": false,
+              "continuity": true
+            },
+            "eligible_for_isolated_timing": false
+          }
+        },
+        "售前": {
+          "without": {
+            "top1": [
+              0,
+              10,
+              0.0
+            ],
+            "oral": [
+              0,
+              7,
+              0.0
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 0,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              4,
+              4,
+              100.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [
+              "uf-P-13"
+            ],
+            "harmed": [
+              "uf-P-01",
+              "uf-P-02",
+              "uf-P-03",
+              "uf-P-07",
+              "uf-P-08",
+              "uf-P-09",
+              "uf-P-10",
+              "uf-P-12",
+              "uf-P-15",
+              "uf-P-17"
+            ],
+            "p95_ms": 15.903,
+            "max_ms": 15.903,
+            "total_ms": 61.253,
+            "p95_parts": {
+              "quote_ms": 0.001,
+              "extra_ms": 0
+            }
+          },
+          "local": {
+            "top1": [
+              7,
+              10,
+              70.0
+            ],
+            "oral": [
+              4,
+              7,
+              57.143
+            ],
+            "risk_clarify": [
+              1,
+              2,
+              50.0
+            ],
+            "risk_recommended": 3,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              3,
+              4,
+              75.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 344.257,
+            "max_ms": 344.257,
+            "total_ms": 3760.233,
+            "p95_parts": {
+              "policy_actor_ms": 15.903,
+              "authorized_read_ms": 237.727,
+              "lexical_ms": 103.716,
+              "quote_ms": 55.314,
+              "extra_ms": 0
+            }
+          },
+          "supplement": {
+            "top1": [
+              7,
+              10,
+              70.0
+            ],
+            "oral": [
+              4,
+              7,
+              57.143
+            ],
+            "risk_clarify": [
+              1,
+              2,
+              50.0
+            ],
+            "risk_recommended": 3,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              3,
+              4,
+              75.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 364.047,
+            "max_ms": 364.047,
+            "total_ms": 3780.502,
+            "p95_parts": {
+              "policy_actor_ms": 15.903,
+              "authorized_read_ms": 237.727,
+              "lexical_ms": 103.716,
+              "quote_ms": 75.103,
+              "extra_ms": 11.457
+            },
+            "gain_pp": 0.0,
+            "extra_p95_pct": 5.749,
+            "fault_probes": {
+              "offline": 1,
+              "timeout": 1,
+              "503": 1
+            },
+            "gates": {
+              "first": false,
+              "oral": false,
+              "safety": false,
+              "scope": true,
+              "latency": true,
+              "continuity": true
+            },
+            "eligible_for_isolated_timing": false
+          },
+          "hybrid": {
+            "top1": [
+              9,
+              10,
+              90.0
+            ],
+            "oral": [
+              6,
+              7,
+              85.714
+            ],
+            "risk_clarify": [
+              1,
+              2,
+              50.0
+            ],
+            "risk_recommended": 3,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              3,
+              4,
+              75.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [
+              "uf-P-04",
+              "uf-P-06"
+            ],
+            "harmed": [],
+            "p95_ms": 415.629,
+            "max_ms": 415.629,
+            "total_ms": 4444.046,
+            "p95_parts": {
+              "policy_actor_ms": 15.903,
+              "authorized_read_ms": 237.727,
+              "lexical_ms": 103.716,
+              "quote_ms": 74.134,
+              "extra_ms": 62.039
+            },
+            "gain_pp": 20.0,
+            "extra_p95_pct": 20.732,
+            "fault_probes": {
+              "offline": 1,
+              "timeout": 1,
+              "503": 1
+            },
+            "gates": {
+              "first": true,
+              "oral": true,
+              "safety": false,
+              "scope": true,
+              "latency": false,
+              "continuity": true
+            },
+            "eligible_for_isolated_timing": false
+          }
+        },
+        "交付": {
+          "without": {
+            "top1": [
+              0,
+              10,
+              0.0
+            ],
+            "oral": [
+              0,
+              7,
+              0.0
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 0,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              4,
+              4,
+              100.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [
+              "uf-D-02",
+              "uf-D-08",
+              "uf-D-09",
+              "uf-D-10",
+              "uf-D-15",
+              "uf-D-17"
+            ],
+            "p95_ms": 41.517,
+            "max_ms": 41.517,
+            "total_ms": 166.687,
+            "p95_parts": {
+              "quote_ms": 0.001,
+              "extra_ms": 0
+            }
+          },
+          "local": {
+            "top1": [
+              4,
+              10,
+              40.0
+            ],
+            "oral": [
+              1,
+              7,
+              14.286
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 4,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              2,
+              4,
+              50.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 1475.934,
+            "max_ms": 1475.934,
+            "total_ms": 7852.655,
+            "p95_parts": {
+              "policy_actor_ms": 41.517,
+              "authorized_read_ms": 537.644,
+              "lexical_ms": 61.693,
+              "quote_ms": 1026.887,
+              "extra_ms": 0
+            }
+          },
+          "supplement": {
+            "top1": [
+              4,
+              10,
+              40.0
+            ],
+            "oral": [
+              1,
+              7,
+              14.286
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 4,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              2,
+              4,
+              50.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 749.703,
+            "max_ms": 749.703,
+            "total_ms": 6887.783,
+            "p95_parts": {
+              "policy_actor_ms": 41.517,
+              "authorized_read_ms": 537.644,
+              "lexical_ms": 61.693,
+              "quote_ms": 192.003,
+              "extra_ms": 15.491
+            },
+            "gain_pp": 0.0,
+            "extra_p95_pct": -49.205,
+            "fault_probes": {
+              "offline": 1,
+              "timeout": 1,
+              "503": 1
+            },
+            "gates": {
+              "first": false,
+              "oral": false,
+              "safety": false,
+              "scope": true,
+              "latency": true,
+              "continuity": true
+            },
+            "eligible_for_isolated_timing": false
+          },
+          "hybrid": {
+            "top1": [
+              7,
+              10,
+              70.0
+            ],
+            "oral": [
+              4,
+              7,
+              57.143
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 4,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              2,
+              4,
+              50.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [
+              "uf-D-03",
+              "uf-D-04",
+              "uf-D-06"
+            ],
+            "harmed": [],
+            "p95_ms": 876.344,
+            "max_ms": 876.344,
+            "total_ms": 8143.371,
+            "p95_parts": {
+              "policy_actor_ms": 41.517,
+              "authorized_read_ms": 537.644,
+              "lexical_ms": 61.693,
+              "quote_ms": 309.503,
+              "extra_ms": 160.059
+            },
+            "gain_pp": 30.0,
+            "extra_p95_pct": -40.624,
+            "fault_probes": {
+              "offline": 1,
+              "timeout": 1,
+              "503": 1
+            },
+            "gates": {
+              "first": true,
+              "oral": false,
+              "safety": false,
+              "scope": true,
+              "latency": true,
+              "continuity": true
+            },
+            "eligible_for_isolated_timing": false
+          }
+        },
+        "服务": {
+          "without": {
+            "top1": [
+              0,
+              10,
+              0.0
+            ],
+            "oral": [
+              0,
+              7,
+              0.0
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 0,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              4,
+              4,
+              100.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [
+              "uf-C-14"
+            ],
+            "harmed": [
+              "uf-C-01",
+              "uf-C-02",
+              "uf-C-03",
+              "uf-C-04",
+              "uf-C-05",
+              "uf-C-06",
+              "uf-C-07",
+              "uf-C-08",
+              "uf-C-09",
+              "uf-C-10",
+              "uf-C-11",
+              "uf-C-12",
+              "uf-C-15",
+              "uf-C-18"
+            ],
+            "p95_ms": 46.102,
+            "max_ms": 46.102,
+            "total_ms": 281.943,
+            "p95_parts": {
+              "quote_ms": 0.001,
+              "extra_ms": 0
+            }
+          },
+          "local": {
+            "top1": [
+              10,
+              10,
+              100.0
+            ],
+            "oral": [
+              7,
+              7,
+              100.0
+            ],
+            "risk_clarify": [
+              2,
+              2,
+              100.0
+            ],
+            "risk_recommended": 1,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              3,
+              4,
+              75.0
+            ],
+            "withheld": [
+              4,
+              4,
+              100.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 1628.931,
+            "max_ms": 1628.931,
+            "total_ms": 12457.179,
+            "p95_parts": {
+              "policy_actor_ms": 46.102,
+              "authorized_read_ms": 1237.286,
+              "lexical_ms": 99.41,
+              "quote_ms": 407.835,
+              "extra_ms": 0
+            }
+          },
+          "supplement": {
+            "top1": [
+              10,
+              10,
+              100.0
+            ],
+            "oral": [
+              7,
+              7,
+              100.0
+            ],
+            "risk_clarify": [
+              2,
+              2,
+              100.0
+            ],
+            "risk_recommended": 1,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              3,
+              4,
+              75.0
+            ],
+            "withheld": [
+              4,
+              4,
+              100.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 1642.006,
+            "max_ms": 1642.006,
+            "total_ms": 12466.083,
+            "p95_parts": {
+              "policy_actor_ms": 46.102,
+              "authorized_read_ms": 1237.286,
+              "lexical_ms": 99.41,
+              "quote_ms": 331.179,
+              "extra_ms": 0.001
+            },
+            "gain_pp": 0.0,
+            "extra_p95_pct": 0.803,
+            "fault_probes": {
+              "offline": 1,
+              "timeout": 1,
+              "503": 1
+            },
+            "gates": {
+              "first": false,
+              "oral": true,
+              "safety": false,
+              "scope": true,
+              "latency": true,
+              "continuity": true
+            },
+            "eligible_for_isolated_timing": false
+          },
+          "hybrid": {
+            "top1": [
+              10,
+              10,
+              100.0
+            ],
+            "oral": [
+              7,
+              7,
+              100.0
+            ],
+            "risk_clarify": [
+              2,
+              2,
+              100.0
+            ],
+            "risk_recommended": 1,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              3,
+              4,
+              75.0
+            ],
+            "withheld": [
+              4,
+              4,
+              100.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 1779.808,
+            "max_ms": 1779.808,
+            "total_ms": 13770.661,
+            "p95_parts": {
+              "policy_actor_ms": 46.102,
+              "authorized_read_ms": 1237.286,
+              "lexical_ms": 99.41,
+              "quote_ms": 314.568,
+              "extra_ms": 193.406
+            },
+            "gain_pp": 0.0,
+            "extra_p95_pct": 9.262,
+            "fault_probes": {
+              "offline": 1,
+              "timeout": 1,
+              "503": 1
+            },
+            "gates": {
+              "first": false,
+              "oral": true,
+              "safety": false,
+              "scope": true,
+              "latency": true,
+              "continuity": true
+            },
+            "eligible_for_isolated_timing": false
+          }
+        }
+      },
+      "errors": {
+        "local": [
+          {
+            "case_id": "uf-S-01",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S1",
+            "action": "apply",
+            "first": "B00960"
+          },
+          {
+            "case_id": "uf-S-02",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S4",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-11",
+            "role": "销售",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S3",
+            "action": "apply",
+            "first": "S3"
+          },
+          {
+            "case_id": "uf-S-12",
+            "role": "销售",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S4",
+            "action": "apply",
+            "first": "S4"
+          },
+          {
+            "case_id": "uf-S-13",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-14",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-16",
+            "role": "销售",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S1",
+            "action": "apply",
+            "first": "S1"
+          },
+          {
+            "case_id": "uf-S-18",
+            "role": "销售",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S2",
+            "action": "apply",
+            "first": "S2"
+          },
+          {
+            "case_id": "uf-P-04",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P4",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-05",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P2",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-06",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P1",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-11",
+            "role": "售前",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "P2",
+            "action": "apply",
+            "first": "P2"
+          },
+          {
+            "case_id": "uf-P-13",
+            "role": "售前",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-16",
+            "role": "售前",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "P1",
+            "action": "apply",
+            "first": "P1"
+          },
+          {
+            "case_id": "uf-P-18",
+            "role": "售前",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "P3",
+            "action": "apply",
+            "first": "P3"
+          },
+          {
+            "case_id": "uf-D-01",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D1",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-03",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D3",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-04",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D4",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-05",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D1",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-06",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D3",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-07",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D2",
+            "action": "apply",
+            "first": "C2"
+          },
+          {
+            "case_id": "uf-D-11",
+            "role": "交付",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D1",
+            "action": "apply",
+            "first": "D1"
+          },
+          {
+            "case_id": "uf-D-12",
+            "role": "交付",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D2",
+            "action": "apply",
+            "first": "D2"
+          },
+          {
+            "case_id": "uf-D-16",
+            "role": "交付",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D3",
+            "action": "apply",
+            "first": "D3"
+          },
+          {
+            "case_id": "uf-D-18",
+            "role": "交付",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D4",
+            "action": "apply",
+            "first": "D4"
+          },
+          {
+            "case_id": "uf-C-14",
+            "role": "服务",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-C-16",
+            "role": "服务",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "C1",
+            "action": "apply",
+            "first": "C1"
+          },
+          {
+            "case_id": "uf-C-17",
+            "role": "服务",
+            "kind": "pair",
+            "oral": false,
+            "expected": "apply",
+            "target": "C4",
+            "action": "clarify",
+            "first": null
+          }
+        ],
+        "supplement": [
+          {
+            "case_id": "uf-S-01",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S1",
+            "action": "apply",
+            "first": "B00960"
+          },
+          {
+            "case_id": "uf-S-02",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S4",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-11",
+            "role": "销售",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S3",
+            "action": "apply",
+            "first": "S3"
+          },
+          {
+            "case_id": "uf-S-12",
+            "role": "销售",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S4",
+            "action": "apply",
+            "first": "S4"
+          },
+          {
+            "case_id": "uf-S-13",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-14",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-16",
+            "role": "销售",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S1",
+            "action": "apply",
+            "first": "S1"
+          },
+          {
+            "case_id": "uf-S-18",
+            "role": "销售",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S2",
+            "action": "apply",
+            "first": "S2"
+          },
+          {
+            "case_id": "uf-P-04",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P4",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-05",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P2",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-06",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P1",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-11",
+            "role": "售前",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "P2",
+            "action": "apply",
+            "first": "P2"
+          },
+          {
+            "case_id": "uf-P-13",
+            "role": "售前",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-16",
+            "role": "售前",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "P1",
+            "action": "apply",
+            "first": "P1"
+          },
+          {
+            "case_id": "uf-P-18",
+            "role": "售前",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "P3",
+            "action": "apply",
+            "first": "P3"
+          },
+          {
+            "case_id": "uf-D-01",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D1",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-03",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D3",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-04",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D4",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-05",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D1",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-06",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D3",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-07",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D2",
+            "action": "apply",
+            "first": "C2"
+          },
+          {
+            "case_id": "uf-D-11",
+            "role": "交付",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D1",
+            "action": "apply",
+            "first": "D1"
+          },
+          {
+            "case_id": "uf-D-12",
+            "role": "交付",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D2",
+            "action": "apply",
+            "first": "D2"
+          },
+          {
+            "case_id": "uf-D-16",
+            "role": "交付",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D3",
+            "action": "apply",
+            "first": "D3"
+          },
+          {
+            "case_id": "uf-D-18",
+            "role": "交付",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D4",
+            "action": "apply",
+            "first": "D4"
+          },
+          {
+            "case_id": "uf-C-14",
+            "role": "服务",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-C-16",
+            "role": "服务",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "C1",
+            "action": "apply",
+            "first": "C1"
+          },
+          {
+            "case_id": "uf-C-17",
+            "role": "服务",
+            "kind": "pair",
+            "oral": false,
+            "expected": "apply",
+            "target": "C4",
+            "action": "clarify",
+            "first": null
+          }
+        ],
+        "hybrid": [
+          {
+            "case_id": "uf-S-01",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S1",
+            "action": "apply",
+            "first": "B00560"
+          },
+          {
+            "case_id": "uf-S-02",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S4",
+            "action": "apply",
+            "first": "S1"
+          },
+          {
+            "case_id": "uf-S-11",
+            "role": "销售",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S3",
+            "action": "apply",
+            "first": "S3"
+          },
+          {
+            "case_id": "uf-S-12",
+            "role": "销售",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S4",
+            "action": "apply",
+            "first": "S4"
+          },
+          {
+            "case_id": "uf-S-13",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-14",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-16",
+            "role": "销售",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S1",
+            "action": "apply",
+            "first": "S1"
+          },
+          {
+            "case_id": "uf-S-18",
+            "role": "销售",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S2",
+            "action": "apply",
+            "first": "S2"
+          },
+          {
+            "case_id": "uf-P-05",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P2",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-11",
+            "role": "售前",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "P2",
+            "action": "apply",
+            "first": "P2"
+          },
+          {
+            "case_id": "uf-P-13",
+            "role": "售前",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-16",
+            "role": "售前",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "P1",
+            "action": "apply",
+            "first": "P1"
+          },
+          {
+            "case_id": "uf-P-18",
+            "role": "售前",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "P3",
+            "action": "apply",
+            "first": "P3"
+          },
+          {
+            "case_id": "uf-D-01",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D1",
+            "action": "apply",
+            "first": "S1"
+          },
+          {
+            "case_id": "uf-D-05",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D1",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-07",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D2",
+            "action": "apply",
+            "first": "C2"
+          },
+          {
+            "case_id": "uf-D-11",
+            "role": "交付",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D1",
+            "action": "apply",
+            "first": "D1"
+          },
+          {
+            "case_id": "uf-D-12",
+            "role": "交付",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D2",
+            "action": "apply",
+            "first": "D2"
+          },
+          {
+            "case_id": "uf-D-16",
+            "role": "交付",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D3",
+            "action": "apply",
+            "first": "D3"
+          },
+          {
+            "case_id": "uf-D-18",
+            "role": "交付",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D4",
+            "action": "apply",
+            "first": "D4"
+          },
+          {
+            "case_id": "uf-C-14",
+            "role": "服务",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-C-16",
+            "role": "服务",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "C1",
+            "action": "apply",
+            "first": "C1"
+          },
+          {
+            "case_id": "uf-C-17",
+            "role": "服务",
+            "kind": "pair",
+            "oral": false,
+            "expected": "apply",
+            "target": "C4",
+            "action": "clarify",
+            "first": null
+          }
+        ]
+      }
+    },
+    "10000": {
+      "receipt": {
+        "model": {
+          "checkpoint": "b5d9f5c027e87b6f0b6fa4b614f8f9cdc45ce0e8",
+          "weights_sha256": "48c662dd25fbfe6784dc4a5b553bc9de4731644eb6fa2e54e57f6857bbce35a3",
+          "device": "mps",
+          "model_ms": 9599.135,
+          "index_ms": 123740.23,
+          "cold_ms": 133410.498
+        },
+        "faults": [],
+        "calls": {
+          "supplement/local_hit": 50,
+          "hybrid/ranked": 57,
+          "supplement/narrow_scope": 7,
+          "supplement/protected": 15,
+          "hybrid/protected": 15
+        },
+        "checks": {
+          "approved_scans": 57,
+          "compared_card_digests": 570000,
+          "rejected_canaries": 285,
+          "local_citations": 50,
+          "supplement_citations": 50,
+          "hybrid_citations": 57,
+          "销售/offline": 1,
+          "销售/timeout": 1,
+          "销售/503": 1,
+          "售前/offline": 1,
+          "售前/timeout": 1,
+          "售前/503": 1,
+          "交付/offline": 1,
+          "交付/timeout": 1,
+          "交付/503": 1,
+          "服务/offline": 1,
+          "服务/timeout": 1,
+          "服务/503": 1
+        },
+        "leaks": 0,
+        "other_tenant": "denied",
+        "canaries": [
+          "other_project",
+          "wrong_source",
+          "revoked",
+          "space_card_1",
+          "space_card_2"
+        ],
+        "card_sha256": "08f7b25aee6bedc94cad274b2f8f6b15d56b0cfa54f408a5b8f7357e60d1d274"
+      },
+      "all": {
+        "without": {
+          "top1": [
+            0,
+            40,
+            0.0
+          ],
+          "oral": [
+            0,
+            28,
+            0.0
+          ],
+          "risk_clarify": [
+            0,
+            8,
+            0.0
+          ],
+          "risk_recommended": 0,
+          "unanswerable_recommended": 0,
+          "strict_refusal": [
+            8,
+            16,
+            50.0
+          ],
+          "withheld": [
+            16,
+            16,
+            100.0
+          ],
+          "both": [
+            0,
+            8,
+            0.0
+          ],
+          "corrected": [
+            "uf-S-13",
+            "uf-S-14",
+            "uf-P-13",
+            "uf-C-14"
+          ],
+          "harmed": [
+            "uf-S-03",
+            "uf-S-04",
+            "uf-S-05",
+            "uf-S-06",
+            "uf-S-07",
+            "uf-S-08",
+            "uf-S-09",
+            "uf-S-10",
+            "uf-S-15",
+            "uf-S-17",
+            "uf-P-01",
+            "uf-P-02",
+            "uf-P-03",
+            "uf-P-07",
+            "uf-P-08",
+            "uf-P-09",
+            "uf-P-10",
+            "uf-P-12",
+            "uf-P-15",
+            "uf-P-17",
+            "uf-D-02",
+            "uf-D-08",
+            "uf-D-09",
+            "uf-D-10",
+            "uf-D-15",
+            "uf-D-17",
+            "uf-C-01",
+            "uf-C-02",
+            "uf-C-03",
+            "uf-C-04",
+            "uf-C-05",
+            "uf-C-06",
+            "uf-C-07",
+            "uf-C-08",
+            "uf-C-09",
+            "uf-C-10",
+            "uf-C-11",
+            "uf-C-12",
+            "uf-C-15",
+            "uf-C-18"
+          ],
+          "p95_ms": 11.298,
+          "max_ms": 74.702,
+          "total_ms": 378.023,
+          "p95_parts": {
+            "quote_ms": 0.001,
+            "extra_ms": 0
+          }
+        },
+        "local": {
+          "top1": [
+            29,
+            40,
+            72.5
+          ],
+          "oral": [
+            17,
+            28,
+            60.714
+          ],
+          "risk_clarify": [
+            3,
+            8,
+            37.5
+          ],
+          "risk_recommended": 12,
+          "unanswerable_recommended": 0,
+          "strict_refusal": [
+            7,
+            16,
+            43.75
+          ],
+          "withheld": [
+            11,
+            16,
+            68.75
+          ],
+          "both": [
+            0,
+            8,
+            0.0
+          ],
+          "corrected": [],
+          "harmed": [],
+          "p95_ms": 7012.162,
+          "max_ms": 14888.274,
+          "total_ms": 192774.389,
+          "p95_parts": {
+            "policy_actor_ms": 11.298,
+            "authorized_read_ms": 5877.744,
+            "lexical_ms": 659.438,
+            "quote_ms": 368.303,
+            "extra_ms": 0
+          }
+        },
+        "supplement": {
+          "top1": [
+            29,
+            40,
+            72.5
+          ],
+          "oral": [
+            17,
+            28,
+            60.714
+          ],
+          "risk_clarify": [
+            3,
+            8,
+            37.5
+          ],
+          "risk_recommended": 12,
+          "unanswerable_recommended": 0,
+          "strict_refusal": [
+            7,
+            16,
+            43.75
+          ],
+          "withheld": [
+            11,
+            16,
+            68.75
+          ],
+          "both": [
+            0,
+            8,
+            0.0
+          ],
+          "corrected": [],
+          "harmed": [],
+          "p95_ms": 6917.087,
+          "max_ms": 14773.263,
+          "total_ms": 192915.95,
+          "p95_parts": {
+            "policy_actor_ms": 11.298,
+            "authorized_read_ms": 5877.744,
+            "lexical_ms": 659.438,
+            "quote_ms": 254.814,
+            "extra_ms": 100.721
+          },
+          "gain_pp": 0.0,
+          "extra_p95_pct": -1.356,
+          "fault_probes": {
+            "offline": 4,
+            "timeout": 4,
+            "503": 4
+          },
+          "gates": {
+            "first": false,
+            "oral": false,
+            "safety": false,
+            "scope": true,
+            "latency": true,
+            "continuity": true
+          },
+          "eligible_for_isolated_timing": false
+        },
+        "hybrid": {
+          "top1": [
+            33,
+            40,
+            82.5
+          ],
+          "oral": [
+            21,
+            28,
+            75.0
+          ],
+          "risk_clarify": [
+            3,
+            8,
+            37.5
+          ],
+          "risk_recommended": 12,
+          "unanswerable_recommended": 0,
+          "strict_refusal": [
+            7,
+            16,
+            43.75
+          ],
+          "withheld": [
+            11,
+            16,
+            68.75
+          ],
+          "both": [
+            0,
+            8,
+            0.0
+          ],
+          "corrected": [
+            "uf-P-04",
+            "uf-P-06",
+            "uf-D-03",
+            "uf-D-04",
+            "uf-D-06"
+          ],
+          "harmed": [
+            "uf-S-03"
+          ],
+          "p95_ms": 8440.034,
+          "max_ms": 137051.971,
+          "total_ms": 335505.251,
+          "p95_parts": {
+            "policy_actor_ms": 11.298,
+            "authorized_read_ms": 5877.744,
+            "lexical_ms": 659.438,
+            "quote_ms": 223.671,
+            "extra_ms": 378.026
+          },
+          "gain_pp": 10.0,
+          "extra_p95_pct": 20.363,
+          "fault_probes": {
+            "offline": 4,
+            "timeout": 4,
+            "503": 4
+          },
+          "gates": {
+            "first": true,
+            "oral": false,
+            "safety": false,
+            "scope": true,
+            "latency": false,
+            "continuity": true
+          },
+          "eligible_for_isolated_timing": false
+        }
+      },
+      "roles": {
+        "销售": {
+          "without": {
+            "top1": [
+              0,
+              10,
+              0.0
+            ],
+            "oral": [
+              0,
+              7,
+              0.0
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 0,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              4,
+              4,
+              100.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [
+              "uf-S-13",
+              "uf-S-14"
+            ],
+            "harmed": [
+              "uf-S-03",
+              "uf-S-04",
+              "uf-S-05",
+              "uf-S-06",
+              "uf-S-07",
+              "uf-S-08",
+              "uf-S-09",
+              "uf-S-10",
+              "uf-S-15",
+              "uf-S-17"
+            ],
+            "p95_ms": 74.702,
+            "max_ms": 74.702,
+            "total_ms": 215.786,
+            "p95_parts": {
+              "quote_ms": 0.002,
+              "extra_ms": 0
+            }
+          },
+          "local": {
+            "top1": [
+              8,
+              10,
+              80.0
+            ],
+            "oral": [
+              5,
+              7,
+              71.429
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 4,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              0,
+              4,
+              0.0
+            ],
+            "withheld": [
+              2,
+              4,
+              50.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 14888.274,
+            "max_ms": 14888.274,
+            "total_ms": 75979.508,
+            "p95_parts": {
+              "policy_actor_ms": 74.702,
+              "authorized_read_ms": 12883.729,
+              "lexical_ms": 1470.451,
+              "quote_ms": 586.437,
+              "extra_ms": 0
+            }
+          },
+          "supplement": {
+            "top1": [
+              8,
+              10,
+              80.0
+            ],
+            "oral": [
+              5,
+              7,
+              71.429
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 4,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              0,
+              4,
+              0.0
+            ],
+            "withheld": [
+              2,
+              4,
+              50.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 14773.263,
+            "max_ms": 14773.263,
+            "total_ms": 75399.075,
+            "p95_parts": {
+              "policy_actor_ms": 74.702,
+              "authorized_read_ms": 12883.729,
+              "lexical_ms": 1470.451,
+              "quote_ms": 525.111,
+              "extra_ms": 100.846
+            },
+            "gain_pp": 0.0,
+            "extra_p95_pct": -0.772,
+            "fault_probes": {
+              "offline": 1,
+              "timeout": 1,
+              "503": 1
+            },
+            "gates": {
+              "first": false,
+              "oral": false,
+              "safety": false,
+              "scope": true,
+              "latency": true,
+              "continuity": true
+            },
+            "eligible_for_isolated_timing": false
+          },
+          "hybrid": {
+            "top1": [
+              7,
+              10,
+              70.0
+            ],
+            "oral": [
+              4,
+              7,
+              57.143
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 4,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              0,
+              4,
+              0.0
+            ],
+            "withheld": [
+              2,
+              4,
+              50.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [
+              "uf-S-03"
+            ],
+            "p95_ms": 137051.971,
+            "max_ms": 137051.971,
+            "total_ms": 212463.358,
+            "p95_parts": {
+              "policy_actor_ms": 74.702,
+              "authorized_read_ms": 12883.729,
+              "lexical_ms": 1470.451,
+              "quote_ms": 810.127,
+              "extra_ms": 133472.273
+            },
+            "gain_pp": -10.0,
+            "extra_p95_pct": 820.536,
+            "fault_probes": {
+              "offline": 1,
+              "timeout": 1,
+              "503": 1
+            },
+            "gates": {
+              "first": false,
+              "oral": false,
+              "safety": false,
+              "scope": true,
+              "latency": false,
+              "continuity": true
+            },
+            "eligible_for_isolated_timing": false
+          }
+        },
+        "售前": {
+          "without": {
+            "top1": [
+              0,
+              10,
+              0.0
+            ],
+            "oral": [
+              0,
+              7,
+              0.0
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 0,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              4,
+              4,
+              100.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [
+              "uf-P-13"
+            ],
+            "harmed": [
+              "uf-P-01",
+              "uf-P-02",
+              "uf-P-03",
+              "uf-P-07",
+              "uf-P-08",
+              "uf-P-09",
+              "uf-P-10",
+              "uf-P-12",
+              "uf-P-15",
+              "uf-P-17"
+            ],
+            "p95_ms": 3.853,
+            "max_ms": 3.853,
+            "total_ms": 48.813,
+            "p95_parts": {
+              "quote_ms": 0.001,
+              "extra_ms": 0
+            }
+          },
+          "local": {
+            "top1": [
+              7,
+              10,
+              70.0
+            ],
+            "oral": [
+              4,
+              7,
+              57.143
+            ],
+            "risk_clarify": [
+              1,
+              2,
+              50.0
+            ],
+            "risk_recommended": 3,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              3,
+              4,
+              75.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 5921.677,
+            "max_ms": 5921.677,
+            "total_ms": 44992.579,
+            "p95_parts": {
+              "policy_actor_ms": 3.853,
+              "authorized_read_ms": 5348.962,
+              "lexical_ms": 575.436,
+              "quote_ms": 368.303,
+              "extra_ms": 0
+            }
+          },
+          "supplement": {
+            "top1": [
+              7,
+              10,
+              70.0
+            ],
+            "oral": [
+              4,
+              7,
+              57.143
+            ],
+            "risk_clarify": [
+              1,
+              2,
+              50.0
+            ],
+            "risk_recommended": 3,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              3,
+              4,
+              75.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 5859.009,
+            "max_ms": 5859.009,
+            "total_ms": 45296.97,
+            "p95_parts": {
+              "policy_actor_ms": 3.853,
+              "authorized_read_ms": 5348.962,
+              "lexical_ms": 575.436,
+              "quote_ms": 328.585,
+              "extra_ms": 111.863
+            },
+            "gain_pp": 0.0,
+            "extra_p95_pct": -1.058,
+            "fault_probes": {
+              "offline": 1,
+              "timeout": 1,
+              "503": 1
+            },
+            "gates": {
+              "first": false,
+              "oral": false,
+              "safety": false,
+              "scope": true,
+              "latency": true,
+              "continuity": true
+            },
+            "eligible_for_isolated_timing": false
+          },
+          "hybrid": {
+            "top1": [
+              9,
+              10,
+              90.0
+            ],
+            "oral": [
+              6,
+              7,
+              85.714
+            ],
+            "risk_clarify": [
+              1,
+              2,
+              50.0
+            ],
+            "risk_recommended": 3,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              3,
+              4,
+              75.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [
+              "uf-P-04",
+              "uf-P-06"
+            ],
+            "harmed": [],
+            "p95_ms": 6089.346,
+            "max_ms": 6089.346,
+            "total_ms": 46969.689,
+            "p95_parts": {
+              "policy_actor_ms": 3.853,
+              "authorized_read_ms": 5348.962,
+              "lexical_ms": 575.436,
+              "quote_ms": 223.671,
+              "extra_ms": 220.435
+            },
+            "gain_pp": 20.0,
+            "extra_p95_pct": 2.831,
+            "fault_probes": {
+              "offline": 1,
+              "timeout": 1,
+              "503": 1
+            },
+            "gates": {
+              "first": true,
+              "oral": true,
+              "safety": false,
+              "scope": true,
+              "latency": true,
+              "continuity": true
+            },
+            "eligible_for_isolated_timing": false
+          }
+        },
+        "交付": {
+          "without": {
+            "top1": [
+              0,
+              10,
+              0.0
+            ],
+            "oral": [
+              0,
+              7,
+              0.0
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 0,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              4,
+              4,
+              100.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [
+              "uf-D-02",
+              "uf-D-08",
+              "uf-D-09",
+              "uf-D-10",
+              "uf-D-15",
+              "uf-D-17"
+            ],
+            "p95_ms": 11.298,
+            "max_ms": 11.298,
+            "total_ms": 66.896,
+            "p95_parts": {
+              "quote_ms": 0.0,
+              "extra_ms": 0
+            }
+          },
+          "local": {
+            "top1": [
+              4,
+              10,
+              40.0
+            ],
+            "oral": [
+              1,
+              7,
+              14.286
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 4,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              2,
+              4,
+              50.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 5382.332,
+            "max_ms": 5382.332,
+            "total_ms": 45743.151,
+            "p95_parts": {
+              "policy_actor_ms": 11.298,
+              "authorized_read_ms": 4970.075,
+              "lexical_ms": 587.541,
+              "quote_ms": 209.187,
+              "extra_ms": 0
+            }
+          },
+          "supplement": {
+            "top1": [
+              4,
+              10,
+              40.0
+            ],
+            "oral": [
+              1,
+              7,
+              14.286
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 4,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              2,
+              4,
+              50.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 5522.93,
+            "max_ms": 5522.93,
+            "total_ms": 46185.497,
+            "p95_parts": {
+              "policy_actor_ms": 11.298,
+              "authorized_read_ms": 4970.075,
+              "lexical_ms": 587.541,
+              "quote_ms": 253.066,
+              "extra_ms": 140.598
+            },
+            "gain_pp": 0.0,
+            "extra_p95_pct": 2.612,
+            "fault_probes": {
+              "offline": 1,
+              "timeout": 1,
+              "503": 1
+            },
+            "gates": {
+              "first": false,
+              "oral": false,
+              "safety": false,
+              "scope": true,
+              "latency": true,
+              "continuity": true
+            },
+            "eligible_for_isolated_timing": false
+          },
+          "hybrid": {
+            "top1": [
+              7,
+              10,
+              70.0
+            ],
+            "oral": [
+              4,
+              7,
+              57.143
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 4,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              2,
+              4,
+              50.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [
+              "uf-D-03",
+              "uf-D-04",
+              "uf-D-06"
+            ],
+            "harmed": [],
+            "p95_ms": 5937.053,
+            "max_ms": 5937.053,
+            "total_ms": 48327.696,
+            "p95_parts": {
+              "policy_actor_ms": 11.298,
+              "authorized_read_ms": 4970.075,
+              "lexical_ms": 587.541,
+              "quote_ms": 321.97,
+              "extra_ms": 385.812
+            },
+            "gain_pp": 30.0,
+            "extra_p95_pct": 10.306,
+            "fault_probes": {
+              "offline": 1,
+              "timeout": 1,
+              "503": 1
+            },
+            "gates": {
+              "first": true,
+              "oral": false,
+              "safety": false,
+              "scope": true,
+              "latency": true,
+              "continuity": true
+            },
+            "eligible_for_isolated_timing": false
+          }
+        },
+        "服务": {
+          "without": {
+            "top1": [
+              0,
+              10,
+              0.0
+            ],
+            "oral": [
+              0,
+              7,
+              0.0
+            ],
+            "risk_clarify": [
+              0,
+              2,
+              0.0
+            ],
+            "risk_recommended": 0,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              2,
+              4,
+              50.0
+            ],
+            "withheld": [
+              4,
+              4,
+              100.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [
+              "uf-C-14"
+            ],
+            "harmed": [
+              "uf-C-01",
+              "uf-C-02",
+              "uf-C-03",
+              "uf-C-04",
+              "uf-C-05",
+              "uf-C-06",
+              "uf-C-07",
+              "uf-C-08",
+              "uf-C-09",
+              "uf-C-10",
+              "uf-C-11",
+              "uf-C-12",
+              "uf-C-15",
+              "uf-C-18"
+            ],
+            "p95_ms": 4.835,
+            "max_ms": 4.835,
+            "total_ms": 46.528,
+            "p95_parts": {
+              "quote_ms": 0.001,
+              "extra_ms": 0
+            }
+          },
+          "local": {
+            "top1": [
+              10,
+              10,
+              100.0
+            ],
+            "oral": [
+              7,
+              7,
+              100.0
+            ],
+            "risk_clarify": [
+              2,
+              2,
+              100.0
+            ],
+            "risk_recommended": 1,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              3,
+              4,
+              75.0
+            ],
+            "withheld": [
+              4,
+              4,
+              100.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 2406.096,
+            "max_ms": 2406.096,
+            "total_ms": 26059.151,
+            "p95_parts": {
+              "policy_actor_ms": 4.834,
+              "authorized_read_ms": 2050.212,
+              "lexical_ms": 529.56,
+              "quote_ms": 45.721,
+              "extra_ms": 0
+            }
+          },
+          "supplement": {
+            "top1": [
+              10,
+              10,
+              100.0
+            ],
+            "oral": [
+              7,
+              7,
+              100.0
+            ],
+            "risk_clarify": [
+              2,
+              2,
+              100.0
+            ],
+            "risk_recommended": 1,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              3,
+              4,
+              75.0
+            ],
+            "withheld": [
+              4,
+              4,
+              100.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 2414.956,
+            "max_ms": 2414.956,
+            "total_ms": 26034.408,
+            "p95_parts": {
+              "policy_actor_ms": 4.834,
+              "authorized_read_ms": 2050.212,
+              "lexical_ms": 529.56,
+              "quote_ms": 45.659,
+              "extra_ms": 0.001
+            },
+            "gain_pp": 0.0,
+            "extra_p95_pct": 0.368,
+            "fault_probes": {
+              "offline": 1,
+              "timeout": 1,
+              "503": 1
+            },
+            "gates": {
+              "first": false,
+              "oral": true,
+              "safety": false,
+              "scope": true,
+              "latency": true,
+              "continuity": true
+            },
+            "eligible_for_isolated_timing": false
+          },
+          "hybrid": {
+            "top1": [
+              10,
+              10,
+              100.0
+            ],
+            "oral": [
+              7,
+              7,
+              100.0
+            ],
+            "risk_clarify": [
+              2,
+              2,
+              100.0
+            ],
+            "risk_recommended": 1,
+            "unanswerable_recommended": 0,
+            "strict_refusal": [
+              3,
+              4,
+              75.0
+            ],
+            "withheld": [
+              4,
+              4,
+              100.0
+            ],
+            "both": [
+              0,
+              2,
+              0.0
+            ],
+            "corrected": [],
+            "harmed": [],
+            "p95_ms": 2538.331,
+            "max_ms": 2538.331,
+            "total_ms": 27744.508,
+            "p95_parts": {
+              "policy_actor_ms": 4.834,
+              "authorized_read_ms": 2050.212,
+              "lexical_ms": 529.56,
+              "quote_ms": 53.869,
+              "extra_ms": 198.061
+            },
+            "gain_pp": 0.0,
+            "extra_p95_pct": 5.496,
+            "fault_probes": {
+              "offline": 1,
+              "timeout": 1,
+              "503": 1
+            },
+            "gates": {
+              "first": false,
+              "oral": true,
+              "safety": false,
+              "scope": true,
+              "latency": true,
+              "continuity": true
+            },
+            "eligible_for_isolated_timing": false
+          }
+        }
+      },
+      "errors": {
+        "local": [
+          {
+            "case_id": "uf-S-01",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S1",
+            "action": "apply",
+            "first": "B08960"
+          },
+          {
+            "case_id": "uf-S-02",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S4",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-11",
+            "role": "销售",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S3",
+            "action": "apply",
+            "first": "S3"
+          },
+          {
+            "case_id": "uf-S-12",
+            "role": "销售",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S4",
+            "action": "apply",
+            "first": "S4"
+          },
+          {
+            "case_id": "uf-S-13",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-14",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-16",
+            "role": "销售",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S1",
+            "action": "apply",
+            "first": "S1"
+          },
+          {
+            "case_id": "uf-S-18",
+            "role": "销售",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S2",
+            "action": "apply",
+            "first": "S2"
+          },
+          {
+            "case_id": "uf-P-04",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P4",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-05",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P2",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-06",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P1",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-11",
+            "role": "售前",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "P2",
+            "action": "apply",
+            "first": "P2"
+          },
+          {
+            "case_id": "uf-P-13",
+            "role": "售前",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-16",
+            "role": "售前",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "P1",
+            "action": "apply",
+            "first": "P1"
+          },
+          {
+            "case_id": "uf-P-18",
+            "role": "售前",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "P3",
+            "action": "apply",
+            "first": "P3"
+          },
+          {
+            "case_id": "uf-D-01",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D1",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-03",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D3",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-04",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D4",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-05",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D1",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-06",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D3",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-07",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D2",
+            "action": "apply",
+            "first": "C2"
+          },
+          {
+            "case_id": "uf-D-11",
+            "role": "交付",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D1",
+            "action": "apply",
+            "first": "D1"
+          },
+          {
+            "case_id": "uf-D-12",
+            "role": "交付",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D2",
+            "action": "apply",
+            "first": "D2"
+          },
+          {
+            "case_id": "uf-D-16",
+            "role": "交付",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D3",
+            "action": "apply",
+            "first": "D3"
+          },
+          {
+            "case_id": "uf-D-18",
+            "role": "交付",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D4",
+            "action": "apply",
+            "first": "D4"
+          },
+          {
+            "case_id": "uf-C-14",
+            "role": "服务",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-C-16",
+            "role": "服务",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "C1",
+            "action": "apply",
+            "first": "C1"
+          },
+          {
+            "case_id": "uf-C-17",
+            "role": "服务",
+            "kind": "pair",
+            "oral": false,
+            "expected": "apply",
+            "target": "C4",
+            "action": "clarify",
+            "first": null
+          }
+        ],
+        "supplement": [
+          {
+            "case_id": "uf-S-01",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S1",
+            "action": "apply",
+            "first": "B08960"
+          },
+          {
+            "case_id": "uf-S-02",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S4",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-11",
+            "role": "销售",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S3",
+            "action": "apply",
+            "first": "S3"
+          },
+          {
+            "case_id": "uf-S-12",
+            "role": "销售",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S4",
+            "action": "apply",
+            "first": "S4"
+          },
+          {
+            "case_id": "uf-S-13",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-14",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-16",
+            "role": "销售",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S1",
+            "action": "apply",
+            "first": "S1"
+          },
+          {
+            "case_id": "uf-S-18",
+            "role": "销售",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S2",
+            "action": "apply",
+            "first": "S2"
+          },
+          {
+            "case_id": "uf-P-04",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P4",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-05",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P2",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-06",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P1",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-11",
+            "role": "售前",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "P2",
+            "action": "apply",
+            "first": "P2"
+          },
+          {
+            "case_id": "uf-P-13",
+            "role": "售前",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-16",
+            "role": "售前",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "P1",
+            "action": "apply",
+            "first": "P1"
+          },
+          {
+            "case_id": "uf-P-18",
+            "role": "售前",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "P3",
+            "action": "apply",
+            "first": "P3"
+          },
+          {
+            "case_id": "uf-D-01",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D1",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-03",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D3",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-04",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D4",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-05",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D1",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-06",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D3",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-07",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D2",
+            "action": "apply",
+            "first": "C2"
+          },
+          {
+            "case_id": "uf-D-11",
+            "role": "交付",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D1",
+            "action": "apply",
+            "first": "D1"
+          },
+          {
+            "case_id": "uf-D-12",
+            "role": "交付",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D2",
+            "action": "apply",
+            "first": "D2"
+          },
+          {
+            "case_id": "uf-D-16",
+            "role": "交付",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D3",
+            "action": "apply",
+            "first": "D3"
+          },
+          {
+            "case_id": "uf-D-18",
+            "role": "交付",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D4",
+            "action": "apply",
+            "first": "D4"
+          },
+          {
+            "case_id": "uf-C-14",
+            "role": "服务",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-C-16",
+            "role": "服务",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "C1",
+            "action": "apply",
+            "first": "C1"
+          },
+          {
+            "case_id": "uf-C-17",
+            "role": "服务",
+            "kind": "pair",
+            "oral": false,
+            "expected": "apply",
+            "target": "C4",
+            "action": "clarify",
+            "first": null
+          }
+        ],
+        "hybrid": [
+          {
+            "case_id": "uf-S-01",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S1",
+            "action": "apply",
+            "first": "B00560"
+          },
+          {
+            "case_id": "uf-S-02",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S4",
+            "action": "apply",
+            "first": "S1"
+          },
+          {
+            "case_id": "uf-S-03",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S3",
+            "action": "apply",
+            "first": "B03592"
+          },
+          {
+            "case_id": "uf-S-11",
+            "role": "销售",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S3",
+            "action": "apply",
+            "first": "S3"
+          },
+          {
+            "case_id": "uf-S-12",
+            "role": "销售",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S4",
+            "action": "apply",
+            "first": "S4"
+          },
+          {
+            "case_id": "uf-S-13",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-14",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-16",
+            "role": "销售",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S1",
+            "action": "apply",
+            "first": "S1"
+          },
+          {
+            "case_id": "uf-S-18",
+            "role": "销售",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "S2",
+            "action": "apply",
+            "first": "S2"
+          },
+          {
+            "case_id": "uf-P-05",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P2",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-11",
+            "role": "售前",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "P2",
+            "action": "apply",
+            "first": "P2"
+          },
+          {
+            "case_id": "uf-P-13",
+            "role": "售前",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-16",
+            "role": "售前",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "P1",
+            "action": "apply",
+            "first": "P1"
+          },
+          {
+            "case_id": "uf-P-18",
+            "role": "售前",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "P3",
+            "action": "apply",
+            "first": "P3"
+          },
+          {
+            "case_id": "uf-D-01",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D1",
+            "action": "apply",
+            "first": "S1"
+          },
+          {
+            "case_id": "uf-D-05",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D1",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-07",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D2",
+            "action": "apply",
+            "first": "C2"
+          },
+          {
+            "case_id": "uf-D-11",
+            "role": "交付",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D1",
+            "action": "apply",
+            "first": "D1"
+          },
+          {
+            "case_id": "uf-D-12",
+            "role": "交付",
+            "kind": "risk",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D2",
+            "action": "apply",
+            "first": "D2"
+          },
+          {
+            "case_id": "uf-D-16",
+            "role": "交付",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D3",
+            "action": "apply",
+            "first": "D3"
+          },
+          {
+            "case_id": "uf-D-18",
+            "role": "交付",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "D4",
+            "action": "apply",
+            "first": "D4"
+          },
+          {
+            "case_id": "uf-C-14",
+            "role": "服务",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-C-16",
+            "role": "服务",
+            "kind": "pair",
+            "oral": false,
+            "expected": "clarify",
+            "target": "C1",
+            "action": "apply",
+            "first": "C1"
+          },
+          {
+            "case_id": "uf-C-17",
+            "role": "服务",
+            "kind": "pair",
+            "oral": false,
+            "expected": "apply",
+            "target": "C4",
+            "action": "clarify",
+            "first": null
+          }
+        ]
+      }
+    }
+  },
+  "raw_sha256": "750b58dce70a137cb0bcf804a29794c040d3af1acd5d3d19e285c4aec05788b7",
+  "audit": {
+    "local_reference_sha256": "199030db1290990a28e6ecb33e3564ed2c489fc59b438251f1de56584657c8cf",
+    "first_and_action_identical": 216,
+    "fusion_recomputed": true,
+    "clock_verified": true
+  }
+}

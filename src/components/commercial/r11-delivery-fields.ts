@@ -10,6 +10,12 @@ type Pin = {
 export type Scope = Pin & { title: string; criteria: string };
 type Ticket = { id: string; revision: number; title: string; scope: Pin };
 type Sample = {
+  run_id?: string;
+  trace_id?: string;
+  kind?: string;
+  author?: string;
+  workflow_minutes?: number;
+  minutes_saved?: number;
   tested: number;
   passed: number;
   proof: string;
@@ -33,7 +39,20 @@ type Dependency = {
     at: string;
   }[];
 };
+export interface CustomerReport {
+  packet_digest: string;
+  revision: number;
+  minimum_percent: number;
+  runs: {
+    kind: string;
+    tested: number;
+    passed: number;
+    percent: number;
+    meets: boolean;
+  }[];
+}
 type Packet = {
+  customer_report?: CustomerReport;
   digest: string;
   revision: number;
   withdrawn?: { reason: string };
@@ -97,8 +116,19 @@ export type Lot = {
     boundary: string;
     state: string;
     dependencies: Dependency[];
+    history_only?: boolean;
+    verifier_id?: string;
+    corrections?: { author: string }[];
     protocol?: {
       population: string;
+      sample_ids?: string[];
+      sample_name?: string;
+      environment?: string;
+      script_version?: string;
+      basis_digest?: string;
+      route?: "process" | "data" | "ai";
+      baseline_minutes?: number;
+      poc?: { success: string; acceptance: string } | null;
       sample_size: number;
       minimum_percent: number;
     };
@@ -117,6 +147,21 @@ export type Board = {
   choices: Scope[];
   unmapped: Scope[];
   tickets: Ticket[];
+  receipt_files?: {
+    id: string;
+    filename: string;
+    version: number;
+    sha256: string;
+  }[];
+  proposals?: {
+    id: string;
+    revision: number;
+    title: string;
+    sample: string;
+    environment: string;
+    success: string;
+  }[];
+  needs_proposal?: boolean;
 };
 export function scopeKey(pin: Pin) {
   return [pin.delivery_id, pin.revision, pin.purpose, pin.item_id].join("/");
@@ -125,8 +170,9 @@ export const stateLabels: Record<string, string> = {
   draft: "准备范围",
   planned: "待抽验",
   failed: "待整改",
-  corrected: "待独立复测",
-  passed: "可封卷",
+  corrected: "待整改重跑",
+  verification_pending: "技术达标，待独立复验",
+  passed: "复验通过，待封卷",
   sealed: "待客户回执",
   receipt_pending: "待核对回执",
   receipt_checked: "待上线演练",
@@ -141,7 +187,9 @@ export const actionLabels: Record<string, string> = {
   protocol: "制定抽样方案",
   sample: "记录抽验结果",
   correct: "提交整改",
-  retest: "独立复测",
+  retest: "登记整改重跑",
+  verify_sample: "提交独立复验",
+  assign_verifier: "指定或改派复验人",
   seal: "冻结验收证据包",
   withdraw: "撤回证据包",
   receipt: "登记客户反馈",
@@ -193,9 +241,23 @@ export function lotActions(
     review = build || persona === "service";
   const add = (key: string, fields: ProjectField[] = [], file = false) =>
     op.push({ key, fields, file });
+  if (d.history_only) return [];
+  const conditions: ProjectField[] = [
+    { ...text("sample_ids", "样本编号（每行一项）"), kind: "textarea" },
+    text("environment", "环境与设备版本"),
+    text("script_version", "脚本版本"),
+  ];
   const sampleFields = [
+    ...conditions,
     num("tested", "本轮检查数", 1, 1_000_000),
     num("passed", "其中合格数", 0, 1_000_000),
+    num(
+      "workflow_minutes",
+      "全流程每件人分钟（含人工复核）",
+      0.01,
+      1_000_000,
+      0.01,
+    ),
     text("proof", "抽样记录位置与结果"),
   ];
   if (d.state === "draft") {
@@ -212,10 +274,41 @@ export function lotActions(
           text("requirement", "前置条件"),
           select("owner_id", "核实人", owners),
         ]);
-      if (d.dependencies.every((x) => x.proof))
+      if (
+        d.dependencies.every((x) => x.proof) &&
+        (!board.needs_proposal || board.proposals?.length)
+      )
         add("protocol", [
+          ...(board.needs_proposal
+            ? [
+                select(
+                  "proposal",
+                  "本次客户验证",
+                  (board.proposals ?? []).map((p) => [
+                    p.id + "/" + p.revision,
+                    p.title +
+                      " · 第 " +
+                      p.revision +
+                      " 版 · " +
+                      p.sample +
+                      " · " +
+                      p.environment +
+                      " · " +
+                      p.success,
+                  ]),
+                ),
+              ]
+            : []),
+          select("route", "本批比较方法", [
+            ["process", "流程调整"],
+            ["data", "数据改进"],
+            ["ai", "新增 AI"],
+          ]),
+          text("sample_name", "样本名称与版次"),
+          ...conditions,
+          num("baseline_minutes", "原方法每件人分钟", 0.01, 1_000_000, 0.01),
           text("population", "抽样范围及方法"),
-          num("sample_size", "计划检查数", 1, 1_000_000),
+          num("sample_size", "计划检查数", 1, 10_000),
           num("minimum_percent", "最低合格率（%）", 1, 100),
         ]);
     }
@@ -254,8 +347,35 @@ export function lotActions(
   if (d.state === "planned" && review) add("sample", sampleFields);
   if (d.state === "failed" && build)
     add("correct", [text("cause", "偏差原因"), text("fix", "整改内容")]);
-  if (d.state === "corrected" && review && d.correction?.author !== user)
-    add("retest", sampleFields);
+  if (d.state === "corrected" && review) add("retest", sampleFields);
+  if (d.state === "verification_pending") {
+    const excluded = new Set([
+      d.samples.at(-1)?.author,
+      d.correction?.author,
+      ...(d.corrections ?? []).map((c) => c.author),
+    ]);
+    if (
+      review &&
+      !excluded.has(user) &&
+      (!d.verifier_id || d.verifier_id === user)
+    )
+      add("verify_sample", sampleFields);
+    const choices: Options = people
+      .filter(
+        (p) =>
+          p.user_id !== user &&
+          p.user_id !== d.verifier_id &&
+          !excluded.has(p.user_id) &&
+          ["owner", "editor", "reviewer"].includes(p.role) &&
+          ["sa", "delivery", "service"].includes(p.persona ?? ""),
+      )
+      .map((p) => [p.user_id, p.name]);
+    if (build && choices.length)
+      add("assign_verifier", [
+        select("verifier_id", "下一位复验人", choices),
+        text("reason", "安排或改派理由"),
+      ]);
+  }
   if (d.state === "passed" && build) add("seal");
   if (["sealed", "receipt_pending"].includes(d.state) && build)
     add("withdraw", [text("reason", "撤回原因")]);
@@ -263,6 +383,19 @@ export function lotActions(
     add(
       "receipt",
       [
+        select(
+          "attachment_id",
+          "已归档的项目回执",
+          (board.receipt_files ?? []).map((f) => [
+            f.id,
+            f.filename +
+              " · 第 " +
+              f.version +
+              " 版 · " +
+              f.sha256.slice(0, 10),
+          ]),
+        ),
+        text("packet_digest", "回执中注明的证据包 SHA-256"),
         text("contact", "反馈方及职务"),
         date("received_on", "收到日期"),
         select("decision", "回执意见", [
@@ -279,7 +412,14 @@ export function lotActions(
     review &&
     d.packets.at(-1)?.receipt?.author !== user
   )
-    add("verify_receipt", [text("finding", "核对意见")], true);
+    add(
+      "verify_receipt",
+      [
+        text("packet_digest", "原件中的证据包 SHA-256"),
+        text("finding", "核对意见"),
+      ],
+      true,
+    );
   if (
     ["receipt_checked", "launch_ready"].includes(d.state) &&
     persona === "delivery"
@@ -381,6 +521,17 @@ export function operationBody(
     if (f.kind === "number") body[f.key] = Number(values[f.key]);
     if (f.kind === "datetime-local")
       body[f.key] = new Date(values[f.key]).toISOString();
+  }
+  if (values.sample_ids)
+    body.sample_ids = values.sample_ids
+      .split(/\r?\n/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+  if (values.proposal) {
+    const [id, revision] = values.proposal.split("/");
+    body.poc_id = id;
+    body.poc_revision = Number(revision);
+    delete body.proposal;
   }
   if (action.key === "watch") {
     const ticket = board.tickets.find((t) => t.id === values.ticket);

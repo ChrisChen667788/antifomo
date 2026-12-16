@@ -133,9 +133,9 @@ export COMMERCIAL_MEMORY_CONFIG_PATH=/absolute/private/antifomo-memory.json
 
 真正启用需同时满足：组织 `memory_policy`、服务端 binding、确切来源 revision/hash 对目标范围的披露授权、查询/记录外送开关以及 `processing_authorized`。Memmy 绑定当前个人 owner、仅使用 literal loopback IP 的 Memory API；MemOS 使用自托管 core 的固定 cube/服务身份，不能填 Cloud CLI 地址或凭据。写入和搜索可能触发模型/embedding，不能把“本地服务”视为零费用或零外部处理。
 
-个人与项目经验在独立范围召回，来源撤权或过时后不继续使用。当前证据 guard 支持空间范围 `project_id=null`，更细项目隔离尚不能仅靠配置机会→项目映射启用。候选只选一个投影目标；提升团队经验重新建候选并审阅。API “写入成功”不证明 Memmy 异步处理完成或已可检索。未知外写保持待对账，删除仅使用登记的精确远端 ID。
+个人与项目经验在独立范围召回，来源撤权或过时后不继续使用。商业工作台的本地项目范围使用商机 ID，核对本项目主公告和当前修订。启用项目增强需将 `opportunity_projects` 中该商机 ID 显式映射到自身，并配置同项目的服务绑定。错配或缺少映射时商机诊断只查当前项目本地经验。候选只选一个投影目标；提升团队经验重新建候选并审阅。API “写入成功”不证明 Memmy 异步处理完成或已可检索。未知外写保持待对账，删除仅使用登记的精确远端 ID。
 
-诊断的 `none / memmy / memos / both` 是可比较的调用模式，可能返回本地回退；以实际 provider 状态为准。个人召回正文仅在当前调用者响应中显示，不保存到共享诊断或自动整理的内部草稿，也不把未知事实补成肯定结论。
+诊断默认 `local`，只查本地已审项目经验。`none` 跳过经验。`memmy / memos / both` 需明确选择，可能回退至本地，按实际 provider 状态核对。个人召回正文仅在当前调用者响应中显示，不保存到共享诊断或自动整理的内部草稿，也不把未知事实补成肯定结论。
 
 ## 7. 三个合成内测案例
 

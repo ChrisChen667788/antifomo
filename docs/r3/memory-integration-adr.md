@@ -132,7 +132,7 @@ Cloud CLI 使用 `https://memos.memtensor.cn/api/openmem/v1` 下 `/add/message`�
 
 ## 10. 服务端配置与启动接线
 
-`load_memory_runtime(settings.commercial_memory_config_path, source_guard=intelligence.source_guard, source_subject_allowed=intelligence.source_subject_allowed)` 返回 runtime；空路径仍接本地 source guard，外部关闭。main 将其挂为 `app.state.commercial_memory_runtime`，将 `runtime.assessment_memory_recall` 挂为 `app.state.commercial_assessment_memory_recall`。`COMMERCIAL_MEMORY_CONFIG_PATH` 指向管理员明确选择的私有 JSON 文件，POSIX 权限须 0600/0400；不进入公开仓库。加载拒绝 `.memmy/.memos` 目录、未知字段、重复键/绑定、无界大文件，错误不回显配置输入或密钥。
+`load_memory_runtime(settings.commercial_memory_config_path, source_guard=intelligence.source_guard, source_subject_allowed=intelligence.source_subject_allowed)` 返回 runtime；空路径仍接本地 source guard，外部关闭。main 将其挂为 `app.state.commercial_memory_runtime`。每次诊断读取当前 runtime 的 `assessment_memory_recall`，解绑后不再复用旧回调。`COMMERCIAL_MEMORY_CONFIG_PATH` 指向管理员明确选择的私有 JSON 文件，POSIX 权限须 0600/0400；不进入公开仓库。加载拒绝 `.memmy/.memos` 目录、未知字段、重复键/绑定、无界大文件，错误不回显配置输入或密钥。
 
 最小模板（所有 UUID 均为示例；默认未启用，不会连接）：
 
@@ -164,7 +164,9 @@ MemOS binding 使用 `provider=memos`、无 owner_user_id、固定 `cube_id/remo
 
 `reconciliation_grants` 只接管理员已在远端核实的、带有效期的 `memory_id/binding_key/operation_key/proof_ref/remote_ids`（或 `confirmed_absent=true`）证明；服务再次检查当前 editor 权限，用户填写 ID 本身不构成授权。配置证明不代表系统自动完成了远端核对。
 
-assessment 回调按 `none/memmy/memos/both` 分别取当前 actor 的 personal/project 经验，并返回 `content_persisted=false`。共享 Assessment 只保存 mode/status 与未持久化标志；正文和 ID 仅在当前调用响应中提供，不能填充 unknown 事实。默认 project_id=None 对应明确授权的 space 范围；非空项目须配置机会→项目映射与对应 binding，当前 evidence guard 尚不支持该更细分区，会拒绝且不扩大范围。`local_only`/未授权/无登记投影不可标为真实提供者成功；四组效果仍需实测。
+商业工作台诊断默认 `local`，按当前商机查本地已审项目卡，无须外部映射。`none` 跳过经验，`memmy/memos/both` 分开检索本人及项目范围。项目以商机 ID 分区，核对有权主公告的当前修订。外部项目诊断只使用将这一 ID 显式映射到自身的 `opportunity_projects` 及匹配的 binding。错配或遗漏时不外查，也不扩大至整个空间。共享 Assessment 只保存模式、状态与未持久化标志，经验不能填充 unknown 事实。只有实际提供者成功并命中已登记记录才记为增强命中。
+
+仅限 MemOS 的可选参数有 `memos_add_mode`（fast、fine）和 `memos_search_mode`（fast、fine、mixture）。省略时不覆盖上游选项。[R15 隔离试验](../r15/README.md)中只在一次性环境显式开启增强。停用时先停止新外发，核对外部未决操作与副本，再禁用 binding 或移除配置后重启后端。停止调用不等于远端删除。
 
 ## 11. 验证边界
 

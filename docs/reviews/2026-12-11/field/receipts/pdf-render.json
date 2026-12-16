@@ -1,0 +1,155 @@
+{
+  "source": "commercial-workbench 639e1c3",
+  "date_shanghai": "2026-12-11",
+  "api_output": "Markdown / DOCX; the regression script separately uses a local converter to render PDF",
+  "converter": "LibreOfficeDev 26.8.0.0.alpha0",
+  "render_ocr": "Apple PDFKit page thumbnail at 1250x1700 maximum; Apple Vision accurate mode zh-Hans, en-US; displayed and inspected acceptance page with Poppler Splash and Cairo in addition",
+  "control": "A, fresh default LibreOffice user profile. B, fresh temporary LibreOffice user profile with already-installed Noto Sans S Chinese Regular and Bold copied to user/fonts/truetype; same DOCX bytes and binary, no OS font installation or production change.",
+  "han_count_definition": "Count of OCR Unicode scalars U+3400 through U+9FFF; counts do not measure correctness of every glyph.",
+  "checks": [
+    {
+      "profile": "solution",
+      "input_docx_sha256": "2519f2b8422d4cce513db65e756bc6a56d43527bb6e65bdb7988d28bd04d63f6",
+      "default": {
+        "pdf_sha256": "8e55400657d6747feebd5c832cdd15f6352de700ccb2d3bbcdc0974117f19dcb",
+        "pages": 1,
+        "text_layer_han_chars": 404,
+        "visual_ocr_han_chars": 0,
+        "ocr_title": "2・",
+        "embedded_fonts": [
+          "BAAAAA+LinuxLibertineGB",
+          "CAAAAA+Carlito-Bold",
+          "DAAAAA+LinuxLibertineG",
+          "EAAAAA+Carlito",
+          "FAAAAA+LinuxLibertineGB",
+          "GAAAAA+LinuxLibertineG",
+          "HAAAAA+Carlito"
+        ]
+      },
+      "with_cjk": {
+        "pdf_sha256": "70d8047af868611e894f34e74c5130a29f88aeb972e0bf5c9ddfc3ee19642a27",
+        "pages": 1,
+        "text_layer_han_chars": 404,
+        "visual_ocr_han_chars": 404,
+        "ocr_title": "方案说明•港区运维交接演练",
+        "embedded_fonts": [
+          "BAAAAA+NotoSansHans-Regular",
+          "CAAAAA+Carlito-Bold",
+          "DAAAAA+NotoSansHans-Regular",
+          "EAAAAA+Carlito",
+          "FAAAAA+NotoSansHans-Regular",
+          "GAAAAA+NotoSansHans-Regular",
+          "HAAAAA+Carlito"
+        ]
+      }
+    },
+    {
+      "profile": "poc",
+      "input_docx_sha256": "3cb772b15c4b411b1c8553ff9f85e94c670029f7159049356b54e3c58f107092",
+      "default": {
+        "pdf_sha256": "403234750da38162dcc83e8efaf53c35be4f7b31854c569aac9ca1f82cbfd960",
+        "pages": 1,
+        "text_layer_han_chars": 234,
+        "visual_ocr_han_chars": 0,
+        "ocr_title": "POC",
+        "embedded_fonts": [
+          "BAAAAA+Carlito-Bold",
+          "CAAAAA+LinuxLibertineGB",
+          "DAAAAA+LinuxLibertineG",
+          "EAAAAA+Carlito",
+          "FAAAAA+LinuxLibertineGB",
+          "GAAAAA+LinuxLibertineG",
+          "HAAAAA+Carlito"
+        ]
+      },
+      "with_cjk": {
+        "pdf_sha256": "dc05f483d0806e007ae7a30ab6ff3025b8b7d65a1819cd870a440b7813e739dd",
+        "pages": 1,
+        "text_layer_han_chars": 234,
+        "visual_ocr_han_chars": 233,
+        "ocr_title": "POC 验证报告•港区运维交接演练",
+        "embedded_fonts": [
+          "BAAAAA+Carlito-Bold",
+          "CAAAAA+NotoSansHans-Regular",
+          "DAAAAA+NotoSansHans-Regular",
+          "EAAAAA+Carlito",
+          "FAAAAA+NotoSansHans-Regular",
+          "GAAAAA+NotoSansHans-Regular",
+          "HAAAAA+Carlito"
+        ]
+      }
+    },
+    {
+      "profile": "acceptance",
+      "input_docx_sha256": "92a9acbd6bade589244e5dd0e61b4a7a7de53319edf96b4216c36dae9526f77d",
+      "default": {
+        "pdf_sha256": "432eb72fcc182176b7373a464f7bfefff5090b1fe5ef9767e05bc255084eb825",
+        "pages": 1,
+        "text_layer_han_chars": 289,
+        "visual_ocr_han_chars": 0,
+        "ocr_title": "2•4a286b99605b93228f03f7bee0525a140a993f05440dfob4c57f66dOcd4acea1",
+        "embedded_fonts": [
+          "BAAAAA+LinuxLibertineGB",
+          "CAAAAA+Carlito-Bold",
+          "DAAAAA+LinuxLibertineG",
+          "EAAAAA+Carlito",
+          "FAAAAA+LinuxLibertineGB",
+          "GAAAAA+LinuxLibertineG",
+          "HAAAAA+Carlito"
+        ]
+      },
+      "with_cjk": {
+        "pdf_sha256": "82fe2e9abc0d12a8950b603a6e09e4f9e03214ec1c5a4bc3b046516a5d60edf6",
+        "pages": 1,
+        "text_layer_han_chars": 289,
+        "visual_ocr_han_chars": 289,
+        "ocr_title": "验收报告•港区运维交接演练",
+        "embedded_fonts": [
+          "BAAAAA+NotoSansHans-Regular",
+          "CAAAAA+Carlito-Bold",
+          "DAAAAA+NotoSansHans-Regular",
+          "EAAAAA+Carlito",
+          "FAAAAA+NotoSansHans-Regular",
+          "GAAAAA+NotoSansHans-Regular",
+          "HAAAAA+Carlito"
+        ]
+      }
+    },
+    {
+      "profile": "operations",
+      "input_docx_sha256": "73da5bd41244d26c49df2d6abd40efcc1a1f8e8aea66babb92c750acd423b10f",
+      "default": {
+        "pdf_sha256": "3596c70bf556de23b2d84f28a443c2a918027398b0c03ac9a52a0fcf5ff982ac",
+        "pages": 1,
+        "text_layer_han_chars": 296,
+        "visual_ocr_han_chars": 0,
+        "ocr_title": "2・",
+        "embedded_fonts": [
+          "BAAAAA+LinuxLibertineGB",
+          "CAAAAA+Carlito-Bold",
+          "DAAAAA+LinuxLibertineG",
+          "EAAAAA+Carlito",
+          "FAAAAA+LinuxLibertineGB",
+          "GAAAAA+LinuxLibertineG",
+          "HAAAAA+Carlito"
+        ]
+      },
+      "with_cjk": {
+        "pdf_sha256": "95a252be498e12e9778543846a3e97767c31d571148a2d93c4289a557f7f3d0f",
+        "pages": 1,
+        "text_layer_han_chars": 296,
+        "visual_ocr_han_chars": 295,
+        "ocr_title": "运维移交手册•港区运维交接演练",
+        "embedded_fonts": [
+          "BAAAAA+NotoSansHans-Regular",
+          "CAAAAA+Carlito-Bold",
+          "DAAAAA+NotoSansHans-Regular",
+          "EAAAAA+Carlito",
+          "FAAAAA+NotoSansHans-Regular",
+          "GAAAAA+NotoSansHans-Regular",
+          "HAAAAA+Carlito"
+        ]
+      }
+    }
+  ]
+}

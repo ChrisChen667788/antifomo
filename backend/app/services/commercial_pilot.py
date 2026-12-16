@@ -100,7 +100,9 @@ def readable_trial(db, actor, sid, item):
     visible = readable_comparisons(db, actor, sid, data)
     visible_ids = {c["id"] for c in visible}
     options = readable_decisions(db, actor, data, visible_ids)
-    return {**item, "data": {**data, "decisions": decisions, "option_comparisons": visible, "option_decisions": options,
+    # Cost inputs have their own role-checked view and never travel with the general listing.
+    listed = {k:v for k,v in data.items() if k!="worklogs"}
+    return {**item, "data": {**listed, "decisions": decisions, "option_comparisons": visible, "option_decisions": options,
                              "option_metrics": comparison_report(visible), "capacity": readiness(sid, item["id"])}}
 
 

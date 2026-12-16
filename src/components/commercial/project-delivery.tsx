@@ -1,4 +1,9 @@
 "use client";
+import {
+  ChangeConfirmation, impactFields, metricPlanFields, MetricPreview,
+  scopeChange, SiteObservation, withMetric,
+} from "./delivery-metric";
+import { SignedHandoff } from "./signed-handoff";
 import { DealReview } from "./r9-deal-review";
 import { DeliveryControl } from "./r9-delivery-control";
 import { TeamWork } from "./r8-team-work";
@@ -428,6 +433,9 @@ function DeliveryProject({
           ))}
         </select>
       </Field>
+      {d.data.delivery_owner_id && (
+        <SignedHandoff {...props} base={base} delivery={d} busy={busy} write={write} lead={lead} />
+      )}
       {edit && (
         <details>
           <summary>新增交接承诺</summary>
@@ -458,6 +466,15 @@ function DeliveryProject({
             {item.due_at &&
               " · " + new Date(item.due_at).toLocaleString("zh-CN")}
           </p>
+          {item.signed_commitment && (
+            <div>
+              <p>签发来源 · 标包 {item.signed_commitment.package_key} · 响应簿第 {String(item.source.book_revision)} 版 · {item.signed_commitment.heading}</p>
+              <p>采购原句 · {item.signed_commitment.requirement_quote}</p>
+              <details><summary>签发凭据</summary><p className="break-all">回执 {String(item.source.receipt_id)} · SHA-256 {item.signed_commitment.sha256}</p></details>
+            </div>
+          )}
+          <MetricPreview item={item} />
+          {item.review_reason && <p>交付复核 · {item.review_reason}</p>}
           {item.source_quote && (
             <blockquote className="whitespace-pre-wrap">
               {item.source_quote}
@@ -483,13 +500,22 @@ function DeliveryProject({
                       ["return", "退回"],
                     ],
                   },
-                  { key: "reason", label: "接收或退回理由", required: true },
+                  { key: "reason", label: "接收或退回理由", kind:"textarea",required: true },
                 ]}
                 submit="记录接收结果"
-                send={(f) => write("/handoffs/" + item.id + "/review", f)}
+                skill={{project:props, opportunity:props.opportunity.id,target:[d.id,item.id,d.revision].join("/"),field:"reason",label:"内部移交理由"}}
+                send={(f,skill_ref) => write("/handoffs/" + item.id + "/review", skill_ref?{...f,skill_ref}:f)}
               />
             )}
-          {edit && item.status === "returned" && (
+          {edit && item.status === "returned" && item.signed_commitment && (
+            <ProjectForm fields={[{key: "acceptance_criteria", label: "修正验收条件", required: true, initial: item.acceptance_criteria}, ...metricPlanFields(item.measurement)]}
+              busy={busy} submit="重新提交签发承诺"
+              send={(f) => write("/handoffs/" + item.id + "/resubmit", { ...withMetric(f),
+                source: item.source, owner_id: item.owner_id, audience: item.audience,
+                title: item.title, deliverable: item.deliverable })}
+            />
+          )}
+          {edit && item.status === "returned" && !item.signed_commitment && (
             <HandoffForm
               props={props}
               item={item}
@@ -516,16 +542,19 @@ function DeliveryProject({
                     },
                     { key: "new_value", label: "新约定", required: true },
                     { key: "impact", label: "影响与前提", required: true },
+                    ...impactFields,
                   ]}
                   submit="提交变更"
-                  send={(f) => write("/changes", { ...f, item_id: item.id })}
+                  send={(f) => write("/changes", { ...scopeChange(f), item_id: item.id })}
                 />
               </details>
             </>
           )}
           {edit && item.status === "accepted" && (
             <>
-              <details>
+              {item.measurement ? (
+                <SiteObservation item={item} signal={signal} busy={busy} write={write} />
+              ) : <details>
                 <summary>记录验收实测</summary>
                 <ProjectForm
                   busy={busy}
@@ -634,7 +663,7 @@ function DeliveryProject({
                       : Promise.resolve(false);
                   }}
                 />
-              </details>
+              </details>}
               <details>
                 <summary>登记客户确认凭据</summary>
                 <ProjectForm
@@ -759,11 +788,14 @@ function DeliveryProject({
       {d.data.changes.map((c) => (
         <details key={c.id}>
           <summary>
-            {fieldNames[c.field] ?? c.field} · {labels[c.status] ?? c.status}
+            {fieldNames[c.field] ?? c.field} · {c.status === "approved" ? "内部已批准，待客户确认" :
+              c.status === "effective" ? "客户已确认生效" : labels[c.status] ?? c.status}
           </summary>
           <p>
             {c.old_value} → {c.new_value} · {c.impact}
           </p>
+          <ChangeConfirmation change={c} item={d.data.items.find((v) => v.id === c.item_id)}
+            lead={lead} attachments={attachments} busy={busy} write={write} />
           {c.reviewed_at && (
             <p>
               审核人 ·{" "}

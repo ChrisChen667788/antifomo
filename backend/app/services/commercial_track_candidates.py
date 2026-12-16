@@ -23,7 +23,7 @@ STAGES = (
         "termination",
         r"终止公告|废标公告|流标公告|撤销公告|取消公告|项目终止|采购终止|招标终止|(?:暂停|中止|终止|取消|撤销)(?:本次)?(?:公开)?(?:采购|招标)(?:活动|公告)",
     ),
-    ("correction", r"更正公告|变更公告|延期公告|澄清公告|补充公告|更正通知"),
+    ("correction", r"更正公告|变更公告|延期公告|延期开标|推迟开标|澄清公告|补充公告|更正通知"),
     (
         "result",
         r"中标(?:候选人|结果|供应商|公示|公告)|成交(?:结果|公示|公告)|定标(?:结果|公示)|中标通知书|采购结果|评标结果|遴选结果|结果公示|合同公告",
@@ -92,6 +92,25 @@ RANK = {
         )
     )
 }
+
+
+# Keep the original text and offsets for evidence. A bidding tool or meeting
+# location alone is not what the purchaser is buying.
+_OPENING_VENUE = re.compile(
+    r"^\s*(?:[一二三四五六七八九十\d]+[.、．]\s*)?(?:开标地点|开标场所|开标方式|地点)\s*[：:]"
+    r"(?=[^\n]{0,100}(?:开标|投标大厅|交易大厅))[^。；;\n]{0,160}[。；;]?\s*$"
+)
+
+
+_BIDDING_PORTAL = re.compile(r"(?:采购与)?招投?标管理系统(?=\s*(?:https?://|[（(]以下简称|[，,]网址))")
+
+
+def _business_line(line):
+    if re.search(r"采购标的|采购需求|采购内容|项目名称|系统(?:改造|开发|建设|升级)", line):
+        return line
+    if _OPENING_VENUE.fullmatch(line):
+        return ""
+    return _BIDDING_PORTAL.sub("", line)
 
 
 def _key(text):
@@ -192,6 +211,29 @@ def _stage(text):
     return "unknown"
 
 
+def _match_locations(matched, title, text, purchaser):
+    """Classify the occurrence, not just the word; a buyer can also buy a matching product."""
+    locations = []
+    normalized = _key(text)
+    buyer = _key(purchaser) if purchaser else ""
+    heading = _key(title)
+    subjects = [_key(m[1]) for line in text.splitlines() if (m := SUBJECT.search(line))]
+    for term in matched:
+        fields = []
+        if buyer and _matches(term, buyer):
+            fields.append("purchaser")
+        if any(_matches(term, subject.replace(buyer, " ") if buyer else subject) for subject in subjects):
+            fields.append("subject")
+        outside_buyer = heading.replace(buyer, " ") if buyer else heading
+        if _matches(term, outside_buyer):
+            fields.append("title")
+        remainder = normalized.replace(buyer, " ") if buyer else normalized
+        if _matches(term, remainder) and "subject" not in fields:
+            fields.append("body")
+        locations.append({"term": term, "fields": fields})
+    return locations
+
+
 def _disposition(stage, verified, source_stage, due, now, future_publication):
     statuses = {
         "termination": ("archived", "已终止、废标或撤销"),
@@ -204,13 +246,17 @@ def _disposition(stage, verified, source_stage, due, now, future_publication):
         return statuses[stage]
     if not verified:
         return "verify_source", "仅有检索摘要，先核对公告原文"
-    if stage != "invitation" or source_stage != "invitation" or future_publication:
-        return "manual_review", "核对原文公告类型和发布时间"
-    if due:
+    # A generic portal heading often omits “招标公告”. A definite past
+    # submission deadline in the original still closes that notice. Never
+    # promote an unknown heading using a future date alone.
+    if due and not future_publication:
         stamp, exact = due
         at, timed = now
         if stamp.date() < at.date() or (exact and timed and stamp <= at):
             return "archived", "已过原文列明的投标或响应期限"
+    if stage != "invitation" or source_stage != "invitation" or future_publication:
+        return "manual_review", "核对原文公告类型和发布时间"
+    if due:
         if stamp.date() > at.date() or (timed and exact):
             return (
                 "priority_review",
@@ -371,12 +417,20 @@ def classify_candidates(hits, *, terms, as_of):
             if body and isinstance(hit.get("source_title"), str)
             else ""
         )
-        haystack = _key((source_title or title) + "\n" + text)
+        content = "\n".join(_business_line(line) for line in text.splitlines())
+        haystack = _key((source_title or title) + "\n" + content)
         matched = [term for term in terms if _matches(term, haystack)]
         first_lines = "\n".join(text.splitlines()[:4])[:600]
         source_stage = _stage(source_title) if source_title else "unknown"
         if source_stage == "unknown":
             source_stage = _stage(first_lines)
+        stage_basis = source_title if _stage(source_title) != "unknown" else first_lines
+        # A policy register can disambiguate a generic Opinion. Explicit tender headings
+        # in mixed columns still take precedence, and snippets have no trusted source kind.
+        if (source_stage == "unknown" and body and hit.get("source_kind") == "policy"
+                and re.search(r"(?:意见|方案|办法|通知|规划|纲要)(?:[（(].{0,20}[)）])?$", (source_title or title).split("_", 1)[0].strip())):
+            source_stage = "policy"
+            stage_basis = source_title or title
         stage = _stage(title)
         if stage == "unknown":
             stage = source_stage
@@ -433,6 +487,10 @@ def classify_candidates(hits, *, terms, as_of):
         }:
             state, reason = "manual_review", fit_reason
         ids = _identity(body, title)
+        named_buyer = ids["purchaser"] or (hit.get("verified_purchaser") if body else None)
+        locations = _match_locations(matched, source_title or title, text, named_buyer)
+        if state == "priority_review" and locations and all(m["fields"] == ["purchaser"] for m in locations):
+            state, reason = "manual_review", "赛道词仅出现在采购人名称，须核对标的和工作范围"
         quote = next(
             (
                 line.strip()
@@ -453,6 +511,9 @@ def classify_candidates(hits, *, terms, as_of):
             url=url,
             stage=stage,
             matched_terms=matched,
+            term_locations=locations,
+            stage_basis=(stage_basis if source_stage == stage and body else title)[:240],
+            source_kind=hit.get("source_kind") if body else None,
             fit=fit,
             fit_reason=fit_reason,
             disposition=state,
@@ -460,7 +521,7 @@ def classify_candidates(hits, *, terms, as_of):
             evidence={"level": "source" if body else "snippet", "quote": quote[:480]},
             deadline=_show(due),
             published_at=_show(published),
-            **ids,
+            **{**ids, "purchaser": named_buyer},
         )
         if fit_quote:
             item["evidence"]["fit_quote"] = fit_quote

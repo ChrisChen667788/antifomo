@@ -1,4 +1,7 @@
 "use client";
+import { ProductVerification } from "./product-verification";
+import {useSkillField} from "./skill-field";
+import {useVisitBrief,VisitReceipt} from "./visit-brief";
 import { DealReview } from "./r9-deal-review";
 import { TeamWork } from "./r8-team-work";
 import { FormEvent, useEffect, useState } from "react";
@@ -162,9 +165,16 @@ function RoleGuide({ role, ...props }: ProjectProps & { role: VisitRole }) {
   );
 }
 export function ProjectMeetings(props: ProjectProps) {
+  const { token, space, userId, opportunity }=props;
+  return <MeetingPanel key={JSON.stringify([token,space.space_id,space.role,userId,opportunity.id])} {...props} />;
+}
+
+function MeetingPanel(props: ProjectProps) {
   const { token, opportunity, assignees, space } = props;
   const [role, setRole] = useState<VisitRole>("sales");
   const [records, setRecords] = useState<MeetingRow[]>([]);
+  const brief=useVisitBrief(assignees);
+  const adoption=useSkillField({project:props,opportunity:opportunity.id,target:[role,opportunity.revision].join("/"),field:"next_action",label:"会谈下一步"});
   const [facts, setFacts] = useState("");
   const [unknown, setUnknown] = useState("");
   const [contact, setContact] = useState("");
@@ -183,12 +193,17 @@ export function ProjectMeetings(props: ProjectProps) {
   }
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if(!adoption.allowSave())return;
+    const plan=brief.command(owner);
+    if(!plan)return;
     const data = {
       role,
+      ...plan,
+      ...(adoption.pin?{skill_ref:adoption.pin}:{}),
       customer_facts: facts.trim(),
       unconfirmed: unknown.trim(),
       next_contact: contact.trim(),
-      next_action: next.trim(),
+      next_action: (adoption.text??next).trim(),
       owner_id: owner,
       ...(due ? { due_at: new Date(due).toISOString() } : {}),
     };
@@ -197,13 +212,15 @@ export function ProjectMeetings(props: ProjectProps) {
     );
     if (res) {
       update(res.value);
+      adoption.reset();
+      brief.reset();
       setFacts("");
       setUnknown("");
       setContact("");
       setNext("");
       setDue("");
       setMessage("拜访和下一步任务已保存。");
-    }
+    }else if(adoption.pin) adoption.hide();
   }
   return (
     <div className="space-y-4">
@@ -226,6 +243,7 @@ export function ProjectMeetings(props: ProjectProps) {
         <Notice error={error} message={message} />
         {canReview(space.role) && (
           <form className="space-y-3" onSubmit={submit}>
+            {brief.fields}
             <Field label={meetingFields.customer_facts}>
               <textarea
                 required
@@ -249,13 +267,15 @@ export function ProjectMeetings(props: ProjectProps) {
               />
             </Field>
             <Field label={meetingFields.next_action}>
-              <input
+              <textarea
                 required
                 className={fieldClass}
-                value={next}
-                onChange={(e) => setNext(e.target.value)}
+                value={adoption.text??next}
+                disabled={adoption.masked || busy}
+                onChange={(e) => adoption.pin ? adoption.edit(e.target.value):setNext(e.target.value)}
               />
             </Field>
+            <fieldset disabled={busy}>{adoption.controls(next)}</fieldset>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="行动负责人">
                 <select
@@ -283,7 +303,7 @@ export function ProjectMeetings(props: ProjectProps) {
             </div>
             <button
               className={buttonClass}
-              disabled={busy || !facts.trim() || !next.trim() || !owner}
+              disabled={busy || adoption.blocked || !facts.trim() || !(adoption.text??next).trim() || !owner}
             >
               保存拜访并分派
             </button>
@@ -304,6 +324,9 @@ export function ProjectMeetings(props: ProjectProps) {
               {assignees.find((m) => m.user_id === row.data.owner_id)?.name ?? row.data.owner_id} ·{" "}
               {formatTime(row.data.due_at)}
             </p>
+            <VisitReceipt data={row.data} members={assignees}/>
+            {canReview(space.role) && <ProductVerification key={row.revision} {...props} origin="meeting" sourceId={row.id}
+              revision={row.revision} question={row.data.unconfirmed||row.data.next_action}/>}
             {row.data.comments?.map((c, i) => (
               <p key={i}>
                 批注 · {meetingFields[c.field as keyof typeof meetingFields] ?? c.field} ·{" "}

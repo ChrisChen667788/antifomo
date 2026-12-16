@@ -1,0 +1,45 @@
+{
+  "source": "639e1c3",
+  "verified_at": "2026-12-11T15:49:05+08:00",
+  "mode": "isolated pytest fixtures; no customer decision or commercial endorsement",
+  "count": 6,
+  "pytest_elapsed_seconds": 11.27,
+  "cases": [
+    {
+      "file": "tests/test_commercial_knowledge.py",
+      "case": "test_capability_unknowns_independent_approval_and_revoke",
+      "result": "passed",
+      "seconds": 0.463
+    },
+    {
+      "file": "tests/test_commercial_r7_radar.py",
+      "case": "test_228_policy_dimensions_unknowns_source_change_revocation_exit",
+      "result": "passed",
+      "seconds": 2.181
+    },
+    {
+      "file": "tests/test_commercial_r7_sales.py",
+      "case": "test_231_verified_competitor_scope_expiry_revocation_and_pending_claim",
+      "result": "passed",
+      "seconds": 1.866
+    },
+    {
+      "file": "tests/test_commercial_r7_sales.py",
+      "case": "test_232_four_independent_roles_decision_reconciliation_and_assignment",
+      "result": "passed",
+      "seconds": 1.209
+    },
+    {
+      "file": "tests/test_commercial_r9_weekly.py",
+      "case": "test_weekly_queue_reassignment_roundtrip_and_dedup",
+      "result": "passed",
+      "seconds": 0.286
+    },
+    {
+      "file": "tests/test_r11_pursuit.py",
+      "case": "test_281_282_go_gates_and_deadline_sequence",
+      "result": "passed",
+      "seconds": 2.072
+    }
+  ]
+}

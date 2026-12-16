@@ -1,0 +1,24 @@
+{
+  "version": "2.153.1",
+  "fixture": "isolated component and synthetic HTTP",
+  "browser": "Chrome/158.0.8127.108",
+  "width": 390,
+  "height": [
+    844,
+    410
+  ],
+  "focus": "处理依据或回访笔记",
+  "overflow": 0,
+  "copies": 0,
+  "revocation_to_mask_ms": 16949,
+  "post_requests": 1,
+  "writes": 1,
+  "checks": 1,
+  "first_responses": 1,
+  "interrupted_cases": 1,
+  "recovered": 1,
+  "unresolved": 0,
+  "lost_notes": 0,
+  "reentry_minutes": 0,
+  "real_device": false
+}

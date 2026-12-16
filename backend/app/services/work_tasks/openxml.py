@@ -297,6 +297,7 @@ def _docx_paragraph(
     color: str | None = None,
     size: int | None = None,
     keep_next: bool = False,
+    keep_lines: bool = False,
 ) -> str:
     style_xml = f'<w:pStyle w:val="{style}"/>' if style else ""
     align_xml = f'<w:jc w:val="{align}"/>' if align else ""
@@ -305,7 +306,8 @@ def _docx_paragraph(
     size_xml = f'<w:sz w:val="{size}"/>' if size else ""
     return (
         "<w:p>"
-        f"<w:pPr>{style_xml}{align_xml}{'<w:keepNext/>' if keep_next else ''}</w:pPr>"
+        f"<w:pPr>{style_xml}{align_xml}{'<w:keepNext/>' if keep_next else ''}"
+        f"{'<w:keepLines/>' if keep_lines else ''}</w:pPr>"
         "<w:r>"
         f"<w:rPr>{bold_xml}{color_xml}{size_xml}</w:rPr>"
         f"<w:t xml:space=\"preserve\">{_xml(text)}</w:t>"

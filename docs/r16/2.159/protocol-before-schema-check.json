@@ -1,0 +1,49 @@
+{
+  "bank_sha256": "6e7a9e45f3dea03409f07e8350fbaa6db9087005b1339f462281273f6a518888",
+  "first_turn_only": true,
+  "synthetic": true,
+  "auto_enable": false,
+  "memos": false,
+  "sizes": [
+    100,
+    1000,
+    10000
+  ],
+  "slots": [
+    "without",
+    "local",
+    "supplement",
+    "hybrid"
+  ],
+  "rrf": {
+    "k": 60,
+    "top": 50,
+    "weights": [
+      1,
+      1
+    ]
+  },
+  "embedding": "BAAI/bge-large-zh@b5d9f5c027e87b6f0b6fa4b614f8f9cdc45ce0e8",
+  "context": "same_authorized_cards_across_arms",
+  "supplement": "no local result, at most 200 cards, cosine >= .62, gap >= .055",
+  "scoring": "exact initial action and approved top-1, both halves required per pair",
+  "gates": {
+    "gain_pp": 5,
+    "oral_pct": 85,
+    "risk_recommendations": 0,
+    "leaks": 0,
+    "additional_p95_pct": 20,
+    "failure_continuity_pct": 100
+  },
+  "sha256": {
+    "backend/app/services/commercial_experience_rank.py": "2b0bf34f8eec608ceafa36e219ed507b5308bdea45bbef9ccbadbde4381b251c",
+    "backend/app/services/commercial_experience_guidance.py": "16a5f14ae93ed5c26f2c5234dcaeb0e14fbcc2c2cff1b1f38e5ad696e0049634",
+    "backend/app/services/commercial_memory_policy.py": "003c8fcc60dcdd25aacbd48e56dbda18cfa9a2b4e35b0c67dc3a779a1dd28a5e",
+    "backend/app/services/commercial_skill_search.py": "ebc0764f5b781e7636812323370f3e8080e6e86df36e65191b36931b53b61d82",
+    "backend/app/services/commercial_skill_view.py": "0a3b67d1bc48352591cdbdd92ac66fdf59d3f58f36ac59a1f87197e349d2c55a",
+    "scripts/r15_inheritance.py": "aeb29166d4aab7293749459543de1af6f7795a43cfacc7a14b9ebff948ca1b04",
+    "scripts/r15_blind.py": "e1455eb5073d47d72edb00c21562549c4cbea1f343135be10a452e5099052f5f",
+    "scripts/r16_experience.py": "f7c3c30c3518ddf0f08a10e96b683ebf874515c788662aa868d90d1ab55f3178",
+    "docs/r14/questions.json": "d8d51df8ff7a9260cf4ba2765bd0296220743724978f44d0a2e95cb08efa4d21"
+  }
+}

@@ -16,6 +16,7 @@ from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import and_, or_, select
 
+from app.models.entities import User
 from app.models.commercial_intelligence import IntelligenceSignal
 from app.models.commercial_runtime import CommercialRun, CommercialStageCheckpoint
 from app.schemas.commercial_intelligence import FetchRequest
@@ -26,7 +27,7 @@ from app.services import commercial_track_attachments as attachments
 from app.services import commercial_track_discovery as discovery
 from app.services import commercial_work_record as records
 from app.services.commercial_identity import Principal, require_role
-from app.services.commercial_track_candidates import classify_candidates
+from app.services import commercial_track_reasons as reasons
 from app.services.commercial_track_status import reconcile
 
 KIND = "track_subscription"
@@ -39,10 +40,24 @@ class Command(BaseModel):
     idempotency_key: str = Field(min_length=1, max_length=120)
 
 
+class Resume(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    token: str = Field(pattern=r"^[0-9a-f]{64}$")
+    source_ids: list[UUID] = Field(min_length=1, max_length=6)
+
+
+class Launch(Command):
+    resume: Resume | None = None
+
+
 class Definition(Command):
     name: str = Field(min_length=1, max_length=120)
     terms: list[str] = Field(min_length=1, max_length=24)
     aliases: list[str] = Field(default_factory=list, max_length=24)
+    synonym_groups: list[str] | None = Field(default=None, max_length=12, exclude_if=lambda v: v is None)
+    buyer_exclusions: list[str] | None = Field(default=None, max_length=24, exclude_if=lambda v: v is None)
+    subject_exclusions: list[str] | None = Field(default=None, max_length=24, exclude_if=lambda v: v is None)
+    implementation_exclusions: list[str] | None = Field(default=None, max_length=24, exclude_if=lambda v: v is None)
     regions: list[str] = Field(default_factory=list, max_length=16)
     title_exclusions: list[str] | None = Field(default=None, max_length=24, exclude_if=lambda v: v is None)
     exclude_terms: list[str] = Field(default_factory=list, max_length=24)
@@ -64,12 +79,12 @@ class Definition(Command):
         except (ValueError, ZoneInfoNotFoundError) as exc:
             raise ValueError("Unknown team timezone") from exc
         try:
-            _, hosts = discovery._inputs(self.terms + self.aliases, self.index_domains or ["example.org"])
+            _, hosts = discovery._inputs(reasons.terms(self.model_dump()), self.index_domains or ["example.org"])
         except (UnicodeError, HTTPException) as exc:
             raise ValueError("Invalid public search domain") from exc
         if self.index_domains:
             self.index_domains = hosts
-        for field in ("terms", "aliases", "regions", "exclude_terms", "title_exclusions", "stages"):
+        for field in ("terms", "aliases", "regions", "exclude_terms", "title_exclusions", "stages", *reasons.RULE_FIELDS):
             values = getattr(self, field)
             if values is None:
                 continue
@@ -111,6 +126,9 @@ def save(db, actor, sid, payload, tid=None):
             for source_id in payload.source_ids:
                 _source(db, actor, sid, source_id)
         data = payload.model_dump(mode="json", exclude={"idempotency_key", "expected_revision"})
+        for field in reasons.RULE_FIELDS:
+            if getattr(payload, field) is None and _old.get(field):
+                data[field] = _old[field]
         if payload.title_exclusions is None and _old.get("title_exclusions"):
             data["title_exclusions"] = _old["title_exclusions"]
         if not data.get("title_exclusions"):
@@ -169,6 +187,7 @@ def _frozen_conditions(db, actor, job):
         return None
     fields = (
         "name",
+        *reasons.RULE_FIELDS,
         "terms",
         "aliases",
         "regions",
@@ -194,10 +213,12 @@ def run_view(db, actor, job, *, live=True):
     restricted = not isinstance(source_revisions, dict) or (
         config is not None and set(config.get("source_ids", [])) != set(source_revisions)
     )
+    operators = {}
     if not restricted:
         for source_id, revision in source_revisions.items():
             try:
                 src = _source(db, actor, job.space_id, source_id, active=False)
+                operators[source_id] = UUID(str(src.config.get("operator_id") or src.owner_id))
                 if src.revision != revision:
                     restricted = True
                     break
@@ -212,6 +233,12 @@ def run_view(db, actor, job, *, live=True):
         "candidates": deepcopy(data.get("candidates", [])),
         "sources": [_source_receipt(source) for source in data.get("sources", [])],
     }
+    if operators and data["candidates"]:
+        names = dict(db.execute(select(User.id, User.name).where(User.id.in_(set(operators.values())))).all())
+        for item in data["candidates"]:
+            key = operators.get(item.get("source_id"))
+            if key:
+                item["source_operator"] = names.get(key) or "待指定"
     if live:
         reconcile(db, actor, job.space_id, data["candidates"])
     return {
@@ -360,18 +387,26 @@ def health(db, actor, sid, tid):
     }
 
 
-def enqueue(db, actor, sid, tid, key, *, slot=None, campaign=None):
+def enqueue(db, actor, sid, tid, key, *, slot=None, campaign=None, resume=None):
     require_role(db, sid, actor, "editor")
     track, state = records.lookup(db, actor, sid, KIND, tid)
     key = "track:" + runtime.digest([str(tid), slot if slot is not None else str(actor.user_id), key])
     if campaign:
         key = "cycle:" + runtime.digest(campaign)
+    if resume:
+        key = "resume:" + runtime.digest([key, resume.model_dump(mode="json")])
     old = db.scalar(run_query(sid, tid).where(CommercialRun.idempotency_key == key))
     if old:
         return old
     if not state.data["enabled"] or (slot is not None and not state.data["schedule_enabled"]):
         intel.fail("track_paused")
-    revisions = {i: _source(db, actor, sid, i).revision for i in state.data["source_ids"]}
+    cursor_hashes = {}
+    cfg = state.data
+    if resume:
+        from app.services.commercial_track_resume import confirm
+        cursor_hashes = confirm(db, actor, sid, tid, resume)
+        cfg = {**cfg, "source_ids": list(cursor_hashes), "index_domains": []}
+    revisions = {i: _source(db, actor, sid, i).revision for i in cfg["source_ids"]}
     req = CommercialRunCreate(
         space_id=sid,
         workflow_key=FLOW,
@@ -380,7 +415,8 @@ def enqueue(db, actor, sid, tid, key, *, slot=None, campaign=None):
             "track_id": str(tid),
             "track_revision": track.revision,
             "source_revisions": revisions,
-            "frozen_config": state.data,
+            "frozen_config": cfg,
+            **({"resume_cursors": cursor_hashes} if resume else {}),
             "capture_linked_files": True,
             "scheduled_slot": slot,
             **({"campaign": campaign} if campaign else {}),
@@ -410,6 +446,8 @@ def _guard(ctx):
             from app.services.commercial_r12_radar import guard_round
 
             guard_round(db, actor, sid, req)
+        if req.get("resume_cursors"):
+            return actor, sid, req["frozen_config"]
         return actor, sid, state.data
 
 
@@ -430,6 +468,10 @@ def _source_hits(factory, actor, sid, source_id, ids, documents):
                     "source_title": signal["title"],
                     "url": signal["url"],
                     "source_text": doc["body"],
+                    "source_spans": signal["spans"],
+                    "revision_id": signal["revision_id"],
+                    "source_kind": signal["kind"],
+                    "verified_purchaser": (signal["facts"].get("buyer") or {}).get("value"),
                     "verified_detail": True,
                 }
             )
@@ -461,8 +503,10 @@ def _scan_source(ctx, req, actor, sid, source_id):
                 src.id,
                 FetchRequest(idempotency_key="track:" + str(ctx.lease.run_id)),
                 track_id=req["track_id"],
+                expected_cursor=(req.get("resume_cursors") or {}).get(source_id),
             )
             child_id = UUID(child["id"])
+            receipt["child_run_id"] = str(child_id)
         with ctx.factory() as db:
             job = db.get(CommercialRun, child_id)
             status, result = job.status, job.output_payload
@@ -589,7 +633,7 @@ def scope_filter(hit, config):
 def _search(ctx, stage_input):
     req = stage_input["request"]
     actor, sid, config = _guard(ctx)
-    terms = list(dict.fromkeys(config["terms"] + config["aliases"]))
+    terms = reasons.terms(config)
     hits, refs, receipts = [], {}, []
     review_pool = []
     for source_id in req["source_revisions"]:
@@ -618,9 +662,8 @@ def _search(ctx, stage_input):
             ),
         )
         hits.extend(index["hits"])
-    selected = [hit for hit in hits if scope_filter(hit, config) is None]
     now = datetime.now(UTC)
-    candidates = classify_candidates(selected, terms=terms, as_of=now.isoformat())
+    candidates = reasons.classify(hits, config, req["track_revision"], now.isoformat())
     for item in candidates:
         item.update(refs.get(item["url"], {"signal_id": None, "revision_id": None, "source_id": None}))
     with ctx.factory() as db:
@@ -631,6 +674,14 @@ def _search(ctx, stage_input):
         item.pop("related_changes", None)
     if config.get("stages"):
         candidates = [item for item in candidates if item["stage"] in config["stages"]]
+    # A negative decision is only known for a persisted, verified revision actually
+    # evaluated by this subscription. Never infer it from an empty candidate list.
+    matched = {c["revision_id"] for c in candidates if c.get("revision_id") and not c.get("excluded")}
+    for receipt in receipts:
+        receipt["examined"] = {
+            r["revision_id"]: "matched" if r["revision_id"] in matched else "unmatched"
+            for r in refs.values() if r["source_id"] == receipt["source_id"]
+        }
     skipped = index.get("skipped_domains") or [
         d for d in config["index_domains"] if d not in {q["domain"] for q in index["queries"]}
     ]

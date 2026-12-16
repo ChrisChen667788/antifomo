@@ -1,0 +1,119 @@
+{
+  "simulated_minutes_per_notice": 4,
+  "simulated_CNY_per_hour": 120,
+  "study": {
+    "sixth_only": {
+      "counts": {
+        "invalid": 18,
+        "valid": 3,
+        "uncertain": 1
+      },
+      "old": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 3,
+        "TN": 18,
+        "comparable": 21,
+        "precision_pct": null,
+        "false_discovery_pct": null,
+        "false_positive_pct": 0.0,
+        "miss_pct": 100.0,
+        "queue": 0,
+        "outside_comparison": 0,
+        "minutes": 0,
+        "CNY": 0.0,
+        "CNY_per_valid": null
+      },
+      "new": {
+        "TP": 1,
+        "FP": 0,
+        "FN": 2,
+        "TN": 18,
+        "comparable": 21,
+        "precision_pct": 100.0,
+        "false_discovery_pct": 0.0,
+        "false_positive_pct": 0.0,
+        "miss_pct": 66.67,
+        "queue": 1,
+        "outside_comparison": 0,
+        "minutes": 4,
+        "CNY": 8.0,
+        "CNY_per_valid": 8.0
+      },
+      "combined": {
+        "TP": 3,
+        "FP": 0,
+        "FN": 0,
+        "TN": 18,
+        "comparable": 21,
+        "precision_pct": 100.0,
+        "false_discovery_pct": 0.0,
+        "false_positive_pct": 0.0,
+        "miss_pct": 0.0,
+        "queue": 3,
+        "outside_comparison": 0,
+        "minutes": 12,
+        "CNY": 24.0,
+        "CNY_per_valid": 8.0
+      }
+    },
+    "full": {
+      "counts": {
+        "invalid": 179,
+        "valid": 18,
+        "uncertain": 17,
+        "expired": 25,
+        "intent": 1,
+        "policy": 9
+      },
+      "old": {
+        "TP": 3,
+        "FP": 1,
+        "FN": 15,
+        "TN": 178,
+        "comparable": 197,
+        "precision_pct": 75.0,
+        "false_discovery_pct": 25.0,
+        "false_positive_pct": 0.56,
+        "miss_pct": 83.33,
+        "queue": 5,
+        "outside_comparison": 1,
+        "minutes": 20,
+        "CNY": 40.0,
+        "CNY_per_valid": 13.33
+      },
+      "new": {
+        "TP": 16,
+        "FP": 2,
+        "FN": 2,
+        "TN": 177,
+        "comparable": 197,
+        "precision_pct": 88.89,
+        "false_discovery_pct": 11.11,
+        "false_positive_pct": 1.12,
+        "miss_pct": 11.11,
+        "queue": 19,
+        "outside_comparison": 1,
+        "minutes": 76,
+        "CNY": 152.0,
+        "CNY_per_valid": 9.5
+      },
+      "combined": {
+        "TP": 18,
+        "FP": 2,
+        "FN": 0,
+        "TN": 177,
+        "comparable": 197,
+        "precision_pct": 90.0,
+        "false_discovery_pct": 10.0,
+        "false_positive_pct": 1.12,
+        "miss_pct": 0.0,
+        "queue": 21,
+        "outside_comparison": 1,
+        "minutes": 84,
+        "CNY": 168.0,
+        "CNY_per_valid": 9.33
+      }
+    }
+  }
+}

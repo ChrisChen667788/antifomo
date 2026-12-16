@@ -21,10 +21,7 @@ export function CaseClock({
   const candidate = useCommercialRedesign();
   if (candidate) return <ContractClock data={data} clocks={clocks} />;
   const remaining = clocks.remaining_minutes;
-  const paused =
-    (data.contract || data.sla_minutes != null) &&
-    data.state === "waiting" &&
-    data.pause_while_waiting;
+  const paused = clocks.paused ?? (data.contract && data.state === "waiting" && data.pause_while_waiting);
   const waitNote =
     paused &&
     data.events?.filter((event) => event.action === "wait").at(-1)?.note;

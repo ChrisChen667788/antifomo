@@ -8,9 +8,9 @@ Anti-FOMO helps teams selling enterprise AI, software and digital transformation
 
 [Watch the 83-second film in Mandarin](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/film.mp4) · [Download MP4](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/handoff-film/film.mp4) · [20s landscape](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/teaser.mp4) · [20s vertical](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/vertical.mp4) · [Chinese VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/handoff-film/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/handoff-film/en.vtt)
 
-**Local 2.156.2 preview.** Follow an audit-report requirement across four roles. The new film and GIFs use a synthetic project. All sample counts and service results are illustrative. The public source releases remain Commercial Workbench 2.126 and Classic 2.46.2. [Chapters, six GIFs and original screenshots](./docs/media/handoff-film/README.md)
+**Local 2.156.2 preview.** Follow an audit-report requirement across four roles. The new film and GIFs use a synthetic project. All sample counts and service results are illustrative. [Chapters, six GIFs and original screenshots](./docs/media/handoff-film/README.md)
 
-**Public Commercial Workbench 2.126.** Install from the `commercial-workbench` branch. [Milestones and acceptance records](./docs/r12/README.md) · [Classic 2.46.2 homepage](https://github.com/ChrisChen667788/antifomo)
+**Commercial Workbench 2.163.3** runs from the `commercial-workbench` branch. A presales rep can log missing evidence and assign a follow-up in one save. Teams can search approved procedures in everyday language and compare procurement leads against reviewed notices. [Release and verification](./docs/r16/2.163.3/README.md) · [Classic 2.46.2 homepage](https://github.com/ChrisChen667788/antifomo)
 
 ## What each teammate hands over
 
@@ -51,9 +51,13 @@ A manager can run a deal review around a specific overdue item or missing proof.
 
 A monitoring worker collects from registered sources within a topic, time and page budget. It retains source revisions and collection progress. A research model can be configured for LangGraph-based research and drafting. A separate local role-advice workflow uses fixed tools to find relevant source passages. People decide whether to adopt a suggestion and whether a bid is ready to sign off.
 
-Next.js presents role-specific views. FastAPI and SQL persist the opportunity, source revisions, decisions and handoffs. Reading evidence, signing off and exporting recheck access. MemOS and Memmy adapters are optional for private recall and reviewed shared experience. [Architecture and implementation boundaries](./docs/current-product-status.md) · [Role-advice workflow](./docs/r8/materials.md)
+Next.js presents role-specific views. FastAPI and SQL persist the opportunity, source revisions, decisions and handoffs. Reading evidence, signing off and exporting recheck access. Teams can optionally publish reviewed project experience to self-hosted MemOS. Memmy provides a separate optional path for personal context. [Architecture and implementation boundaries](./docs/current-product-status.md) · [Role-advice workflow](./docs/r8/materials.md)
 
 ## What was measured
+
+**2.163.3** · A [headless trial](./docs/r16/2.163.3-presales/README.md) took five control actions to record and assign a missing document, down from ten. [Search evaluation](./docs/r16/2.163.3-search/field.md) separates unseen questions from regression cases. [Public procurement replay](./docs/r16/2.163.3-radar/README.md) found 18 relevant and two irrelevant notices among 20 classified hits across two subscriptions and 249 distinct documents. One additional hit needs an attachment. The cost estimate uses assumed review times. No conversion or human productivity gains were measured.
+
+### Historical 2.126 results
 
 On December 2, 2026, a bounded scan of the Shenzhen Healthcare Security Bureau procurement column read two notices, then an independently started worker resumed the cursor and read two more. One digital-platform design consultancy inquiry entered the review queue. A supervision inquiry was filtered by its title. Eleven links remained unscanned. Opening the buyer’s notice reveals a CNY 201,200 budget cap for the design consultancy and a December 9, 23:59 quotation deadline (China Standard Time). Site-wide recall, conversion and time saved by new hires require separately labelled business samples. [Buyer's notice](https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13092187.html) · [Evidence and methodology](./docs/media/commercial-team-r12/evidence.md)
 
@@ -76,5 +80,11 @@ npm ci
 Follow the team setup guide to migrate the database, create a workspace and role-specific accounts, and start both services. Open `http://127.0.0.1:3010/commercial`. For a first exercise, have sales register a synthetic notice, presales cite a clause and delivery accept a handover from its own account. [Full setup commands](./docs/r5/team-quickstart.md) · [Backend and optional model configuration](./backend/README.md)
 
 [Deal coaching](./docs/r7/README.md) · [Topic monitoring and handoff](./docs/r10/releases/README.md) · [Pursuit and delivery acceptance](./docs/r11/README.md) · [Monitoring worker](./docs/r10/track-worker.md) · [Bid response workflow](./docs/r12/bid.md) · [Signed sample](./docs/r12/acceptance/response-example.md) · [Customer success and renewals](./docs/r12/success.md)
+
+## Acknowledgements
+
+**Local by default.** The commercial workbench runs without MemOS. New teammates can look up approved procedures for the current project and verify sources before acting. External recall requires explicit opt-in. [Offline and failure tests](./docs/r15/outage/README.md) · [Organization memory evaluation](./docs/r15/README.md) · [2.134–2.156 implementation plan](./docs/r15/roadmap.md) · [Offline board](./docs/r15/plan/index.html) · [46 tasks (CSV)](./docs/r15/plan/backlog.csv)
+
+Thank you to the **MemTensor/MemOS** maintainers and open-source contributors. Anti-FOMO’s optional project-memory adapter uses the self-hosted MemOS Product API to write approved experience and retrieve matching IDs. Its local plugin also informed our evaluation of reusable sales, presales, delivery and service skills. In Anti-FOMO, a skill card keeps the steps, when to stop and what to hand over alongside the source revision the team reviewed. [MemOS on GitHub](https://github.com/MemTensor/MemOS) · [Integration and evaluation](./docs/r13/memos/README.md)
 
 [Contributing](./CONTRIBUTING.md) · [Security](./SECURITY.md) · [GitHub](https://github.com/ChrisChen667788/antifomo) · [ModelScope](https://modelscope.cn/models/haozi667788/antifomo)

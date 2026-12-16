@@ -121,6 +121,7 @@ def principal_from_request(request: Request, db: Session) -> Principal:
 
 def current_principal(request: Request, db: Session = Depends(get_db)) -> Principal:
     """Always authenticate, including when commercial_team_mode is False."""
+    db.info["skill_runtime"] = getattr(request.app.state, "commercial_memory_runtime", None)
     return principal_from_request(request, db)
 
 

@@ -1,4 +1,6 @@
 "use client";
+import { DemandSubmission } from "./demand-events";
+import { ProductVerification } from "./product-verification";
 import { useCallback, useEffect, useState } from "react";
 import { commercialRequest } from "@/lib/api/commercial";
 import { libraryApi, type LibraryEntry } from "@/lib/api/commercial-library";
@@ -232,7 +234,10 @@ function Objections(props: ProjectProps) {
             : "仍需查证竞品事实。"}
         </p>
       )}
+      {c.data.objection && <DemandSubmission props={props} kind="competitor_objection" id={c.id} revision={c.revision} />}
       {c.data.unresolved && <p>待核 · {c.data.unresolved}</p>}
+      {canReview(space.role) && c.data.objection && <ProductVerification key={c.revision} {...props}
+        origin="competitor_objection" sourceId={c.id} revision={c.revision} question={c.data.unresolved||c.data.objection}/>}
       {canReview(space.role) && (
         <button
           className={secondaryClass}

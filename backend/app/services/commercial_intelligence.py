@@ -127,7 +127,12 @@ def update_source(db,principal,source_id,payload:SourceUpdate):
         fail('source_kind_change_requires_new_registration')
     changed=db.execute(update(SourceRegistration).where(SourceRegistration.id==source_id,SourceRegistration.revision==payload.expected_revision).values(config=config,name=config['name'],status=config['status'],access_revoked=payload.access_revoked,revision=SourceRegistration.revision+1).execution_options(synchronize_session=False))
     if changed.rowcount!=1: fail('source_revision_conflict')
-    db.refresh(row); db.add(SourceConfigRevision(source_id=row.id,revision=row.revision,actor_id=principal.user_id,config={**config,'access_revoked':payload.access_revoked}))
+    db.refresh(row)
+    if access_blocked(row) and row.status == "active":
+        # An explicit, versioned owner reauthorization is required to unfreeze.
+        row.error_code = None
+        row.last_status = "pending"
+    db.add(SourceConfigRevision(source_id=row.id,revision=row.revision,actor_id=principal.user_id,config={**config,'access_revoked':payload.access_revoked}))
     db.commit(); return source_out(row)
 
 def list_sources(db, principal, space_id, *, limit=100, after=None):
@@ -184,10 +189,11 @@ def _live_watch(db,watch_id,source,revision=None):
         fail('watchlist_disabled_or_changed')
     return row
 
-def queue_fetch(db,principal,source_id,payload:FetchRequest,*,track_id=None):
+def queue_fetch(db,principal,source_id,payload:FetchRequest,*,track_id=None,expected_cursor=None):
     source=source_for(db,principal,source_id,'editor')
     if source.config.get('collection_method')=='authorized_import': fail('source_http_not_authorized',403)
     if source.status!='active': fail('source_not_active')
+    if access_blocked(source): fail('source_access_blocked')
     watch=_live_watch(db,payload.watchlist_id,source)
     req=CommercialRunCreate(space_id=source.space_id,workflow_key='intelligence.source',stages=[{'key':'intelligence_fetch','version':'1'},{'key':'intelligence_record','version':'1'}],input_payload={'source_id':str(source.id),'source_revision':source.revision,'config':source.config,'watchlist_id':str(watch.id) if watch else None,'watchlist_revision':watch.revision if watch else None},idempotency_key='intel:'+sha(str(source.id)+':'+payload.idempotency_key),max_tool_calls=source.config['max_pages']+source.config['max_items'],max_runtime_seconds=600)
     if track_id is not None:
@@ -195,6 +201,8 @@ def queue_fetch(db,principal,source_id,payload:FetchRequest,*,track_id=None):
         previous = db.scalar(select(runtime.CommercialRun).where(runtime.CommercialRun.space_id == source.space_id,
                              runtime.CommercialRun.idempotency_key == req.idempotency_key))
         cursor = (previous.input_payload.get('track_cursor') if previous else previous_cursor(db, source, track_id))
+        if expected_cursor and (not cursor or runtime.digest(cursor) != expected_cursor):
+            fail("source_cursor_changed")
         req.input_payload.update(track_id=track_id, track_cursor=cursor)
     run=runtime.create_run(db,principal=principal,request=req)
     # Creation commits its own envelope; acquire source lock afterwards. Only a
@@ -206,7 +214,8 @@ def queue_fetch(db,principal,source_id,payload:FetchRequest,*,track_id=None):
         db.commit(); return runtime.serialize_run(db,run)
     busy=db.scalar(select(SourceFetchAttempt.id).join(runtime.CommercialRun,runtime.CommercialRun.id==SourceFetchAttempt.run_id).where(SourceFetchAttempt.source_id==source.id,runtime.CommercialRun.status.in_(['queued','running','reconcile_required'])))
     blocked='source_busy' if busy else 'source_rate_limited' if source.next_due_at and _utc(source.next_due_at)>now() else None
-    if source.status!='active' or source.revision!=req.input_payload['source_revision']: blocked='source_paused_or_changed'
+    if access_blocked(source): blocked='source_access_blocked'
+    elif source.status!='active' or source.revision!=req.input_payload['source_revision']: blocked='source_paused_or_changed'
     if blocked:
         db.rollback()
         runtime.cancel_run(db,principal=principal,run_id=run.id,reason=blocked)
@@ -546,12 +555,26 @@ def _extract(body, *, title=""):
                                "raw_lines":clauses,"span_ids":[]}
     return result
 
+def access_blocked(source):
+    return source.error_code in {
+        "robots_disallow", "http_401", "http_403", "source_http_401", "source_http_403",
+    }
+
+
+def event_label(payload):
+    if payload.get("notice_kind") == "correction" and any(
+        word in payload.get("title", "") for word in ("延期", "推迟开标")
+    ):
+        return "extension"
+    return payload.get("notice_kind", "unknown")
+
+
 def notice_kind(text):
-    for label,words in [('termination',['终止公告','废标公告','撤销公告','撤稿公告','撤回公告']),('correction',['更正公告','变更公告','延期公告']),('result',['中标公告','成交公告','结果公告']),('intention',['采购意向']),('invitation',['招标公告','采购公告','竞争性磋商公告','询价公告'])]:
+    for label,words in [('termination',['终止公告','废标公告','撤销公告','撤稿公告','撤回公告']),('correction',['更正公告','变更公告','延期公告','延期开标','推迟开标']),('result',['中标公告','成交公告','结果公告']),('intention',['采购意向']),('invitation',['招标公告','采购公告','竞争性磋商公告','询价公告'])]:
         if any(word in text for word in words): return label
     return 'unknown'
 
-def _record(db,source,doc,authorization_ref,manual=False,*,pin_provenance=False):
+def _record(db,source,doc,authorization_ref,manual=False,*,pin_provenance=False,track=False):
     url=column_url(doc['url'],source.config); body=doc['body']; raw=doc.get('raw',body)
     if len(raw.encode())>source.config['max_bytes']: fail('source_byte_budget_exceeded',422)
     native=doc.get('native_id') or 'url:'+sha(url); canonical='source:'+str(source.id)+':'+sha(native)
@@ -573,6 +596,24 @@ def _record(db,source,doc,authorization_ref,manual=False,*,pin_provenance=False)
     key = runtime.digest(identity)
     revision=db.scalar(select(CollectorDocumentRevision).where(CollectorDocumentRevision.source_item_id==item.id,CollectorDocumentRevision.revision_key==key))
     signal=db.scalar(select(IntelligenceSignal).where(IntelligenceSignal.source_item_id==item.id))
+    if track and signal is not None:
+        # A -> B -> A is a change back to A, whereas an adjacent replay is not.
+        # Ignore incidental HTML changes when the extracted notice is unchanged.
+        current = db.get(CollectorDocumentRevision, signal.current_revision_id)
+        prior = db.scalar(select(IntelligenceSignalRevision.payload).where(
+            IntelligenceSignalRevision.signal_id == signal.id,
+            IntelligenceSignalRevision.revision_id == signal.current_revision_id,
+        ))
+        if (current and prior and current.normalized_sha256 == sha(body)
+            and current.parser_fingerprint == sha(parser_version)
+            and (current.diagnostics_payload or {}).get("capture_method") == "http"
+            and prior.get("title") == doc["title"] and prior.get("url") == url
+            and prior.get("published_at") == doc.get("published_at")
+            and prior.get("attachments", []) == doc.get("attachments", [])):
+            return signal, current, False
+        if revision is not None:
+            key = runtime.digest([key, str(signal.current_revision_id)])
+            revision = None
     if revision is not None and signal is not None: return signal,revision,False
     revision=CollectorDocumentRevision(id=uuid4(),source_item_id=item.id,raw_asset_id=asset.id,revision_key=key,normalized_sha256=sha(body),parser_fingerprint=sha(parser_version),parse_status='captured',diagnostics_payload={'source_config_revision':source.revision,'authorization_ref':authorization_ref,'capture_method':'authorized_manual' if manual else 'http'});db.add(revision);db.flush()
     spans={}; offset=0
@@ -631,8 +672,42 @@ def _signal_out(db,signal,revision=None):
     source=db.get(SourceRegistration,signal.source_id,populate_existing=True)
     require_revision_url(source, row.payload["url"])
     spans=db.scalars(select(CollectorSourceSpan).where(CollectorSourceSpan.revision_id==doc.id).order_by(CollectorSourceSpan.char_start)).all()
-    entity=db.get(IntelligenceEntity,signal.entity_id) if signal.entity_id else None
-    return {'id':str(signal.id),'space_id':str(signal.space_id),'source_id':str(signal.source_id),'canonical_key':signal.canonical_key,'kind':signal.kind,'state':signal.state,'revision_id':str(doc.id),'signal_revision_id':str(row.id),'version':row.version,**row.payload,'content_sha256':doc.normalized_sha256,'cluster_key':runtime.digest({'content':doc.normalized_sha256,'notice_kind':row.payload['notice_kind']}),'entity':row.payload.get('entity_snapshot'),'buyer':row.payload.get('entity_snapshot'),'project':row.payload.get('project_snapshot'),'source_health':source.last_status,'spans':[{'id':str(s.id),'revision_id':str(s.revision_id),'text':s.text,'char_start':s.char_start,'char_end':s.char_end,'page_no':s.page_no} for s in spans]}
+    return present_signal(signal, row, doc, source, spans)
+
+
+def present_signal(signal, row, doc, source, spans):
+    return {
+        "id": str(signal.id),
+        "space_id": str(signal.space_id),
+        "source_id": str(signal.source_id),
+        "canonical_key": signal.canonical_key,
+        "kind": signal.kind,
+        "state": signal.state,
+        "revision_id": str(doc.id),
+        "signal_revision_id": str(row.id),
+        "version": row.version,
+        **row.payload,
+        "content_sha256": doc.normalized_sha256,
+        "cluster_key": runtime.digest(
+            {"content": doc.normalized_sha256, "notice_kind": row.payload["notice_kind"]}
+        ),
+        "entity": row.payload.get("entity_snapshot"),
+        "buyer": row.payload.get("entity_snapshot"),
+        "project": row.payload.get("project_snapshot"),
+        "source_health": source.last_status,
+        "spans": [
+            {
+                "id": str(s.id),
+                "revision_id": str(s.revision_id),
+                "text": s.text,
+                "char_start": s.char_start,
+                "char_end": s.char_end,
+                "page_no": s.page_no,
+            }
+            for s in spans
+        ],
+    }
+
 
 def signal_for(db, principal, signal_id, *, check_current_url=True):
     """Project links require the current URL; exact-revision readers check their pinned URL."""
@@ -659,7 +734,16 @@ def signal_for(db, principal, signal_id, *, check_current_url=True):
 
 
 def get_signal(db, principal, signal_id):
+    from app.services.commercial_list_scope import current
+    from copy import deepcopy
+
+    window = current(db, principal)
+    if window is not None:
+        window.preload([signal_id])
+        if signal_id in window.loaded:
+            return deepcopy(window.signal(signal_id))
     return _signal_out(db, signal_for(db, principal, signal_id, check_current_url=False))
+
 
 def list_signals(db,principal,space_id,kind=None,source_id=None,*,limit=100,matching_ids=None,group_duplicates=True):
     require_role(db,space_id,principal)
@@ -755,7 +839,8 @@ def manual_import(db,principal,source_id,payload:ManualImport,*,expected_source_
         receipt.revision_id = docrev.id
     else:
         db.add(SourceImportReceipt(source_id=source_id,actor_id=principal.user_id,idempotency_key=payload.idempotency_key,request_digest=request_hash,signal_id=signal.id,revision_id=docrev.id))
-    source.last_status='manual_captured';source.error_code=None;source.last_success_at=now()
+    if not access_blocked(source):
+        source.last_status='manual_captured';source.error_code=None;source.last_success_at=now()
     db.commit(); revision=db.scalar(select(IntelligenceSignalRevision).where(IntelligenceSignalRevision.signal_id==signal.id,IntelligenceSignalRevision.revision_id==docrev.id))
     return {'signals':[_signal_out(db,signal,revision)],'captured':int(created)}
 
@@ -782,7 +867,7 @@ def record_stage(ctx,stage_input):
         captured=0; signal_ids=[]
         if result['status']!='failed':
             for doc in result['documents']:
-                signal,_,created=_record(db,source,doc,source.config['authorization_ref']);captured+=int(created)
+                signal,_,created=_record(db,source,doc,source.config['authorization_ref'],track='track_cursor' in data);captured+=int(created)
                 if not result.get('keywords') or any(k.casefold() in (doc['title']+' '+doc['body']).casefold() for k in result['keywords']): signal_ids.append(str(signal.id))
         source.last_status=result['status'];source.error_code=result.get('error_code');source.next_due_at=now()+timedelta(minutes=source.config['interval_minutes'])
         if 'track_cursor' in data and result.get('error_code'):
@@ -818,7 +903,7 @@ def queue_due(db,principal,space_id):
         for source_id in watch.source_ids:
             try:
                 source=source_for(db,principal,UUID(source_id),'editor')
-                if source.status!='active' or (source.next_due_at and _utc(source.next_due_at)>now()): continue
+                if access_blocked(source) or source.status!='active' or (source.next_due_at and _utc(source.next_due_at)>now()): continue
                 slot=int(now().timestamp()//(source.config['interval_minutes']*60))
                 results.append(queue_fetch(db,principal,source.id,FetchRequest(idempotency_key=f'due:{watch.id}:{watch.revision}:{source.revision}:{slot}',watchlist_id=watch.id)))
             except HTTPException as exc:
@@ -840,40 +925,21 @@ def drain_source_queue(factory,*,principal,space_id,worker_id='intelligence-cli'
                 results.append({'run_id':str(run_id),'status':run.status,'error_code':run.error_code})
     return results
 
-def source_subject_allowed(db,space_id,project_id,subject_user_id,refs):
-    if not refs: return False
-    project = None
-    if project_id is not None:
-        from app.services.commercial_business import _opportunity
-        try:
-            project = _opportunity(db, Principal(subject_user_id), project_id)
-        except HTTPException:
-            return False
-        if project.space_id != space_id:
-            return False
-    active=db.scalar(select(CommercialCredential.is_active).where(CommercialCredential.user_id==subject_user_id))
-    space=db.get(KnowledgeSpace,space_id,populate_existing=True)
-    member=db.scalar(select(KnowledgeSpaceMembership.role).where(KnowledgeSpaceMembership.space_id==space_id,KnowledgeSpaceMembership.member_id==str(subject_user_id)))
-    if not active or not space or space.status!='active' or (space.owner_user_id!=subject_user_id and member not in {'viewer','reviewer','editor','owner'}): return False
-    for ref in refs:
-        try:
-            if ref.resource_type!='evidence': return False
-            doc=db.get(CollectorDocumentRevision,UUID(ref.resource_id),populate_existing=True)
-            scope=db.scalar(select(CommercialEvidenceScope).where(CommercialEvidenceScope.source_item_id==doc.source_item_id)) if doc else None
-            if not scope or scope.space_id!=space_id or doc.normalized_sha256!=ref.content_digest: return False
-            source=db.get(SourceRegistration,scope.source_id,populate_existing=True)
-            if source.access_revoked or (source.config['audience']=='owner' and source.owner_id!=subject_user_id): return False
-            signal=db.scalar(select(IntelligenceSignal).where(IntelligenceSignal.source_item_id==doc.source_item_id).execution_options(populate_existing=True))
-            if not signal or signal.current_revision_id!=doc.id or signal.version!=ref.revision: return False
-            if project is not None and project.signal_id != signal.id: return False
-        except (ValueError,TypeError,AttributeError): return False
-    return True
+def source_subject_allowed(db, space_id, project_id, subject_user_id, refs):
+    from app.services.commercial_memory_access import readable_evidence
+    if not refs:
+        return False
+    visible = readable_evidence(db, space_id, project_id, Principal(subject_user_id), refs)
+    return all(ref in visible for ref in refs)
 
-def source_guard(db,principal,scope,refs):
-    if scope.actor_id!=principal.user_id: return False
-    try: require_role(db,scope.space_id,principal)
-    except HTTPException: return False
-    return source_subject_allowed(db,scope.space_id,scope.project_id,principal.user_id,refs)
+
+def source_guard(db, principal, scope, refs):
+    from app.services.commercial_memory_access import readable_evidence
+    if scope.actor_id != principal.user_id or not refs:
+        return False
+    visible = readable_evidence(db, scope.space_id, scope.project_id, principal, refs)
+    return all(ref in visible for ref in refs)
+
 
 def feedback(db,principal,signal_id,payload):
     current=get_signal(db,principal,signal_id);require_role(db,UUID(current['space_id']),principal,'reviewer')

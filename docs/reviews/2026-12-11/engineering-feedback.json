@@ -1,0 +1,6 @@
+{
+  "http_status": 422,
+  "selection": "完全满足，未选证明",
+  "api_detail": "完全满足须选择独立、已核验的能力证明",
+  "frontend_formatter_output": "填写内容不符合要求，请检查必填项、编号和权重。"
+}

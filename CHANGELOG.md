@@ -1,6 +1,23 @@
 # Changelog
 
-## Unreleased
+## Commercial Workbench 2.163.3 · 2026-12-16
+
+- Presales can record missing evidence and assign a follow-up in one transaction. Lot checks, blocking items and signing review share the same evidence context. Long references are checked across both export templates.
+- Local search distinguishes requests for methods from record lookups and operational instructions. [Unseen questions and regression](docs/r16/2.163.3-search/field.md).
+- Added bounded procurement pagination, a new opt-in AI and software topic preset and screening cost estimates. [Public sample and denominators](docs/r16/2.163.3-radar/README.md).
+- [R16 milestones through 2.163.2](docs/r16/README.md) and [2.163.3 verification](docs/r16/2.163.3/README.md) document the scope of this branch. Classic releases are independent.
+
+## Earlier commercial development
+
+### Commercial workbench R15 · local project experience
+
+Assessments default to approved local project procedures. Source and review checks run in batches and repeat after provider calls. Added exact-source review, single-use external search, feedback retry deduplication and optional Product add/search modes. [Synthetic results](docs/r15/README.md) and [milestones](docs/r15/roadmap.md) distinguish tested components from release approval.
+
+### Commercial workbench R13 (2.127–2.133)
+
+The commercial branch adds scoped bid clarification lookup, recoverable review forms, opportunity first visits, radar triage, signed commitments for delivery and Chinese PDF validation. The ten-account synthetic pilot, reproducible measurements and revised business milestones are documented in [the R13 evaluation](docs/r13/README.md) and [the iteration plan](docs/r13/roadmap.md).
+
+Project experience now accepts role-specific procedures with a source revision, stop conditions and handoff instructions. Narrowing a source to an approved URL path also removes access to memories that cite material outside that path. See the [four-role evaluation and MemOS comparison](docs/r13/memos/README.md).
 
 ### R3-M1 commercial workbench (2.12–2.14 development milestones)
 

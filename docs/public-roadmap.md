@@ -1,5 +1,11 @@
 # Anti-FOMO Public Roadmap
 
+**16 December 2026 · Commercial Workbench 2.163.3** follows the [first three R16 phases](r16/README.md). The [presales, search and public discovery review](r16/2.163.3/README.md) separates simulated work, real notices and release checks. 2.164–2.166 remain pending. Keep the local workflow operational with organizational memory disabled.
+
+**Local-first commercial workbench · 13 December 2026.** [R15 execution plan and admission criteria](r15/roadmap.md) supersede the previous memory targets for 2.134–2.156. Work starts with project evidence review (2.141.1) and authorized list queries (2.147.1). LangGraph and the local ledger remain independent of optional organizational memory. The [offline board](r15/plan/index.html) and [CSV](r15/plan/backlog.csv) cover 46 planned releases across 23 business milestones. [Field decisions and handoffs](r15/practice.md) give examples for planning a first visit, checking readiness for a pilot, and handling changes in scope. The board includes eight fictional practice scenarios. The [delivery guide](r15/start.md) and [release-by-release tasks](r15/plan/execution.md) cover implementation, handoffs and acceptance scenarios. [Experiment results](r15/README.md).
+
+**Commercial workbench · 13 December 2026.** The [three-arm synthetic trial](r14/README.md) covers sales, presales, delivery and service. The [earlier R14 plan](r14/roadmap.md) brings source selection, readable approval and permission checks forward. MemOS-assisted ranking remains opt-in. The [earlier trial](r13/README.md) compares the commercial branch baseline with the local 2.127–2.133 work.
+
 **Next business milestones · 2.57–2.62.** Discover public procurement opportunities by industry or topic, verify the original notice and deliver candidates to the commercial team. [Version tasks and acceptance](r10/iteration-plan.md) · [Live pilot and known gaps](r10/README.md)
 
 The R9 commercial milestones, **2.47–2.56**, connect signal changes and customer roles to tender response, delivery and weekly coordination. [Tasks and dependencies](r9/iteration-plan.md) · [Local verification](r9/README.md)

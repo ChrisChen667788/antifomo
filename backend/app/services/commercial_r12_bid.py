@@ -15,6 +15,8 @@ from sqlalchemy import select
 from app.models.commercial_intelligence import IntelligenceSignalRevision
 from app.models.commercial_signal_evidence import SignalAttachmentRevision
 from app.services import commercial_bid as bids
+from app.services import commercial_bid_impact as impact
+from app.services.commercial_bid_proof import validity
 from app.services import commercial_business as business
 from app.services import commercial_intelligence as intel
 from app.services import commercial_knowledge as kb
@@ -53,11 +55,22 @@ def fail(message, status=409):
     raise HTTPException(status, message)
 
 
+def field_error(code, field, message, status=422):
+    raise HTTPException(status, {"code": code, "field": field, "message": message})
+
+
 def by_id(rows, key):
     found = next((r for r in rows if r["id"] == str(key)), None)
     if not found:
         fail("所选记录不属于本标包", 404)
     return found
+
+
+def source_sentences(text):
+    for line in text.splitlines():
+        for sentence in re.split(r"(?<=[。；;])", line):
+            if sentence.strip():
+                yield sentence.strip()
 
 
 def pin_key(pin):
@@ -99,30 +112,25 @@ class Sources:
     def add_lines(self, notice, *, reply=False, candidates=False):
         pins = []
         for span in notice["spans"]:
-            for raw in span["text"].splitlines():
-                # A sentence, not the containing HTML paragraph, is the coverage unit.
-                for sentence in re.split(r"(?<=[。；;])", raw):
-                    quote = sentence.strip()
-                    if not quote:
-                        continue
-                    # Do not trim away the unreviewed tail of a long source paragraph.
-                    pin = {
-                        "signal_id": notice["id"],
-                        "revision_id": notice["revision_id"],
-                        "span_id": span["id"],
-                        "quote": quote,
-                    }
-                    key = pin_key(pin)
-                    self.locator[key] = pin
-                    pins.append(key)
-                    if reply and REPLY.search(quote):
-                        self.replies.add(key)
-                    if (
-                        candidates
-                        and REQUIREMENT.search(quote)
-                        and key not in self.suggestions
-                    ):
-                        self.suggestions.append(key)
+            for quote in source_sentences(span["text"]):
+                # Do not trim away the unreviewed tail of a long source paragraph.
+                pin = {
+                    "signal_id": notice["id"],
+                    "revision_id": notice["revision_id"],
+                    "span_id": span["id"],
+                    "quote": quote,
+                }
+                key = pin_key(pin)
+                self.locator[key] = pin
+                pins.append(key)
+                if reply and REPLY.search(quote):
+                    self.replies.add(key)
+                if (
+                    candidates
+                    and REQUIREMENT.search(quote)
+                    and key not in self.suggestions
+                ):
+                    self.suggestions.append(key)
         return pins
 
     def check_history(self, pin):
@@ -139,24 +147,35 @@ class Sources:
         )
         return self.signal(pin["signal_id"])["revision_id"] == pin["revision_id"]
 
-    def fresh_proof(self, proof):
+    def proof_state(self, proof, now):
         if not proof:
-            return False
+            return {"valid": False, "reason": "absent", "expires_at": None}
+        current, expires, lines = True, None, []
         if proof.get("entry_id"):
             item = kb.pinned(
-                self.db,
-                self.actor,
-                self.opp.space_id,
-                UUID(proof["entry_id"]),
-                proof["entry_revision"],
-                opportunity_id=self.opp.id,
-                for_use=False,
+                self.db, self.actor, self.opp.space_id, UUID(proof["entry_id"]),
+                proof["entry_revision"], opportunity_id=self.opp.id, for_use=False,
             )
-            for p in item["data"]["sources"]:
-                if "revision_id" in p:
-                    self.check_history(p)
-            return item["usable"]
-        return self.check_history(proof["evidence"])
+            current = item["usable"]
+            expires = item["data"]["expires_at"]
+            refs = item["data"]["sources"]
+        else:
+            refs = [proof["evidence"]]
+        for pin in refs:
+            if pin.get("revision_id"):
+                if not self.check_history(pin):
+                    current = False
+                elif pin.get("signal_id"):
+                    source = self.signal(pin["signal_id"])
+                    lines.extend(s["text"] for s in source["spans"])
+                    lines.append(source["title"])
+        result = validity(self.bid["package_key"], lines, now, expires_at=expires)
+        if not current:
+            result.update(valid=False, reason=result["reason"] or "source_changed")
+        return result
+
+    def fresh_proof(self, proof):
+        return self.proof_state(proof, datetime.now(UTC))["valid"]
 
 
 def latest_attachment(db, actor, aid):
@@ -179,6 +198,11 @@ def load_sources(db, actor, opp, bid_id, lock=False):
         db.refresh(record, with_for_update=True)
         record, version = bids.record(db, actor, opp, bid_id)
     package = version.data
+    from app.services.commercial_list_scope import current as list_context
+    window = list_context(db, actor)
+    if window is not None and window.oid == opp.id:
+        window.watch(bid_id, record.revision)
+        window.package(package)
     # Do not copy redacted rows into drafts. An inaccessible basis closes the entire book.
     bid_scope(db, actor, opp, package)
     for row in package["rows"]:
@@ -296,7 +320,7 @@ def load_sources(db, actor, opp, bid_id, lock=False):
                 available = [k for k in keys if r["quote"] in ctx.locator[k]["quote"]]
         ctx.by_row[r["id"]] = {
             "keys": available,
-            "basis": digest([available, [a["signature"] for a in amendments]]),
+            "basis": digest([sorted(set(available)), [a["signature"] for a in amendments]]),
         }
     return ctx
 
@@ -425,7 +449,7 @@ def row_proof(row):
     return None
 
 
-def checked_state(ctx, data, now):
+def checked_state(ctx, data, now, *, won_handoff=False):
     """Evaluate the latest source, proof, section and clock on every read, including download."""
     row_map = {r["id"]: r for r in ctx.bid["rows"]}
     checks = []
@@ -436,6 +460,9 @@ def checked_state(ctx, data, now):
     def block(code, label, target=None):
         blockers.append({"code": code, "label": label, "target": target})
 
+    manual = impact.ambiguous(ctx, data)
+    if manual:
+        block("ambiguous", "原条款缺少唯一定位，须先按当前包逐条核对")
     for c in data["criteria"]:
         readable_and_fresh = ctx.check_history(c["pin"])
         row = row_map.get(c["row_id"])
@@ -444,7 +471,7 @@ def checked_state(ctx, data, now):
             readable_and_fresh
             and row
             and mapping
-            and c["basis"] == mapping["basis"]
+            and c.get("basis") == mapping["basis"]
             and any(
                 pin_key({**ctx.locator[k], "quote": c["pin"]["quote"]})
                 == pin_key(c["pin"])
@@ -454,15 +481,20 @@ def checked_state(ctx, data, now):
         )
         assessment = c.get("assessment")
         proof = assessment and assessment["proof"]
-        proof_current = ctx.fresh_proof(proof)
+        audit = ctx.proof_state(proof, now)
+        proof_current = audit["valid"]
         if (
             assessment
             and assessment["uses_row"]
             and (not row or proof != row_proof(row))
         ):
             proof_current = False
+            audit.update(valid=False, reason="source_changed")
+        prior = c.get("review", {}).get("dependency")
+        if prior and prior != impact.dependency(ctx, c, row or {}, proof):
+            unchanged = False
         reviewed = bool(
-            unchanged and assessment and c.get("review", {}).get("decision") == "accept"
+            not manual and unchanged and assessment and c.get("review", {}).get("decision") == "accept"
         )
         complete = bool(reviewed and assessment["result"] == "full" and proof_current)
         retired = bool(c.get("retired") and unchanged)
@@ -485,7 +517,11 @@ def checked_state(ctx, data, now):
             if assessment["result"] == "full"
             else assessment["result"]
         )
-        current[c["id"]] = {"status": status, "ready": complete}
+        current[c["id"]] = {
+            "status": status, "ready": complete, "proof_check": audit,
+            "can_batch_review": bool(not manual and not ctx.bid["terminated"] and status == "submitted"
+                                     and proof_current and assessment["by"] != str(ctx.actor.user_id)),
+        }
         if (
             not retired
             and not complete
@@ -546,14 +582,27 @@ def checked_state(ctx, data, now):
     if not data["sections"]:
         block("no_sections", "尚无响应正文")
     approval = ctx.bid["approvals"].get("bid_response", {})
-    if (
-        ctx.bid["terminated"]
-        or not ctx.tender
-        or ctx.tender["deadline_status"] == "ended"
-    ):
+    tender = ctx.tender
+    clock = closing_clock(tender) if tender else None
+    # A won project can inherit a previously signed promise after the submission window.
+    # Reconstruct the original clock only from fully visible, unambiguous recorded dates.
+    handoff = won_handoff and ctx.opp.stage == "won"
+    prior_clock = None
+    siblings = tender.get("lot_sources", [])
+    ended_by_result = any(s["notice_kind"] == "result" for s in siblings)
+    terminated = any(s["notice_kind"] == "termination" for s in siblings)
+    if handoff and tender and tender["deadline_status"] == "ended" and not tender["lot_review_required"] and not terminated:
+        deadlines = [d for d in [*tender["deadlines"], *tender["notice_deadlines"]]
+                     if d["kind"] == "submission" and d["status"] != "superseded"]
+        statuses = {"expired", "upcoming"} if ended_by_result else {"expired"}
+        if deadlines and all(d["status"] in statuses and d["at"] for d in deadlines):
+            dates = {datetime.fromisoformat(d["at"]) for d in deadlines}
+            if len(dates) == 1:
+                prior_clock = dates.pop()
+                clock = prior_clock
+    if ctx.bid["terminated"] or terminated or not tender or (tender["deadline_status"] == "ended" and not prior_clock):
         block("lot_inactive", "标包已结束或尚未定位唯一的采购公告")
-    clock = closing_clock(ctx.tender) if ctx.tender else None
-    if clock is None or clock <= now:
+    if clock is None or (clock <= now and not handoff):
         block("clock", "本标包缺少唯一、有效且尚未到达的截标时间")
     if ctx.tender:
         mapped = {
@@ -572,23 +621,29 @@ def checked_state(ctx, data, now):
             if e.status_code != 409:
                 raise
             block("freeze", "标包签字或证明已失效")
-    if ctx.opp.stage in {"won", "lost"} or pilot.scheduling_stopped(
+    if (ctx.opp.stage in {"won", "lost"} and not handoff) or pilot.scheduling_stopped(
         ctx.db, ctx.opp.space_id
     ):
         block("closed", "项目已结案或空间试点已退出")
     document, total_refs = public_doc(ctx, data)
     checksum = sha256(document.encode()).hexdigest()
+    revisions = tender.get("lot_revisions", [])
+    if handoff:
+        # A publication of the result closes bidding but does not revise the signed offer.
+        results = {s["revision_id"] for s in siblings if s["notice_kind"] == "result"}
+        revisions = [revision for revision in revisions if revision not in results]
     basis = digest(
         [
             DOCUMENT_FORMAT,
             ctx.bid_revision,
             ctx.original and ctx.original["revision_id"],
-            ctx.tender.get("lot_revisions", []),
+            revisions,
             str(clock),
             checksum,
         ]
     )
     return {
+        "impact": impact.changes(ctx, checks, data["sections"], manual, bool(ctx.bid["terminated"] or terminated)),
         "criteria": checks,
         "coverage": coverage,
         "queue": sorted(queue, key=lambda r: datetime.fromisoformat(r["due_at"])),
@@ -643,6 +698,7 @@ def present(ctx, revision, data):
         "reply_keys": sorted(ctx.replies),
         "questions": data["questions"],
         "sections": data["sections"],
+        "order_by": data.get("order_by"),
         "receipts": [
             {**r, "valid": valid_receipt(data, state, r)} for r in data["receipts"]
         ],
@@ -650,6 +706,12 @@ def present(ctx, revision, data):
         "restart": data.get("restart"),
         **{k: v for k, v in state.items() if k != "basis"},
     }
+
+
+def current_revision(db, actor, oid, bid_id):
+    # Never rebuild sealed contents for a stale write, especially during a restart.
+    opp = business._opportunity(db, actor, oid)
+    return stored(db, actor, opp, bid_id)[0]
 
 
 def read(db, actor, oid, bid_id):
@@ -714,12 +776,12 @@ def set_clause(ctx, data, cmd, who):
         cmd.source_key not in mapping["keys"]
         or cmd.quote not in ctx.locator[cmd.source_key]["quote"]
     ):
-        fail("选择这条要求当前对应的原句", 422)
+        field_error("bid_clause_quote", "quote", "选择这条要求当前对应的原句")
     raw = ctx.locator[cmd.source_key]
     if cmd.obligation == "optional" and (
         row["category"] == "hard_gate" or MANDATORY.search(raw["quote"])
     ):
-        fail("该原句含硬性条件，不能列为可选", 422)
+        field_error("bid_obligation_required", "obligation", "该原句含硬性条件，不能列为可选")
     pin = {**raw, "quote": cmd.quote}
     if any(
         c["id"] != str(cmd.target)
@@ -759,8 +821,15 @@ def assessment(ctx, data, cmd, target, who):
     proof = row_proof(row) if cmd.use_row_proof else None
     if cmd.entry_id:
         proof = {"entry_id": str(cmd.entry_id), "entry_revision": cmd.entry_revision}
-    if proof and not ctx.fresh_proof(proof):
-        fail("能力证明需要重新复核")
+    if proof:
+        checked = ctx.proof_state(proof, datetime.now(UTC))
+        if not checked["valid"]:
+            message = {
+                "lot_conflict": "证明适用标包与本包不符或存在多包歧义",
+                "expired": "能力证明已过期，请补交有效版本",
+                "date_uncertain": "证明有效期无法确认，请核实后补证",
+            }.get(checked["reason"], "能力证明需要重新复核")
+            field_error("bid_proof_stale", "proof", message, 409)
 
     def independent(reference):
         if reference.get("migration_item_id"):
@@ -774,7 +843,7 @@ def assessment(ctx, data, cmd, target, who):
         )
 
     if proof and proof.get("evidence") and not independent(proof["evidence"]):
-        fail("采购要求或采购方答复不能充当供应商的能力证明", 422)
+        field_error("bid_supplier_proof_required", "proof", "采购要求或采购方答复不能充当供应商的能力证明")
     if proof and proof.get("entry_id"):
         item = kb.pinned(
             ctx.db,
@@ -786,15 +855,15 @@ def assessment(ctx, data, cmd, target, who):
         )
         d = item["data"]
         if not any(independent(ref) for ref in d["sources"]):
-            fail("这份知识材料仅转述采购条件，仍缺供应商的证明", 422)
+            field_error("bid_supplier_proof_required", "proof", "这份知识材料仅转述采购条件，仍缺供应商的证明")
         if d["usage_scope"] == "owner":
-            fail("团队响应编审请使用经授权的项目或空间证明", 422)
+            field_error("bid_team_proof_required", "proof", "团队响应编审请使用经授权的项目或空间证明")
         if d.get("claim_type") in {"unknown", "candidate"} or (
             row["category"] == "hard_gate" and d.get("evidence_type") == "case"
         ):
-            fail("待验证的主张或案例不能证明相应资质", 422)
+            field_error("bid_qualification_proof_required", "proof", "待验证的主张或案例不能证明相应资质")
     if cmd.result == "full" and not proof:
-        fail("完全满足须选择独立、已核验的能力证明", 422)
+        field_error("bid_proof_required", "proof", "完全满足须选择独立、已核验的能力证明")
     target.update(
         assessment={
             "result": cmd.result,
@@ -811,14 +880,16 @@ def assessment(ctx, data, cmd, target, who):
 def apply(ctx, old, cmd, who):
     data = deepcopy(old or EMPTY)
     if cmd.bid_revision != ctx.bid_revision:
-        fail("标包修订已变化，请重新查看原文")
+        field_error("bid_revision_changed", "expected_revision", "标包修订已变化，请重新查看原文", 409)
     state = checked_state(ctx, data, datetime.now(UTC))
-    if ctx.opp.stage in {"won", "lost"} or ctx.bid["terminated"]:
+    if ctx.opp.stage in {"won", "lost"} or state["impact"]["terminated"]:
         fail("项目已结案或标包已终止")
     kind = cmd.action
     checks = {c["id"]: c for c in state["criteria"]}
     if kind in {"split", "rebase"}:
         set_clause(ctx, data, cmd, who)
+    elif kind == "review_many":
+        impact.review_many(ctx, data, checks, cmd, who)
     elif kind == "retire":
         c = by_id(data["criteria"], cmd.target)
         mapping = ctx.by_row[c["row_id"]]
@@ -835,7 +906,7 @@ def apply(ctx, old, cmd, who):
             or cmd.removed_term not in c["pin"]["quote"]
             or cmd.removed_term not in cmd.quote
         ):
-            fail("须引用本标包更正中明确取消该项的原句", 422)
+            field_error("bid_retire_quote", "quote", "须引用本标包更正中明确取消该项的原句")
         c.update(
             retired=True,
             pin={**ctx.locator[cmd.source_key], "quote": cmd.quote},
@@ -848,19 +919,31 @@ def apply(ctx, old, cmd, who):
         for q in data["questions"]:
             if q["target"] == c["id"]:
                 q["superseded"] = True
-    elif kind in {"assess", "remedy", "assign", "review", "ask"}:
+    elif kind in {"assess", "remedy", "assign", "assign_gap", "review", "ask"}:
         c = by_id(data["criteria"], cmd.target)
-        if checks[c["id"]]["status"] in {"changed", "retired"}:
+        if checks[c["id"]]["status"] in {"changed", "retired"} or (kind == "review" and state["impact"]["manual"]):
             fail("原条款已更正，请重新定位当前依据")
         if kind in {"assess", "remedy"}:
             assessment(ctx, data, cmd, c, who)
-        elif kind == "assign":
+        elif kind in {"assign", "assign_gap"}:
             if checks[c["id"]]["ready"]:
                 fail("该子项已复核满足")
             business._owner(ctx.db, ctx.actor, ctx.opp.space_id, cmd.owner_id)
             recipient = Principal(cmd.owner_id)
             opp = business._opportunity(ctx.db, recipient, ctx.opp.id, "reviewer")
             read(ctx.db, recipient, opp.id, ctx.bid_id)
+            if kind == "assign_gap":
+                # A missing-proof declaration and its handoff share one revision.
+                # Never replace another person's assessment or active assignment.
+                if state["impact"]["manual"] or checks[c["id"]]["status"] != "unassessed" or c.get("assignment"):
+                    field_error("bid_gap_changed", "reason", "请核对当前判断与已有分派", 409)
+                if not state["clock"] or not datetime.now(UTC) < cmd.due_at < state["clock"]:
+                    field_error("bid_gap_deadline", "due_at", "补证须晚于当前时间且早于截标")
+                c.update(
+                    assessment=dict(result="gap", note=cmd.reason, proof=None, uses_row=False, by=who),
+                    review={},
+                    edition=c["edition"] + 1,
+                )
             c["assignment"] = {
                 "owner_id": str(cmd.owner_id),
                 "due_at": cmd.due_at.isoformat(),
@@ -879,8 +962,7 @@ def apply(ctx, old, cmd, who):
                 )
             ):
                 fail("须由另一位成员复核当前提交的证明")
-            c["review"] = {"decision": cmd.decision, "reason": cmd.reason, "by": who}
-            c["edition"] += 1
+            impact.review(c, cmd.decision, cmd.reason, who, ctx)
         else:
             data["questions"].append(
                 {
@@ -893,9 +975,16 @@ def apply(ctx, old, cmd, who):
     elif kind == "reply":
         q = by_id(data["questions"], cmd.target)
         if cmd.evidence:
-            notice = business.validate_ref(
-                ctx.db, ctx.actor, ctx.opp.space_id, cmd.evidence
-            )
+            try:
+                notice = business.validate_ref(
+                    ctx.db, ctx.actor, ctx.opp.space_id, cmd.evidence
+                )
+            except HTTPException as exc:
+                if exc.status_code == 409 and exc.detail == "Evidence revision changed; re-read the source":
+                    field_error("bid_reply_revision_changed", "pick", "采购方已发布新修订，请重新选取有效答复。", 409)
+                if exc.status_code == 422:
+                    field_error("bid_reply_quote", "quote", "所填答复不在选中的采购原文段落中。")
+                raise
             bids.assert_package_link(
                 ctx.db, ctx.actor, ctx.opp, notice, ctx.bid["package_key"]
             )
@@ -927,7 +1016,7 @@ def apply(ctx, old, cmd, who):
             or key not in ctx.replies
             or cmd.quote not in pin["quote"]
         ):
-            fail("选择本标包正式答疑原文中的答复", 422)
+            field_error("bid_reply_quote", "quote", "选择本标包正式答疑原文中的答复")
         q["reply"] = {**pin, "quote": cmd.quote}
         by_id(data["criteria"], q["target"])["edition"] += 1
     elif kind == "paragraph":
@@ -979,6 +1068,8 @@ def apply(ctx, old, cmd, who):
             "bid_revision": ctx.bid_revision,
             "purpose": "bid_response",
             "document_format": DOCUMENT_FORMAT,
+            "file_trace": True,
+            "file_layout": 2,
         }
         data["receipts"].append(receipt)
         data["active"] = receipt["id"]
@@ -996,7 +1087,7 @@ def act(db, actor, oid, bid_id, cmd):
     role = (
         "editor"
         if cmd.action
-        in {"assign", "review", "sign", "recall", "rebase", "retire", "restart"}
+        in {"assign", "assign_gap", "review", "review_many", "sign", "recall", "rebase", "retire", "restart"}
         else "reviewer"
     )
     opp = business._opportunity(db, actor, oid, role)
@@ -1020,12 +1111,16 @@ def act(db, actor, oid, bid_id, cmd):
     return read(db, actor, oid, bid_id)
 
 
+def current_signed_state(ctx, data):
+    return checked_state(ctx, data, datetime.now(UTC))
+
+
 def receipt_state(db, actor, oid, bid_id, rid, role):
     opp = business._opportunity(db, actor, oid, role)
     ctx = load_sources(db, actor, opp, bid_id)
     _, data = stored(db, actor, opp, bid_id)
     receipt = by_id(data["receipts"], rid)
-    state = checked_state(ctx, data, datetime.now(UTC))
+    state = current_signed_state(ctx, data)
     return receipt, state, valid_receipt(data, state, receipt)
 
 

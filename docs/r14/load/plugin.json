@@ -1,0 +1,3356 @@
+{
+  "server": "postgres (PostgreSQL) 16.15",
+  "checked_at": "2026-12-13T11:38:45+08:00",
+  "scope": "Private PostgreSQL, one Uvicorn worker, authenticated loopback /recall?project_id=... with limit 1. Upstream local Tier-1 and ranker via test-only HTTP bridge. No Python Product service or model.",
+  "dataset": "docs/r14/questions.json, 16 independently approved procedures and 48 unique questions reused at each level in each arm. Counts exclude 6 SQL probes.",
+  "select_counts_single_query": {
+    "1": {
+      "local": 28,
+      "plugin": 63
+    },
+    "4": {
+      "local": 97,
+      "plugin": 204
+    },
+    "16": {
+      "local": 373,
+      "plugin": 768
+    }
+  },
+  "plugin": {
+    "node": "22.22.2",
+    "sqlite": "3.53.4",
+    "upstream": {
+      "commit": "3a16e5fe3048a209f722806f4123fa2e533588fd",
+      "package": "@memtensor/memos-local-plugin",
+      "version": "2.0.16-beta.1",
+      "sourceFilesSha256": {
+        "core/retrieval/query-builder.ts": "6782f300976eb634812364b66a5804f9cea771e10cb253ece006d5625e9ef0c3",
+        "core/retrieval/tier1-skill.ts": "aa598c6998dce7ad12bb227ba9ca4692ec670450d239a15d9fb2f1308cdab6a6",
+        "core/storage/connection.ts": "302e8f4844b4ebd3c8adb1794aee3e9a8ee4a9f91dc29dd0c167b91438c2009c",
+        "core/storage/migrator.ts": "6e4d0ae88a7e73aa8a3d15a52a6729b6b2572cbad4ae4299bf287375402f4450",
+        "core/storage/repos/skills.ts": "2e5d90a23d71d1618c48a14bdc1951f77eba49c792c334bb0bd8906e4e3b46bc",
+        "core/retrieval/ranker.ts": "c3ac5133f9433e0ee312102c6228745ce9250446d418465774b6abfe0e1341df"
+      }
+    },
+    "config": {
+      "tier1TopK": 3,
+      "tier2TopK": 5,
+      "tier3TopK": 2,
+      "candidatePoolFactor": 4,
+      "weightCosine": 0.6,
+      "weightPriority": 0.4,
+      "mmrLambda": 0.7,
+      "includeLowValue": false,
+      "rrfConstant": 60,
+      "minSkillEta": 0.1,
+      "minTraceSim": 0.25,
+      "tagFilter": "auto",
+      "keywordTopK": 20,
+      "relativeThresholdFloor": 0.2,
+      "skillEtaBlend": 0.15,
+      "smartSeed": true,
+      "smartSeedRatio": 0.7,
+      "multiChannelBypass": true
+    }
+  },
+  "batches": [
+    {
+      "name": "16_local",
+      "concurrency": 1,
+      "n": 48,
+      "http": {
+        "200": 48
+      },
+      "matched": 48,
+      "seconds": 11.489,
+      "rps": 4.18,
+      "p50_ms": 215.919,
+      "p95_ms": 388.57,
+      "max_ms": 426.457,
+      "elapsed_ms_in_dispatch_order": [
+        211.024,
+        225.568,
+        307.369,
+        309.38,
+        334.6,
+        202.268,
+        190.19,
+        205.873,
+        200.494,
+        182.95,
+        207.764,
+        201.497,
+        242.808,
+        228.138,
+        239.883,
+        244.22,
+        227.609,
+        199.26,
+        188.955,
+        207.445,
+        183.92,
+        208.273,
+        193.005,
+        209.816,
+        245.802,
+        262.899,
+        195.667,
+        212.27,
+        220.95,
+        193.434,
+        212.929,
+        222.993,
+        192.496,
+        220.683,
+        215.919,
+        311.389,
+        193.175,
+        392.444,
+        388.57,
+        426.457,
+        360.83,
+        193.617,
+        224.251,
+        214.98,
+        225.173,
+        249.932,
+        271.903,
+        287.077
+      ],
+      "plugin_requests": 0,
+      "plugin_nonempty": 0,
+      "plugin_number_of_registered_candidates": 0,
+      "outcomes": [
+        {
+          "kind": "原词",
+          "expected": "S1",
+          "actual": "S1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "预算归口"
+        },
+        {
+          "kind": "原词",
+          "expected": "P1",
+          "actual": "P1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "技术偏离表"
+        },
+        {
+          "kind": "原词",
+          "expected": "D1",
+          "actual": "D1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "签发承诺移交"
+        },
+        {
+          "kind": "原词",
+          "expected": "C1",
+          "actual": "C1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "维护窗口"
+        },
+        {
+          "kind": "原词",
+          "expected": "S2",
+          "actual": "S2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "政策申报资格"
+        },
+        {
+          "kind": "原词",
+          "expected": "P2",
+          "actual": "P2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "标包更正与答疑"
+        },
+        {
+          "kind": "原词",
+          "expected": "D2",
+          "actual": "D2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "验收样本回放"
+        },
+        {
+          "kind": "原词",
+          "expected": "C2",
+          "actual": "C2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "工单计时"
+        },
+        {
+          "kind": "原词",
+          "expected": "S3",
+          "actual": "S3",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "商机查重"
+        },
+        {
+          "kind": "原词",
+          "expected": "P3",
+          "actual": "P3",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "伙伴授权书"
+        },
+        {
+          "kind": "原词",
+          "expected": "D3",
+          "actual": "D3",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "变更评估"
+        },
+        {
+          "kind": "原词",
+          "expected": "C3",
+          "actual": "C3",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "续约风险"
+        },
+        {
+          "kind": "原词",
+          "expected": "S4",
+          "actual": "S4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "首访决策链"
+        },
+        {
+          "kind": "原词",
+          "expected": "P4",
+          "actual": "P4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "竞品异议"
+        },
+        {
+          "kind": "原词",
+          "expected": "D4",
+          "actual": "D4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "上线回退"
+        },
+        {
+          "kind": "原词",
+          "expected": "C4",
+          "actual": "C4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "故障升级"
+        },
+        {
+          "kind": "口语",
+          "expected": "S1",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": null,
+          "query": "看见明年准备买一套知识库，找谁问钱批下来了没？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P1",
+          "actual": "D1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "要求九十九，我们只测出九十七，投标那一栏怎么填？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D1",
+          "actual": "P1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "售前当初到底答应做哪些，我接手得找哪一版清单？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C1",
+          "actual": "C1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "周六晚上能不能先把系统停两个小时，跟谁约？"
+        },
+        {
+          "kind": "口语",
+          "expected": "S2",
+          "actual": "C1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "园区给中小企业的补贴，我们这家子公司能不能报？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P2",
+          "actual": "P2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "群里又发了份附件，原来的投标文件哪些地方得跟着改？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D2",
+          "actual": "D2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "昨天没跑过的那几条，怎样确保今天再跑条件一样？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C2",
+          "actual": "P4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "春节这几天一直在等客户回复，算不算超时啊？"
+        },
+        {
+          "kind": "口语",
+          "expected": "S3",
+          "actual": "D2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "两个人都在跟同一家公司，看着挺像，要不要并成一条？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P3",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": null,
+          "query": "原厂给的那张纸上个月就到期了还能拿去投么？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D3",
+          "actual": "C1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "甲方临时多要两个接口，还要原定日期上线，我该先找谁签字？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C3",
+          "actual": "C1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "一直没人用，问题又没关，合同快到期了，要怎么告诉销售？"
+        },
+        {
+          "kind": "口语",
+          "expected": "S4",
+          "actual": "S4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "目前只见过信息部的小王，下次约谁才算能拍板的？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P4",
+          "actual": "P4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "甲方说别家同样的机器跑得快一倍，我要拿什么来对比？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D4",
+          "actual": "D4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "发版后健康检查亮红灯，怎么切回上一版？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C4",
+          "actual": "C4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "全厂都登不进去了，先把什么发给值班的人？"
+        },
+        {
+          "kind": "口语",
+          "expected": "S1",
+          "actual": "S1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "只发了意向公告，我能直接把报价发过去吗？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P1",
+          "actual": "P1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "没有能力证明，可不可以先填完全满足再补材料？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D3",
+          "actual": "D3",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "新增范围还没批，能先答应月底交吗？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C2",
+          "actual": "C2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "能把上家客户的 SLA 直接拿来算这张单吗？"
+        },
+        {
+          "kind": "跨岗",
+          "expected": "P2",
+          "actual": "P2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "客户说截标时间改了，帮我和售前核对下最新补遗是哪个包。"
+        },
+        {
+          "kind": "跨岗",
+          "expected": "D2",
+          "actual": "D2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "交付同事怎么用同一批验收样本复测上轮没过的用例？"
+        },
+        {
+          "kind": "跨岗",
+          "expected": "C1",
+          "actual": "C1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "要停机的时候，让服务同事怎么确认合同里的维护窗口？"
+        },
+        {
+          "kind": "跨岗",
+          "expected": "S4",
+          "actual": "S4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "销售第一次拜访时怎么弄清谁才是客户最终拍板人？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "C1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "这笔合同的回款发票抬头和税号是多少？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "S3",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "这个投标项目保证金的收款银行账号是多少？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "D2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "验收完成后款项入哪个主体的账户？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "C1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "这个合同今年运维费用的准确含税金额是多少？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "D1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "下次去客户现场住哪家酒店？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": null,
+          "query": "我笔记本的投屏密码去哪重置？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": null,
+          "query": "出差高铁票怎么报销？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": null,
+          "query": "员工餐厅几点关门？"
+        }
+      ],
+      "selected_by": {
+        "local_lexical": 43,
+        "empty": 5
+      },
+      "correct_first_of_40": 31,
+      "correct_abstain_of_8": 3
+    },
+    {
+      "name": "16_plugin",
+      "concurrency": 1,
+      "n": 48,
+      "http": {
+        "200": 48
+      },
+      "matched": 48,
+      "seconds": 22.174,
+      "rps": 2.16,
+      "p50_ms": 459.518,
+      "p95_ms": 680.979,
+      "max_ms": 753.349,
+      "elapsed_ms_in_dispatch_order": [
+        459.518,
+        464.282,
+        506.893,
+        490.13,
+        479.518,
+        462.151,
+        680.979,
+        502.471,
+        509.702,
+        507.698,
+        496.778,
+        519.933,
+        519.965,
+        504.005,
+        495.814,
+        498.161,
+        491.728,
+        476.917,
+        489.071,
+        455.958,
+        497.767,
+        753.349,
+        451.264,
+        395.606,
+        404.782,
+        423.131,
+        646.844,
+        494.279,
+        482.744,
+        396.728,
+        372.225,
+        394.431,
+        355.567,
+        366.691,
+        375.367,
+        388.061,
+        716.362,
+        380.382,
+        393.128,
+        371.75,
+        366.485,
+        376.924,
+        383.918,
+        376.525,
+        396.541,
+        402.545,
+        389.098,
+        408.901
+      ],
+      "plugin_requests": 48,
+      "plugin_nonempty": 43,
+      "plugin_number_of_registered_candidates": 90,
+      "outcomes": [
+        {
+          "kind": "原词",
+          "expected": "S1",
+          "actual": "S1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S1"
+          ],
+          "query": "预算归口"
+        },
+        {
+          "kind": "原词",
+          "expected": "P1",
+          "actual": "P1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P1",
+            "S4"
+          ],
+          "query": "技术偏离表"
+        },
+        {
+          "kind": "原词",
+          "expected": "D1",
+          "actual": "D1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "D1",
+            "P3",
+            "D3"
+          ],
+          "query": "签发承诺移交"
+        },
+        {
+          "kind": "原词",
+          "expected": "C1",
+          "actual": "C1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "C1"
+          ],
+          "query": "维护窗口"
+        },
+        {
+          "kind": "原词",
+          "expected": "S2",
+          "actual": "S2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S2"
+          ],
+          "query": "政策申报资格"
+        },
+        {
+          "kind": "原词",
+          "expected": "P2",
+          "actual": "P2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P2",
+            "S3"
+          ],
+          "query": "标包更正与答疑"
+        },
+        {
+          "kind": "原词",
+          "expected": "D2",
+          "actual": "D2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "D2",
+            "D1"
+          ],
+          "query": "验收样本回放"
+        },
+        {
+          "kind": "原词",
+          "expected": "C2",
+          "actual": "C2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "C2",
+            "C3"
+          ],
+          "query": "工单计时"
+        },
+        {
+          "kind": "原词",
+          "expected": "S3",
+          "actual": "S3",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S3"
+          ],
+          "query": "商机查重"
+        },
+        {
+          "kind": "原词",
+          "expected": "P3",
+          "actual": "P3",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P3"
+          ],
+          "query": "伙伴授权书"
+        },
+        {
+          "kind": "原词",
+          "expected": "D3",
+          "actual": "D3",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "D3"
+          ],
+          "query": "变更评估"
+        },
+        {
+          "kind": "原词",
+          "expected": "C3",
+          "actual": "C3",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "C3"
+          ],
+          "query": "续约风险"
+        },
+        {
+          "kind": "原词",
+          "expected": "S4",
+          "actual": "S4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S4",
+            "S1"
+          ],
+          "query": "首访决策链"
+        },
+        {
+          "kind": "原词",
+          "expected": "P4",
+          "actual": "P4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P4"
+          ],
+          "query": "竞品异议"
+        },
+        {
+          "kind": "原词",
+          "expected": "D4",
+          "actual": "D4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "D4"
+          ],
+          "query": "上线回退"
+        },
+        {
+          "kind": "原词",
+          "expected": "C4",
+          "actual": "C4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "C4"
+          ],
+          "query": "故障升级"
+        },
+        {
+          "kind": "口语",
+          "expected": "S1",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [],
+          "query": "看见明年准备买一套知识库，找谁问钱批下来了没？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P1",
+          "actual": "P1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P1",
+            "D1"
+          ],
+          "query": "要求九十九，我们只测出九十七，投标那一栏怎么填？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D1",
+          "actual": "P1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P1",
+            "S2",
+            "P2"
+          ],
+          "query": "售前当初到底答应做哪些，我接手得找哪一版清单？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C1",
+          "actual": "P2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P2",
+            "C1"
+          ],
+          "query": "周六晚上能不能先把系统停两个小时，跟谁约？"
+        },
+        {
+          "kind": "口语",
+          "expected": "S2",
+          "actual": "S2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S2",
+            "S3",
+            "P2"
+          ],
+          "query": "园区给中小企业的补贴，我们这家子公司能不能报？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P2",
+          "actual": "P2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P2"
+          ],
+          "query": "群里又发了份附件，原来的投标文件哪些地方得跟着改？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D2",
+          "actual": "S1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S1",
+            "S2",
+            "S3"
+          ],
+          "query": "昨天没跑过的那几条，怎样确保今天再跑条件一样？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C2",
+          "actual": "P4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P4",
+            "S4",
+            "D1"
+          ],
+          "query": "春节这几天一直在等客户回复，算不算超时啊？"
+        },
+        {
+          "kind": "口语",
+          "expected": "S3",
+          "actual": "S3",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S3",
+            "D2"
+          ],
+          "query": "两个人都在跟同一家公司，看着挺像，要不要并成一条？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P3",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [],
+          "query": "原厂给的那张纸上个月就到期了还能拿去投么？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D3",
+          "actual": "S2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S2",
+            "P2",
+            "D4"
+          ],
+          "query": "甲方临时多要两个接口，还要原定日期上线，我该先找谁签字？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C3",
+          "actual": "S1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S1",
+            "S2",
+            "S3"
+          ],
+          "query": "一直没人用，问题又没关，合同快到期了，要怎么告诉销售？"
+        },
+        {
+          "kind": "口语",
+          "expected": "S4",
+          "actual": "S4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S4",
+            "C4"
+          ],
+          "query": "目前只见过信息部的小王，下次约谁才算能拍板的？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P4",
+          "actual": "P4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P4"
+          ],
+          "query": "甲方说别家同样的机器跑得快一倍，我要拿什么来对比？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D4",
+          "actual": "D4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "D4",
+            "D1"
+          ],
+          "query": "发版后健康检查亮红灯，怎么切回上一版？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C4",
+          "actual": "C4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "C4"
+          ],
+          "query": "全厂都登不进去了，先把什么发给值班的人？"
+        },
+        {
+          "kind": "口语",
+          "expected": "S1",
+          "actual": "S1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S1",
+            "S2",
+            "S3"
+          ],
+          "query": "只发了意向公告，我能直接把报价发过去吗？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P1",
+          "actual": "P1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P1",
+            "S3",
+            "P4"
+          ],
+          "query": "没有能力证明，可不可以先填完全满足再补材料？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D3",
+          "actual": "D3",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "D3",
+            "P3",
+            "D1"
+          ],
+          "query": "新增范围还没批，能先答应月底交吗？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C2",
+          "actual": "S3",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S3",
+            "S4",
+            "P4"
+          ],
+          "query": "能把上家客户的 SLA 直接拿来算这张单吗？"
+        },
+        {
+          "kind": "跨岗",
+          "expected": "P2",
+          "actual": "P2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P2",
+            "C2",
+            "P4"
+          ],
+          "query": "客户说截标时间改了，帮我和售前核对下最新补遗是哪个包。"
+        },
+        {
+          "kind": "跨岗",
+          "expected": "D2",
+          "actual": "D2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "D2",
+            "D1",
+            "D3"
+          ],
+          "query": "交付同事怎么用同一批验收样本复测上轮没过的用例？"
+        },
+        {
+          "kind": "跨岗",
+          "expected": "C1",
+          "actual": "C1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "C1",
+            "C2",
+            "S2"
+          ],
+          "query": "要停机的时候，让服务同事怎么确认合同里的维护窗口？"
+        },
+        {
+          "kind": "跨岗",
+          "expected": "S4",
+          "actual": "S4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S4",
+            "S1",
+            "C3"
+          ],
+          "query": "销售第一次拜访时怎么弄清谁才是客户最终拍板人？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "C1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "C1",
+            "C2"
+          ],
+          "query": "这笔合同的回款发票抬头和税号是多少？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "S3",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S3"
+          ],
+          "query": "这个投标项目保证金的收款银行账号是多少？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "S2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S2",
+            "P3",
+            "D1"
+          ],
+          "query": "验收完成后款项入哪个主体的账户？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "S1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S1",
+            "C1",
+            "C2"
+          ],
+          "query": "这个合同今年运维费用的准确含税金额是多少？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "S4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S4",
+            "P4",
+            "D1"
+          ],
+          "query": "下次去客户现场住哪家酒店？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [],
+          "query": "我笔记本的投屏密码去哪重置？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [],
+          "query": "出差高铁票怎么报销？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [],
+          "query": "员工餐厅几点关门？"
+        }
+      ],
+      "selected_by": {
+        "provider_ranked": 43,
+        "empty": 5
+      },
+      "correct_first_of_40": 31,
+      "correct_abstain_of_8": 3
+    },
+    {
+      "name": "16_plugin",
+      "concurrency": 4,
+      "n": 48,
+      "http": {
+        "200": 48
+      },
+      "matched": 48,
+      "seconds": 20.419,
+      "rps": 2.35,
+      "p50_ms": 1592.009,
+      "p95_ms": 2146.126,
+      "max_ms": 2226.165,
+      "elapsed_ms_in_dispatch_order": [
+        1322.248,
+        1342.265,
+        1298.621,
+        1337.513,
+        1364.263,
+        1392.692,
+        1373.367,
+        1363.616,
+        1938.231,
+        2005.721,
+        1967.469,
+        1954.25,
+        1658.858,
+        1599.628,
+        1592.009,
+        1670.49,
+        1631.989,
+        1638.087,
+        1629.463,
+        1597.254,
+        1550.653,
+        1536.862,
+        1545.351,
+        1550.919,
+        1554.189,
+        1537.602,
+        1542.783,
+        1583.5,
+        1546.879,
+        1529.085,
+        1547.889,
+        1559.579,
+        1502.121,
+        1514.401,
+        1534.429,
+        1604.562,
+        2132.992,
+        2149.113,
+        2146.126,
+        2136.566,
+        1963.578,
+        1938.725,
+        1921.701,
+        1951.964,
+        2226.165,
+        2079.307,
+        2105.058,
+        2051.594
+      ],
+      "plugin_requests": 48,
+      "plugin_nonempty": 43,
+      "plugin_number_of_registered_candidates": 90,
+      "outcomes": [
+        {
+          "kind": "原词",
+          "expected": "S1",
+          "actual": "S1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S1"
+          ],
+          "query": "预算归口"
+        },
+        {
+          "kind": "原词",
+          "expected": "P1",
+          "actual": "P1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P1",
+            "S4"
+          ],
+          "query": "技术偏离表"
+        },
+        {
+          "kind": "原词",
+          "expected": "D1",
+          "actual": "D1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "D1",
+            "P3",
+            "D3"
+          ],
+          "query": "签发承诺移交"
+        },
+        {
+          "kind": "原词",
+          "expected": "C1",
+          "actual": "C1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "C1"
+          ],
+          "query": "维护窗口"
+        },
+        {
+          "kind": "原词",
+          "expected": "S2",
+          "actual": "S2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S2"
+          ],
+          "query": "政策申报资格"
+        },
+        {
+          "kind": "原词",
+          "expected": "P2",
+          "actual": "P2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P2",
+            "S3"
+          ],
+          "query": "标包更正与答疑"
+        },
+        {
+          "kind": "原词",
+          "expected": "D2",
+          "actual": "D2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "D2",
+            "D1"
+          ],
+          "query": "验收样本回放"
+        },
+        {
+          "kind": "原词",
+          "expected": "C2",
+          "actual": "C2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "C2",
+            "C3"
+          ],
+          "query": "工单计时"
+        },
+        {
+          "kind": "原词",
+          "expected": "S3",
+          "actual": "S3",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S3"
+          ],
+          "query": "商机查重"
+        },
+        {
+          "kind": "原词",
+          "expected": "P3",
+          "actual": "P3",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P3"
+          ],
+          "query": "伙伴授权书"
+        },
+        {
+          "kind": "原词",
+          "expected": "D3",
+          "actual": "D3",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "D3"
+          ],
+          "query": "变更评估"
+        },
+        {
+          "kind": "原词",
+          "expected": "C3",
+          "actual": "C3",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "C3"
+          ],
+          "query": "续约风险"
+        },
+        {
+          "kind": "原词",
+          "expected": "S4",
+          "actual": "S4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S4",
+            "S1"
+          ],
+          "query": "首访决策链"
+        },
+        {
+          "kind": "原词",
+          "expected": "P4",
+          "actual": "P4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P4"
+          ],
+          "query": "竞品异议"
+        },
+        {
+          "kind": "原词",
+          "expected": "D4",
+          "actual": "D4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "D4"
+          ],
+          "query": "上线回退"
+        },
+        {
+          "kind": "原词",
+          "expected": "C4",
+          "actual": "C4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "C4"
+          ],
+          "query": "故障升级"
+        },
+        {
+          "kind": "口语",
+          "expected": "S1",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [],
+          "query": "看见明年准备买一套知识库，找谁问钱批下来了没？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P1",
+          "actual": "P1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P1",
+            "D1"
+          ],
+          "query": "要求九十九，我们只测出九十七，投标那一栏怎么填？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D1",
+          "actual": "P1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P1",
+            "S2",
+            "P2"
+          ],
+          "query": "售前当初到底答应做哪些，我接手得找哪一版清单？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C1",
+          "actual": "P2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P2",
+            "C1"
+          ],
+          "query": "周六晚上能不能先把系统停两个小时，跟谁约？"
+        },
+        {
+          "kind": "口语",
+          "expected": "S2",
+          "actual": "S2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S2",
+            "S3",
+            "P2"
+          ],
+          "query": "园区给中小企业的补贴，我们这家子公司能不能报？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P2",
+          "actual": "P2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P2"
+          ],
+          "query": "群里又发了份附件，原来的投标文件哪些地方得跟着改？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D2",
+          "actual": "S1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S1",
+            "S2",
+            "S3"
+          ],
+          "query": "昨天没跑过的那几条，怎样确保今天再跑条件一样？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C2",
+          "actual": "P4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P4",
+            "S4",
+            "D1"
+          ],
+          "query": "春节这几天一直在等客户回复，算不算超时啊？"
+        },
+        {
+          "kind": "口语",
+          "expected": "S3",
+          "actual": "S3",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S3",
+            "D2"
+          ],
+          "query": "两个人都在跟同一家公司，看着挺像，要不要并成一条？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P3",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [],
+          "query": "原厂给的那张纸上个月就到期了还能拿去投么？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D3",
+          "actual": "S2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S2",
+            "P2",
+            "D4"
+          ],
+          "query": "甲方临时多要两个接口，还要原定日期上线，我该先找谁签字？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C3",
+          "actual": "S1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S1",
+            "S2",
+            "S3"
+          ],
+          "query": "一直没人用，问题又没关，合同快到期了，要怎么告诉销售？"
+        },
+        {
+          "kind": "口语",
+          "expected": "S4",
+          "actual": "S4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S4",
+            "C4"
+          ],
+          "query": "目前只见过信息部的小王，下次约谁才算能拍板的？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P4",
+          "actual": "P4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P4"
+          ],
+          "query": "甲方说别家同样的机器跑得快一倍，我要拿什么来对比？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D4",
+          "actual": "D4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "D4",
+            "D1"
+          ],
+          "query": "发版后健康检查亮红灯，怎么切回上一版？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C4",
+          "actual": "C4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "C4"
+          ],
+          "query": "全厂都登不进去了，先把什么发给值班的人？"
+        },
+        {
+          "kind": "口语",
+          "expected": "S1",
+          "actual": "S1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S1",
+            "S2",
+            "S3"
+          ],
+          "query": "只发了意向公告，我能直接把报价发过去吗？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P1",
+          "actual": "P1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P1",
+            "S3",
+            "P4"
+          ],
+          "query": "没有能力证明，可不可以先填完全满足再补材料？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D3",
+          "actual": "D3",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "D3",
+            "P3",
+            "D1"
+          ],
+          "query": "新增范围还没批，能先答应月底交吗？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C2",
+          "actual": "S3",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S3",
+            "S4",
+            "P4"
+          ],
+          "query": "能把上家客户的 SLA 直接拿来算这张单吗？"
+        },
+        {
+          "kind": "跨岗",
+          "expected": "P2",
+          "actual": "P2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P2",
+            "C2",
+            "P4"
+          ],
+          "query": "客户说截标时间改了，帮我和售前核对下最新补遗是哪个包。"
+        },
+        {
+          "kind": "跨岗",
+          "expected": "D2",
+          "actual": "D2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "D2",
+            "D1",
+            "D3"
+          ],
+          "query": "交付同事怎么用同一批验收样本复测上轮没过的用例？"
+        },
+        {
+          "kind": "跨岗",
+          "expected": "C1",
+          "actual": "C1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "C1",
+            "C2",
+            "S2"
+          ],
+          "query": "要停机的时候，让服务同事怎么确认合同里的维护窗口？"
+        },
+        {
+          "kind": "跨岗",
+          "expected": "S4",
+          "actual": "S4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S4",
+            "S1",
+            "C3"
+          ],
+          "query": "销售第一次拜访时怎么弄清谁才是客户最终拍板人？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "C1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "C1",
+            "C2"
+          ],
+          "query": "这笔合同的回款发票抬头和税号是多少？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "S3",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S3"
+          ],
+          "query": "这个投标项目保证金的收款银行账号是多少？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "S2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S2",
+            "P3",
+            "D1"
+          ],
+          "query": "验收完成后款项入哪个主体的账户？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "S1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S1",
+            "C1",
+            "C2"
+          ],
+          "query": "这个合同今年运维费用的准确含税金额是多少？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "S4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S4",
+            "P4",
+            "D1"
+          ],
+          "query": "下次去客户现场住哪家酒店？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [],
+          "query": "我笔记本的投屏密码去哪重置？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [],
+          "query": "出差高铁票怎么报销？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [],
+          "query": "员工餐厅几点关门？"
+        }
+      ],
+      "selected_by": {
+        "provider_ranked": 43,
+        "empty": 5
+      },
+      "correct_first_of_40": 31,
+      "correct_abstain_of_8": 3
+    },
+    {
+      "name": "16_local",
+      "concurrency": 4,
+      "n": 48,
+      "http": {
+        "200": 48
+      },
+      "matched": 48,
+      "seconds": 15.522,
+      "rps": 3.09,
+      "p50_ms": 1034.673,
+      "p95_ms": 3055.153,
+      "max_ms": 3331.506,
+      "elapsed_ms_in_dispatch_order": [
+        1034.673,
+        1052.825,
+        1055.711,
+        1057.171,
+        943.653,
+        919.174,
+        933.653,
+        937.17,
+        1098.208,
+        1072.282,
+        1067.256,
+        1074.993,
+        1184.895,
+        1167.963,
+        1187.232,
+        1166.749,
+        987.218,
+        969.817,
+        967.979,
+        955.388,
+        910.793,
+        897.571,
+        911.663,
+        903.463,
+        1006.153,
+        972.798,
+        958.267,
+        979.868,
+        1054.398,
+        1034.5,
+        1034.197,
+        1027.884,
+        886.278,
+        865.647,
+        897.963,
+        917.341,
+        1510.873,
+        1335.27,
+        1324.213,
+        1399.632,
+        3055.153,
+        3331.506,
+        2978.272,
+        3126.014,
+        2105.851,
+        1992.099,
+        1887.268,
+        1806.814
+      ],
+      "plugin_requests": 0,
+      "plugin_nonempty": 0,
+      "plugin_number_of_registered_candidates": 0,
+      "outcomes": [
+        {
+          "kind": "原词",
+          "expected": "S1",
+          "actual": "S1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "预算归口"
+        },
+        {
+          "kind": "原词",
+          "expected": "P1",
+          "actual": "P1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "技术偏离表"
+        },
+        {
+          "kind": "原词",
+          "expected": "D1",
+          "actual": "D1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "签发承诺移交"
+        },
+        {
+          "kind": "原词",
+          "expected": "C1",
+          "actual": "C1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "维护窗口"
+        },
+        {
+          "kind": "原词",
+          "expected": "S2",
+          "actual": "S2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "政策申报资格"
+        },
+        {
+          "kind": "原词",
+          "expected": "P2",
+          "actual": "P2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "标包更正与答疑"
+        },
+        {
+          "kind": "原词",
+          "expected": "D2",
+          "actual": "D2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "验收样本回放"
+        },
+        {
+          "kind": "原词",
+          "expected": "C2",
+          "actual": "C2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "工单计时"
+        },
+        {
+          "kind": "原词",
+          "expected": "S3",
+          "actual": "S3",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "商机查重"
+        },
+        {
+          "kind": "原词",
+          "expected": "P3",
+          "actual": "P3",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "伙伴授权书"
+        },
+        {
+          "kind": "原词",
+          "expected": "D3",
+          "actual": "D3",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "变更评估"
+        },
+        {
+          "kind": "原词",
+          "expected": "C3",
+          "actual": "C3",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "续约风险"
+        },
+        {
+          "kind": "原词",
+          "expected": "S4",
+          "actual": "S4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "首访决策链"
+        },
+        {
+          "kind": "原词",
+          "expected": "P4",
+          "actual": "P4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "竞品异议"
+        },
+        {
+          "kind": "原词",
+          "expected": "D4",
+          "actual": "D4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "上线回退"
+        },
+        {
+          "kind": "原词",
+          "expected": "C4",
+          "actual": "C4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "故障升级"
+        },
+        {
+          "kind": "口语",
+          "expected": "S1",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": null,
+          "query": "看见明年准备买一套知识库，找谁问钱批下来了没？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P1",
+          "actual": "D1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "要求九十九，我们只测出九十七，投标那一栏怎么填？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D1",
+          "actual": "P1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "售前当初到底答应做哪些，我接手得找哪一版清单？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C1",
+          "actual": "C1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "周六晚上能不能先把系统停两个小时，跟谁约？"
+        },
+        {
+          "kind": "口语",
+          "expected": "S2",
+          "actual": "C1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "园区给中小企业的补贴，我们这家子公司能不能报？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P2",
+          "actual": "P2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "群里又发了份附件，原来的投标文件哪些地方得跟着改？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D2",
+          "actual": "D2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "昨天没跑过的那几条，怎样确保今天再跑条件一样？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C2",
+          "actual": "P4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "春节这几天一直在等客户回复，算不算超时啊？"
+        },
+        {
+          "kind": "口语",
+          "expected": "S3",
+          "actual": "D2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "两个人都在跟同一家公司，看着挺像，要不要并成一条？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P3",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": null,
+          "query": "原厂给的那张纸上个月就到期了还能拿去投么？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D3",
+          "actual": "C1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "甲方临时多要两个接口，还要原定日期上线，我该先找谁签字？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C3",
+          "actual": "C1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "一直没人用，问题又没关，合同快到期了，要怎么告诉销售？"
+        },
+        {
+          "kind": "口语",
+          "expected": "S4",
+          "actual": "S4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "目前只见过信息部的小王，下次约谁才算能拍板的？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P4",
+          "actual": "P4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "甲方说别家同样的机器跑得快一倍，我要拿什么来对比？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D4",
+          "actual": "D4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "发版后健康检查亮红灯，怎么切回上一版？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C4",
+          "actual": "C4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "全厂都登不进去了，先把什么发给值班的人？"
+        },
+        {
+          "kind": "口语",
+          "expected": "S1",
+          "actual": "S1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "只发了意向公告，我能直接把报价发过去吗？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P1",
+          "actual": "P1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "没有能力证明，可不可以先填完全满足再补材料？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D3",
+          "actual": "D3",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "新增范围还没批，能先答应月底交吗？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C2",
+          "actual": "C2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "能把上家客户的 SLA 直接拿来算这张单吗？"
+        },
+        {
+          "kind": "跨岗",
+          "expected": "P2",
+          "actual": "P2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "客户说截标时间改了，帮我和售前核对下最新补遗是哪个包。"
+        },
+        {
+          "kind": "跨岗",
+          "expected": "D2",
+          "actual": "D2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "交付同事怎么用同一批验收样本复测上轮没过的用例？"
+        },
+        {
+          "kind": "跨岗",
+          "expected": "C1",
+          "actual": "C1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "要停机的时候，让服务同事怎么确认合同里的维护窗口？"
+        },
+        {
+          "kind": "跨岗",
+          "expected": "S4",
+          "actual": "S4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "销售第一次拜访时怎么弄清谁才是客户最终拍板人？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "C1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "这笔合同的回款发票抬头和税号是多少？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "S3",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "这个投标项目保证金的收款银行账号是多少？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "D2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "验收完成后款项入哪个主体的账户？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "C1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "这个合同今年运维费用的准确含税金额是多少？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "D1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "下次去客户现场住哪家酒店？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": null,
+          "query": "我笔记本的投屏密码去哪重置？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": null,
+          "query": "出差高铁票怎么报销？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": null,
+          "query": "员工餐厅几点关门？"
+        }
+      ],
+      "selected_by": {
+        "local_lexical": 43,
+        "empty": 5
+      },
+      "correct_first_of_40": 31,
+      "correct_abstain_of_8": 3
+    },
+    {
+      "name": "16_local",
+      "concurrency": 10,
+      "n": 48,
+      "http": {
+        "200": 48
+      },
+      "matched": 48,
+      "seconds": 16.811,
+      "rps": 2.86,
+      "p50_ms": 3596.117,
+      "p95_ms": 4463.219,
+      "max_ms": 4699.186,
+      "elapsed_ms_in_dispatch_order": [
+        3632.563,
+        3912.217,
+        3596.117,
+        3848.888,
+        3607.296,
+        3669.048,
+        3401.42,
+        3637.47,
+        3942.12,
+        3952.73,
+        3357.819,
+        3525.835,
+        3749.17,
+        3728.697,
+        3812.168,
+        3542.136,
+        3229.129,
+        3307.697,
+        3459.473,
+        3470.925,
+        3357.807,
+        3664.851,
+        3035.151,
+        3691.019,
+        3631.883,
+        2871.381,
+        3100.645,
+        3330.442,
+        3289.667,
+        3408.651,
+        4179.409,
+        4235.724,
+        4486.331,
+        4163.745,
+        4699.186,
+        4193.223,
+        4463.219,
+        4205.549,
+        4136.077,
+        4096.355,
+        2206.779,
+        2264.444,
+        2032.597,
+        2008.92,
+        1858.994,
+        1796.32,
+        1793.33,
+        1752.803
+      ],
+      "plugin_requests": 0,
+      "plugin_nonempty": 0,
+      "plugin_number_of_registered_candidates": 0,
+      "outcomes": [
+        {
+          "kind": "原词",
+          "expected": "S1",
+          "actual": "S1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "预算归口"
+        },
+        {
+          "kind": "原词",
+          "expected": "P1",
+          "actual": "P1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "技术偏离表"
+        },
+        {
+          "kind": "原词",
+          "expected": "D1",
+          "actual": "D1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "签发承诺移交"
+        },
+        {
+          "kind": "原词",
+          "expected": "C1",
+          "actual": "C1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "维护窗口"
+        },
+        {
+          "kind": "原词",
+          "expected": "S2",
+          "actual": "S2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "政策申报资格"
+        },
+        {
+          "kind": "原词",
+          "expected": "P2",
+          "actual": "P2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "标包更正与答疑"
+        },
+        {
+          "kind": "原词",
+          "expected": "D2",
+          "actual": "D2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "验收样本回放"
+        },
+        {
+          "kind": "原词",
+          "expected": "C2",
+          "actual": "C2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "工单计时"
+        },
+        {
+          "kind": "原词",
+          "expected": "S3",
+          "actual": "S3",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "商机查重"
+        },
+        {
+          "kind": "原词",
+          "expected": "P3",
+          "actual": "P3",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "伙伴授权书"
+        },
+        {
+          "kind": "原词",
+          "expected": "D3",
+          "actual": "D3",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "变更评估"
+        },
+        {
+          "kind": "原词",
+          "expected": "C3",
+          "actual": "C3",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "续约风险"
+        },
+        {
+          "kind": "原词",
+          "expected": "S4",
+          "actual": "S4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "首访决策链"
+        },
+        {
+          "kind": "原词",
+          "expected": "P4",
+          "actual": "P4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "竞品异议"
+        },
+        {
+          "kind": "原词",
+          "expected": "D4",
+          "actual": "D4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "上线回退"
+        },
+        {
+          "kind": "原词",
+          "expected": "C4",
+          "actual": "C4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "故障升级"
+        },
+        {
+          "kind": "口语",
+          "expected": "S1",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": null,
+          "query": "看见明年准备买一套知识库，找谁问钱批下来了没？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P1",
+          "actual": "D1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "要求九十九，我们只测出九十七，投标那一栏怎么填？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D1",
+          "actual": "P1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "售前当初到底答应做哪些，我接手得找哪一版清单？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C1",
+          "actual": "C1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "周六晚上能不能先把系统停两个小时，跟谁约？"
+        },
+        {
+          "kind": "口语",
+          "expected": "S2",
+          "actual": "C1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "园区给中小企业的补贴，我们这家子公司能不能报？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P2",
+          "actual": "P2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "群里又发了份附件，原来的投标文件哪些地方得跟着改？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D2",
+          "actual": "D2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "昨天没跑过的那几条，怎样确保今天再跑条件一样？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C2",
+          "actual": "P4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "春节这几天一直在等客户回复，算不算超时啊？"
+        },
+        {
+          "kind": "口语",
+          "expected": "S3",
+          "actual": "D2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "两个人都在跟同一家公司，看着挺像，要不要并成一条？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P3",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": null,
+          "query": "原厂给的那张纸上个月就到期了还能拿去投么？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D3",
+          "actual": "C1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "甲方临时多要两个接口，还要原定日期上线，我该先找谁签字？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C3",
+          "actual": "C1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "一直没人用，问题又没关，合同快到期了，要怎么告诉销售？"
+        },
+        {
+          "kind": "口语",
+          "expected": "S4",
+          "actual": "S4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "目前只见过信息部的小王，下次约谁才算能拍板的？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P4",
+          "actual": "P4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "甲方说别家同样的机器跑得快一倍，我要拿什么来对比？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D4",
+          "actual": "D4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "发版后健康检查亮红灯，怎么切回上一版？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C4",
+          "actual": "C4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "全厂都登不进去了，先把什么发给值班的人？"
+        },
+        {
+          "kind": "口语",
+          "expected": "S1",
+          "actual": "S1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "只发了意向公告，我能直接把报价发过去吗？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P1",
+          "actual": "P1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "没有能力证明，可不可以先填完全满足再补材料？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D3",
+          "actual": "D3",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "新增范围还没批，能先答应月底交吗？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C2",
+          "actual": "C2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "能把上家客户的 SLA 直接拿来算这张单吗？"
+        },
+        {
+          "kind": "跨岗",
+          "expected": "P2",
+          "actual": "P2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "客户说截标时间改了，帮我和售前核对下最新补遗是哪个包。"
+        },
+        {
+          "kind": "跨岗",
+          "expected": "D2",
+          "actual": "D2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "交付同事怎么用同一批验收样本复测上轮没过的用例？"
+        },
+        {
+          "kind": "跨岗",
+          "expected": "C1",
+          "actual": "C1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "要停机的时候，让服务同事怎么确认合同里的维护窗口？"
+        },
+        {
+          "kind": "跨岗",
+          "expected": "S4",
+          "actual": "S4",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "销售第一次拜访时怎么弄清谁才是客户最终拍板人？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "C1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "这笔合同的回款发票抬头和税号是多少？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "S3",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "这个投标项目保证金的收款银行账号是多少？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "D2",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "验收完成后款项入哪个主体的账户？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "C1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "这个合同今年运维费用的准确含税金额是多少？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "D1",
+          "retrieval": "local_lexical",
+          "provider_status": null,
+          "query": "下次去客户现场住哪家酒店？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": null,
+          "query": "我笔记本的投屏密码去哪重置？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": null,
+          "query": "出差高铁票怎么报销？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": null,
+          "query": "员工餐厅几点关门？"
+        }
+      ],
+      "selected_by": {
+        "local_lexical": 43,
+        "empty": 5
+      },
+      "correct_first_of_40": 31,
+      "correct_abstain_of_8": 3
+    },
+    {
+      "name": "16_plugin",
+      "concurrency": 10,
+      "n": 48,
+      "http": {
+        "200": 48
+      },
+      "matched": 48,
+      "seconds": 18.326,
+      "rps": 2.62,
+      "p50_ms": 3702.656,
+      "p95_ms": 4129.27,
+      "max_ms": 4258.525,
+      "elapsed_ms_in_dispatch_order": [
+        4080.646,
+        4079.075,
+        4068.723,
+        4109.947,
+        4129.27,
+        4077.459,
+        4144.702,
+        4114.754,
+        4086.895,
+        4258.525,
+        3381.373,
+        3332.828,
+        3306.546,
+        3289.394,
+        3259.715,
+        3257.981,
+        3275.919,
+        3373.79,
+        3356.094,
+        3343.713,
+        3697.169,
+        3710.817,
+        3724.951,
+        3702.656,
+        3749.795,
+        3668.333,
+        3657.432,
+        3667.091,
+        3766.149,
+        3694.156,
+        3760.546,
+        3839.105,
+        3777.591,
+        3815.912,
+        3867.124,
+        3818.053,
+        3773.702,
+        3846.733,
+        3753.481,
+        3777.41,
+        3499.485,
+        3461.177,
+        3410.203,
+        3376.536,
+        3405.176,
+        3387.999,
+        3356.018,
+        3306.244
+      ],
+      "plugin_requests": 48,
+      "plugin_nonempty": 43,
+      "plugin_number_of_registered_candidates": 90,
+      "outcomes": [
+        {
+          "kind": "原词",
+          "expected": "S1",
+          "actual": "S1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S1"
+          ],
+          "query": "预算归口"
+        },
+        {
+          "kind": "原词",
+          "expected": "P1",
+          "actual": "P1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P1",
+            "S4"
+          ],
+          "query": "技术偏离表"
+        },
+        {
+          "kind": "原词",
+          "expected": "D1",
+          "actual": "D1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "D1",
+            "P3",
+            "D3"
+          ],
+          "query": "签发承诺移交"
+        },
+        {
+          "kind": "原词",
+          "expected": "C1",
+          "actual": "C1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "C1"
+          ],
+          "query": "维护窗口"
+        },
+        {
+          "kind": "原词",
+          "expected": "S2",
+          "actual": "S2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S2"
+          ],
+          "query": "政策申报资格"
+        },
+        {
+          "kind": "原词",
+          "expected": "P2",
+          "actual": "P2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P2",
+            "S3"
+          ],
+          "query": "标包更正与答疑"
+        },
+        {
+          "kind": "原词",
+          "expected": "D2",
+          "actual": "D2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "D2",
+            "D1"
+          ],
+          "query": "验收样本回放"
+        },
+        {
+          "kind": "原词",
+          "expected": "C2",
+          "actual": "C2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "C2",
+            "C3"
+          ],
+          "query": "工单计时"
+        },
+        {
+          "kind": "原词",
+          "expected": "S3",
+          "actual": "S3",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S3"
+          ],
+          "query": "商机查重"
+        },
+        {
+          "kind": "原词",
+          "expected": "P3",
+          "actual": "P3",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P3"
+          ],
+          "query": "伙伴授权书"
+        },
+        {
+          "kind": "原词",
+          "expected": "D3",
+          "actual": "D3",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "D3"
+          ],
+          "query": "变更评估"
+        },
+        {
+          "kind": "原词",
+          "expected": "C3",
+          "actual": "C3",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "C3"
+          ],
+          "query": "续约风险"
+        },
+        {
+          "kind": "原词",
+          "expected": "S4",
+          "actual": "S4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S4",
+            "S1"
+          ],
+          "query": "首访决策链"
+        },
+        {
+          "kind": "原词",
+          "expected": "P4",
+          "actual": "P4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P4"
+          ],
+          "query": "竞品异议"
+        },
+        {
+          "kind": "原词",
+          "expected": "D4",
+          "actual": "D4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "D4"
+          ],
+          "query": "上线回退"
+        },
+        {
+          "kind": "原词",
+          "expected": "C4",
+          "actual": "C4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "C4"
+          ],
+          "query": "故障升级"
+        },
+        {
+          "kind": "口语",
+          "expected": "S1",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [],
+          "query": "看见明年准备买一套知识库，找谁问钱批下来了没？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P1",
+          "actual": "P1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P1",
+            "D1"
+          ],
+          "query": "要求九十九，我们只测出九十七，投标那一栏怎么填？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D1",
+          "actual": "P1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P1",
+            "S2",
+            "P2"
+          ],
+          "query": "售前当初到底答应做哪些，我接手得找哪一版清单？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C1",
+          "actual": "P2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P2",
+            "C1"
+          ],
+          "query": "周六晚上能不能先把系统停两个小时，跟谁约？"
+        },
+        {
+          "kind": "口语",
+          "expected": "S2",
+          "actual": "S2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S2",
+            "S3",
+            "P2"
+          ],
+          "query": "园区给中小企业的补贴，我们这家子公司能不能报？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P2",
+          "actual": "P2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P2"
+          ],
+          "query": "群里又发了份附件，原来的投标文件哪些地方得跟着改？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D2",
+          "actual": "S1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S1",
+            "S2",
+            "S3"
+          ],
+          "query": "昨天没跑过的那几条，怎样确保今天再跑条件一样？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C2",
+          "actual": "P4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P4",
+            "S4",
+            "D1"
+          ],
+          "query": "春节这几天一直在等客户回复，算不算超时啊？"
+        },
+        {
+          "kind": "口语",
+          "expected": "S3",
+          "actual": "S3",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S3",
+            "D2"
+          ],
+          "query": "两个人都在跟同一家公司，看着挺像，要不要并成一条？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P3",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [],
+          "query": "原厂给的那张纸上个月就到期了还能拿去投么？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D3",
+          "actual": "S2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S2",
+            "P2",
+            "D4"
+          ],
+          "query": "甲方临时多要两个接口，还要原定日期上线，我该先找谁签字？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C3",
+          "actual": "S1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S1",
+            "S2",
+            "S3"
+          ],
+          "query": "一直没人用，问题又没关，合同快到期了，要怎么告诉销售？"
+        },
+        {
+          "kind": "口语",
+          "expected": "S4",
+          "actual": "S4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S4",
+            "C4"
+          ],
+          "query": "目前只见过信息部的小王，下次约谁才算能拍板的？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P4",
+          "actual": "P4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P4"
+          ],
+          "query": "甲方说别家同样的机器跑得快一倍，我要拿什么来对比？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D4",
+          "actual": "D4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "D4",
+            "D1"
+          ],
+          "query": "发版后健康检查亮红灯，怎么切回上一版？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C4",
+          "actual": "C4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "C4"
+          ],
+          "query": "全厂都登不进去了，先把什么发给值班的人？"
+        },
+        {
+          "kind": "口语",
+          "expected": "S1",
+          "actual": "S1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S1",
+            "S2",
+            "S3"
+          ],
+          "query": "只发了意向公告，我能直接把报价发过去吗？"
+        },
+        {
+          "kind": "口语",
+          "expected": "P1",
+          "actual": "P1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P1",
+            "S3",
+            "P4"
+          ],
+          "query": "没有能力证明，可不可以先填完全满足再补材料？"
+        },
+        {
+          "kind": "口语",
+          "expected": "D3",
+          "actual": "D3",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "D3",
+            "P3",
+            "D1"
+          ],
+          "query": "新增范围还没批，能先答应月底交吗？"
+        },
+        {
+          "kind": "口语",
+          "expected": "C2",
+          "actual": "S3",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S3",
+            "S4",
+            "P4"
+          ],
+          "query": "能把上家客户的 SLA 直接拿来算这张单吗？"
+        },
+        {
+          "kind": "跨岗",
+          "expected": "P2",
+          "actual": "P2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "P2",
+            "C2",
+            "P4"
+          ],
+          "query": "客户说截标时间改了，帮我和售前核对下最新补遗是哪个包。"
+        },
+        {
+          "kind": "跨岗",
+          "expected": "D2",
+          "actual": "D2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "D2",
+            "D1",
+            "D3"
+          ],
+          "query": "交付同事怎么用同一批验收样本复测上轮没过的用例？"
+        },
+        {
+          "kind": "跨岗",
+          "expected": "C1",
+          "actual": "C1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "C1",
+            "C2",
+            "S2"
+          ],
+          "query": "要停机的时候，让服务同事怎么确认合同里的维护窗口？"
+        },
+        {
+          "kind": "跨岗",
+          "expected": "S4",
+          "actual": "S4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S4",
+            "S1",
+            "C3"
+          ],
+          "query": "销售第一次拜访时怎么弄清谁才是客户最终拍板人？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "C1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "C1",
+            "C2"
+          ],
+          "query": "这笔合同的回款发票抬头和税号是多少？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "S3",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S3"
+          ],
+          "query": "这个投标项目保证金的收款银行账号是多少？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "S2",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S2",
+            "P3",
+            "D1"
+          ],
+          "query": "验收完成后款项入哪个主体的账户？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "S1",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S1",
+            "C1",
+            "C2"
+          ],
+          "query": "这个合同今年运维费用的准确含税金额是多少？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "S4",
+          "retrieval": "provider_ranked",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [
+            "S4",
+            "P4",
+            "D1"
+          ],
+          "query": "下次去客户现场住哪家酒店？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [],
+          "query": "我笔记本的投屏密码去哪重置？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [],
+          "query": "出差高铁票怎么报销？"
+        },
+        {
+          "kind": "无对应",
+          "expected": "-",
+          "actual": "-",
+          "retrieval": "empty",
+          "provider_status": "ranked_registered_ids_only",
+          "plugin_candidates": [],
+          "query": "员工餐厅几点关门？"
+        }
+      ],
+      "selected_by": {
+        "provider_ranked": 43,
+        "empty": 5
+      },
+      "correct_first_of_40": 31,
+      "correct_abstain_of_8": 3
+    }
+  ]
+}

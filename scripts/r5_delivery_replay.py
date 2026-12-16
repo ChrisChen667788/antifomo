@@ -429,10 +429,18 @@ def run(folder, *, browser_fixture: Path | None = None):
         "operations": ["运维范围与负责人", case["environment"], commitment],
     }
     digests = set()
+    preview_checks = {}
     wordfiles = [wordfile]
     for kind, markers in document_checks.items():
         profile_md, doc_digest = export("markdown", kind)
         profile_word, word_digest = export("docx", kind)
+        if os.environ.get("COMMERCIAL_VERIFY_PDF_PREVIEW") == "1":
+            from app.services.commercial_pdf_preview import verify_pdf
+            preview, preview_digest = export("pdf", kind)
+            assert preview_digest == word_digest
+            preview_file = folder / (kind + "-preview.pdf")
+            preview_file.write_bytes(preview)
+            preview_checks[kind] = verify_pdf(preview_file, folder)
         assert doc_digest == word_digest and doc_digest != checksum
         assert export("docx", kind) == (profile_word, word_digest)
         doc = ET.fromstring(ZipFile(BytesIO(profile_word)).read("word/document.xml"))
@@ -578,6 +586,7 @@ def run(folder, *, browser_fixture: Path | None = None):
             "deterministic_docx": True,
             "shared_content": ["rollback", "metric unit", "open issue", "commitment", "digest"],
             "render_tool": "headless LibreOffice",
+            **({"verified_api_pdf": preview_checks} if preview_checks else {}),
             "pdf_text_readback": True,
             "pdf_pages": pages,
             "document_profile_pdf_pages": profile_pages,

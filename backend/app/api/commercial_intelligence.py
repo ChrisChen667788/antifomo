@@ -1,5 +1,5 @@
 from uuid import UUID
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.db.session import get_db
@@ -47,8 +47,27 @@ def revisions(signal_id:UUID,db:Session=Depends(get_db),principal:Principal=Depe
 def feedback(signal_id:UUID,payload:SignalFeedbackCreate,db:Session=Depends(get_db),principal:Principal=Depends(current_principal)):
     return service.feedback(db,principal,signal_id,payload)
 @router.get('/api/intelligence/evidence/{revision_id}')
-def evidence(revision_id:UUID,db:Session=Depends(get_db),principal:Principal=Depends(current_principal)):
-    return service.get_evidence(db,principal,revision_id)
+def evidence(revision_id: UUID, request: Request, response: Response, memory_id: UUID | None = None, lookup_id: UUID | None = None,
+             db: Session = Depends(get_db), principal: Principal = Depends(current_principal)):
+    response.headers["Cache-Control"] = "private, no-store"
+    result = service.get_evidence(db, principal, revision_id)
+    if memory_id is not None:
+        from app.models.commercial_memory_entities import CommercialMemoryRecord
+        from app.schemas.commercial_memory import MemoryScope
+        from app.services.commercial_memory_bridge import CommercialMemoryRuntime, visible_record
+        card = db.get(CommercialMemoryRecord, memory_id, populate_existing=True)
+        if card is None or str(card.space_id) != result["space_id"]:
+            raise HTTPException(404, "Memory source unavailable")
+        scope = MemoryScope(space_id=card.space_id, actor_id=principal.user_id, project_id=card.project_id)
+        runtime = getattr(request.app.state, "commercial_memory_runtime", None) or CommercialMemoryRuntime()
+        record = visible_record(db, runtime.service(scope), scope, principal, memory_id)
+        if not any(ref["resource_type"] == "evidence" and ref["resource_id"] == str(revision_id)
+                   and ref["content_digest"] == result["content_digest"] for ref in record.source_refs):
+            raise HTTPException(404, "Memory source unavailable")
+        if lookup_id is not None:
+            from app.services.commercial_skill_use import trace_read
+            trace_read(db, principal, record, lookup_id)
+    return result
 @router.get('/api/policies')
 def policies(space_id:UUID,db:Session=Depends(get_db),principal:Principal=Depends(current_principal)):
     return service.list_signals(db,principal,space_id,'policy')

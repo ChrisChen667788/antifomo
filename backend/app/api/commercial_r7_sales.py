@@ -1,14 +1,14 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy.orm import Session
 
 from app.api import commercial_advisory as reviews
 from app.db.session import get_db
 from app.models.commercial_playbook import ActionAssignment
 from app.schemas.commercial_r7_sales import CoachingDebrief, Objection, ReviseObjection, RevisionCommand
-from app.services import commercial_r7_sales as sales
+from app.services import commercial_r7_sales as sales, commercial_verification as checks
 from app.services import commercial_playbook as plans
 from app.services import commercial_work_record as records
 from app.services.commercial_business import _opportunity
@@ -124,3 +124,17 @@ def acknowledge(oid: UUID, rid: UUID, cmd: RevisionCommand, db: DB, actor: Actor
         create_data=apply,
     )
     return reviews.readable(db, actor, opp, row)
+
+
+@router.get("/verifications")
+def verifications(oid: UUID, db: DB, actor: Actor, response: Response):
+    response.headers["Cache-Control"] = "private, no-store"
+    opp = _opportunity(db, actor, oid, "reviewer")
+    return {"items":[checks.view(db, actor, opp, item) for item in
+        records.documents(db, actor, opp.space_id, checks.KIND, oid)]}
+
+
+@router.post("/verifications")
+def verify_capability(oid: UUID, cmd: checks.Verification, db: DB, actor: Actor, response: Response):
+    response.headers["Cache-Control"] = "private, no-store"
+    return checks.save(db, actor, _opportunity(db, actor, oid, "reviewer"), cmd)

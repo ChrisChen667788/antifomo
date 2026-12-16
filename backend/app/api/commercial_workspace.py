@@ -1,5 +1,5 @@
 from uuid import UUID
-from fastapi import APIRouter, Depends, Request, HTTPException, Query
+from fastapi import APIRouter, Depends, Request, Response, HTTPException, Query
 from sqlalchemy import select, tuple_
 from sqlalchemy.orm import Session
 from app.db.session import get_db
@@ -96,6 +96,16 @@ def reviews(space_id: UUID, db: Session = Depends(get_db), principal: Principal 
 @router.post("/api/reviews", status_code=201)
 def new_review(payload: ReviewCreate, db: Session = Depends(get_db), principal: Principal = Depends(current_principal)):
     return service.create_review(db, principal, payload)
+
+
+@router.get("/api/reviews/{review_id}/experience")
+def review_experience(review_id: UUID, request: Request, response: Response, db: Session = Depends(get_db),
+                      principal: Principal = Depends(current_principal)):
+    from app.services.commercial_memory_bridge import review_experience as read_experience
+
+    response.headers["Cache-Control"] = "private, no-store"
+    runtime = getattr(request.app.state, "commercial_memory_runtime", None)
+    return read_experience(db, principal, review_id, getattr(runtime, "source_guard", None))
 
 
 @router.post("/api/reviews/{review_id}/decision")

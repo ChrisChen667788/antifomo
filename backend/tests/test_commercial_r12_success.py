@@ -419,27 +419,11 @@ def test_success_links_only_independently_verified_delivery_results(roles):  # n
         )
         rev = receipt["revision"]
 
+        return receipt["data"]
+
+    from r15_contract_lot import accept_lot
     today = business_date()
-    step(
-        "editor", "protocol", population="接口全检", sample_size=1, minimum_percent=100
-    )
-    step("delivery", "sample", tested=1, passed=1, proof="隔离记录")
-    step("delivery", "seal")
-    step(
-        "admin",
-        "receipt",
-        contact="模拟客户代表",
-        received_on=str(today),
-        file_hash="a" * 64,
-        locator="模拟档案",
-        note="隔离回执",
-        decision="accepted",
-    )
-    step("editor", "verify_receipt", file_hash="a" * 64, finding="人工对照")
-    step(
-        "delivery", "drill", rollback_steps="回切备份", result="ready", proof="演练回执"
-    )
-    step("service", "takeover", runbook="值守清单")
+    accept_lot(roles, step)
     step(
         "delivery",
         "outcome",

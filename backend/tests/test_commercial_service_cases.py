@@ -451,6 +451,10 @@ def test_crm_read_only_conflict_and_unknown_reconciliation(service_basis, monkey
     assert row["data"]["crm"]["conflict"] is True and row["data"]["state"] == "waiting"
 
     class Adapter:
+        system="fixture"
+        environment="loopback"
+        conditional_update=True
+        request_lookup=True
         writes = 0
         enabled = True
 
@@ -459,13 +463,14 @@ def test_crm_read_only_conflict_and_unknown_reconciliation(service_basis, monkey
 
         def write(self, **kwargs):
             self.writes += 1
+            self.sent=kwargs
             raise TimeoutError()
 
         def lookup(self, **kwargs):
             return {
                 "request_id": kwargs["request_id"],
                 "status": "applied",
-                "receipt_id": "synthetic-ledger-1",
+                "receipt_id": "synthetic-ledger-1", **self.sent,
             }
 
     adapter = Adapter()

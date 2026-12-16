@@ -1,0 +1,23 @@
+{
+  "scope": "fresh isolated synthetic cube",
+  "cube": "offline-c1187caa-1fd0-4232-8db0-03b5623e920a",
+  "source_record_id": "9939211c-611b-4716-8419-e011e144e41f",
+  "marker": "LANTERN-ADDD023C",
+  "input": "Synthetic procurement: the Lantern supplier needs a delivery signoff witness. Its acceptance evidence code is LANTERN-ADDD023C.",
+  "binding_timeout_seconds": 60.0,
+  "health": {
+    "status": "healthy",
+    "service": "memos",
+    "version": "1.0.1"
+  },
+  "calls": [
+    {
+      "path": "/product/add",
+      "code": 200,
+      "wall_seconds": 23.307,
+      "records": []
+    }
+  ],
+  "error_type": "MemoryBoundaryError",
+  "error": "invalid_provider_receipt"
+}

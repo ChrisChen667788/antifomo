@@ -1,5 +1,6 @@
 "use client";
 
+import {SourceHealth,type SourceStatus} from "./source-health";
 import { useEffect, useState } from "react";
 import { post, useAuthorizedRead } from "./r8-radar-ui";
 import { SafeSourceLink } from "./source-link";
@@ -47,6 +48,7 @@ type Round = {
 type Vote = "relevant" | "irrelevant" | "uncertain";
 type Rate = { numerator: number; denominator: number; ratio: number | null };
 type Detail = Row & {
+  health?: SourceStatus[];
   scope?: Record<string, string[]>;
   track_revision: number;
   next_due_at: string | null;
@@ -159,6 +161,7 @@ function Cycle({ root, ...props }: IntelligenceProps & { root: string }) {
             · {label(current.status)}
             {current.reason && " · " + label(current.reason)}
           </p>
+          {!!current.health?.length && <SourceHealth rows={current.health} />}
           {current.scope && (
             <dl className="grid gap-1 text-sm">
               {Object.entries({

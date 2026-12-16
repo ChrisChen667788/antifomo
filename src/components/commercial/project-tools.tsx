@@ -18,6 +18,9 @@ import { R7ServicePanel } from "./r7-service-panel";
 import { ProjectReview } from "./project-review";
 import { ProjectLibrary } from "./project-library";
 import { ProjectPlaybook } from "./project-playbook";
+import { OpportunityFirstVisit, VisitCardEvidence } from "./opportunity-first-visit";
+import { FirstVisitSheet } from "./first-visit-sheet";
+import { Disclosure } from "./r8-radar-ui";
 import { ProjectMeetings, ProjectBidDecision } from "./project-meetings";
 import { buttonClass, secondaryClass } from "./ui";
 import { useWorkspaceNavigation } from "./workspace-navigation";
@@ -47,6 +50,7 @@ const groups = [
 
 const sections = [
   { id: "plan", group: "overview", label: "六卡与行动" },
+  { id: "firstVisit", group: "presales", label: "商机首访单" },
   { id: "meetings", group: "presales", label: "拜访准备与记录" },
   { id: "decision", group: "presales", label: "投标决策" },
   { id: "library", group: "history", label: "资料与引用" },
@@ -86,7 +90,7 @@ export function ProjectTools(props: ProjectProps) {
     !nestedTool ||
     nestedTool === requested?.id ||
     (nestedTool === "service" && requested?.id === "fulfillment") ||
-    (nestedTool === "bid" && requested?.id === "coaching");
+    (nestedTool === "bid" && (requested?.id === "coaching" || (requested?.id === "firstVisit" && !!route.rowId)));
   const invalid = Boolean(
     modern &&
     ((requested && requested.group !== group) ||
@@ -97,6 +101,7 @@ export function ProjectTools(props: ProjectProps) {
   const defaultTools: Record<string, string> = { presales: "bid", delivery: "delivery" };
   const section = modern ? (requested?.id ?? defaultTools[group] ?? "") : legacyTool;
   const clearTarget = {
+    verificationId: undefined,
     assignmentId: undefined,
     caseId: undefined,
     bidId: undefined,
@@ -167,6 +172,12 @@ export function ProjectTools(props: ProjectProps) {
               </div>
             </details>
           </div>
+          {!invalid && ((group === "overview" && !section) || (section === "bid" && route.bidId && route.rowId)) && (
+            <button type="button" className={buttonClass} data-return-focus="first-visit-direct" onClick={() =>
+              go({section:"presales", tool:"firstVisit", ...clearTarget, ...(route.bidId && route.rowId ? {bidId:route.bidId, rowId:route.rowId} : {})})}>
+              {route.bidId && route.rowId ? "填写本包首访单" : "填写商机首访单"}
+            </button>
+          )}
           {invalid ? (
             <p className="cu-panel" role="status">
               该对象与当前分区不匹配。请选择上方分区重新查看。
@@ -202,6 +213,8 @@ export function ProjectTools(props: ProjectProps) {
           {section === "memory" && (
             <MemoryPanel
               {...props}
+              key={props.opportunity.id + ":" + props.opportunity.signal_id}
+              primarySignalId={props.opportunity.signal_id}
               api={scopedMemory}
               intelligenceApi={intelligenceApi}
               workspaceApi={commercialApi}
@@ -220,6 +233,10 @@ export function ProjectTools(props: ProjectProps) {
           {(section === "review" || section === "coaching") && <ProjectReview {...props} />}
           {section === "library" && <ProjectLibrary {...props} />}
           {section === "plan" && <ProjectPlaybook {...props} />}
+          {section === "firstVisit" && (route.bidId && route.rowId ? <>
+            <FirstVisitSheet key={[props.token,props.opportunity.id,route.bidId,route.rowId].join("/")} {...props} bidId={route.bidId} rowId={route.rowId}/>
+            <Disclosure title="六卡与行动依据"><VisitCardEvidence {...props}/></Disclosure>
+          </> : <OpportunityFirstVisit key={[props.token,props.opportunity.id,props.persona].join("/")} {...props}/>)}
           {section === "meetings" && <ProjectMeetings {...props} />}
           {section === "decision" && <ProjectBidDecision {...props} />}
         </>

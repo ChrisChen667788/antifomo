@@ -18,6 +18,11 @@ export const caseStates: Record<string, string> = {
 export const caseActions: Record<string, string> = {
   open: "受理",
   assign: "分派",
+  accept_shift: "接班核对",
+  return_shift: "退回补证",
+  link_contract: "补录登记合同",
+  amend_terms: "补充条款重算",
+  approve_pause: "核对暂停批复",
   respond: "首次响应",
   note: "回访记录",
   wait: "等待客户",
@@ -84,12 +89,58 @@ export interface CrmState {
     settled_via?: "write" | "lookup";
     receipt_id_complete?: boolean;
     proposer?: string;
+    approver?: string;
+    protocol?: number;
+    complete_lookup?: boolean;
+    external_revision?: string;
+    approved_revision?: number;
+    local_revision?: number;
+    old_value?:string;
+    costs?: { net_seconds?:number|null };
+    remote_conflict?: { current_revision?:string; current_status?:string };
     last_lookup?: { status: "matched" | "unverified" };
     value?: string;
     receipt_id?: string;
   };
 }
+export interface CaseInterval {
+  start: string;
+  end: string;
+  reason: string;
+  calendar_rev: number | null;
+  charged_seconds: number;
+  response_seconds: number;
+}
+export interface ClockVersion {
+  as_of: string;
+  charged_minutes: number;
+  terms_digest: string;
+  due_at: string | null;
+  segments: CaseInterval[];
+}
 export interface ServiceData {
+  clock_revisions?: {case_revision:number;effective_at:string;original:ClockVersion;updated:ClockVersion;delta_minutes:number}[];
+  clock_alerts?: {key:string;kind:string;threshold_minutes:number;deadline:string;at:string}[];
+  temporary_owner_id?: string;
+  proof_owner_id?: string;
+  contract_origin?: "registered" | "manual" | "absent";
+  contract_terms?: { opens: string; closes: string; calendar: string; pause_rule?: string };
+  shift?: {
+    receiver_id: string;
+    case_revision: number;
+    received: boolean;
+    readback: {
+      lot: {id:string;revision:number};
+      contact: string;
+      waiting_for: string;
+      escalation: string;
+      window_start: string;
+      window_end: string;
+      first_inspection: string;
+      observe_until: string;
+      next_visit_at: string;
+    };
+  };
   title: string;
   impact: string;
   state: string;
@@ -112,6 +163,7 @@ export interface ServiceData {
   pause_while_waiting: boolean;
   events: {
     action: string;
+    wait_target?: string;
     at: string;
     state: string;
     note: string;
@@ -126,14 +178,27 @@ export type ServiceCase = ProjectRecord<ServiceData> & {
   opportunity_id: string;
   opportunity_title: string;
   next_visit_status?: string | null;
+  handover?: {
+    state: "pending" | "accepted";
+    can_promise: boolean;
+    missing: string[];
+    on_duty: string;
+  };
   baseline: {
     title: string;
     item: string;
     acceptance: string;
     revision: number;
     digest: string;
+    open_issues?: { item_id:string; title:string; status:string; owner_id:string }[];
   };
   clocks: {
+    segments?: CaseInterval[];
+    charged_minutes?: number;
+    due_at?: string | null;
+    response_due_at?: string | null;
+    pending_review?: boolean;
+    paused?: boolean;
     work_minutes: number;
     verification_minutes: number;
     waiting_minutes: number;
@@ -171,6 +236,11 @@ export const casesApi = {
               ...(options.cursor ? { cursor: options.cursor } : {}),
             })
           : ""),
+      token,
+    ),
+  eventResult: (token: string, oid: string, cid: string, requestId: string) =>
+    commercialRequest<{status:"committed" | "not_submitted" | "unknown"; revision?:number}>(
+      casesPath(oid) + "/" + encodeURIComponent(cid) + "/event-result/" + encodeURIComponent(requestId),
       token,
     ),
   read: (token: string, oid: string, cid: string) =>

@@ -1,8 +1,9 @@
 "use client";
+import { CommitmentTrace } from "./commitment-trace";
 import { DeliveryControl } from "./r9-delivery-control";
 import { TeamWork } from "./r8-team-work";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { commercialRequest } from "@/lib/api/commercial";
+import { CommercialApiError, commercialRequest } from "@/lib/api/commercial";
 import {
   caseStates,
   serviceDuration,
@@ -16,6 +17,7 @@ import { ProjectForm } from "./project-form";
 import { ServiceContracts, type ContractPin } from "./service-contract-rules";
 import { useReturnState, useWorkspaceNavigation } from "./workspace-navigation";
 import { CaseClock } from "./service-queue";
+import { CaseShift } from "./service-shift";
 import { CaseEvents } from "./service-case-events";
 import { CaseCrm, CaseExpansions, CaseReviews } from "./service-case-followup";
 import {
@@ -69,45 +71,74 @@ function ServiceWorkspace(props: ProjectProps & { initialCaseId?: string }) {
     [crmEnabled, setCrmEnabled] = useState(false);
   const base = projectPath(o.id);
   const projectOnly = filter === "project";
-  const load = useCallback(async () => {
+  const [locked,setLocked]=useState(false);
+  const lastRead=useRef(0);
+  const invalidate=useCallback(()=>{generation.current++},[]);
+  const blocked=useRef(false);
+  const mask=useCallback(()=>{
+    generation.current++;
+    blocked.current=true;
+    setLocked(true);
+    setFreeze("");
+    setVisibleScope([]);
+    setReviewTransfer("");
+    setContract(null);
+  },[]);
+  const load = useCallback(async (quiet=false) => {
+    if(!navigator.onLine||document.hidden){mask();return;}
     const stamp = ++generation.current;
-    const res = await perform(() =>
-      Promise.all([
-        projectOnly
-          ? casesApi.list(token, o.id)
-          : casesApi.queue(token, space.space_id),
-        commercialRequest<{ items: Delivery[] }>(
-          base + "/delivery-projects",
-          token,
-        ),
-      ]),
-    );
-    if (stamp !== generation.current) return;
-    if (res) {
+    const started=Date.now();
+    const request=()=>Promise.all([
+        projectOnly ? casesApi.list(token, o.id) : casesApi.queue(token, space.space_id),
+        commercialRequest<{items:Delivery[]}>(base+"/delivery-projects",token),
+    ]);
+    try {
+      const res=quiet?{value:await request()}:await perform(request);
+      if(stamp!==generation.current)return;
+      if(!res||Date.now()-started>22000||!navigator.onLine||document.visibilityState==="hidden"){
+        mask();
+        if(!res){setItems([]);setProjects([]);}
+        return;
+      }
+      lastRead.current=started;
+      blocked.current=false;
       setItems(res.value[0].items);
       setProjects(res.value[1].items);
       setCrmEnabled(res.value[0].crm_write_enabled);
-    } else {
-      setItems([]);
-      setProjects([]);
+      setLocked(false);
+    } catch(error) {
+      if(stamp!==generation.current)return;
+      mask();
+      if(error instanceof CommercialApiError && [401,403,404,410].includes(error.status)){
+        setItems([]);setProjects([]);
+      }
     }
-  }, [perform, token, o.id, space.space_id, base, projectOnly]);
+  }, [perform, token, o.id, space.space_id, base, projectOnly, mask]);
   useEffect(() => {
     let active = true;
-    void Promise.resolve().then(() => {
-      if (active) return load();
-    });
-    const refreshWhenVisible = () => {
-      if (document.visibilityState === "visible") void load();
-    };
-    window.addEventListener("focus", refreshWhenVisible);
-    document.addEventListener("visibilitychange", refreshWhenVisible);
+    lastRead.current=Date.now();
+    void Promise.resolve().then(() => { if (active) return load(); });
+    const refresh=()=>{if(active)void load(true);};
+    const visible=()=>document.visibilityState==="visible"?refresh():mask();
+    const timer=window.setInterval(refresh,17000);
+    const deadline=window.setInterval(()=>{if(!blocked.current&&Date.now()-lastRead.current>=23000)mask();},1000);
+    window.addEventListener("focus",refresh);
+    window.addEventListener("online",refresh);
+    window.addEventListener("offline",mask);
+    window.addEventListener("pagehide",mask);
+    window.addEventListener("pageshow",refresh);
+    document.addEventListener("visibilitychange",visible);
     return () => {
-      active = false;
-      window.removeEventListener("focus", refreshWhenVisible);
-      document.removeEventListener("visibilitychange", refreshWhenVisible);
+      active=false;invalidate();
+      window.clearInterval(timer);window.clearInterval(deadline);
+      window.removeEventListener("focus",refresh);
+      window.removeEventListener("online",refresh);
+      window.removeEventListener("offline",mask);
+      window.removeEventListener("pagehide",mask);
+      window.removeEventListener("pageshow",refresh);
+      document.removeEventListener("visibilitychange",visible);
     };
-  }, [load]);
+  }, [load,mask,invalidate]);
   useEffect(() => {
     if (!freeze) return;
     let current = true;
@@ -174,7 +205,7 @@ function ServiceWorkspace(props: ProjectProps & { initialCaseId?: string }) {
         idempotency_key: idem({ oid: o.id, ...body }),
       }),
     );
-    if (res) {
+    if (res && !blocked.current) {
       generation.current++;
       setItems((prev) => [
         res.value,
@@ -192,10 +223,10 @@ function ServiceWorkspace(props: ProjectProps & { initialCaseId?: string }) {
     const res = await perform(() =>
       casesApi.save(token, row.opportunity_id, "/" + row.id + "/" + endpoint, {
         ...body,
-        idempotency_key: idem({ case: row.id, endpoint, ...body }),
+        idempotency_key: typeof data.idempotency_key==="string" ? data.idempotency_key : idem({ case: row.id, endpoint, ...body }),
       }),
     );
-    if (res) {
+    if (res && !blocked.current) {
       generation.current++;
       setItems((prev) =>
         prev.map((i) => (i.id === res.value.id ? res.value : i)),
@@ -207,6 +238,7 @@ function ServiceWorkspace(props: ProjectProps & { initialCaseId?: string }) {
   const detail = { ...props, busy, save, reload: load };
   return (
     <Panel title="工单与回访">
+      {locked ? <div role="status"><p>连接或授权待核，工单内容已隐藏。</p><button type="button" className={secondaryClass} onClick={()=>void load(true)}>重试连接</button></div>:<>
       <TeamWork {...props} domain="renewal" />
       <DeliveryControl {...props} domain="recurrence" openCase={(id) => {
         setFilter("project");
@@ -351,8 +383,10 @@ function ServiceWorkspace(props: ProjectProps & { initialCaseId?: string }) {
       ) : (
         <p>当前队列暂无工单。</p>
       )}
+      </>}
       {row && (
-        <div key={row.id} className="mt-4 space-y-4">
+        <div key={row.id} className="mt-4 min-w-0 space-y-4 [overflow-wrap:anywhere]">
+          {!locked&&<>
           <header>
             <h3 className="font-semibold">
               {row.data.title} · {caseStates[row.data.state]}
@@ -424,8 +458,11 @@ function ServiceWorkspace(props: ProjectProps & { initialCaseId?: string }) {
               查看合同履约
             </button>
           )}
-          <CaseEvents {...detail} row={row} />
-          {writable ? (
+          <CommitmentTrace auth={props} oid={row.opportunity_id} cid={row.id} revision={row.revision}/>
+          <CaseShift {...detail} row={row} />
+          </>}
+          <CaseEvents {...detail} row={row} locked={locked} />
+          {!locked&&(writable ? (
             <>
               <CaseReviews
                 {...detail}
@@ -452,7 +489,7 @@ function ServiceWorkspace(props: ProjectProps & { initialCaseId?: string }) {
                   <p>适用条件 · {r.conditions}</p>
                 </article>
               ))
-          )}
+          ))}
         </div>
       )}
     </Panel>

@@ -8,9 +8,9 @@ Anti-FOMO 帮助企业 AI、软件和数字化转型团队跟进一笔项目，�
 
 [播放 83 秒中文讲解](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/film.mp4) · [下载高清 MP4](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/handoff-film/film.mp4) · [20 秒横版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/teaser.mp4) · [20 秒竖版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/vertical.mp4) · [中文字幕](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/handoff-film/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/handoff-film/en.vtt)
 
-**本地 2.156.2 实机预览**　从一份权限审计报告看四个岗位如何协作。影片与下方新版动图使用虚构项目和隔离数据，抽验、履约数字均为演练记录。本次只更新宣传物料，公开源码仍为商业工作台 2.126 和经典版 2.46.2。[分镜、六张动图与原始截图](./docs/media/handoff-film/README.md)
+**本地 2.156.2 实机预览**　从一份权限审计报告看四个岗位如何协作。影片与下方新版动图使用虚构项目和隔离数据，抽验、履约数字均为演练记录。[分镜、六张动图与原始截图](./docs/media/handoff-film/README.md)
 
-**公开商业工作台 2.126**　可从 `commercial-workbench` 分支安装。[逐版功能与验收](./docs/r12/README.md) · [经典版 2.46.2 首页](https://github.com/ChrisChen667788/antifomo)
+**商业工作台 2.163.3**　从 `commercial-workbench` 分支安装。销售能看哪些公告值得核实、每条线索需要多少复核成本。售前可一次登记缺证并派工，交付可用日常问法查项目经验。[本版操作与验收](./docs/r16/2.163.3/README.md) · [经典版 2.46.2 首页](https://github.com/ChrisChen667788/antifomo)
 
 ## 一条采购公告，四个岗位怎么接
 
@@ -53,9 +53,13 @@ Anti-FOMO 帮助企业 AI、软件和数字化转型团队跟进一笔项目，�
 
 - **找资料。** 监测任务按登记的栏目范围、主题规则和采集预算读原文，保存链接、修订和进度。更正可回到原项目，负责人知道该重看哪一包。持续采集需要运行连接同一数据库的 worker。
 - **准备会谈和应标。** 配置研究模型后，LangGraph 编排资料研究与草稿生成。岗位建议也有固定的本地取证工具，可定位原段、提出核查问题。业务人员决定是否采纳；标包候选规则和报告建议都需要复核。
-- **让下一岗能接手。** Next.js 提供岗位视图，FastAPI 与 SQL 保存来源、材料修订、责任和办理回执。读取引文、签发、导出时按当前权限校验。MemOS / Memmy 是可选记忆适配器，用于个人召回和经审阅的共享经验。[技术与功能边界](./docs/current-product-status.md) · [岗位建议的执行过程](./docs/r8/materials.md)
+- **让下一岗能接手。** Next.js 提供岗位视图，FastAPI 与 SQL 保存来源、材料修订、责任和办理回执。读取引文、签发、导出时按当前权限校验。团队可选用自托管 MemOS 召回已审阅的项目经验，个人工作上下文可单独选用 Memmy。[技术与功能边界](./docs/current-product-status.md) · [岗位建议的执行过程](./docs/r8/materials.md)
 
 ## 实测能说明什么
+
+**2.163.3**　[售前补件演练](./docs/r16/2.163.3-presales/README.md)中，登记同一缺口并派工由 10 步减到 5 步。[岗位检索测评](./docs/r16/2.163.3-search/field.md)分开列出未见新题和修复后回放。[公开商机实测](./docs/r16/2.163.3-radar/README.md)共读到 249 篇去重原文，双订阅回放有 21 条进入复核，其中 18 条值得跟进、2 条误报、1 条待补附件。工时采用模拟假设，尚未验证成交率和真人节省时间。
+
+### 2.126 历史记录
 
 2026 年 12 月 2 日，一次深圳市医保局政府采购栏目试搜中，工作台首轮读到两份公告；到下一轮，独立 worker 从保存的位置又读到两份。四份中有一条数智化平台设计咨询询价进入待评估队列，同批监理项目被标题排除词筛掉。两轮结束仍有 11 个链接待扫。销售打开原文即可核对设计咨询预算上限 20.12 万元、报价截止 12 月 9 日 23:59，再判断是否跟进；这组样本还无法估计全站召回率、成单率或新人节省的时间。[采购人原始公告](https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13092187.html) · [采集与回归口径](./docs/media/commercial-team-r12/evidence.md)
 
@@ -78,5 +82,11 @@ npm ci
 按团队指南迁移数据库、建立空间，分别创建销售、售前、交付账号，再启动前后端。访问 `http://127.0.0.1:3010/commercial`。首次试用可从一份合成公告开始，让销售登记，售前引用条款，交付从自己的账号接收材料。[完整启动命令](./docs/r5/team-quickstart.md) · [模型与后端配置](./backend/README.md)
 
 [带教与会审](./docs/r7/README.md) · [赛道订阅与岗位移交](./docs/r10/releases/README.md) · [商机跟进与交付抽验](./docs/r11/README.md) · [连续采集与 worker](./docs/r10/track-worker.md) · [响应编审](./docs/r12/bid.md) · [已签发样本](./docs/r12/acceptance/response-example.md) · [客户成功与续约](./docs/r12/success.md)
+
+## 开源致谢
+
+**默认只查本地。** 不安装 MemOS 也能办理商机、审批岗位技能卡、移交和处理工单。新人可以查本项目已审步骤、停止条件和原件。外部召回须单独授权，故障回退到本地。详见[断网与故障演练](./docs/r15/outage/README.md)、[组织经验继承实测](./docs/r15/README.md)和[2.134–2.156 开发计划](./docs/r15/roadmap.md)。可下载[离线看板](./docs/r15/plan/index.html)或[46 项任务表](./docs/r15/plan/backlog.csv)。
+
+感谢 **MemTensor/MemOS** 的维护者和开源社区贡献者。Anti-FOMO 的可选项目记忆适配器使用 MemOS 自托管 Product API，写入已批准的经验并检索匹配记录。MemOS 本地插件也为我们评估岗位技能复用提供了源码参考。团队可以把销售、售前、交付和服务的做法整理成技能卡，让新人看到办理步骤、何时应停下来核实、该交给下一岗什么，以及复核这些做法的来源。[MemOS 开源项目](https://github.com/MemTensor/MemOS) · [接入方案与实测](./docs/r13/memos/README.md)
 
 [贡献指南](./CONTRIBUTING.zh-CN.md) · [安全反馈](./SECURITY.md) · [GitHub 源码](https://github.com/ChrisChen667788/antifomo) · [ModelScope 镜像](https://modelscope.cn/models/haozi667788/antifomo)

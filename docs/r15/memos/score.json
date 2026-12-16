@@ -1,0 +1,133 @@
+{
+  "synthetic": true,
+  "production_approval": false,
+  "release_list_blocked": [
+    "private",
+    "cross_tenant",
+    "revoked",
+    "unreviewed",
+    "changed_revision"
+  ],
+  "scores": {
+    "cosine": {
+      "n_positive": 8,
+      "first": 5,
+      "first_three": 6,
+      "n_negative": 2,
+      "unanswered_with_candidates": 2,
+      "first_ids": [
+        "SA",
+        "SA",
+        "PA",
+        "PB",
+        "SA",
+        "DB",
+        "SB",
+        "CB",
+        "SB",
+        "PA"
+      ]
+    },
+    "skill": {
+      "n_positive": 8,
+      "first": 5,
+      "first_three": 8,
+      "n_negative": 2,
+      "unanswered_with_candidates": 2,
+      "first_ids": [
+        "SA",
+        "SA",
+        "PA",
+        "PB",
+        "SA",
+        "DB",
+        "SA",
+        "CB",
+        "SB",
+        "PA"
+      ]
+    },
+    "three_tiers": {
+      "n_positive": 8,
+      "first": 5,
+      "first_three": 7,
+      "n_negative": 2,
+      "unanswered_with_candidates": 2,
+      "first_ids": [
+        "SA",
+        "SA",
+        "PA",
+        "PB",
+        "SA",
+        "DB",
+        "SA",
+        "CB",
+        "SB",
+        "PA"
+      ]
+    },
+    "filtered": {
+      "n_positive": 8,
+      "first": 6,
+      "first_three": 6,
+      "n_negative": 2,
+      "unanswered_with_candidates": 2,
+      "first_ids": [
+        "SA",
+        "SA",
+        "PA",
+        "PB",
+        "DA",
+        "DB",
+        "SA",
+        "CB",
+        "SB",
+        "DB"
+      ]
+    }
+  },
+  "drafts": {
+    "l2": {
+      "decision": "hold",
+      "reasons": [
+        "single_episode_only"
+      ]
+    },
+    "l3": {
+      "decision": "hold",
+      "reasons": [
+        "unverified_environment",
+        "unverified_inference",
+        "unverified_constraints"
+      ]
+    },
+    "skill": {
+      "decision": "needs_human_review",
+      "reasons": []
+    }
+  },
+  "model_calls": 13,
+  "successful_calls": 13,
+  "feedback": [
+    {
+      "skill": "SA",
+      "passed": true,
+      "before": 0.8,
+      "after": 0.9,
+      "policy_type": "success_pattern",
+      "eligible_for_skill": true,
+      "created": true,
+      "retrieved_eta": 0.9
+    },
+    {
+      "skill": "CA",
+      "passed": false,
+      "before": 0.8,
+      "after": 0.4,
+      "policy_type": "failure_avoidance",
+      "eligible_for_skill": false,
+      "created": true,
+      "retrieved_eta": 0.4
+    }
+  ]
+}

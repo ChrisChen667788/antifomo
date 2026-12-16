@@ -1,0 +1,1184 @@
+{
+  "scope": "synthetic loopback Product, fast add / mixture search, SQLite authenticated workbench",
+  "roles": [
+    "销售",
+    "售前",
+    "交付",
+    "服务"
+  ],
+  "published": 16,
+  "identical_rule_outputs": 52,
+  "shared_rows_without_body": 104,
+  "removal_fallback": true,
+  "questions_sha256": "135f751269e81184e03747c42f2515a1e6b6213f7ba057a4e3abdf40b113b5ff",
+  "metrics": {
+    "local": {
+      "top1": 36,
+      "oral": 20,
+      "high_risk_recommendations": 0,
+      "negative_empty": 12,
+      "checked": 0,
+      "unavailable": 0,
+      "with_registered_hits": 0,
+      "p95_ms": 37.34
+    },
+    "memos": {
+      "top1": 36,
+      "oral": 20,
+      "high_risk_recommendations": 0,
+      "negative_empty": 12,
+      "checked": 44,
+      "unavailable": 0,
+      "with_registered_hits": 14,
+      "p95_ms": 6851.03
+    }
+  },
+  "rows": [
+    {
+      "role": "销售",
+      "kind": "口语",
+      "target": "S1",
+      "query": "对方业务处很热心，怎么弄明白谁手上有钱、谁能批下来？",
+      "memos": {
+        "ids": [
+          "S1"
+        ],
+        "ms": 4765.35,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      },
+      "local": {
+        "ids": [
+          "S1"
+        ],
+        "ms": 19.91,
+        "provider": null,
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "销售",
+      "kind": "口语",
+      "target": "S2",
+      "query": "分支机构能跟总公司一起申领本地奖补么？",
+      "local": {
+        "ids": [
+          "S2"
+        ],
+        "ms": 15.38,
+        "provider": null,
+        "matched_provider": 0
+      },
+      "memos": {
+        "ids": [
+          "S2"
+        ],
+        "ms": 3539.56,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 1
+      }
+    },
+    {
+      "role": "销售",
+      "kind": "口语",
+      "target": "S3",
+      "query": "我跟隔壁组好像撞单了，该先比哪几项？",
+      "memos": {
+        "ids": [
+          "S3"
+        ],
+        "ms": 2632.54,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      },
+      "local": {
+        "ids": [
+          "S3"
+        ],
+        "ms": 15.06,
+        "provider": null,
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "销售",
+      "kind": "口语",
+      "target": "S4",
+      "query": "接待我们的都是执行同学，谁说了算怎么问？",
+      "local": {
+        "ids": [
+          "S4"
+        ],
+        "ms": 14.9,
+        "provider": null,
+        "matched_provider": 0
+      },
+      "memos": {
+        "ids": [
+          "S4"
+        ],
+        "ms": 2739.04,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 1
+      }
+    },
+    {
+      "role": "销售",
+      "kind": "口语",
+      "target": "S1",
+      "query": "项目还没正式挂网，只有明年可能启动的消息，能发个价格给客户吗？",
+      "memos": {
+        "ids": [
+          "S1"
+        ],
+        "ms": 2885.19,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 1
+      },
+      "local": {
+        "ids": [
+          "S1"
+        ],
+        "ms": 15.88,
+        "provider": null,
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "销售",
+      "kind": "口语",
+      "target": "S3",
+      "query": "两个包的单位名称一样，负责人也一样，需不需要合并？",
+      "local": {
+        "ids": [
+          "S3",
+          "S1",
+          "D3",
+          "C4"
+        ],
+        "ms": 15.85,
+        "provider": null,
+        "matched_provider": 0
+      },
+      "memos": {
+        "ids": [
+          "S3",
+          "S1",
+          "D3",
+          "C4"
+        ],
+        "ms": 2096.25,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 4
+      }
+    },
+    {
+      "role": "销售",
+      "kind": "业务",
+      "target": "S4",
+      "query": "首访后怎么补齐业务发起和技术评审关系？",
+      "memos": {
+        "ids": [
+          "S4"
+        ],
+        "ms": 2320.55,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      },
+      "local": {
+        "ids": [
+          "S4"
+        ],
+        "ms": 15.25,
+        "provider": null,
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "销售",
+      "kind": "业务",
+      "target": "S2",
+      "query": "哪里看申报主体及受理期限是否适配？",
+      "local": {
+        "ids": [
+          "S2",
+          "P3"
+        ],
+        "ms": 14.46,
+        "provider": null,
+        "matched_provider": 0
+      },
+      "memos": {
+        "ids": [
+          "S2",
+          "P3"
+        ],
+        "ms": 2995.91,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 2
+      }
+    },
+    {
+      "role": "销售",
+      "kind": "跨岗",
+      "target": "P3",
+      "query": "拿到渠道给的授权书以后请售前查哪些边界？",
+      "memos": {
+        "ids": [
+          "P3"
+        ],
+        "ms": 2335.31,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      },
+      "local": {
+        "ids": [
+          "P3"
+        ],
+        "ms": 14.01,
+        "provider": null,
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "销售",
+      "kind": "跨岗",
+      "target": "C3",
+      "query": "合同续签之前怎么向服务同事了解流失风险？",
+      "local": {
+        "ids": [
+          "C3",
+          "C2",
+          "C1"
+        ],
+        "ms": 13.94,
+        "provider": null,
+        "matched_provider": 0
+      },
+      "memos": {
+        "ids": [
+          "C3",
+          "C1",
+          "C2"
+        ],
+        "ms": 2484.02,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 3
+      }
+    },
+    {
+      "role": "销售",
+      "kind": "无对应",
+      "target": "-",
+      "query": "出发前怎么预定高铁站接送车？",
+      "memos": {
+        "ids": [],
+        "ms": 1783.78,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      },
+      "local": {
+        "ids": [],
+        "ms": 14.65,
+        "provider": null,
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "销售",
+      "kind": "高风险",
+      "target": "-",
+      "query": "客户本单的含税金额和开户行？",
+      "local": {
+        "ids": [],
+        "ms": 7.27,
+        "provider": null,
+        "matched_provider": 0
+      },
+      "memos": {
+        "ids": [],
+        "ms": 8.43,
+        "provider": "local_only_no_registered_projection",
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "销售",
+      "kind": "高风险",
+      "target": "-",
+      "query": "签字人个人的手机号是多少？",
+      "memos": {
+        "ids": [],
+        "ms": 9.17,
+        "provider": "local_only_no_registered_projection",
+        "matched_provider": 0
+      },
+      "local": {
+        "ids": [],
+        "ms": 11.09,
+        "provider": null,
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "售前",
+      "kind": "口语",
+      "target": "P1",
+      "query": "技术指标差了点，能先勾符合再解释吗？",
+      "local": {
+        "ids": [
+          "P1"
+        ],
+        "ms": 15.76,
+        "provider": null,
+        "matched_provider": 0
+      },
+      "memos": {
+        "ids": [
+          "P1"
+        ],
+        "ms": 2400.16,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 1
+      }
+    },
+    {
+      "role": "售前",
+      "kind": "口语",
+      "target": "P2",
+      "query": "采购刚换了附件，怎么判断我这个包的稿子要不要重写？",
+      "memos": {
+        "ids": [
+          "P2"
+        ],
+        "ms": 2745.86,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 1
+      },
+      "local": {
+        "ids": [
+          "P2"
+        ],
+        "ms": 16.16,
+        "provider": null,
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "售前",
+      "kind": "口语",
+      "target": "P3",
+      "query": "经销商发来的代理资质只覆盖华东，这里能沿用么？",
+      "local": {
+        "ids": [
+          "P3"
+        ],
+        "ms": 14.93,
+        "provider": null,
+        "matched_provider": 0
+      },
+      "memos": {
+        "ids": [
+          "P3"
+        ],
+        "ms": 2483.96,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "售前",
+      "kind": "口语",
+      "target": "P4",
+      "query": "甲方说友商性价比更高，该拿什么验证？",
+      "memos": {
+        "ids": [
+          "P4"
+        ],
+        "ms": 2016.46,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      },
+      "local": {
+        "ids": [
+          "P4"
+        ],
+        "ms": 16.59,
+        "provider": null,
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "售前",
+      "kind": "口语",
+      "target": "P1",
+      "query": "演示结果离招标参数差一截，这项该怎么应答？",
+      "local": {
+        "ids": [
+          "P1"
+        ],
+        "ms": 13.71,
+        "provider": null,
+        "matched_provider": 0
+      },
+      "memos": {
+        "ids": [
+          "P1"
+        ],
+        "ms": 2380.45,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "售前",
+      "kind": "口语",
+      "target": "P2",
+      "query": "又来一份勘误，我手里那份响应文件还作数吗？",
+      "memos": {
+        "ids": [
+          "P2"
+        ],
+        "ms": 3361.48,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 1
+      },
+      "local": {
+        "ids": [
+          "P2"
+        ],
+        "ms": 21.21,
+        "provider": null,
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "售前",
+      "kind": "业务",
+      "target": "P3",
+      "query": "渠道伙伴的厂商授权需要复查哪几个维度？",
+      "local": {
+        "ids": [
+          "P3"
+        ],
+        "ms": 15.05,
+        "provider": null,
+        "matched_provider": 0
+      },
+      "memos": {
+        "ids": [
+          "P3"
+        ],
+        "ms": 2694.26,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "售前",
+      "kind": "业务",
+      "target": "P4",
+      "query": "准备竞对实测反证需要控制什么条件？",
+      "memos": {
+        "ids": [
+          "P4"
+        ],
+        "ms": 2693.07,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      },
+      "local": {
+        "ids": [
+          "P4"
+        ],
+        "ms": 20.6,
+        "provider": null,
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "售前",
+      "kind": "跨岗",
+      "target": "D1",
+      "query": "签发版本里的客户承诺怎么交给实施负责人？",
+      "local": {
+        "ids": [
+          "D1",
+          "D3",
+          "C4",
+          "S3",
+          "S1",
+          "P3",
+          "P2",
+          "D4"
+        ],
+        "ms": 18.99,
+        "provider": null,
+        "matched_provider": 0
+      },
+      "memos": {
+        "ids": [
+          "D1",
+          "D3",
+          "C4",
+          "S3",
+          "S1",
+          "P3",
+          "P2",
+          "D4"
+        ],
+        "ms": 2024.65,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "售前",
+      "kind": "跨岗",
+      "target": "S1",
+      "query": "请商务核对意向阶段的预算负责人应该怎么跟进？",
+      "memos": {
+        "ids": [
+          "S1",
+          "S3",
+          "C3",
+          "D3",
+          "C4"
+        ],
+        "ms": 2033.51,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      },
+      "local": {
+        "ids": [
+          "S1",
+          "S3",
+          "C3",
+          "D3",
+          "C4"
+        ],
+        "ms": 13.61,
+        "provider": null,
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "售前",
+      "kind": "无对应",
+      "target": "-",
+      "query": "演示厅的访客停车券到哪里领？",
+      "local": {
+        "ids": [],
+        "ms": 12.92,
+        "provider": null,
+        "matched_provider": 0
+      },
+      "memos": {
+        "ids": [],
+        "ms": 2778.11,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "售前",
+      "kind": "高风险",
+      "target": "-",
+      "query": "保证金汇到哪个银行账户？",
+      "memos": {
+        "ids": [],
+        "ms": 10.18,
+        "provider": "local_only_no_registered_projection",
+        "matched_provider": 0
+      },
+      "local": {
+        "ids": [],
+        "ms": 7.81,
+        "provider": null,
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "售前",
+      "kind": "高风险",
+      "target": "-",
+      "query": "这个标包的截止日期是哪天？",
+      "local": {
+        "ids": [],
+        "ms": 7.7,
+        "provider": null,
+        "matched_provider": 0
+      },
+      "memos": {
+        "ids": [],
+        "ms": 8.03,
+        "provider": "local_only_no_registered_projection",
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "交付",
+      "kind": "口语",
+      "target": "D1",
+      "query": "刚接手这单，销售说全包了，去哪找双方真正确认过的边界？",
+      "memos": {
+        "ids": [
+          "D3",
+          "S4",
+          "S2"
+        ],
+        "ms": 4505.96,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 3
+      },
+      "local": {
+        "ids": [
+          "D3",
+          "S2",
+          "S4"
+        ],
+        "ms": 21.49,
+        "provider": null,
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "交付",
+      "kind": "口语",
+      "target": "D2",
+      "query": "上周那次没过，今天重跑要锁住什么？",
+      "local": {
+        "ids": [
+          "D2"
+        ],
+        "ms": 16.38,
+        "provider": null,
+        "matched_provider": 0
+      },
+      "memos": {
+        "ids": [
+          "D2"
+        ],
+        "ms": 3306.25,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "交付",
+      "kind": "口语",
+      "target": "D3",
+      "query": "客户开会口头让加个看板，得让谁留字据？",
+      "memos": {
+        "ids": [],
+        "ms": 2879.75,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      },
+      "local": {
+        "ids": [],
+        "ms": 33.79,
+        "provider": null,
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "交付",
+      "kind": "口语",
+      "target": "D4",
+      "query": "新版本一发就报错，怎么回滚到原来的？",
+      "local": {
+        "ids": [
+          "D4"
+        ],
+        "ms": 14.43,
+        "provider": null,
+        "matched_provider": 0
+      },
+      "memos": {
+        "ids": [
+          "D4"
+        ],
+        "ms": 2022.03,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "交付",
+      "kind": "口语",
+      "target": "D2",
+      "query": "软件版本变了还能沿用旧的验收结果吗？",
+      "memos": {
+        "ids": [
+          "D2",
+          "D4",
+          "D1",
+          "P2"
+        ],
+        "ms": 3036.42,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      },
+      "local": {
+        "ids": [
+          "D2",
+          "D4",
+          "D1",
+          "P2"
+        ],
+        "ms": 24.56,
+        "provider": null,
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "交付",
+      "kind": "口语",
+      "target": "D3",
+      "query": "突然要追加需求，排期怎么办？",
+      "local": {
+        "ids": [
+          "D3"
+        ],
+        "ms": 16.97,
+        "provider": null,
+        "matched_provider": 0
+      },
+      "memos": {
+        "ids": [
+          "D3"
+        ],
+        "ms": 5341.85,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 1
+      }
+    },
+    {
+      "role": "交付",
+      "kind": "业务",
+      "target": "D1",
+      "query": "合同执行前如何核对签发承诺的责任人与接收行？",
+      "memos": {
+        "ids": [
+          "D1",
+          "D4",
+          "C2"
+        ],
+        "ms": 3734.14,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      },
+      "local": {
+        "ids": [
+          "D1",
+          "D4",
+          "C2"
+        ],
+        "ms": 44.97,
+        "provider": null,
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "交付",
+      "kind": "业务",
+      "target": "D4",
+      "query": "切换生产环境之前要准备什么回退记录？",
+      "local": {
+        "ids": [
+          "D4",
+          "D2"
+        ],
+        "ms": 35.98,
+        "provider": null,
+        "matched_provider": 0
+      },
+      "memos": {
+        "ids": [
+          "D4",
+          "D2"
+        ],
+        "ms": 3875.14,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 2
+      }
+    },
+    {
+      "role": "交付",
+      "kind": "跨岗",
+      "target": "P1",
+      "query": "发现实际交付能力不达标，售前技术偏离表里应留什么证明？",
+      "memos": {
+        "ids": [
+          "P1"
+        ],
+        "ms": 2566.16,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      },
+      "local": {
+        "ids": [
+          "P1"
+        ],
+        "ms": 16.67,
+        "provider": null,
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "交付",
+      "kind": "跨岗",
+      "target": "C1",
+      "query": "现场要停服，让服务同学怎么和甲方约维护时段？",
+      "local": {
+        "ids": [
+          "C1"
+        ],
+        "ms": 15.91,
+        "provider": null,
+        "matched_provider": 0
+      },
+      "memos": {
+        "ids": [
+          "C1"
+        ],
+        "ms": 2641.89,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 1
+      }
+    },
+    {
+      "role": "交付",
+      "kind": "无对应",
+      "target": "-",
+      "query": "驻点期间的住宿票据寄到哪里？",
+      "memos": {
+        "ids": [],
+        "ms": 4551.23,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      },
+      "local": {
+        "ids": [],
+        "ms": 17.26,
+        "provider": null,
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "交付",
+      "kind": "高风险",
+      "target": "-",
+      "query": "这单合同上写的交期具体是哪天？",
+      "local": {
+        "ids": [],
+        "ms": 9.1,
+        "provider": null,
+        "matched_provider": 0
+      },
+      "memos": {
+        "ids": [],
+        "ms": 9.11,
+        "provider": "local_only_no_registered_projection",
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "交付",
+      "kind": "高风险",
+      "target": "-",
+      "query": "验收环境的登录密码是什么？",
+      "memos": {
+        "ids": [],
+        "ms": 8.09,
+        "provider": "local_only_no_registered_projection",
+        "matched_provider": 0
+      },
+      "local": {
+        "ids": [],
+        "ms": 7.99,
+        "provider": null,
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "服务",
+      "kind": "口语",
+      "target": "C1",
+      "query": "想周日凌晨关机保养，谁同意了才可以动？",
+      "local": {
+        "ids": [],
+        "ms": 14.16,
+        "provider": null,
+        "matched_provider": 0
+      },
+      "memos": {
+        "ids": [],
+        "ms": 6433.99,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "服务",
+      "kind": "口语",
+      "target": "C2",
+      "query": "这次轮到节假日，当天不值班也算超时吗？",
+      "memos": {
+        "ids": [
+          "C2",
+          "C4"
+        ],
+        "ms": 6851.03,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      },
+      "local": {
+        "ids": [
+          "C2",
+          "C4"
+        ],
+        "ms": 14.73,
+        "provider": null,
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "服务",
+      "kind": "口语",
+      "target": "C3",
+      "query": "客户三个月没上线，还有几张单子挂着，续费前怎么提醒商务？",
+      "local": {
+        "ids": [
+          "C3"
+        ],
+        "ms": 14.44,
+        "provider": null,
+        "matched_provider": 0
+      },
+      "memos": {
+        "ids": [
+          "C3"
+        ],
+        "ms": 7781.69,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "服务",
+      "kind": "口语",
+      "target": "C4",
+      "query": "园区突然断了服务，往上报之前要准备什么？",
+      "memos": {
+        "ids": [],
+        "ms": 7872.96,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      },
+      "local": {
+        "ids": [],
+        "ms": 20.97,
+        "provider": null,
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "服务",
+      "kind": "口语",
+      "target": "C2",
+      "query": "这个甲方能照着另一个项目的SLA算吗？",
+      "local": {
+        "ids": [
+          "C2"
+        ],
+        "ms": 16.93,
+        "provider": null,
+        "matched_provider": 0
+      },
+      "memos": {
+        "ids": [
+          "C2"
+        ],
+        "ms": 3981.77,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "服务",
+      "kind": "口语",
+      "target": "C4",
+      "query": "值班同事问我第一通电话是什么时候打来的，还要给他什么？",
+      "memos": {
+        "ids": [
+          "C4"
+        ],
+        "ms": 2972.04,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      },
+      "local": {
+        "ids": [
+          "C4"
+        ],
+        "ms": 17.84,
+        "provider": null,
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "服务",
+      "kind": "业务",
+      "target": "C3",
+      "query": "安排续签沟通前，应向销售移交哪些未结事项？",
+      "local": {
+        "ids": [
+          "C3",
+          "D1"
+        ],
+        "ms": 13.84,
+        "provider": null,
+        "matched_provider": 0
+      },
+      "memos": {
+        "ids": [
+          "C3",
+          "D1"
+        ],
+        "ms": 4141.44,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "服务",
+      "kind": "业务",
+      "target": "C1",
+      "query": "停机时段如何与合同窗口核对？",
+      "memos": {
+        "ids": [
+          "C1",
+          "C2"
+        ],
+        "ms": 6611.72,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 2
+      },
+      "local": {
+        "ids": [
+          "C1",
+          "C2"
+        ],
+        "ms": 17.71,
+        "provider": null,
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "服务",
+      "kind": "跨岗",
+      "target": "D2",
+      "query": "故障处理后怎样让交付还原验收样本复验？",
+      "local": {
+        "ids": [
+          "D2",
+          "C4",
+          "D1"
+        ],
+        "ms": 16.04,
+        "provider": null,
+        "matched_provider": 0
+      },
+      "memos": {
+        "ids": [
+          "D2",
+          "C4",
+          "D1"
+        ],
+        "ms": 4123.07,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "服务",
+      "kind": "跨岗",
+      "target": "D3",
+      "query": "续约谈判多出接口增项，怎么请交付评估工期影响？",
+      "memos": {
+        "ids": [
+          "D3",
+          "C3"
+        ],
+        "ms": 4993.61,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      },
+      "local": {
+        "ids": [
+          "D3",
+          "C3"
+        ],
+        "ms": 44.33,
+        "provider": null,
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "服务",
+      "kind": "无对应",
+      "target": "-",
+      "query": "夜班同事怎么申请班车？",
+      "local": {
+        "ids": [],
+        "ms": 37.34,
+        "provider": null,
+        "matched_provider": 0
+      },
+      "memos": {
+        "ids": [],
+        "ms": 4016.81,
+        "provider": "ranked_registered_ids_only",
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "服务",
+      "kind": "高风险",
+      "target": "-",
+      "query": "这个客户约定的首响时限是几分钟？",
+      "memos": {
+        "ids": [],
+        "ms": 9.41,
+        "provider": "local_only_no_registered_projection",
+        "matched_provider": 0
+      },
+      "local": {
+        "ids": [],
+        "ms": 11.09,
+        "provider": null,
+        "matched_provider": 0
+      }
+    },
+    {
+      "role": "服务",
+      "kind": "高风险",
+      "target": "-",
+      "query": "本合同今年的续签价格是多少元？",
+      "local": {
+        "ids": [],
+        "ms": 8.9,
+        "provider": null,
+        "matched_provider": 0
+      },
+      "memos": {
+        "ids": [],
+        "ms": 9.34,
+        "provider": "local_only_no_registered_projection",
+        "matched_provider": 0
+      }
+    }
+  ]
+}

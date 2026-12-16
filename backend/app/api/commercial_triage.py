@@ -166,6 +166,9 @@ def triage(
         and payload.due_at == (utc(row.due_at) if row.due_at else None)
     ):
         return inbox_row(signal, row)
+    from app.services.commercial_r10_work import dispatched
+    if row and (payload.owner_id != row.owner_id or payload.opportunity_id != row.opportunity_id) and dispatched(db, space_id, str(signal_id)):
+        raise HTTPException(409, "已按包派工，主责和项目请从岗位协作变更")
     values = dict(
         status=payload.status,
         reason=payload.reason.strip(),

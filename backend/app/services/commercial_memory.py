@@ -7,8 +7,6 @@ input. An absent/failed guard denies access. Provider text is never rendered as 
 """
 from __future__ import annotations
 
-from app.services.commercial_connector import allowed as connector_allowed
-
 import hashlib
 import json
 import re
@@ -17,16 +15,26 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Protocol
 from urllib.parse import quote
-from uuid import UUID, uuid4
+from uuid import UUID, uuid4, uuid5
 
 from fastapi import HTTPException
-from sqlalchemy import or_, select, update
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models.commercial_memory_entities import CommercialMemoryFeedback, CommercialMemoryReceipt, CommercialMemoryRecord
+from app.services.commercial_skill_view import skill_fields, ttl_ms
 from app.schemas.commercial_memory import MemoryCandidateCreate, MemoryRecallItem, MemoryRecallResult, MemoryScope, MemorySourceRef
+from app.services.commercial_connector import decision as connector_decision
+from app.services.commercial_experience_rank import GUIDANCE, rank_experience
+from app.services.commercial_experience_terms import current_plan as plan_experience
+from app.services.commercial_authority_guard import hold_for_review
+from app.services.commercial_experience_guidance import source_guide
+from app.services import commercial_skill_search as search
+from app.services.commercial_skill_view import promise_conflict
+from app.services import commercial_connector_health as health
 from app.services.commercial_identity import Principal, require_role, utc
+from app.services.commercial_memory_access import ApprovalScan, approved_records
 
 @dataclass(frozen=True)
 class MemoryReviewProof:
@@ -48,12 +56,24 @@ class MemOSAbsenceProof:
     remote_ids: tuple[str, ...]
     graph_evidence_ref: str
     vector_evidence_ref: str
+    graph_absent: bool = False
+    vector_absent: bool = False
+    control_evidence_ref: str = ""
+    control_id: str = ""
+    control_intact: bool = False
+
+    def checks(self):
+        refs = {self.graph_evidence_ref.strip(), self.vector_evidence_ref.strip(), self.control_evidence_ref.strip()}
+        return {"graph": bool(self.graph_absent and self.graph_evidence_ref.strip()),
+                "vector": bool(self.vector_absent and self.vector_evidence_ref.strip()),
+                "control": bool(self.control_intact and self.control_id.strip() and self.control_id not in self.remote_ids
+                                and self.control_evidence_ref.strip() and len(refs)==3)}
 
     def covers(self, receipt: CommercialMemoryReceipt) -> bool:
         return (
             self.memory_id == receipt.memory_id and self.binding_key == receipt.binding_key
             and self.operation_key == receipt.operation_key and set(self.remote_ids) == set(receipt.remote_ids or [])
-            and bool(self.graph_evidence_ref.strip() and self.vector_evidence_ref.strip())
+            and all(self.checks().values())
         )
 
 
@@ -62,10 +82,10 @@ ReconciliationGuard = Callable[[Session, Principal, MemoryScope, CommercialMemor
 
 def receipt_status(receipt: CommercialMemoryReceipt) -> str:
     if receipt.provider == "memos":
-        if receipt.status == "deleted":
+        if receipt.status in {"deleted", "deleted_verified"}:
             # Old writes did not persist whether absence or an upstream ACK produced this state.
             return "delete_unknown"
-        if receipt.status == "deleted_verified":
+        if receipt.status == "deleted_control_verified":
             return "deleted"
     return receipt.status
 
@@ -110,14 +130,6 @@ def _digest(record: CommercialMemoryRecord) -> str:
     })
 
 
-def _terms(text: str) -> set[str]:
-    # Small, deterministic baseline. This is neither semantic recall nor confidence.
-    words = set(re.findall(r"[a-z0-9_]+", text.casefold()))
-    for part in re.findall(r"[\u3400-\u9fff]+", text):
-        words.update(part[i:i + 2] for i in range(max(1, len(part) - 1)))
-    return words
-
-
 class CommercialMemoryService:
     def __init__(self, *, source_guard: SourceGuard | None = None, review_guard: ReviewGuard | None = None,
                  providers: Mapping[str, MemoryProvider] | None = None, provider_guard: ProviderGuard | None = None,
@@ -143,10 +155,15 @@ class CommercialMemoryService:
             return False
 
     def _provider_allowed(self, db: Session, scope: MemoryScope, principal: Principal, provider: str,
-                          operation: str, record: CommercialMemoryRecord | None = None, query: str | None = None) -> bool:
+                          operation: str, record: CommercialMemoryRecord | None = None, query: str | None = None,
+                          stamps: dict | None = None) -> bool:
         try:
-            # Read permission is not permission to disclose to the provider's entire audience.
-            return bool(connector_allowed(db, scope.space_id, provider, operation) and self.provider_guard
+            # Reject late results after a stop/resume cycle even if the new permit is open.
+            enabled, stamp = connector_decision(db, scope.space_id, provider, operation,
+                project_id=scope.project_id, binding_key=self.providers[provider].binding_key)
+            if stamps is not None and stamps.setdefault(provider, stamp) != stamp:
+                return False
+            return bool(enabled and self.provider_guard
                         and self.provider_guard(db, principal, scope, provider, operation, record, query))
         except Exception:
             return False
@@ -183,6 +200,12 @@ class CommercialMemoryService:
     def propose(self, db: Session, *, scope: MemoryScope, principal: Principal,
                 request: MemoryCandidateCreate) -> CommercialMemoryRecord:
         self._authorize(db, scope, principal, "reviewer")
+        if any(r.resource_type == "review" and r.resource_id.startswith("demand:") for r in request.source_refs):
+            if (request.audience != "project" or request.destination != "local"
+                    or not skill_fields(request.kind, request.content)):
+                raise MemoryBoundaryError("local_reviewed_method_only")
+        if skill_fields(request.kind, request.content) == {}:
+            raise MemoryBoundaryError("incomplete_role_skill")
         record = CommercialMemoryRecord(
             id=uuid4(), space_id=scope.space_id, project_id=scope.project_id, owner_user_id=principal.user_id,
             idempotency_key=request.idempotency_key, audience=request.audience, destination=request.destination,
@@ -227,6 +250,8 @@ class CommercialMemoryService:
             raise MemoryBoundaryError("memory_not_approvable")
         if not self._sources_allowed(db, scope, principal, record):
             raise HTTPException(403, "Memory source access or revision validation failed.")
+        if promise_conflict(record):
+            raise MemoryBoundaryError("skill_instruction_conflicts_with_stop_condition")
         reviewer_user_id = principal.user_id
         if self.review_guard is not None:
             proof = self.review_guard(db, principal, record, review_ref, expected_digest, expected_revision)
@@ -252,7 +277,8 @@ class CommercialMemoryService:
 
     def recall(self, db: Session, *, scope: MemoryScope, principal: Principal, query: str,
                limit: int = 8, use_providers: bool = False, destinations: set[str] | None = None,
-               audiences: set[str] | None = None) -> MemoryRecallResult:
+               audiences: set[str] | None = None, task_stage: str | None = None,
+               supplement_local: bool = False, clarify_answer: str | None = None) -> MemoryRecallResult:
         self._authorize(db, scope, principal)
         if not query.strip() or len(query) > 2000 or not 1 <= limit <= 50:
             raise MemoryBoundaryError("invalid_recall_query")
@@ -260,29 +286,26 @@ class CommercialMemoryService:
         audiences = {"personal", "project"} if audiences is None else audiences
         if not destinations <= {"local", "memmy", "memos"} or not audiences <= {"personal", "project"}:
             raise MemoryBoundaryError("invalid_recall_partition")
-        records = db.scalars(select(CommercialMemoryRecord).where(
-            CommercialMemoryRecord.space_id == scope.space_id, CommercialMemoryRecord.project_id == scope.project_id,
-            CommercialMemoryRecord.status == "approved", CommercialMemoryRecord.revoked_at.is_(None),
-            or_(CommercialMemoryRecord.expires_at.is_(None), CommercialMemoryRecord.expires_at > datetime.now(UTC)),
-            CommercialMemoryRecord.destination.in_(destinations), CommercialMemoryRecord.audience.in_(audiences),
-            or_(CommercialMemoryRecord.audience == "project", CommercialMemoryRecord.owner_user_id == principal.user_id),
-        ).order_by(CommercialMemoryRecord.approved_at.desc(), CommercialMemoryRecord.id)
-          .execution_options(populate_existing=True, yield_per=100))
-        words = _terms(query)
-        allowed = []
-        overlap = {}
-        try:
-            for row in records:
-                if self._approved(db, scope, principal, row):
-                    score = len(words & _terms(row.content)) / max(1, len(words))
-                    if score or use_providers:
-                        allowed.append(row)
-                        overlap[row.id] = score
-        finally:
-            records.close()
+        guide = source_guide(query)
+        branch, lexical_query = plan_experience(query)
+        if not branch and (hold := hold_for_review(query)):
+            branch = ("clarify", "evidence", hold)
+        if branch:
+            choice, key, guidance = branch
+            if key == "object" and clarify_answer:
+                key, choice = clarify_answer, "source_required"
+                guidance = ("先查本包提交形式、补遗与盖章要求。" if key == "submission"
+                            else "先查已签范围、尚未验收的条件与复验记录。")
+            return MemoryRecallResult(source_guide=guide, items=[], choice=choice, route=key,
+                                      reason="concrete_fact" if choice=="source_required" and key=="evidence" else "different_decisions",
+                                      clarify_key=key if choice=="clarify" else None, guidance=guidance)
+        scan = ApprovalScan() if use_providers or supplement_local else ApprovalScan.local(lexical_query, task_stage)
+        allowed = list(approved_records(self, db, scope, principal, destinations, audiences, scan=scan))
         provider_ranks: dict[UUID, int] = {}
         provider_status: dict[str, str] = {}
+        stamps = {}
         if use_providers and allowed:
+            original = {r.id: r.content_digest for r in allowed}
             receipts = []
             for start in range(0, len(allowed), 200):
                 receipts.extend(db.scalars(select(CommercialMemoryReceipt).where(
@@ -295,12 +318,13 @@ class CommercialMemoryService:
                          for remote_id in receipt.remote_ids}
                 if not known:
                     continue
-                if not self._provider_allowed(db, scope, principal, name, "search", query=query):
+                if not self._provider_allowed(db, scope, principal, name, "search", query=query, stamps=stamps):
                     provider_status[name] = "external_query_not_authorized"
                     continue
                 try:
                     provider.validate_scope(scope)
-                    remote_ids = provider.search_ids(scope, query, min(limit * 3, 50))
+                    with health.call(provider,"search"):
+                        remote_ids = provider.search_ids(scope, query, min(limit * 3, 50))
                     for rank, remote_id in enumerate(remote_ids):
                         if remote_id in known:
                             record_id = known[remote_id]
@@ -311,7 +335,7 @@ class CommercialMemoryService:
             # A connector or its license can be withdrawn while a remote search is in flight.
             for provider_name,status in list(provider_status.items()):
                 if status == "ranked_registered_ids_only" and not self._provider_allowed(
-                        db, scope, principal, provider_name, "search", query=query):
+                        db, scope, principal, provider_name, "search", query=query, stamps=stamps):
                     for row in allowed:
                         if row.destination == provider_name:
                             provider_ranks.pop(row.id, None)
@@ -319,14 +343,50 @@ class CommercialMemoryService:
             # Network latency can outlive revocation. Re-authorize and recheck sources afterwards.
             self._authorize(db, scope, principal)
             db.expire_all()
-            allowed = [r for r in allowed if self._approved(db, scope, principal, r)]
-        eligible = [r for r in allowed if overlap[r.id] > 0 or r.id in provider_ranks]
-        eligible.sort(key=lambda r: (r.id not in provider_ranks, provider_ranks.get(r.id, 10**6), -overlap[r.id], str(r.id)))
-        return MemoryRecallResult(items=[MemoryRecallItem(
+            allowed = list(approved_records(self, db, scope, principal, destinations, audiences, original))
+        health.rechecked(allowed,provider_ranks,provider_status)
+        role = {"sales": "销售", "sa": "售前", "presales": "售前", "delivery": "交付", "service": "服务"}.get(principal.persona)
+        eligible, overlap, choice = rank_experience(lexical_query, allowed, provider_ranks, role=role, stage=task_stage)
+        blocked = {r.id for r in eligible if search.blocked(query,r)}
+        eligible = [r for r in eligible if r.id not in blocked]
+        if blocked and not eligible:
+            return MemoryRecallResult(source_guide=guide, items=[], provider_status=provider_status, choice="clarify", route="handover", reason="stop_condition",
+                                      guidance="已触发暂停条件。先补齐授权、输入或证明，再交本项目负责人核实。")
+        if question := search.clarify_between(query,eligible):
+            return MemoryRecallResult(source_guide=guide, items=[], provider_status=provider_status, choice="clarify", route="clarify", reason="similar_methods",
+                                      guidance=question, clarify_key="condition")
+        semantic_status, marker = None, None
+        if supplement_local and not eligible and allowed:
+            original = {r.id:r.content_digest for r in allowed}
+            match, semantic_status, marker = search.supplement(scope,query,allowed)
+            if match is not None:
+                db.expire_all()
+                self._authorize(db,scope,principal)
+                eligible = [r for r in approved_records(self, db, scope, principal, destinations, audiences, original)
+                            if r.id==match and not search.blocked(query,r)]
+                if eligible:
+                    choice = "matched"
+                    overlap.setdefault(match,0.0)
+                else:
+                    semantic_status = "source_changed"
+                    marker = None
+        if eligible and scan.requires_recheck:
+            eligible = scan.revalidate(self, db, scope, principal, destinations, audiences, eligible[:limit])
+            if not eligible:
+                choice = "no_match"
+                if semantic_status == "matched":
+                    semantic_status, marker = "source_changed", None
+        first = eligible[0] if eligible else None
+        route = ("local_bge" if semantic_status=="matched" else "local") if first else choice
+        return MemoryRecallResult(source_guide=guide, route=route, reason="verified_method" if first else "insufficient_evidence",
+           source_ref=first.source_refs[0] if first and first.source_refs else None,
+           card_revision=first.revision if first else None,
+           semantic_status=semantic_status, index_watermark=marker, items=[MemoryRecallItem(
             id=r.id, content=r.content, content_digest=r.content_digest, revision=r.revision, kind=r.kind,
+            display_ttl_ms=ttl_ms(r.expires_at), skill_fields=skill_fields(r.kind, r.content) or None,
             audience=r.audience, source_refs=r.source_refs,
             retrieval_mode="provider_ranked" if r.id in provider_ranks else "local_lexical", lexical_overlap=overlap[r.id],
-        ) for r in eligible[:limit]], provider_status=provider_status)
+        ) for r in eligible[:limit]], provider_status=provider_status, choice=choice, guidance=GUIDANCE[choice])
 
     def publish(self, db: Session, *, scope: MemoryScope, principal: Principal, memory_id: UUID) -> CommercialMemoryReceipt:
         from app.services.commercial_pilot import lock_space, scheduling_stopped
@@ -368,13 +428,14 @@ class CommercialMemoryService:
         db.commit()
         if claimed != 1:
             raise MemoryBoundaryError("memory_reconciliation_required")
+        stamps = {}
         try:
             if scheduling_stopped(db, scope.space_id):
                 raise MemoryBoundaryError("workspace_scheduling_stopped")
             self._authorize(db, scope, principal, "reviewer")
             record = self._record(db, scope, memory_id)
             if (not self._approved(db, scope, principal, record)
-                    or not self._provider_allowed(db, scope, principal, record.destination, "add", record=record)):
+                    or not self._provider_allowed(db, scope, principal, record.destination, "add", record=record, stamps=stamps)):
                 raise MemoryBoundaryError("memory_authorization_changed")
         except Exception:
             receipt.status = "cancelled"
@@ -382,20 +443,41 @@ class CommercialMemoryService:
             db.commit()
             raise
         try:
-            remote_ids = _remote_ids(provider.add(record, scope, receipt.operation_key))
+            with health.call(provider,"write"):
+                remote_ids = _remote_ids(provider.add(record, scope, receipt.operation_key))
         except Exception:
             # Even a parse failure may follow a completed write. Never retry blindly.
-            receipt.status = "unknown"
-            receipt.last_error_code = "provider_write_outcome_unknown"
+            db.execute(update(CommercialMemoryReceipt).where(CommercialMemoryReceipt.id==receipt.id,
+                CommercialMemoryReceipt.status=="dispatching").values(status="unknown",last_error_code="provider_write_outcome_unknown"))
             db.commit()
+            db.refresh(receipt)
             return receipt
+        lock_space(db, scope.space_id)
         # Serialize finalization with revoke. A read followed by a receipt write alone
         # can lose deletion work when revocation lands between those statements.
         db.execute(update(CommercialMemoryRecord).where(CommercialMemoryRecord.id == memory_id)
                    .values(revision=CommercialMemoryRecord.revision))
         db.refresh(record)
         db.refresh(receipt)
+        if receipt.status != "dispatching":
+            health.late_write()
+            db.rollback()
+            return receipt
         receipt.remote_ids = list(dict.fromkeys([*receipt.remote_ids, *remote_ids]))
+        if not self._provider_allowed(db, scope, principal, record.destination, "add", record=record, stamps=stamps):
+            receipt.status = "unknown"
+            receipt.last_error_code = "permission_changed_during_write"
+            health.late_write()
+            db.commit()
+            return receipt
+        # An in-flight write may complete after the source or its independent approval expired.
+        # Keep the returned ids only for cleanup. Never make that result searchable.
+        if record.status != "revoked" and not self._approved(db, scope, principal, record):
+            receipt.status = "delete_pending"
+            receipt.last_error_code = "source_changed_during_write"
+            health.late_write()
+            db.commit()
+            return receipt
         receipt.status = ("delete_pending" if record.status == "revoked" else
                           "stored_processing_required" if getattr(provider, "storage_requires_processing", False) else "written")
         receipt.last_error_code = None
@@ -447,7 +529,7 @@ class CommercialMemoryService:
         changes = {"reconciliation_ref": reconciliation_ref, "reconciler_user_id": principal.user_id, "last_error_code": None}
         if confirmed_absent:
             changes["status"] = ("cancelled" if record.status != "revoked" or (receipt.provider == "memos" and not receipt.remote_ids) else
-                                 "deleted_verified" if receipt.provider == "memos" else "deleted")
+                                 "deleted_control_verified" if receipt.provider == "memos" else "deleted")
         else:
             changes.update(remote_ids=validated_ids, status=(
                 "delete_pending" if record.status == "revoked" else
@@ -477,7 +559,11 @@ class CommercialMemoryService:
             return receipt
         if status != "delete_pending":
             raise MemoryBoundaryError("memory_reconciliation_required")
-        if not connector_allowed(db, scope.space_id, receipt.provider, "delete"):
+        def permitted():
+            return connector_decision(db, scope.space_id, receipt.provider, "delete",
+                                      project_id=scope.project_id, binding_key=receipt.binding_key)
+        enabled, stamp = permitted()
+        if not enabled:
             raise MemoryBoundaryError("connector_delete_not_authorized")
         ids = _remote_ids(receipt.remote_ids)
         claimed = db.execute(update(CommercialMemoryReceipt).where(
@@ -488,7 +574,7 @@ class CommercialMemoryService:
             raise MemoryBoundaryError("memory_reconciliation_required")
         try:
             self._authorize(db, scope, principal, "reviewer")
-            if not connector_allowed(db, scope.space_id, receipt.provider, "delete"):
+            if permitted() != (True, stamp):
                 raise MemoryBoundaryError("connector_delete_not_authorized")
         except Exception:
             receipt.status = "delete_pending"
@@ -499,7 +585,11 @@ class CommercialMemoryService:
             confirmed = provider.delete(scope, ids, receipt.operation_key + ":delete") is True
         except Exception:
             confirmed = False
-        if confirmed and receipt.provider == "memos":
+        from app.services.commercial_pilot import lock_space
+        lock_space(db, scope.space_id)
+        if permitted() != (True, stamp):
+            status,reason="delete_unknown","permission_changed_during_delete"
+        elif confirmed and receipt.provider == "memos":
             status, reason = "delete_unknown", "memos_delete_ack_cross_store_unverified"
         elif confirmed:
             status, reason = "deleted", None
@@ -521,9 +611,32 @@ class CommercialMemoryService:
             raise MemoryBoundaryError("memory_not_approved_or_source_revoked")
         if outcome not in {"useful", "irrelevant", "outdated", "contradicted"} or not task_ref.strip() or len(task_ref) > 120:
             raise MemoryBoundaryError("invalid_memory_feedback")
-        feedback = CommercialMemoryFeedback(memory_id=memory_id, actor_user_id=principal.user_id, outcome=outcome, task_ref=task_ref)
+        task_ref = task_ref.strip()
+        # The PK serializes simultaneous retries without migrating or deleting legacy rows.
+        key = uuid5(memory_id, f"{principal.user_id}:{task_ref}")
+        existing = select(CommercialMemoryFeedback).where(
+            CommercialMemoryFeedback.memory_id == memory_id,
+            CommercialMemoryFeedback.actor_user_id == principal.user_id,
+            CommercialMemoryFeedback.task_ref == task_ref,
+        ).order_by(CommercialMemoryFeedback.created_at, CommercialMemoryFeedback.id).limit(1)
+        def checked(row):
+            if row.outcome != outcome:
+                raise MemoryBoundaryError("memory_feedback_conflict")
+            return row
+        prior = db.scalar(existing)
+        if prior is not None:
+            return checked(prior)
+        feedback = CommercialMemoryFeedback(id=key, memory_id=memory_id, actor_user_id=principal.user_id,
+                                            outcome=outcome, task_ref=task_ref)
         db.add(feedback)
-        db.commit()
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            prior = db.scalar(existing)
+            if prior is None:
+                raise
+            return checked(prior)
         # Feedback is a separate event, not an automatic edit or provider training signal.
         return feedback
 
@@ -600,6 +713,8 @@ class MemOSCoreProvider:
     remote_user_id: str
     project_id: UUID | None = None
     name: str = "memos"
+    add_mode: str | None = None
+    search_mode: str | None = None
 
     def validate_scope(self, scope: MemoryScope) -> None:
         if (scope.space_id, scope.project_id) != (self.space_id, self.project_id) or not self.cube_id or not self.remote_user_id:
@@ -608,6 +723,7 @@ class MemOSCoreProvider:
     def add(self, record: CommercialMemoryRecord, scope: MemoryScope, operation_key: str) -> list[str]:
         self.validate_scope(scope)
         response = self.transport("POST", "/product/add", {
+            **({"mode": self.add_mode} if self.add_mode else {}),
             "user_id": self.remote_user_id, "writable_cube_ids": [self.cube_id], "async_mode": "sync",
             "messages": [{"role": "user", "content": record.content}], "chat_history": [],
             "custom_tags": ["antifomo-approved-experience"],
@@ -624,6 +740,7 @@ class MemOSCoreProvider:
     def search_ids(self, scope: MemoryScope, query: str, limit: int) -> list[str]:
         self.validate_scope(scope)
         response = self.transport("POST", "/product/search", {
+            **({"mode": self.search_mode} if self.search_mode else {}),
             "user_id": self.remote_user_id, "readable_cube_ids": [self.cube_id], "query": query, "top_k": limit,
         })
         data = response.get("data")
@@ -631,6 +748,8 @@ class MemOSCoreProvider:
             raise MemoryBoundaryError("invalid_provider_response")
         # Only known structural containers; never parse Markdown or arbitrary provider text.
         ids: list[str] = []
+        health.response_metadata(data,wrong_cube=bool(data["text_mem"]) and not any(
+            isinstance(g,dict) and g.get("cube_id")==self.cube_id for g in data["text_mem"]))
         for group in data["text_mem"]:
             if not isinstance(group, dict) or group.get("cube_id") != self.cube_id:
                 continue

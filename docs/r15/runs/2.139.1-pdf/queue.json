@@ -1,0 +1,55 @@
+{
+  "converter": "controlled barrier, synthetic bytes",
+  "peak": 2,
+  "batch_ms": 223.53,
+  "tickets": [
+    {
+      "status": "ready",
+      "attempt": 1,
+      "queue_ms": 157.19,
+      "elapsed_ms": 219.82
+    },
+    {
+      "status": "ready",
+      "attempt": 1,
+      "queue_ms": 65.53,
+      "elapsed_ms": 126.83
+    },
+    {
+      "status": "cancelled",
+      "attempt": 0,
+      "queue_ms": null,
+      "elapsed_ms": 71.66
+    },
+    {
+      "status": "revoked",
+      "attempt": 1,
+      "queue_ms": 80.98,
+      "elapsed_ms": 82.32
+    },
+    {
+      "status": "ready",
+      "attempt": 1,
+      "queue_ms": 97.67,
+      "elapsed_ms": 128.1
+    },
+    {
+      "status": "ready",
+      "attempt": 1,
+      "queue_ms": 125.8,
+      "elapsed_ms": 153.99
+    },
+    {
+      "status": "ready",
+      "attempt": 1,
+      "queue_ms": 151.48,
+      "elapsed_ms": 181.11
+    },
+    {
+      "status": "ready",
+      "attempt": 1,
+      "queue_ms": 179.95,
+      "elapsed_ms": 207.0
+    }
+  ]
+}

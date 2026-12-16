@@ -1,0 +1,55 @@
+name: Commercial workbench
+on:
+  push:
+    branches: [commercial-workbench]
+  pull_request:
+    branches: [commercial-workbench]
+  workflow_dispatch:
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      WECHAT_AGENT_AUTO_START: "false"
+      COMMERCIAL_CHECK_OUTPUT: /tmp/commercial-check.json
+      NEXT_TELEMETRY_DISABLED: "1"
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: npm ci
+      - run: |
+          python -m venv backend/.venv311
+          backend/.venv311/bin/pip install -r backend/requirements.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y libreoffice-writer fonts-noto-cjk poppler-utils fontconfig postgresql
+          echo "ANTIFOMO_TEST_PG_BIN=$(pg_config --bindir)" >> "$GITHUB_ENV"
+      - run: npm run check:commercial
+        env:
+          COMMERCIAL_TEST_POSTGRES_URL: postgresql+pg8000://postgres@localhost:5432/postgres
+      - run: backend/.venv311/bin/python scripts/r5_delivery_replay.py --receipt /tmp/commercial-export.json
+        env:
+          COMMERCIAL_VERIFY_PDF_PREVIEW: "1"
+      - name: Check stored Chinese Word samples and missing-font controls
+        run: backend/.venv311/bin/python scripts/r13_render_check.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: commercial-acceptance
+          path: |
+            /tmp/commercial-check.json
+            /tmp/commercial-export.json
+            docs/r13/preview/

@@ -43,7 +43,8 @@ def test_capacity_receipt_profile_duration_and_target_identity(tmp_path, monkeyp
             verified_cancellations=120,
         )
         path.write_text(json.dumps(data))
-        assert cap.readiness(sid, pid)["checks"][version]["status"] == "passed"
+        # A plausible summary still lacks the raw cycles and their version binding.
+        assert cap.readiness(sid, pid)["checks"][version]["status"] == "missing"
     target = dict(
         space_id=str(sid),
         pilot_id=str(pid),
@@ -66,9 +67,8 @@ def test_capacity_receipt_profile_duration_and_target_identity(tmp_path, monkeyp
     assert cap.readiness(sid, pid)["checks"]["target"]["status"] == "invalid"
     file.write_text(json.dumps(target))
     checked = cap.readiness(sid, pid)
-    assert checked["ready"] and all(
-        len(t["sha256"]) == 64 for t in checked["checks"].values()
-    )
+    assert not checked["ready"]
+    assert len(checked["checks"]["target"]["sha256"])==64
 
 
 def test_target_receipt_uses_each_endpoints_actual_overlapping_readers(

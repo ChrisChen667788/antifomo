@@ -1,18 +1,18 @@
 "use client";
+import { BidFinalCheck } from "./bid-final-check";
+import { DemandSubmission } from "./demand-events";
+import { BidPublication } from "./bid-publication";
 import { useEffect, useState } from "react";
 import {
   commercialRequest,
   commercialResponse,
   CommercialApiError,
+  commercialErrorMessage,
 } from "@/lib/api/commercial";
-import {
-  intelligenceApi,
-  type IntelligenceSignal,
-} from "@/lib/api/intelligence";
 import { projectPath, sendJSON } from "@/lib/api/commercial-project";
 import { libraryApi, type LibraryEntry } from "@/lib/api/commercial-library";
 import type { ProjectProps } from "./project-tools";
-import { ProjectForm } from "./project-form";
+import { ProjectForm, ProjectFieldError } from "./project-form";
 import { canReview, canEdit, Notice, secondaryClass, buttonClass } from "./ui";
 import { useCommercialAction, useIdempotency } from "./use-commercial-action";
 import {
@@ -82,7 +82,7 @@ function Manuscript({
             disabled={busy}
           />
           <ParagraphForm
-            key={(section?.id ?? "new") + book.revision}
+            key={section?.id ?? "new"}
             book={book}
             section={section}
             send={send}
@@ -227,8 +227,14 @@ function Editor({ bid, ...props }: ProjectProps & { bid: Bid }) {
   const [book, setBook] = useState<Book | null>(null),
     [refresh, setRefresh] = useState(0),
     [page, setPage] = useState("clauses");
-  const [entries, setEntries] = useState<LibraryEntry[]>([]),
-    [notices, setNotices] = useState<IntelligenceSignal[]>([]);
+  const [locate, setLocate] = useState("");
+  function openAt(page: string, criterion = "") {
+    if (busy || !nav.canLeave()) return;
+    setLocate(criterion);
+    setPage(page);
+  }
+  const [entries, setEntries] = useState<LibraryEntry[]>([]);
+  const [conflict, setConflict] = useState(false);
   const [verified, setVerified] = useState("");
   const [recovery, setRecovery] = useState<Recovery | null>(null);
   const { perform, error, busy, message, setMessage, setError } =
@@ -261,6 +267,7 @@ function Editor({ bid, ...props }: ProjectProps & { bid: Bid }) {
       bid_revision: current.bid_revision,
       expected_revision: current.revision,
     };
+    let invalidField: ProjectFieldError | null = null;
     const result = await perform(async () => {
       try {
         return await commercialRequest<Book>(
@@ -271,11 +278,30 @@ function Editor({ bid, ...props }: ProjectProps & { bid: Bid }) {
       } catch (e) {
         if (
           e instanceof CommercialApiError &&
+          e.code === "bid_revision_changed"
+        ) {
+          setConflict(true);
+        } else if (
+          e instanceof CommercialApiError &&
+          e.code.startsWith("bid_") &&
+          typeof e.detail === "object" &&
+          e.detail &&
+          "field" in e.detail &&
+          typeof e.detail.field === "string" &&
+          [409, 422].includes(e.status)
+        ) {
+          invalidField = new ProjectFieldError(
+            e.detail.field,
+            commercialErrorMessage(e),
+          );
+          return null;
+        }
+        if (
+          e instanceof CommercialApiError &&
           [401, 403, 404].includes(e.status)
         ) {
           setBook(null);
           setEntries([]);
-          setNotices([]);
           setVerified("");
           const possible = await recoveryFor(url, props.token, editor, e);
           setRecovery(possible);
@@ -284,14 +310,18 @@ function Editor({ bid, ...props }: ProjectProps & { bid: Bid }) {
         throw e;
       }
     });
+    if (invalidField) throw invalidField;
     if (!result?.value) return false;
+    setConflict(false);
     setBook(result.value);
     setRecovery(null);
     setVerified("");
     setMessage(
       fields.action === "restart"
         ? "旧稿已封存，已从当前授权标包建立空白稿。"
-        : "标包响应记录已保存",
+        : fields.action === "assign_gap"
+          ? "缺口和补证责任人已一并保存。补齐前不可签发。"
+          : "标包响应记录已保存",
     );
     return true;
   };
@@ -317,23 +347,21 @@ function Editor({ bid, ...props }: ProjectProps & { bid: Bid }) {
       setMessage("已载入 " + approved.length + " 项已审核证明");
     }
   }
-  async function findNotices() {
-    const result = await perform(() =>
-      intelligenceApi.signals(props.token, props.space.space_id),
-    );
-    if (result) {
-      const candidates = result.value.filter(
-        (n) =>
-          n.kind === "procurement" &&
-          n.project?.package_number?.toLowerCase() ===
-            bid.data.package_key.toLowerCase() &&
-          /答疑|答复|采购人回复/.test(
-            n.title + " " + n.spans.map((s) => s.text).join(" "),
-          ),
-      );
-      setNotices(candidates);
-      setMessage("当前可选的采购答疑公告 " + candidates.length + " 份");
+  async function readConflict() {
+    const r = await perform(() => fetchBook(url, props.token, editor));
+    if (!r || !("book" in r.value)) {
+      setBook(null);
+      setEntries([]);
+      setRecovery(r && "recovery" in r.value ? r.value.recovery : null);
+      return;
     }
+    setBook(r.value.book);
+    setConflict(false);
+    setMessage(
+      "已载入第 " +
+        r.value.book.revision +
+        " 版。请核对当前条款与保留的输入后，再次提交。",
+    );
   }
   async function download(rid: string) {
     const file = await perform(async () => {
@@ -365,9 +393,32 @@ function Editor({ bid, ...props }: ProjectProps & { bid: Bid }) {
           result.value.sha256,
       );
   }
+  if (
+    book &&
+    ((book.package_key && book.package_key !== bid.data.package_key) ||
+      (book.impact &&
+        (book.impact.bid_id !== bid.id ||
+          book.impact.package_key !== bid.data.package_key)))
+  ) {
+    return (
+      <p role="alert">
+        返回的包号或标包编号与当前选择不一致。请重新载入本项目后核对。
+      </p>
+    );
+  }
   return (
     <div className="space-y-3">
       <Notice error={error} message={message} />
+      {conflict && (
+        <button
+          type="button"
+          disabled={busy}
+          className={secondaryClass}
+          onClick={() => void readConflict()}
+        >
+          核对最新版本并保留草稿
+        </button>
+      )}
       <button
         type="button"
         className={secondaryClass}
@@ -377,7 +428,6 @@ function Editor({ bid, ...props }: ProjectProps & { bid: Bid }) {
             setBook(null);
             setVerified("");
             setEntries([]);
-            setNotices([]);
             setRefresh((v) => v + 1);
           }
         }}
@@ -430,6 +480,14 @@ function Editor({ bid, ...props }: ProjectProps & { bid: Bid }) {
             {book.criteria.filter((c) => c.ready).length}/{book.criteria.length}{" "}
             项已复核满足 · {book.sections.length} 段正文
           </p>
+          {book.criteria.length > 0 && (
+            <DemandSubmission
+              props={props}
+              kind="r12_bid_book"
+              id={bid.id}
+              revision={book.revision}
+            />
+          )}
           <nav aria-label="标包响应流程" className="flex flex-wrap gap-2">
             {[
               ["clauses", "条款与验收"],
@@ -444,7 +502,7 @@ function Editor({ bid, ...props }: ProjectProps & { bid: Bid }) {
                 aria-current={id === page ? "step" : undefined}
                 disabled={busy}
                 onClick={() => {
-                  if (nav.canLeave()) setPage(id);
+                  if (id !== page) openAt(id);
                 }}
               >
                 {title}
@@ -453,6 +511,8 @@ function Editor({ bid, ...props }: ProjectProps & { bid: Bid }) {
           </nav>
           {page === "clauses" && (
             <Clauses
+              initialCriterion={locate}
+              openProof={(id) => openAt("evidence", id)}
               book={book}
               edit={edit}
               canRebase={editor}
@@ -473,6 +533,7 @@ function Editor({ bid, ...props }: ProjectProps & { bid: Bid }) {
           )}
           {page === "evidence" && (
             <Evidence
+              initialCriterion={locate}
               book={book}
               edit={edit}
               editor={editor}
@@ -482,8 +543,7 @@ function Editor({ bid, ...props }: ProjectProps & { bid: Bid }) {
               userId={props.userId}
               entries={entries}
               getEntries={proofLibrary}
-              notices={notices}
-              findNotices={findNotices}
+              clarificationUrl={url + "/clarifications"}
             />
           )}
           {page === "draft" && (
@@ -500,41 +560,75 @@ function Editor({ bid, ...props }: ProjectProps & { bid: Bid }) {
                 <>
                   <h4>待处理 {book.blockers.length} 项</h4>
                   <ul>
-                    {book.blockers.map((b, i) => (
-                      <li key={i}>{b.label}</li>
-                    ))}
+                    {book.blockers.map((b, i) => {
+                      const id =
+                        b.code === "question"
+                          ? book.questions.find(
+                              (q) => q.id === b.target && !q.superseded,
+                            )?.target
+                          : b.target;
+                      const c = book.criteria.find((c) => c.id === id);
+                      const draft = [
+                        "no_sections",
+                        "undrafted",
+                        "section_stale",
+                      ].includes(b.code);
+                      const locate =
+                        b.code === "changed" || book.impact?.manual;
+                      const action = draft
+                        ? "打开响应正文"
+                        : c
+                          ? locate
+                            ? "回到原条款"
+                            : "处理证明与澄清"
+                          : null;
+                      return (
+                        <li
+                          className="flex flex-wrap items-center gap-2 py-1"
+                          key={i}
+                        >
+                          {b.label}
+                          {action && (
+                            <button
+                              type="button"
+                              className={secondaryClass}
+                              disabled={busy}
+                              onClick={() =>
+                                openAt(
+                                  draft
+                                    ? "draft"
+                                    : locate
+                                      ? "clauses"
+                                      : "evidence",
+                                  c?.id,
+                                )
+                              }
+                            >
+                              {action}
+                            </button>
+                          )}
+                        </li>
+                      );
+                    })}
                   </ul>
                 </>
               ) : (
                 <p>原文、证明、正文和标包签字已通过截标前检查。</p>
               )}
-              <details>
-                <summary>核对待签正文</summary>
-                <pre className="whitespace-pre-wrap break-words">
-                  {book.document}
-                </pre>
-                <small className="break-all">SHA-256 {book.sha256}</small>
-              </details>
-              {editor &&
-                !book.blockers.length &&
-                !book.receipts.some((r) => r.valid) && (
-                  <button
-                    type="button"
-                    className={buttonClass}
-                    disabled={
-                      busy ||
-                      book.sections.some((s) => s.author === props.userId)
-                    }
-                    onClick={() =>
-                      void send({
-                        action: "sign",
-                        expected_sha256: book.sha256,
-                      })
-                    }
-                  >
-                    按当前正文指纹签发
-                  </button>
+              <BidFinalCheck
+                key={[url, book.revision, book.bid_revision, book.sha256].join(
+                  "/",
                 )}
+                book={book}
+                editor={editor}
+                busy={busy}
+                send={send}
+                actor={props.userId}
+                member={(id) =>
+                  props.assignees.find((a) => a.user_id === id)?.name ??
+                  "空间成员 " + id.slice(0, 8)
+                }
+              />
               {book.receipts.length > 0 && <h4>签发回执</h4>}
               {book.receipts.map((r) => (
                 <div key={r.id} className="space-x-2">
@@ -559,6 +653,14 @@ function Editor({ bid, ...props }: ProjectProps & { bid: Bid }) {
                     >
                       下载已签响应稿
                     </button>
+                  )}
+                  {editor && r.valid && (
+                    <BidPublication
+                      url={url}
+                      token={props.token}
+                      receipt={r.id}
+                      revision={book.revision}
+                    />
                   )}
                 </div>
               ))}
@@ -603,13 +705,30 @@ function Books(props: ProjectProps) {
       live = false;
     };
   }, [perform, url, props.token, refresh]);
-  const bid = bids?.find((b) => b.id === id) ?? bids?.[0];
+  const bid = id ? bids?.find((b) => b.id === id) : bids?.[0];
   return (
     <section className="cu-panel space-y-3">
       <h3 className="cu-panel-title">标包响应编审</h3>
       <Notice error={error} />
       {!bids && busy && <p role="status">正在读取标包…</p>}
-      {!bid && !busy && (
+      {!bid && !busy && !!bids?.length && (
+        <>
+          <p role="alert">原标包已不可选，请按包号重新核对。</p>
+          <Picker
+            label="响应标包"
+            value=""
+            options={[
+              ["", "请选择本次标包"],
+              ...bids.map(
+                (b) =>
+                  [b.id, b.data.package_key + " · " + b.data.title] as const,
+              ),
+            ]}
+            onChange={setId}
+          />
+        </>
+      )}
+      {!bids?.length && !busy && (
         <>
           <p>先在本项目登记带采购原文的标包，再开始响应编审。</p>
           <button

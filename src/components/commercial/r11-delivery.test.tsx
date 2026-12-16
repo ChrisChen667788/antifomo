@@ -8,7 +8,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import type { ProjectProps } from "./project-tools";
-import { R11Delivery } from "./r11-delivery";
+import { R11Delivery, publicRecord } from "./r11-delivery";
 import {
   lotActions,
   operationBody,
@@ -227,4 +227,143 @@ it("offers independent replacements per pending condition and sends the reason",
     ),
   ).toBe(true);
   expect(ownerActions.some((a) => a.key === "protocol")).toBe(false);
+});
+
+it("locks rerun, independent verification and receipt to distinct actors and states", () => {
+  const pending = {
+    ...lot,
+    data: {
+      ...lot.data,
+      state: "verification_pending",
+      correction: { cause: "版本", fix: "修正", author: "fixer" },
+      samples: [
+        {
+          tested: 10,
+          passed: 9,
+          percent: 90,
+          meets: true,
+          author: "runner",
+          proof: "重跑",
+        },
+      ],
+    },
+  };
+  const task = (who: string, row: Lot = pending) =>
+    lotActions(row, initial, "delivery", who, []).map((a) => a.key);
+  expect(task("fixer")).not.toContain("verify_sample");
+  expect(task("runner")).not.toContain("verify_sample");
+  expect(task("independent")).toEqual(["verify_sample"]);
+  expect(
+    task("independent", {
+      ...pending,
+      data: { ...pending.data, verifier_id: "other" },
+    }),
+  ).toHaveLength(0);
+  expect(
+    task("independent", {
+      ...pending,
+      data: { ...pending.data, state: "passed", history_only: true },
+    }),
+  ).toHaveLength(0);
+});
+it("keeps the authorised proposal pin and stable sample identifiers", () => {
+  const board = {
+    ...initial,
+    needs_proposal: true,
+    proposals: [
+      {
+        id: "poc",
+        revision: 7,
+        title: "样本试点",
+        sample: "甲",
+        environment: "环境甲",
+        success: "时延达标",
+      },
+    ],
+  };
+  const protocol = lotActions(lot, board, "sa", "u", []).find(
+    (a) => a.key === "protocol",
+  )!;
+  expect(
+    operationBody(
+      protocol,
+      {
+        proposal: "poc/7",
+        sample_size: "2",
+        sample_ids: "样本1\r\n样本2\n",
+        minimum_percent: "90",
+        baseline_minutes: "8",
+      },
+      board,
+      "",
+    ),
+  ).toEqual({
+    action: "protocol",
+    poc_id: "poc",
+    poc_revision: 7,
+    sample_ids: ["样本1", "样本2"],
+    sample_size: 2,
+    minimum_percent: 90,
+    baseline_minutes: 8,
+  });
+});
+it("renders a customer-only transcript without people, proofs or internal notes", () => {
+  const run = {
+    kind: "verify_sample",
+    tested: 10,
+    passed: 9,
+    percent: 90,
+    meets: true,
+    proof: "受限日志",
+    author: "内部成员",
+  };
+  const output = publicRecord({
+    packet_digest: "f".repeat(64),
+    revision: 12,
+    minimum_percent: 90,
+    runs: [run],
+  });
+  expect(output).toContain("独立复验 · 检查 10 项，合格 9 项");
+  expect(output).not.toMatch(/受限日志|内部成员/);
+});
+it("highlights changed conditions before requesting a verification and shows slow work separately", async () => {
+  const row = {
+    ...lot,
+    data: {
+      ...lot.data,
+      state: "verification_pending",
+      protocol: {
+        sample_size: 10,
+        sample_ids: ["样本1"],
+        sample_name: "试验集",
+        population: "一组",
+        minimum_percent: 90,
+        baseline_minutes: 8,
+        environment: "环境甲",
+        script_version: "v1",
+        basis_digest: "binding",
+      },
+      samples: [
+        {
+          tested: 10,
+          passed: 9,
+          percent: 90,
+          meets: true,
+          proof: "现场原文",
+          workflow_minutes: 9,
+          minutes_saved: -1,
+        },
+      ],
+    },
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => Response.json({ ...initial, items: [row] })),
+  );
+  render(<R11Delivery {...props} />);
+  expect(await screen.findByText(/全流程 9 人分钟.*增加 1/)).toBeVisible();
+  fireEvent.change(screen.getByLabelText("环境与设备版本"), {
+    target: { value: "环境乙" },
+  });
+  expect(screen.getByText(/环境与原基线不一致/)).toBeVisible();
 });

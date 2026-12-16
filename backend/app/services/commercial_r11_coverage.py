@@ -14,6 +14,7 @@ from app.models.commercial_intelligence import IntelligenceSignal, SourceRegistr
 from app.models.commercial_runtime import CommercialRun
 from app.services import commercial_intelligence as intel
 from app.services import commercial_track_subscriptions as tracks
+from app.services import commercial_track_reasons as reasons
 from app.services import commercial_work_record as records
 from app.services.commercial_r7_radar import writable
 from app.services.commercial_runtime import digest
@@ -160,6 +161,8 @@ def index_summary(runs, domains):
 
 
 def report(db, actor, sid, tid, days):
+    from app.services.commercial_track_resume import preview
+
     record, cfg, sources = configuration(db, actor, sid, tid)
     now = datetime.now(UTC)
     boundary = now - timedelta(days=days)
@@ -239,16 +242,19 @@ def report(db, actor, sid, tid, days):
                 [(r["id"], r["current"]["queue_observed_at"]) for r in resumable],
             ]
         )
+    from app.services.commercial_rule_trial import manifests
     return {
+        "manifests": manifests(db, actor, sid, sources),
         "name": cfg["name"],
         "revision": record.revision,
         "resume_key": resume_key,
+        "resume": preview(db, actor, sid, tid, record, cfg, sources),
         "track_enabled": cfg["enabled"],
         "current": summary(current, current_window, "current"),
         "previous": summary(previous, previous_window, "previous"),
         "sources": rows,
         "domains": index_summary(current, cfg["index_domains"]),
-        "rules": {f: cfg[f] for f in ("aliases", "exclude_terms", "regions", "title_exclusions") if f in cfg},
+        "rules": {f: cfg[f] for f in ("aliases", "exclude_terms", "regions", "title_exclusions", *reasons.RULE_FIELDS) if f in cfg},
         "terms": cfg["terms"],
         "can_trial": len(sources) == len(cfg["source_ids"]) and bool(sources),
         "revision_runs": [
@@ -266,6 +272,15 @@ def report(db, actor, sid, tid, days):
 
 
 def decision(signal, cfg, at):
+    if any(cfg.get(field) for field in reasons.RULE_FIELDS):
+        results = reasons.classify([reasons.signal_hit(signal)], cfg, 0, at)
+        keep = [row for row in results if not row.get("excluded")]
+        if not keep:
+            return {"reason": "excluded" if results else "no_terms", "accepted": False}
+        hit = keep[0]
+        return {"reason":"matched", "accepted":True, "terms":hit["matched_terms"], "stage":hit["stage"],
+                "quote":hit["evidence"]["quote"], "lot":hit["package_id"], "deadline":hit["deadline"]}
+
     body = "\n".join(s["text"] for s in signal["spans"])
     title = signal["title"]
     hit = {
@@ -307,6 +322,9 @@ def validated_rules(cfg, rules):
             422, "赛道主题与别名合计最多 24 项，且必须为普通检索词"
         ) from exc
     data = trial.model_dump(mode="json", exclude={"idempotency_key"})
+    for field in reasons.RULE_FIELDS:
+        if not data.get(field):
+            data.pop(field, None)
     if not data.get("title_exclusions"):
         data.pop("title_exclusions", None)
     return data
@@ -406,6 +424,9 @@ def adopt(db, actor, sid, tid, cmd):
         .with_for_update()
     ).all()
     _, _, sources = configuration(db, actor, sid, tid)
+    from app.services.commercial_rule_trial import manifests
+    if manifests(db, actor, sid, sources):
+        raise HTTPException(409, "本赛道已登记目录，请经双人复核发布")
     if len(sources) != len(cfg["source_ids"]):
         raise HTTPException(409, "订阅来源授权已变更")
 

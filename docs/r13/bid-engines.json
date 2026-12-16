@@ -1,0 +1,182 @@
+{
+  "scope": "Authenticated FastAPI HTTP calls, synthetic identities, 3 separately migrated databases per engine",
+  "checks": [
+    "101 newer notices",
+    "same timestamp for 3 revisions",
+    "missing project number",
+    "other project excluded",
+    "historical preview",
+    "revoked source",
+    "foreign workspace",
+    "409 recovery and replay"
+  ],
+  "engines": {
+    "sqlite": {
+      "version": "3.39.4",
+      "cases": {
+        "historical_pagination_and_consent": {
+          "outcome": "passed",
+          "sample_wall_seconds": 1.405
+        },
+        "field_feedback_and_revision_conflict": {
+          "outcome": "passed",
+          "sample_wall_seconds": 0.997
+        },
+        "read_cost_comparison": {
+          "outcome": "passed",
+          "sample_wall_seconds": 2.824,
+          "requests": {
+            "legacy": [
+              {
+                "sql": 508,
+                "ms": 101.15,
+                "bytes": 487598,
+                "includes_earliest_reply": false
+              },
+              {
+                "sql": 508,
+                "ms": 97.31,
+                "bytes": 487598,
+                "includes_earliest_reply": false
+              },
+              {
+                "sql": 508,
+                "ms": 100.16,
+                "bytes": 487598,
+                "includes_earliest_reply": false
+              },
+              {
+                "sql": 508,
+                "ms": 99.45,
+                "bytes": 487598,
+                "includes_earliest_reply": false
+              },
+              {
+                "sql": 508,
+                "ms": 96.65,
+                "bytes": 487598,
+                "includes_earliest_reply": false
+              }
+            ],
+            "scoped": [
+              {
+                "sql": 38,
+                "ms": 14.48,
+                "bytes": 414,
+                "includes_earliest_reply": true
+              },
+              {
+                "sql": 38,
+                "ms": 11.49,
+                "bytes": 414,
+                "includes_earliest_reply": true
+              },
+              {
+                "sql": 38,
+                "ms": 11.41,
+                "bytes": 414,
+                "includes_earliest_reply": true
+              },
+              {
+                "sql": 38,
+                "ms": 10.9,
+                "bytes": 414,
+                "includes_earliest_reply": true
+              },
+              {
+                "sql": 38,
+                "ms": 11.53,
+                "bytes": 414,
+                "includes_earliest_reply": true
+              }
+            ]
+          }
+        }
+      }
+    },
+    "postgresql": {
+      "version": "16.15",
+      "cases": {
+        "historical_pagination_and_consent": {
+          "outcome": "passed",
+          "sample_wall_seconds": 3.87
+        },
+        "field_feedback_and_revision_conflict": {
+          "outcome": "passed",
+          "sample_wall_seconds": 3.166
+        },
+        "read_cost_comparison": {
+          "outcome": "passed",
+          "sample_wall_seconds": 6.299,
+          "requests": {
+            "legacy": [
+              {
+                "sql": 508,
+                "ms": 351.0,
+                "bytes": 487598,
+                "includes_earliest_reply": false
+              },
+              {
+                "sql": 508,
+                "ms": 337.14,
+                "bytes": 487598,
+                "includes_earliest_reply": false
+              },
+              {
+                "sql": 508,
+                "ms": 369.87,
+                "bytes": 487598,
+                "includes_earliest_reply": false
+              },
+              {
+                "sql": 508,
+                "ms": 362.54,
+                "bytes": 487598,
+                "includes_earliest_reply": false
+              },
+              {
+                "sql": 508,
+                "ms": 354.72,
+                "bytes": 487598,
+                "includes_earliest_reply": false
+              }
+            ],
+            "scoped": [
+              {
+                "sql": 38,
+                "ms": 41.28,
+                "bytes": 414,
+                "includes_earliest_reply": true
+              },
+              {
+                "sql": 38,
+                "ms": 38.24,
+                "bytes": 414,
+                "includes_earliest_reply": true
+              },
+              {
+                "sql": 38,
+                "ms": 35.24,
+                "bytes": 414,
+                "includes_earliest_reply": true
+              },
+              {
+                "sql": 38,
+                "ms": 36.24,
+                "bytes": 414,
+                "includes_earliest_reply": true
+              },
+              {
+                "sql": 38,
+                "ms": 36.91,
+                "bytes": 414,
+                "includes_earliest_reply": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "finished_utc": "2026-12-11T08:27:45.026533+00:00"
+}

@@ -34,6 +34,43 @@ async function signIn(api: CommercialApi) {
 }
 
 describe("trusted commercial workspace", () => {
+  it("reads a role card with the reviewer's identity and refuses a mismatched digest", async () => {
+    const api = makeApi();
+    const digest = "c".repeat(64);
+    const ref = { resource_type: "evidence" as const, resource_id: "revision-1", revision: 2, content_digest: digest };
+    const manifest = { ...draft, kind: "experience", content: {
+      type: "approved_experience_manifest_v1", audience: "project", destination: "local",
+      memory_id: "memory-1", memory_revision: 1, memory_digest: digest,
+    }};
+    vi.mocked(api.drafts).mockResolvedValue([manifest]);
+    vi.mocked(api.reviews).mockResolvedValue([{ ...review, purpose: "experience_promotion" }]);
+    const card = { id: "memory-1", display_ttl_ms: 25000, content_digest: digest, space_id: draft.space_id, owner_user_id: "another",
+      revision: 1, audience: "project", destination: "local", status: "candidate", kind: "procedure",
+      content: "办理步骤：交付前核对测试报告。", source_refs: [ref], expires_at: null, review_ref: null };
+    const preview = { record: card, review_id: review.id, draft_digest: draft.content_digest,
+      sources: [{ ...ref, title: "核对原件", url: "https://docs.example/receipt" }] };
+    api.reviewExperience = vi.fn().mockResolvedValue({ ...preview, record: { ...card, content_digest: "other" } });
+    await signIn(api);
+    const details = (await screen.findByText("阅读待审内容")).closest("details")!;
+    fireEvent.change(screen.getByLabelText(`审阅理由：${draft.title}`), { target: { value: "核对项目版本" } });
+    fireEvent.click(details.querySelector("summary")!);
+    await waitFor(() => expect(api.reviewExperience).toHaveBeenCalledWith("example-token-in-memory", review.id));
+    await screen.findByText(/暂时无法核对当前版本/);
+    expect(screen.queryByText(card.content)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "接受" })).toBeDisabled();
+    fireEvent.click(details.querySelector("summary")!);
+    await waitFor(() => expect(details.open).toBe(false));
+    api.reviewExperience = vi.fn().mockResolvedValue(preview);
+    fireEvent.click(details.querySelector("summary")!);
+    await screen.findByText(card.content);
+    expect(screen.queryByText("未填写")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", {name: "核对原件"})).toHaveAttribute("href", preview.sources[0].url);
+    expect(screen.getByRole("button", { name: "接受" })).toBeEnabled();
+    fireEvent.click(details.querySelector("summary")!);
+    await waitFor(() => expect(screen.getByRole("button", {name: "接受"})).toBeDisabled());
+    expect(screen.queryByText(card.content)).not.toBeInTheDocument();
+    expect(api.decideReview).not.toHaveBeenCalled();
+  });
   it("clears the workspace on 401 and never persists bearer tokens", async () => {
     const api = makeApi();
     vi.mocked(api.drafts).mockResolvedValueOnce([draft]).mockRejectedValueOnce(new CommercialApiError(401, null));

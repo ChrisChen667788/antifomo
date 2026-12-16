@@ -168,6 +168,14 @@ export function ProjectOverview(props: ProjectProps) {
                           >
                             {actionable ? "核查条款" : "查看记录"}
                           </button>
+                          {row && !bid.terminated && bid.deadline_status !== "ended" && (
+                            <button type="button" className="cu-text-action"
+                              data-return-focus={"visit-" + bid.bid_id}
+                              aria-label={"填写 " + packageName(bid) + " 首访单"}
+                              onClick={() => go({section:"presales", tool:"firstVisit", bidId:bid.bid_id, rowId:row.id})}>
+                              填写首访单
+                            </button>
+                          )}
                         </td>
                       </tr>
                     );

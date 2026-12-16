@@ -1,0 +1,806 @@
+[
+  {
+    "file": "radar-search.png",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "page_document_width": 1440,
+    "page_document_height": 1000,
+    "scroll_top": 0,
+    "shown_buttons": 25,
+    "total_visible_fields": 6,
+    "viewport_buttons": 25,
+    "tab_stops_in_dom": 34,
+    "field_explicit_label_missing": [],
+    "visible_actions_missing_text": 0,
+    "target_height_below24": 0,
+    "target_height_below44": 14,
+    "visible_headings": [
+      "情报雷达",
+      "机会信号检索"
+    ],
+    "field_labels": [
+      "当前工作空间",
+      "采购主体",
+      "地域关键词",
+      "行业关键词",
+      "信号类别",
+      "视图名称"
+    ],
+    "suite": "onboarding"
+  },
+  {
+    "file": "lot-impact.png",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "page_document_width": 1440,
+    "page_document_height": 2497,
+    "scroll_top": 575,
+    "shown_buttons": 33,
+    "total_visible_fields": 8,
+    "viewport_buttons": 15,
+    "tab_stops_in_dom": 54,
+    "field_explicit_label_missing": [],
+    "visible_actions_missing_text": 0,
+    "target_height_below24": 0,
+    "target_height_below44": 31,
+    "visible_headings": [],
+    "field_labels": [
+      "当前工作空间",
+      "处置结论",
+      "处置依据或下一步",
+      "查看标包",
+      "办理依据的公告",
+      "响应行筛选",
+      "导出用途",
+      "导出修订"
+    ],
+    "suite": "onboarding"
+  },
+  {
+    "file": "reviewed-research.png",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "page_document_width": 1440,
+    "page_document_height": 2160,
+    "scroll_top": 663,
+    "shown_buttons": 27,
+    "total_visible_fields": 13,
+    "viewport_buttons": 18,
+    "tab_stops_in_dom": 45,
+    "field_explicit_label_missing": [],
+    "visible_actions_missing_text": 0,
+    "target_height_below24": 0,
+    "target_height_below44": 26,
+    "visible_headings": [
+      "为已复核简报补证",
+      "方案资料"
+    ],
+    "field_labels": [
+      "当前工作空间",
+      "简报题目",
+      "判断内容 1",
+      "引用依据 1",
+      "判断内容 2",
+      "引用依据 2",
+      "待核判断",
+      "补证原文段落",
+      "检索场景或关键词",
+      "方案中的具体字段",
+      "处理结论",
+      "业务问题与理由",
+      "跟进人"
+    ],
+    "suite": "onboarding"
+  },
+  {
+    "file": "visit-agenda.png",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "page_document_width": 1440,
+    "page_document_height": 2221,
+    "scroll_top": 816,
+    "shown_buttons": 25,
+    "total_visible_fields": 15,
+    "viewport_buttons": 10,
+    "tab_stops_in_dom": 46,
+    "field_explicit_label_missing": [],
+    "visible_actions_missing_text": 0,
+    "target_height_below24": 0,
+    "target_height_below44": 25,
+    "visible_headings": [
+      "会前准备",
+      "拜访对象",
+      "三个发现问题",
+      "随身材料",
+      "完成标准",
+      "本项目的会前依据",
+      "会后记录"
+    ],
+    "field_labels": [
+      "当前工作空间",
+      "办理依据",
+      "甲方建联行动卡 · 客户经理、区域销售、行业顾问",
+      "差异化方案行动卡 · 解决方案架构师、售前经理、产品经理",
+      "入场时钟与投标节奏卡 · 销售负责人、投标经理、项目经理",
+      "年轻销售拜访顺序卡 · 年轻销售、BD、区域客户经理",
+      "生态牵线行动卡 · 生态合作经理、渠道负责人、区域销售",
+      "两周推进作战卡 · 区域负责人、销售经理、售前经理",
+      "拜访角色",
+      "客户确认的事实",
+      "待核事项",
+      "下一位联系人",
+      "下一步",
+      "行动负责人",
+      "复访期限（本地时间）"
+    ],
+    "suite": "onboarding"
+  },
+  {
+    "file": "delivery-manifest.png",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "page_document_width": 1440,
+    "page_document_height": 1256,
+    "scroll_top": 0,
+    "shown_buttons": 23,
+    "total_visible_fields": 3,
+    "viewport_buttons": 23,
+    "tab_stops_in_dom": 37,
+    "field_explicit_label_missing": [],
+    "visible_actions_missing_text": 0,
+    "target_height_below24": 0,
+    "target_height_below44": 23,
+    "visible_headings": [
+      "港区巡检记录",
+      "资产清单交接 · 第 4 版",
+      "交付项目",
+      "港区运维交接演练 · 第 9 版 · in_progress"
+    ],
+    "field_labels": [
+      "当前工作空间",
+      "办理依据",
+      "验证与签收材料来源"
+    ],
+    "suite": "onboarding"
+  },
+  {
+    "file": "renewal-readiness.png",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "page_document_width": 1440,
+    "page_document_height": 1992,
+    "scroll_top": 752,
+    "shown_buttons": 23,
+    "total_visible_fields": 9,
+    "viewport_buttons": 12,
+    "tab_stops_in_dom": 43,
+    "field_explicit_label_missing": [],
+    "visible_actions_missing_text": 0,
+    "target_height_below24": 0,
+    "target_height_below44": 23,
+    "visible_headings": [
+      "R8客户回访 · 第 3 版",
+      "R8客户回访 · 处理中",
+      "处置时间线"
+    ],
+    "field_labels": [
+      "当前工作空间",
+      "办理依据",
+      "销售经办",
+      "服务经办",
+      "跟进日期",
+      "责任队列",
+      "选择工单",
+      "处置动作",
+      "处理依据或回访笔记"
+    ],
+    "suite": "onboarding"
+  },
+  {
+    "file": "material-selected-original.png",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "page_document_width": 1440,
+    "page_document_height": 2531,
+    "scroll_top": 1495,
+    "shown_buttons": 33,
+    "total_visible_fields": 24,
+    "viewport_buttons": 17,
+    "tab_stops_in_dom": 63,
+    "field_explicit_label_missing": [],
+    "visible_actions_missing_text": 0,
+    "target_height_below24": 0,
+    "target_height_below44": 20,
+    "visible_headings": [
+      "全文与版本",
+      "会议授权片段"
+    ],
+    "field_labels": [
+      "当前工作空间",
+      "来源名称",
+      "入口网址",
+      "来源类型",
+      "采集方式",
+      "批准域名（每行一个完整主机名）",
+      "授权或公开来源依据",
+      "获准栏目",
+      "栏目运营负责人",
+      "获准路径（每行一条目录或页面，留空沿用登记域名）",
+      "来源状态",
+      "可读范围",
+      "刷新间隔（分钟）",
+      "材料进入团队的途径",
+      "获准收录的内容",
+      "获准采集方式"
+    ],
+    "suite": "onboarding"
+  },
+  {
+    "file": "advice-adopted.png",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "page_document_width": 1440,
+    "page_document_height": 1004,
+    "scroll_top": 0,
+    "shown_buttons": 25,
+    "total_visible_fields": 3,
+    "viewport_buttons": 25,
+    "tab_stops_in_dom": 33,
+    "field_explicit_label_missing": [],
+    "visible_actions_missing_text": 0,
+    "target_height_below24": 0,
+    "target_height_below44": 25,
+    "visible_headings": [
+      "公共服务知识检索平台采购",
+      "项目会审",
+      "逐项核对授权主体、产品范围和有效期"
+    ],
+    "field_labels": [
+      "当前工作空间",
+      "允许的工具步数",
+      "本人建议任务"
+    ],
+    "suite": "onboarding"
+  },
+  {
+    "file": "product-demands.png",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "page_document_width": 1440,
+    "page_document_height": 1000,
+    "scroll_top": 0,
+    "shown_buttons": 23,
+    "total_visible_fields": 4,
+    "viewport_buttons": 23,
+    "tab_stops_in_dom": 29,
+    "field_explicit_label_missing": [],
+    "visible_actions_missing_text": 0,
+    "target_height_below24": 0,
+    "target_height_below44": 20,
+    "visible_headings": [
+      "产品与商机复盘",
+      "边缘节点运行要求"
+    ],
+    "field_labels": [
+      "当前工作空间",
+      "需求取舍",
+      "取舍理由",
+      "下次复核日期"
+    ],
+    "suite": "onboarding"
+  },
+  {
+    "file": "pipeline-comparison.png",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "page_document_width": 1440,
+    "page_document_height": 1000,
+    "scroll_top": 0,
+    "shown_buttons": 27,
+    "total_visible_fields": 2,
+    "viewport_buttons": 27,
+    "tab_stops_in_dom": 32,
+    "field_explicit_label_missing": [],
+    "visible_actions_missing_text": 0,
+    "target_height_below24": 0,
+    "target_height_below44": 24,
+    "visible_headings": [
+      "产品与商机复盘",
+      "与基线比较"
+    ],
+    "field_labels": [
+      "当前工作空间",
+      "对照哪次基线"
+    ],
+    "suite": "onboarding"
+  },
+  {
+    "file": "source-to-brief.png",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "page_document_width": 1440,
+    "page_document_height": 2216,
+    "scroll_top": 328,
+    "shown_buttons": 27,
+    "total_visible_fields": 13,
+    "viewport_buttons": 13,
+    "tab_stops_in_dom": 46,
+    "field_explicit_label_missing": [],
+    "visible_actions_missing_text": 0,
+    "target_height_below24": 0,
+    "target_height_below44": 26,
+    "visible_headings": [
+      "为已复核简报补证"
+    ],
+    "field_labels": [
+      "当前工作空间",
+      "简报题目",
+      "判断内容 1",
+      "引用依据 1",
+      "判断内容 2",
+      "引用依据 2",
+      "待核判断",
+      "补证原文段落",
+      "检索场景或关键词",
+      "方案中的具体字段",
+      "处理结论",
+      "业务问题与理由",
+      "跟进人"
+    ],
+    "suite": "onboarding"
+  },
+  {
+    "file": "track-run.png",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "page_document_width": 1440,
+    "page_document_height": 1336,
+    "scroll_top": 334,
+    "shown_buttons": 27,
+    "total_visible_fields": 3,
+    "viewport_buttons": 12,
+    "tab_stops_in_dom": 36,
+    "field_explicit_label_missing": [],
+    "visible_actions_missing_text": 0,
+    "target_height_below24": 0,
+    "target_height_below44": 15,
+    "visible_headings": [
+      "渠道回执",
+      "候选项目 1"
+    ],
+    "field_labels": [
+      "当前工作空间",
+      "监测记录",
+      "候选处置视图"
+    ],
+    "suite": "captures"
+  },
+  {
+    "file": "role-handoff.png",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "page_document_width": 1440,
+    "page_document_height": 1233,
+    "scroll_top": 45,
+    "shown_buttons": 26,
+    "total_visible_fields": 6,
+    "viewport_buttons": 26,
+    "tab_stops_in_dom": 37,
+    "field_explicit_label_missing": [],
+    "visible_actions_missing_text": 0,
+    "target_height_below24": 1,
+    "target_height_below44": 15,
+    "visible_headings": [
+      "情报雷达",
+      "岗位协作",
+      "项目队列",
+      "公共服务中心知识库平台采购公告",
+      "办理项目",
+      "办理记录"
+    ],
+    "field_labels": [
+      "当前工作空间",
+      "岗位视图",
+      "办理动作",
+      "核查事项",
+      "关联原文",
+      "岗位核查意见"
+    ],
+    "suite": "captures"
+  },
+  {
+    "file": "radar-mobile.png",
+    "viewport": [
+      390,
+      844
+    ],
+    "page_document_width": 390,
+    "page_document_height": 1584,
+    "scroll_top": 192,
+    "shown_buttons": 18,
+    "total_visible_fields": 5,
+    "viewport_buttons": 5,
+    "tab_stops_in_dom": 27,
+    "field_explicit_label_missing": [],
+    "visible_actions_missing_text": 0,
+    "target_height_below24": 0,
+    "target_height_below44": 1,
+    "visible_headings": [
+      "岗位协作",
+      "项目队列",
+      "公共服务中心知识库平台采购公告",
+      "办理项目"
+    ],
+    "field_labels": [
+      "岗位视图",
+      "办理动作",
+      "核查事项",
+      "关联原文",
+      "岗位核查意见"
+    ],
+    "suite": "captures"
+  },
+  {
+    "file": "radar-dark.png",
+    "viewport": [
+      800,
+      900
+    ],
+    "page_document_width": 800,
+    "page_document_height": 1248,
+    "scroll_top": 231,
+    "shown_buttons": 18,
+    "total_visible_fields": 5,
+    "viewport_buttons": 4,
+    "tab_stops_in_dom": 27,
+    "field_explicit_label_missing": [],
+    "visible_actions_missing_text": 0,
+    "target_height_below24": 1,
+    "target_height_below44": 1,
+    "visible_headings": [
+      "项目队列",
+      "公共服务中心知识库平台采购公告",
+      "办理项目",
+      "办理记录"
+    ],
+    "field_labels": [
+      "岗位视图",
+      "办理动作",
+      "核查事项",
+      "关联原文",
+      "岗位核查意见"
+    ],
+    "suite": "captures"
+  },
+  {
+    "file": "coverage.png",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "page_document_width": 1440,
+    "page_document_height": 1430,
+    "scroll_top": 430,
+    "shown_buttons": 23,
+    "total_visible_fields": 8,
+    "viewport_buttons": 12,
+    "tab_stops_in_dom": 36,
+    "field_explicit_label_missing": [],
+    "visible_actions_missing_text": 0,
+    "target_height_below24": 0,
+    "target_height_below44": 12,
+    "visible_headings": [
+      "当前窗口",
+      "对照窗口",
+      "来源续扫顺序",
+      "词表试算"
+    ],
+    "field_labels": [
+      "当前工作空间",
+      "监测赛道",
+      "对比周期",
+      "行业别名",
+      "排除词",
+      "仅在公告标题中排除",
+      "地域条件",
+      "试算明细"
+    ],
+    "suite": "captures"
+  },
+  {
+    "file": "pursuit.png",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "page_document_width": 1440,
+    "page_document_height": 1000,
+    "scroll_top": 0,
+    "shown_buttons": 24,
+    "total_visible_fields": 6,
+    "viewport_buttons": 24,
+    "tab_stops_in_dom": 34,
+    "field_explicit_label_missing": [],
+    "visible_actions_missing_text": 0,
+    "target_height_below24": 1,
+    "target_height_below44": 24,
+    "visible_headings": [
+      "公共服务知识检索平台采购",
+      "追单推演",
+      "办理记录 · 1"
+    ],
+    "field_labels": [
+      "当前工作空间",
+      "办理主题",
+      "办理动作",
+      "采购假设",
+      "什么事实会推翻假设",
+      "公告原文"
+    ],
+    "suite": "captures"
+  },
+  {
+    "file": "delivery.png",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "page_document_width": 1440,
+    "page_document_height": 1000,
+    "scroll_top": 0,
+    "shown_buttons": 22,
+    "total_visible_fields": 5,
+    "viewport_buttons": 22,
+    "tab_stops_in_dom": 31,
+    "field_explicit_label_missing": [],
+    "visible_actions_missing_text": 0,
+    "target_height_below24": 0,
+    "target_height_below44": 22,
+    "visible_headings": [
+      "港区巡检记录",
+      "交付验收台账",
+      "软件服务首批验收 · 准备范围"
+    ],
+    "field_labels": [
+      "当前工作空间",
+      "查看批次",
+      "办理事项",
+      "前置条件",
+      "核实人"
+    ],
+    "suite": "captures"
+  },
+  {
+    "file": "cycle.png",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "page_document_width": 1440,
+    "page_document_height": 1000,
+    "scroll_top": 0,
+    "shown_buttons": 24,
+    "total_visible_fields": 6,
+    "viewport_buttons": 24,
+    "tab_stops_in_dom": 32,
+    "field_explicit_label_missing": [],
+    "visible_actions_missing_text": 0,
+    "target_height_below24": 0,
+    "target_height_below44": 13,
+    "visible_headings": [
+      "情报雷达",
+      "连续采集",
+      "采集计划"
+    ],
+    "field_labels": [
+      "当前工作空间",
+      "赛道订阅",
+      "最多轮数",
+      "有效小时",
+      "抽查份数",
+      "已建计划"
+    ],
+    "suite": "captures"
+  },
+  {
+    "file": "response-book.png",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "page_document_width": 1440,
+    "page_document_height": 1281,
+    "scroll_top": 281,
+    "shown_buttons": 30,
+    "total_visible_fields": 8,
+    "viewport_buttons": 17,
+    "tab_stops_in_dom": 42,
+    "field_explicit_label_missing": [],
+    "visible_actions_missing_text": 0,
+    "target_height_below24": 0,
+    "target_height_below44": 30,
+    "visible_headings": [
+      "标包响应编审"
+    ],
+    "field_labels": [
+      "当前工作空间",
+      "响应标包",
+      "标包条款",
+      "处理子项",
+      "条款原文",
+      "验收原句",
+      "验收检查项",
+      "义务属性"
+    ],
+    "suite": "captures"
+  },
+  {
+    "file": "response-recovery.png",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "page_document_width": 1440,
+    "page_document_height": 1000,
+    "scroll_top": 0,
+    "shown_buttons": 24,
+    "total_visible_fields": 4,
+    "viewport_buttons": 24,
+    "tab_stops_in_dom": 31,
+    "field_explicit_label_missing": [],
+    "visible_actions_missing_text": 0,
+    "target_height_below24": 0,
+    "target_height_below44": 24,
+    "visible_headings": [
+      "公共服务知识检索平台采购",
+      "标包响应编审",
+      "旧稿的依据已不可读取"
+    ],
+    "field_labels": [
+      "当前工作空间",
+      "响应标包",
+      "重新建稿原因",
+      "输入“封存旧稿并重新建稿”以确认"
+    ],
+    "suite": "captures"
+  },
+  {
+    "file": "success.png",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "page_document_width": 1440,
+    "page_document_height": 1102,
+    "scroll_top": 0,
+    "shown_buttons": 21,
+    "total_visible_fields": 5,
+    "viewport_buttons": 20,
+    "tab_stops_in_dom": 33,
+    "field_explicit_label_missing": [],
+    "visible_actions_missing_text": 0,
+    "target_height_below24": 0,
+    "target_height_below44": 21,
+    "visible_headings": [
+      "港区巡检记录",
+      "客户成功计划",
+      "知识检索服务采用与续约 · 持续跟踪"
+    ],
+    "field_labels": [
+      "当前工作空间",
+      "办理事项",
+      "服务承诺",
+      "履行情况",
+      "核对依据与位置"
+    ],
+    "suite": "captures"
+  },
+  {
+    "file": "first-login.png",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "page_document_width": 1440,
+    "page_document_height": 1000,
+    "scroll_top": 0,
+    "shown_buttons": 15,
+    "total_visible_fields": 1,
+    "viewport_buttons": 15,
+    "tab_stops_in_dom": 18,
+    "field_explicit_label_missing": [],
+    "visible_actions_missing_text": 0,
+    "target_height_below24": 0,
+    "target_height_below44": 12,
+    "visible_headings": [
+      "今日工作",
+      "商机工作队列",
+      "当前还没有可见商机",
+      "当前商机摘要",
+      "有限探索"
+    ],
+    "field_labels": [
+      "当前工作空间"
+    ],
+    "suite": "cold-start"
+  },
+  {
+    "file": "first-radar.png",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "page_document_width": 1440,
+    "page_document_height": 1000,
+    "scroll_top": 0,
+    "shown_buttons": 26,
+    "total_visible_fields": 2,
+    "viewport_buttons": 26,
+    "tab_stops_in_dom": 30,
+    "field_explicit_label_missing": [],
+    "visible_actions_missing_text": 0,
+    "target_height_below24": 0,
+    "target_height_below44": 15,
+    "visible_headings": [
+      "情报雷达",
+      "雷达收件箱"
+    ],
+    "field_labels": [
+      "当前工作空间",
+      "筛选事件或主体"
+    ],
+    "suite": "cold-start"
+  },
+  {
+    "file": "first-pipeline.png",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "page_document_width": 1440,
+    "page_document_height": 1000,
+    "scroll_top": 0,
+    "shown_buttons": 13,
+    "total_visible_fields": 1,
+    "viewport_buttons": 13,
+    "tab_stops_in_dom": 16,
+    "field_explicit_label_missing": [],
+    "visible_actions_missing_text": 0,
+    "target_height_below24": 0,
+    "target_height_below44": 13,
+    "visible_headings": [
+      "客户与商机",
+      "客户与商机"
+    ],
+    "field_labels": [
+      "当前工作空间"
+    ],
+    "suite": "cold-start"
+  }
+]

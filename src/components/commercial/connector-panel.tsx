@@ -1,4 +1,5 @@
 "use client";
+import {ConnectorDiagnostics} from "./connector-diagnostics";
 import { useState } from "react";
 import { CommercialSpace, commercialRequest } from "@/lib/api/commercial";
 import { sendJSON } from "@/lib/api/commercial-project";
@@ -77,6 +78,7 @@ export function ConnectorPanel({
           </p>
           {owner && (
             <>
+              <ConnectorDiagnostics key={[token,space.space_id,provider].join(":")} base={base} token={token} provider={provider} spaceId={space.space_id} {...boundary} />
               <fieldset className="flex flex-wrap gap-4">
                 <legend>允许的外部操作</legend>
                 {[

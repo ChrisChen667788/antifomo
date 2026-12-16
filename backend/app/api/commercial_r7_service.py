@@ -14,7 +14,7 @@ from app.schemas.commercial_r7_service import (
     VisitPlan,
 )
 from app.services import commercial_r7_service as service
-from app.services import commercial_service_cases as cases
+from app.services import commercial_service_cases as cases, commercial_renewal_results as renewal
 
 router = APIRouter(prefix="/api/commercial/opportunities/{oid}/fulfillment", tags=["commercial-fulfillment"])
 
@@ -66,3 +66,13 @@ def handle_candidate(oid: UUID, cid: UUID, cmd: RenewalExpansion, db: DB, actor:
         row = cases.get(db, actor, oid, cid)
         cases.item_for(row["data"].get("r7_replies", []), cmd.reply_id)
     return cases.submit_candidate(db, actor, oid, cid, cmd)
+
+
+@router.get("/renewals")
+def renewal_board(oid: UUID, db: DB, actor: Actor):
+    return renewal.board(db, actor, oid)
+
+
+@router.post("/renewals/{hid}")
+def renewal_action(oid: UUID, hid: UUID, cmd: renewal.Command, db: DB, actor: Actor):
+    return renewal.act(db, actor, oid, hid, cmd)

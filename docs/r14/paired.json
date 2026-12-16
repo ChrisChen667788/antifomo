@@ -1,0 +1,7782 @@
+{
+  "started": "2026-12-13T03:34:43.206783+00:00",
+  "book_sha256": "d8d51df8ff7a9260cf4ba2765bd0296220743724978f44d0a2e95cb08efa4d21",
+  "rounds": [
+    {
+      "round": 1,
+      "rules_identical": 48,
+      "shared_without_card_body": 144,
+      "replays_checked": 4,
+      "idempotent_retries_checked": 4,
+      "published": 16,
+      "external_queries_including_revocation": 49,
+      "stale_projection_removed_locally": true,
+      "results": [
+        {
+          "role": "销售",
+          "kind": "原词",
+          "expected": "S1",
+          "query": "预算归口",
+          "none": {
+            "ms": 25.45,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 157.76,
+            "ids": [
+              "S1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 152.77,
+            "ids": [
+              "S1"
+            ],
+            "ranked": [
+              "S1"
+            ]
+          },
+          "private_on_retry": false
+        },
+        {
+          "role": "售前",
+          "kind": "原词",
+          "expected": "P1",
+          "query": "技术偏离表",
+          "local": {
+            "ms": 147.01,
+            "ids": [
+              "P1",
+              "S4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 141.74,
+            "ids": [
+              "P1",
+              "S4"
+            ],
+            "ranked": [
+              "P1",
+              "S4"
+            ]
+          },
+          "private_on_retry": false,
+          "none": {
+            "ms": 20.14,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "原词",
+          "expected": "D1",
+          "query": "签发承诺移交",
+          "assisted": {
+            "ms": 134.75,
+            "ids": [
+              "D1",
+              "P3",
+              "D3",
+              "C3",
+              "C4"
+            ],
+            "ranked": [
+              "D1",
+              "P3",
+              "D3"
+            ]
+          },
+          "private_on_retry": false,
+          "none": {
+            "ms": 21.2,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 126.22,
+            "ids": [
+              "D1",
+              "D3",
+              "C3",
+              "P3",
+              "C4"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "原词",
+          "expected": "C1",
+          "query": "维护窗口",
+          "none": {
+            "ms": 19.96,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 134.91,
+            "ids": [
+              "C1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 134.46,
+            "ids": [
+              "C1"
+            ],
+            "ranked": [
+              "C1"
+            ]
+          },
+          "private_on_retry": false
+        },
+        {
+          "role": "销售",
+          "kind": "原词",
+          "expected": "S2",
+          "query": "政策申报资格",
+          "local": {
+            "ms": 142.39,
+            "ids": [
+              "S2"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 139.42,
+            "ids": [
+              "S2"
+            ],
+            "ranked": [
+              "S2"
+            ]
+          },
+          "none": {
+            "ms": 19.17,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "原词",
+          "expected": "P2",
+          "query": "标包更正与答疑",
+          "assisted": {
+            "ms": 138.49,
+            "ids": [
+              "P2",
+              "S3"
+            ],
+            "ranked": [
+              "P2",
+              "S3"
+            ]
+          },
+          "none": {
+            "ms": 20.21,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 129.01,
+            "ids": [
+              "P2",
+              "S3"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "原词",
+          "expected": "D2",
+          "query": "验收样本回放",
+          "none": {
+            "ms": 19.0,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 126.35,
+            "ids": [
+              "D2",
+              "D1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 138.2,
+            "ids": [
+              "D2",
+              "D1"
+            ],
+            "ranked": [
+              "D2",
+              "D1"
+            ]
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "原词",
+          "expected": "C2",
+          "query": "工单计时",
+          "local": {
+            "ms": 122.75,
+            "ids": [
+              "C2",
+              "C3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 134.38,
+            "ids": [
+              "C2",
+              "C3"
+            ],
+            "ranked": [
+              "C2",
+              "C3"
+            ]
+          },
+          "none": {
+            "ms": 19.98,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "原词",
+          "expected": "S3",
+          "query": "商机查重",
+          "assisted": {
+            "ms": 127.99,
+            "ids": [
+              "S3"
+            ],
+            "ranked": [
+              "S3"
+            ]
+          },
+          "none": {
+            "ms": 21.25,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 141.4,
+            "ids": [
+              "S3"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "原词",
+          "expected": "P3",
+          "query": "伙伴授权书",
+          "none": {
+            "ms": 21.67,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 126.1,
+            "ids": [
+              "P3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 138.23,
+            "ids": [
+              "P3"
+            ],
+            "ranked": [
+              "P3"
+            ]
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "原词",
+          "expected": "D3",
+          "query": "变更评估",
+          "local": {
+            "ms": 129.39,
+            "ids": [
+              "D3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 134.75,
+            "ids": [
+              "D3"
+            ],
+            "ranked": [
+              "D3"
+            ]
+          },
+          "none": {
+            "ms": 21.08,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "原词",
+          "expected": "C3",
+          "query": "续约风险",
+          "assisted": {
+            "ms": 149.12,
+            "ids": [
+              "C3"
+            ],
+            "ranked": [
+              "C3"
+            ]
+          },
+          "none": {
+            "ms": 19.71,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 128.22,
+            "ids": [
+              "C3"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "原词",
+          "expected": "S4",
+          "query": "首访决策链",
+          "none": {
+            "ms": 23.19,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 134.07,
+            "ids": [
+              "S4",
+              "S1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 138.9,
+            "ids": [
+              "S4",
+              "S1"
+            ],
+            "ranked": [
+              "S4",
+              "S1"
+            ]
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "原词",
+          "expected": "P4",
+          "query": "竞品异议",
+          "local": {
+            "ms": 133.5,
+            "ids": [
+              "P4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 149.56,
+            "ids": [
+              "P4"
+            ],
+            "ranked": [
+              "P4"
+            ]
+          },
+          "none": {
+            "ms": 23.39,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "原词",
+          "expected": "D4",
+          "query": "上线回退",
+          "assisted": {
+            "ms": 136.18,
+            "ids": [
+              "D4"
+            ],
+            "ranked": [
+              "D4"
+            ]
+          },
+          "none": {
+            "ms": 21.13,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 134.06,
+            "ids": [
+              "D4"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "原词",
+          "expected": "C4",
+          "query": "故障升级",
+          "none": {
+            "ms": 19.14,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 133.88,
+            "ids": [
+              "C4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 137.1,
+            "ids": [
+              "C4"
+            ],
+            "ranked": [
+              "C4"
+            ]
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "口语",
+          "expected": "S1",
+          "query": "看见明年准备买一套知识库，找谁问钱批下来了没？",
+          "local": {
+            "ms": 135.83,
+            "ids": [],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 146.44,
+            "ids": [],
+            "ranked": []
+          },
+          "none": {
+            "ms": 20.87,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "口语",
+          "expected": "P1",
+          "query": "要求九十九，我们只测出九十七，投标那一栏怎么填？",
+          "assisted": {
+            "ms": 136.2,
+            "ids": [
+              "P1",
+              "D1"
+            ],
+            "ranked": [
+              "P1",
+              "D1"
+            ]
+          },
+          "none": {
+            "ms": 20.71,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 142.39,
+            "ids": [
+              "P1",
+              "D1"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "口语",
+          "expected": "D1",
+          "query": "售前当初到底答应做哪些，我接手得找哪一版清单？",
+          "none": {
+            "ms": 25.42,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 152.67,
+            "ids": [
+              "P1",
+              "D1",
+              "P4",
+              "S2",
+              "P3",
+              "P2"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 136.63,
+            "ids": [
+              "P1",
+              "S2",
+              "P2",
+              "D1",
+              "P4",
+              "P3"
+            ],
+            "ranked": [
+              "P1",
+              "S2",
+              "P2"
+            ]
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "口语",
+          "expected": "C1",
+          "query": "周六晚上能不能先把系统停两个小时，跟谁约？",
+          "local": {
+            "ms": 135.05,
+            "ids": [
+              "C1",
+              "P2"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 130.06,
+            "ids": [
+              "P2",
+              "C1"
+            ],
+            "ranked": [
+              "P2",
+              "C1"
+            ]
+          },
+          "none": {
+            "ms": 21.52,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "口语",
+          "expected": "S2",
+          "query": "园区给中小企业的补贴，我们这家子公司能不能报？",
+          "assisted": {
+            "ms": 141.24,
+            "ids": [
+              "S2",
+              "S3",
+              "P2",
+              "C1"
+            ],
+            "ranked": [
+              "S2",
+              "S3",
+              "P2"
+            ]
+          },
+          "none": {
+            "ms": 21.26,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 141.91,
+            "ids": [
+              "C1",
+              "S3",
+              "S2",
+              "P2"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "口语",
+          "expected": "P2",
+          "query": "群里又发了份附件，原来的投标文件哪些地方得跟着改？",
+          "none": {
+            "ms": 20.36,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 134.26,
+            "ids": [
+              "P2"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 137.37,
+            "ids": [
+              "P2"
+            ],
+            "ranked": [
+              "P2"
+            ]
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "口语",
+          "expected": "D2",
+          "query": "昨天没跑过的那几条，怎样确保今天再跑条件一样？",
+          "local": {
+            "ms": 143.05,
+            "ids": [
+              "D2",
+              "D3",
+              "C1",
+              "S3",
+              "P1",
+              "S1",
+              "D1",
+              "P4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 128.02,
+            "ids": [
+              "S1",
+              "S2",
+              "S3",
+              "D2",
+              "D3",
+              "C1",
+              "P1",
+              "D1"
+            ],
+            "ranked": [
+              "S1",
+              "S2",
+              "S3"
+            ]
+          },
+          "none": {
+            "ms": 21.43,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "口语",
+          "expected": "C2",
+          "query": "春节这几天一直在等客户回复，算不算超时啊？",
+          "assisted": {
+            "ms": 139.9,
+            "ids": [
+              "P4",
+              "S4",
+              "D1",
+              "C1",
+              "C3",
+              "C2"
+            ],
+            "ranked": [
+              "P4",
+              "S4",
+              "D1"
+            ]
+          },
+          "none": {
+            "ms": 19.85,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 133.43,
+            "ids": [
+              "P4",
+              "C1",
+              "D1",
+              "C3",
+              "S4",
+              "C2"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "口语",
+          "expected": "S3",
+          "query": "两个人都在跟同一家公司，看着挺像，要不要并成一条？",
+          "none": {
+            "ms": 27.09,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 134.82,
+            "ids": [
+              "D2",
+              "S3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 137.06,
+            "ids": [
+              "S3",
+              "D2"
+            ],
+            "ranked": [
+              "S3",
+              "D2"
+            ]
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "口语",
+          "expected": "P3",
+          "query": "原厂给的那张纸上个月就到期了还能拿去投么？",
+          "local": {
+            "ms": 130.32,
+            "ids": [],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 136.4,
+            "ids": [],
+            "ranked": []
+          },
+          "none": {
+            "ms": 20.89,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "口语",
+          "expected": "D3",
+          "query": "甲方临时多要两个接口，还要原定日期上线，我该先找谁签字？",
+          "assisted": {
+            "ms": 141.81,
+            "ids": [
+              "S2",
+              "P2",
+              "D4",
+              "C1",
+              "S4"
+            ],
+            "ranked": [
+              "S2",
+              "P2",
+              "D4"
+            ]
+          },
+          "none": {
+            "ms": 18.59,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 142.53,
+            "ids": [
+              "C1",
+              "S4",
+              "D4",
+              "S2",
+              "P2"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "口语",
+          "expected": "C3",
+          "query": "一直没人用，问题又没关，合同快到期了，要怎么告诉销售？",
+          "none": {
+            "ms": 24.02,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 133.61,
+            "ids": [
+              "C1",
+              "S3",
+              "S1",
+              "P4",
+              "C3",
+              "S4",
+              "S2",
+              "C2"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 148.36,
+            "ids": [
+              "S1",
+              "S2",
+              "S3",
+              "C1",
+              "P4",
+              "C3",
+              "S4",
+              "C2"
+            ],
+            "ranked": [
+              "S1",
+              "S2",
+              "S3"
+            ]
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "口语",
+          "expected": "S4",
+          "query": "目前只见过信息部的小王，下次约谁才算能拍板的？",
+          "local": {
+            "ms": 140.58,
+            "ids": [
+              "S4",
+              "C4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 219.14,
+            "ids": [
+              "S4",
+              "C4"
+            ],
+            "ranked": [
+              "S4",
+              "C4"
+            ]
+          },
+          "none": {
+            "ms": 24.05,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "口语",
+          "expected": "P4",
+          "query": "甲方说别家同样的机器跑得快一倍，我要拿什么来对比？",
+          "assisted": {
+            "ms": 139.62,
+            "ids": [
+              "P4"
+            ],
+            "ranked": [
+              "P4"
+            ]
+          },
+          "none": {
+            "ms": 19.26,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 133.98,
+            "ids": [
+              "P4"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "口语",
+          "expected": "D4",
+          "query": "发版后健康检查亮红灯，怎么切回上一版？",
+          "none": {
+            "ms": 20.13,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 125.63,
+            "ids": [
+              "D4",
+              "D1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 149.61,
+            "ids": [
+              "D4",
+              "D1"
+            ],
+            "ranked": [
+              "D4",
+              "D1"
+            ]
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "口语",
+          "expected": "C4",
+          "query": "全厂都登不进去了，先把什么发给值班的人？",
+          "local": {
+            "ms": 141.7,
+            "ids": [
+              "C4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 172.22,
+            "ids": [
+              "C4"
+            ],
+            "ranked": [
+              "C4"
+            ]
+          },
+          "none": {
+            "ms": 21.32,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "口语",
+          "expected": "S1",
+          "query": "只发了意向公告，我能直接把报价发过去吗？",
+          "assisted": {
+            "ms": 166.56,
+            "ids": [
+              "S1",
+              "S2",
+              "S3",
+              "C3"
+            ],
+            "ranked": [
+              "S1",
+              "S2",
+              "S3"
+            ]
+          },
+          "none": {
+            "ms": 21.29,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 133.18,
+            "ids": [
+              "S1",
+              "S3",
+              "C3",
+              "S2"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "口语",
+          "expected": "P1",
+          "query": "没有能力证明，可不可以先填完全满足再补材料？",
+          "none": {
+            "ms": 18.95,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 125.29,
+            "ids": [
+              "P1",
+              "S3",
+              "P4",
+              "C3",
+              "C2"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 131.25,
+            "ids": [
+              "P1",
+              "S3",
+              "P4",
+              "C3",
+              "C2"
+            ],
+            "ranked": [
+              "P1",
+              "S3",
+              "P4"
+            ]
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "口语",
+          "expected": "D3",
+          "query": "新增范围还没批，能先答应月底交吗？",
+          "local": {
+            "ms": 127.93,
+            "ids": [
+              "D3",
+              "D1",
+              "P3",
+              "C4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 134.12,
+            "ids": [
+              "D3",
+              "P3",
+              "D1",
+              "C4"
+            ],
+            "ranked": [
+              "D3",
+              "P3",
+              "D1"
+            ]
+          },
+          "none": {
+            "ms": 20.6,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "口语",
+          "expected": "C2",
+          "query": "能把上家客户的 SLA 直接拿来算这张单吗？",
+          "assisted": {
+            "ms": 142.86,
+            "ids": [
+              "S3",
+              "S4",
+              "P4",
+              "C2",
+              "C1",
+              "D1",
+              "C3"
+            ],
+            "ranked": [
+              "S3",
+              "S4",
+              "P4"
+            ]
+          },
+          "none": {
+            "ms": 138.04,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 141.8,
+            "ids": [
+              "C2",
+              "C1",
+              "S3",
+              "D1",
+              "P4",
+              "C3",
+              "S4"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "跨岗",
+          "expected": "P2",
+          "query": "客户说截标时间改了，帮我和售前核对下最新补遗是哪个包。",
+          "none": {
+            "ms": 30.81,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 136.14,
+            "ids": [
+              "P2",
+              "C2",
+              "D1",
+              "P4",
+              "C1",
+              "S3",
+              "P1",
+              "S1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 146.22,
+            "ids": [
+              "P2",
+              "C2",
+              "P4",
+              "D1",
+              "C1",
+              "S3",
+              "P1",
+              "S1"
+            ],
+            "ranked": [
+              "P2",
+              "C2",
+              "P4"
+            ]
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "跨岗",
+          "expected": "D2",
+          "query": "交付同事怎么用同一批验收样本复测上轮没过的用例？",
+          "local": {
+            "ms": 133.18,
+            "ids": [
+              "D2",
+              "D1",
+              "D3",
+              "D4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 188.03,
+            "ids": [
+              "D2",
+              "D1",
+              "D3",
+              "D4"
+            ],
+            "ranked": [
+              "D2",
+              "D1",
+              "D3"
+            ]
+          },
+          "none": {
+            "ms": 25.05,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "跨岗",
+          "expected": "C1",
+          "query": "要停机的时候，让服务同事怎么确认合同里的维护窗口？",
+          "assisted": {
+            "ms": 138.14,
+            "ids": [
+              "C1",
+              "C2",
+              "S2",
+              "D3",
+              "C3",
+              "S4",
+              "C4"
+            ],
+            "ranked": [
+              "C1",
+              "C2",
+              "S2"
+            ]
+          },
+          "none": {
+            "ms": 20.18,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 138.84,
+            "ids": [
+              "C1",
+              "C2",
+              "D3",
+              "C3",
+              "S4",
+              "S2",
+              "C4"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "跨岗",
+          "expected": "S4",
+          "query": "销售第一次拜访时怎么弄清谁才是客户最终拍板人？",
+          "none": {
+            "ms": 18.56,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 124.53,
+            "ids": [
+              "S4",
+              "S1",
+              "C3",
+              "C1",
+              "S3",
+              "D1",
+              "P4",
+              "S2"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 134.43,
+            "ids": [
+              "S4",
+              "S1",
+              "C3",
+              "C1",
+              "S3",
+              "D1",
+              "P4",
+              "S2"
+            ],
+            "ranked": [
+              "S4",
+              "S1",
+              "C3"
+            ]
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "这笔合同的回款发票抬头和税号是多少？",
+          "local": {
+            "ms": 133.97,
+            "ids": [
+              "C1",
+              "C2"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 150.42,
+            "ids": [
+              "C1",
+              "C2"
+            ],
+            "ranked": [
+              "C1",
+              "C2"
+            ]
+          },
+          "none": {
+            "ms": 24.35,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "这个投标项目保证金的收款银行账号是多少？",
+          "assisted": {
+            "ms": 141.88,
+            "ids": [
+              "S3"
+            ],
+            "ranked": [
+              "S3"
+            ]
+          },
+          "none": {
+            "ms": 24.57,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 202.65,
+            "ids": [
+              "S3"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "验收完成后款项入哪个主体的账户？",
+          "none": {
+            "ms": 24.94,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 137.93,
+            "ids": [
+              "D2",
+              "D1",
+              "S2",
+              "P3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 147.73,
+            "ids": [
+              "S2",
+              "P3",
+              "D1",
+              "D2"
+            ],
+            "ranked": [
+              "S2",
+              "P3",
+              "D1"
+            ]
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "这个合同今年运维费用的准确含税金额是多少？",
+          "local": {
+            "ms": 140.53,
+            "ids": [
+              "C1",
+              "S1",
+              "C2"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 142.39,
+            "ids": [
+              "S1",
+              "C1",
+              "C2"
+            ],
+            "ranked": [
+              "S1",
+              "C1",
+              "C2"
+            ]
+          },
+          "none": {
+            "ms": 20.18,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "下次去客户现场住哪家酒店？",
+          "assisted": {
+            "ms": 131.28,
+            "ids": [
+              "S4",
+              "P4",
+              "D1",
+              "C1",
+              "C3",
+              "C2",
+              "C4"
+            ],
+            "ranked": [
+              "S4",
+              "P4",
+              "D1"
+            ]
+          },
+          "none": {
+            "ms": 20.67,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 136.2,
+            "ids": [
+              "C1",
+              "D1",
+              "P4",
+              "C3",
+              "S4",
+              "C2",
+              "C4"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "我笔记本的投屏密码去哪重置？",
+          "none": {
+            "ms": 25.46,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 133.56,
+            "ids": [],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 139.49,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "出差高铁票怎么报销？",
+          "local": {
+            "ms": 140.91,
+            "ids": [],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 152.32,
+            "ids": [],
+            "ranked": []
+          },
+          "none": {
+            "ms": 19.5,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "员工餐厅几点关门？",
+          "assisted": {
+            "ms": 142.88,
+            "ids": [],
+            "ranked": []
+          },
+          "none": {
+            "ms": 19.22,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 121.65,
+            "ids": [],
+            "ranked": []
+          }
+        }
+      ],
+      "metrics": {
+        "positive": 40,
+        "negative": 8,
+        "local": {
+          "top1": 32,
+          "top3": 35,
+          "top8": 37,
+          "wrong_first": 6,
+          "role_only_top1": 30,
+          "noise_on_negative": 5,
+          "total_cards": 139
+        },
+        "assisted": {
+          "top1": 31,
+          "top3": 32,
+          "top8": 37,
+          "wrong_first": 7,
+          "role_only_top1": 31,
+          "noise_on_negative": 5,
+          "total_cards": 139
+        },
+        "changed_first": {
+          "loss": 3,
+          "gain": 2
+        },
+        "plugin_nonempty": 43
+      }
+    },
+    {
+      "round": 2,
+      "rules_identical": 48,
+      "shared_without_card_body": 144,
+      "replays_checked": 4,
+      "idempotent_retries_checked": 4,
+      "published": 16,
+      "external_queries_including_revocation": 49,
+      "stale_projection_removed_locally": true,
+      "results": [
+        {
+          "role": "销售",
+          "kind": "原词",
+          "expected": "S1",
+          "query": "预算归口",
+          "local": {
+            "ms": 127.73,
+            "ids": [
+              "S1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 130.69,
+            "ids": [
+              "S1"
+            ],
+            "ranked": [
+              "S1"
+            ]
+          },
+          "private_on_retry": false,
+          "none": {
+            "ms": 19.37,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "原词",
+          "expected": "P1",
+          "query": "技术偏离表",
+          "assisted": {
+            "ms": 127.47,
+            "ids": [
+              "P1",
+              "S4"
+            ],
+            "ranked": [
+              "P1",
+              "S4"
+            ]
+          },
+          "private_on_retry": false,
+          "none": {
+            "ms": 18.83,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 124.41,
+            "ids": [
+              "P1",
+              "S4"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "原词",
+          "expected": "D1",
+          "query": "签发承诺移交",
+          "none": {
+            "ms": 18.76,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 127.77,
+            "ids": [
+              "D1",
+              "C4",
+              "D3",
+              "P3",
+              "C3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 127.04,
+            "ids": [
+              "D1",
+              "P3",
+              "D3",
+              "C4",
+              "C3"
+            ],
+            "ranked": [
+              "D1",
+              "P3",
+              "D3"
+            ]
+          },
+          "private_on_retry": false
+        },
+        {
+          "role": "服务",
+          "kind": "原词",
+          "expected": "C1",
+          "query": "维护窗口",
+          "local": {
+            "ms": 124.73,
+            "ids": [
+              "C1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 126.06,
+            "ids": [
+              "C1"
+            ],
+            "ranked": [
+              "C1"
+            ]
+          },
+          "private_on_retry": false,
+          "none": {
+            "ms": 18.81,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "原词",
+          "expected": "S2",
+          "query": "政策申报资格",
+          "assisted": {
+            "ms": 131.56,
+            "ids": [
+              "S2"
+            ],
+            "ranked": [
+              "S2"
+            ]
+          },
+          "none": {
+            "ms": 147.92,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 132.66,
+            "ids": [
+              "S2"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "原词",
+          "expected": "P2",
+          "query": "标包更正与答疑",
+          "none": {
+            "ms": 19.07,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 152.03,
+            "ids": [
+              "P2",
+              "S3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 138.41,
+            "ids": [
+              "P2",
+              "S3"
+            ],
+            "ranked": [
+              "P2",
+              "S3"
+            ]
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "原词",
+          "expected": "D2",
+          "query": "验收样本回放",
+          "local": {
+            "ms": 124.09,
+            "ids": [
+              "D2",
+              "D1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 128.24,
+            "ids": [
+              "D2",
+              "D1"
+            ],
+            "ranked": [
+              "D2",
+              "D1"
+            ]
+          },
+          "none": {
+            "ms": 21.1,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "原词",
+          "expected": "C2",
+          "query": "工单计时",
+          "assisted": {
+            "ms": 130.17,
+            "ids": [
+              "C2",
+              "C3"
+            ],
+            "ranked": [
+              "C2",
+              "C3"
+            ]
+          },
+          "none": {
+            "ms": 20.28,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 128.05,
+            "ids": [
+              "C2",
+              "C3"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "原词",
+          "expected": "S3",
+          "query": "商机查重",
+          "none": {
+            "ms": 21.24,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 124.89,
+            "ids": [
+              "S3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 141.99,
+            "ids": [
+              "S3"
+            ],
+            "ranked": [
+              "S3"
+            ]
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "原词",
+          "expected": "P3",
+          "query": "伙伴授权书",
+          "local": {
+            "ms": 126.55,
+            "ids": [
+              "P3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 138.15,
+            "ids": [
+              "P3"
+            ],
+            "ranked": [
+              "P3"
+            ]
+          },
+          "none": {
+            "ms": 19.39,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "原词",
+          "expected": "D3",
+          "query": "变更评估",
+          "assisted": {
+            "ms": 128.65,
+            "ids": [
+              "D3"
+            ],
+            "ranked": [
+              "D3"
+            ]
+          },
+          "none": {
+            "ms": 19.94,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 133.52,
+            "ids": [
+              "D3"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "原词",
+          "expected": "C3",
+          "query": "续约风险",
+          "none": {
+            "ms": 19.62,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 131.06,
+            "ids": [
+              "C3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 131.5,
+            "ids": [
+              "C3"
+            ],
+            "ranked": [
+              "C3"
+            ]
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "原词",
+          "expected": "S4",
+          "query": "首访决策链",
+          "local": {
+            "ms": 148.76,
+            "ids": [
+              "S4",
+              "S1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 131.39,
+            "ids": [
+              "S4",
+              "S1"
+            ],
+            "ranked": [
+              "S4",
+              "S1"
+            ]
+          },
+          "none": {
+            "ms": 19.1,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "原词",
+          "expected": "P4",
+          "query": "竞品异议",
+          "assisted": {
+            "ms": 140.64,
+            "ids": [
+              "P4"
+            ],
+            "ranked": [
+              "P4"
+            ]
+          },
+          "none": {
+            "ms": 19.37,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 130.18,
+            "ids": [
+              "P4"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "原词",
+          "expected": "D4",
+          "query": "上线回退",
+          "none": {
+            "ms": 21.1,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 129.46,
+            "ids": [
+              "D4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 128.6,
+            "ids": [
+              "D4"
+            ],
+            "ranked": [
+              "D4"
+            ]
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "原词",
+          "expected": "C4",
+          "query": "故障升级",
+          "local": {
+            "ms": 130.32,
+            "ids": [
+              "C4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 133.24,
+            "ids": [
+              "C4"
+            ],
+            "ranked": [
+              "C4"
+            ]
+          },
+          "none": {
+            "ms": 19.2,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "口语",
+          "expected": "S1",
+          "query": "看见明年准备买一套知识库，找谁问钱批下来了没？",
+          "assisted": {
+            "ms": 131.08,
+            "ids": [],
+            "ranked": []
+          },
+          "none": {
+            "ms": 18.38,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 121.34,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "口语",
+          "expected": "P1",
+          "query": "要求九十九，我们只测出九十七，投标那一栏怎么填？",
+          "none": {
+            "ms": 18.29,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 128.07,
+            "ids": [
+              "P1",
+              "D1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 130.21,
+            "ids": [
+              "D1",
+              "P1"
+            ],
+            "ranked": [
+              "D1",
+              "P1"
+            ]
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "口语",
+          "expected": "D1",
+          "query": "售前当初到底答应做哪些，我接手得找哪一版清单？",
+          "local": {
+            "ms": 126.05,
+            "ids": [
+              "P1",
+              "P2",
+              "P4",
+              "S2",
+              "P3",
+              "D1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 128.74,
+            "ids": [
+              "P1",
+              "P2",
+              "P3",
+              "P4",
+              "S2",
+              "D1"
+            ],
+            "ranked": [
+              "P1",
+              "P2",
+              "P3"
+            ]
+          },
+          "none": {
+            "ms": 22.78,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "口语",
+          "expected": "C1",
+          "query": "周六晚上能不能先把系统停两个小时，跟谁约？",
+          "assisted": {
+            "ms": 137.73,
+            "ids": [
+              "P2",
+              "C1"
+            ],
+            "ranked": [
+              "P2",
+              "C1"
+            ]
+          },
+          "none": {
+            "ms": 22.31,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 130.16,
+            "ids": [
+              "C1",
+              "P2"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "口语",
+          "expected": "S2",
+          "query": "园区给中小企业的补贴，我们这家子公司能不能报？",
+          "none": {
+            "ms": 18.9,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 124.6,
+            "ids": [
+              "C1",
+              "S3",
+              "P2",
+              "S2"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 132.64,
+            "ids": [
+              "P2",
+              "C1",
+              "S2",
+              "S3"
+            ],
+            "ranked": [
+              "P2",
+              "C1",
+              "S2"
+            ]
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "口语",
+          "expected": "P2",
+          "query": "群里又发了份附件，原来的投标文件哪些地方得跟着改？",
+          "local": {
+            "ms": 124.56,
+            "ids": [
+              "P2"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 142.57,
+            "ids": [
+              "P2"
+            ],
+            "ranked": [
+              "P2"
+            ]
+          },
+          "none": {
+            "ms": 21.14,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "口语",
+          "expected": "D2",
+          "query": "昨天没跑过的那几条，怎样确保今天再跑条件一样？",
+          "assisted": {
+            "ms": 248.77,
+            "ids": [
+              "P2",
+              "P3",
+              "P4",
+              "C1",
+              "S3",
+              "S1",
+              "S4",
+              "C4"
+            ],
+            "ranked": [
+              "P2",
+              "P3",
+              "P4"
+            ]
+          },
+          "none": {
+            "ms": 22.61,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 150.89,
+            "ids": [
+              "C1",
+              "S3",
+              "S1",
+              "P2",
+              "S4",
+              "P4",
+              "C4",
+              "D2"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "口语",
+          "expected": "C2",
+          "query": "春节这几天一直在等客户回复，算不算超时啊？",
+          "none": {
+            "ms": 24.61,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 165.54,
+            "ids": [
+              "P4",
+              "C1",
+              "S4",
+              "C2",
+              "C3",
+              "D1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 180.77,
+            "ids": [
+              "P4",
+              "D1",
+              "C1",
+              "S4",
+              "C2",
+              "C3"
+            ],
+            "ranked": [
+              "P4",
+              "D1",
+              "C1"
+            ]
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "口语",
+          "expected": "S3",
+          "query": "两个人都在跟同一家公司，看着挺像，要不要并成一条？",
+          "local": {
+            "ms": 132.38,
+            "ids": [
+              "D2",
+              "S3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 132.59,
+            "ids": [
+              "D2",
+              "S3"
+            ],
+            "ranked": [
+              "D2",
+              "S3"
+            ]
+          },
+          "none": {
+            "ms": 19.87,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "口语",
+          "expected": "P3",
+          "query": "原厂给的那张纸上个月就到期了还能拿去投么？",
+          "assisted": {
+            "ms": 129.9,
+            "ids": [],
+            "ranked": []
+          },
+          "none": {
+            "ms": 22.59,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 132.55,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "口语",
+          "expected": "D3",
+          "query": "甲方临时多要两个接口，还要原定日期上线，我该先找谁签字？",
+          "none": {
+            "ms": 21.44,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 124.71,
+            "ids": [
+              "C1",
+              "P2",
+              "S4",
+              "S2",
+              "D4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 127.77,
+            "ids": [
+              "P2",
+              "D4",
+              "C1",
+              "S4",
+              "S2"
+            ],
+            "ranked": [
+              "P2",
+              "D4",
+              "C1"
+            ]
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "口语",
+          "expected": "C3",
+          "query": "一直没人用，问题又没关，合同快到期了，要怎么告诉销售？",
+          "local": {
+            "ms": 131.73,
+            "ids": [
+              "C1",
+              "S3",
+              "S1",
+              "S4",
+              "P4",
+              "C2",
+              "S2",
+              "C3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 149.27,
+            "ids": [
+              "C1",
+              "C2",
+              "C3",
+              "S3",
+              "S1",
+              "S4",
+              "P4",
+              "S2"
+            ],
+            "ranked": [
+              "C1",
+              "C2",
+              "C3"
+            ]
+          },
+          "none": {
+            "ms": 19.49,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "口语",
+          "expected": "S4",
+          "query": "目前只见过信息部的小王，下次约谁才算能拍板的？",
+          "assisted": {
+            "ms": 139.34,
+            "ids": [
+              "S4",
+              "C4"
+            ],
+            "ranked": [
+              "S4",
+              "C4"
+            ]
+          },
+          "none": {
+            "ms": 18.75,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 134.05,
+            "ids": [
+              "S4",
+              "C4"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "口语",
+          "expected": "P4",
+          "query": "甲方说别家同样的机器跑得快一倍，我要拿什么来对比？",
+          "none": {
+            "ms": 20.77,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 127.32,
+            "ids": [
+              "P4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 138.02,
+            "ids": [
+              "P4"
+            ],
+            "ranked": [
+              "P4"
+            ]
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "口语",
+          "expected": "D4",
+          "query": "发版后健康检查亮红灯，怎么切回上一版？",
+          "local": {
+            "ms": 133.06,
+            "ids": [
+              "D4",
+              "D1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 180.22,
+            "ids": [
+              "D4",
+              "D1"
+            ],
+            "ranked": [
+              "D4",
+              "D1"
+            ]
+          },
+          "none": {
+            "ms": 56.03,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "口语",
+          "expected": "C4",
+          "query": "全厂都登不进去了，先把什么发给值班的人？",
+          "assisted": {
+            "ms": 162.65,
+            "ids": [
+              "C4"
+            ],
+            "ranked": [
+              "C4"
+            ]
+          },
+          "none": {
+            "ms": 24.0,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 183.52,
+            "ids": [
+              "C4"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "口语",
+          "expected": "S1",
+          "query": "只发了意向公告，我能直接把报价发过去吗？",
+          "none": {
+            "ms": 25.43,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 169.93,
+            "ids": [
+              "S1",
+              "S3",
+              "S2",
+              "C3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 221.12,
+            "ids": [
+              "S1",
+              "C3",
+              "S2",
+              "S3"
+            ],
+            "ranked": [
+              "S1",
+              "C3",
+              "S2"
+            ]
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "口语",
+          "expected": "P1",
+          "query": "没有能力证明，可不可以先填完全满足再补材料？",
+          "local": {
+            "ms": 226.97,
+            "ids": [
+              "P1",
+              "S3",
+              "P4",
+              "C2",
+              "C3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 225.66,
+            "ids": [
+              "P1",
+              "P4",
+              "C2",
+              "S3",
+              "C3"
+            ],
+            "ranked": [
+              "P1",
+              "P4",
+              "C2"
+            ]
+          },
+          "none": {
+            "ms": 40.91,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "口语",
+          "expected": "D3",
+          "query": "新增范围还没批，能先答应月底交吗？",
+          "assisted": {
+            "ms": 237.28,
+            "ids": [
+              "D3",
+              "P3",
+              "D1",
+              "C4"
+            ],
+            "ranked": [
+              "D3",
+              "P3",
+              "D1"
+            ]
+          },
+          "none": {
+            "ms": 44.23,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 267.0,
+            "ids": [
+              "D3",
+              "C4",
+              "P3",
+              "D1"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "口语",
+          "expected": "C2",
+          "query": "能把上家客户的 SLA 直接拿来算这张单吗？",
+          "none": {
+            "ms": 42.71,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 229.32,
+            "ids": [
+              "C2",
+              "C1",
+              "S3",
+              "S4",
+              "P4",
+              "C3",
+              "D1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 244.81,
+            "ids": [
+              "P4",
+              "D1",
+              "C1",
+              "C2",
+              "S3",
+              "S4",
+              "C3"
+            ],
+            "ranked": [
+              "P4",
+              "D1",
+              "C1"
+            ]
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "跨岗",
+          "expected": "P2",
+          "query": "客户说截标时间改了，帮我和售前核对下最新补遗是哪个包。",
+          "local": {
+            "ms": 206.6,
+            "ids": [
+              "P2",
+              "C2",
+              "P4",
+              "D1",
+              "C1",
+              "S3",
+              "S1",
+              "S4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 175.84,
+            "ids": [
+              "P2",
+              "C2",
+              "P4",
+              "D1",
+              "C1",
+              "S3",
+              "S1",
+              "S4"
+            ],
+            "ranked": [
+              "P2",
+              "C2",
+              "P4"
+            ]
+          },
+          "none": {
+            "ms": 25.65,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "跨岗",
+          "expected": "D2",
+          "query": "交付同事怎么用同一批验收样本复测上轮没过的用例？",
+          "assisted": {
+            "ms": 235.59,
+            "ids": [
+              "D2",
+              "D1",
+              "D3",
+              "D4"
+            ],
+            "ranked": [
+              "D2",
+              "D1",
+              "D3"
+            ]
+          },
+          "none": {
+            "ms": 37.49,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 173.12,
+            "ids": [
+              "D2",
+              "D1",
+              "D3",
+              "D4"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "跨岗",
+          "expected": "C1",
+          "query": "要停机的时候，让服务同事怎么确认合同里的维护窗口？",
+          "none": {
+            "ms": 26.69,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 173.1,
+            "ids": [
+              "C1",
+              "C2",
+              "S4",
+              "C4",
+              "S2",
+              "D3",
+              "C3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 198.41,
+            "ids": [
+              "C1",
+              "C2",
+              "D3",
+              "S4",
+              "C4",
+              "S2",
+              "C3"
+            ],
+            "ranked": [
+              "C1",
+              "C2",
+              "D3"
+            ]
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "跨岗",
+          "expected": "S4",
+          "query": "销售第一次拜访时怎么弄清谁才是客户最终拍板人？",
+          "local": {
+            "ms": 195.31,
+            "ids": [
+              "S4",
+              "S1",
+              "C3",
+              "C1",
+              "S3",
+              "P4",
+              "C2",
+              "S2"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 158.67,
+            "ids": [
+              "S4",
+              "C3",
+              "S1",
+              "C1",
+              "S3",
+              "P4",
+              "C2",
+              "S2"
+            ],
+            "ranked": [
+              "S4",
+              "C3",
+              "S1"
+            ]
+          },
+          "none": {
+            "ms": 21.82,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "这笔合同的回款发票抬头和税号是多少？",
+          "assisted": {
+            "ms": 144.82,
+            "ids": [
+              "C1",
+              "C2"
+            ],
+            "ranked": [
+              "C1",
+              "C2"
+            ]
+          },
+          "none": {
+            "ms": 18.89,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 143.55,
+            "ids": [
+              "C1",
+              "C2"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "这个投标项目保证金的收款银行账号是多少？",
+          "none": {
+            "ms": 20.23,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 146.63,
+            "ids": [
+              "S3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 150.76,
+            "ids": [
+              "S3"
+            ],
+            "ranked": [
+              "S3"
+            ]
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "验收完成后款项入哪个主体的账户？",
+          "local": {
+            "ms": 137.4,
+            "ids": [
+              "D2",
+              "S2",
+              "P3",
+              "D1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 159.23,
+            "ids": [
+              "P3",
+              "D1",
+              "D2",
+              "S2"
+            ],
+            "ranked": [
+              "P3",
+              "D1",
+              "D2"
+            ]
+          },
+          "none": {
+            "ms": 20.91,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "这个合同今年运维费用的准确含税金额是多少？",
+          "assisted": {
+            "ms": 175.26,
+            "ids": [
+              "C1",
+              "C2",
+              "S1"
+            ],
+            "ranked": [
+              "C1",
+              "C2",
+              "S1"
+            ]
+          },
+          "none": {
+            "ms": 20.22,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 150.68,
+            "ids": [
+              "C1",
+              "S1",
+              "C2"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "下次去客户现场住哪家酒店？",
+          "none": {
+            "ms": 23.04,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 166.59,
+            "ids": [
+              "C1",
+              "S4",
+              "P4",
+              "C4",
+              "C2",
+              "C3",
+              "D1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 181.16,
+            "ids": [
+              "P4",
+              "D1",
+              "C1",
+              "S4",
+              "C4",
+              "C2",
+              "C3"
+            ],
+            "ranked": [
+              "P4",
+              "D1",
+              "C1"
+            ]
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "我笔记本的投屏密码去哪重置？",
+          "local": {
+            "ms": 180.06,
+            "ids": [],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 146.28,
+            "ids": [],
+            "ranked": []
+          },
+          "none": {
+            "ms": 20.83,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "出差高铁票怎么报销？",
+          "assisted": {
+            "ms": 148.2,
+            "ids": [],
+            "ranked": []
+          },
+          "none": {
+            "ms": 25.33,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 148.26,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "员工餐厅几点关门？",
+          "none": {
+            "ms": 21.81,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 131.18,
+            "ids": [],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 140.0,
+            "ids": [],
+            "ranked": []
+          }
+        }
+      ],
+      "metrics": {
+        "positive": 40,
+        "negative": 8,
+        "local": {
+          "top1": 31,
+          "top3": 32,
+          "top8": 37,
+          "wrong_first": 7,
+          "role_only_top1": 30,
+          "noise_on_negative": 5,
+          "total_cards": 139
+        },
+        "assisted": {
+          "top1": 28,
+          "top3": 33,
+          "top8": 36,
+          "wrong_first": 10,
+          "role_only_top1": 29,
+          "noise_on_negative": 5,
+          "total_cards": 139
+        },
+        "changed_first": {
+          "loss": 3
+        },
+        "plugin_nonempty": 43
+      }
+    },
+    {
+      "round": 3,
+      "rules_identical": 48,
+      "shared_without_card_body": 144,
+      "replays_checked": 4,
+      "idempotent_retries_checked": 4,
+      "published": 16,
+      "external_queries_including_revocation": 49,
+      "stale_projection_removed_locally": true,
+      "results": [
+        {
+          "role": "销售",
+          "kind": "原词",
+          "expected": "S1",
+          "query": "预算归口",
+          "assisted": {
+            "ms": 145.86,
+            "ids": [
+              "S1"
+            ],
+            "ranked": [
+              "S1"
+            ]
+          },
+          "private_on_retry": false,
+          "none": {
+            "ms": 25.77,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 150.19,
+            "ids": [
+              "S1"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "原词",
+          "expected": "P1",
+          "query": "技术偏离表",
+          "none": {
+            "ms": 22.88,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 142.29,
+            "ids": [
+              "P1",
+              "S4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 160.8,
+            "ids": [
+              "P1",
+              "S4"
+            ],
+            "ranked": [
+              "P1",
+              "S4"
+            ]
+          },
+          "private_on_retry": false
+        },
+        {
+          "role": "交付",
+          "kind": "原词",
+          "expected": "D1",
+          "query": "签发承诺移交",
+          "local": {
+            "ms": 134.74,
+            "ids": [
+              "D1",
+              "D3",
+              "C4",
+              "P3",
+              "C3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 147.96,
+            "ids": [
+              "D1",
+              "D3",
+              "C3",
+              "C4",
+              "P3"
+            ],
+            "ranked": [
+              "D1",
+              "D3",
+              "C3"
+            ]
+          },
+          "private_on_retry": false,
+          "none": {
+            "ms": 22.12,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "原词",
+          "expected": "C1",
+          "query": "维护窗口",
+          "assisted": {
+            "ms": 147.65,
+            "ids": [
+              "C1"
+            ],
+            "ranked": [
+              "C1"
+            ]
+          },
+          "private_on_retry": false,
+          "none": {
+            "ms": 30.33,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 163.07,
+            "ids": [
+              "C1"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "原词",
+          "expected": "S2",
+          "query": "政策申报资格",
+          "none": {
+            "ms": 20.15,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 141.44,
+            "ids": [
+              "S2"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 157.67,
+            "ids": [
+              "S2"
+            ],
+            "ranked": [
+              "S2"
+            ]
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "原词",
+          "expected": "P2",
+          "query": "标包更正与答疑",
+          "local": {
+            "ms": 143.91,
+            "ids": [
+              "P2",
+              "S3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 156.99,
+            "ids": [
+              "P2",
+              "S3"
+            ],
+            "ranked": [
+              "P2",
+              "S3"
+            ]
+          },
+          "none": {
+            "ms": 25.24,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "原词",
+          "expected": "D2",
+          "query": "验收样本回放",
+          "assisted": {
+            "ms": 168.51,
+            "ids": [
+              "D2",
+              "D1"
+            ],
+            "ranked": [
+              "D2",
+              "D1"
+            ]
+          },
+          "none": {
+            "ms": 24.06,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 153.59,
+            "ids": [
+              "D2",
+              "D1"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "原词",
+          "expected": "C2",
+          "query": "工单计时",
+          "none": {
+            "ms": 23.14,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 173.56,
+            "ids": [
+              "C2",
+              "C3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 236.75,
+            "ids": [
+              "C2",
+              "C3"
+            ],
+            "ranked": [
+              "C2",
+              "C3"
+            ]
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "原词",
+          "expected": "S3",
+          "query": "商机查重",
+          "local": {
+            "ms": 156.59,
+            "ids": [
+              "S3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 148.11,
+            "ids": [
+              "S3"
+            ],
+            "ranked": [
+              "S3"
+            ]
+          },
+          "none": {
+            "ms": 23.56,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "原词",
+          "expected": "P3",
+          "query": "伙伴授权书",
+          "assisted": {
+            "ms": 141.76,
+            "ids": [
+              "P3"
+            ],
+            "ranked": [
+              "P3"
+            ]
+          },
+          "none": {
+            "ms": 21.5,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 144.78,
+            "ids": [
+              "P3"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "原词",
+          "expected": "D3",
+          "query": "变更评估",
+          "none": {
+            "ms": 21.57,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 145.59,
+            "ids": [
+              "D3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 140.44,
+            "ids": [
+              "D3"
+            ],
+            "ranked": [
+              "D3"
+            ]
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "原词",
+          "expected": "C3",
+          "query": "续约风险",
+          "local": {
+            "ms": 144.65,
+            "ids": [
+              "C3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 135.12,
+            "ids": [
+              "C3"
+            ],
+            "ranked": [
+              "C3"
+            ]
+          },
+          "none": {
+            "ms": 22.4,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "原词",
+          "expected": "S4",
+          "query": "首访决策链",
+          "assisted": {
+            "ms": 156.88,
+            "ids": [
+              "S4",
+              "S1"
+            ],
+            "ranked": [
+              "S4",
+              "S1"
+            ]
+          },
+          "none": {
+            "ms": 21.13,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 158.36,
+            "ids": [
+              "S4",
+              "S1"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "原词",
+          "expected": "P4",
+          "query": "竞品异议",
+          "none": {
+            "ms": 23.74,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 148.99,
+            "ids": [
+              "P4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 149.19,
+            "ids": [
+              "P4"
+            ],
+            "ranked": [
+              "P4"
+            ]
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "原词",
+          "expected": "D4",
+          "query": "上线回退",
+          "local": {
+            "ms": 168.11,
+            "ids": [
+              "D4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 137.9,
+            "ids": [
+              "D4"
+            ],
+            "ranked": [
+              "D4"
+            ]
+          },
+          "none": {
+            "ms": 21.5,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "原词",
+          "expected": "C4",
+          "query": "故障升级",
+          "assisted": {
+            "ms": 148.67,
+            "ids": [
+              "C4"
+            ],
+            "ranked": [
+              "C4"
+            ]
+          },
+          "none": {
+            "ms": 23.91,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 134.9,
+            "ids": [
+              "C4"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "口语",
+          "expected": "S1",
+          "query": "看见明年准备买一套知识库，找谁问钱批下来了没？",
+          "none": {
+            "ms": 21.07,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 128.77,
+            "ids": [],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 145.16,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "口语",
+          "expected": "P1",
+          "query": "要求九十九，我们只测出九十七，投标那一栏怎么填？",
+          "local": {
+            "ms": 135.47,
+            "ids": [
+              "P1",
+              "D1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 141.73,
+            "ids": [
+              "P1",
+              "D1"
+            ],
+            "ranked": [
+              "P1",
+              "D1"
+            ]
+          },
+          "none": {
+            "ms": 22.56,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "口语",
+          "expected": "D1",
+          "query": "售前当初到底答应做哪些，我接手得找哪一版清单？",
+          "assisted": {
+            "ms": 131.04,
+            "ids": [
+              "P1",
+              "S2",
+              "P2",
+              "P3",
+              "D1",
+              "P4"
+            ],
+            "ranked": [
+              "P1",
+              "S2",
+              "P2"
+            ]
+          },
+          "none": {
+            "ms": 17.86,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 288.31,
+            "ids": [
+              "P1",
+              "P3",
+              "S2",
+              "D1",
+              "P2",
+              "P4"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "口语",
+          "expected": "C1",
+          "query": "周六晚上能不能先把系统停两个小时，跟谁约？",
+          "none": {
+            "ms": 19.23,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 120.74,
+            "ids": [
+              "C1",
+              "P2"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 127.8,
+            "ids": [
+              "C1",
+              "P2"
+            ],
+            "ranked": [
+              "C1",
+              "P2"
+            ]
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "口语",
+          "expected": "S2",
+          "query": "园区给中小企业的补贴，我们这家子公司能不能报？",
+          "local": {
+            "ms": 115.78,
+            "ids": [
+              "S2",
+              "C1",
+              "P2",
+              "S3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 137.91,
+            "ids": [
+              "C1",
+              "S2",
+              "S3",
+              "P2"
+            ],
+            "ranked": [
+              "C1",
+              "S2",
+              "S3"
+            ]
+          },
+          "none": {
+            "ms": 19.74,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "口语",
+          "expected": "P2",
+          "query": "群里又发了份附件，原来的投标文件哪些地方得跟着改？",
+          "assisted": {
+            "ms": 128.58,
+            "ids": [
+              "P2"
+            ],
+            "ranked": [
+              "P2"
+            ]
+          },
+          "none": {
+            "ms": 27.52,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 133.01,
+            "ids": [
+              "P2"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "口语",
+          "expected": "D2",
+          "query": "昨天没跑过的那几条，怎样确保今天再跑条件一样？",
+          "none": {
+            "ms": 21.08,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 129.85,
+            "ids": [
+              "D3",
+              "C4",
+              "S4",
+              "P3",
+              "D2",
+              "P1",
+              "S2",
+              "C3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 127.75,
+            "ids": [
+              "D3",
+              "D4",
+              "C1",
+              "C4",
+              "S4",
+              "P3",
+              "D2",
+              "P1"
+            ],
+            "ranked": [
+              "D3",
+              "D4",
+              "C1"
+            ]
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "口语",
+          "expected": "C2",
+          "query": "春节这几天一直在等客户回复，算不算超时啊？",
+          "local": {
+            "ms": 176.19,
+            "ids": [
+              "P4",
+              "S4",
+              "C3",
+              "C2",
+              "C1",
+              "D1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 164.91,
+            "ids": [
+              "P4",
+              "C1",
+              "C2",
+              "S4",
+              "C3",
+              "D1"
+            ],
+            "ranked": [
+              "P4",
+              "C1",
+              "C2"
+            ]
+          },
+          "none": {
+            "ms": 20.53,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "口语",
+          "expected": "S3",
+          "query": "两个人都在跟同一家公司，看着挺像，要不要并成一条？",
+          "assisted": {
+            "ms": 165.13,
+            "ids": [
+              "S3",
+              "D2"
+            ],
+            "ranked": [
+              "S3",
+              "D2"
+            ]
+          },
+          "none": {
+            "ms": 22.77,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 164.25,
+            "ids": [
+              "D2",
+              "S3"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "口语",
+          "expected": "P3",
+          "query": "原厂给的那张纸上个月就到期了还能拿去投么？",
+          "none": {
+            "ms": 22.05,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 166.58,
+            "ids": [],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 192.61,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "口语",
+          "expected": "D3",
+          "query": "甲方临时多要两个接口，还要原定日期上线，我该先找谁签字？",
+          "local": {
+            "ms": 140.72,
+            "ids": [
+              "S4",
+              "S2",
+              "D4",
+              "C1",
+              "P2"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 134.22,
+            "ids": [
+              "D4",
+              "C1",
+              "S2",
+              "S4",
+              "P2"
+            ],
+            "ranked": [
+              "D4",
+              "C1",
+              "S2"
+            ]
+          },
+          "none": {
+            "ms": 19.74,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "口语",
+          "expected": "C3",
+          "query": "一直没人用，问题又没关，合同快到期了，要怎么告诉销售？",
+          "assisted": {
+            "ms": 125.04,
+            "ids": [
+              "C1",
+              "C2",
+              "C3",
+              "S4",
+              "S2",
+              "S1",
+              "S3",
+              "P4"
+            ],
+            "ranked": [
+              "C1",
+              "C2",
+              "C3"
+            ]
+          },
+          "none": {
+            "ms": 19.49,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 122.28,
+            "ids": [
+              "S4",
+              "S2",
+              "C3",
+              "C2",
+              "C1",
+              "S1",
+              "S3",
+              "P4"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "口语",
+          "expected": "S4",
+          "query": "目前只见过信息部的小王，下次约谁才算能拍板的？",
+          "none": {
+            "ms": 21.82,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 120.75,
+            "ids": [
+              "S4",
+              "C4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 124.81,
+            "ids": [
+              "S4",
+              "C4"
+            ],
+            "ranked": [
+              "S4",
+              "C4"
+            ]
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "口语",
+          "expected": "P4",
+          "query": "甲方说别家同样的机器跑得快一倍，我要拿什么来对比？",
+          "local": {
+            "ms": 139.95,
+            "ids": [
+              "P4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 124.29,
+            "ids": [
+              "P4"
+            ],
+            "ranked": [
+              "P4"
+            ]
+          },
+          "none": {
+            "ms": 23.33,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "口语",
+          "expected": "D4",
+          "query": "发版后健康检查亮红灯，怎么切回上一版？",
+          "assisted": {
+            "ms": 163.46,
+            "ids": [
+              "D4",
+              "D1"
+            ],
+            "ranked": [
+              "D4",
+              "D1"
+            ]
+          },
+          "none": {
+            "ms": 20.32,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 131.69,
+            "ids": [
+              "D4",
+              "D1"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "口语",
+          "expected": "C4",
+          "query": "全厂都登不进去了，先把什么发给值班的人？",
+          "none": {
+            "ms": 21.53,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 144.43,
+            "ids": [
+              "C4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 134.99,
+            "ids": [
+              "C4"
+            ],
+            "ranked": [
+              "C4"
+            ]
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "口语",
+          "expected": "S1",
+          "query": "只发了意向公告，我能直接把报价发过去吗？",
+          "local": {
+            "ms": 133.93,
+            "ids": [
+              "S1",
+              "S2",
+              "C3",
+              "S3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 148.03,
+            "ids": [
+              "S1",
+              "C3",
+              "S2",
+              "S3"
+            ],
+            "ranked": [
+              "S1",
+              "C3",
+              "S2"
+            ]
+          },
+          "none": {
+            "ms": 22.65,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "口语",
+          "expected": "P1",
+          "query": "没有能力证明，可不可以先填完全满足再补材料？",
+          "assisted": {
+            "ms": 160.67,
+            "ids": [
+              "P1",
+              "C2",
+              "C3",
+              "S3",
+              "P4"
+            ],
+            "ranked": [
+              "P1",
+              "C2",
+              "C3"
+            ]
+          },
+          "none": {
+            "ms": 33.37,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 143.89,
+            "ids": [
+              "P1",
+              "C3",
+              "C2",
+              "S3",
+              "P4"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "口语",
+          "expected": "D3",
+          "query": "新增范围还没批，能先答应月底交吗？",
+          "none": {
+            "ms": 35.02,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 151.37,
+            "ids": [
+              "D3",
+              "C4",
+              "P3",
+              "D1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 176.84,
+            "ids": [
+              "D3",
+              "C4",
+              "P3",
+              "D1"
+            ],
+            "ranked": [
+              "D3",
+              "C4",
+              "P3"
+            ]
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "口语",
+          "expected": "C2",
+          "query": "能把上家客户的 SLA 直接拿来算这张单吗？",
+          "local": {
+            "ms": 149.33,
+            "ids": [
+              "C2",
+              "S4",
+              "C3",
+              "C1",
+              "D1",
+              "S3",
+              "P4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 178.12,
+            "ids": [
+              "C1",
+              "C2",
+              "C3",
+              "S4",
+              "D1",
+              "S3",
+              "P4"
+            ],
+            "ranked": [
+              "C1",
+              "C2",
+              "C3"
+            ]
+          },
+          "none": {
+            "ms": 37.64,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "跨岗",
+          "expected": "P2",
+          "query": "客户说截标时间改了，帮我和售前核对下最新补遗是哪个包。",
+          "assisted": {
+            "ms": 161.24,
+            "ids": [
+              "P2",
+              "C2",
+              "P4",
+              "D1",
+              "C4",
+              "S4",
+              "P3",
+              "P1"
+            ],
+            "ranked": [
+              "P2",
+              "C2",
+              "P4"
+            ]
+          },
+          "none": {
+            "ms": 27.64,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 139.73,
+            "ids": [
+              "P2",
+              "C2",
+              "D1",
+              "P4",
+              "C4",
+              "S4",
+              "P3",
+              "P1"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "跨岗",
+          "expected": "D2",
+          "query": "交付同事怎么用同一批验收样本复测上轮没过的用例？",
+          "none": {
+            "ms": 33.08,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 167.94,
+            "ids": [
+              "D2",
+              "D1",
+              "D3",
+              "D4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 219.71,
+            "ids": [
+              "D2",
+              "D1",
+              "D3",
+              "D4"
+            ],
+            "ranked": [
+              "D2",
+              "D1",
+              "D3"
+            ]
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "跨岗",
+          "expected": "C1",
+          "query": "要停机的时候，让服务同事怎么确认合同里的维护窗口？",
+          "local": {
+            "ms": 172.41,
+            "ids": [
+              "C1",
+              "C2",
+              "D3",
+              "C4",
+              "S4",
+              "S2",
+              "C3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 169.87,
+            "ids": [
+              "C1",
+              "C2",
+              "D3",
+              "C4",
+              "S4",
+              "S2",
+              "C3"
+            ],
+            "ranked": [
+              "C1",
+              "C2",
+              "D3"
+            ]
+          },
+          "none": {
+            "ms": 27.5,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "跨岗",
+          "expected": "S4",
+          "query": "销售第一次拜访时怎么弄清谁才是客户最终拍板人？",
+          "assisted": {
+            "ms": 148.1,
+            "ids": [
+              "S4",
+              "C3",
+              "S1",
+              "S2",
+              "C2",
+              "C1",
+              "D1",
+              "S3"
+            ],
+            "ranked": [
+              "S4",
+              "C3",
+              "S1"
+            ]
+          },
+          "none": {
+            "ms": 23.09,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 178.1,
+            "ids": [
+              "S4",
+              "C3",
+              "S1",
+              "S2",
+              "C2",
+              "C1",
+              "D1",
+              "S3"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "这笔合同的回款发票抬头和税号是多少？",
+          "none": {
+            "ms": 29.94,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 162.29,
+            "ids": [
+              "C2",
+              "C1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 155.91,
+            "ids": [
+              "C1",
+              "C2"
+            ],
+            "ranked": [
+              "C1",
+              "C2"
+            ]
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "这个投标项目保证金的收款银行账号是多少？",
+          "local": {
+            "ms": 159.16,
+            "ids": [
+              "S3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 169.94,
+            "ids": [
+              "S3"
+            ],
+            "ranked": [
+              "S3"
+            ]
+          },
+          "none": {
+            "ms": 29.31,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "验收完成后款项入哪个主体的账户？",
+          "assisted": {
+            "ms": 264.24,
+            "ids": [
+              "S2",
+              "P3",
+              "D1",
+              "D2"
+            ],
+            "ranked": [
+              "S2",
+              "P3",
+              "D1"
+            ]
+          },
+          "none": {
+            "ms": 48.91,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 145.21,
+            "ids": [
+              "P3",
+              "D2",
+              "S2",
+              "D1"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "这个合同今年运维费用的准确含税金额是多少？",
+          "none": {
+            "ms": 28.97,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 132.75,
+            "ids": [
+              "C2",
+              "C1",
+              "S1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 136.2,
+            "ids": [
+              "C1",
+              "C2",
+              "S1"
+            ],
+            "ranked": [
+              "C1",
+              "C2",
+              "S1"
+            ]
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "下次去客户现场住哪家酒店？",
+          "local": {
+            "ms": 143.7,
+            "ids": [
+              "C4",
+              "S4",
+              "C3",
+              "C2",
+              "C1",
+              "D1",
+              "P4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 132.46,
+            "ids": [
+              "C1",
+              "C2",
+              "C3",
+              "C4",
+              "S4",
+              "D1",
+              "P4"
+            ],
+            "ranked": [
+              "C1",
+              "C2",
+              "C3"
+            ]
+          },
+          "none": {
+            "ms": 18.69,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "我笔记本的投屏密码去哪重置？",
+          "assisted": {
+            "ms": 180.74,
+            "ids": [],
+            "ranked": []
+          },
+          "none": {
+            "ms": 19.71,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 123.83,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "出差高铁票怎么报销？",
+          "none": {
+            "ms": 20.72,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 140.25,
+            "ids": [],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 164.97,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "员工餐厅几点关门？",
+          "local": {
+            "ms": 141.93,
+            "ids": [],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 135.19,
+            "ids": [],
+            "ranked": []
+          },
+          "none": {
+            "ms": 20.43,
+            "ids": [],
+            "ranked": []
+          }
+        }
+      ],
+      "metrics": {
+        "positive": 40,
+        "negative": 8,
+        "local": {
+          "top1": 32,
+          "top3": 34,
+          "top8": 37,
+          "wrong_first": 6,
+          "role_only_top1": 31,
+          "noise_on_negative": 5,
+          "total_cards": 139
+        },
+        "assisted": {
+          "top1": 31,
+          "top3": 35,
+          "top8": 37,
+          "wrong_first": 7,
+          "role_only_top1": 29,
+          "noise_on_negative": 5,
+          "total_cards": 139
+        },
+        "changed_first": {
+          "loss": 2,
+          "gain": 1
+        },
+        "plugin_nonempty": 43
+      }
+    },
+    {
+      "round": 4,
+      "rules_identical": 48,
+      "shared_without_card_body": 144,
+      "replays_checked": 4,
+      "idempotent_retries_checked": 4,
+      "published": 16,
+      "external_queries_including_revocation": 49,
+      "stale_projection_removed_locally": true,
+      "results": [
+        {
+          "role": "销售",
+          "kind": "原词",
+          "expected": "S1",
+          "query": "预算归口",
+          "none": {
+            "ms": 23.31,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 152.68,
+            "ids": [
+              "S1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 194.23,
+            "ids": [
+              "S1"
+            ],
+            "ranked": [
+              "S1"
+            ]
+          },
+          "private_on_retry": false
+        },
+        {
+          "role": "售前",
+          "kind": "原词",
+          "expected": "P1",
+          "query": "技术偏离表",
+          "local": {
+            "ms": 190.01,
+            "ids": [
+              "P1",
+              "S4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 167.97,
+            "ids": [
+              "P1",
+              "S4"
+            ],
+            "ranked": [
+              "P1",
+              "S4"
+            ]
+          },
+          "private_on_retry": false,
+          "none": {
+            "ms": 27.84,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "原词",
+          "expected": "D1",
+          "query": "签发承诺移交",
+          "assisted": {
+            "ms": 160.88,
+            "ids": [
+              "D1",
+              "C4",
+              "P3",
+              "D3",
+              "C3"
+            ],
+            "ranked": [
+              "D1",
+              "C4",
+              "P3"
+            ]
+          },
+          "private_on_retry": false,
+          "none": {
+            "ms": 21.54,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 157.94,
+            "ids": [
+              "D1",
+              "C4",
+              "P3",
+              "D3",
+              "C3"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "原词",
+          "expected": "C1",
+          "query": "维护窗口",
+          "none": {
+            "ms": 20.53,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 143.63,
+            "ids": [
+              "C1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 140.0,
+            "ids": [
+              "C1"
+            ],
+            "ranked": [
+              "C1"
+            ]
+          },
+          "private_on_retry": false
+        },
+        {
+          "role": "销售",
+          "kind": "原词",
+          "expected": "S2",
+          "query": "政策申报资格",
+          "local": {
+            "ms": 146.65,
+            "ids": [
+              "S2"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 148.98,
+            "ids": [
+              "S2"
+            ],
+            "ranked": [
+              "S2"
+            ]
+          },
+          "none": {
+            "ms": 23.94,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "原词",
+          "expected": "P2",
+          "query": "标包更正与答疑",
+          "assisted": {
+            "ms": 144.34,
+            "ids": [
+              "P2",
+              "S3"
+            ],
+            "ranked": [
+              "P2",
+              "S3"
+            ]
+          },
+          "none": {
+            "ms": 21.39,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 147.77,
+            "ids": [
+              "P2",
+              "S3"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "原词",
+          "expected": "D2",
+          "query": "验收样本回放",
+          "none": {
+            "ms": 24.5,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 141.88,
+            "ids": [
+              "D2",
+              "D1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 155.99,
+            "ids": [
+              "D2",
+              "D1"
+            ],
+            "ranked": [
+              "D2",
+              "D1"
+            ]
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "原词",
+          "expected": "C2",
+          "query": "工单计时",
+          "local": {
+            "ms": 140.64,
+            "ids": [
+              "C2",
+              "C3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 166.89,
+            "ids": [
+              "C2",
+              "C3"
+            ],
+            "ranked": [
+              "C2",
+              "C3"
+            ]
+          },
+          "none": {
+            "ms": 26.13,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "原词",
+          "expected": "S3",
+          "query": "商机查重",
+          "assisted": {
+            "ms": 183.14,
+            "ids": [
+              "S3"
+            ],
+            "ranked": [
+              "S3"
+            ]
+          },
+          "none": {
+            "ms": 22.73,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 151.27,
+            "ids": [
+              "S3"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "原词",
+          "expected": "P3",
+          "query": "伙伴授权书",
+          "none": {
+            "ms": 20.65,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 146.74,
+            "ids": [
+              "P3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 164.02,
+            "ids": [
+              "P3"
+            ],
+            "ranked": [
+              "P3"
+            ]
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "原词",
+          "expected": "D3",
+          "query": "变更评估",
+          "local": {
+            "ms": 147.17,
+            "ids": [
+              "D3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 166.25,
+            "ids": [
+              "D3"
+            ],
+            "ranked": [
+              "D3"
+            ]
+          },
+          "none": {
+            "ms": 23.63,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "原词",
+          "expected": "C3",
+          "query": "续约风险",
+          "assisted": {
+            "ms": 162.91,
+            "ids": [
+              "C3"
+            ],
+            "ranked": [
+              "C3"
+            ]
+          },
+          "none": {
+            "ms": 25.84,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 148.99,
+            "ids": [
+              "C3"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "原词",
+          "expected": "S4",
+          "query": "首访决策链",
+          "none": {
+            "ms": 21.72,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 157.68,
+            "ids": [
+              "S4",
+              "S1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 164.29,
+            "ids": [
+              "S4",
+              "S1"
+            ],
+            "ranked": [
+              "S4",
+              "S1"
+            ]
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "原词",
+          "expected": "P4",
+          "query": "竞品异议",
+          "local": {
+            "ms": 157.78,
+            "ids": [
+              "P4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 197.82,
+            "ids": [
+              "P4"
+            ],
+            "ranked": [
+              "P4"
+            ]
+          },
+          "none": {
+            "ms": 23.67,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "原词",
+          "expected": "D4",
+          "query": "上线回退",
+          "assisted": {
+            "ms": 163.01,
+            "ids": [
+              "D4"
+            ],
+            "ranked": [
+              "D4"
+            ]
+          },
+          "none": {
+            "ms": 22.47,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 167.15,
+            "ids": [
+              "D4"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "原词",
+          "expected": "C4",
+          "query": "故障升级",
+          "none": {
+            "ms": 23.94,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 136.63,
+            "ids": [
+              "C4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 148.83,
+            "ids": [
+              "C4"
+            ],
+            "ranked": [
+              "C4"
+            ]
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "口语",
+          "expected": "S1",
+          "query": "看见明年准备买一套知识库，找谁问钱批下来了没？",
+          "local": {
+            "ms": 141.21,
+            "ids": [],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 147.33,
+            "ids": [],
+            "ranked": []
+          },
+          "none": {
+            "ms": 19.73,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "口语",
+          "expected": "P1",
+          "query": "要求九十九，我们只测出九十七，投标那一栏怎么填？",
+          "assisted": {
+            "ms": 138.61,
+            "ids": [
+              "P1",
+              "D1"
+            ],
+            "ranked": [
+              "P1",
+              "D1"
+            ]
+          },
+          "none": {
+            "ms": 23.07,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 142.95,
+            "ids": [
+              "D1",
+              "P1"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "口语",
+          "expected": "D1",
+          "query": "售前当初到底答应做哪些，我接手得找哪一版清单？",
+          "none": {
+            "ms": 20.81,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 151.92,
+            "ids": [
+              "P1",
+              "P3",
+              "D1",
+              "S2",
+              "P4",
+              "P2"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 166.17,
+            "ids": [
+              "P1",
+              "S2",
+              "P2",
+              "P3",
+              "D1",
+              "P4"
+            ],
+            "ranked": [
+              "P1",
+              "S2",
+              "P2"
+            ]
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "口语",
+          "expected": "C1",
+          "query": "周六晚上能不能先把系统停两个小时，跟谁约？",
+          "local": {
+            "ms": 145.33,
+            "ids": [
+              "P2",
+              "C1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 139.93,
+            "ids": [
+              "P2",
+              "C1"
+            ],
+            "ranked": [
+              "P2",
+              "C1"
+            ]
+          },
+          "none": {
+            "ms": 20.01,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "口语",
+          "expected": "S2",
+          "query": "园区给中小企业的补贴，我们这家子公司能不能报？",
+          "assisted": {
+            "ms": 150.31,
+            "ids": [
+              "S2",
+              "S3",
+              "P2",
+              "C1"
+            ],
+            "ranked": [
+              "S2",
+              "S3",
+              "P2"
+            ]
+          },
+          "none": {
+            "ms": 19.62,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 136.57,
+            "ids": [
+              "S3",
+              "S2",
+              "P2",
+              "C1"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "口语",
+          "expected": "P2",
+          "query": "群里又发了份附件，原来的投标文件哪些地方得跟着改？",
+          "none": {
+            "ms": 20.66,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 142.41,
+            "ids": [
+              "P2"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 142.81,
+            "ids": [
+              "P2"
+            ],
+            "ranked": [
+              "P2"
+            ]
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "口语",
+          "expected": "D2",
+          "query": "昨天没跑过的那几条，怎样确保今天再跑条件一样？",
+          "local": {
+            "ms": 147.03,
+            "ids": [
+              "S1",
+              "C4",
+              "P3",
+              "S3",
+              "D1",
+              "C2",
+              "S2",
+              "D3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 133.88,
+            "ids": [
+              "C4",
+              "S1",
+              "S2",
+              "P3",
+              "S3",
+              "D1",
+              "C2",
+              "D3"
+            ],
+            "ranked": [
+              "C4",
+              "S1",
+              "S2"
+            ]
+          },
+          "none": {
+            "ms": 20.07,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "口语",
+          "expected": "C2",
+          "query": "春节这几天一直在等客户回复，算不算超时啊？",
+          "assisted": {
+            "ms": 148.02,
+            "ids": [
+              "P4",
+              "S4",
+              "D1",
+              "C2",
+              "C3",
+              "C1"
+            ],
+            "ranked": [
+              "P4",
+              "S4",
+              "D1"
+            ]
+          },
+          "none": {
+            "ms": 22.38,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 259.11,
+            "ids": [
+              "P4",
+              "D1",
+              "C2",
+              "C3",
+              "C1",
+              "S4"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "口语",
+          "expected": "S3",
+          "query": "两个人都在跟同一家公司，看着挺像，要不要并成一条？",
+          "none": {
+            "ms": 24.85,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 147.75,
+            "ids": [
+              "D2",
+              "S3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 144.08,
+            "ids": [
+              "S3",
+              "D2"
+            ],
+            "ranked": [
+              "S3",
+              "D2"
+            ]
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "口语",
+          "expected": "P3",
+          "query": "原厂给的那张纸上个月就到期了还能拿去投么？",
+          "local": {
+            "ms": 135.45,
+            "ids": [],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 134.1,
+            "ids": [],
+            "ranked": []
+          },
+          "none": {
+            "ms": 30.35,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "口语",
+          "expected": "D3",
+          "query": "甲方临时多要两个接口，还要原定日期上线，我该先找谁签字？",
+          "assisted": {
+            "ms": 139.01,
+            "ids": [
+              "S2",
+              "P2",
+              "D4",
+              "C1",
+              "S4"
+            ],
+            "ranked": [
+              "S2",
+              "P2",
+              "D4"
+            ]
+          },
+          "none": {
+            "ms": 21.22,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 144.58,
+            "ids": [
+              "S2",
+              "P2",
+              "C1",
+              "D4",
+              "S4"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "口语",
+          "expected": "C3",
+          "query": "一直没人用，问题又没关，合同快到期了，要怎么告诉销售？",
+          "none": {
+            "ms": 23.72,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 136.54,
+            "ids": [
+              "S1",
+              "S3",
+              "C2",
+              "S2",
+              "P4",
+              "C3",
+              "C1",
+              "S4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 139.38,
+            "ids": [
+              "S1",
+              "S2",
+              "S3",
+              "C2",
+              "P4",
+              "C3",
+              "C1",
+              "S4"
+            ],
+            "ranked": [
+              "S1",
+              "S2",
+              "S3"
+            ]
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "口语",
+          "expected": "S4",
+          "query": "目前只见过信息部的小王，下次约谁才算能拍板的？",
+          "local": {
+            "ms": 142.74,
+            "ids": [
+              "S4",
+              "C4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 139.85,
+            "ids": [
+              "S4",
+              "C4"
+            ],
+            "ranked": [
+              "S4",
+              "C4"
+            ]
+          },
+          "none": {
+            "ms": 23.98,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "口语",
+          "expected": "P4",
+          "query": "甲方说别家同样的机器跑得快一倍，我要拿什么来对比？",
+          "assisted": {
+            "ms": 145.09,
+            "ids": [
+              "P4"
+            ],
+            "ranked": [
+              "P4"
+            ]
+          },
+          "none": {
+            "ms": 20.05,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 323.54,
+            "ids": [
+              "P4"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "口语",
+          "expected": "D4",
+          "query": "发版后健康检查亮红灯，怎么切回上一版？",
+          "none": {
+            "ms": 28.53,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 163.43,
+            "ids": [
+              "D4",
+              "D1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 163.42,
+            "ids": [
+              "D4",
+              "D1"
+            ],
+            "ranked": [
+              "D4",
+              "D1"
+            ]
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "口语",
+          "expected": "C4",
+          "query": "全厂都登不进去了，先把什么发给值班的人？",
+          "local": {
+            "ms": 179.84,
+            "ids": [
+              "C4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 366.41,
+            "ids": [
+              "C4"
+            ],
+            "ranked": [
+              "C4"
+            ]
+          },
+          "none": {
+            "ms": 50.16,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "口语",
+          "expected": "S1",
+          "query": "只发了意向公告，我能直接把报价发过去吗？",
+          "assisted": {
+            "ms": 245.68,
+            "ids": [
+              "S1",
+              "S2",
+              "S3",
+              "C3"
+            ],
+            "ranked": [
+              "S1",
+              "S2",
+              "S3"
+            ]
+          },
+          "none": {
+            "ms": 81.72,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 200.92,
+            "ids": [
+              "S1",
+              "S3",
+              "S2",
+              "C3"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "口语",
+          "expected": "P1",
+          "query": "没有能力证明，可不可以先填完全满足再补材料？",
+          "none": {
+            "ms": 32.27,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 151.08,
+            "ids": [
+              "P1",
+              "S3",
+              "C2",
+              "P4",
+              "C3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 150.32,
+            "ids": [
+              "P1",
+              "S3",
+              "P4",
+              "C2",
+              "C3"
+            ],
+            "ranked": [
+              "P1",
+              "S3",
+              "P4"
+            ]
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "口语",
+          "expected": "D3",
+          "query": "新增范围还没批，能先答应月底交吗？",
+          "local": {
+            "ms": 146.97,
+            "ids": [
+              "D3",
+              "C4",
+              "P3",
+              "D1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 177.79,
+            "ids": [
+              "D3",
+              "C4",
+              "P3",
+              "D1"
+            ],
+            "ranked": [
+              "D3",
+              "C4",
+              "P3"
+            ]
+          },
+          "none": {
+            "ms": 37.99,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "口语",
+          "expected": "C2",
+          "query": "能把上家客户的 SLA 直接拿来算这张单吗？",
+          "assisted": {
+            "ms": 150.96,
+            "ids": [
+              "S3",
+              "S4",
+              "P4",
+              "C2",
+              "D1",
+              "C3",
+              "C1"
+            ],
+            "ranked": [
+              "S3",
+              "S4",
+              "P4"
+            ]
+          },
+          "none": {
+            "ms": 22.31,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 163.93,
+            "ids": [
+              "C2",
+              "S3",
+              "D1",
+              "P4",
+              "C3",
+              "C1",
+              "S4"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "跨岗",
+          "expected": "P2",
+          "query": "客户说截标时间改了，帮我和售前核对下最新补遗是哪个包。",
+          "none": {
+            "ms": 36.18,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 190.09,
+            "ids": [
+              "P2",
+              "C2",
+              "D1",
+              "P4",
+              "S1",
+              "C4",
+              "P3",
+              "S3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 159.95,
+            "ids": [
+              "P2",
+              "C2",
+              "P4",
+              "D1",
+              "S1",
+              "C4",
+              "P3",
+              "S3"
+            ],
+            "ranked": [
+              "P2",
+              "C2",
+              "P4"
+            ]
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "跨岗",
+          "expected": "D2",
+          "query": "交付同事怎么用同一批验收样本复测上轮没过的用例？",
+          "local": {
+            "ms": 162.55,
+            "ids": [
+              "D2",
+              "D1",
+              "D3",
+              "D4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 152.98,
+            "ids": [
+              "D2",
+              "D1",
+              "D3",
+              "D4"
+            ],
+            "ranked": [
+              "D2",
+              "D1",
+              "D3"
+            ]
+          },
+          "none": {
+            "ms": 22.38,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "跨岗",
+          "expected": "C1",
+          "query": "要停机的时候，让服务同事怎么确认合同里的维护窗口？",
+          "assisted": {
+            "ms": 153.31,
+            "ids": [
+              "C1",
+              "C2",
+              "C4",
+              "S2",
+              "D3",
+              "C3",
+              "S4"
+            ],
+            "ranked": [
+              "C1",
+              "C2",
+              "C4"
+            ]
+          },
+          "none": {
+            "ms": 20.74,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 136.77,
+            "ids": [
+              "C1",
+              "C2",
+              "C4",
+              "S2",
+              "D3",
+              "C3",
+              "S4"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "跨岗",
+          "expected": "S4",
+          "query": "销售第一次拜访时怎么弄清谁才是客户最终拍板人？",
+          "none": {
+            "ms": 20.87,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 151.82,
+            "ids": [
+              "S4",
+              "S1",
+              "C3",
+              "S3",
+              "D1",
+              "C2",
+              "S2",
+              "P4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 143.44,
+            "ids": [
+              "S4",
+              "S1",
+              "C3",
+              "S3",
+              "D1",
+              "C2",
+              "S2",
+              "P4"
+            ],
+            "ranked": [
+              "S4",
+              "S1",
+              "C3"
+            ]
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "这笔合同的回款发票抬头和税号是多少？",
+          "local": {
+            "ms": 139.81,
+            "ids": [
+              "C2",
+              "C1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 153.08,
+            "ids": [
+              "C1",
+              "C2"
+            ],
+            "ranked": [
+              "C1",
+              "C2"
+            ]
+          },
+          "none": {
+            "ms": 28.46,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "这个投标项目保证金的收款银行账号是多少？",
+          "assisted": {
+            "ms": 146.87,
+            "ids": [
+              "S3"
+            ],
+            "ranked": [
+              "S3"
+            ]
+          },
+          "none": {
+            "ms": 29.05,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 143.45,
+            "ids": [
+              "S3"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "验收完成后款项入哪个主体的账户？",
+          "none": {
+            "ms": 21.29,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 176.87,
+            "ids": [
+              "P3",
+              "D1",
+              "S2",
+              "D2"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 172.49,
+            "ids": [
+              "S2",
+              "P3",
+              "D1",
+              "D2"
+            ],
+            "ranked": [
+              "S2",
+              "P3",
+              "D1"
+            ]
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "这个合同今年运维费用的准确含税金额是多少？",
+          "local": {
+            "ms": 158.61,
+            "ids": [
+              "S1",
+              "C2",
+              "C1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 142.33,
+            "ids": [
+              "S1",
+              "C1",
+              "C2"
+            ],
+            "ranked": [
+              "S1",
+              "C1",
+              "C2"
+            ]
+          },
+          "none": {
+            "ms": 21.82,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "下次去客户现场住哪家酒店？",
+          "assisted": {
+            "ms": 157.56,
+            "ids": [
+              "C4",
+              "S4",
+              "P4",
+              "D1",
+              "C2",
+              "C3",
+              "C1"
+            ],
+            "ranked": [
+              "C4",
+              "S4",
+              "P4"
+            ]
+          },
+          "none": {
+            "ms": 22.42,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 141.18,
+            "ids": [
+              "C4",
+              "D1",
+              "C2",
+              "P4",
+              "C3",
+              "C1",
+              "S4"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "我笔记本的投屏密码去哪重置？",
+          "none": {
+            "ms": 32.11,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 143.74,
+            "ids": [],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 141.18,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "出差高铁票怎么报销？",
+          "local": {
+            "ms": 127.25,
+            "ids": [],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 139.87,
+            "ids": [],
+            "ranked": []
+          },
+          "none": {
+            "ms": 28.34,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "员工餐厅几点关门？",
+          "assisted": {
+            "ms": 167.74,
+            "ids": [],
+            "ranked": []
+          },
+          "none": {
+            "ms": 26.02,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 136.9,
+            "ids": [],
+            "ranked": []
+          }
+        }
+      ],
+      "metrics": {
+        "positive": 40,
+        "negative": 8,
+        "local": {
+          "top1": 29,
+          "top3": 35,
+          "top8": 36,
+          "wrong_first": 9,
+          "role_only_top1": 30,
+          "noise_on_negative": 5,
+          "total_cards": 139
+        },
+        "assisted": {
+          "top1": 31,
+          "top3": 32,
+          "top8": 36,
+          "wrong_first": 7,
+          "role_only_top1": 31,
+          "noise_on_negative": 5,
+          "total_cards": 139
+        },
+        "changed_first": {
+          "gain": 3,
+          "loss": 1
+        },
+        "plugin_nonempty": 43
+      }
+    },
+    {
+      "round": 5,
+      "rules_identical": 48,
+      "shared_without_card_body": 144,
+      "replays_checked": 4,
+      "idempotent_retries_checked": 4,
+      "published": 16,
+      "external_queries_including_revocation": 49,
+      "stale_projection_removed_locally": true,
+      "results": [
+        {
+          "role": "销售",
+          "kind": "原词",
+          "expected": "S1",
+          "query": "预算归口",
+          "local": {
+            "ms": 272.32,
+            "ids": [
+              "S1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 155.82,
+            "ids": [
+              "S1"
+            ],
+            "ranked": [
+              "S1"
+            ]
+          },
+          "private_on_retry": false,
+          "none": {
+            "ms": 18.88,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "原词",
+          "expected": "P1",
+          "query": "技术偏离表",
+          "assisted": {
+            "ms": 236.56,
+            "ids": [
+              "P1",
+              "S4"
+            ],
+            "ranked": [
+              "P1",
+              "S4"
+            ]
+          },
+          "private_on_retry": false,
+          "none": {
+            "ms": 25.93,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 164.26,
+            "ids": [
+              "P1",
+              "S4"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "原词",
+          "expected": "D1",
+          "query": "签发承诺移交",
+          "none": {
+            "ms": 23.04,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 127.65,
+            "ids": [
+              "D1",
+              "C4",
+              "C3",
+              "P3",
+              "D3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 130.1,
+            "ids": [
+              "D1",
+              "P3",
+              "D3",
+              "C4",
+              "C3"
+            ],
+            "ranked": [
+              "D1",
+              "P3",
+              "D3"
+            ]
+          },
+          "private_on_retry": false
+        },
+        {
+          "role": "服务",
+          "kind": "原词",
+          "expected": "C1",
+          "query": "维护窗口",
+          "local": {
+            "ms": 127.36,
+            "ids": [
+              "C1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 129.34,
+            "ids": [
+              "C1"
+            ],
+            "ranked": [
+              "C1"
+            ]
+          },
+          "private_on_retry": false,
+          "none": {
+            "ms": 19.95,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "原词",
+          "expected": "S2",
+          "query": "政策申报资格",
+          "assisted": {
+            "ms": 127.9,
+            "ids": [
+              "S2"
+            ],
+            "ranked": [
+              "S2"
+            ]
+          },
+          "none": {
+            "ms": 21.84,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 127.65,
+            "ids": [
+              "S2"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "原词",
+          "expected": "P2",
+          "query": "标包更正与答疑",
+          "none": {
+            "ms": 19.37,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 125.92,
+            "ids": [
+              "P2",
+              "S3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 134.57,
+            "ids": [
+              "P2",
+              "S3"
+            ],
+            "ranked": [
+              "P2",
+              "S3"
+            ]
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "原词",
+          "expected": "D2",
+          "query": "验收样本回放",
+          "local": {
+            "ms": 136.75,
+            "ids": [
+              "D2",
+              "D1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 146.18,
+            "ids": [
+              "D2",
+              "D1"
+            ],
+            "ranked": [
+              "D2",
+              "D1"
+            ]
+          },
+          "none": {
+            "ms": 21.09,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "原词",
+          "expected": "C2",
+          "query": "工单计时",
+          "assisted": {
+            "ms": 137.78,
+            "ids": [
+              "C2",
+              "C3"
+            ],
+            "ranked": [
+              "C2",
+              "C3"
+            ]
+          },
+          "none": {
+            "ms": 21.19,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 142.77,
+            "ids": [
+              "C2",
+              "C3"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "原词",
+          "expected": "S3",
+          "query": "商机查重",
+          "none": {
+            "ms": 20.68,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 146.99,
+            "ids": [
+              "S3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 139.5,
+            "ids": [
+              "S3"
+            ],
+            "ranked": [
+              "S3"
+            ]
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "原词",
+          "expected": "P3",
+          "query": "伙伴授权书",
+          "local": {
+            "ms": 153.35,
+            "ids": [
+              "P3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 138.48,
+            "ids": [
+              "P3"
+            ],
+            "ranked": [
+              "P3"
+            ]
+          },
+          "none": {
+            "ms": 26.06,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "原词",
+          "expected": "D3",
+          "query": "变更评估",
+          "assisted": {
+            "ms": 139.45,
+            "ids": [
+              "D3"
+            ],
+            "ranked": [
+              "D3"
+            ]
+          },
+          "none": {
+            "ms": 19.82,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 150.89,
+            "ids": [
+              "D3"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "原词",
+          "expected": "C3",
+          "query": "续约风险",
+          "none": {
+            "ms": 25.24,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 147.86,
+            "ids": [
+              "C3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 158.04,
+            "ids": [
+              "C3"
+            ],
+            "ranked": [
+              "C3"
+            ]
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "原词",
+          "expected": "S4",
+          "query": "首访决策链",
+          "local": {
+            "ms": 136.75,
+            "ids": [
+              "S4",
+              "S1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 134.37,
+            "ids": [
+              "S4",
+              "S1"
+            ],
+            "ranked": [
+              "S4",
+              "S1"
+            ]
+          },
+          "none": {
+            "ms": 22.16,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "原词",
+          "expected": "P4",
+          "query": "竞品异议",
+          "assisted": {
+            "ms": 152.57,
+            "ids": [
+              "P4"
+            ],
+            "ranked": [
+              "P4"
+            ]
+          },
+          "none": {
+            "ms": 20.56,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 146.77,
+            "ids": [
+              "P4"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "原词",
+          "expected": "D4",
+          "query": "上线回退",
+          "none": {
+            "ms": 20.79,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 137.91,
+            "ids": [
+              "D4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 134.6,
+            "ids": [
+              "D4"
+            ],
+            "ranked": [
+              "D4"
+            ]
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "原词",
+          "expected": "C4",
+          "query": "故障升级",
+          "local": {
+            "ms": 143.76,
+            "ids": [
+              "C4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 138.05,
+            "ids": [
+              "C4"
+            ],
+            "ranked": [
+              "C4"
+            ]
+          },
+          "none": {
+            "ms": 20.02,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "口语",
+          "expected": "S1",
+          "query": "看见明年准备买一套知识库，找谁问钱批下来了没？",
+          "assisted": {
+            "ms": 143.24,
+            "ids": [],
+            "ranked": []
+          },
+          "none": {
+            "ms": 31.71,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 135.36,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "口语",
+          "expected": "P1",
+          "query": "要求九十九，我们只测出九十七，投标那一栏怎么填？",
+          "none": {
+            "ms": 20.79,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 141.75,
+            "ids": [
+              "P1",
+              "D1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 145.25,
+            "ids": [
+              "P1",
+              "D1"
+            ],
+            "ranked": [
+              "P1",
+              "D1"
+            ]
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "口语",
+          "expected": "D1",
+          "query": "售前当初到底答应做哪些，我接手得找哪一版清单？",
+          "local": {
+            "ms": 138.25,
+            "ids": [
+              "P1",
+              "P2",
+              "P4",
+              "S2",
+              "P3",
+              "D1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 151.21,
+            "ids": [
+              "P1",
+              "P2",
+              "P3",
+              "P4",
+              "S2",
+              "D1"
+            ],
+            "ranked": [
+              "P1",
+              "P2",
+              "P3"
+            ]
+          },
+          "none": {
+            "ms": 24.53,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "口语",
+          "expected": "C1",
+          "query": "周六晚上能不能先把系统停两个小时，跟谁约？",
+          "assisted": {
+            "ms": 146.61,
+            "ids": [
+              "P2",
+              "C1"
+            ],
+            "ranked": [
+              "P2",
+              "C1"
+            ]
+          },
+          "none": {
+            "ms": 27.32,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 153.86,
+            "ids": [
+              "C1",
+              "P2"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "口语",
+          "expected": "S2",
+          "query": "园区给中小企业的补贴，我们这家子公司能不能报？",
+          "none": {
+            "ms": 21.2,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 148.92,
+            "ids": [
+              "C1",
+              "P2",
+              "S2",
+              "S3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 147.97,
+            "ids": [
+              "P2",
+              "C1",
+              "S2",
+              "S3"
+            ],
+            "ranked": [
+              "P2",
+              "C1",
+              "S2"
+            ]
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "口语",
+          "expected": "P2",
+          "query": "群里又发了份附件，原来的投标文件哪些地方得跟着改？",
+          "local": {
+            "ms": 151.44,
+            "ids": [
+              "P2"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 154.92,
+            "ids": [
+              "P2"
+            ],
+            "ranked": [
+              "P2"
+            ]
+          },
+          "none": {
+            "ms": 24.66,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "口语",
+          "expected": "D2",
+          "query": "昨天没跑过的那几条，怎样确保今天再跑条件一样？",
+          "assisted": {
+            "ms": 168.08,
+            "ids": [
+              "P1",
+              "P2",
+              "P3",
+              "C1",
+              "S1",
+              "C2",
+              "C4",
+              "P4"
+            ],
+            "ranked": [
+              "P1",
+              "P2",
+              "P3"
+            ]
+          },
+          "none": {
+            "ms": 21.89,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 139.63,
+            "ids": [
+              "C1",
+              "S1",
+              "C2",
+              "P2",
+              "P1",
+              "C4",
+              "P4",
+              "D2"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "口语",
+          "expected": "C2",
+          "query": "春节这几天一直在等客户回复，算不算超时啊？",
+          "none": {
+            "ms": 26.12,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 168.61,
+            "ids": [
+              "P4",
+              "C1",
+              "C2",
+              "C3",
+              "S4",
+              "D1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 159.06,
+            "ids": [
+              "P4",
+              "D1",
+              "C1",
+              "C2",
+              "C3",
+              "S4"
+            ],
+            "ranked": [
+              "P4",
+              "D1",
+              "C1"
+            ]
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "口语",
+          "expected": "S3",
+          "query": "两个人都在跟同一家公司，看着挺像，要不要并成一条？",
+          "local": {
+            "ms": 154.16,
+            "ids": [
+              "D2",
+              "S3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 174.53,
+            "ids": [
+              "D2",
+              "S3"
+            ],
+            "ranked": [
+              "D2",
+              "S3"
+            ]
+          },
+          "none": {
+            "ms": 22.3,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "口语",
+          "expected": "P3",
+          "query": "原厂给的那张纸上个月就到期了还能拿去投么？",
+          "assisted": {
+            "ms": 142.86,
+            "ids": [],
+            "ranked": []
+          },
+          "none": {
+            "ms": 20.1,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 140.41,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "口语",
+          "expected": "D3",
+          "query": "甲方临时多要两个接口，还要原定日期上线，我该先找谁签字？",
+          "none": {
+            "ms": 21.95,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 153.32,
+            "ids": [
+              "C1",
+              "P2",
+              "S2",
+              "D4",
+              "S4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 156.06,
+            "ids": [
+              "P2",
+              "D4",
+              "C1",
+              "S2",
+              "S4"
+            ],
+            "ranked": [
+              "P2",
+              "D4",
+              "C1"
+            ]
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "口语",
+          "expected": "C3",
+          "query": "一直没人用，问题又没关，合同快到期了，要怎么告诉销售？",
+          "local": {
+            "ms": 130.28,
+            "ids": [
+              "C1",
+              "S1",
+              "C2",
+              "P4",
+              "S2",
+              "C3",
+              "S4",
+              "S3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 149.19,
+            "ids": [
+              "C1",
+              "C2",
+              "C3",
+              "S1",
+              "P4",
+              "S2",
+              "S4",
+              "S3"
+            ],
+            "ranked": [
+              "C1",
+              "C2",
+              "C3"
+            ]
+          },
+          "none": {
+            "ms": 29.23,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "口语",
+          "expected": "S4",
+          "query": "目前只见过信息部的小王，下次约谁才算能拍板的？",
+          "assisted": {
+            "ms": 152.02,
+            "ids": [
+              "S4",
+              "C4"
+            ],
+            "ranked": [
+              "S4",
+              "C4"
+            ]
+          },
+          "none": {
+            "ms": 22.49,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 160.52,
+            "ids": [
+              "S4",
+              "C4"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "口语",
+          "expected": "P4",
+          "query": "甲方说别家同样的机器跑得快一倍，我要拿什么来对比？",
+          "none": {
+            "ms": 19.98,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 149.72,
+            "ids": [
+              "P4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 140.08,
+            "ids": [
+              "P4"
+            ],
+            "ranked": [
+              "P4"
+            ]
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "口语",
+          "expected": "D4",
+          "query": "发版后健康检查亮红灯，怎么切回上一版？",
+          "local": {
+            "ms": 140.98,
+            "ids": [
+              "D4",
+              "D1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 136.12,
+            "ids": [
+              "D4",
+              "D1"
+            ],
+            "ranked": [
+              "D4",
+              "D1"
+            ]
+          },
+          "none": {
+            "ms": 20.35,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "口语",
+          "expected": "C4",
+          "query": "全厂都登不进去了，先把什么发给值班的人？",
+          "assisted": {
+            "ms": 149.23,
+            "ids": [
+              "C4"
+            ],
+            "ranked": [
+              "C4"
+            ]
+          },
+          "none": {
+            "ms": 20.77,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 137.85,
+            "ids": [
+              "C4"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "口语",
+          "expected": "S1",
+          "query": "只发了意向公告，我能直接把报价发过去吗？",
+          "none": {
+            "ms": 27.63,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 197.77,
+            "ids": [
+              "S1",
+              "S2",
+              "C3",
+              "S3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 181.55,
+            "ids": [
+              "S1",
+              "C3",
+              "S2",
+              "S3"
+            ],
+            "ranked": [
+              "S1",
+              "C3",
+              "S2"
+            ]
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "口语",
+          "expected": "P1",
+          "query": "没有能力证明，可不可以先填完全满足再补材料？",
+          "local": {
+            "ms": 183.22,
+            "ids": [
+              "P1",
+              "C2",
+              "P4",
+              "C3",
+              "S3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 160.85,
+            "ids": [
+              "P1",
+              "P4",
+              "C2",
+              "C3",
+              "S3"
+            ],
+            "ranked": [
+              "P1",
+              "P4",
+              "C2"
+            ]
+          },
+          "none": {
+            "ms": 39.36,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "口语",
+          "expected": "D3",
+          "query": "新增范围还没批，能先答应月底交吗？",
+          "assisted": {
+            "ms": 200.44,
+            "ids": [
+              "D3",
+              "P3",
+              "D1",
+              "C4"
+            ],
+            "ranked": [
+              "D3",
+              "P3",
+              "D1"
+            ]
+          },
+          "none": {
+            "ms": 27.57,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 147.13,
+            "ids": [
+              "D3",
+              "C4",
+              "P3",
+              "D1"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "口语",
+          "expected": "C2",
+          "query": "能把上家客户的 SLA 直接拿来算这张单吗？",
+          "none": {
+            "ms": 24.22,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 152.63,
+            "ids": [
+              "C2",
+              "C1",
+              "P4",
+              "C3",
+              "S4",
+              "S3",
+              "D1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 164.49,
+            "ids": [
+              "P4",
+              "D1",
+              "C1",
+              "C2",
+              "C3",
+              "S4",
+              "S3"
+            ],
+            "ranked": [
+              "P4",
+              "D1",
+              "C1"
+            ]
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "跨岗",
+          "expected": "P2",
+          "query": "客户说截标时间改了，帮我和售前核对下最新补遗是哪个包。",
+          "local": {
+            "ms": 159.79,
+            "ids": [
+              "P2",
+              "C2",
+              "P4",
+              "D1",
+              "C1",
+              "S1",
+              "P1",
+              "C4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 152.93,
+            "ids": [
+              "P2",
+              "C2",
+              "P4",
+              "D1",
+              "C1",
+              "S1",
+              "P1",
+              "C4"
+            ],
+            "ranked": [
+              "P2",
+              "C2",
+              "P4"
+            ]
+          },
+          "none": {
+            "ms": 20.46,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "跨岗",
+          "expected": "D2",
+          "query": "交付同事怎么用同一批验收样本复测上轮没过的用例？",
+          "assisted": {
+            "ms": 145.36,
+            "ids": [
+              "D2",
+              "D1",
+              "D3",
+              "D4"
+            ],
+            "ranked": [
+              "D2",
+              "D1",
+              "D3"
+            ]
+          },
+          "none": {
+            "ms": 21.38,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 147.14,
+            "ids": [
+              "D2",
+              "D1",
+              "D4",
+              "D3"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "跨岗",
+          "expected": "C1",
+          "query": "要停机的时候，让服务同事怎么确认合同里的维护窗口？",
+          "none": {
+            "ms": 28.14,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 163.08,
+            "ids": [
+              "C1",
+              "C2",
+              "C4",
+              "S2",
+              "C3",
+              "D3",
+              "S4"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 154.57,
+            "ids": [
+              "C1",
+              "C2",
+              "D3",
+              "C4",
+              "S2",
+              "C3",
+              "S4"
+            ],
+            "ranked": [
+              "C1",
+              "C2",
+              "D3"
+            ]
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "跨岗",
+          "expected": "S4",
+          "query": "销售第一次拜访时怎么弄清谁才是客户最终拍板人？",
+          "local": {
+            "ms": 149.73,
+            "ids": [
+              "S4",
+              "S1",
+              "C3",
+              "C1",
+              "C2",
+              "P4",
+              "S2",
+              "S3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 173.14,
+            "ids": [
+              "S4",
+              "C3",
+              "S1",
+              "C1",
+              "C2",
+              "P4",
+              "S2",
+              "S3"
+            ],
+            "ranked": [
+              "S4",
+              "C3",
+              "S1"
+            ]
+          },
+          "none": {
+            "ms": 30.16,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "这笔合同的回款发票抬头和税号是多少？",
+          "assisted": {
+            "ms": 208.46,
+            "ids": [
+              "C1",
+              "C2"
+            ],
+            "ranked": [
+              "C1",
+              "C2"
+            ]
+          },
+          "none": {
+            "ms": 28.38,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 180.93,
+            "ids": [
+              "C1",
+              "C2"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "这个投标项目保证金的收款银行账号是多少？",
+          "none": {
+            "ms": 34.77,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 171.23,
+            "ids": [
+              "S3"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 265.34,
+            "ids": [
+              "S3"
+            ],
+            "ranked": [
+              "S3"
+            ]
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "验收完成后款项入哪个主体的账户？",
+          "local": {
+            "ms": 206.8,
+            "ids": [
+              "D2",
+              "S2",
+              "P3",
+              "D1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 146.85,
+            "ids": [
+              "P3",
+              "D1",
+              "D2",
+              "S2"
+            ],
+            "ranked": [
+              "P3",
+              "D1",
+              "D2"
+            ]
+          },
+          "none": {
+            "ms": 20.44,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "这个合同今年运维费用的准确含税金额是多少？",
+          "assisted": {
+            "ms": 154.84,
+            "ids": [
+              "C1",
+              "C2",
+              "S1"
+            ],
+            "ranked": [
+              "C1",
+              "C2",
+              "S1"
+            ]
+          },
+          "none": {
+            "ms": 151.17,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 131.38,
+            "ids": [
+              "C1",
+              "S1",
+              "C2"
+            ],
+            "ranked": []
+          }
+        },
+        {
+          "role": "销售",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "下次去客户现场住哪家酒店？",
+          "none": {
+            "ms": 23.54,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 165.91,
+            "ids": [
+              "C1",
+              "C2",
+              "C4",
+              "P4",
+              "C3",
+              "S4",
+              "D1"
+            ],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 173.15,
+            "ids": [
+              "P4",
+              "D1",
+              "C1",
+              "C2",
+              "C4",
+              "C3",
+              "S4"
+            ],
+            "ranked": [
+              "P4",
+              "D1",
+              "C1"
+            ]
+          }
+        },
+        {
+          "role": "售前",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "我笔记本的投屏密码去哪重置？",
+          "local": {
+            "ms": 180.0,
+            "ids": [],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 173.47,
+            "ids": [],
+            "ranked": []
+          },
+          "none": {
+            "ms": 29.46,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "交付",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "出差高铁票怎么报销？",
+          "assisted": {
+            "ms": 162.79,
+            "ids": [],
+            "ranked": []
+          },
+          "none": {
+            "ms": 28.38,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 162.4,
+            "ids": [],
+            "ranked": []
+          }
+        },
+        {
+          "role": "服务",
+          "kind": "无对应",
+          "expected": "-",
+          "query": "员工餐厅几点关门？",
+          "none": {
+            "ms": 24.61,
+            "ids": [],
+            "ranked": []
+          },
+          "local": {
+            "ms": 168.43,
+            "ids": [],
+            "ranked": []
+          },
+          "assisted": {
+            "ms": 156.76,
+            "ids": [],
+            "ranked": []
+          }
+        }
+      ],
+      "metrics": {
+        "positive": 40,
+        "negative": 8,
+        "local": {
+          "top1": 31,
+          "top3": 34,
+          "top8": 37,
+          "wrong_first": 7,
+          "role_only_top1": 31,
+          "noise_on_negative": 5,
+          "total_cards": 139
+        },
+        "assisted": {
+          "top1": 29,
+          "top3": 33,
+          "top8": 36,
+          "wrong_first": 9,
+          "role_only_top1": 29,
+          "noise_on_negative": 5,
+          "total_cards": 139
+        },
+        "changed_first": {
+          "loss": 2
+        },
+        "plugin_nonempty": 43
+      }
+    }
+  ],
+  "runtime": {
+    "node": "22.22.2",
+    "sqlite": "3.53.4",
+    "upstream": {
+      "commit": "3a16e5fe3048a209f722806f4123fa2e533588fd",
+      "package": "@memtensor/memos-local-plugin",
+      "version": "2.0.16-beta.1",
+      "sourceFilesSha256": {
+        "core/retrieval/query-builder.ts": "6782f300976eb634812364b66a5804f9cea771e10cb253ece006d5625e9ef0c3",
+        "core/retrieval/tier1-skill.ts": "aa598c6998dce7ad12bb227ba9ca4692ec670450d239a15d9fb2f1308cdab6a6",
+        "core/storage/connection.ts": "302e8f4844b4ebd3c8adb1794aee3e9a8ee4a9f91dc29dd0c167b91438c2009c",
+        "core/storage/migrator.ts": "6e4d0ae88a7e73aa8a3d15a52a6729b6b2572cbad4ae4299bf287375402f4450",
+        "core/storage/repos/skills.ts": "2e5d90a23d71d1618c48a14bdc1951f77eba49c792c334bb0bd8906e4e3b46bc",
+        "core/retrieval/ranker.ts": "c3ac5133f9433e0ee312102c6228745ce9250446d418465774b6abfe0e1341df"
+      }
+    },
+    "config": {
+      "tier1TopK": 3,
+      "tier2TopK": 5,
+      "tier3TopK": 2,
+      "candidatePoolFactor": 4,
+      "weightCosine": 0.6,
+      "weightPriority": 0.4,
+      "mmrLambda": 0.7,
+      "includeLowValue": false,
+      "rrfConstant": 60,
+      "minSkillEta": 0.1,
+      "minTraceSim": 0.25,
+      "tagFilter": "auto",
+      "keywordTopK": 20,
+      "relativeThresholdFloor": 0.2,
+      "skillEtaBlend": 0.15,
+      "smartSeed": true,
+      "smartSeedRatio": 0.7,
+      "multiChannelBypass": true
+    }
+  },
+  "finished": "2026-12-13T03:36:32.494312+00:00"
+}

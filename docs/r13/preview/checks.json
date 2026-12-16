@@ -1,0 +1,86 @@
+{
+  "fixture_commit": "639e1c3 (business code); review fixtures are identified by hash",
+  "converter": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "fonts": [
+    {
+      "name": "NOTOSANSHANS-BOLD.OTF",
+      "sha256": "9e7729ef993ca4c647882f798644f4bbf6da69bd822eac593fc68717dd6c8e2a"
+    },
+    {
+      "name": "NOTOSANSHANS-REGULAR.OTF",
+      "sha256": "7db3c634bbd0301b3082a80ffcac2f422e8ef9ce0730f8b279c3e8f756598f68"
+    }
+  ],
+  "documents": {
+    "solution": {
+      "original_sha256": "2519f2b8422d4cce513db65e756bc6a56d43527bb6e65bdb7988d28bd04d63f6",
+      "negative_control_sha256": "8e55400657d6747feebd5c832cdd15f6352de700ccb2d3bbcdc0974117f19dcb",
+      "control_rejected": "missing_embedded_cjk_font",
+      "pdf_sha256": "49cb65c18dda8d9d89e722fefdca6f8237c3d0ad254d6f76b5788077159993b7",
+      "pages": 1,
+      "visible_chinese_word_boxes": 68
+    },
+    "poc": {
+      "original_sha256": "3cb772b15c4b411b1c8553ff9f85e94c670029f7159049356b54e3c58f107092",
+      "negative_control_sha256": "403234750da38162dcc83e8efaf53c35be4f7b31854c569aac9ca1f82cbfd960",
+      "control_rejected": "missing_embedded_cjk_font",
+      "pdf_sha256": "42ab3dbfe01f60086fde288c5b25e1cad0e4c4e9e10851c7e29bdd547f11a250",
+      "pages": 1,
+      "visible_chinese_word_boxes": 42
+    },
+    "acceptance": {
+      "original_sha256": "92a9acbd6bade589244e5dd0e61b4a7a7de53319edf96b4216c36dae9526f77d",
+      "negative_control_sha256": "432eb72fcc182176b7373a464f7bfefff5090b1fe5ef9767e05bc255084eb825",
+      "control_rejected": "missing_embedded_cjk_font",
+      "pdf_sha256": "f9421166dfcccfb2cbf498fdb8159c8733456e12400965988e159b69ffb17b4c",
+      "pages": 1,
+      "visible_chinese_word_boxes": 47
+    },
+    "operations": {
+      "original_sha256": "73da5bd41244d26c49df2d6abd40efcc1a1f8e8aea66babb92c750acd423b10f",
+      "negative_control_sha256": "3596c70bf556de23b2d84f28a443c2a918027398b0c03ac9a52a0fcf5ff982ac",
+      "control_rejected": "missing_embedded_cjk_font",
+      "pdf_sha256": "adba97796fae0d20ac31c7614fca19fdf66cdc2b87e5354926a96c454e6cbd20",
+      "pages": 1,
+      "visible_chinese_word_boxes": 56
+    }
+  },
+  "conversion_burst": {
+    "workers": 8,
+    "results": [
+      {
+        "outcome": "ok",
+        "ms": 1235.5
+      },
+      {
+        "outcome": "preview_busy",
+        "ms": 0.0
+      },
+      {
+        "outcome": "preview_busy",
+        "ms": 0.0
+      },
+      {
+        "outcome": "preview_busy",
+        "ms": 0.0
+      },
+      {
+        "outcome": "preview_busy",
+        "ms": 0.0
+      },
+      {
+        "outcome": "preview_busy",
+        "ms": 0.0
+      },
+      {
+        "outcome": "preview_busy",
+        "ms": 0.0
+      },
+      {
+        "outcome": "ok",
+        "ms": 1235.3
+      }
+    ],
+    "single_retry_after_burst": "ok"
+  }
+}

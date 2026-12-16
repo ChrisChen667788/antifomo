@@ -204,6 +204,7 @@ def test_service_metrics_follow_delivery_access_and_scope(service_basis, tmp_pat
     from app.services.commercial_identity import Principal
     from app.services.commercial_quality import dashboard
 
+    from test_commercial_service_shift import contract
     call, ids, path, case, _source = service_basis
     one = call("editor", "POST", path, case)
     call(
@@ -219,11 +220,15 @@ def test_service_metrics_follow_delivery_access_and_scope(service_basis, tmp_pat
         {"expected_revision": 1, "idempotency_key": "response", "action": "respond", "note": "已首响"},
     )
     board = "/api/commercial/spaces/" + ids["space"] + "/quality"
+    # Manual SLA text is indicative only. A separately registered contract must count.
+    draft = call("editor", "GET", board)["service"]
+    assert (draft["cases"], draft["sla_denominator"], draft["unknown_target"]) == (2, 0, 2)
+    call("editor", "POST", path, {**case, "idempotency_key": "registered", "contract": contract(call, path, 5)})
     result = call("editor", "GET", board)["service"]
     assert (result["cases"], result["sla_denominator"], result["unknown_target"], result["overdue"]) == (
+        3,
+        1,
         2,
-        1,
-        1,
         0,
     )
     assert result["first_response_denominator"] == 1 and result["first_response_p95_minutes"] is not None

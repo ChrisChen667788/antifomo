@@ -118,3 +118,22 @@ it("starts sales engineers in their own practice and keeps other roles available
   await screen.findByText("核对接口版本");
   expect(screen.queryByRole("button", { name: "检查演练遗漏" })).toBeNull();
 });
+
+it("shows revoked customer tests as paused without exposing a start action", async () => {
+  vi.stubGlobal("fetch", vi.fn(async (u:string) => {
+    const path=new URL(u).pathname;
+    const data=path.endsWith("/signals")?[]:path.endsWith("/decision-reviews")?{items:[{id:"r",revision:6,data:{
+      question:"验证是否投入",status:"decided",requested_roles:["sales","sa","delivery","service"],
+      decision_owner_id:"me",opinions:[],decision:{choice:"adopt"},opinion_count:4,
+      prohibition:"未经授权不得承诺交期",basis:{poc_id:"p",poc_revision:1}
+    }}]}:path.endsWith("/start")?{item:{revision:2,data:{status:"paused",blocked:true,spent_fen:300,exit_at:"2031-12-31T00:00:00Z"}}}:
+    path.endsWith("/signals/sig")?{id:"sig",revision_id:"s",spans:[]}:
+    path.endsWith("/coaching")?{targets:[],materials:[],manager_comments:[]}:{items:[]};
+    return new Response(JSON.stringify(data));
+  }));
+  render(<ProjectReview userId="me" persona="sales" token="t" space={{space_id:"s",name:"合成",role:"owner"}}
+    opportunity={{id:"o",signal_id:"sig"} as Opportunity} assignees={[]} onExpired={vi.fn()} onForbidden={vi.fn()}/>);
+  fireEvent.click(await screen.findByText("核对启动条件"));
+  expect(await screen.findByText(/已耗 3 元/)).toBeInTheDocument();
+  expect(screen.queryByText("启动客户验证")).toBeNull();
+});

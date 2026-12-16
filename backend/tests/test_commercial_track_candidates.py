@@ -303,3 +303,27 @@ def test_numbered_procurement_service_can_mention_track_only_in_body():
     )[0]
     assert row["fit"] == "software_scope_indicated"
     assert row["disposition"] == "track_intention" and row["deadline"] is None
+
+
+def test_policy_source_disambiguates_opinion_but_preserves_mixed_column_tender():
+    title = "关于深入推进基础教育高质量发展的意见_最新政策_中国政府网"
+    policy = hit(title, "深入实施基础教育数字化战略", source_title=title, source_kind="policy")
+    row = listing(policy, terms=["数字化"])[0]
+    assert (row["stage"], row["disposition"], row["stage_basis"]) == ("policy", "policy_watch", title)
+    assert row["term_locations"] == [{"term":"数字化","fields":["body"]}]
+    assert listing({**policy, "source_kind":"procurement"}, terms=["数字化"])[0]["stage"] == "unknown"
+    assert listing(hit(HEADER, HEADER + "\n" + DUE, source_title=HEADER, source_kind="policy"))[0]["disposition"] == "priority_review"
+
+
+def test_buyer_only_match_and_same_term_in_subject_are_distinct():
+    buyer = "天南智能中心"
+    title = buyer + "办公桌采购公告"
+    doc = hit(title, f"{title}\n采购人：{buyer}\n采购标的：办公桌\n{DUE}", source_title=title)
+    row = listing(doc, terms=["智能"])[0]
+    assert row["disposition"] == "manual_review"
+    assert row["term_locations"] == [{"term":"智能","fields":["purchaser"]}]
+    updated = {**doc, "source_text":doc["source_text"].replace("采购标的：办公桌", "采购标的：智能终端")}
+    changed = listing(updated, terms=["智能"])[0]
+    assert changed["term_locations"] == [{"term":"智能","fields":["purchaser","subject"]}]
+    assert changed["disposition"] == "priority_review"
+    assert listing(updated, as_of="2027-02-24", terms=["智能"])[0]["disposition"] == "archived"

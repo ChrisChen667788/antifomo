@@ -1,0 +1,65 @@
+{
+  "checks": [
+    "dispatch",
+    "dispatch-mobile",
+    "proof",
+    "review",
+    "review-mobile",
+    "publication"
+  ],
+  "errors": [],
+  "widths": [
+    [
+      1440,
+      1440
+    ],
+    [
+      390,
+      390
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      390,
+      390
+    ],
+    [
+      1440,
+      1440
+    ]
+  ],
+  "comparison": {
+    "baseline_frontend_sha256": null,
+    "synthetic": true,
+    "actions": [
+      "缺材料，直接派工",
+      "补证负责人",
+      "补证期限",
+      "所缺材料及要求",
+      "登记缺口并派工"
+    ],
+    "writes": 1,
+    "equal_result": {
+      "lot": "02",
+      "one_gap": true,
+      "queued": true,
+      "owner_reason_due_verified": true,
+      "issued": false
+    },
+    "signed_review": {
+      "lot": "01",
+      "prior_invalid": true,
+      "distinct_author": true,
+      "template_revision": 2
+    },
+    "exact_text_sha256_matches": true,
+    "jump_to_correct_gap": true,
+    "review_navigation": true
+  }
+}

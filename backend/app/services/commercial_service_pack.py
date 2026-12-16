@@ -320,18 +320,22 @@ def render_markdown(title, revision, checksum, blocks):
     return ("\n".join(result) + "\n").encode()
 
 
-def render_word(title, revision, checksum, blocks):
+def render_word(title, revision, checksum, blocks, *, edition_label="移交包版本", keep_from=None):
     rel = "http://schemas.openxmlformats.org/package/2006/relationships"
     office = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
     word = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
     paragraphs = [
         _docx_paragraph(title, bold=True, size=36),
-        _docx_paragraph(f"移交包版本 {revision} · 内容摘要 {checksum}", size=18),
+        _docx_paragraph(f"{edition_label} {revision} · 内容摘要 {checksum}", size=18),
     ]
-    for heading, rows in blocks:
-        paragraphs.append(_docx_paragraph(heading, bold=True, size=26, keep_next=True))
-        for row in rows or ["未登记"]:
-            paragraphs.extend(_docx_paragraph(line, size=21) for line in row.splitlines())
+    for index, (heading, rows) in enumerate(blocks):
+        together = keep_from is not None and index >= keep_from
+        paragraphs.append(_docx_paragraph(heading, bold=True, size=26, keep_next=True, keep_lines=together))
+        lines = [line for row in rows or ["未登记"] for line in row.splitlines()]
+        for n, line in enumerate(lines):
+            paragraphs.append(_docx_paragraph(
+                line, size=21, keep_lines=together, keep_next=together and n < len(lines) - 1,
+            ))
     parts = {
         "[Content_Types].xml": '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
         "_rels/.rels": f'<Relationships xmlns="{rel}"><Relationship Id="rId1" Type="{office}/officeDocument" Target="word/document.xml"/></Relationships>',

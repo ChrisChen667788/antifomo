@@ -27,7 +27,7 @@ export function ContractClock({
   if (!data.contract) return <span>时限未知 · 缺适用合同</span>;
   if (clocks.remaining_minutes == null)
     return <span>时限待核 · 缺计时依据</span>;
-  const paused = data.state === "waiting" && data.pause_while_waiting;
+  const paused = clocks.paused ?? (data.state === "waiting" && data.pause_while_waiting);
   const label = paused
     ? "已暂停 · 暂停时"
     : data.state === "closed"

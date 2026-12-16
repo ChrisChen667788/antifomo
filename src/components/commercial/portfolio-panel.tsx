@@ -1,4 +1,6 @@
 "use client";
+import { ReviewDraft, type Verification } from "./demand-feedback";
+import { DemandSource, type DemandEvent, causes } from "./demand-events";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -8,6 +10,14 @@ import {
 } from "@/lib/api/commercial";
 import type { OpportunityStage } from "@/lib/api/commercial-business";
 import { stageLabels } from "./business-shared";
+import {
+  CheckpointEditor,
+  FrozenDetails,
+  SnapshotTotals,
+  type PairReport,
+  type Frozen,
+} from "./pipeline-history";
+import { PlanReview, type PlanItem } from "./weekly-plan";
 import { ProjectForm } from "./project-form";
 import { Field, fieldClass, secondaryClass } from "./ui";
 import {
@@ -40,11 +50,18 @@ type Demand = {
   sources: {
     opportunity_id: string;
     title: string;
+    event?: DemandEvent;
+    verification?: Verification;
+    account_id?: string;
+    account_name?: string;
+    identity_status?: string;
     citation_id: string;
     citation_revision: number;
     follow_up: string;
   }[];
   decision: null | {
+    alternative?: string;
+    verify?: string;
     choice: keyof typeof choices;
     reason: string;
     review_on: string;
@@ -64,17 +81,18 @@ type Pipeline = {
   items: Project[];
   checkpoints: { id: string; created_at: string }[];
 };
-type Comparison = {
+type Comparison = PairReport & {
   counts: {
     matched: number;
     changed: number;
     added: number;
     unchanged: number;
   };
-  items: (Project & {
-    change: "changed" | "added";
-    before: Pick<Project, "stage" | "followup" | "due"> | null;
-  })[];
+  items: (Project &
+    Frozen & {
+      change: "changed" | "added" | "unchanged";
+      before: (Pick<Project, "stage" | "followup" | "due"> & Frozen) | null;
+    })[];
 };
 type Props = AuthBoundary & {
   space: CommercialSpace;
@@ -153,6 +171,12 @@ function DemandBoard({ space, token, onOpen, ...auth }: Props) {
   const action = useCommercialAction(auth);
   const requestKey = useIdempotency();
   const row = value?.items.find((d) => d.key === selected);
+  const candidates = new Map<string,string>();
+  for (const source of row?.sources ?? []) {
+    if (source.account_id && source.identity_status === "candidate") {
+      candidates.set(source.account_id,source.account_name ?? "待核档案");
+    }
+  }
   return (
     <section className="space-y-3" aria-label="需求取舍">
       <p className="cu-meta">
@@ -182,7 +206,7 @@ function DemandBoard({ space, token, onOpen, ...auth }: Props) {
                       aria-expanded={d.key === selected}
                       onClick={() => select(d.key === selected ? "" : d.key)}
                     >
-                      {d.question}
+                      {d.question}{d.sources[0]?.event && " · " + causes[d.sources[0].event.cause]}
                     </button>
                   </th>
                   <td data-label="客户">{d.accounts}</td>
@@ -207,6 +231,7 @@ function DemandBoard({ space, token, onOpen, ...auth }: Props) {
           aria-label="需求依据与取舍"
         >
           <h3>{row.question}</h3>
+          {row.sources[0]?.event && <p>按客户档案编号去重。同名须分别核对。已派 {row.sources.filter(s=>s.verification).length} 项 · 已验证 {row.sources.filter(s=>s.verification?.status==="verified").length} 项 · 需重开 {row.sources.filter(s=>s.verification?.status==="reopen").length} 项</p>}
           <ul>
             {row.sources.map((s) => (
               <li key={s.citation_id}>
@@ -218,6 +243,9 @@ function DemandBoard({ space, token, onOpen, ...auth }: Props) {
                 </button>
                 {" · 缺口记录第 " + s.citation_revision + " 版"}
                 {s.follow_up && " · " + s.follow_up}
+                {s.account_id && <span> · {s.account_name} · 客户档案 {s.account_id.slice(0,8)} {s.identity_status === "restricted" && " · 合并关系受限"}</span>}
+                {s.verification && <ReviewDraft auth={auth} token={token} path={base+"/"+row.key+"/draft"} basis={row.basis} revision={row.revision} cid={s.citation_id} result={s.verification}/>}
+                {s.event && <DemandSource source={s} auth={auth} token={token} refresh={()=>setRefresh(n=>n+1)}/>}
               </li>
             ))}
           </ul>
@@ -226,8 +254,10 @@ function DemandBoard({ space, token, onOpen, ...auth }: Props) {
               已登记{choices[row.decision.choice]} · {row.decision.reason} ·
               复核日期 {row.decision.review_on}
               {!row.decision.current && " · 请重新核对依据"}
+              {row.decision.verify && " · 替代步骤 "+row.decision.alternative+" · 复验标准 "+row.decision.verify}
             </p>
           )}
+          {row.sources[0]?.event && <p>取舍理由仅限负责人。每位原提报人仅收到本项的取舍类别、替代步骤、复验标准和复核日。请勿填客户标识或对外承诺。</p>}
           <ProjectForm
             draft={{
               values: draft?.scope === draftScope(row) ? draft.values : {},
@@ -256,6 +286,14 @@ function DemandBoard({ space, token, onOpen, ...auth }: Props) {
                 kind: "textarea",
                 required: true,
               },
+              ...Array.from(candidates,([id,name])=>({
+                key:"check_"+id,label:"核对候选客户 "+name+" · "+id.slice(0,8),required:true,
+                options:[["checked","已核对客户档案及关联商机"]] as const,
+              })),
+              ...(row.sources[0]?.event ? [
+                {key:"alternative",label:"可分享的替代步骤",required:true},
+                {key:"verify",label:"原场景复验标准",required:true}
+              ] : []),
               {
                 key: "review_on",
                 label: "下次复核日期",
@@ -267,7 +305,8 @@ function DemandBoard({ space, token, onOpen, ...auth }: Props) {
             busy={action.busy}
             send={async (fields) => {
               const body = {
-                ...fields,
+                ...Object.fromEntries(Object.entries(fields).filter(([k])=>!k.startsWith("check_"))),
+                ...(candidates.size?{checked_accounts:Array.from(candidates.keys())}:{}),
                 basis: row.basis,
                 expected_revision: row.revision,
               };
@@ -301,6 +340,16 @@ function PipelineBoard({ space, token, onOpen, ...auth }: Props) {
     "portfolio-checkpoint",
     "",
   );
+  const [end, setEnd] = useState("");
+  const [reviewOn, setReviewOn] = useState("");
+  const query = end
+    ? "?" +
+      new URLSearchParams({
+        from_checkpoint: checkpoint,
+        to_checkpoint: end,
+        ...(reviewOn ? { review_on: reviewOn } : {}),
+      })
+    : "";
   const current = usePortfolioRead<Pipeline>(
     base + "/pipeline",
     token,
@@ -308,7 +357,7 @@ function PipelineBoard({ space, token, onOpen, ...auth }: Props) {
     auth,
   );
   const compare = usePortfolioRead<Comparison>(
-    checkpoint ? base + "/checkpoints/" + checkpoint : "",
+    checkpoint ? base + "/checkpoints/" + checkpoint + query : "",
     token,
     refresh,
     auth,
@@ -372,6 +421,16 @@ function PipelineBoard({ space, token, onOpen, ...auth }: Props) {
               ))}
             </ul>
           </details>
+          <CheckpointEditor
+            auth={{ ...auth, token, base }}
+            items={current.value.items}
+            day={current.value.business_day}
+            saved={(id) => {
+              setCheckpoint(id);
+              setEnd("");
+              setRefresh((n) => n + 1);
+            }}
+          />
           <div className="flex flex-wrap gap-3 items-end">
             <button
               className={secondaryClass}
@@ -391,6 +450,7 @@ function PipelineBoard({ space, token, onOpen, ...auth }: Props) {
                 if (saved) {
                   key.current = "";
                   setCheckpoint(saved.value.id);
+                  setEnd("");
                   setRefresh((n) => n + 1);
                 }
               }}
@@ -401,7 +461,10 @@ function PipelineBoard({ space, token, onOpen, ...auth }: Props) {
               <select
                 className={fieldClass}
                 value={checkpoint}
-                onChange={(e) => setCheckpoint(e.target.value)}
+                onChange={(e) => {
+                  setCheckpoint(e.target.value);
+                  setEnd("");
+                }}
               >
                 <option value="">选择基线</option>
                 {current.value.checkpoints.map((c) => (
@@ -419,10 +482,49 @@ function PipelineBoard({ space, token, onOpen, ...auth }: Props) {
                 ))}
               </select>
             </Field>
+            {checkpoint && (
+              <Field label="结束快照">
+                <select
+                  className={fieldClass}
+                  value={end}
+                  onChange={(e) => setEnd(e.target.value)}
+                >
+                  <option value="">对照当前状态</option>
+                  {current.value.checkpoints
+                    .filter((c) => c.id !== checkpoint)
+                    .map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {new Date(
+                          /(?:Z|[+-]\d\d:\d\d)$/.test(c.created_at)
+                            ? c.created_at
+                            : c.created_at + "Z",
+                        ).toLocaleString("zh-CN", {
+                          timeZone: "Asia/Shanghai",
+                        })}{" "}
+                        · {c.id.slice(0, 6)}
+                      </option>
+                    ))}
+                </select>
+              </Field>
+            )}
+            {end && (
+              <Field label="复核日期">
+                <input
+                  type="date"
+                  className={fieldClass}
+                  value={reviewOn}
+                  max={current.value.business_day}
+                  onChange={(e) => setReviewOn(e.target.value)}
+                />
+              </Field>
+            )}
           </div>
           {checkpoint && compare.value && (
             <section aria-label="基线差异">
-              <h3>与基线比较</h3>
+              <h3>{end ? "两次冻结对照" : "与基线比较"}</h3>
+              {compare.value.to_checkpoint && (
+                <SnapshotTotals report={compare.value} />
+              )}
               <p>
                 可比 {compare.value.counts.matched} 笔 · 有变化{" "}
                 {compare.value.counts.changed} 笔 · 本次新增可见{" "}
@@ -449,6 +551,7 @@ function PipelineBoard({ space, token, onOpen, ...auth }: Props) {
                         : "新增 · "}
                       {stageLabels[p.stage]} / {statuses[p.followup]} /{" "}
                       {p.due ?? "无日期"}
+                      {end && <FrozenDetails row={p} />}
                     </li>
                   ))}
                 </ul>
@@ -466,8 +569,11 @@ const blockers = {
   overdue: "已逾期",
   returned: "已退回",
   unassigned: "待指派",
+  pending: "待接收",
+  blocked: "前置受阻",
+  abandoned: "已放弃",
 } as const;
-type WeeklyRow = {
+type WeeklyRow = PlanItem & {
   id: string;
   title: string;
   project: string;
@@ -480,6 +586,14 @@ type WeeklyRow = {
   status: string;
 };
 type WeeklyQueue = {
+  totals?: {
+    pending: number;
+    accepted: number;
+    returned: number;
+    blocked: number;
+    abandoned: number;
+  };
+  notifications?: number;
   total: number;
   day: string;
   items: WeeklyRow[];
@@ -490,6 +604,7 @@ function WeeklyBoard({ space, token, onOpen, ...auth }: Props) {
   const url = "/api/commercial/spaces/" + space.space_id + "/portfolio/weekly";
   const [offset, setOffset] = useState(0);
   const pageSize = 25;
+  const [includeAll, setIncludeAll] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const [selected, select] = useReturnState("portfolio-weekly-assignment", "");
   const [draft, setDraft] = useState<{
@@ -515,7 +630,13 @@ function WeeklyBoard({ space, token, onOpen, ...auth }: Props) {
     [rowScope],
   );
   const { value, error } = usePortfolioRead<WeeklyQueue>(
-    url + "?offset=" + offset + "&limit=" + pageSize,
+    url +
+      "?offset=" +
+      offset +
+      "&limit=" +
+      pageSize +
+      "&plan=true&include_all=" +
+      includeAll,
     token,
     refresh,
     auth,
@@ -528,8 +649,50 @@ function WeeklyBoard({ space, token, onOpen, ...auth }: Props) {
   return (
     <section className="space-y-3" aria-label="周会协调">
       <p className="cu-meta">
-        先看逾期、退回和待指派的项目行动。近七天协调过的行动保留在表中，方便会上复查。
+        按阶段排查未接收、受阻或待决定的行动。改派须由接手人确认，外部承诺日期保持不变。
       </p>
+      <label>
+        <input
+          type="checkbox"
+          checked={includeAll}
+          onChange={(e) => {
+            setOffset(0);
+            setIncludeAll(e.target.checked);
+          }}
+        />{" "}
+        显示全部行动与独立支线
+      </label>
+      {value?.totals && (
+        <div className="flex flex-wrap items-center gap-3">
+          <p>
+            待接收 {value.totals.pending} · 已接收 {value.totals.accepted} ·
+            受阻 {value.totals.blocked} · 退回 {value.totals.returned} · 放弃{" "}
+            {value.totals.abandoned} · 延期提醒 {value.notifications}
+          </p>
+          <button
+            className={secondaryClass}
+            disabled={action.busy}
+            onClick={async () => {
+              const saved = await action.perform(() =>
+                commercialRequest(url + "?plan=true&export=true", token),
+              );
+              if (!saved) return;
+              const href = URL.createObjectURL(
+                new Blob([JSON.stringify(saved.value, null, 2)], {
+                  type: "application/json",
+                }),
+              );
+              const a = document.createElement("a");
+              a.href = href;
+              a.download = "weekly-" + value.day + ".json";
+              a.click();
+              setTimeout(() => URL.revokeObjectURL(href), 1000);
+            }}
+          >
+            导出行动对账清单
+          </button>
+        </div>
+      )}
       {(error || action.error) && <p role="alert">{error || action.error}</p>}
       {!value && !error && <p role="status">正在核对项目行动…</p>}
       {value &&
@@ -561,13 +724,18 @@ function WeeklyBoard({ space, token, onOpen, ...auth }: Props) {
                       {item.title}
                     </button>
                   </th>
-                  <td data-label="所在商机">{item.project}</td>
+                  <td data-label="所在商机">
+                    {item.stage && stageLabels[item.stage] + " · "}
+                    {item.project}
+                  </td>
                   <td data-label="处理状态">
                     {item.blocker
                       ? blockers[item.blocker]
                       : item.status === "completed"
                         ? "已完成"
-                        : "已协调"}
+                        : item.coordination?.action === "accept"
+                          ? "已接收"
+                          : "可继续"}
                   </td>
                   <td data-label="负责人">
                     {value.assignees.find(
@@ -586,7 +754,11 @@ function WeeklyBoard({ space, token, onOpen, ...auth }: Props) {
             </tbody>
           </table>
         ) : (
-          <p>当前没有待协调行动，近七天也没有周会决议。</p>
+          <p>
+            {value.totals
+              ? "当前没有待协调行动。可勾选全部行动查看独立支线。"
+              : "当前没有待协调行动，近七天也没有周会决议。"}
+          </p>
         ))}
       {value && (offset > 0 || value.total > pageSize) && (
         <nav aria-label="周会行动分页" className="flex items-center gap-3">
@@ -622,7 +794,39 @@ function WeeklyBoard({ space, token, onOpen, ...auth }: Props) {
             打开项目行动
           </button>
           {row.decision && <p>最近决议 · {row.decision}</p>}
-          {row.blocker && (
+          {row.coordination && (
+            <PlanReview
+              key={scope}
+              row={row}
+              people={value.assignees}
+              busy={action.busy}
+              send={async (fields) => {
+                const body = { ...fields, expected_revision: row.revision };
+                let stale = false;
+                const saved = await action.perform(async () => {
+                  try {
+                    return await commercialRequest(url + "/" + row.id, token, {
+                      method: "POST",
+                      body: JSON.stringify({
+                        ...body,
+                        idempotency_key: key([row.id, body]),
+                      }),
+                    });
+                  } catch (error) {
+                    stale =
+                      error instanceof CommercialApiError &&
+                      error.status === 409;
+                    throw error;
+                  }
+                });
+                if (saved || stale) setRefresh((n) => n + 1);
+                if (stale)
+                  action.setError("行动或会审已变化，请按最新清单处理。");
+                return !!saved;
+              }}
+            />
+          )}
+          {row.blocker && !row.coordination && (
             <ProjectForm
               key={scope}
               draft={{

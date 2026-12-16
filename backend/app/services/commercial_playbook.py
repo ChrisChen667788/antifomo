@@ -109,22 +109,74 @@ def save(db, actor, oid, payload):
     return plan_out(db, actor, opp, row)
 
 
-def list_plans(db, actor, oid):
-    opp = business._opportunity(db, actor, oid)
-    result = []
-    current_revision = 0
-    for row in db.scalars(
-        select(PlaybookRevision)
-        .where(PlaybookRevision.opportunity_id == oid)
-        .order_by(PlaybookRevision.revision.desc())
-    ):
-        current_revision = max(current_revision, row.revision)
-        try:
-            result.append(plan_out(db, actor, opp, row))
-        except HTTPException as exc:
-            if exc.status_code not in (403, 404):
-                raise
-    return {"items": result, "current_revision": current_revision}
+def list_plans(db, actor, oid, *, summary=False, after=None, limit=25, revision=None):
+    from app.services.commercial_list_scope import bad_cursor, project_list
+
+    if (after and not summary) or (revision is not None and summary):
+        bad_cursor()
+    with project_list(db, actor, oid) as scope:
+        query = (
+            select(PlaybookRevision)
+            .where(PlaybookRevision.opportunity_id == oid)
+            .order_by(PlaybookRevision.revision.desc())
+        )
+        if revision is not None:
+            row = db.scalar(query.where(PlaybookRevision.revision == revision))
+            if not row:
+                raise HTTPException(404, "计划版本不存在")
+            scope.reports.add(row.migration_item_id)
+            return plan_out(db, actor, scope.opp, row)
+
+        current_revision = (
+            db.scalar(
+                select(PlaybookRevision.revision)
+                .where(PlaybookRevision.opportunity_id == oid)
+                .order_by(PlaybookRevision.revision.desc())
+                .limit(1)
+            )
+            or 0
+        )
+
+        def cursor(rev):
+            return f"{rev}." + migration.fingerprint([scope.scope, rev, current_revision])
+
+        if after:
+            prefix = after.partition(".")[0]
+            if not prefix.isdecimal() or len(prefix) > 12 or after != cursor(int(prefix)):
+                bad_cursor()
+            query = query.where(PlaybookRevision.revision < int(prefix))
+        result = {"items": [], "current_revision": current_revision}
+        if summary:
+            result["next_cursor"] = None
+        while True:
+            rows = db.scalars(query.limit(100)).all()
+            if not rows:
+                return result
+            allowed = migration.visible_reports(
+                db, scope.opp.space_id, {row.migration_item_id for row in rows}
+            )
+            for row in rows:
+                if row.migration_item_id not in allowed:
+                    continue
+                if summary and len(result["items"]) == limit:
+                    result["next_cursor"] = cursor(result["items"][-1]["revision"])
+                    return result
+                scope.reports.add(row.migration_item_id)
+                content = row.content
+                if summary:
+                    content = {
+                        "title": (allowed[row.migration_item_id] or "")[:100],
+                        "actor_id": str(row.actor_id),
+                        "mode": content["mode"],
+                        "rule_version": content["rule_version"],
+                        "card_count": len(content["cards"]),
+                    }
+                result["items"].append(
+                    {"id": str(row.id), "opportunity_id": str(oid), "revision": row.revision, **content}
+                )
+            if len(rows) < 100:
+                return result
+            query = query.where(PlaybookRevision.revision < rows[-1].revision)
 
 
 def compare(db, actor, oid, version, base):
@@ -163,6 +215,9 @@ def assignment_out(row):
 
 def authorized(db, actor, row, role="viewer"):
     opp = business._opportunity(db, actor, row.opportunity_id, role)
+    if row.origin_key.startswith("claim-pair:"):
+        from app.services.commercial_claim_pair import authorize_assignment
+        authorize_assignment(db, actor, opp, row)
     if row.origin_key.startswith("impact:"):
         from app.services.commercial_r9_intake import authorize_task
 
@@ -177,11 +232,21 @@ def authorized(db, actor, row, role="viewer"):
     if row.playbook_id:
         plan = db.get(PlaybookRevision, row.playbook_id)
         source(db, actor, opp, plan.migration_item_id)
+    if row.origin_key.startswith("policy-follow:"):
+        from app.services.commercial_policy_followup import authorize_task
+        authorize_task(db,actor,opp,row)
     if row.origin_key.startswith("policy:"):
         from app.services.commercial_work_record import lookup
 
         _, policy = lookup(db, actor, opp.space_id, "policy_check", UUID(row.origin_key.split(":")[1]), opp.id)
         business._signal(db, actor, UUID(policy.data["signal_id"]), opp.space_id)
+        from app.services.commercial_policy_checks import validate_evidence
+        try:
+            validate_evidence(db,actor,opp,policy.data)
+        except HTTPException as exc:
+            if exc.status_code in (409,422):
+                raise HTTPException(404,"客户证明已修订，请重新核对") from None
+            raise
     if row.origin_key.startswith(("coaching:", "first-visit:", "strategy-review:")):
         from app.api import commercial_advisory as advisory
         from app.services import commercial_work_record as records
@@ -339,6 +404,12 @@ def update_assignment(db, actor, aid, payload):
     opp = locked_opp(db, actor, row.opportunity_id)
     db.refresh(row)
     authorized(db, actor, row, "reviewer")
+    if row.origin_key.startswith("claim-pair:") and (
+        payload.action in {"claim", "return"} or "owner_id" in payload.model_fields_set or "due_at" in payload.model_fields_set
+    ):
+        raise HTTPException(409, "请在岗位协作的标包派工单中办理")
+    if row.origin_key.startswith("policy-follow:"):
+        raise HTTPException(409,"请在政策机会研判中办理和回填回访依据")
     fingerprint = migration.fingerprint({"id": str(aid), **payload.model_dump(mode="json", exclude_unset=True)})
     prior = db.scalar(
         select(AssignmentEvent).where(
@@ -351,6 +422,8 @@ def update_assignment(db, actor, aid, payload):
         if prior.request_digest != fingerprint:
             raise HTTPException(409, "Assignment idempotency conflict")
         return prior.snapshot
+    from app.services.commercial_weekly_plan import protect_legacy
+    protect_legacy(db, row, payload.action)
     if row.revision != payload.expected_revision:
         raise HTTPException(409, "Assignment changed. Reload before retrying.")
     if payload.action == "claim" and row.owner_id not in (None, actor.user_id):
@@ -386,7 +459,11 @@ def update_assignment(db, actor, aid, payload):
     if payload.action == "return":
         if not payload.reason:
             raise HTTPException(422, "Return reason required")
-        row.owner_id, row.status = None, "returned"
+        previous_owner = None
+        if row.origin_key.startswith("joint-visit:"):
+            previous_owner = UUID(row.origin_key.split(":")[1])
+            business._owner(db, actor, opp.space_id, previous_owner)
+        row.owner_id, row.status = previous_owner, "returned"
     elif payload.action == "claim":
         row.owner_id, row.status = actor.user_id, "open"
     elif payload.action == "complete":
@@ -408,8 +485,6 @@ def assignments(db, actor, *, oid=None, space_id=None, focus_only=False, only_mi
         stmt = (
             select(ActionAssignment).join(CommercialOpportunity).where(CommercialOpportunity.space_id == space_id)
         )
-    if only_mine:
-        stmt = stmt.where(ActionAssignment.owner_id == actor.user_id)
     if focus_only:
         stmt = stmt.where(ActionAssignment.in_focus.is_(True))
     coordination = (
@@ -417,17 +492,26 @@ def assignments(db, actor, *, oid=None, space_id=None, focus_only=False, only_mi
         .where(AssignmentEvent.assignment_id == ActionAssignment.id, AssignmentEvent.action == "weekly_coordination")
         .order_by(AssignmentEvent.revision.desc()).limit(1).scalar_subquery()
     )
+    from app.services import commercial_weekly_plan as planning
+    weekly_state = (
+        select(AssignmentEvent.snapshot)
+        .where(AssignmentEvent.assignment_id == ActionAssignment.id, AssignmentEvent.action == planning.EVENT)
+        .order_by(AssignmentEvent.revision.desc()).limit(1).scalar_subquery()
+    )
     result = []
-    for row, note in db.execute(
-        stmt.add_columns(coordination).order_by(
+    for row, note, state in db.execute(
+        stmt.add_columns(coordination, weekly_state).order_by(
             ActionAssignment.due_at.asc().nullslast(), ActionAssignment.created_at, ActionAssignment.id
         )
     ):
         try:
-            authorized(db, actor, row)
+            opp = authorized(db, actor, row)
         except HTTPException as exc:
             if exc.status_code in (403, 404):
                 continue
             raise
-        result.append({**assignment_out(row), **({"weekly_decision": note} if note else {})})
+        receipt = planning.assignment_receipt(db, actor, opp, state["coordination"]) if state else {}
+        if only_mine and row.owner_id != actor.user_id and not receipt.get("weekly_receipt",{}).get("can_respond"):
+            continue
+        result.append({**assignment_out(row), **receipt, **({"weekly_decision": note} if note else {})})
     return {"items": result}

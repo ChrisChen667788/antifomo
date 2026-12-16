@@ -1,5 +1,8 @@
 "use client";
+import { SectorRules } from "./sector-rules";
 import { useState } from "react";
+import { RuleTrial, type ManifestChoice } from "./rule-trial";
+import { ResumePreview, type ResumePreviewData } from "./resume-preview";
 import type { IntelligenceProps } from "./source-panels";
 import { formatTime } from "./source-panels";
 import { post, useAuthorizedRead } from "./r8-radar-ui";
@@ -16,7 +19,16 @@ import {
 } from "./ui";
 import { SafeSourceLink } from "./source-link";
 
-type Rules = { title_exclusions?: string[]; aliases: string[]; regions: string[]; exclude_terms: string[] };
+type Rules = {
+  synonym_groups?: string[];
+  subject_exclusions?: string[];
+  buyer_exclusions?: string[];
+  implementation_exclusions?: string[];
+  title_exclusions?: string[];
+  aliases: string[];
+  regions: string[];
+  exclude_terms: string[];
+};
 type Window = {
   start: string;
   end: string;
@@ -50,6 +62,8 @@ type Report = {
   terms: string[];
   can_trial: boolean;
   resume_key: string | null;
+  resume?: ResumePreviewData;
+  manifests?: ManifestChoice[];
   track_enabled: boolean;
   sources: {
     id: string;
@@ -126,6 +140,10 @@ const labels: Record<string, string> = {
 };
 const ruleFields: [keyof Rules, string][] = [
   ["aliases", "行业别名"],
+  ["synonym_groups", "同义词组（主词=别称一|别称二）"],
+  ["buyer_exclusions", "采购人排除词"],
+  ["subject_exclusions", "标的排除词"],
+  ["implementation_exclusions", "实施要求排除词"],
   ["exclude_terms", "排除词"],
   ["title_exclusions", "仅在公告标题中排除"],
   ["regions", "地域条件"],
@@ -185,6 +203,7 @@ function Tuning({
         主题词为{report.terms.join("、")}。从已授权来源最近入库的最多 80
         篇原文，比较修改前后的命中变化。
       </p>
+      <SectorRules tuning words={draft} change={v=>{setDraft(v as Record<keyof Rules,string>);setPreview(null);}}/>
       <div className="grid gap-3 sm:grid-cols-3">
         {ruleFields.map(([k, label]) => (
           <Field key={k} label={label}>
@@ -244,7 +263,7 @@ function Tuning({
                 </li>
               ))}
           </ul>
-          {canEdit(props.space.role) && (
+          {canEdit(props.space.role) && !report.manifests?.length && (
             <button
               className={buttonClass}
               disabled={
@@ -258,6 +277,16 @@ function Tuning({
         </>
       )}
       <Notice error={action.error} message={action.message} />
+      {!!report.manifests?.length && (
+        <RuleTrial
+          {...props}
+          base={base}
+          rules={rules}
+          manifests={report.manifests}
+          revision={report.revision}
+          onSaved={onSaved}
+        />
+      )}
     </section>
   );
 }
@@ -295,18 +324,22 @@ function TrackReport({ base, ...props }: IntelligenceProps & { base: string }) {
   );
   const report = read.data;
   const action = useCommercialAction(props);
-  async function resume() {
-    if (!report?.resume_key) return;
+  async function resume(ids?: string[]) {
+    const scope =
+      ids && report?.resume
+        ? { token: report.resume.token, source_ids: ids }
+        : undefined;
+    if (!report || (!scope && !report.resume_key)) return;
     const path = base.replace("/coverage/tracks/", "/tracks/") + "/runs";
     const queued = await action.perform(() =>
       post<{ id: string }>(path, props.token, {
-        idempotency_key: "continue-" + report.resume_key,
+        idempotency_key: "continue-" + (scope?.token ?? report.resume_key),
+        ...(scope ? { resume: scope } : {}),
       }),
     );
-    if (queued) {
+    if (queued)
       action.setMessage("本赛道已提交续扫。稍后刷新窗口查看运行回执。");
-      await read.reload();
-    }
+    await read.reload();
   }
   return (
     <div className="grid gap-4">
@@ -340,18 +373,28 @@ function TrackReport({ base, ...props }: IntelligenceProps & { base: string }) {
               >
                 刷新窗口
               </button>
-              {canEdit(props.space.role) && report.resume_key && (
-                <button
-                  className={buttonClass}
-                  disabled={action.busy}
-                  onClick={() => void resume()}
-                >
-                  续扫此赛道
-                </button>
-              )}
+              {canEdit(props.space.role) &&
+                !report.resume &&
+                report.resume_key && (
+                  <button
+                    className={buttonClass}
+                    disabled={action.busy}
+                    onClick={() => void resume()}
+                  >
+                    续扫此赛道
+                  </button>
+                )}
             </div>
           </div>
           <Notice error={action.error} message={action.message} />
+          {canEdit(props.space.role) && report.resume && (
+            <ResumePreview
+              data={report.resume}
+              key={report.resume.token}
+              busy={action.busy}
+              submit={(ids) => void resume(ids)}
+            />
+          )}
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>

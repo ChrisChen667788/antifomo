@@ -1,0 +1,21 @@
+{
+  "unified_run": "non-wechat-regression.json",
+  "unified_run_status": "passed",
+  "front_passed": 241,
+  "backend_selected": 1099,
+  "backend_passed_in_unified_run": 1098,
+  "supplement": {
+    "case": "tests.test_pg_task_envelope_frozen_migration::test_upgrading_postgres_enforces_frozen_json",
+    "initial_skip": "requires disposable local PostgreSQL binaries",
+    "method": "ANTIFOMO_TEST_PG_BIN set to local PostgreSQL 16.15 binaries; independent temporary cluster",
+    "seconds": 2.956,
+    "passed": true
+  },
+  "backend_distinct_passed_across_runs": 1099,
+  "deferred_by_filename_or_contents": 34,
+  "excluded_file_list": "non-wechat-regression.json#excluded_files",
+  "typescript": "tsc --noEmit --incremental false: exit 0",
+  "negative_control": "first run caught a brittle count of 16 tools, replaced with all 17 tool names and passed",
+  "file_preview_ui": "targeted after busy fallback adjustment, 2/2 passed",
+  "remote_release": false
+}

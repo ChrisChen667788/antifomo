@@ -1,16 +1,16 @@
 "use client";
-import { useState } from "react";
-import {
-  caseActions,
-  caseStates,
-  ServiceCase,
-  casesApi,
-} from "@/lib/api/commercial-service-cases";
+import { useState, useEffect, useEffectEvent, useRef, useCallback } from "react";
+import { CommercialApiError } from "@/lib/api/commercial";
+import { useWorkspaceUnsaved } from "./workspace-navigation";
+import { ServiceClockHistory } from "./service-clock-history";
+import { useSkillField } from "./skill-field";
+import { caseActions, caseStates, ServiceCase, casesApi } from "@/lib/api/commercial-service-cases";
 import type { ProjectProps } from "./project-tools";
 import { buttonClass, Field, fieldClass, secondaryClass } from "./ui";
 
 export interface CaseDetailProps extends ProjectProps {
   row: ServiceCase;
+  locked?: boolean;
   busy: boolean;
   save: (endpoint: string, data: Record<string, unknown>) => Promise<boolean>;
   reload: () => Promise<void>;
@@ -21,177 +21,362 @@ const transitionOptions: Record<string, string[]> = {
   verifying: ["note", "assign", "verify", "reopen"],
   closed: ["note", "reopen"],
 };
-type Draft = { note: string; action: string; owner: string; revision: number };
-export function CaseEvents({
-  row,
-  token,
-  userId,
-  space,
-  assignees,
-  busy,
-  save,
-  reload,
-}: CaseDetailProps) {
-  const key =
-    "antifomo:case-note:" + [space.space_id, userId, row.id].join(":");
-  const empty = { note: "", action: "note", owner: "", revision: row.revision };
-  const [draft, setDraft] = useState<Draft>(() => {
-    try {
-      const raw = sessionStorage.getItem(key);
-      if (raw) {
-        const value = JSON.parse(raw);
-        if (typeof value.note === "string" && Number.isInteger(value.revision))
-          return value;
-      }
-    } catch {}
-    return empty;
-  });
-  const [feedback, setFeedback] = useState("");
-  const stale = draft.note !== "" && draft.revision !== row.revision;
-  function edit(change: Partial<Draft>) {
-    const next = {
-      ...draft,
-      ...change,
-      revision: draft.note ? draft.revision : row.revision,
-    };
-    setDraft(next);
-    try {
-      if (next.note) sessionStorage.setItem(key, JSON.stringify(next));
-      else sessionStorage.removeItem(key);
-      setFeedback(next.note ? "草稿已存本标签页，尚未提交。" : "");
-    } catch {
-      setFeedback("此浏览器无法保存本地草稿，请先复制笔记。");
-    }
+type Draft = { waitTarget?: string; note: string; action: string; owner: string; revision: number };
+async function limited<T>(pending: Promise<T>) {
+  let timer: number | undefined;
+  try {
+    return await Promise.race([
+      pending,
+      new Promise<never>((_, reject) => {
+        timer = window.setTimeout(() => reject(new Error("timeout")), 5000);
+      }),
+    ]);
+  } finally {
+    window.clearTimeout(timer);
   }
-  async function send() {
-    if (!navigator.onLine) {
-      setFeedback("当前离线，笔记已留在本标签页。");
+}
+
+export function CaseEvents(props: CaseDetailProps) {
+  const { token, space, userId, row } = props;
+  return (
+    <CaseEditor
+      key={JSON.stringify([token, space.space_id, space.role, userId, row.opportunity_id, row.id])}
+      {...props}
+    />
+  );
+}
+
+function CaseEditor(props: CaseDetailProps) {
+  const { locked = false, row, token, onExpired, userId, space, assignees, busy, save, reload } = props;
+  const empty = { note: "", action: "note", owner: "", revision: row.revision };
+  const [draft, setDraft] = useState<Draft>(empty);
+  const [feedback, setFeedback] = useState("");
+  const [hidden, setHidden] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [unknown, setUnknown] = useState("");
+  const sending = useRef("");
+  const generation = useRef(0);
+  const stale = draft.note !== "" && draft.revision !== row.revision;
+  const canAct = userId === row.data.owner_id || space.role === "owner";
+  const adoption = useSkillField(
+    draft.action === "respond" && !stale && canAct
+      ? {
+          project: { token, space, userId, onExpired },
+          opportunity: row.opportunity_id,
+          target: row.id + "/" + row.revision,
+          field: "note",
+          label: "工单首响笔记",
+        }
+      : undefined,
+  );
+  const note = adoption.text ?? draft.note;
+  const dirty = Boolean(note || unknown);
+  useWorkspaceUnsaved(dirty);
+  const epoch = useRef(0);
+  const invalidate = useCallback(() => {
+    generation.current++;
+  }, []);
+
+  useEffect(() => {
+    if (!dirty) return;
+    function warn(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  function edit(change: Partial<Draft>) {
+    if (unknown || checking) return;
+    setDraft({ ...draft, ...change, revision: draft.note ? draft.revision : row.revision });
+    setFeedback("");
+  }
+  function conceal(denied = false) {
+    generation.current++;
+    setChecking(false);
+    setHidden(true);
+    if (sending.current) setUnknown(sending.current);
+    if (denied) {
+      setDraft(empty);
+      setUnknown("");
+      sending.current = "";
+      adoption.reset();
+    } else if (adoption.pin) adoption.hide();
+    setFeedback(denied ? "授权失效，内容已清除。" : "连接中断，内容已遮蔽。");
+  }
+  const disconnect = useEffectEvent(() => conceal());
+  async function refresh(turn: number) {
+    const started = Date.now();
+    const result = await limited(casesApi.read(token, row.opportunity_id, row.id));
+    if (
+      turn !== generation.current ||
+      !navigator.onLine ||
+      document.visibilityState === "hidden" ||
+      Date.now() - started >= 5500
+    )
+      return;
+    if (
+      result.id !== row.id ||
+      result.opportunity_id !== row.opportunity_id ||
+      (result.data.owner_id !== userId && space.role !== "owner")
+    ) {
+      conceal(true);
+      await reload();
       return;
     }
+    epoch.current = started;
+    setHidden(false);
+    if (result.revision !== row.revision) await reload();
+    return result;
+  }
+
+  async function verify(action: "refresh" | "send" | "copy" | "query") {
+    if (checking || !navigator.onLine || (!canAct && action !== "refresh")) return;
+    if (action === "send" && (unknown || busy || !adoption.allowSave())) return;
+    const turn = ++generation.current;
+    if (action !== "refresh") setChecking(true);
     try {
-      const current = await casesApi.read(token, row.opportunity_id, row.id);
-      if (current.revision !== draft.revision) {
-        await reload();
+      if (action === "query") {
+        const receipt = await limited(casesApi.eventResult(token, row.opportunity_id, row.id, unknown));
+        if (turn !== generation.current) return;
+        if (receipt.status === "committed") {
+          adoption.reset();
+          sending.current = "";
+          setUnknown("");
+          setDraft(empty);
+          setFeedback("已提交至工单第 " + receipt.revision + " 版，无需重发。");
+          await reload();
+          return;
+        }
+        if (receipt.status === "unknown") {
+          setFeedback("原请求仍待核对，请勿重发。");
+          return;
+        }
+      }
+      const current = await refresh(turn);
+      if (!current || turn !== generation.current) return;
+      if (action === "query") {
+        setUnknown("");
+        setFeedback("未找到已提交记录。请核对内容后本人确认发送。");
+        return;
+      }
+      if (action === "refresh") return;
+      if (action === "copy") {
+        if (current.revision === row.revision) {
+          adoption.reset();
+          sending.current = "";
+          setDraft({ ...draft, action: "note", owner: "", revision: current.revision });
+          setFeedback("已复制到当前版本，请复核后提交。");
+        }
+        return;
+      }
+      if (current.revision !== (draft.note ? draft.revision : row.revision)) {
         setFeedback("工单已有新版本。请核对差异，再把笔记复制到当前版本。");
         return;
       }
-    } catch {
-      await reload();
-      setFeedback("未能核实工单权限或版本，笔记尚未提交。");
-      return;
-    }
-    const ok = await save("events", {
-      expected_revision: draft.revision,
-      action: draft.action,
-      note: draft.note,
-      ...(draft.action === "assign" ? { owner_id: draft.owner } : {}),
-    });
-    if (ok) {
-      setDraft(empty);
-      try {
-        sessionStorage.removeItem(key);
-      } catch {}
-      setFeedback("已保存到工单时间线。");
-    }
-  }
-  async function copyToCurrent() {
-    // Revalidate the frozen scope and current revision before reusing an old unsent note.
-    try {
-      const current = await casesApi.read(token, row.opportunity_id, row.id);
-      if (current.revision !== row.revision) {
-        await reload();
+      if (!adoption.allowSave()) return;
+      const requestId = sending.current || crypto.randomUUID();
+      sending.current = requestId;
+      const ok = await save("events", {
+        ...(adoption.pin ? { skill_ref: adoption.pin } : {}),
+        idempotency_key: requestId,
+        expected_revision: current.revision,
+        action: draft.action,
+        note,
+        ...(draft.action === "wait" ? { wait_target: draft.waitTarget ?? "customer" } : {}),
+        ...(draft.action === "assign" ? { owner_id: draft.owner } : {}),
+      });
+      if (turn !== generation.current) return;
+      if (!ok) {
+        setUnknown(requestId);
+        setFeedback("未收到保存确认，请先查证。");
         return;
       }
-      const next = {
-        ...draft,
-        action: "note",
-        owner: "",
-        revision: current.revision,
-      };
-      setDraft(next);
-      sessionStorage.setItem(key, JSON.stringify(next));
-      setFeedback("已复制到当前版本，请复核后提交。");
-    } catch {
-      await reload();
-      setFeedback("请重新核对工单权限与版本。");
+      sending.current = "";
+      adoption.reset();
+      setDraft(empty);
+      setFeedback("已保存到工单时间线。");
+    } catch (error) {
+      if (turn !== generation.current) return;
+      const denied = error instanceof CommercialApiError && [401, 403, 404, 410].includes(error.status);
+      conceal(denied);
+      if (denied || action !== "refresh") await reload();
+    } finally {
+      if (turn === generation.current) setChecking(false);
     }
   }
-  const canAct = userId === row.data.owner_id || space.role === "owner";
+  const recheck = useEffectEvent(() => {
+    if (!checking && canAct && !locked) void verify("refresh");
+  });
+  const resume = useEffectEvent(() => {
+    if (hidden && !locked && navigator.onLine) recheck();
+  });
+  useEffect(() => {
+    epoch.current = Date.now();
+    if (!locked) resume();
+    try {
+      for (let i = sessionStorage.length - 1; i >= 0; i--) {
+        const key = sessionStorage.key(i);
+        if (key?.startsWith("antifomo:case-note:")) sessionStorage.removeItem(key);
+      }
+    } catch {}
+    const offline = () => disconnect();
+    const online = () => recheck();
+    const visibility = () => (document.visibilityState === "hidden" ? offline() : online());
+    const refreshTimer = window.setInterval(() => {
+      if (!locked && navigator.onLine && document.visibilityState !== "hidden") online();
+    }, 18000);
+    const expireTimer = window.setInterval(() => {
+      if (Date.now() - epoch.current >= 24000) offline();
+    }, 1000);
+    window.addEventListener("offline", offline);
+    window.addEventListener("online", online);
+    window.addEventListener("pagehide", offline);
+    window.addEventListener("pageshow", online);
+    document.addEventListener("visibilitychange", visibility);
+    return () => {
+      invalidate();
+      window.clearInterval(refreshTimer);
+      window.clearInterval(expireTimer);
+      window.removeEventListener("offline", offline);
+      window.removeEventListener("online", online);
+      window.removeEventListener("pagehide", offline);
+      window.removeEventListener("pageshow", online);
+      document.removeEventListener("visibilitychange", visibility);
+    };
+  }, [locked, invalidate]);
+  if (hidden || locked)
+    return (
+      <section className="min-w-0" aria-live="polite">
+        <p>
+          {feedback}{" "}
+          {unknown ? "结果待核，勿重复提交。" : draft.note ? "笔记未提交，刷新或关闭会丢失。" : ""}
+        </p>
+        <textarea aria-label="处理依据或回访笔记" disabled value="" className="hidden" readOnly />
+        <button
+          type="button"
+          className={secondaryClass}
+          disabled={checking || locked}
+          onClick={() => void verify("refresh")}
+        >
+          重新核对权限
+        </button>
+      </section>
+    );
+  const responded = row.data.events.some(
+    (e) =>
+      e.action === "respond" ||
+      e.action === "resolve" ||
+      (e.action === "wait" && e.wait_target !== "internal"),
+  );
   return (
-    <section>
+    <section className="min-w-0 [overflow-wrap:anywhere]">
+      <ServiceClockHistory key={row.revision} {...props} />
       <h3 className="font-semibold">处置时间线</h3>
       <ol className="my-2 space-y-2">
         {row.data.events.map((e, i) => (
           <li key={i} className="border-l-2 pl-3">
-            <strong>{caseActions[e.action]}</strong> ·{" "}
+            <strong>{e.wait_target === "internal" ? "等待内部协作" : caseActions[e.action]}</strong> ·{" "}
             {new Date(e.at).toLocaleString()} · {caseStates[e.state]}
             <p>{e.note}</p>
           </li>
         ))}
       </ol>
       {canAct && (
-        <div className="grid gap-2 sm:grid-cols-2">
-          <Field label="处置动作">
-            <select
-              className={fieldClass}
-              value={draft.action}
-              onChange={(e) => edit({ action: e.target.value })}
-            >
-              {transitionOptions[row.data.state]?.map((k) => (
-                <option key={k} value={k}>
-                  {caseActions[k]}
-                </option>
-              ))}
-            </select>
-          </Field>
-          {draft.action === "assign" && (
-            <Field label="新的工单负责人">
-              <select
-                className={fieldClass}
-                value={draft.owner}
-                onChange={(e) => edit({ owner: e.target.value })}
-              >
-                <option value="">选择成员</option>
-                {assignees.map((x) => (
-                  <option key={x.user_id} value={x.user_id}>
-                    {x.name}
-                  </option>
-                ))}
-              </select>
-            </Field>
+        <fieldset disabled={checking || busy} className="grid min-w-0 gap-2 sm:grid-cols-2">
+          {unknown ? (
+            <button type="button" className={secondaryClass} onClick={() => void verify("query")}>
+              按原请求核对结果
+            </button>
+          ) : (
+            <>
+              <Field label="处置动作">
+                <select aria-label="处置动作"
+                  className={fieldClass}
+                  value={draft.action}
+                  onChange={(e) => {
+                    adoption.reset();
+                    edit({ action: e.target.value });
+                  }}
+                >
+                  {transitionOptions[row.data.state]
+                    ?.filter((k) => k !== "respond" || !responded)
+                    .map((k) => (
+                      <option key={k} value={k}>
+                        {caseActions[k]}
+                      </option>
+                    ))}
+                </select>
+              </Field>
+              {draft.action === "wait" && (
+                <Field label="等待责任方">
+                  <select
+                    className={fieldClass}
+                    value={draft.waitTarget ?? "customer"}
+                    onChange={(e) => edit({ waitTarget: e.target.value })}
+                  >
+                    <option value="customer">客户反馈或授权</option>
+                    <option value="internal">内部协作，继续计时</option>
+                  </select>
+                </Field>
+              )}
+              {draft.action === "assign" && (
+                <Field label="新的工单负责人">
+                  <select
+                    className={fieldClass}
+                    value={draft.owner}
+                    onChange={(e) => edit({ owner: e.target.value })}
+                  >
+                    <option value="">选择成员</option>
+                    {assignees.map((x) => (
+                      <option key={x.user_id} value={x.user_id}>
+                        {x.name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              )}
+              <Field label="处理依据或回访笔记">
+                <textarea aria-label="处理依据或回访笔记"
+                  className={fieldClass}
+                  value={note}
+                  disabled={busy || adoption.masked}
+                  onChange={(e) =>
+                    adoption.pin ? adoption.edit(e.target.value) : edit({ note: e.target.value })
+                  }
+                />
+              </Field>
+              <div className="sm:col-span-2">{adoption.controls(draft.note)}</div>
+              {note && <p className="text-sm">未提交，仅保留在当前页面。刷新或关闭会丢失。</p>}
+              <div className="sticky bottom-1 self-end">
+                {stale ? (
+                  <button
+                    className={secondaryClass}
+                    disabled={busy}
+                    onClick={() => void verify("copy")}
+                  >
+                    将旧草稿复制到当前版本
+                  </button>
+                ) : (
+                  <button
+                    className={buttonClass}
+                    disabled={
+                      busy ||
+                      adoption.blocked ||
+                      !note.trim() ||
+                      (draft.action === "assign" && !draft.owner)
+                    }
+                    onClick={() => void verify("send")}
+                  >
+                    提交处置记录
+                  </button>
+                )}
+              </div>
+            </>
           )}
-          <Field label="处理依据或回访笔记">
-            <textarea
-              className={fieldClass}
-              value={draft.note}
-              onChange={(e) => edit({ note: e.target.value })}
-            />
-          </Field>
-          <div className="self-end">
-            {stale ? (
-              <button
-                className={secondaryClass}
-                disabled={busy}
-                onClick={() => void copyToCurrent()}
-              >
-                将旧草稿复制到当前版本
-              </button>
-            ) : (
-              <button
-                className={buttonClass}
-                disabled={
-                  busy ||
-                  !draft.note.trim() ||
-                  (draft.action === "assign" && !draft.owner)
-                }
-                onClick={() => void send()}
-              >
-                提交处置记录
-              </button>
-            )}
-          </div>
           {feedback && <p role="status">{feedback}</p>}
-        </div>
+        </fieldset>
       )}
     </section>
   );

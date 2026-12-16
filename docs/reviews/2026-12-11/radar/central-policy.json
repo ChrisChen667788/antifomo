@@ -1,0 +1,51 @@
+{
+  "environment": "disposable signed-in team; public HTTP origins; no public index",
+  "status": "succeeded",
+  "coverage": "partial",
+  "error_code": null,
+  "terms": [
+    "知识图谱",
+    "知识库",
+    "数字化"
+  ],
+  "sources": [
+    {
+      "name": "中国政府网 · 政策文件",
+      "entry_url": "https://www.gov.cn/zhengce/",
+      "status": "succeeded",
+      "error_code": null,
+      "elapsed_ms": 1363,
+      "captured": 3,
+      "documents": 3,
+      "bytes": 262144,
+      "review": [],
+      "pending_urls": 5
+    },
+    {
+      "name": "中国政府采购网 · 中央招标",
+      "entry_url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/",
+      "status": "succeeded",
+      "error_code": null,
+      "elapsed_ms": 2485,
+      "captured": 4,
+      "documents": 4,
+      "bytes": 91227,
+      "review": [],
+      "pending_urls": 16
+    }
+  ],
+  "candidates": [
+    {
+      "title": "中共中央办公厅 国务院办公厅关于深入推进基础教育高质量发展的意见_最新政策_中国政府网",
+      "url": "https://www.gov.cn/zhengce/202612/content_7087837.htm",
+      "stage": "unknown",
+      "disposition": "manual_review",
+      "deadline": null,
+      "matched_terms": [
+        "数字化"
+      ],
+      "readable_in_team_board": true
+    }
+  ],
+  "observed_at": "2026-12-11T07:40:24.057677+00:00"
+}

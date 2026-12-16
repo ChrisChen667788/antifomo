@@ -21,6 +21,7 @@ type Terms = {
   holidays: string[];
   work_dates: string[];
   pause_while_waiting: boolean;
+  pause_rule?: "approval"|"contract";
 };
 type Contract = ContractPin & { data: Terms };
 export function ServiceContracts(
@@ -120,6 +121,11 @@ export function ServiceContracts(
                 required: true,
               },
               {
+                key: "effective_at",
+                label: "补充条款起效时间（按本机时区，关联存量工单时必填）",
+                kind: "datetime-local",
+              },
+              {
                 key: "sla",
                 label: "合同处理时限（分钟）",
                 kind: "number",
@@ -171,11 +177,12 @@ export function ServiceContracts(
                 key: "pause",
                 label: "等待客户",
                 options: [
-                  ["yes", "暂停计时"],
+                  ["yes", "仅凭批复暂停"],
+                  ["contract", "合同明文允许等待期间暂停"],
                   ["no", "计入时限"],
                 ],
                 initial:
-                  current?.data.pause_while_waiting === false ? "no" : "yes",
+                  current?.data.pause_while_waiting === false ? "no" : current?.data.pause_rule==="contract" ? "contract" : "yes",
                 required: true,
               },
             ]}
@@ -193,7 +200,9 @@ export function ServiceContracts(
                 closes: f.closes,
                 holidays: values(f.holidays),
                 work_dates: values(f.work_dates),
-                pause_while_waiting: f.pause === "yes",
+                pause_while_waiting: f.pause !== "no",
+                pause_rule: f.pause==="contract"?"contract":"approval",
+                ...(f.effective_at?{effective_at:new Date(f.effective_at).toISOString()}:{}),
                 expected_revision: current?.revision ?? 0,
               };
               const saved = await perform(() =>

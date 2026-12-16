@@ -1,0 +1,286 @@
+{
+  "promises": 2,
+  "demo": 0,
+  "signed_items": [
+    {
+      "title": "核实第1项审计",
+      "deliverable": "第1项提供审计报告。",
+      "owner_id": "d4e51493-d1a1-4eab-ab80-3e8bfe8a4976",
+      "acceptance_criteria": "峰值不超过100ms",
+      "source": {
+        "bid_id": "f11c93be-b519-48b8-b554-bdda5c8958ab",
+        "bid_revision": 5,
+        "book_revision": 5,
+        "receipt_id": "d994781c-e977-418a-9120-9d7974945597",
+        "section_id": "0517e97c-d3c8-4cc8-8957-ef5fdb63ed42",
+        "criterion_id": "2d7c5b46-365e-4c5e-a108-7947c9ea6ab0"
+      },
+      "audience": "internal",
+      "prerequisites": "",
+      "exclusions": "",
+      "milestone": "",
+      "due_at": null,
+      "signed_commitment": {
+        "heading": "技术条款第1项",
+        "requirement_quote": "技术要求：必须提供第1项授权审计报告。",
+        "package_key": "A",
+        "sha256": "12d17e2654f0c43f4b0ef0de346bb7634f1c4bce4180d1f4828ac5ec49bff306",
+        "signed_at": "2026-12-13T12:19:52.042133+00:00"
+      },
+      "measurement": {
+        "metric": "时延",
+        "threshold": 100.0,
+        "unit": "ms",
+        "comparison": "at_most",
+        "statistic": "peak",
+        "baseline": "同批原值 120 ms",
+        "environment": "测试机甲",
+        "sample": "十项样本第一版",
+        "digest": "7c383ee3c4578e437574edaa0c044e17ec0679f3714f44b22fd09de30c76da22"
+      },
+      "source_quote": "第1项提供审计报告。",
+      "status": "signed",
+      "revision": 2,
+      "review_reason": "核实签发依据",
+      "submitted_by": "d4e51493-d1a1-4eab-ab80-3e8bfe8a4976",
+      "previous_submissions": [],
+      "id": "f1c9c2e6-b952-4f5e-8d71-4a4fae152adf",
+      "receiver_id": "d4e51493-d1a1-4eab-ab80-3e8bfe8a4976",
+      "received_at": "2026-12-13T12:19:53.031542+00:00",
+      "site_checks": [
+        {
+          "id": "06a77249-9be4-4eaf-b920-b40ddf8fbae6",
+          "actor_id": "d4e51493-d1a1-4eab-ab80-3e8bfe8a4976",
+          "at": "2026-12-13T12:19:53.159074+00:00",
+          "item_revision": 2,
+          "environment": "测试机甲",
+          "sample": "十项样本第一版",
+          "statistic": "peak",
+          "unit": "ms",
+          "observed_value": 95.0,
+          "evidence": null,
+          "plan_digest": "7c383ee3c4578e437574edaa0c044e17ec0679f3714f44b22fd09de30c76da22",
+          "outcome": "proof_required",
+          "delta": null
+        },
+        {
+          "id": "a9dd0576-7a32-4e4a-97e1-9a66d4d204d5",
+          "actor_id": "d4e51493-d1a1-4eab-ab80-3e8bfe8a4976",
+          "at": "2026-12-13T12:19:53.297686+00:00",
+          "item_revision": 2,
+          "environment": "测试机乙",
+          "sample": "十项样本第一版",
+          "statistic": "peak",
+          "unit": "ms",
+          "observed_value": 95.0,
+          "evidence": {
+            "signal_id": "afa283eb-b728-4350-9289-d0b028b60919",
+            "revision_id": "a4c25259-1a4a-440b-8648-4498c1a7837f",
+            "span_id": "a7a5eaec-cc3e-4a64-9c32-c3129c9d1bbe",
+            "quote": "第一轮响应峰值 95 ms，时钟经过核对。"
+          },
+          "plan_digest": "7c383ee3c4578e437574edaa0c044e17ec0679f3714f44b22fd09de30c76da22",
+          "outcome": "rebaseline",
+          "delta": null
+        },
+        {
+          "id": "4d6ef82b-5a9e-4928-b8ca-7d3b0d8a68e3",
+          "actor_id": "d4e51493-d1a1-4eab-ab80-3e8bfe8a4976",
+          "at": "2026-12-13T12:19:53.466222+00:00",
+          "item_revision": 2,
+          "environment": "测试机甲",
+          "sample": "十项样本第一版",
+          "statistic": "mean",
+          "unit": "ms",
+          "observed_value": 95.0,
+          "evidence": {
+            "signal_id": "afa283eb-b728-4350-9289-d0b028b60919",
+            "revision_id": "a4c25259-1a4a-440b-8648-4498c1a7837f",
+            "span_id": "a7a5eaec-cc3e-4a64-9c32-c3129c9d1bbe",
+            "quote": "第一轮响应峰值 95 ms，时钟经过核对。"
+          },
+          "plan_digest": "7c383ee3c4578e437574edaa0c044e17ec0679f3714f44b22fd09de30c76da22",
+          "outcome": "incomparable",
+          "delta": null
+        },
+        {
+          "id": "392a7f60-62b2-4782-b888-1f35e27d103e",
+          "actor_id": "d4e51493-d1a1-4eab-ab80-3e8bfe8a4976",
+          "at": "2026-12-13T12:19:53.710810+00:00",
+          "item_revision": 2,
+          "environment": "测试机甲",
+          "sample": "十项样本第一版",
+          "statistic": "peak",
+          "unit": "ms",
+          "observed_value": 95.0,
+          "evidence": {
+            "signal_id": "afa283eb-b728-4350-9289-d0b028b60919",
+            "revision_id": "a4c25259-1a4a-440b-8648-4498c1a7837f",
+            "span_id": "a7a5eaec-cc3e-4a64-9c32-c3129c9d1bbe",
+            "quote": "第一轮响应峰值 95 ms，时钟经过核对。"
+          },
+          "plan_digest": "7c383ee3c4578e437574edaa0c044e17ec0679f3714f44b22fd09de30c76da22",
+          "outcome": "pass",
+          "delta": -5.0
+        }
+      ]
+    },
+    {
+      "title": "核实第1项审计",
+      "deliverable": "第1项提供审计报告。",
+      "owner_id": "d4e51493-d1a1-4eab-ab80-3e8bfe8a4976",
+      "acceptance_criteria": "峰值不超过100ms",
+      "source": {
+        "bid_id": "65f5c410-b332-434d-84a2-38c16ea63efb",
+        "bid_revision": 5,
+        "book_revision": 5,
+        "receipt_id": "634417a0-099b-4981-a818-9640d2c30718",
+        "section_id": "35327d09-eb33-497a-b80e-906424035582",
+        "criterion_id": "1567d7be-a04e-4691-8f09-c461170044bd"
+      },
+      "audience": "internal",
+      "prerequisites": "",
+      "exclusions": "",
+      "milestone": "",
+      "due_at": null,
+      "signed_commitment": {
+        "heading": "技术条款第1项",
+        "requirement_quote": "技术要求：必须提供第1项授权审计报告。",
+        "package_key": "B",
+        "sha256": "2f83c2a225b6ddfbb6c3abcef44a46c42f0001eefab6cf13e29918a904a0def0",
+        "signed_at": "2026-12-13T12:19:52.439975+00:00"
+      },
+      "measurement": {
+        "metric": "时延",
+        "threshold": 100.0,
+        "unit": "ms",
+        "comparison": "at_most",
+        "statistic": "peak",
+        "baseline": "同批原值 120 ms",
+        "environment": "测试机甲",
+        "sample": "十项样本第一版",
+        "digest": "79e3133adb4ffb04cebc2742f7be99e7e7db06192d81d5d1141ba722b455bff5"
+      },
+      "source_quote": "第1项提供审计报告。",
+      "status": "signed",
+      "revision": 2,
+      "review_reason": "核实签发依据",
+      "submitted_by": "d4e51493-d1a1-4eab-ab80-3e8bfe8a4976",
+      "previous_submissions": [],
+      "id": "66aeff17-cf07-4939-9500-3fa12bea480f",
+      "receiver_id": "d4e51493-d1a1-4eab-ab80-3e8bfe8a4976",
+      "received_at": "2026-12-13T12:19:54.903776+00:00",
+      "site_checks": [
+        {
+          "id": "80556dd7-1939-4b18-ac08-dc2d10a09555",
+          "actor_id": "d4e51493-d1a1-4eab-ab80-3e8bfe8a4976",
+          "at": "2026-12-13T12:19:55.080022+00:00",
+          "item_revision": 2,
+          "environment": "测试机甲",
+          "sample": "十项样本第一版",
+          "statistic": "peak",
+          "unit": "ms",
+          "observed_value": 95.0,
+          "evidence": null,
+          "plan_digest": "79e3133adb4ffb04cebc2742f7be99e7e7db06192d81d5d1141ba722b455bff5",
+          "outcome": "proof_required",
+          "delta": null
+        },
+        {
+          "id": "63d2ca6c-cfaa-4ae5-b88a-eec8862501bf",
+          "actor_id": "d4e51493-d1a1-4eab-ab80-3e8bfe8a4976",
+          "at": "2026-12-13T12:19:55.253234+00:00",
+          "item_revision": 2,
+          "environment": "测试机乙",
+          "sample": "十项样本第一版",
+          "statistic": "peak",
+          "unit": "ms",
+          "observed_value": 95.0,
+          "evidence": {
+            "signal_id": "afa283eb-b728-4350-9289-d0b028b60919",
+            "revision_id": "a4c25259-1a4a-440b-8648-4498c1a7837f",
+            "span_id": "a7a5eaec-cc3e-4a64-9c32-c3129c9d1bbe",
+            "quote": "第一轮响应峰值 95 ms，时钟经过核对。"
+          },
+          "plan_digest": "79e3133adb4ffb04cebc2742f7be99e7e7db06192d81d5d1141ba722b455bff5",
+          "outcome": "rebaseline",
+          "delta": null
+        },
+        {
+          "id": "381111bc-1168-4716-9c81-5d07c9ed1ea0",
+          "actor_id": "d4e51493-d1a1-4eab-ab80-3e8bfe8a4976",
+          "at": "2026-12-13T12:19:55.395644+00:00",
+          "item_revision": 2,
+          "environment": "测试机甲",
+          "sample": "十项样本第一版",
+          "statistic": "mean",
+          "unit": "ms",
+          "observed_value": 95.0,
+          "evidence": {
+            "signal_id": "afa283eb-b728-4350-9289-d0b028b60919",
+            "revision_id": "a4c25259-1a4a-440b-8648-4498c1a7837f",
+            "span_id": "a7a5eaec-cc3e-4a64-9c32-c3129c9d1bbe",
+            "quote": "第一轮响应峰值 95 ms，时钟经过核对。"
+          },
+          "plan_digest": "79e3133adb4ffb04cebc2742f7be99e7e7db06192d81d5d1141ba722b455bff5",
+          "outcome": "incomparable",
+          "delta": null
+        },
+        {
+          "id": "1ae82f46-53b2-434e-82fb-556a492e97ea",
+          "actor_id": "d4e51493-d1a1-4eab-ab80-3e8bfe8a4976",
+          "at": "2026-12-13T12:19:55.517943+00:00",
+          "item_revision": 2,
+          "environment": "测试机甲",
+          "sample": "十项样本第一版",
+          "statistic": "peak",
+          "unit": "ms",
+          "observed_value": 95.0,
+          "evidence": {
+            "signal_id": "afa283eb-b728-4350-9289-d0b028b60919",
+            "revision_id": "a4c25259-1a4a-440b-8648-4498c1a7837f",
+            "span_id": "a7a5eaec-cc3e-4a64-9c32-c3129c9d1bbe",
+            "quote": "第一轮响应峰值 95 ms，时钟经过核对。"
+          },
+          "plan_digest": "79e3133adb4ffb04cebc2742f7be99e7e7db06192d81d5d1141ba722b455bff5",
+          "outcome": "pass",
+          "delta": -5.0
+        }
+      ]
+    }
+  ],
+  "reopened": [
+    "f1c9c2e6-b952-4f5e-8d71-4a4fae152adf"
+  ],
+  "effective": {
+    "id": "ba843fb7-7e68-4094-b74d-537c0651148c",
+    "item_id": "f1c9c2e6-b952-4f5e-8d71-4a4fae152adf",
+    "field": "deliverable",
+    "old_value": "第1项提供审计报告。",
+    "new_value": "新增授权查询接口",
+    "impact": "接口需复验",
+    "effort_days": 2.0,
+    "additional_cost": 3000.0,
+    "delay_days": 1,
+    "dependencies": "专线就绪",
+    "acceptance_impact": "仅首项复验",
+    "requester_id": "af3a3ac9-4216-4bca-be0b-8918ab8aaaf9",
+    "item_revision": 2,
+    "status": "effective",
+    "at": "2026-12-13T12:19:55.905138+00:00",
+    "reviewer_id": "d4e51493-d1a1-4eab-ab80-3e8bfe8a4976",
+    "review_reason": "内部估算已复核",
+    "reviewed_at": "2026-12-13T12:19:56.028148+00:00",
+    "confirmation": {
+      "attachment_id": "fcd3c09e-4db0-491a-8ee9-1e0d2f10702c",
+      "version": 1,
+      "signer_name": "张工",
+      "confirmed_at": "2026-12-13T12:19:56.112208+00:00",
+      "quote": "代表张工确认变更标包 A 核实第1项审计，新增授权查询接口，新增费用 3000 元，延期 1 天。",
+      "scope_digest": "373650805dba982dac96fcb63f88c518f8f415a68d3e3945fd3a680f19f7140d"
+    },
+    "effective_revision": 3,
+    "recorded_by": "d4e51493-d1a1-4eab-ab80-3e8bfe8a4976",
+    "effective_at": "2026-12-13T12:19:56.417308+00:00"
+  }
+}

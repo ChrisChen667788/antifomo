@@ -42,7 +42,7 @@ import r5_workspace_archive as reader
 
 
 @pytest.fixture()
-def trial(tmp_path):
+def trial(tmp_path, request):
     engine = create_engine(
         "sqlite:///" + str(tmp_path / "isolated.sqlite"),
         connect_args={"check_same_thread": False},
@@ -58,7 +58,8 @@ def trial(tmp_path):
         )
         sid = space.id
         ids["sales"] = str(owner.id)
-        for role in ["sa", "delivery", "service"]:
+        extras = ["product"] if getattr(request, "param", None) == "council" else []
+        for role in ["sa", "delivery", "service", *extras]:
             user, _ = bootstrap_identity(
                 db,
                 username=role,
@@ -77,8 +78,10 @@ def trial(tmp_path):
             space_name="对照",
         )
         second = str(separate.id)
+    from app.api import commercial_poc
     app = FastAPI()
     for api in [
+        commercial_poc,
         commercial_auth,
         commercial_business,
         commercial_intelligence,

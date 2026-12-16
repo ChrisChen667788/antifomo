@@ -68,3 +68,49 @@ class CommercialMemoryFeedback(Base):
     outcome: Mapped[str] = mapped_column(String(30), nullable=False)
     task_ref: Mapped[str] = mapped_column(String(120), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
+class CommercialSkillEvent(Base):
+    """Immutable field receipts and separate vote streams. No source content."""
+
+    __tablename__ = "commercial_skill_events"
+    __table_args__ = (
+        UniqueConstraint("stream", "position", name="uq_skill_event_position"),
+        Index("ix_skill_event_project", "space_id", "project_id", "memory_id"),
+        Index("ix_skill_event_target", "record_id", "position"),
+    )
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(), primary_key=True, default=uuid.uuid4)
+    space_id: Mapped[uuid.UUID] = mapped_column(Uuid(), ForeignKey("decision_knowledge_spaces.id"))
+    project_id: Mapped[uuid.UUID] = mapped_column(Uuid(), ForeignKey("commercial_opportunities.id"))
+    memory_id: Mapped[uuid.UUID] = mapped_column(Uuid(), ForeignKey("commercial_memory_records.id"))
+    card_revision: Mapped[int] = mapped_column(Integer)
+    content_digest: Mapped[str] = mapped_column(String(64))
+    actor_id: Mapped[uuid.UUID] = mapped_column(Uuid(), ForeignKey("users.id"))
+    task_ref: Mapped[str] = mapped_column(String(120))
+    kind: Mapped[str] = mapped_column(String(24))
+    stream: Mapped[str] = mapped_column(String(64))
+    position: Mapped[int] = mapped_column(Integer)
+    previous: Mapped[uuid.UUID | None] = mapped_column(Uuid())
+    record_id: Mapped[uuid.UUID | None] = mapped_column(Uuid(), ForeignKey("commercial_work_records.id"))
+    details: Mapped[dict] = mapped_column(JSON)
+    request_digest: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class CommercialConnectorEvent(Base):
+    """Append-only operational data. No provider payloads, remote IDs or queries."""
+    __tablename__ = "commercial_connector_events"
+    __table_args__ = (
+        UniqueConstraint("request_id", "provider", "binding_hash", "attempt", name="uq_connector_probe"),
+        Index("ix_connector_event_scope", "space_id", "project_id", "provider", "started_at"),
+    )
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(), primary_key=True, default=uuid.uuid4)
+    request_id: Mapped[uuid.UUID] = mapped_column(Uuid())
+    space_id: Mapped[uuid.UUID] = mapped_column(Uuid())
+    project_id: Mapped[uuid.UUID | None] = mapped_column(Uuid())
+    provider: Mapped[str] = mapped_column(String(16))
+    binding_hash: Mapped[str] = mapped_column(String(64))
+    operation: Mapped[str] = mapped_column(String(16))
+    attempt: Mapped[int] = mapped_column(Integer)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    metrics: Mapped[dict] = mapped_column(JSON)

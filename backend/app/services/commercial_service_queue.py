@@ -144,6 +144,8 @@ def visible(
                 for row in data["expansions"]
             ):
                 continue
+            if any(event.get("pause_window") for event in data["events"]):
+                data = cases.amendments.authorised(db, actor, opportunity(rec.opportunity_id)[0], data)
             measures = clocks(data)
             if filter_by == "contract_overdue" and not data.get("contract"):
                 continue

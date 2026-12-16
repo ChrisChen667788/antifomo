@@ -42,7 +42,7 @@ SITE_PROFILES.update({
                      "detail_path": r"^/xwzx/zfcg/content/post_\d+\.html$", "path_list": True},
 })
 def static_parser_version(parser):
-    return f"commercial-{parser}-static-v{2 if parser == 'shenzhen_hsa' else 1}"
+    return f"commercial-{parser}-static-v{2 if parser in ('shenzhen_hsa', 'ccgp') else 1}"
 
 
 PAGERS = {'.pagination', '.pager', '.page', '.pages', '.pageNav', '.pagenav', '.vF_detail_page'}
@@ -119,6 +119,37 @@ def _url(href, base, profile):
     if parts.scheme not in {'http', 'https'} or parts.hostname not in profile['hosts'] or parts.username or parts.password:
         raise ValueError('site_link_outside_template')
     return url
+
+
+def _ccgp_page(nodes, url, static_next):
+    """Read only the four literal parameters of the official tender directory."""
+    parts = urlsplit(url)
+    path = re.fullmatch(r"/cggg/(?:zygg|dfgg)/gkzb/(?:index(?:_([1-9]\d{0,3}))?\.htm)?", parts.path)
+    if not path or parts.query or parts.fragment:
+        return static_next
+    calls = [
+        child.strip() for node in nodes if node.tag == "script" and not node.attrs.get("src")
+        for child in node.children if isinstance(child, str) and re.match(r"\s*Pager\s*\(", child)
+    ]
+    if not calls:
+        return static_next
+    if len(calls) != 1:
+        raise ValueError("site_pagination_ambiguous")
+    matched = re.fullmatch(
+        r"""Pager\s*\(\s*\{\s*size\s*:\s*([1-9]\d{0,3})\s*,\s*current\s*:\s*(0|[1-9]\d{0,3})"""
+        r"""\s*,\s*prefix\s*:\s*(['"])index\3\s*,\s*suffix\s*:\s*(['"])htm\4\s*\}\s*\)\s*;?""",
+        calls[0],
+    )
+    if not matched:
+        raise ValueError("site_javascript_pagination_unsupported")
+    count, current = int(matched[1]), int(matched[2])
+    if current >= count or current != int(path[1] or 0):
+        raise ValueError("site_pagination_ambiguous")
+    # Do not execute JavaScript, evaluate URLs from parameters, or prefetch other columns.
+    following = urljoin(url, f"index_{current + 1}.htm") if current + 1 < count else None
+    if static_next and static_next != following:
+        raise ValueError("site_pagination_ambiguous")
+    return following
 
 
 def _next_page(root, url, profile):
@@ -430,4 +461,6 @@ def parse_site_page(body, url, parser_key, *, expected="entry"):
     links = list(dict.fromkeys(links))
     if not links:
         raise ValueError('site_dynamic_content_unsupported' if dynamic else 'site_listing_empty_or_navigation' if lists else 'site_layout_changed')
+    if parser_key == 'ccgp':
+        next_url = _ccgp_page(nodes, url, next_url)
     return {'document': None, 'links': links, 'next': next_url}

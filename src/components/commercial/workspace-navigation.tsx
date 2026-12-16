@@ -36,6 +36,7 @@ const sections = ["overview", "presales", "delivery", "history"];
 const tools = [
   "plan",
   "meetings",
+  "firstVisit",
   "decision",
   "library",
   "memory",
@@ -59,6 +60,7 @@ const ids = [
   "rowId",
   "signalId",
   "radarWorkId",
+  "verificationId",
 ] as const;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export type WorkspaceRoute = {
@@ -108,6 +110,7 @@ function sanitize(input: Patch): WorkspaceRoute {
     if (key !== "signalId" && key!=="radarWorkId" && input[key]) out[key] = input[key];
   if (sections.includes(input.section ?? "")) out.section = input.section;
   if (tools.includes(input.tool ?? "")) out.tool = input.tool;
+  if (out.tool !== "review") delete out.verificationId;
   return out;
 }
 function routeFromUrl(space: string) {

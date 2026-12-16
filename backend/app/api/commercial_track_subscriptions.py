@@ -32,9 +32,9 @@ def runs(space_id: UUID, track_id: UUID, db: DB, actor: Actor, limit: int = Quer
 
 @router.post("/{track_id}/runs", status_code=202)
 def launch(
-    space_id: UUID, track_id: UUID, payload: tracks.Command, db: DB, actor: Actor, tasks: BackgroundTasks
+    space_id: UUID, track_id: UUID, payload: tracks.Launch, db: DB, actor: Actor, tasks: BackgroundTasks
 ):
-    job = wrap(lambda: tracks.enqueue(db, actor, space_id, track_id, payload.idempotency_key))
+    job = wrap(lambda: tracks.enqueue(db, actor, space_id, track_id, payload.idempotency_key, resume=payload.resume))
     if job.status == "queued":
         tasks.add_task(tracks.execute, sessionmaker(bind=db.get_bind()), job.id)
     return tracks.run_view(db, actor, job)

@@ -16,6 +16,8 @@ from app.services import (
     commercial_business as business,
     commercial_work_record as records,
 )
+from app.services import commercial_service_shift as shifts
+from app.services import commercial_service_amendments as amendments
 from app.services.commercial_delivery import frozen_delivery
 from app.services.commercial_identity import require_role, utc
 from app.services.commercial_runtime import digest
@@ -53,6 +55,7 @@ def baseline(db, actor, opp, data, read_scope=None):
         "acceptance": item["acceptance_criteria"],
         "revision": frozen["revision"],
         "digest": frozen["content_digest"],
+        "open_issues": frozen["open_issues"],
     }
 
 
@@ -84,7 +87,10 @@ def readable_ref(db, actor, sid, ref):
 
 def output(db, actor, opp, record, read_scope=None, measures=None, *, at=None):
     measured_at = utc(at) if at is not None else datetime.now(UTC)
-    data = dict(record["data"])
+    # SQLite truncates created_at to seconds. Its own committed event can be a fraction later.
+    if at is not None and record["data"]["events"]:
+        measured_at = max(measured_at, datetime.fromisoformat(record["data"]["events"][-1]["at"]))
+    data = dict(amendments.authorised(db, actor, opp, record["data"]))
     user = str(actor.user_id)
     scope = baseline(db, actor, opp, data, read_scope)
     data["reviews"] = [
@@ -104,6 +110,7 @@ def output(db, actor, opp, record, read_scope=None, measures=None, *, at=None):
     return {
         **record,
         "next_visit_status": next_visit_status,
+        "handover": shifts.status(db, actor, opp, data, measured_at),
         "data": data,
         "baseline": scope,
         "clocks": measures if measures is not None else clocks(data, measured_at),
@@ -149,24 +156,25 @@ def save_contract(db, actor, oid, cmd):
         command=cmd,
         expected=cmd.expected_revision,
         role="editor",
-        create_data=lambda *_: cmd.model_dump(
-            mode="json", exclude={"expected_revision", "idempotency_key"}
-        ),
+        create_data=lambda *_: {
+            **cmd.model_dump(mode="json", exclude={"expected_revision", "idempotency_key"}),
+            "account_id": str(opp.account_id),
+            "opportunity_id": str(opp.id),
+        },
     )
 
 
 def create(db, actor, oid, cmd):
     opp = business._opportunity(db, actor, oid, "reviewer")
     data = cmd.model_dump(mode="json", exclude={"idempotency_key"})
+    data.update(account_id=str(opp.account_id), temporary_owner_id=str(cmd.owner_id),
+                contract_origin="manual" if cmd.contract_ref else "absent")
     if cmd.contract:
-        _, version = records.lookup(
-            db, actor, opp.space_id, "service_contract", cmd.contract.id, oid, cmd.contract.revision
-        )
-        terms = version.data
+        terms = shifts.terms(db, actor, opp, data["contract"], latest=False)
         if cmd.sla_minutes is not None or cmd.contract_ref:
             raise HTTPException(422, "Choose either the registered contract or manually entered terms")
         data.update(
-            contract_terms=terms,
+            contract_terms=terms, contract_origin="registered",
             **{k: terms[k] for k in ("contract_ref", "sla_minutes", "calendar", "pause_while_waiting")},
         )
     baseline(db, actor, opp, data)
@@ -207,6 +215,25 @@ def get(db, actor, oid, cid):
     return output(db, actor, opp, records.output(rec, ver))
 
 
+def event_result(db, actor, oid, cid, request_id):
+    """A read-only, actor-local receipt. Do not return event text or allow replay here."""
+    opp = business._opportunity(db, actor, oid, "reviewer")
+    _, current = records.lookup(db, actor, opp.space_id, KIND, cid, oid)
+    baseline(db, actor, opp, current.data)
+    event = db.scalar(select(Revision).where(
+        Revision.record_id == cid, Revision.actor_id == actor.user_id, Revision.request_key == str(request_id),
+    ))
+    if not event:
+        return {"status": "not_submitted"}
+    if event.revision < 2:
+        return {"status": "unknown"}
+    _, previous = records.lookup(db, actor, opp.space_id, KIND, cid, oid, event.revision - 1)
+    events = event.data["events"]
+    if len(events) != len(previous.data["events"]) + 1 or events[-1]["actor_id"] != str(actor.user_id):
+        return {"status": "unknown"}
+    return {"status": "committed", "revision": event.revision}
+
+
 def write(db, actor, oid, cid, cmd, apply):
     opp = business._opportunity(db, actor, oid, "reviewer")
     rec, ver = records.lookup(db, actor, opp.space_id, KIND, cid, oid)
@@ -238,10 +265,39 @@ def owner_or_manager(db, actor, opp, data):
 
 def event(db, actor, opp, cid, data, cmd):
     owner_or_manager(db, actor, opp, data)
-    if cmd.action == "assign":
+    previous = data["owner_id"]
+    if cmd.action == "respond" and any(
+        e["action"] in ("respond", "resolve") or (e["action"] == "wait" and e.get("wait_target") != "internal")
+        for e in data["events"]
+    ):
+        raise HTTPException(422 if cmd.skill_ref else 409, "本单已有首响，请改为回访记录")
+    at = datetime.fromisoformat(now())
+    event_extra = {}
+    if cmd.action == "link_contract" and data.get("contract"):
+        raise HTTPException(409, "已有合同请按补充条款重算")
+    if cmd.action == "clock_warning":
+        result = clocks(amendments.authorised(db, actor, opp, data), at)
+        amendments.warn(data, result, cid, actor, cmd, at)
+        return
+    if cmd.action == "amend_terms":
+        amendments.addendum(db, actor, opp, cid, data, cmd, at)
+    if cmd.action == "approve_pause":
+        event_extra["pause_window"] = amendments.approve(
+            db, actor, opp, data, cmd.pause_window.model_dump(mode="json"), at)
+    if cmd.action == "wait":
+        event_extra["wait_target"] = cmd.wait_target or "customer"
+    if cmd.action in ("accept_shift", "return_shift", "link_contract"):
+        shifts.apply(db, actor, opp, data, cmd)
+    elif cmd.action == "assign":
         if data["state"] == "closed":
             raise HTTPException(409, "Reopen the case before assigning")
         business._owner(db, actor, opp.space_id, cmd.owner_id)
+        if previous == str(cmd.owner_id):
+            raise HTTPException(409, "请指定另一位接班人")
+        if data.get("shift", {}).get("received"):
+            data["temporary_owner_id"] = previous
+        data.setdefault("temporary_owner_id", previous)
+        data.pop("shift", None)
         data["owner_id"] = str(cmd.owner_id)
     elif cmd.action in TRANSITIONS:
         old, target = TRANSITIONS[cmd.action]
@@ -253,12 +309,17 @@ def event(db, actor, opp, cid, data, cmd):
     data["events"] = [
         *data["events"],
         {
-            "at": now(),
+            "at": at.isoformat(),
+            **event_extra,
             "state": data["state"],
             "action": cmd.action,
             "actor_id": str(actor.user_id),
             "note": cmd.note,
             "owner_id": data["owner_id"],
+            **({"previous_owner_id": previous} if cmd.action == "assign" else {}),
+            **({"received": data["shift"]["received"],"read_revision": cmd.expected_revision}
+               if cmd.action == "accept_shift" else {}),
+            **({"proof_owner_id": str(cmd.proof_owner_id)} if cmd.proof_owner_id else {}),
         },
     ]
 

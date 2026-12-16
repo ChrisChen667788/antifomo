@@ -232,6 +232,7 @@ def change_decision(db, actor, opp, rid, data, cmd):
                 )
     return {
         "state": "approved" if cmd.action == "approve" else "returned",
+        "internal_decision": True,
         "boundary": cmd.boundary,
     }
 

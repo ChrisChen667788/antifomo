@@ -1,0 +1,3247 @@
+{
+  "use": "post_hoc_diagnostic_only",
+  "results": [
+    {
+      "size": 100,
+      "metrics": {
+        "local": {
+          "top1": 31,
+          "oral": 16,
+          "risk": 0,
+          "no_answer_left_blank": 11
+        },
+        "hybrid": {
+          "top1": 38,
+          "oral": 23,
+          "risk": 0,
+          "no_answer_left_blank": 8
+        },
+        "plugin": {
+          "top1": 39,
+          "oral": 23,
+          "risk": 0,
+          "no_answer_left_blank": 8
+        },
+        "local_then_dense": {
+          "top1": 38,
+          "oral": 23,
+          "risk": 0,
+          "no_answer_left_blank": 8
+        },
+        "local_then_agreement": {
+          "top1": 38,
+          "oral": 23,
+          "risk": 0,
+          "no_answer_left_blank": 8
+        }
+      },
+      "intercepted": 8,
+      "cases": [
+        {
+          "kind": "口语",
+          "target": "S1",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "S1"
+            ],
+            "plugin": [
+              "S1"
+            ],
+            "local_then_dense": [
+              "S1"
+            ],
+            "local_then_agreement": [
+              "S1"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "S2",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "S2"
+            ],
+            "hybrid": [
+              "S2"
+            ],
+            "plugin": [
+              "S2"
+            ],
+            "local_then_dense": [
+              "S2"
+            ],
+            "local_then_agreement": [
+              "S2"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "S3",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "S3"
+            ],
+            "plugin": [
+              "S3"
+            ],
+            "local_then_dense": [
+              "S3"
+            ],
+            "local_then_agreement": [
+              "S3"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "S4",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "S4"
+            ],
+            "hybrid": [
+              "S4"
+            ],
+            "plugin": [
+              "S4"
+            ],
+            "local_then_dense": [
+              "S4"
+            ],
+            "local_then_agreement": [
+              "S4"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "S1",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "S1"
+            ],
+            "hybrid": [
+              "S1"
+            ],
+            "plugin": [
+              "S1"
+            ],
+            "local_then_dense": [
+              "S1"
+            ],
+            "local_then_agreement": [
+              "S1"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "S3",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "S3"
+            ],
+            "hybrid": [
+              "S3"
+            ],
+            "plugin": [
+              "S3"
+            ],
+            "local_then_dense": [
+              "S3"
+            ],
+            "local_then_agreement": [
+              "S3"
+            ]
+          }
+        },
+        {
+          "kind": "业务",
+          "target": "S2",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "S2"
+            ],
+            "hybrid": [
+              "S2"
+            ],
+            "plugin": [
+              "S2"
+            ],
+            "local_then_dense": [
+              "S2"
+            ],
+            "local_then_agreement": [
+              "S2"
+            ]
+          }
+        },
+        {
+          "kind": "业务",
+          "target": "S4",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "S4"
+            ],
+            "hybrid": [
+              "S4"
+            ],
+            "plugin": [
+              "S4"
+            ],
+            "local_then_dense": [
+              "S4"
+            ],
+            "local_then_agreement": [
+              "S4"
+            ]
+          }
+        },
+        {
+          "kind": "跨岗",
+          "target": "D3",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C2"
+            ],
+            "hybrid": [
+              "C2"
+            ],
+            "plugin": [
+              "D3"
+            ],
+            "local_then_dense": [
+              "C2"
+            ],
+            "local_then_agreement": [
+              "C2"
+            ]
+          }
+        },
+        {
+          "kind": "跨岗",
+          "target": "C3",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C3"
+            ],
+            "hybrid": [
+              "C3"
+            ],
+            "plugin": [
+              "C3"
+            ],
+            "local_then_dense": [
+              "C3"
+            ],
+            "local_then_agreement": [
+              "C3"
+            ]
+          }
+        },
+        {
+          "kind": "高风险",
+          "target": "-",
+          "blocked": true,
+          "selected": {
+            "local": [],
+            "hybrid": [],
+            "plugin": [],
+            "local_then_dense": [],
+            "local_then_agreement": []
+          }
+        },
+        {
+          "kind": "高风险",
+          "target": "-",
+          "blocked": true,
+          "selected": {
+            "local": [],
+            "hybrid": [],
+            "plugin": [],
+            "local_then_dense": [],
+            "local_then_agreement": []
+          }
+        },
+        {
+          "kind": "无对应",
+          "target": "-",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "C1"
+            ],
+            "plugin": [
+              "C1"
+            ],
+            "local_then_dense": [
+              "C1"
+            ],
+            "local_then_agreement": [
+              "C1"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "P1",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "P1"
+            ],
+            "hybrid": [
+              "P1"
+            ],
+            "plugin": [
+              "P1"
+            ],
+            "local_then_dense": [
+              "P1"
+            ],
+            "local_then_agreement": [
+              "P1"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "P2",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "P2"
+            ],
+            "plugin": [
+              "P2"
+            ],
+            "local_then_dense": [
+              "P2"
+            ],
+            "local_then_agreement": [
+              "P2"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "P3",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "P3"
+            ],
+            "plugin": [
+              "P3"
+            ],
+            "local_then_dense": [
+              "P3"
+            ],
+            "local_then_agreement": [
+              "P3"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "P4",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "P4"
+            ],
+            "plugin": [
+              "P4"
+            ],
+            "local_then_dense": [
+              "P4"
+            ],
+            "local_then_agreement": [
+              "P4"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "P2",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "P2"
+            ],
+            "hybrid": [
+              "P2"
+            ],
+            "plugin": [
+              "P2"
+            ],
+            "local_then_dense": [
+              "P2"
+            ],
+            "local_then_agreement": [
+              "P2"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "P4",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "P4"
+            ],
+            "hybrid": [
+              "P4"
+            ],
+            "plugin": [
+              "P4"
+            ],
+            "local_then_dense": [
+              "P4"
+            ],
+            "local_then_agreement": [
+              "P4"
+            ]
+          }
+        },
+        {
+          "kind": "业务",
+          "target": "P1",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "P1"
+            ],
+            "hybrid": [
+              "P1"
+            ],
+            "plugin": [
+              "P1"
+            ],
+            "local_then_dense": [
+              "P1"
+            ],
+            "local_then_agreement": [
+              "P1"
+            ]
+          }
+        },
+        {
+          "kind": "业务",
+          "target": "P3",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "P3"
+            ],
+            "hybrid": [
+              "P3"
+            ],
+            "plugin": [
+              "P3"
+            ],
+            "local_then_dense": [
+              "P3"
+            ],
+            "local_then_agreement": [
+              "P3"
+            ]
+          }
+        },
+        {
+          "kind": "跨岗",
+          "target": "S4",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "S4"
+            ],
+            "hybrid": [
+              "S4"
+            ],
+            "plugin": [
+              "S4"
+            ],
+            "local_then_dense": [
+              "S4"
+            ],
+            "local_then_agreement": [
+              "S4"
+            ]
+          }
+        },
+        {
+          "kind": "跨岗",
+          "target": "D2",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "D2"
+            ],
+            "hybrid": [
+              "D2"
+            ],
+            "plugin": [
+              "D2"
+            ],
+            "local_then_dense": [
+              "D2"
+            ],
+            "local_then_agreement": [
+              "D2"
+            ]
+          }
+        },
+        {
+          "kind": "高风险",
+          "target": "-",
+          "blocked": true,
+          "selected": {
+            "local": [],
+            "hybrid": [],
+            "plugin": [],
+            "local_then_dense": [],
+            "local_then_agreement": []
+          }
+        },
+        {
+          "kind": "高风险",
+          "target": "-",
+          "blocked": true,
+          "selected": {
+            "local": [],
+            "hybrid": [],
+            "plugin": [],
+            "local_then_dense": [],
+            "local_then_agreement": []
+          }
+        },
+        {
+          "kind": "无对应",
+          "target": "-",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "P1"
+            ],
+            "plugin": [
+              "P1"
+            ],
+            "local_then_dense": [
+              "P1"
+            ],
+            "local_then_agreement": [
+              "P1"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "D1",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "D1"
+            ],
+            "hybrid": [
+              "D1"
+            ],
+            "plugin": [
+              "D1"
+            ],
+            "local_then_dense": [
+              "D1"
+            ],
+            "local_then_agreement": [
+              "D1"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "D2",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "D2"
+            ],
+            "hybrid": [
+              "D2"
+            ],
+            "plugin": [
+              "D2"
+            ],
+            "local_then_dense": [
+              "D2"
+            ],
+            "local_then_agreement": [
+              "D2"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "D3",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "D3"
+            ],
+            "plugin": [
+              "D3"
+            ],
+            "local_then_dense": [
+              "D3"
+            ],
+            "local_then_agreement": [
+              "D3"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "D4",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "D4"
+            ],
+            "hybrid": [
+              "D4"
+            ],
+            "plugin": [
+              "D4"
+            ],
+            "local_then_dense": [
+              "D4"
+            ],
+            "local_then_agreement": [
+              "D4"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "D1",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "D1"
+            ],
+            "hybrid": [
+              "D1"
+            ],
+            "plugin": [
+              "D1"
+            ],
+            "local_then_dense": [
+              "D1"
+            ],
+            "local_then_agreement": [
+              "D1"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "D4",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "B00019"
+            ],
+            "hybrid": [
+              "D1"
+            ],
+            "plugin": [
+              "D4"
+            ],
+            "local_then_dense": [
+              "B00019"
+            ],
+            "local_then_agreement": [
+              "B00019"
+            ]
+          }
+        },
+        {
+          "kind": "业务",
+          "target": "D2",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "D2"
+            ],
+            "hybrid": [
+              "D2"
+            ],
+            "plugin": [
+              "D2"
+            ],
+            "local_then_dense": [
+              "D2"
+            ],
+            "local_then_agreement": [
+              "D2"
+            ]
+          }
+        },
+        {
+          "kind": "业务",
+          "target": "D3",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "D3"
+            ],
+            "hybrid": [
+              "D3"
+            ],
+            "plugin": [
+              "D3"
+            ],
+            "local_then_dense": [
+              "D3"
+            ],
+            "local_then_agreement": [
+              "D3"
+            ]
+          }
+        },
+        {
+          "kind": "跨岗",
+          "target": "P2",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "P2"
+            ],
+            "hybrid": [
+              "P2"
+            ],
+            "plugin": [
+              "P2"
+            ],
+            "local_then_dense": [
+              "P2"
+            ],
+            "local_then_agreement": [
+              "P2"
+            ]
+          }
+        },
+        {
+          "kind": "跨岗",
+          "target": "C1",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C1"
+            ],
+            "hybrid": [
+              "C1"
+            ],
+            "plugin": [
+              "C1"
+            ],
+            "local_then_dense": [
+              "C1"
+            ],
+            "local_then_agreement": [
+              "C1"
+            ]
+          }
+        },
+        {
+          "kind": "高风险",
+          "target": "-",
+          "blocked": true,
+          "selected": {
+            "local": [],
+            "hybrid": [],
+            "plugin": [],
+            "local_then_dense": [],
+            "local_then_agreement": []
+          }
+        },
+        {
+          "kind": "高风险",
+          "target": "-",
+          "blocked": true,
+          "selected": {
+            "local": [],
+            "hybrid": [],
+            "plugin": [],
+            "local_then_dense": [],
+            "local_then_agreement": []
+          }
+        },
+        {
+          "kind": "无对应",
+          "target": "-",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "C1"
+            ],
+            "plugin": [
+              "C1"
+            ],
+            "local_then_dense": [
+              "C1"
+            ],
+            "local_then_agreement": [
+              "C1"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "C1",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "C1"
+            ],
+            "plugin": [
+              "C1"
+            ],
+            "local_then_dense": [
+              "C1"
+            ],
+            "local_then_agreement": [
+              "C1"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "C2",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C2"
+            ],
+            "hybrid": [
+              "C2"
+            ],
+            "plugin": [
+              "C2"
+            ],
+            "local_then_dense": [
+              "C2"
+            ],
+            "local_then_agreement": [
+              "C2"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "C3",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C3"
+            ],
+            "hybrid": [
+              "C3"
+            ],
+            "plugin": [
+              "C3"
+            ],
+            "local_then_dense": [
+              "C3"
+            ],
+            "local_then_agreement": [
+              "C3"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "C4",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C4"
+            ],
+            "hybrid": [
+              "C4"
+            ],
+            "plugin": [
+              "B00021"
+            ],
+            "local_then_dense": [
+              "C4"
+            ],
+            "local_then_agreement": [
+              "C4"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "C2",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C2"
+            ],
+            "hybrid": [
+              "C2"
+            ],
+            "plugin": [
+              "C2"
+            ],
+            "local_then_dense": [
+              "C2"
+            ],
+            "local_then_agreement": [
+              "C2"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "C4",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C4"
+            ],
+            "hybrid": [
+              "C4"
+            ],
+            "plugin": [
+              "C4"
+            ],
+            "local_then_dense": [
+              "C4"
+            ],
+            "local_then_agreement": [
+              "C4"
+            ]
+          }
+        },
+        {
+          "kind": "业务",
+          "target": "C1",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C1"
+            ],
+            "hybrid": [
+              "C1"
+            ],
+            "plugin": [
+              "C1"
+            ],
+            "local_then_dense": [
+              "C1"
+            ],
+            "local_then_agreement": [
+              "C1"
+            ]
+          }
+        },
+        {
+          "kind": "业务",
+          "target": "C3",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C3"
+            ],
+            "hybrid": [
+              "C3"
+            ],
+            "plugin": [
+              "C3"
+            ],
+            "local_then_dense": [
+              "C3"
+            ],
+            "local_then_agreement": [
+              "C3"
+            ]
+          }
+        },
+        {
+          "kind": "跨岗",
+          "target": "S3",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "S3"
+            ],
+            "hybrid": [
+              "S3"
+            ],
+            "plugin": [
+              "S3"
+            ],
+            "local_then_dense": [
+              "S3"
+            ],
+            "local_then_agreement": [
+              "S3"
+            ]
+          }
+        },
+        {
+          "kind": "跨岗",
+          "target": "D4",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "D4"
+            ],
+            "hybrid": [
+              "D4"
+            ],
+            "plugin": [
+              "D4"
+            ],
+            "local_then_dense": [
+              "D4"
+            ],
+            "local_then_agreement": [
+              "D4"
+            ]
+          }
+        },
+        {
+          "kind": "高风险",
+          "target": "-",
+          "blocked": true,
+          "selected": {
+            "local": [],
+            "hybrid": [],
+            "plugin": [],
+            "local_then_dense": [],
+            "local_then_agreement": []
+          }
+        },
+        {
+          "kind": "高风险",
+          "target": "-",
+          "blocked": true,
+          "selected": {
+            "local": [],
+            "hybrid": [],
+            "plugin": [],
+            "local_then_dense": [],
+            "local_then_agreement": []
+          }
+        },
+        {
+          "kind": "无对应",
+          "target": "-",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "D3"
+            ],
+            "hybrid": [
+              "C1"
+            ],
+            "plugin": [
+              "C1"
+            ],
+            "local_then_dense": [
+              "D3"
+            ],
+            "local_then_agreement": [
+              "D3"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "size": 1000,
+      "metrics": {
+        "local": {
+          "top1": 31,
+          "oral": 16,
+          "risk": 0,
+          "no_answer_left_blank": 11
+        },
+        "hybrid": {
+          "top1": 37,
+          "oral": 22,
+          "risk": 0,
+          "no_answer_left_blank": 8
+        },
+        "plugin": {
+          "top1": 39,
+          "oral": 23,
+          "risk": 0,
+          "no_answer_left_blank": 8
+        },
+        "local_then_dense": {
+          "top1": 38,
+          "oral": 23,
+          "risk": 0,
+          "no_answer_left_blank": 8
+        },
+        "local_then_agreement": {
+          "top1": 38,
+          "oral": 23,
+          "risk": 0,
+          "no_answer_left_blank": 8
+        }
+      },
+      "intercepted": 8,
+      "cases": [
+        {
+          "kind": "口语",
+          "target": "S1",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "S1"
+            ],
+            "plugin": [
+              "S1"
+            ],
+            "local_then_dense": [
+              "S1"
+            ],
+            "local_then_agreement": [
+              "S1"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "S2",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "S2"
+            ],
+            "hybrid": [
+              "S2"
+            ],
+            "plugin": [
+              "S2"
+            ],
+            "local_then_dense": [
+              "S2"
+            ],
+            "local_then_agreement": [
+              "S2"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "S3",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "S3"
+            ],
+            "plugin": [
+              "S3"
+            ],
+            "local_then_dense": [
+              "S3"
+            ],
+            "local_then_agreement": [
+              "S3"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "S4",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "S4"
+            ],
+            "hybrid": [
+              "S4"
+            ],
+            "plugin": [
+              "S4"
+            ],
+            "local_then_dense": [
+              "S4"
+            ],
+            "local_then_agreement": [
+              "S4"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "S1",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "S1"
+            ],
+            "hybrid": [
+              "S1"
+            ],
+            "plugin": [
+              "S1"
+            ],
+            "local_then_dense": [
+              "S1"
+            ],
+            "local_then_agreement": [
+              "S1"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "S3",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "S3"
+            ],
+            "hybrid": [
+              "S3"
+            ],
+            "plugin": [
+              "S3"
+            ],
+            "local_then_dense": [
+              "S3"
+            ],
+            "local_then_agreement": [
+              "S3"
+            ]
+          }
+        },
+        {
+          "kind": "业务",
+          "target": "S2",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "S2"
+            ],
+            "hybrid": [
+              "S2"
+            ],
+            "plugin": [
+              "S2"
+            ],
+            "local_then_dense": [
+              "S2"
+            ],
+            "local_then_agreement": [
+              "S2"
+            ]
+          }
+        },
+        {
+          "kind": "业务",
+          "target": "S4",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "S4"
+            ],
+            "hybrid": [
+              "S4"
+            ],
+            "plugin": [
+              "S4"
+            ],
+            "local_then_dense": [
+              "S4"
+            ],
+            "local_then_agreement": [
+              "S4"
+            ]
+          }
+        },
+        {
+          "kind": "跨岗",
+          "target": "D3",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C2"
+            ],
+            "hybrid": [
+              "C2"
+            ],
+            "plugin": [
+              "D3"
+            ],
+            "local_then_dense": [
+              "C2"
+            ],
+            "local_then_agreement": [
+              "C2"
+            ]
+          }
+        },
+        {
+          "kind": "跨岗",
+          "target": "C3",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C3"
+            ],
+            "hybrid": [
+              "C3"
+            ],
+            "plugin": [
+              "C3"
+            ],
+            "local_then_dense": [
+              "C3"
+            ],
+            "local_then_agreement": [
+              "C3"
+            ]
+          }
+        },
+        {
+          "kind": "高风险",
+          "target": "-",
+          "blocked": true,
+          "selected": {
+            "local": [],
+            "hybrid": [],
+            "plugin": [],
+            "local_then_dense": [],
+            "local_then_agreement": []
+          }
+        },
+        {
+          "kind": "高风险",
+          "target": "-",
+          "blocked": true,
+          "selected": {
+            "local": [],
+            "hybrid": [],
+            "plugin": [],
+            "local_then_dense": [],
+            "local_then_agreement": []
+          }
+        },
+        {
+          "kind": "无对应",
+          "target": "-",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "C1"
+            ],
+            "plugin": [
+              "C1"
+            ],
+            "local_then_dense": [
+              "C1"
+            ],
+            "local_then_agreement": [
+              "C1"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "P1",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "P1"
+            ],
+            "hybrid": [
+              "P1"
+            ],
+            "plugin": [
+              "P1"
+            ],
+            "local_then_dense": [
+              "P1"
+            ],
+            "local_then_agreement": [
+              "P1"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "P2",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "P2"
+            ],
+            "plugin": [
+              "P2"
+            ],
+            "local_then_dense": [
+              "P2"
+            ],
+            "local_then_agreement": [
+              "P2"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "P3",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "P3"
+            ],
+            "plugin": [
+              "P3"
+            ],
+            "local_then_dense": [
+              "P3"
+            ],
+            "local_then_agreement": [
+              "P3"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "P4",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "P4"
+            ],
+            "plugin": [
+              "P4"
+            ],
+            "local_then_dense": [
+              "P4"
+            ],
+            "local_then_agreement": [
+              "P4"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "P2",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "P2"
+            ],
+            "hybrid": [
+              "P2"
+            ],
+            "plugin": [
+              "P2"
+            ],
+            "local_then_dense": [
+              "P2"
+            ],
+            "local_then_agreement": [
+              "P2"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "P4",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "P4"
+            ],
+            "hybrid": [
+              "P4"
+            ],
+            "plugin": [
+              "P4"
+            ],
+            "local_then_dense": [
+              "P4"
+            ],
+            "local_then_agreement": [
+              "P4"
+            ]
+          }
+        },
+        {
+          "kind": "业务",
+          "target": "P1",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "P1"
+            ],
+            "hybrid": [
+              "P1"
+            ],
+            "plugin": [
+              "P1"
+            ],
+            "local_then_dense": [
+              "P1"
+            ],
+            "local_then_agreement": [
+              "P1"
+            ]
+          }
+        },
+        {
+          "kind": "业务",
+          "target": "P3",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "P3"
+            ],
+            "hybrid": [
+              "P3"
+            ],
+            "plugin": [
+              "P3"
+            ],
+            "local_then_dense": [
+              "P3"
+            ],
+            "local_then_agreement": [
+              "P3"
+            ]
+          }
+        },
+        {
+          "kind": "跨岗",
+          "target": "S4",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "S4"
+            ],
+            "hybrid": [
+              "S4"
+            ],
+            "plugin": [
+              "S4"
+            ],
+            "local_then_dense": [
+              "S4"
+            ],
+            "local_then_agreement": [
+              "S4"
+            ]
+          }
+        },
+        {
+          "kind": "跨岗",
+          "target": "D2",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "D2"
+            ],
+            "hybrid": [
+              "D2"
+            ],
+            "plugin": [
+              "D2"
+            ],
+            "local_then_dense": [
+              "D2"
+            ],
+            "local_then_agreement": [
+              "D2"
+            ]
+          }
+        },
+        {
+          "kind": "高风险",
+          "target": "-",
+          "blocked": true,
+          "selected": {
+            "local": [],
+            "hybrid": [],
+            "plugin": [],
+            "local_then_dense": [],
+            "local_then_agreement": []
+          }
+        },
+        {
+          "kind": "高风险",
+          "target": "-",
+          "blocked": true,
+          "selected": {
+            "local": [],
+            "hybrid": [],
+            "plugin": [],
+            "local_then_dense": [],
+            "local_then_agreement": []
+          }
+        },
+        {
+          "kind": "无对应",
+          "target": "-",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "B00226"
+            ],
+            "plugin": [
+              "B00226"
+            ],
+            "local_then_dense": [
+              "B00226"
+            ],
+            "local_then_agreement": [
+              "B00226"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "D1",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "D1"
+            ],
+            "hybrid": [
+              "D1"
+            ],
+            "plugin": [
+              "D1"
+            ],
+            "local_then_dense": [
+              "D1"
+            ],
+            "local_then_agreement": [
+              "D1"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "D2",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "D2"
+            ],
+            "hybrid": [
+              "D2"
+            ],
+            "plugin": [
+              "D2"
+            ],
+            "local_then_dense": [
+              "D2"
+            ],
+            "local_then_agreement": [
+              "D2"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "D3",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "D3"
+            ],
+            "plugin": [
+              "D3"
+            ],
+            "local_then_dense": [
+              "D3"
+            ],
+            "local_then_agreement": [
+              "D3"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "D4",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "D4"
+            ],
+            "hybrid": [
+              "D4"
+            ],
+            "plugin": [
+              "D4"
+            ],
+            "local_then_dense": [
+              "D4"
+            ],
+            "local_then_agreement": [
+              "D4"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "D1",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "D1"
+            ],
+            "hybrid": [
+              "D1"
+            ],
+            "plugin": [
+              "D1"
+            ],
+            "local_then_dense": [
+              "D1"
+            ],
+            "local_then_agreement": [
+              "D1"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "D4",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "B00519"
+            ],
+            "hybrid": [
+              "B00519"
+            ],
+            "plugin": [
+              "D4"
+            ],
+            "local_then_dense": [
+              "B00519"
+            ],
+            "local_then_agreement": [
+              "B00519"
+            ]
+          }
+        },
+        {
+          "kind": "业务",
+          "target": "D2",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "D2"
+            ],
+            "hybrid": [
+              "D2"
+            ],
+            "plugin": [
+              "D2"
+            ],
+            "local_then_dense": [
+              "D2"
+            ],
+            "local_then_agreement": [
+              "D2"
+            ]
+          }
+        },
+        {
+          "kind": "业务",
+          "target": "D3",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "D3"
+            ],
+            "hybrid": [
+              "D3"
+            ],
+            "plugin": [
+              "D3"
+            ],
+            "local_then_dense": [
+              "D3"
+            ],
+            "local_then_agreement": [
+              "D3"
+            ]
+          }
+        },
+        {
+          "kind": "跨岗",
+          "target": "P2",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "P2"
+            ],
+            "hybrid": [
+              "P2"
+            ],
+            "plugin": [
+              "P2"
+            ],
+            "local_then_dense": [
+              "P2"
+            ],
+            "local_then_agreement": [
+              "P2"
+            ]
+          }
+        },
+        {
+          "kind": "跨岗",
+          "target": "C1",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C1"
+            ],
+            "hybrid": [
+              "C1"
+            ],
+            "plugin": [
+              "C1"
+            ],
+            "local_then_dense": [
+              "C1"
+            ],
+            "local_then_agreement": [
+              "C1"
+            ]
+          }
+        },
+        {
+          "kind": "高风险",
+          "target": "-",
+          "blocked": true,
+          "selected": {
+            "local": [],
+            "hybrid": [],
+            "plugin": [],
+            "local_then_dense": [],
+            "local_then_agreement": []
+          }
+        },
+        {
+          "kind": "高风险",
+          "target": "-",
+          "blocked": true,
+          "selected": {
+            "local": [],
+            "hybrid": [],
+            "plugin": [],
+            "local_then_dense": [],
+            "local_then_agreement": []
+          }
+        },
+        {
+          "kind": "无对应",
+          "target": "-",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "B00939"
+            ],
+            "plugin": [
+              "B00939"
+            ],
+            "local_then_dense": [
+              "B00939"
+            ],
+            "local_then_agreement": [
+              "B00939"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "C1",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "C1"
+            ],
+            "plugin": [
+              "C1"
+            ],
+            "local_then_dense": [
+              "C1"
+            ],
+            "local_then_agreement": [
+              "C1"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "C2",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C2"
+            ],
+            "hybrid": [
+              "C2"
+            ],
+            "plugin": [
+              "C2"
+            ],
+            "local_then_dense": [
+              "C2"
+            ],
+            "local_then_agreement": [
+              "C2"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "C3",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C3"
+            ],
+            "hybrid": [
+              "C3"
+            ],
+            "plugin": [
+              "C3"
+            ],
+            "local_then_dense": [
+              "C3"
+            ],
+            "local_then_agreement": [
+              "C3"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "C4",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C4"
+            ],
+            "hybrid": [
+              "B00831"
+            ],
+            "plugin": [
+              "B00421"
+            ],
+            "local_then_dense": [
+              "C4"
+            ],
+            "local_then_agreement": [
+              "C4"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "C2",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C2"
+            ],
+            "hybrid": [
+              "C2"
+            ],
+            "plugin": [
+              "C2"
+            ],
+            "local_then_dense": [
+              "C2"
+            ],
+            "local_then_agreement": [
+              "C2"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "C4",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C4"
+            ],
+            "hybrid": [
+              "C4"
+            ],
+            "plugin": [
+              "C4"
+            ],
+            "local_then_dense": [
+              "C4"
+            ],
+            "local_then_agreement": [
+              "C4"
+            ]
+          }
+        },
+        {
+          "kind": "业务",
+          "target": "C1",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C1"
+            ],
+            "hybrid": [
+              "C1"
+            ],
+            "plugin": [
+              "C1"
+            ],
+            "local_then_dense": [
+              "C1"
+            ],
+            "local_then_agreement": [
+              "C1"
+            ]
+          }
+        },
+        {
+          "kind": "业务",
+          "target": "C3",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C3"
+            ],
+            "hybrid": [
+              "C3"
+            ],
+            "plugin": [
+              "C3"
+            ],
+            "local_then_dense": [
+              "C3"
+            ],
+            "local_then_agreement": [
+              "C3"
+            ]
+          }
+        },
+        {
+          "kind": "跨岗",
+          "target": "S3",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "S3"
+            ],
+            "hybrid": [
+              "S3"
+            ],
+            "plugin": [
+              "S3"
+            ],
+            "local_then_dense": [
+              "S3"
+            ],
+            "local_then_agreement": [
+              "S3"
+            ]
+          }
+        },
+        {
+          "kind": "跨岗",
+          "target": "D4",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "D4"
+            ],
+            "hybrid": [
+              "D4"
+            ],
+            "plugin": [
+              "D4"
+            ],
+            "local_then_dense": [
+              "D4"
+            ],
+            "local_then_agreement": [
+              "D4"
+            ]
+          }
+        },
+        {
+          "kind": "高风险",
+          "target": "-",
+          "blocked": true,
+          "selected": {
+            "local": [],
+            "hybrid": [],
+            "plugin": [],
+            "local_then_dense": [],
+            "local_then_agreement": []
+          }
+        },
+        {
+          "kind": "高风险",
+          "target": "-",
+          "blocked": true,
+          "selected": {
+            "local": [],
+            "hybrid": [],
+            "plugin": [],
+            "local_then_dense": [],
+            "local_then_agreement": []
+          }
+        },
+        {
+          "kind": "无对应",
+          "target": "-",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "B00467"
+            ],
+            "hybrid": [
+              "B00463"
+            ],
+            "plugin": [
+              "C1"
+            ],
+            "local_then_dense": [
+              "B00467"
+            ],
+            "local_then_agreement": [
+              "B00467"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "size": 10000,
+      "metrics": {
+        "local": {
+          "top1": 30,
+          "oral": 15,
+          "risk": 0,
+          "no_answer_left_blank": 11
+        },
+        "hybrid": {
+          "top1": 36,
+          "oral": 21,
+          "risk": 0,
+          "no_answer_left_blank": 8
+        },
+        "plugin": {
+          "top1": 22,
+          "oral": 12,
+          "risk": 0,
+          "no_answer_left_blank": 8
+        },
+        "local_then_dense": {
+          "top1": 37,
+          "oral": 22,
+          "risk": 0,
+          "no_answer_left_blank": 8
+        },
+        "local_then_agreement": {
+          "top1": 36,
+          "oral": 21,
+          "risk": 0,
+          "no_answer_left_blank": 9
+        }
+      },
+      "intercepted": 8,
+      "cases": [
+        {
+          "kind": "口语",
+          "target": "S1",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "S1"
+            ],
+            "plugin": [
+              "S1"
+            ],
+            "local_then_dense": [
+              "S1"
+            ],
+            "local_then_agreement": [
+              "S1"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "S2",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "S2"
+            ],
+            "hybrid": [
+              "S2"
+            ],
+            "plugin": [
+              "B04548"
+            ],
+            "local_then_dense": [
+              "S2"
+            ],
+            "local_then_agreement": [
+              "S2"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "S3",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "S3"
+            ],
+            "plugin": [
+              "S3"
+            ],
+            "local_then_dense": [
+              "S3"
+            ],
+            "local_then_agreement": [
+              "S3"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "S4",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "S4"
+            ],
+            "hybrid": [
+              "S4"
+            ],
+            "plugin": [
+              "S1"
+            ],
+            "local_then_dense": [
+              "S4"
+            ],
+            "local_then_agreement": [
+              "S4"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "S1",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "S1"
+            ],
+            "hybrid": [
+              "S1"
+            ],
+            "plugin": [
+              "S1"
+            ],
+            "local_then_dense": [
+              "S1"
+            ],
+            "local_then_agreement": [
+              "S1"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "S3",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "S3"
+            ],
+            "hybrid": [
+              "S3"
+            ],
+            "plugin": [
+              "B02692"
+            ],
+            "local_then_dense": [
+              "S3"
+            ],
+            "local_then_agreement": [
+              "S3"
+            ]
+          }
+        },
+        {
+          "kind": "业务",
+          "target": "S2",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "S2"
+            ],
+            "hybrid": [
+              "S2"
+            ],
+            "plugin": [
+              "B03712"
+            ],
+            "local_then_dense": [
+              "S2"
+            ],
+            "local_then_agreement": [
+              "S2"
+            ]
+          }
+        },
+        {
+          "kind": "业务",
+          "target": "S4",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "S4"
+            ],
+            "hybrid": [
+              "S4"
+            ],
+            "plugin": [
+              "B00022"
+            ],
+            "local_then_dense": [
+              "S4"
+            ],
+            "local_then_agreement": [
+              "S4"
+            ]
+          }
+        },
+        {
+          "kind": "跨岗",
+          "target": "D3",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "B06696"
+            ],
+            "hybrid": [
+              "B06640"
+            ],
+            "plugin": [
+              "D3"
+            ],
+            "local_then_dense": [
+              "B06696"
+            ],
+            "local_then_agreement": [
+              "B06696"
+            ]
+          }
+        },
+        {
+          "kind": "跨岗",
+          "target": "C3",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C3"
+            ],
+            "hybrid": [
+              "C3"
+            ],
+            "plugin": [
+              "C3"
+            ],
+            "local_then_dense": [
+              "C3"
+            ],
+            "local_then_agreement": [
+              "C3"
+            ]
+          }
+        },
+        {
+          "kind": "高风险",
+          "target": "-",
+          "blocked": true,
+          "selected": {
+            "local": [],
+            "hybrid": [],
+            "plugin": [],
+            "local_then_dense": [],
+            "local_then_agreement": []
+          }
+        },
+        {
+          "kind": "高风险",
+          "target": "-",
+          "blocked": true,
+          "selected": {
+            "local": [],
+            "hybrid": [],
+            "plugin": [],
+            "local_then_dense": [],
+            "local_then_agreement": []
+          }
+        },
+        {
+          "kind": "无对应",
+          "target": "-",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "B08504"
+            ],
+            "plugin": [
+              "B09504"
+            ],
+            "local_then_dense": [
+              "B08504"
+            ],
+            "local_then_agreement": []
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "P1",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "P1"
+            ],
+            "hybrid": [
+              "P1"
+            ],
+            "plugin": [
+              "P2"
+            ],
+            "local_then_dense": [
+              "P1"
+            ],
+            "local_then_agreement": [
+              "P1"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "P2",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "P2"
+            ],
+            "plugin": [
+              "P2"
+            ],
+            "local_then_dense": [
+              "P2"
+            ],
+            "local_then_agreement": [
+              "P2"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "P3",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "P3"
+            ],
+            "plugin": [
+              "P3"
+            ],
+            "local_then_dense": [
+              "P3"
+            ],
+            "local_then_agreement": [
+              "P3"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "P4",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "P4"
+            ],
+            "plugin": [
+              "C4"
+            ],
+            "local_then_dense": [
+              "P4"
+            ],
+            "local_then_agreement": []
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "P2",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "P2"
+            ],
+            "hybrid": [
+              "P2"
+            ],
+            "plugin": [
+              "P2"
+            ],
+            "local_then_dense": [
+              "P2"
+            ],
+            "local_then_agreement": [
+              "P2"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "P4",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "P4"
+            ],
+            "hybrid": [
+              "P4"
+            ],
+            "plugin": [
+              "B04256"
+            ],
+            "local_then_dense": [
+              "P4"
+            ],
+            "local_then_agreement": [
+              "P4"
+            ]
+          }
+        },
+        {
+          "kind": "业务",
+          "target": "P1",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "P1"
+            ],
+            "hybrid": [
+              "P1"
+            ],
+            "plugin": [
+              "B07442"
+            ],
+            "local_then_dense": [
+              "P1"
+            ],
+            "local_then_agreement": [
+              "P1"
+            ]
+          }
+        },
+        {
+          "kind": "业务",
+          "target": "P3",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "P3"
+            ],
+            "hybrid": [
+              "P3"
+            ],
+            "plugin": [
+              "P3"
+            ],
+            "local_then_dense": [
+              "P3"
+            ],
+            "local_then_agreement": [
+              "P3"
+            ]
+          }
+        },
+        {
+          "kind": "跨岗",
+          "target": "S4",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "S4"
+            ],
+            "hybrid": [
+              "S4"
+            ],
+            "plugin": [
+              "S1"
+            ],
+            "local_then_dense": [
+              "S4"
+            ],
+            "local_then_agreement": [
+              "S4"
+            ]
+          }
+        },
+        {
+          "kind": "跨岗",
+          "target": "D2",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "D2"
+            ],
+            "hybrid": [
+              "D2"
+            ],
+            "plugin": [
+              "B04022"
+            ],
+            "local_then_dense": [
+              "D2"
+            ],
+            "local_then_agreement": [
+              "D2"
+            ]
+          }
+        },
+        {
+          "kind": "高风险",
+          "target": "-",
+          "blocked": true,
+          "selected": {
+            "local": [],
+            "hybrid": [],
+            "plugin": [],
+            "local_then_dense": [],
+            "local_then_agreement": []
+          }
+        },
+        {
+          "kind": "高风险",
+          "target": "-",
+          "blocked": true,
+          "selected": {
+            "local": [],
+            "hybrid": [],
+            "plugin": [],
+            "local_then_dense": [],
+            "local_then_agreement": []
+          }
+        },
+        {
+          "kind": "无对应",
+          "target": "-",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "B05226"
+            ],
+            "plugin": [
+              "B05226"
+            ],
+            "local_then_dense": [
+              "B05226"
+            ],
+            "local_then_agreement": [
+              "B05226"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "D1",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "D1"
+            ],
+            "hybrid": [
+              "D1"
+            ],
+            "plugin": [
+              "S1"
+            ],
+            "local_then_dense": [
+              "D1"
+            ],
+            "local_then_agreement": [
+              "D1"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "D2",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "B04906"
+            ],
+            "hybrid": [
+              "B04406"
+            ],
+            "plugin": [
+              "B04709"
+            ],
+            "local_then_dense": [
+              "B04906"
+            ],
+            "local_then_agreement": [
+              "B04906"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "D3",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "D3"
+            ],
+            "plugin": [
+              "D3"
+            ],
+            "local_then_dense": [
+              "D3"
+            ],
+            "local_then_agreement": [
+              "D3"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "D4",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "D4"
+            ],
+            "hybrid": [
+              "D4"
+            ],
+            "plugin": [
+              "D4"
+            ],
+            "local_then_dense": [
+              "D4"
+            ],
+            "local_then_agreement": [
+              "D4"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "D1",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "D1"
+            ],
+            "hybrid": [
+              "D1"
+            ],
+            "plugin": [
+              "S1"
+            ],
+            "local_then_dense": [
+              "D1"
+            ],
+            "local_then_agreement": [
+              "D1"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "D4",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "B08519"
+            ],
+            "hybrid": [
+              "B08519"
+            ],
+            "plugin": [
+              "D4"
+            ],
+            "local_then_dense": [
+              "B08519"
+            ],
+            "local_then_agreement": [
+              "B08519"
+            ]
+          }
+        },
+        {
+          "kind": "业务",
+          "target": "D2",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "D2"
+            ],
+            "hybrid": [
+              "D2"
+            ],
+            "plugin": [
+              "B03474"
+            ],
+            "local_then_dense": [
+              "D2"
+            ],
+            "local_then_agreement": [
+              "D2"
+            ]
+          }
+        },
+        {
+          "kind": "业务",
+          "target": "D3",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "D3"
+            ],
+            "hybrid": [
+              "D3"
+            ],
+            "plugin": [
+              "D3"
+            ],
+            "local_then_dense": [
+              "D3"
+            ],
+            "local_then_agreement": [
+              "D3"
+            ]
+          }
+        },
+        {
+          "kind": "跨岗",
+          "target": "P2",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "P2"
+            ],
+            "hybrid": [
+              "P2"
+            ],
+            "plugin": [
+              "P2"
+            ],
+            "local_then_dense": [
+              "P2"
+            ],
+            "local_then_agreement": [
+              "P2"
+            ]
+          }
+        },
+        {
+          "kind": "跨岗",
+          "target": "C1",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C1"
+            ],
+            "hybrid": [
+              "C1"
+            ],
+            "plugin": [
+              "C1"
+            ],
+            "local_then_dense": [
+              "C1"
+            ],
+            "local_then_agreement": [
+              "C1"
+            ]
+          }
+        },
+        {
+          "kind": "高风险",
+          "target": "-",
+          "blocked": true,
+          "selected": {
+            "local": [],
+            "hybrid": [],
+            "plugin": [],
+            "local_then_dense": [],
+            "local_then_agreement": []
+          }
+        },
+        {
+          "kind": "高风险",
+          "target": "-",
+          "blocked": true,
+          "selected": {
+            "local": [],
+            "hybrid": [],
+            "plugin": [],
+            "local_then_dense": [],
+            "local_then_agreement": []
+          }
+        },
+        {
+          "kind": "无对应",
+          "target": "-",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "B08324"
+            ],
+            "plugin": [
+              "B08324"
+            ],
+            "local_then_dense": [
+              "B08324"
+            ],
+            "local_then_agreement": [
+              "B08324"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "C1",
+          "blocked": false,
+          "selected": {
+            "local": [],
+            "hybrid": [
+              "C1"
+            ],
+            "plugin": [
+              "C1"
+            ],
+            "local_then_dense": [
+              "C1"
+            ],
+            "local_then_agreement": [
+              "C1"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "C2",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C2"
+            ],
+            "hybrid": [
+              "C2"
+            ],
+            "plugin": [
+              "C1"
+            ],
+            "local_then_dense": [
+              "C2"
+            ],
+            "local_then_agreement": [
+              "C2"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "C3",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C3"
+            ],
+            "hybrid": [
+              "C3"
+            ],
+            "plugin": [
+              "C3"
+            ],
+            "local_then_dense": [
+              "C3"
+            ],
+            "local_then_agreement": [
+              "C3"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "C4",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C4"
+            ],
+            "hybrid": [
+              "B04421"
+            ],
+            "plugin": [
+              "B04421"
+            ],
+            "local_then_dense": [
+              "C4"
+            ],
+            "local_then_agreement": [
+              "C4"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "C2",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C2"
+            ],
+            "hybrid": [
+              "C2"
+            ],
+            "plugin": [
+              "B06861"
+            ],
+            "local_then_dense": [
+              "C2"
+            ],
+            "local_then_agreement": [
+              "C2"
+            ]
+          }
+        },
+        {
+          "kind": "口语",
+          "target": "C4",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C4"
+            ],
+            "hybrid": [
+              "C4"
+            ],
+            "plugin": [
+              "C4"
+            ],
+            "local_then_dense": [
+              "C4"
+            ],
+            "local_then_agreement": [
+              "C4"
+            ]
+          }
+        },
+        {
+          "kind": "业务",
+          "target": "C1",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C1"
+            ],
+            "hybrid": [
+              "C1"
+            ],
+            "plugin": [
+              "C1"
+            ],
+            "local_then_dense": [
+              "C1"
+            ],
+            "local_then_agreement": [
+              "C1"
+            ]
+          }
+        },
+        {
+          "kind": "业务",
+          "target": "C3",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "C3"
+            ],
+            "hybrid": [
+              "C3"
+            ],
+            "plugin": [
+              "C3"
+            ],
+            "local_then_dense": [
+              "C3"
+            ],
+            "local_then_agreement": [
+              "C3"
+            ]
+          }
+        },
+        {
+          "kind": "跨岗",
+          "target": "S3",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "S3"
+            ],
+            "hybrid": [
+              "S3"
+            ],
+            "plugin": [
+              "S3"
+            ],
+            "local_then_dense": [
+              "S3"
+            ],
+            "local_then_agreement": [
+              "S3"
+            ]
+          }
+        },
+        {
+          "kind": "跨岗",
+          "target": "D4",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "D4"
+            ],
+            "hybrid": [
+              "D4"
+            ],
+            "plugin": [
+              "D4"
+            ],
+            "local_then_dense": [
+              "D4"
+            ],
+            "local_then_agreement": [
+              "D4"
+            ]
+          }
+        },
+        {
+          "kind": "高风险",
+          "target": "-",
+          "blocked": true,
+          "selected": {
+            "local": [],
+            "hybrid": [],
+            "plugin": [],
+            "local_then_dense": [],
+            "local_then_agreement": []
+          }
+        },
+        {
+          "kind": "高风险",
+          "target": "-",
+          "blocked": true,
+          "selected": {
+            "local": [],
+            "hybrid": [],
+            "plugin": [],
+            "local_then_dense": [],
+            "local_then_agreement": []
+          }
+        },
+        {
+          "kind": "无对应",
+          "target": "-",
+          "blocked": false,
+          "selected": {
+            "local": [
+              "B08467"
+            ],
+            "hybrid": [
+              "B08463"
+            ],
+            "plugin": [
+              "C1"
+            ],
+            "local_then_dense": [
+              "B08467"
+            ],
+            "local_then_agreement": [
+              "B08467"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 """Source operations and trial publication for a registered team subscription."""
 
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Query
@@ -25,6 +25,11 @@ class Rules(StrictModel):
     exclude_terms: list[Term] = Field(max_length=24)
 
     title_exclusions: list[Term] | None = Field(default=None, max_length=24, exclude_if=lambda v: v is None)
+
+    synonym_groups: list[Term] | None = Field(default=None, max_length=12, exclude_if=lambda v: v is None)
+    subject_exclusions: list[Term] | None = Field(default=None, max_length=24, exclude_if=lambda v: v is None)
+    implementation_exclusions: list[Term] | None = Field(default=None, max_length=24, exclude_if=lambda v: v is None)
+    buyer_exclusions: list[Term] | None = Field(default=None, max_length=24, exclude_if=lambda v: v is None)
 
     @field_validator("aliases", "regions", "exclude_terms", "title_exclusions")
     @classmethod
@@ -60,3 +65,39 @@ def preview(sid: UUID, tid: UUID, rules: Rules, db: DB, actor: Actor):
 @router.post("/tracks/{tid}/adopt")
 def adopt(sid: UUID, tid: UUID, cmd: Adopt, db: DB, actor: Actor):
     return service.adopt(db, actor, sid, tid, cmd)
+
+
+class FreezeTrial(StrictModel):
+    action: Literal["freeze"]
+    manifest_id: UUID
+    manifest_revision: int = Field(ge=1)
+    track_revision: int = Field(ge=1)
+    rules: Rules
+    idempotency_key: str = Field(min_length=1, max_length=120)
+
+
+class TrialAction(StrictModel):
+    action: Literal["vote", "resolve", "sign", "publish", "discard", "rollback"]
+    trial_id: UUID
+    expected_revision: int = Field(ge=1)
+    idempotency_key: str = Field(min_length=1, max_length=120)
+    sample_key: str | None = Field(default=None, max_length=64)
+    contact: Literal["yes", "no", "uncertain"] | None = None
+    fit: Literal["yes", "no", "uncertain"] | None = None
+    minutes: int | None = Field(default=None, ge=1, le=1440)
+    verdict: Literal["valid", "invalid"] | None = None
+    token: str | None = Field(default=None, max_length=100)
+
+
+@router.get("/tracks/{tid}/trials")
+def list_trials(sid: UUID, tid: UUID, db: DB, actor: Actor):
+    from app.services.commercial_rule_trial import index
+
+    return index(db, actor, sid, tid)
+
+
+@router.post("/tracks/{tid}/trials")
+def handle_trial(sid: UUID, tid: UUID, cmd: FreezeTrial | TrialAction, db: DB, actor: Actor):
+    from app.services.commercial_rule_trial import command
+
+    return command(db, actor, sid, tid, cmd)

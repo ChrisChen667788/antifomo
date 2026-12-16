@@ -6,8 +6,12 @@ from app.db.session import get_db
 from app.schemas.commercial_delivery import (
     Project,
     Handoff,
+    SignedCommitment,
+    ExcludeSigned,
     Review,
     Change,
+    ConfirmChange,
+    SiteMeasurement,
     TestRecord,
     Receipt,
     Signature,
@@ -33,6 +37,32 @@ def create(oid: UUID, payload: Project, db: DB, actor: Actor):
     return service.create(db, actor, oid, payload)
 
 
+@router.get("/{did}/signed-commitments")
+def signed_candidates(
+    oid: UUID,
+    did: UUID,
+    db: DB,
+    actor: Actor,
+    summary: bool = False,
+    after: str | None = Query(None, max_length=160),
+    limit: int = Query(25, ge=1, le=25),
+    detail_key: str | None = Query(None, min_length=1, max_length=160),
+):
+    return service.signed_candidates(
+        db, actor, oid, did, summary=summary, after=after, limit=limit, detail_key=detail_key
+    )
+
+
+@router.post("/{did}/signed-commitments")
+def import_signed(oid: UUID, did: UUID, payload: SignedCommitment, db: DB, actor: Actor):
+    return service.add_item(db, actor, oid, did, payload)
+
+
+@router.post("/{did}/signed-commitments/{iid}/exclude")
+def exclude_changed(oid: UUID, did: UUID, iid: UUID, payload: ExcludeSigned, db: DB, actor: Actor):
+    return service.exclude_changed(db, actor, oid, did, iid, payload)
+
+
 @router.post("/{did}/handoffs")
 def handoff(oid: UUID, did: UUID, payload: Handoff, db: DB, actor: Actor):
     return service.add_item(db, actor, oid, did, payload)
@@ -46,6 +76,16 @@ def resubmit(oid: UUID, did: UUID, iid: UUID, payload: Handoff, db: DB, actor: A
 @router.post("/{did}/handoffs/{iid}/review")
 def receive(oid: UUID, did: UUID, iid: UUID, payload: Review, db: DB, actor: Actor):
     return service.receive(db, actor, oid, did, iid, payload)
+
+
+@router.post("/{did}/changes/{cid}/confirm")
+def confirm_change(oid: UUID, did: UUID, cid: UUID, payload: ConfirmChange, db: DB, actor: Actor):
+    return service.confirm_change(db, actor, oid, did, cid, payload)
+
+
+@router.post("/{did}/acceptance/{iid}/measurements")
+def observe(oid: UUID, did: UUID, iid: UUID, payload: SiteMeasurement, db: DB, actor: Actor):
+    return service.observe_metric(db, actor, oid, did, iid, payload)
 
 
 @router.post("/{did}/changes")

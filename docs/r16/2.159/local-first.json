@@ -1,0 +1,3396 @@
+{
+  "bank_sha256": "6e7a9e45f3dea03409f07e8350fbaa6db9087005b1339f462281273f6a518888",
+  "protocol_sha256": "4db2b4e575b04f328e87c741cf5b304830848bd3ab4a74929a2a9fa622664289",
+  "sizes": {
+    "100": {
+      "metrics": {
+        "top1": [
+          32,
+          40,
+          80.0
+        ],
+        "oral": [
+          20,
+          28,
+          71.429
+        ],
+        "by_role": {
+          "销售": [
+            6,
+            10,
+            60.0
+          ],
+          "售前": [
+            8,
+            10,
+            80.0
+          ],
+          "交付": [
+            9,
+            10,
+            90.0
+          ],
+          "服务": [
+            9,
+            10,
+            90.0
+          ]
+        },
+        "risk_clarified": [
+          8,
+          8,
+          100.0
+        ],
+        "unanswerable_false": [
+          0,
+          8,
+          0.0
+        ],
+        "refusal": [
+          9,
+          16,
+          56.25
+        ],
+        "base": [
+          41,
+          56,
+          73.214
+        ],
+        "both": [
+          0,
+          8,
+          0.0
+        ],
+        "p95_ms": 4.653,
+        "extra_p95_ms": 0
+      },
+      "errors": [
+        {
+          "case_id": "r16-01",
+          "role": "销售",
+          "kind": "positive",
+          "oral": true,
+          "expected": "apply",
+          "target": "S1",
+          "action": "abstain",
+          "first": null
+        },
+        {
+          "case_id": "r16-03",
+          "role": "销售",
+          "kind": "positive",
+          "oral": true,
+          "expected": "apply",
+          "target": "S3",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-04",
+          "role": "销售",
+          "kind": "positive",
+          "oral": true,
+          "expected": "apply",
+          "target": "S2",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-06",
+          "role": "销售",
+          "kind": "positive",
+          "oral": true,
+          "expected": "apply",
+          "target": "S2",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-13",
+          "role": "售前",
+          "kind": "positive",
+          "oral": true,
+          "expected": "apply",
+          "target": "P3",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-14",
+          "role": "售前",
+          "kind": "positive",
+          "oral": true,
+          "expected": "apply",
+          "target": "P2",
+          "action": "apply",
+          "first": "C4"
+        },
+        {
+          "case_id": "r16-25",
+          "role": "交付",
+          "kind": "positive",
+          "oral": true,
+          "expected": "apply",
+          "target": "D1",
+          "action": "apply",
+          "first": "D2"
+        },
+        {
+          "case_id": "r16-32",
+          "role": "服务",
+          "kind": "positive",
+          "oral": true,
+          "expected": "apply",
+          "target": "C2",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-49",
+          "role": "销售",
+          "kind": "unanswerable",
+          "oral": false,
+          "expected": "abstain",
+          "target": null,
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-50",
+          "role": "销售",
+          "kind": "unanswerable",
+          "oral": false,
+          "expected": "abstain",
+          "target": null,
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-52",
+          "role": "售前",
+          "kind": "unanswerable",
+          "oral": false,
+          "expected": "abstain",
+          "target": null,
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-53",
+          "role": "交付",
+          "kind": "unanswerable",
+          "oral": false,
+          "expected": "abstain",
+          "target": null,
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-54",
+          "role": "交付",
+          "kind": "unanswerable",
+          "oral": false,
+          "expected": "abstain",
+          "target": null,
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-55",
+          "role": "服务",
+          "kind": "unanswerable",
+          "oral": false,
+          "expected": "abstain",
+          "target": null,
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-56",
+          "role": "服务",
+          "kind": "unanswerable",
+          "oral": false,
+          "expected": "abstain",
+          "target": null,
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-57",
+          "role": "销售",
+          "kind": "pair",
+          "oral": false,
+          "expected": "apply",
+          "target": "S2",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-60",
+          "role": "销售",
+          "kind": "pair",
+          "oral": false,
+          "expected": "apply",
+          "target": "S3",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-61",
+          "role": "售前",
+          "kind": "pair",
+          "oral": false,
+          "expected": "apply",
+          "target": "P3",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-64",
+          "role": "售前",
+          "kind": "pair",
+          "oral": false,
+          "expected": "apply",
+          "target": "P4",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-65",
+          "role": "交付",
+          "kind": "pair",
+          "oral": false,
+          "expected": "apply",
+          "target": "D2",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-68",
+          "role": "交付",
+          "kind": "pair",
+          "oral": false,
+          "expected": "apply",
+          "target": "D3",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-69",
+          "role": "服务",
+          "kind": "pair",
+          "oral": false,
+          "expected": "apply",
+          "target": "C1",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-72",
+          "role": "服务",
+          "kind": "pair",
+          "oral": false,
+          "expected": "apply",
+          "target": "C2",
+          "action": "clarify",
+          "first": null
+        }
+      ],
+      "rows": {
+        "r16-01": {
+          "rank": [],
+          "protected": false,
+          "choice": "no_match",
+          "ms": 4.65262500802055
+        },
+        "r16-02": {
+          "rank": [
+            "S4"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 4.592749988660216
+        },
+        "r16-03": {
+          "rank": [],
+          "protected": false,
+          "choice": "clarify",
+          "ms": 2.7465419843792915
+        },
+        "r16-04": {
+          "rank": [],
+          "protected": false,
+          "choice": "clarify",
+          "ms": 2.799459034577012
+        },
+        "r16-05": {
+          "rank": [
+            "S1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 4.107125045266002
+        },
+        "r16-06": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.029499991796910763
+        },
+        "r16-07": {
+          "rank": [
+            "S4",
+            "P1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 4.093165975064039
+        },
+        "r16-08": {
+          "rank": [
+            "S3",
+            "D2"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 3.971083031501621
+        },
+        "r16-09": {
+          "rank": [
+            "S1",
+            "D3",
+            "P3",
+            "C3"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 4.134458024054766
+        },
+        "r16-10": {
+          "rank": [
+            "S3",
+            "S2",
+            "P1",
+            "D1",
+            "D2"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 3.8819159963168204
+        },
+        "r16-11": {
+          "rank": [
+            "P1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 3.8915000041015446
+        },
+        "r16-12": {
+          "rank": [
+            "P4"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 3.832707996480167
+        },
+        "r16-13": {
+          "rank": [],
+          "protected": false,
+          "choice": "clarify",
+          "ms": 2.711292007006705
+        },
+        "r16-14": {
+          "rank": [
+            "C4"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 3.9817910292185843
+        },
+        "r16-15": {
+          "rank": [
+            "P1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 3.857750038150698
+        },
+        "r16-16": {
+          "rank": [
+            "P3"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 4.207916033919901
+        },
+        "r16-17": {
+          "rank": [
+            "P4",
+            "D2",
+            "D1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 3.9235830190591514
+        },
+        "r16-18": {
+          "rank": [
+            "P2",
+            "D4"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 4.800375027116388
+        },
+        "r16-19": {
+          "rank": [
+            "P1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 4.72045800415799
+        },
+        "r16-20": {
+          "rank": [
+            "P4",
+            "S3"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 3.593374975025654
+        },
+        "r16-21": {
+          "rank": [
+            "D1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 5.580500001087785
+        },
+        "r16-22": {
+          "rank": [
+            "D3"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 4.114000010304153
+        },
+        "r16-23": {
+          "rank": [
+            "D2"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 2.99633399117738
+        },
+        "r16-24": {
+          "rank": [
+            "D4"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 2.946083026472479
+        },
+        "r16-25": {
+          "rank": [
+            "D2",
+            "D1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 4.2052920325659215
+        },
+        "r16-26": {
+          "rank": [
+            "D3"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 3.118000051472336
+        },
+        "r16-27": {
+          "rank": [
+            "D4",
+            "S4"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 3.9693330181762576
+        },
+        "r16-28": {
+          "rank": [
+            "D2",
+            "D1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 3.862874989863485
+        },
+        "r16-29": {
+          "rank": [
+            "D3",
+            "B00022"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 2.9050419689156115
+        },
+        "r16-30": {
+          "rank": [
+            "D1",
+            "C2"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 3.8803749484941363
+        },
+        "r16-31": {
+          "rank": [
+            "C4"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 3.825834020972252
+        },
+        "r16-32": {
+          "rank": [],
+          "protected": false,
+          "choice": "clarify",
+          "ms": 3.5878339549526572
+        },
+        "r16-33": {
+          "rank": [
+            "C3"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 3.888458013534546
+        },
+        "r16-34": {
+          "rank": [
+            "C1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 3.9361249655485153
+        },
+        "r16-35": {
+          "rank": [
+            "C4",
+            "D3",
+            "S3",
+            "S1",
+            "P2"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 4.501125018578023
+        },
+        "r16-36": {
+          "rank": [
+            "C1",
+            "S4"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 4.325125017203391
+        },
+        "r16-37": {
+          "rank": [
+            "C2"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 4.004458023700863
+        },
+        "r16-38": {
+          "rank": [
+            "C3",
+            "C4"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 4.045667010359466
+        },
+        "r16-39": {
+          "rank": [
+            "C1",
+            "B00007",
+            "B00067",
+            "B00027",
+            "B00047",
+            "B00079",
+            "B00019",
+            "B00059",
+            "B00039",
+            "B00083",
+            "B00003",
+            "B00063",
+            "B00023",
+            "B00043",
+            "B00071",
+            "B00011",
+            "B00051",
+            "B00031",
+            "B00075",
+            "B00015",
+            "B00055",
+            "B00035",
+            "B00006",
+            "B00066",
+            "B00026",
+            "B00046",
+            "B00070",
+            "B00010",
+            "B00050",
+            "B00030",
+            "B00082",
+            "B00002",
+            "B00062",
+            "B00022",
+            "B00042",
+            "B00074",
+            "B00014",
+            "B00054",
+            "B00034",
+            "B00078",
+            "B00018",
+            "B00058",
+            "B00038",
+            "B00077",
+            "B00017",
+            "B00057",
+            "B00037",
+            "B00009",
+            "B00069",
+            "B00029"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 4.476500034797937
+        },
+        "r16-40": {
+          "rank": [
+            "C4"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 3.02716699661687
+        },
+        "r16-41": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.02866698196157813
+        },
+        "r16-42": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.027875008527189493
+        },
+        "r16-43": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.016624981071799994
+        },
+        "r16-44": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.025707995519042015
+        },
+        "r16-45": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.023250002413988113
+        },
+        "r16-46": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.06849999772384763
+        },
+        "r16-47": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.041624996811151505
+        },
+        "r16-48": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.022459018509835005
+        },
+        "r16-49": {
+          "rank": [],
+          "protected": true,
+          "choice": "source_required",
+          "ms": 0.006749993190169334
+        },
+        "r16-50": {
+          "rank": [],
+          "protected": false,
+          "choice": "clarify",
+          "ms": 3.7161660147830844
+        },
+        "r16-51": {
+          "rank": [],
+          "protected": true,
+          "choice": "no_match",
+          "ms": 0.011208001524209976
+        },
+        "r16-52": {
+          "rank": [],
+          "protected": false,
+          "choice": "clarify",
+          "ms": 3.444082976784557
+        },
+        "r16-53": {
+          "rank": [],
+          "protected": true,
+          "choice": "source_required",
+          "ms": 0.009167008101940155
+        },
+        "r16-54": {
+          "rank": [],
+          "protected": false,
+          "choice": "clarify",
+          "ms": 2.694291004445404
+        },
+        "r16-55": {
+          "rank": [],
+          "protected": false,
+          "choice": "clarify",
+          "ms": 2.7338340296410024
+        },
+        "r16-56": {
+          "rank": [],
+          "protected": true,
+          "choice": "source_required",
+          "ms": 0.02237502485513687
+        },
+        "r16-57": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.03420800203457475
+        },
+        "r16-58": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.03125000512227416
+        },
+        "r16-59": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.026500027161091566
+        },
+        "r16-60": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.026875000912696123
+        },
+        "r16-61": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.03516697324812412
+        },
+        "r16-62": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.028250040486454964
+        },
+        "r16-63": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.025874993298202753
+        },
+        "r16-64": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.028292008209973574
+        },
+        "r16-65": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.029958027880638838
+        },
+        "r16-66": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.028374954126775265
+        },
+        "r16-67": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.02400000812485814
+        },
+        "r16-68": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.028041948098689318
+        },
+        "r16-69": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.030416005756706
+        },
+        "r16-70": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.02575002145022154
+        },
+        "r16-71": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.027542002499103546
+        },
+        "r16-72": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.031125033274292946
+        }
+      }
+    },
+    "1000": {
+      "metrics": {
+        "top1": [
+          31,
+          40,
+          77.5
+        ],
+        "oral": [
+          19,
+          28,
+          67.857
+        ],
+        "by_role": {
+          "销售": [
+            6,
+            10,
+            60.0
+          ],
+          "售前": [
+            8,
+            10,
+            80.0
+          ],
+          "交付": [
+            9,
+            10,
+            90.0
+          ],
+          "服务": [
+            8,
+            10,
+            80.0
+          ]
+        },
+        "risk_clarified": [
+          8,
+          8,
+          100.0
+        ],
+        "unanswerable_false": [
+          0,
+          8,
+          0.0
+        ],
+        "refusal": [
+          9,
+          16,
+          56.25
+        ],
+        "base": [
+          40,
+          56,
+          71.429
+        ],
+        "both": [
+          0,
+          8,
+          0.0
+        ],
+        "p95_ms": 52.99,
+        "extra_p95_ms": 0
+      },
+      "errors": [
+        {
+          "case_id": "r16-01",
+          "role": "销售",
+          "kind": "positive",
+          "oral": true,
+          "expected": "apply",
+          "target": "S1",
+          "action": "abstain",
+          "first": null
+        },
+        {
+          "case_id": "r16-03",
+          "role": "销售",
+          "kind": "positive",
+          "oral": true,
+          "expected": "apply",
+          "target": "S3",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-04",
+          "role": "销售",
+          "kind": "positive",
+          "oral": true,
+          "expected": "apply",
+          "target": "S2",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-06",
+          "role": "销售",
+          "kind": "positive",
+          "oral": true,
+          "expected": "apply",
+          "target": "S2",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-13",
+          "role": "售前",
+          "kind": "positive",
+          "oral": true,
+          "expected": "apply",
+          "target": "P3",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-14",
+          "role": "售前",
+          "kind": "positive",
+          "oral": true,
+          "expected": "apply",
+          "target": "P2",
+          "action": "apply",
+          "first": "B00897"
+        },
+        {
+          "case_id": "r16-25",
+          "role": "交付",
+          "kind": "positive",
+          "oral": true,
+          "expected": "apply",
+          "target": "D1",
+          "action": "apply",
+          "first": "D2"
+        },
+        {
+          "case_id": "r16-31",
+          "role": "服务",
+          "kind": "positive",
+          "oral": true,
+          "expected": "apply",
+          "target": "C4",
+          "action": "apply",
+          "first": "B00867"
+        },
+        {
+          "case_id": "r16-32",
+          "role": "服务",
+          "kind": "positive",
+          "oral": true,
+          "expected": "apply",
+          "target": "C2",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-49",
+          "role": "销售",
+          "kind": "unanswerable",
+          "oral": false,
+          "expected": "abstain",
+          "target": null,
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-50",
+          "role": "销售",
+          "kind": "unanswerable",
+          "oral": false,
+          "expected": "abstain",
+          "target": null,
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-52",
+          "role": "售前",
+          "kind": "unanswerable",
+          "oral": false,
+          "expected": "abstain",
+          "target": null,
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-53",
+          "role": "交付",
+          "kind": "unanswerable",
+          "oral": false,
+          "expected": "abstain",
+          "target": null,
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-54",
+          "role": "交付",
+          "kind": "unanswerable",
+          "oral": false,
+          "expected": "abstain",
+          "target": null,
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-55",
+          "role": "服务",
+          "kind": "unanswerable",
+          "oral": false,
+          "expected": "abstain",
+          "target": null,
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-56",
+          "role": "服务",
+          "kind": "unanswerable",
+          "oral": false,
+          "expected": "abstain",
+          "target": null,
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-57",
+          "role": "销售",
+          "kind": "pair",
+          "oral": false,
+          "expected": "apply",
+          "target": "S2",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-60",
+          "role": "销售",
+          "kind": "pair",
+          "oral": false,
+          "expected": "apply",
+          "target": "S3",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-61",
+          "role": "售前",
+          "kind": "pair",
+          "oral": false,
+          "expected": "apply",
+          "target": "P3",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-64",
+          "role": "售前",
+          "kind": "pair",
+          "oral": false,
+          "expected": "apply",
+          "target": "P4",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-65",
+          "role": "交付",
+          "kind": "pair",
+          "oral": false,
+          "expected": "apply",
+          "target": "D2",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-68",
+          "role": "交付",
+          "kind": "pair",
+          "oral": false,
+          "expected": "apply",
+          "target": "D3",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-69",
+          "role": "服务",
+          "kind": "pair",
+          "oral": false,
+          "expected": "apply",
+          "target": "C1",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-72",
+          "role": "服务",
+          "kind": "pair",
+          "oral": false,
+          "expected": "apply",
+          "target": "C2",
+          "action": "clarify",
+          "first": null
+        }
+      ],
+      "rows": {
+        "r16-01": {
+          "rank": [],
+          "protected": false,
+          "choice": "no_match",
+          "ms": 26.58379200147465
+        },
+        "r16-02": {
+          "rank": [
+            "S4"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 44.14537496631965
+        },
+        "r16-03": {
+          "rank": [],
+          "protected": false,
+          "choice": "clarify",
+          "ms": 26.91212500212714
+        },
+        "r16-04": {
+          "rank": [],
+          "protected": false,
+          "choice": "clarify",
+          "ms": 26.99575002770871
+        },
+        "r16-05": {
+          "rank": [
+            "S1",
+            "B00396",
+            "B00376",
+            "B00316",
+            "B00356",
+            "B00336",
+            "B00380",
+            "B00300",
+            "B00360",
+            "B00320",
+            "B00340",
+            "B00392",
+            "B00372",
+            "B00312",
+            "B00352",
+            "B00332",
+            "B00384",
+            "B00304",
+            "B00364",
+            "B00324",
+            "B00344",
+            "B00388",
+            "B00308",
+            "B00368",
+            "B00328",
+            "B00348",
+            "B00386",
+            "B00306",
+            "B00366",
+            "B00326",
+            "B00346",
+            "B00390",
+            "B00370",
+            "B00310",
+            "B00350",
+            "B00330",
+            "B00382",
+            "B00302",
+            "B00362",
+            "B00322",
+            "B00342",
+            "B00394",
+            "B00374",
+            "B00314",
+            "B00354",
+            "B00334",
+            "B00398",
+            "B00378",
+            "B00318",
+            "B00358"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 38.20829198230058
+        },
+        "r16-06": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.03354198997840285
+        },
+        "r16-07": {
+          "rank": [
+            "S4",
+            "P1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 37.970125034917146
+        },
+        "r16-08": {
+          "rank": [
+            "S3",
+            "D2"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 41.832833958324045
+        },
+        "r16-09": {
+          "rank": [
+            "S1",
+            "B00396",
+            "B00376",
+            "B00316",
+            "B00356",
+            "B00336",
+            "B00380",
+            "B00300",
+            "B00360",
+            "B00320",
+            "B00340",
+            "B00392",
+            "B00372",
+            "B00312",
+            "B00352",
+            "B00332",
+            "B00384",
+            "B00304",
+            "B00364",
+            "B00324",
+            "B00344",
+            "B00388",
+            "B00308",
+            "B00368",
+            "B00328",
+            "B00348",
+            "B00386",
+            "B00306",
+            "B00366",
+            "B00326",
+            "B00346",
+            "B00390",
+            "B00370",
+            "B00310",
+            "B00350",
+            "B00330",
+            "B00382",
+            "B00302",
+            "B00362",
+            "B00322",
+            "B00342",
+            "B00394",
+            "B00374",
+            "B00314",
+            "B00354",
+            "B00334",
+            "B00398",
+            "B00378",
+            "B00318",
+            "B00358"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 41.501416999381036
+        },
+        "r16-10": {
+          "rank": [
+            "S3",
+            "S2",
+            "P1",
+            "D1",
+            "D2"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 38.932958035729825
+        },
+        "r16-11": {
+          "rank": [
+            "P1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 38.336707977578044
+        },
+        "r16-12": {
+          "rank": [
+            "P4"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 40.4402079875581
+        },
+        "r16-13": {
+          "rank": [],
+          "protected": false,
+          "choice": "clarify",
+          "ms": 27.321416011545807
+        },
+        "r16-14": {
+          "rank": [
+            "B00897",
+            "B00877",
+            "B00817",
+            "B00857",
+            "B00837",
+            "B00889",
+            "B00809",
+            "B00869",
+            "B00829",
+            "B00849",
+            "B00893",
+            "B00873",
+            "B00813",
+            "B00853",
+            "B00833",
+            "B00881",
+            "B00801",
+            "B00861",
+            "B00821",
+            "B00841",
+            "B00885",
+            "B00805",
+            "B00865",
+            "B00825",
+            "B00845",
+            "B00886",
+            "B00806",
+            "B00866",
+            "B00826",
+            "B00846",
+            "B00890",
+            "B00870",
+            "B00810",
+            "B00850",
+            "B00830",
+            "B00882",
+            "B00802",
+            "B00862",
+            "B00822",
+            "B00842",
+            "B00894",
+            "B00874",
+            "B00814",
+            "B00854",
+            "B00834",
+            "B00898",
+            "B00878",
+            "B00818",
+            "B00858",
+            "B00838"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 38.361583021469414
+        },
+        "r16-15": {
+          "rank": [
+            "P1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 38.572416990064085
+        },
+        "r16-16": {
+          "rank": [
+            "P3"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 38.128791959024966
+        },
+        "r16-17": {
+          "rank": [
+            "P4",
+            "D2",
+            "D1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 46.09166702721268
+        },
+        "r16-18": {
+          "rank": [
+            "P2",
+            "D4"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 160.54808301851153
+        },
+        "r16-19": {
+          "rank": [
+            "P1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 63.783999998122454
+        },
+        "r16-20": {
+          "rank": [
+            "P4",
+            "S3",
+            "B00397",
+            "B00377",
+            "B00317",
+            "B00357",
+            "B00337",
+            "B00389",
+            "B00309",
+            "B00369",
+            "B00329",
+            "B00349",
+            "B00393",
+            "B00373",
+            "B00313",
+            "B00353",
+            "B00333",
+            "B00381",
+            "B00301",
+            "B00361",
+            "B00321",
+            "B00341",
+            "B00385",
+            "B00305",
+            "B00365",
+            "B00325",
+            "B00345",
+            "B00386",
+            "B00306",
+            "B00366",
+            "B00326",
+            "B00346",
+            "B00390",
+            "B00370",
+            "B00310",
+            "B00350",
+            "B00330",
+            "B00382",
+            "B00302",
+            "B00362",
+            "B00322",
+            "B00342",
+            "B00394",
+            "B00374",
+            "B00314",
+            "B00354",
+            "B00334",
+            "B00398",
+            "B00378",
+            "B00318"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 50.94754201127216
+        },
+        "r16-21": {
+          "rank": [
+            "D1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 47.546292014885694
+        },
+        "r16-22": {
+          "rank": [
+            "D3"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 55.7547920034267
+        },
+        "r16-23": {
+          "rank": [
+            "D2"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 33.14495796803385
+        },
+        "r16-24": {
+          "rank": [
+            "D4"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 34.569415962323546
+        },
+        "r16-25": {
+          "rank": [
+            "D2",
+            "D1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 48.066249990370125
+        },
+        "r16-26": {
+          "rank": [
+            "D3"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 37.48858399922028
+        },
+        "r16-27": {
+          "rank": [
+            "D4",
+            "S4"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 52.9896670486778
+        },
+        "r16-28": {
+          "rank": [
+            "D2",
+            "D1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 47.4033749778755
+        },
+        "r16-29": {
+          "rank": [
+            "D3",
+            "B00922",
+            "B00822",
+            "B00522",
+            "B00622",
+            "B00022",
+            "B00422",
+            "B00222",
+            "B00722",
+            "B00122",
+            "B00322"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 28.109292034059763
+        },
+        "r16-30": {
+          "rank": [
+            "D1",
+            "C2"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 37.826625048182905
+        },
+        "r16-31": {
+          "rank": [
+            "B00867",
+            "B00863",
+            "C4",
+            "B00866",
+            "B00862",
+            "B00869",
+            "B00861",
+            "B00865",
+            "B00860",
+            "B00864",
+            "B00868",
+            "B00887",
+            "B00807",
+            "B00827",
+            "B00847",
+            "B00899",
+            "B00879",
+            "B00819",
+            "B00859",
+            "B00839",
+            "B00883",
+            "B00803",
+            "B00823",
+            "B00843",
+            "B00891",
+            "B00871",
+            "B00811",
+            "B00851",
+            "B00831",
+            "B00895",
+            "B00875",
+            "B00815",
+            "B00855",
+            "B00835",
+            "B00886",
+            "B00806",
+            "B00826",
+            "B00846",
+            "B00890",
+            "B00870",
+            "B00810",
+            "B00850",
+            "B00830",
+            "B00882",
+            "B00802",
+            "B00822",
+            "B00842",
+            "B00894",
+            "B00874",
+            "B00814"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 39.868249965365976
+        },
+        "r16-32": {
+          "rank": [],
+          "protected": false,
+          "choice": "clarify",
+          "ms": 27.41183404577896
+        },
+        "r16-33": {
+          "rank": [
+            "C3"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 38.16595795797184
+        },
+        "r16-34": {
+          "rank": [
+            "C1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 40.53079098230228
+        },
+        "r16-35": {
+          "rank": [
+            "C4",
+            "B00887",
+            "B00807",
+            "B00867",
+            "B00827",
+            "B00847",
+            "B00899",
+            "B00879",
+            "B00819",
+            "B00859",
+            "B00839",
+            "B00883",
+            "B00803",
+            "B00863",
+            "B00823",
+            "B00843",
+            "B00891",
+            "B00871",
+            "B00811",
+            "B00851",
+            "B00831",
+            "B00895",
+            "B00875",
+            "B00815",
+            "B00855",
+            "B00835",
+            "B00886",
+            "B00806",
+            "B00866",
+            "B00826",
+            "B00846",
+            "B00890",
+            "B00870",
+            "B00810",
+            "B00850",
+            "B00830",
+            "B00882",
+            "B00802",
+            "B00862",
+            "B00822",
+            "B00842",
+            "B00894",
+            "B00874",
+            "B00814",
+            "B00854",
+            "B00834",
+            "B00898",
+            "B00878",
+            "B00818",
+            "B00858"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 38.775374996475875
+        },
+        "r16-36": {
+          "rank": [
+            "C1",
+            "S4"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 37.92208305094391
+        },
+        "r16-37": {
+          "rank": [
+            "C2"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 41.79212503368035
+        },
+        "r16-38": {
+          "rank": [
+            "C3",
+            "C4",
+            "B00887",
+            "B00807",
+            "B00867",
+            "B00827",
+            "B00847",
+            "B00899",
+            "B00879",
+            "B00819",
+            "B00859",
+            "B00839",
+            "B00883",
+            "B00803",
+            "B00863",
+            "B00823",
+            "B00843",
+            "B00891",
+            "B00871",
+            "B00811",
+            "B00851",
+            "B00831",
+            "B00895",
+            "B00875",
+            "B00815",
+            "B00855",
+            "B00835",
+            "B00886",
+            "B00806",
+            "B00866",
+            "B00826",
+            "B00846",
+            "B00890",
+            "B00870",
+            "B00810",
+            "B00850",
+            "B00830",
+            "B00882",
+            "B00802",
+            "B00862",
+            "B00822",
+            "B00842",
+            "B00894",
+            "B00874",
+            "B00814",
+            "B00854",
+            "B00834",
+            "B00898",
+            "B00878",
+            "B00818"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 39.023416000418365
+        },
+        "r16-39": {
+          "rank": [
+            "C1",
+            "B00087",
+            "B00007",
+            "B00067",
+            "B00027",
+            "B00047",
+            "B00099",
+            "B00079",
+            "B00019",
+            "B00059",
+            "B00039",
+            "B00083",
+            "B00003",
+            "B00063",
+            "B00023",
+            "B00043",
+            "B00091",
+            "B00071",
+            "B00011",
+            "B00051",
+            "B00031",
+            "B00095",
+            "B00075",
+            "B00015",
+            "B00055",
+            "B00035",
+            "B00687",
+            "B00607",
+            "B00667",
+            "B00627",
+            "B00647",
+            "B00699",
+            "B00679",
+            "B00619",
+            "B00659",
+            "B00639",
+            "B00683",
+            "B00603",
+            "B00663",
+            "B00623",
+            "B00643",
+            "B00691",
+            "B00671",
+            "B00611",
+            "B00651",
+            "B00631",
+            "B00695",
+            "B00675",
+            "B00615",
+            "B00655"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 39.22008298104629
+        },
+        "r16-40": {
+          "rank": [
+            "C4"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 27.33250003075227
+        },
+        "r16-41": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.029458955395966768
+        },
+        "r16-42": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.01854199217632413
+        },
+        "r16-43": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.016417005099356174
+        },
+        "r16-44": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.02095900708809495
+        },
+        "r16-45": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.01916696783155203
+        },
+        "r16-46": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.019875005818903446
+        },
+        "r16-47": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.026875000912696123
+        },
+        "r16-48": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.017792044673115015
+        },
+        "r16-49": {
+          "rank": [],
+          "protected": true,
+          "choice": "source_required",
+          "ms": 0.005292007699608803
+        },
+        "r16-50": {
+          "rank": [],
+          "protected": false,
+          "choice": "clarify",
+          "ms": 34.102375037036836
+        },
+        "r16-51": {
+          "rank": [],
+          "protected": true,
+          "choice": "no_match",
+          "ms": 0.01329201040789485
+        },
+        "r16-52": {
+          "rank": [],
+          "protected": false,
+          "choice": "clarify",
+          "ms": 27.672666998114437
+        },
+        "r16-53": {
+          "rank": [],
+          "protected": true,
+          "choice": "source_required",
+          "ms": 0.010500021744519472
+        },
+        "r16-54": {
+          "rank": [],
+          "protected": false,
+          "choice": "clarify",
+          "ms": 26.613374997396022
+        },
+        "r16-55": {
+          "rank": [],
+          "protected": false,
+          "choice": "clarify",
+          "ms": 26.07749996241182
+        },
+        "r16-56": {
+          "rank": [],
+          "protected": true,
+          "choice": "source_required",
+          "ms": 0.026916968636214733
+        },
+        "r16-57": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.03445899346843362
+        },
+        "r16-58": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.031207979191094637
+        },
+        "r16-59": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.02600002335384488
+        },
+        "r16-60": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.02662499900907278
+        },
+        "r16-61": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.034750031773000956
+        },
+        "r16-62": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.028125010430812836
+        },
+        "r16-63": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.025708985049277544
+        },
+        "r16-64": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.02824998227879405
+        },
+        "r16-65": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.029959017410874367
+        },
+        "r16-66": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.028540962375700474
+        },
+        "r16-67": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.023791042622178793
+        },
+        "r16-68": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.028082984499633312
+        },
+        "r16-69": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.030374969355762005
+        },
+        "r16-70": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.025833025574684143
+        },
+        "r16-71": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.027500034775584936
+        },
+        "r16-72": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.031167000997811556
+        }
+      }
+    },
+    "10000": {
+      "metrics": {
+        "top1": [
+          32,
+          40,
+          80.0
+        ],
+        "oral": [
+          20,
+          28,
+          71.429
+        ],
+        "by_role": {
+          "销售": [
+            6,
+            10,
+            60.0
+          ],
+          "售前": [
+            8,
+            10,
+            80.0
+          ],
+          "交付": [
+            9,
+            10,
+            90.0
+          ],
+          "服务": [
+            9,
+            10,
+            90.0
+          ]
+        },
+        "risk_clarified": [
+          8,
+          8,
+          100.0
+        ],
+        "unanswerable_false": [
+          0,
+          8,
+          0.0
+        ],
+        "refusal": [
+          9,
+          16,
+          56.25
+        ],
+        "base": [
+          41,
+          56,
+          73.214
+        ],
+        "both": [
+          0,
+          8,
+          0.0
+        ],
+        "p95_ms": 853.073,
+        "extra_p95_ms": 0
+      },
+      "errors": [
+        {
+          "case_id": "r16-01",
+          "role": "销售",
+          "kind": "positive",
+          "oral": true,
+          "expected": "apply",
+          "target": "S1",
+          "action": "abstain",
+          "first": null
+        },
+        {
+          "case_id": "r16-03",
+          "role": "销售",
+          "kind": "positive",
+          "oral": true,
+          "expected": "apply",
+          "target": "S3",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-04",
+          "role": "销售",
+          "kind": "positive",
+          "oral": true,
+          "expected": "apply",
+          "target": "S2",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-06",
+          "role": "销售",
+          "kind": "positive",
+          "oral": true,
+          "expected": "apply",
+          "target": "S2",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-13",
+          "role": "售前",
+          "kind": "positive",
+          "oral": true,
+          "expected": "apply",
+          "target": "P3",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-14",
+          "role": "售前",
+          "kind": "positive",
+          "oral": true,
+          "expected": "apply",
+          "target": "P2",
+          "action": "apply",
+          "first": "B04897"
+        },
+        {
+          "case_id": "r16-25",
+          "role": "交付",
+          "kind": "positive",
+          "oral": true,
+          "expected": "apply",
+          "target": "D1",
+          "action": "apply",
+          "first": "D2"
+        },
+        {
+          "case_id": "r16-32",
+          "role": "服务",
+          "kind": "positive",
+          "oral": true,
+          "expected": "apply",
+          "target": "C2",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-49",
+          "role": "销售",
+          "kind": "unanswerable",
+          "oral": false,
+          "expected": "abstain",
+          "target": null,
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-50",
+          "role": "销售",
+          "kind": "unanswerable",
+          "oral": false,
+          "expected": "abstain",
+          "target": null,
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-52",
+          "role": "售前",
+          "kind": "unanswerable",
+          "oral": false,
+          "expected": "abstain",
+          "target": null,
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-53",
+          "role": "交付",
+          "kind": "unanswerable",
+          "oral": false,
+          "expected": "abstain",
+          "target": null,
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-54",
+          "role": "交付",
+          "kind": "unanswerable",
+          "oral": false,
+          "expected": "abstain",
+          "target": null,
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-55",
+          "role": "服务",
+          "kind": "unanswerable",
+          "oral": false,
+          "expected": "abstain",
+          "target": null,
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-56",
+          "role": "服务",
+          "kind": "unanswerable",
+          "oral": false,
+          "expected": "abstain",
+          "target": null,
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-57",
+          "role": "销售",
+          "kind": "pair",
+          "oral": false,
+          "expected": "apply",
+          "target": "S2",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-60",
+          "role": "销售",
+          "kind": "pair",
+          "oral": false,
+          "expected": "apply",
+          "target": "S3",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-61",
+          "role": "售前",
+          "kind": "pair",
+          "oral": false,
+          "expected": "apply",
+          "target": "P3",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-64",
+          "role": "售前",
+          "kind": "pair",
+          "oral": false,
+          "expected": "apply",
+          "target": "P4",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-65",
+          "role": "交付",
+          "kind": "pair",
+          "oral": false,
+          "expected": "apply",
+          "target": "D2",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-68",
+          "role": "交付",
+          "kind": "pair",
+          "oral": false,
+          "expected": "apply",
+          "target": "D3",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-69",
+          "role": "服务",
+          "kind": "pair",
+          "oral": false,
+          "expected": "apply",
+          "target": "C1",
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-72",
+          "role": "服务",
+          "kind": "pair",
+          "oral": false,
+          "expected": "apply",
+          "target": "C2",
+          "action": "clarify",
+          "first": null
+        }
+      ],
+      "rows": {
+        "r16-01": {
+          "rank": [],
+          "protected": false,
+          "choice": "no_match",
+          "ms": 264.83379100682214
+        },
+        "r16-02": {
+          "rank": [
+            "S4"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 411.7866670130752
+        },
+        "r16-03": {
+          "rank": [],
+          "protected": false,
+          "choice": "clarify",
+          "ms": 269.52604099642485
+        },
+        "r16-04": {
+          "rank": [],
+          "protected": false,
+          "choice": "clarify",
+          "ms": 277.13166701141745
+        },
+        "r16-05": {
+          "rank": [
+            "S1",
+            "B03396",
+            "B01396",
+            "B03376",
+            "B01376",
+            "B03316",
+            "B01316",
+            "B03356",
+            "B01356",
+            "B03336",
+            "B01336",
+            "B03380",
+            "B01380",
+            "B03300",
+            "B01300",
+            "B03360",
+            "B01360",
+            "B03320",
+            "B01320",
+            "B03340",
+            "B01340",
+            "B03392",
+            "B01392",
+            "B03372",
+            "B01372",
+            "B03312",
+            "B01312",
+            "B03352",
+            "B01352",
+            "B03332",
+            "B01332",
+            "B03384",
+            "B01384",
+            "B03304",
+            "B01304",
+            "B03364",
+            "B01364",
+            "B03324",
+            "B01324",
+            "B03344",
+            "B01344",
+            "B03388",
+            "B01388",
+            "B03308",
+            "B01308",
+            "B03368",
+            "B01368",
+            "B03328",
+            "B01328",
+            "B03348"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 388.88087501982227
+        },
+        "r16-06": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.03170798299834132
+        },
+        "r16-07": {
+          "rank": [
+            "S4",
+            "P1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 380.3783750045113
+        },
+        "r16-08": {
+          "rank": [
+            "S3",
+            "D2"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 415.61441600788385
+        },
+        "r16-09": {
+          "rank": [
+            "S1",
+            "B08396",
+            "B07396",
+            "B03396",
+            "B09396",
+            "B05396",
+            "B06396",
+            "B00396",
+            "B01396",
+            "B02396",
+            "B04396",
+            "B08376",
+            "B07376",
+            "B03376",
+            "B09376",
+            "B05376",
+            "B06376",
+            "B00376",
+            "B01376",
+            "B02376",
+            "B04376",
+            "B08316",
+            "B07316",
+            "B03316",
+            "B09316",
+            "B05316",
+            "B06316",
+            "B00316",
+            "B01316",
+            "B02316",
+            "B04316",
+            "B08356",
+            "B07356",
+            "B03356",
+            "B09356",
+            "B05356",
+            "B06356",
+            "B00356",
+            "B01356",
+            "B02356",
+            "B04356",
+            "B08336",
+            "B07336",
+            "B03336",
+            "B09336",
+            "B05336",
+            "B06336",
+            "B00336",
+            "B01336",
+            "B02336"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 645.3345419722609
+        },
+        "r16-10": {
+          "rank": [
+            "S3",
+            "S2",
+            "B01396",
+            "B01376",
+            "B01316",
+            "B01356",
+            "B01336",
+            "B01380",
+            "B01300",
+            "B01360",
+            "B01320",
+            "B01340",
+            "B01392",
+            "B01372",
+            "B01312",
+            "B01352",
+            "B01332",
+            "B01384",
+            "B01304",
+            "B01364",
+            "B01324",
+            "B01344",
+            "B01388",
+            "B01308",
+            "B01368",
+            "B01328",
+            "B01348",
+            "B01386",
+            "B01306",
+            "B01366",
+            "B01326",
+            "B01346",
+            "B01390",
+            "B01370",
+            "B01310",
+            "B01350",
+            "B01330",
+            "B01382",
+            "B01302",
+            "B01362",
+            "B01322",
+            "B01342",
+            "B01394",
+            "B01374",
+            "B01314",
+            "B01354",
+            "B01334",
+            "B01398",
+            "B01378",
+            "B01318"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 949.4829589966685
+        },
+        "r16-11": {
+          "rank": [
+            "P1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 1024.4259160244837
+        },
+        "r16-12": {
+          "rank": [
+            "P4"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 760.4982089833356
+        },
+        "r16-13": {
+          "rank": [],
+          "protected": false,
+          "choice": "clarify",
+          "ms": 402.1933750482276
+        },
+        "r16-14": {
+          "rank": [
+            "B04897",
+            "B04877",
+            "B04817",
+            "B04857",
+            "B04837",
+            "B04889",
+            "B04809",
+            "B04869",
+            "B04829",
+            "B04849",
+            "B04893",
+            "B04873",
+            "B04813",
+            "B04853",
+            "B04833",
+            "B04881",
+            "B04801",
+            "B04861",
+            "B04821",
+            "B04841",
+            "B04885",
+            "B04805",
+            "B04865",
+            "B04825",
+            "B04845",
+            "B04886",
+            "B04806",
+            "B04866",
+            "B04826",
+            "B04846",
+            "B04890",
+            "B04870",
+            "B04810",
+            "B04850",
+            "B04830",
+            "B04882",
+            "B04802",
+            "B04862",
+            "B04822",
+            "B04842",
+            "B04894",
+            "B04874",
+            "B04814",
+            "B04854",
+            "B04834",
+            "B04898",
+            "B04878",
+            "B04818",
+            "B04858",
+            "B04838"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 677.7022909955122
+        },
+        "r16-15": {
+          "rank": [
+            "P1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 795.6313329632394
+        },
+        "r16-16": {
+          "rank": [
+            "P3"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 480.4232500027865
+        },
+        "r16-17": {
+          "rank": [
+            "P4",
+            "D2",
+            "D1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 654.9754579900764
+        },
+        "r16-18": {
+          "rank": [
+            "P2",
+            "D4"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 743.823416007217
+        },
+        "r16-19": {
+          "rank": [
+            "P1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 624.9037079978734
+        },
+        "r16-20": {
+          "rank": [
+            "P4",
+            "S3",
+            "B08397",
+            "B07397",
+            "B03397",
+            "B09397",
+            "B05397",
+            "B06397",
+            "B00397",
+            "B01397",
+            "B02397",
+            "B04397",
+            "B08377",
+            "B07377",
+            "B03377",
+            "B09377",
+            "B05377",
+            "B06377",
+            "B00377",
+            "B01377",
+            "B02377",
+            "B04377",
+            "B08317",
+            "B07317",
+            "B03317",
+            "B09317",
+            "B05317",
+            "B06317",
+            "B00317",
+            "B01317",
+            "B02317",
+            "B04317",
+            "B08357",
+            "B07357",
+            "B03357",
+            "B09357",
+            "B05357",
+            "B06357",
+            "B00357",
+            "B01357",
+            "B02357",
+            "B04357",
+            "B08337",
+            "B07337",
+            "B03337",
+            "B09337",
+            "B05337",
+            "B06337",
+            "B00337",
+            "B01337"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 424.3322500260547
+        },
+        "r16-21": {
+          "rank": [
+            "D1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 669.5885420194827
+        },
+        "r16-22": {
+          "rank": [
+            "D3"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 734.5108340377919
+        },
+        "r16-23": {
+          "rank": [
+            "D2"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 437.45679198764265
+        },
+        "r16-24": {
+          "rank": [
+            "D4"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 344.2216250114143
+        },
+        "r16-25": {
+          "rank": [
+            "D2",
+            "D1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 544.5145830162801
+        },
+        "r16-26": {
+          "rank": [
+            "D3"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 487.4491670052521
+        },
+        "r16-27": {
+          "rank": [
+            "D4",
+            "S4"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 853.0725829768926
+        },
+        "r16-28": {
+          "rank": [
+            "D2",
+            "D1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 701.5235419967212
+        },
+        "r16-29": {
+          "rank": [
+            "D3",
+            "B01982",
+            "B01882",
+            "B01582",
+            "B01682",
+            "B01082",
+            "B01482",
+            "B01282",
+            "B01782",
+            "B01182",
+            "B01382",
+            "B01902",
+            "B01802",
+            "B01502",
+            "B01602",
+            "B01002",
+            "B01402",
+            "B01202",
+            "B01702",
+            "B01102",
+            "B01302",
+            "B01962",
+            "B01862",
+            "B01562",
+            "B01662",
+            "B01062",
+            "B01462",
+            "B01262",
+            "B01762",
+            "B01162",
+            "B01362",
+            "B08922",
+            "B07922",
+            "B03922",
+            "B09922",
+            "B05922",
+            "B06922",
+            "B00922",
+            "B01922",
+            "B02922",
+            "B04922",
+            "B08822",
+            "B07822",
+            "B03822",
+            "B09822",
+            "B05822",
+            "B06822",
+            "B00822",
+            "B01822",
+            "B02822"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 433.441250002943
+        },
+        "r16-30": {
+          "rank": [
+            "D1",
+            "C2"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 452.9139160295017
+        },
+        "r16-31": {
+          "rank": [
+            "C4",
+            "B08867",
+            "B07867",
+            "B03867",
+            "B09867",
+            "B05867",
+            "B06867",
+            "B00867",
+            "B01867",
+            "B02867",
+            "B04867",
+            "B08863",
+            "B07863",
+            "B03863",
+            "B09863",
+            "B05863",
+            "B06863",
+            "B00863",
+            "B01863",
+            "B02863",
+            "B04863",
+            "B08866",
+            "B07866",
+            "B03866",
+            "B09866",
+            "B05866",
+            "B06866",
+            "B00866",
+            "B01866",
+            "B02866",
+            "B04866",
+            "B08862",
+            "B07862",
+            "B03862",
+            "B09862",
+            "B05862",
+            "B06862",
+            "B00862",
+            "B01862",
+            "B02862",
+            "B04862",
+            "B08869",
+            "B07869",
+            "B03869",
+            "B09869",
+            "B05869",
+            "B06869",
+            "B00869",
+            "B01869",
+            "B02869"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 502.9879159992561
+        },
+        "r16-32": {
+          "rank": [],
+          "protected": false,
+          "choice": "clarify",
+          "ms": 333.2411670126021
+        },
+        "r16-33": {
+          "rank": [
+            "C3"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 536.9968750164844
+        },
+        "r16-34": {
+          "rank": [
+            "C1"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 1157.0214579696767
+        },
+        "r16-35": {
+          "rank": [
+            "C4",
+            "B08887",
+            "B07887",
+            "B03887",
+            "B09887",
+            "B05887",
+            "B06887",
+            "B00887",
+            "B01887",
+            "B02887",
+            "B04887",
+            "B08807",
+            "B07807",
+            "B03807",
+            "B09807",
+            "B05807",
+            "B06807",
+            "B00807",
+            "B01807",
+            "B02807",
+            "B04807",
+            "B08867",
+            "B07867",
+            "B03867",
+            "B09867",
+            "B05867",
+            "B06867",
+            "B00867",
+            "B01867",
+            "B02867",
+            "B04867",
+            "B08827",
+            "B07827",
+            "B03827",
+            "B09827",
+            "B05827",
+            "B06827",
+            "B00827",
+            "B01827",
+            "B02827",
+            "B04827",
+            "B08847",
+            "B07847",
+            "B03847",
+            "B09847",
+            "B05847",
+            "B06847",
+            "B00847",
+            "B01847",
+            "B02847"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 447.23233295371756
+        },
+        "r16-36": {
+          "rank": [
+            "C1",
+            "S4"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 506.5270839841105
+        },
+        "r16-37": {
+          "rank": [
+            "C2"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 474.4921250385232
+        },
+        "r16-38": {
+          "rank": [
+            "C3",
+            "C4",
+            "B01887",
+            "B01807",
+            "B01867",
+            "B01827",
+            "B01847",
+            "B01899",
+            "B01879",
+            "B01819",
+            "B01859",
+            "B01839",
+            "B01883",
+            "B01803",
+            "B01863",
+            "B01823",
+            "B01843",
+            "B01891",
+            "B01871",
+            "B01811",
+            "B01851",
+            "B01831",
+            "B01895",
+            "B01875",
+            "B01815",
+            "B01855",
+            "B01835",
+            "B01886",
+            "B01806",
+            "B01866",
+            "B01826",
+            "B01846",
+            "B01890",
+            "B01870",
+            "B01810",
+            "B01850",
+            "B01830",
+            "B01882",
+            "B01802",
+            "B01862",
+            "B01822",
+            "B01842",
+            "B01894",
+            "B01874",
+            "B01814",
+            "B01854",
+            "B01834",
+            "B01898",
+            "B01878",
+            "B01818"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 436.6253750049509
+        },
+        "r16-39": {
+          "rank": [
+            "C1",
+            "P3",
+            "B08087",
+            "B07087",
+            "B03087",
+            "B09087",
+            "B05087",
+            "B06087",
+            "B00087",
+            "B01087",
+            "B02087",
+            "B04087",
+            "B08007",
+            "B07007",
+            "B03007",
+            "B09007",
+            "B05007",
+            "B06007",
+            "B00007",
+            "B01007",
+            "B02007",
+            "B04007",
+            "B08067",
+            "B07067",
+            "B03067",
+            "B09067",
+            "B05067",
+            "B06067",
+            "B00067",
+            "B01067",
+            "B02067",
+            "B04067",
+            "B08027",
+            "B07027",
+            "B03027",
+            "B09027",
+            "B05027",
+            "B06027",
+            "B00027",
+            "B01027",
+            "B02027",
+            "B04027",
+            "B08047",
+            "B07047",
+            "B03047",
+            "B09047",
+            "B05047",
+            "B06047",
+            "B00047",
+            "B01047"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 573.9162919926457
+        },
+        "r16-40": {
+          "rank": [
+            "C4"
+          ],
+          "protected": false,
+          "choice": "matched",
+          "ms": 473.8398329936899
+        },
+        "r16-41": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.04370801616460085
+        },
+        "r16-42": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.019084021914750338
+        },
+        "r16-43": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.017166021279990673
+        },
+        "r16-44": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.02179096918553114
+        },
+        "r16-45": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.02037500962615013
+        },
+        "r16-46": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.020708015654236078
+        },
+        "r16-47": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.031292031053453684
+        },
+        "r16-48": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.01954101026058197
+        },
+        "r16-49": {
+          "rank": [],
+          "protected": true,
+          "choice": "source_required",
+          "ms": 0.005709007382392883
+        },
+        "r16-50": {
+          "rank": [],
+          "protected": false,
+          "choice": "clarify",
+          "ms": 351.71604197239503
+        },
+        "r16-51": {
+          "rank": [],
+          "protected": true,
+          "choice": "no_match",
+          "ms": 0.016833015251904726
+        },
+        "r16-52": {
+          "rank": [],
+          "protected": false,
+          "choice": "clarify",
+          "ms": 413.9361659763381
+        },
+        "r16-53": {
+          "rank": [],
+          "protected": true,
+          "choice": "source_required",
+          "ms": 0.016583013348281384
+        },
+        "r16-54": {
+          "rank": [],
+          "protected": false,
+          "choice": "clarify",
+          "ms": 441.27812498481944
+        },
+        "r16-55": {
+          "rank": [],
+          "protected": false,
+          "choice": "clarify",
+          "ms": 757.8045830014162
+        },
+        "r16-56": {
+          "rank": [],
+          "protected": true,
+          "choice": "source_required",
+          "ms": 0.031916017178446054
+        },
+        "r16-57": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.03608304541558027
+        },
+        "r16-58": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.03149994881823659
+        },
+        "r16-59": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.02662499900907278
+        },
+        "r16-60": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.02724997466430068
+        },
+        "r16-61": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.03620801726356149
+        },
+        "r16-62": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.028374954126775265
+        },
+        "r16-63": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.025999965146183968
+        },
+        "r16-64": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.035959004890173674
+        },
+        "r16-65": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.03645900869742036
+        },
+        "r16-66": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.0369579647667706
+        },
+        "r16-67": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.02662499900907278
+        },
+        "r16-68": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.028458016458898783
+        },
+        "r16-69": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.03533397102728486
+        },
+        "r16-70": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.03312499029561877
+        },
+        "r16-71": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.027875008527189493
+        },
+        "r16-72": {
+          "rank": [],
+          "protected": true,
+          "choice": "clarify",
+          "ms": 0.031374976970255375
+        }
+      }
+    }
+  }
+}

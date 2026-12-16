@@ -1,4 +1,4 @@
-import { commercialRequest } from "./commercial";
+import { CommercialApiError, commercialRequest } from "./commercial";
 import type { EvidenceRef } from "./commercial-business";
 export interface ProjectRecord<T> {
   id: string;
@@ -7,7 +7,14 @@ export interface ProjectRecord<T> {
   created_at: string;
 }
 export interface WorkAssignment {
+  origin_key?: string;
   weekly_decision?: string;
+  weekly_receipt?: {
+    pending?: {assignee_id: string; due_at: string} | null;
+    reason: string;
+    abandoned: boolean;
+    can_respond: boolean;
+  };
   id: string;
   title: string;
   opportunity_id: string;
@@ -27,6 +34,7 @@ export interface ActionCard {
 export interface Playbook {
   id: string;
   revision: number;
+  opportunity_id?: string;
   migration_item_id: string;
   mode: string;
   cards: ActionCard[];
@@ -93,9 +101,52 @@ export const sendJSON = (value: unknown, method = "POST") => ({
   method,
   body: JSON.stringify(value),
 });
+export type PlanSummary = Pick<Playbook, "id" | "revision" | "mode" | "rule_version" | "opportunity_id"> & {
+  card_count?: number;
+  actor_id?: string;
+  title?: string;
+};
+export interface PlanPage {
+  items: PlanSummary[];
+  current_revision?: number;
+  next_cursor?: string | null;
+}
+
+// Keep cursor encoding and page size consistent across the three commercial selectors.
+export function summaryQuery(after?: string) {
+  const query = new URLSearchParams({ summary: "true", limit: "25" });
+  if (after) query.set("after", after);
+  return query;
+}
+
+export async function summaryRequest<T>(base: string, token: string, params: URLSearchParams, signal?: AbortSignal): Promise<T> {
+  try {
+    return await commercialRequest<T>(base + "?" + params, token, {signal});
+  } catch (error) {
+    if (params.has("after") && error instanceof CommercialApiError && error.status === 422) {
+      throw new CommercialApiError(422, {code: "commercial_page_expired"});
+    }
+    throw error;
+  }
+}
+
+function playbooks(t: string, o: string): Promise<{ items: Playbook[]; current_revision?: number }>;
+function playbooks(t: string, o: string, page: { after?: string; signal?: AbortSignal }): Promise<PlanPage>;
+function playbooks(t: string, o: string, page?: { after?: string; signal?: AbortSignal }) {
+  const base = projectPath(o) + "/playbooks";
+  if (!page) return commercialRequest<{ items: Playbook[]; current_revision?: number }>(base, t);
+  return summaryRequest<PlanPage>(base, t, summaryQuery(page.after), page.signal).then((result) => {
+    if (result.items.some((row) => row.opportunity_id !== undefined && row.opportunity_id !== o)) {
+      throw new Error("Unexpected playbook scope");
+    }
+    return result;
+  });
+}
+
 export const projectApi = {
-  playbooks: (t: string, o: string) =>
-    commercialRequest<{ items: Playbook[]; current_revision?: number }>(projectPath(o) + "/playbooks", t),
+  playbooks,
+  playbook: (t: string, o: string, revision: number, signal?: AbortSignal) =>
+    commercialRequest<Playbook>(projectPath(o) + "/playbooks?" + new URLSearchParams({ revision: String(revision) }), t, {signal}),
   preview: (t: string, o: string, item: string) =>
     commercialRequest<Playbook>(
       projectPath(o) + "/playbooks/preview",

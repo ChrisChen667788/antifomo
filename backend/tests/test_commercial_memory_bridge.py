@@ -349,7 +349,7 @@ def test_actual_intelligence_source_guard_invalidates_memory_on_revision_change(
         assert service.recall(db, scope=scope, principal=owner, query="申报条件").items == []
 
 
-def test_assessment_callback_separates_personal_project_arms_and_never_widens_project_scope(ctx):
+def test_assessment_callback_separates_personal_project_arms_and_never_widens_project_scope(ctx, monkeypatch):
     from app.models.commercial_business import CommercialAccount, CommercialOpportunity
 
     engine, runtime, scope, owner, _, _ = ctx
@@ -382,3 +382,9 @@ def test_assessment_callback_separates_personal_project_arms_and_never_widens_pr
         assert explicit_project.assessment_memory_recall(db, owner, scope.space_id, opportunity.id, "source", "memos")["items"] == []
         with pytest.raises(HTTPException):
             runtime.assessment_memory_recall(db, owner, scope.space_id, uuid4(), "source", "both")
+        from app.services.commercial_intelligence import source_guard
+        native = replace(explicit_project, source_guard=source_guard)
+        with monkeypatch.context() as guarded:
+            guarded.setattr(type(native), "service", lambda *_: pytest.fail("wrong project connector"))
+            result = native.assessment_memory_recall(db, owner, scope.space_id, opportunity.id, "source", "memos")
+            assert result["status"] == "local_only" and result["items"] == []

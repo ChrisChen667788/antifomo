@@ -10,10 +10,12 @@ from sqlalchemy import select
 from app.models.commercial_identity import CommercialCredential
 from app.models.commercial_work_record import WorkRecordRevision
 from app.models.entities import User
+from app.services import commercial_acceptance_runs as runs
 from app.services import commercial_business as business
 from app.services import commercial_r7_service as delivery
 from app.services import commercial_r8_revenue as team
 from app.services import commercial_service_queue as tickets
+from app.services import commercial_signal_evidence as files
 from app.services import commercial_work_record as records
 from app.services.commercial_identity import require_role
 from app.services.commercial_runtime import digest
@@ -30,6 +32,8 @@ ROLES = {
     "sample": REVIEWERS,
     "correct": BUILDERS,
     "retest": REVIEWERS,
+    "verify_sample": REVIEWERS,
+    "assign_verifier": BUILDERS,
     "seal": BUILDERS,
     "withdraw": BUILDERS,
     "receipt": ("sales", "sa", "delivery"),
@@ -52,6 +56,8 @@ STATES = {
     "sample": ("planned",),
     "correct": ("failed",),
     "retest": ("corrected",),
+    "verify_sample": ("verification_pending",),
+    "assign_verifier": ("verification_pending",),
     "seal": ("passed",),
     "withdraw": ("sealed", "receipt_pending"),
     "receipt": ("sealed",),
@@ -92,6 +98,13 @@ def pin_key(scope):
 def permitted(db, actor, opp, data):
     frozen, item = delivery.scope_item(db, actor, opp, data["scope"])
     demand(frozen["content_digest"] == data["scope_digest"], 409, "冻结范围已变化")
+    for packet in data["packets"]:
+        if packet.get("contents", {}).get("protocol", {}).get("poc"):
+            runs.poc_basis(db, actor, opp, packet["contents"]["protocol"])
+        if packet.get("receipt", {}).get("attachment_id"):
+            runs.check_receipt(db, actor, opp, packet, packet["receipt"], current=False)
+    if data.get("protocol", {}).get("poc"):
+        runs.poc_basis(db, actor, opp, data["protocol"])
     for watch in data["watches"]:
         pin = watch["ticket"]
         team.ticket_at(db, actor, opp, pin["id"], pin["revision"])
@@ -101,6 +114,8 @@ def permitted(db, actor, opp, data):
 def readable(db, actor, opp, row):
     item = permitted(db, actor, opp, row["data"])
     data = deepcopy(row["data"])
+    if data.get("protocol") and not data["protocol"].get("basis_digest"):
+        data["history_only"] = True
     lesson = data.get("lesson")
     if lesson and str(actor.user_id) != lesson["author"]:
         lesson.pop("rubric", None)
@@ -155,6 +170,14 @@ def board(db, actor, oid):
         "choices": scopes,
         "unmapped": [s for s in scopes if pin_key(s) not in mapped],
         "tickets": options,
+        "proposals": runs.options(db, actor, opp),
+        "needs_proposal": bool(runs.candidates(db, actor, opp)),
+        "receipt_files": [
+            {k: attachment[k] for k in ("id", "version", "filename", "sha256")}
+            for attachment in files.list_attachments(db, actor, opp.signal_id)["items"]
+        ]
+        if opp.signal_id
+        else [],
     }
 
 
@@ -286,38 +309,36 @@ def scope_commands(db, actor, opp, data, cmd, who, at):
     demand(
         all(d.get("proof") for d in data["dependencies"]), 409, "请先核实全部前置条件"
     )
-    data.update(protocol=payload(cmd), state="planned")
+    data.update(protocol=runs.bind(db, actor, opp, data, payload(cmd)), state="planned")
     return cmd.population
 
 
 def sample_commands(data, cmd, who, at):
     if cmd.action == "correct":
         data.update(
-            correction={**payload(cmd), "author": who, "at": at.isoformat()},
+            correction={
+                **payload(cmd),
+                "author": who,
+                "at": at.isoformat(),
+                "run_id": data["samples"][-1]["run_id"],
+            },
             state="corrected",
         )
         data["corrections"].append(data["correction"])
         return cmd.fix
-    if cmd.action == "retest":
-        demand(data["correction"]["author"] != who, 403, "整改人不能复测自己的修改")
-    plan = data["protocol"]
-    demand(cmd.tested == plan["sample_size"], 422, "实测数量须等于批准的样本数量")
-    ok = cmd.passed * 100 >= cmd.tested * plan["minimum_percent"]
-    data["samples"].append(
-        {
-            **payload(cmd),
-            "at": at.isoformat(),
-            "author": who,
-            "percent": round(100 * cmd.passed / cmd.tested, 2),
-            "meets": ok,
-        }
-    )
-    data["state"] = "passed" if ok else "failed"
-    return cmd.proof
+    return runs.run(data, cmd, who, at)
 
 
-def packet_commands(data, cmd, who, at):
+def packet_commands(db, actor, opp, rid, data, cmd, who, at):
     if cmd.action == "seal":
+        last = data["samples"][-1]
+        demand(
+            last.get("kind") == "verify_sample"
+            and last["meets"]
+            and last["basis_digest"] == data["protocol"]["basis_digest"],
+            409,
+            "请先独立复验同一基线",
+        )
         contents = {
             k: deepcopy(data[k])
             for k in (
@@ -332,12 +353,13 @@ def packet_commands(data, cmd, who, at):
             )
         }
         packet = {
-            "digest": digest(contents),
+            "digest": digest([str(rid), cmd.expected_revision + 1, contents]),
             "sealed_at": at.isoformat(),
             "author": who,
             "revision": cmd.expected_revision + 1,
             "contents": contents,
         }
+        packet["customer_report"] = runs.report(packet)
         data["packets"].append(packet)
         data["state"] = "sealed"
         return packet["digest"]
@@ -357,11 +379,14 @@ def packet_commands(data, cmd, who, at):
             422,
             "反馈日期须在封卷日至今天之间",
         )
+        runs.check_receipt(db, actor, opp, packet, payload(cmd), current=True)
         packet["receipt"] = {**payload(cmd), "author": who}
         data["state"] = "receipt_pending"
         return cmd.locator
     receipt = packet["receipt"]
     demand(receipt["author"] != who, 403, "请由另一位成员核对回执")
+    demand(cmd.packet_digest == packet["digest"], 409, "请核对本版封卷摘要")
+    runs.check_receipt(db, actor, opp, packet, receipt, current=True)
     demand(receipt["file_hash"] == cmd.file_hash, 422, "所选回执与登记文件指纹不符")
     receipt["checked"] = {"reviewer": who, "finding": cmd.finding, "at": at.isoformat()}
     data["state"] = "receipt_checked" if receipt["decision"] == "accepted" else "failed"
@@ -475,6 +500,8 @@ def lesson_commands(data, cmd, who, at):
             "metric": data["outcome"]["metric"],
         }
         return cmd.question
+    if data.get("protocol") and not data["protocol"].get("basis_digest"):
+        data["history_only"] = True
     lesson = data.get("lesson")
     demand(lesson, 409, "尚无案例")
     if cmd.action == "answer":
@@ -517,6 +544,8 @@ def update(db, actor, oid, rid, cmd):
         data = deepcopy(old)
         at = stamp()
         demand(data["state"] in STATES[cmd.action], 409, "当前批次阶段不支持此操作")
+        if cmd.action != "withdraw":
+            runs.live(db, actor, opp, data)
         if cmd.action in (
             "dependency",
             "reassign_dependency",
@@ -524,10 +553,12 @@ def update(db, actor, oid, rid, cmd):
             "protocol",
         ):
             note = scope_commands(db, actor, opp, data, cmd, who, at)
-        elif cmd.action in ("sample", "correct", "retest"):
+        elif cmd.action == "assign_verifier":
+            note = runs.assign(db, actor, opp, data, cmd, who, at)
+        elif cmd.action in ("sample", "correct", "retest", "verify_sample"):
             note = sample_commands(data, cmd, who, at)
         elif cmd.action in ("seal", "withdraw", "receipt", "verify_receipt"):
-            note = packet_commands(data, cmd, who, at)
+            note = packet_commands(db, actor, opp, rid, data, cmd, who, at)
         elif cmd.action in ("drill", "takeover", "watch", "reply"):
             note = operations(db, actor, opp, data, cmd, who, at)
         elif cmd.action in ("outcome", "review_outcome"):

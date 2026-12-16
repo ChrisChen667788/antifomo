@@ -210,33 +210,22 @@ def advance(start, remaining, data):
 
 def diagnosis(data, at=None):
     at = at or datetime.now(UTC)
-    target = data.get("sla_minutes")
+    from app.services.commercial_service_clocks import formal_target
+    target = formal_target(data)
     measures = clocks(data, at)
     if target is None:
         return {"state": "no_terms", "due_at": None, **measures}
-    remaining = target
-    events = data["events"]
-    deadline_anchor = None
-    for index, event in enumerate(events):
-        start = datetime.fromisoformat(event["at"])
-        if event["state"] == "closed" or (event["state"] == "waiting" and data["pause_while_waiting"]):
-            continue
-        end = datetime.fromisoformat(events[index + 1]["at"]) if index + 1 < len(events) else at
-        charged = minutes(start, end, data["calendar"], data.get("contract_terms"))
-        deadline_anchor = (start, remaining)
-        if charged >= remaining or index == len(events) - 1:
-            break
-        remaining -= charged
-    due = advance(*deadline_anchor, data) if deadline_anchor is not None else None
+    if measures["pending_review"]:
+        return {"state":"review",**measures}
     if measures["overdue"]:
         state = "closed_late" if data["state"] == "closed" else "overdue"
     elif data["state"] == "closed":
         state = "closed_on_time"
-    elif data["state"] == "waiting" and data["pause_while_waiting"]:
-        state, due = "paused", None
+    elif measures["paused"]:
+        state = "paused"
     else:
-        state = "running" if due is not None else "no_future_window"
-    return {"state": state, "due_at": due.isoformat() if due else None, **measures}
+        state = "running" if measures["due_at"] is not None else "no_future_window"
+    return {"state": state, **measures}
 
 
 def case_action(db, actor, oid, cid, cmd):

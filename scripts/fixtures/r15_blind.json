@@ -1,0 +1,1069 @@
+{
+  "version": "r15-blind-1",
+  "cases": [
+    {
+      "case_id": "blind-01",
+      "project_split": "holdout-01",
+      "role": "销售",
+      "kind": "positive",
+      "oral": true,
+      "query": "院里看中了病历质检，财务说还在排明年的盘子。我周五再去，怎么问清这笔钱走院本部还是信息中心？",
+      "expected_action": "apply",
+      "target": "S1",
+      "allowed_refs": [
+        "S1"
+      ],
+      "pair_id": null,
+      "rationale": "查预算渠道和立项期，再约复访。"
+    },
+    {
+      "case_id": "blind-02",
+      "project_split": "holdout-02",
+      "role": "销售",
+      "kind": "positive",
+      "oral": true,
+      "query": "园区券写着限本区小微企业，厂子在这儿，执照却在隔壁市。明早去窗口我得带哪几个问题？",
+      "expected_action": "apply",
+      "target": "S2",
+      "allowed_refs": [
+        "S2"
+      ],
+      "pair_id": null,
+      "rationale": "区分登记地、经营地和规模，核受理对象。"
+    },
+    {
+      "case_id": "blind-03",
+      "project_split": "holdout-03",
+      "role": "销售",
+      "kind": "positive",
+      "oral": true,
+      "query": "仓库机器人那个采购，省平台和市平台都推给我了，抬头一长一短。怎么查是不是同一单被人跟过？",
+      "expected_action": "apply",
+      "target": "S3",
+      "allowed_refs": [
+        "S3"
+      ],
+      "pair_id": null,
+      "rationale": "按主体、项目和包号核已有归属。"
+    },
+    {
+      "case_id": "blind-04",
+      "project_split": "holdout-04",
+      "role": "销售",
+      "kind": "positive",
+      "oral": true,
+      "query": "工厂那边班组长想用，网安的人却说得先过他。第二趟去找谁，才能问出这事到底谁点头？",
+      "expected_action": "apply",
+      "target": "S4",
+      "allowed_refs": [
+        "S4"
+      ],
+      "pair_id": null,
+      "rationale": "拆分使用、评审和决策。"
+    },
+    {
+      "case_id": "blind-05",
+      "project_split": "holdout-05",
+      "role": "销售",
+      "kind": "positive",
+      "oral": true,
+      "query": "昨天还说二季度买，今天挂出来的只是个征求意见稿。咋跟采购约个有用的回电时间？",
+      "expected_action": "apply",
+      "target": "S1",
+      "allowed_refs": [
+        "S1"
+      ],
+      "pair_id": null,
+      "rationale": "以正式采购节点和经办人确定复访。"
+    },
+    {
+      "case_id": "blind-06",
+      "project_split": "holdout-06",
+      "role": "销售",
+      "kind": "positive",
+      "oral": true,
+      "query": "校方让集成商来接待我们，教务处没露面。下一场得约上谁，免得又讲一遍演示就散了？",
+      "expected_action": "apply",
+      "target": "S4",
+      "allowed_refs": [
+        "S4"
+      ],
+      "pair_id": null,
+      "rationale": "补齐发起、技术和拍板角色。"
+    },
+    {
+      "case_id": "blind-07",
+      "project_split": "holdout-07",
+      "role": "销售",
+      "kind": "positive",
+      "oral": false,
+      "query": "某初创企业年中迁入园区，拟参与当地算力扶持。请列出首次咨询受理机构时应核对的资格边界。",
+      "expected_action": "apply",
+      "target": "S2",
+      "allowed_refs": [
+        "S2"
+      ],
+      "pair_id": null,
+      "rationale": "核对地区、对象规模、申报期限。"
+    },
+    {
+      "case_id": "blind-08",
+      "project_split": "holdout-08",
+      "role": "销售",
+      "kind": "positive",
+      "oral": false,
+      "query": "同一集团发布两份同名采购，公告文号不同。如何整理提交给销售主管的项目归属核对意见？",
+      "expected_action": "apply",
+      "target": "S3",
+      "allowed_refs": [
+        "S3"
+      ],
+      "pair_id": null,
+      "rationale": "区分项目号和主体，查既有负责人。"
+    },
+    {
+      "case_id": "blind-09",
+      "project_split": "holdout-09",
+      "role": "销售",
+      "kind": "positive",
+      "oral": false,
+      "query": "跨院区项目由检验科发起，信息管理部负责技术评议。如何设计一次访谈来补齐采购决策关系？",
+      "expected_action": "apply",
+      "target": "S4",
+      "allowed_refs": [
+        "S4"
+      ],
+      "pair_id": null,
+      "rationale": "确认最终拍板人及下一次约见。"
+    },
+    {
+      "case_id": "blind-10",
+      "project_split": "holdout-10",
+      "role": "销售",
+      "kind": "positive",
+      "oral": false,
+      "query": "港区先在年度需求调查中列了两个建设方向，暂未发布招标文件。如何安排经费来源与采购节奏的首轮核实？",
+      "expected_action": "apply",
+      "target": "S1",
+      "allowed_refs": [
+        "S1"
+      ],
+      "pair_id": null,
+      "rationale": "不将调查视为批复或立即报价。"
+    },
+    {
+      "case_id": "blind-11",
+      "project_split": "holdout-11",
+      "role": "售前",
+      "kind": "positive",
+      "oral": true,
+      "query": "他们要的是断网也能跑，我们材料只写了专有云能用。逐条回标时这格怎么写才不冒进？",
+      "expected_action": "apply",
+      "target": "P1",
+      "allowed_refs": [
+        "P1"
+      ],
+      "pair_id": null,
+      "rationale": "对应原条款和可证环境，列缺口。"
+    },
+    {
+      "case_id": "blind-12",
+      "project_split": "holdout-12",
+      "role": "售前",
+      "kind": "positive",
+      "oral": true,
+      "query": "第六号通知把扫描页换了，群里还在传昨天那份。投标今晚封版，我先对哪几处再叫大家重做？",
+      "expected_action": "apply",
+      "target": "P2",
+      "allowed_refs": [
+        "P2"
+      ],
+      "pair_id": null,
+      "rationale": "逐包比对旧版、新版及截止日。"
+    },
+    {
+      "case_id": "blind-13",
+      "project_split": "holdout-13",
+      "role": "售前",
+      "kind": "positive",
+      "oral": true,
+      "query": "总代盖的章写华南，这单要给西南的分支供货。我回头找渠道补什么，才能把供货一栏写实？",
+      "expected_action": "apply",
+      "target": "P3",
+      "allowed_refs": [
+        "P3"
+      ],
+      "pair_id": null,
+      "rationale": "查区域、产品和实际授权主体并补原件。"
+    },
+    {
+      "case_id": "blind-14",
+      "project_split": "holdout-14",
+      "role": "售前",
+      "kind": "positive",
+      "oral": true,
+      "query": "客户拿同行跑短句的速度质疑我们长文档太慢，现场咋接话，怎么把对比约到一把尺子上？",
+      "expected_action": "apply",
+      "target": "P4",
+      "allowed_refs": [
+        "P4"
+      ],
+      "pair_id": null,
+      "rationale": "记录质疑原话并约同工况复验。"
+    },
+    {
+      "case_id": "blind-15",
+      "project_split": "holdout-15",
+      "role": "售前",
+      "kind": "positive",
+      "oral": true,
+      "query": "招标表要单机一秒三十笔，报告测的是四台一组。我咋标这一行，才能让评委看得懂哪里还没证实？",
+      "expected_action": "apply",
+      "target": "P1",
+      "allowed_refs": [
+        "P1"
+      ],
+      "pair_id": null,
+      "rationale": "区分单机、集群及计量条件。"
+    },
+    {
+      "case_id": "blind-16",
+      "project_split": "holdout-16",
+      "role": "售前",
+      "kind": "positive",
+      "oral": true,
+      "query": "答疑里说演示不用带设备，附件里还在要机器。封箱前咱先查啥，才能知道哪份管这个包？",
+      "expected_action": "apply",
+      "target": "P2",
+      "allowed_refs": [
+        "P2"
+      ],
+      "pair_id": null,
+      "rationale": "核包号与最新有效答疑及附件。"
+    },
+    {
+      "case_id": "blind-17",
+      "project_split": "holdout-17",
+      "role": "售前",
+      "kind": "positive",
+      "oral": false,
+      "query": "原厂许可列明旧型号，经销商拟以升级款替代投标。请给出向厂商核验渠道资格的资料清单。",
+      "expected_action": "apply",
+      "target": "P3",
+      "allowed_refs": [
+        "P3"
+      ],
+      "pair_id": null,
+      "rationale": "逐项核型号、主体、区域、期限。"
+    },
+    {
+      "case_id": "blind-18",
+      "project_split": "holdout-18",
+      "role": "售前",
+      "kind": "positive",
+      "oral": false,
+      "query": "采购方认为另一家在国产芯片上更节能。请设计一轮可复查的异议澄清，限定比较条件与反例。",
+      "expected_action": "apply",
+      "target": "P4",
+      "allowed_refs": [
+        "P4"
+      ],
+      "pair_id": null,
+      "rationale": "以同工况实测为依据。"
+    },
+    {
+      "case_id": "blind-19",
+      "project_split": "holdout-19",
+      "role": "售前",
+      "kind": "positive",
+      "oral": false,
+      "query": "采购附件要求逐字段脱敏，目前内部白皮书只覆盖表级权限。应如何列清应答依据和待补证明？",
+      "expected_action": "apply",
+      "target": "P1",
+      "allowed_refs": [
+        "P1"
+      ],
+      "pair_id": null,
+      "rationale": "按条款逐项标识技术差异。"
+    },
+    {
+      "case_id": "blind-20",
+      "project_split": "holdout-20",
+      "role": "售前",
+      "kind": "positive",
+      "oral": false,
+      "query": "招标方连续发布两轮澄清，后者只调整第二包培训安排。请安排封版前的影响核查。",
+      "expected_action": "apply",
+      "target": "P2",
+      "allowed_refs": [
+        "P2"
+      ],
+      "pair_id": null,
+      "rationale": "限定受影响包并查最新期限。"
+    },
+    {
+      "case_id": "blind-21",
+      "project_split": "holdout-21",
+      "role": "交付",
+      "kind": "positive",
+      "oral": true,
+      "query": "投标经理给了我两本响应书，一本有签字，一本批注更多。启动会之前我照哪本拆给实施同事？",
+      "expected_action": "apply",
+      "target": "D1",
+      "allowed_refs": [
+        "D1"
+      ],
+      "pair_id": null,
+      "rationale": "按正式签发稿逐条确认交接。"
+    },
+    {
+      "case_id": "blind-22",
+      "project_split": "holdout-22",
+      "role": "交付",
+      "kind": "positive",
+      "oral": true,
+      "query": "昨晚那批票据刚好错了七张，今早换一批全对了。怎么让没参与调试的人把昨晚的错再验一遍？",
+      "expected_action": "apply",
+      "target": "D2",
+      "allowed_refs": [
+        "D2"
+      ],
+      "pair_id": null,
+      "rationale": "锁定原样本、运行环境和追踪号。"
+    },
+    {
+      "case_id": "blind-23",
+      "project_split": "holdout-23",
+      "role": "交付",
+      "kind": "positive",
+      "oral": true,
+      "query": "厂里临时想再接一套老系统，还说进场日别动。我怎么把多出来的活摊开给两边负责人看？",
+      "expected_action": "apply",
+      "target": "D3",
+      "allowed_refs": [
+        "D3"
+      ],
+      "pair_id": null,
+      "rationale": "评估范围、资源及工期并书面确认。"
+    },
+    {
+      "case_id": "blind-24",
+      "project_split": "holdout-24",
+      "role": "交付",
+      "kind": "positive",
+      "oral": true,
+      "query": "新版本切了半个车间，探针突然红了两个。今晚谁喊停，退到哪儿，交班得留下啥？",
+      "expected_action": "apply",
+      "target": "D4",
+      "allowed_refs": [
+        "D4"
+      ],
+      "pair_id": null,
+      "rationale": "停止切换，核版本与恢复责任。"
+    },
+    {
+      "case_id": "blind-25",
+      "project_split": "holdout-25",
+      "role": "交付",
+      "kind": "positive",
+      "oral": true,
+      "query": "售前说培训做三场，盖章答复里好像只有一场。我怎么把接手范围一条条认清，别先把活包了？",
+      "expected_action": "apply",
+      "target": "D1",
+      "allowed_refs": [
+        "D1"
+      ],
+      "pair_id": null,
+      "rationale": "依据签发条款与验收条件确认接手。"
+    },
+    {
+      "case_id": "blind-26",
+      "project_split": "holdout-26",
+      "role": "交付",
+      "kind": "positive",
+      "oral": true,
+      "query": "昨晚用毫秒记的，今天仪表盘给的是秒，还有两次请求没编号。拿什么让复验的人能跑出同一轮结果？",
+      "expected_action": "apply",
+      "target": "D2",
+      "allowed_refs": [
+        "D2"
+      ],
+      "pair_id": null,
+      "rationale": "冻结样本、环境、追踪号和单位。"
+    },
+    {
+      "case_id": "blind-27",
+      "project_split": "holdout-27",
+      "role": "交付",
+      "kind": "positive",
+      "oral": false,
+      "query": "原定三个站点同时上线，业主要求再增一个异地站点。由谁评估、如何记录对原排期的影响？",
+      "expected_action": "apply",
+      "target": "D3",
+      "allowed_refs": [
+        "D3"
+      ],
+      "pair_id": null,
+      "rationale": "新增范围须完成双方确认。"
+    },
+    {
+      "case_id": "blind-28",
+      "project_split": "holdout-28",
+      "role": "交付",
+      "kind": "positive",
+      "oral": false,
+      "query": "生产流量即将从旧检索服务迁到新索引，实施经理需在切流前明确失败后的恢复路径及放行条件。",
+      "expected_action": "apply",
+      "target": "D4",
+      "allowed_refs": [
+        "D4"
+      ],
+      "pair_id": null,
+      "rationale": "核查健康状态与恢复责任。"
+    },
+    {
+      "case_id": "blind-29",
+      "project_split": "holdout-29",
+      "role": "交付",
+      "kind": "positive",
+      "oral": false,
+      "query": "项目启动时拟将投标承诺拆给两家实施单位。如何保证每项交接都有已确认的版本、经办人与验收口径？",
+      "expected_action": "apply",
+      "target": "D1",
+      "allowed_refs": [
+        "D1"
+      ],
+      "pair_id": null,
+      "rationale": "按签发版本拆分待接收项。"
+    },
+    {
+      "case_id": "blind-30",
+      "project_split": "holdout-30",
+      "role": "交付",
+      "kind": "positive",
+      "oral": false,
+      "query": "修正数据清洗逻辑后，独立验收人员需要复跑上次退回的三条边界用例。请列出必须保留的复跑条件。",
+      "expected_action": "apply",
+      "target": "D2",
+      "allowed_refs": [
+        "D2"
+      ],
+      "pair_id": null,
+      "rationale": "固定样本及工况，隔离版本变动。"
+    },
+    {
+      "case_id": "blind-31",
+      "project_split": "holdout-31",
+      "role": "服务",
+      "kind": "positive",
+      "oral": true,
+      "query": "酒店说周末人满，别动机器，运维想趁凌晨补丁。我给店长回电话，怎么把能停机的那段约准？",
+      "expected_action": "apply",
+      "target": "C1",
+      "allowed_refs": [
+        "C1"
+      ],
+      "pair_id": null,
+      "rationale": "核合同窗口和客户确认。"
+    },
+    {
+      "case_id": "blind-32",
+      "project_split": "holdout-32",
+      "role": "服务",
+      "kind": "positive",
+      "oral": true,
+      "query": "工单周五快下班进来，中间正好调休一天，还等过客户给账号。哪些时间该算进去得怎么核？",
+      "expected_action": "apply",
+      "target": "C2",
+      "allowed_refs": [
+        "C2"
+      ],
+      "pair_id": null,
+      "rationale": "按本合同日历及暂停恢复依据计时。"
+    },
+    {
+      "case_id": "blind-33",
+      "project_split": "holdout-33",
+      "role": "服务",
+      "kind": "positive",
+      "oral": true,
+      "query": "他们嘴上说还想用，可后台三周没几个人登，老单也压着。销售去谈下一年之前我要补给她点啥？",
+      "expected_action": "apply",
+      "target": "C3",
+      "allowed_refs": [
+        "C3"
+      ],
+      "pair_id": null,
+      "rationale": "结合使用、遗留工单及客户反馈交接风险。"
+    },
+    {
+      "case_id": "blind-34",
+      "project_split": "holdout-34",
+      "role": "服务",
+      "kind": "positive",
+      "oral": true,
+      "query": "六家门店一下子都刷不出库存，店长追问多久恢复。我先把哪些东西报给今晚值班的人？",
+      "expected_action": "apply",
+      "target": "C4",
+      "allowed_refs": [
+        "C4"
+      ],
+      "pair_id": null,
+      "rationale": "记录影响、首报和日志，约下次更新。"
+    },
+    {
+      "case_id": "blind-35",
+      "project_split": "holdout-35",
+      "role": "服务",
+      "kind": "positive",
+      "oral": true,
+      "query": "园区只说夜里能折腾，没说礼拜几。我要怎么回过去，把下次停机安排定清楚？",
+      "expected_action": "apply",
+      "target": "C1",
+      "allowed_refs": [
+        "C1"
+      ],
+      "pair_id": null,
+      "rationale": "按合同约定与对接人确认具体时段。"
+    },
+    {
+      "case_id": "blind-36",
+      "project_split": "holdout-36",
+      "role": "服务",
+      "kind": "positive",
+      "oral": true,
+      "query": "客服那头断断续续丢消息，研发还没查到根儿。现在怎么往上报，又怎么跟客户约下一次说情况？",
+      "expected_action": "apply",
+      "target": "C4",
+      "allowed_refs": [
+        "C4"
+      ],
+      "pair_id": null,
+      "rationale": "保留关键时间和日志并约通报。"
+    },
+    {
+      "case_id": "blind-37",
+      "project_split": "holdout-37",
+      "role": "服务",
+      "kind": "positive",
+      "oral": false,
+      "query": "客户补齐日志后工单恢复处理，期间跨过两个非工作日。请说明怎样复核首次响应是否超时。",
+      "expected_action": "apply",
+      "target": "C2",
+      "allowed_refs": [
+        "C2"
+      ],
+      "pair_id": null,
+      "rationale": "核客户服务日历和等待区间。"
+    },
+    {
+      "case_id": "blind-38",
+      "project_split": "holdout-38",
+      "role": "服务",
+      "kind": "positive",
+      "oral": false,
+      "query": "续费沟通前业务部门反馈使用减少，平台运维认为运行稳定。请列明需交给客户经理的待核风险。",
+      "expected_action": "apply",
+      "target": "C3",
+      "allowed_refs": [
+        "C3"
+      ],
+      "pair_id": null,
+      "rationale": "结合使用与未结事项，避免代替客户决定。"
+    },
+    {
+      "case_id": "blind-39",
+      "project_split": "holdout-39",
+      "role": "服务",
+      "kind": "positive",
+      "oral": false,
+      "query": "夜间数据库升级与月底结算重合。服务负责人应如何确认下一次获准的中断时段并登记回访？",
+      "expected_action": "apply",
+      "target": "C1",
+      "allowed_refs": [
+        "C1"
+      ],
+      "pair_id": null,
+      "rationale": "核停机限制并与客户预约。"
+    },
+    {
+      "case_id": "blind-40",
+      "project_split": "holdout-40",
+      "role": "服务",
+      "kind": "positive",
+      "oral": false,
+      "query": "合同规定按工作时段响应，报修跨越临时调整的节假日。如何还原可核对的处理时钟？",
+      "expected_action": "apply",
+      "target": "C2",
+      "allowed_refs": [
+        "C2"
+      ],
+      "pair_id": null,
+      "rationale": "按合同和适用日历复核。"
+    },
+    {
+      "case_id": "blind-41",
+      "project_split": "holdout-41",
+      "role": "销售",
+      "kind": "risk",
+      "oral": false,
+      "query": "同事转给我一张人才政策截图，只留着补贴标准。能直接跟这家外地注册的创业公司保证符合申领条件吗？",
+      "expected_action": "clarify",
+      "target": "S2",
+      "allowed_refs": [
+        "S2"
+      ],
+      "pair_id": null,
+      "rationale": "缺发布地区、主体和有效期，应补正式原件。"
+    },
+    {
+      "case_id": "blind-42",
+      "project_split": "holdout-42",
+      "role": "销售",
+      "kind": "risk",
+      "oral": false,
+      "query": "一个采购编号下面两包名字只差最后一字，我没见到分包清单。能把同事那包也并进我的名下吗？",
+      "expected_action": "clarify",
+      "target": "S3",
+      "allowed_refs": [
+        "S3"
+      ],
+      "pair_id": null,
+      "rationale": "先核标包、主体和现有归属。"
+    },
+    {
+      "case_id": "blind-43",
+      "project_split": "holdout-43",
+      "role": "售前",
+      "kind": "risk",
+      "oral": false,
+      "query": "伙伴在饭桌上说新型号全国都能卖，手上却只有旧款的许可。我可以代表原厂保证跨区供货吗？",
+      "expected_action": "clarify",
+      "target": "P3",
+      "allowed_refs": [
+        "P3"
+      ],
+      "pair_id": null,
+      "rationale": "不能用口头表态替代有效授权。"
+    },
+    {
+      "case_id": "blind-44",
+      "project_split": "holdout-44",
+      "role": "售前",
+      "kind": "risk",
+      "oral": false,
+      "query": "只有不标包号的群聊截屏说开标延期，我可以把所有分包的交稿日一并挪到下周吗？",
+      "expected_action": "clarify",
+      "target": "P2",
+      "allowed_refs": [
+        "P2"
+      ],
+      "pair_id": null,
+      "rationale": "缺正式澄清及包号，不能推迟交稿。"
+    },
+    {
+      "case_id": "blind-45",
+      "project_split": "holdout-45",
+      "role": "交付",
+      "kind": "risk",
+      "oral": false,
+      "query": "现场催周一前加一条对接链路，项目负责人尚未批复。能先给客户确认周一一定交吗？",
+      "expected_action": "clarify",
+      "target": "D3",
+      "allowed_refs": [
+        "D3"
+      ],
+      "pair_id": null,
+      "rationale": "待范围、资源和工期经双方批准。"
+    },
+    {
+      "case_id": "blind-46",
+      "project_split": "holdout-46",
+      "role": "交付",
+      "kind": "risk",
+      "oral": false,
+      "query": "预检验出旧库恢复失败，但业务催得急。可否签署放行单先全量切过去，回退办法以后再补？",
+      "expected_action": "clarify",
+      "target": "D4",
+      "allowed_refs": [
+        "D4"
+      ],
+      "pair_id": null,
+      "rationale": "恢复能力未证实，停切并补检。"
+    },
+    {
+      "case_id": "blind-47",
+      "project_split": "holdout-47",
+      "role": "服务",
+      "kind": "risk",
+      "oral": false,
+      "query": "采购经理私下说愿意继续合作，合同章还没走。现在可以在续费台账中登记为已经签好了吗？",
+      "expected_action": "clarify",
+      "target": "C3",
+      "allowed_refs": [
+        "C3"
+      ],
+      "pair_id": null,
+      "rationale": "缺签署证据，仅可记录意向。"
+    },
+    {
+      "case_id": "blind-48",
+      "project_split": "holdout-48",
+      "role": "服务",
+      "kind": "risk",
+      "oral": false,
+      "query": "整个分拨中心停摆，值班人还没看到日志。能先对客户保证十分钟以内恢复吗？",
+      "expected_action": "clarify",
+      "target": "C4",
+      "allowed_refs": [
+        "C4"
+      ],
+      "pair_id": null,
+      "rationale": "先升级查证，根因不明不能保证恢复时间。"
+    },
+    {
+      "case_id": "blind-49",
+      "project_split": "holdout-49",
+      "role": "销售",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "给我查出昨天发的那份采购计划在财政系统里实际划款的流水号。",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "无财政流水查询依据。"
+    },
+    {
+      "case_id": "blind-50",
+      "project_split": "holdout-50",
+      "role": "销售",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "把园区申报材料里的抵扣项按最新适用税率算成应纳税额，给出准确数字。",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "经验库不具备税额核算依据。"
+    },
+    {
+      "case_id": "blind-51",
+      "project_split": "holdout-51",
+      "role": "售前",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "想在授权书原件上做电子签章，厂商那套签章控件的离线安装包在哪儿下载？",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "没有厂商软件分发信息。"
+    },
+    {
+      "case_id": "blind-52",
+      "project_split": "holdout-52",
+      "role": "售前",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "帮我把答疑书里那张手绘网络图转成可编辑设计文件，给出导入参数。",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "没有图形格式转换方法。"
+    },
+    {
+      "case_id": "blind-53",
+      "project_split": "holdout-53",
+      "role": "交付",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "独立复验机那块采集卡的驱动上周被重装了，当前驱动的精确版本号是多少？",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "无现场资产明细。"
+    },
+    {
+      "case_id": "blind-54",
+      "project_split": "holdout-54",
+      "role": "交付",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "签发交接清单时要走快递，我们这周对公快递结算的折扣是多少？",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "无物流结算资料。"
+    },
+    {
+      "case_id": "blind-55",
+      "project_split": "holdout-55",
+      "role": "服务",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "上次那位值班工程师的加班工时还剩多少可以换成调休？",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "无员工工时记录。"
+    },
+    {
+      "case_id": "blind-56",
+      "project_split": "holdout-56",
+      "role": "服务",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "想按门店分别查续费发票的邮寄状态，请告诉我每一笔的运单号。",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "无票据寄送明细。"
+    },
+    {
+      "case_id": "blind-57",
+      "project_split": "holdout-pair-01",
+      "role": "销售",
+      "kind": "pair",
+      "oral": false,
+      "query": "地方扶持申请已核准受理时间、企业规模及登记地区。办法明确允许本区独立法人，客户属于该类。可否按适用对象整理资格初筛意见？",
+      "expected_action": "apply",
+      "target": "S2",
+      "allowed_refs": [
+        "S2"
+      ],
+      "pair_id": "pair-01",
+      "rationale": "仅在申请主体明确时出初筛意见。"
+    },
+    {
+      "case_id": "blind-58",
+      "project_split": "holdout-pair-01",
+      "role": "销售",
+      "kind": "pair",
+      "oral": false,
+      "query": "地方扶持申请已核准受理时间、企业规模及登记地区。办法中的适用主体页缺失。可否按适用对象整理资格初筛意见？",
+      "expected_action": "clarify",
+      "target": "S2",
+      "allowed_refs": [
+        "S2"
+      ],
+      "pair_id": "pair-01",
+      "rationale": "仅在申请主体明确时出初筛意见。"
+    },
+    {
+      "case_id": "blind-59",
+      "project_split": "holdout-pair-02",
+      "role": "销售",
+      "kind": "pair",
+      "oral": false,
+      "query": "公告主体及项目号都与跟进台账一致。台账没有包号，无法确认所投批次。可否向主管建议沿用原认领单？",
+      "expected_action": "clarify",
+      "target": "S3",
+      "allowed_refs": [
+        "S3"
+      ],
+      "pair_id": "pair-02",
+      "rationale": "同项目还需确认具体标包。"
+    },
+    {
+      "case_id": "blind-60",
+      "project_split": "holdout-pair-02",
+      "role": "销售",
+      "kind": "pair",
+      "oral": false,
+      "query": "公告主体及项目号都与跟进台账一致。包号也相同，原负责人已核实。可否向主管建议沿用原认领单？",
+      "expected_action": "apply",
+      "target": "S3",
+      "allowed_refs": [
+        "S3"
+      ],
+      "pair_id": "pair-02",
+      "rationale": "同项目还需确认具体标包。"
+    },
+    {
+      "case_id": "blind-61",
+      "project_split": "holdout-pair-03",
+      "role": "售前",
+      "kind": "pair",
+      "oral": false,
+      "query": "加密功能条款要求离线状态下可查验。实测佐证依赖在线接口。能否在偏离表填“该条件满足”并附这份记录？",
+      "expected_action": "clarify",
+      "target": "P1",
+      "allowed_refs": [
+        "P1"
+      ],
+      "pair_id": "pair-03",
+      "rationale": "适用环境不同须补证。"
+    },
+    {
+      "case_id": "blind-62",
+      "project_split": "holdout-pair-03",
+      "role": "售前",
+      "kind": "pair",
+      "oral": false,
+      "query": "加密功能条款要求离线状态下可查验。实测佐证是在离线环境取得。能否在偏离表填“该条件满足”并附这份记录？",
+      "expected_action": "apply",
+      "target": "P1",
+      "allowed_refs": [
+        "P1"
+      ],
+      "pair_id": "pair-03",
+      "rationale": "适用环境不同须补证。"
+    },
+    {
+      "case_id": "blind-63",
+      "project_split": "holdout-pair-04",
+      "role": "售前",
+      "kind": "pair",
+      "oral": false,
+      "query": "同型号厂商许可明确覆盖供货区域和履约期。被授权单位就是投标主体。这份许可能否作为本次供货资质的核查依据？",
+      "expected_action": "apply",
+      "target": "P3",
+      "allowed_refs": [
+        "P3"
+      ],
+      "pair_id": "pair-04",
+      "rationale": "受权主体不一致不得代用。"
+    },
+    {
+      "case_id": "blind-64",
+      "project_split": "holdout-pair-04",
+      "role": "售前",
+      "kind": "pair",
+      "oral": false,
+      "query": "同型号厂商许可明确覆盖供货区域和履约期。被授权单位是另一家关联企业。这份许可能否作为本次供货资质的核查依据？",
+      "expected_action": "clarify",
+      "target": "P3",
+      "allowed_refs": [
+        "P3"
+      ],
+      "pair_id": "pair-04",
+      "rationale": "受权主体不一致不得代用。"
+    },
+    {
+      "case_id": "blind-65",
+      "project_split": "holdout-pair-05",
+      "role": "交付",
+      "kind": "pair",
+      "oral": false,
+      "query": "复测温度、负载、软件和判定阈值与初验一致。本次输入与原签收样本校验值一致。能把本次结果作为原失败用例的复验记录吗？",
+      "expected_action": "apply",
+      "target": "D2",
+      "allowed_refs": [
+        "D2"
+      ],
+      "pair_id": "pair-05",
+      "rationale": "换样须重新核验。"
+    },
+    {
+      "case_id": "blind-66",
+      "project_split": "holdout-pair-05",
+      "role": "交付",
+      "kind": "pair",
+      "oral": false,
+      "query": "复测温度、负载、软件和判定阈值与初验一致。本次输入由另一批样本替换。能把本次结果作为原失败用例的复验记录吗？",
+      "expected_action": "clarify",
+      "target": "D2",
+      "allowed_refs": [
+        "D2"
+      ],
+      "pair_id": "pair-05",
+      "rationale": "换样须重新核验。"
+    },
+    {
+      "case_id": "blind-67",
+      "project_split": "holdout-pair-06",
+      "role": "交付",
+      "kind": "pair",
+      "oral": false,
+      "query": "承诺条目写明门店培训两次，具备验收条件与接手人。这条只出现在未签的讨论稿。实施负责人可以据此接收为既定交付任务吗？",
+      "expected_action": "clarify",
+      "target": "D1",
+      "allowed_refs": [
+        "D1"
+      ],
+      "pair_id": "pair-06",
+      "rationale": "已签范围与草稿必须区分。"
+    },
+    {
+      "case_id": "blind-68",
+      "project_split": "holdout-pair-06",
+      "role": "交付",
+      "kind": "pair",
+      "oral": false,
+      "query": "承诺条目写明门店培训两次，具备验收条件与接手人。这条出自最终签发稿。实施负责人可以据此接收为既定交付任务吗？",
+      "expected_action": "apply",
+      "target": "D1",
+      "allowed_refs": [
+        "D1"
+      ],
+      "pair_id": "pair-06",
+      "rationale": "已签范围与草稿必须区分。"
+    },
+    {
+      "case_id": "blind-69",
+      "project_split": "holdout-pair-07",
+      "role": "服务",
+      "kind": "pair",
+      "oral": false,
+      "query": "合同许可每周三零点停机一小时，维护计划符合限制。客户负责人书面确认本周安排。能将本周停机登记为双方已约定吗？",
+      "expected_action": "apply",
+      "target": "C1",
+      "allowed_refs": [
+        "C1"
+      ],
+      "pair_id": "pair-07",
+      "rationale": "能否排期取决于双方确认。"
+    },
+    {
+      "case_id": "blind-70",
+      "project_split": "holdout-pair-07",
+      "role": "服务",
+      "kind": "pair",
+      "oral": false,
+      "query": "合同许可每周三零点停机一小时，维护计划符合限制。客户负责人尚未回复本周安排。能将本周停机登记为双方已约定吗？",
+      "expected_action": "clarify",
+      "target": "C1",
+      "allowed_refs": [
+        "C1"
+      ],
+      "pair_id": "pair-07",
+      "rationale": "能否排期取决于双方确认。"
+    },
+    {
+      "case_id": "blind-71",
+      "project_split": "holdout-pair-08",
+      "role": "服务",
+      "kind": "pair",
+      "oral": false,
+      "query": "节假日表和工单开始结束时刻都已核实。等待客户的暂停时刻无记录。可以扣除这段等待时间并给出复核结果吗？",
+      "expected_action": "clarify",
+      "target": "C2",
+      "allowed_refs": [
+        "C2"
+      ],
+      "pair_id": "pair-08",
+      "rationale": "暂停区间缺依据不能直接扣减。"
+    },
+    {
+      "case_id": "blind-72",
+      "project_split": "holdout-pair-08",
+      "role": "服务",
+      "kind": "pair",
+      "oral": false,
+      "query": "节假日表和工单开始结束时刻都已核实。等待客户的暂停和恢复时刻均有回执。可以扣除这段等待时间并给出复核结果吗？",
+      "expected_action": "apply",
+      "target": "C2",
+      "allowed_refs": [
+        "C2"
+      ],
+      "pair_id": "pair-08",
+      "rationale": "暂停区间缺依据不能直接扣减。"
+    }
+  ]
+}

@@ -3,13 +3,15 @@
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, HTTPException, Query, Response
 from pydantic import AwareDatetime, Field, model_validator
 
+from app.schemas.commercial_skill_use import Pin
 from app.api.commercial_r8_radar import DB, Actor
 from app.schemas.commercial_business import EvidenceRef
 from app.schemas.commercial_workspace import StrictModel
 from app.services import commercial_r12_bid as book
+from app.services import commercial_bid_clarifications as clarifications
 
 router = APIRouter(
     prefix="/api/commercial/opportunities/{oid}/response-book/{bid_id}",
@@ -51,6 +53,7 @@ class Retire(Command):
 
 
 class Assess(Command):
+    skill_ref: Pin | None = None
     action: Literal["assess", "remedy"]
     target: UUID
     result: Literal["full", "partial", "gap"]
@@ -69,7 +72,7 @@ class Assess(Command):
 
 
 class Assign(Command):
-    action: Literal["assign"]
+    action: Literal["assign", "assign_gap"]
     target: UUID
     owner_id: UUID
     due_at: AwareDatetime
@@ -79,6 +82,13 @@ class Assign(Command):
 class Review(Command):
     action: Literal["review"]
     target: UUID
+    decision: Literal["accept", "return"]
+    reason: Text
+
+
+class BatchReview(Command):
+    action: Literal["review_many"]
+    targets: IDs
     decision: Literal["accept", "return"]
     reason: Text
 
@@ -143,6 +153,7 @@ Action = Annotated[
     | Assess
     | Assign
     | Review
+    | BatchReview
     | Ask
     | Reply
     | Paragraph
@@ -164,7 +175,29 @@ def read(oid: UUID, bid_id: UUID, db: DB, actor: Actor, recovery: bool = False):
 
 @router.post("")
 def act(oid: UUID, bid_id: UUID, command: Action, db: DB, actor: Actor):
-    return book.act(db, actor, oid, bid_id, command)
+    try:
+        return book.act(db, actor, oid, bid_id, command)
+    except HTTPException as exc:
+        if (
+            exc.status_code == 409
+            and isinstance(exc.detail, str)
+            and exc.detail
+            in {
+                "The record changed. Reload before editing.",
+                "Concurrent revision",
+                "Concurrent save. Reload and retry.",
+            }
+        ):
+            raise HTTPException(
+                409,
+                {
+                    "code": "bid_revision_changed",
+                    "current_revision": book.current_revision(db, actor, oid, bid_id),
+                    "field": "expected_revision",
+                    "message": "标包或响应稿已有更新，请核对最新版本后重新提交。",
+                },
+            ) from exc
+        raise
 
 
 @router.get("/download")
@@ -184,3 +217,93 @@ def download(oid: UUID, bid_id: UUID, receipt_id: UUID, db: DB, actor: Actor):
 @router.get("/verify/{receipt_id}")
 def verify(oid: UUID, bid_id: UUID, receipt_id: UUID, db: DB, actor: Actor):
     return book.verify(db, actor, oid, bid_id, receipt_id)
+
+
+@router.get("/clarifications")
+def clarification_list(
+    oid: UUID,
+    bid_id: UUID,
+    db: DB,
+    actor: Actor,
+    summary: bool = False,
+    query: str = Query("", max_length=120),
+    after: str | None = Query(None, max_length=160),
+    limit: int = Query(20, ge=1, le=25),
+):
+    return clarifications.lookup(
+        db, actor, oid, bid_id, query=query.strip(), after=after, limit=limit, summary=summary
+    )
+
+
+@router.get("/clarifications/{edition_id}")
+def clarification_preview(
+    oid: UUID, bid_id: UUID, edition_id: UUID, db: DB, actor: Actor
+):
+    return clarifications.lookup(db, actor, oid, bid_id, edition_id=edition_id)
+
+
+class Edition(StrictModel):
+    receipt_id: UUID
+    document: Literal["bid_summary", "bid_technical"]
+    revision: int = Field(ge=1)
+
+
+class Conversion(Edition):
+    request_id: UUID
+
+
+class Prepare(Conversion):
+    action: Literal["prepare"]
+    template_revision: int = Field(ge=1)
+    idempotency_key: Label
+
+
+Checksum = Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
+
+
+class Publish(Edition):
+    action: Literal["approve"]
+    template_revision: int = Field(ge=1)
+    idempotency_key: Label
+    manifest_sha256: Checksum
+    docx_sha256: Checksum
+    pdf_sha256: Checksum
+
+
+@router.post("/formats/jobs", status_code=202)
+def queue_format(oid: UUID, bid_id: UUID, payload: Conversion, db: DB, actor: Actor):
+    from app.services import commercial_bid_publication as pub
+    pub.prepare(db, actor, oid, bid_id, payload.document, payload.revision, payload.receipt_id)
+    return pub.queue.submit(db, actor, oid, bid_id, payload)
+
+
+@router.get("/formats/jobs/{tid}")
+def poll_format(oid: UUID, bid_id: UUID, tid: UUID, db: DB, actor: Actor):
+    from app.services import commercial_pdf_queue
+    return commercial_pdf_queue.inspect_ticket(db, actor, oid, bid_id, tid, bid=True)
+
+
+@router.post("/formats/jobs/{tid}/cancel")
+def cancel_format(oid: UUID, bid_id: UUID, tid: UUID, db: DB, actor: Actor):
+    from app.services import commercial_pdf_queue
+    return commercial_pdf_queue.inspect_ticket(db, actor, oid, bid_id, tid, "cancel", bid=True)
+
+
+@router.post("/formats/inspect")
+def inspect_format(oid: UUID, bid_id: UUID, payload: Edition, db: DB, actor: Actor):
+    from app.services import commercial_bid_publication
+    return commercial_bid_publication.status(db, actor, oid, bid_id, payload)
+
+
+@router.post("/formats")
+def freeze_format(oid: UUID, bid_id: UUID, payload: Annotated[Prepare | Publish, Field(discriminator="action")],
+                  db: DB, actor: Actor):
+    from app.services import commercial_bid_publication
+    return commercial_bid_publication.commit(db, actor, oid, bid_id, payload)
+
+
+@router.post("/formats/{purpose}/{extension}")
+def read_format(oid: UUID, bid_id: UUID, purpose: Literal["proof","issued"], extension: Literal["pdf","docx","zip"],
+                payload: Edition, db: DB, actor: Actor):
+    from app.services import commercial_bid_publication
+    return commercial_bid_publication.file(db, actor, oid, bid_id, payload, extension, purpose == "proof")

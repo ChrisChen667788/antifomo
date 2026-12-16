@@ -321,7 +321,9 @@ def board(db, actor, sid, view_id):
         rows.sort(key=lambda row: (normalize_project(row["title"]), row["signal_id"]))
     elif sort == "status":
         rows.sort(key=lambda row: (STATUS_ORDER[row["status"]], normalize_project(row["title"]), row["signal_id"]))
+    from app.services.commercial_claim_pair import notifications as receipts
     return dict(rows=rows, views=views, columns=chosen["columns"] if chosen else DEFAULT_COLUMNS,
+                assignment_notices=receipts(db, actor, sid, data.signals),
                 sort=sort, notifications=notifications, metrics=metrics(data))
 
 
@@ -372,22 +374,28 @@ def detail(db, actor, sid, signal_id):
         versions.append(dict(revision=saved["version"], title=saved["title"], evidence_id=saved["revision_id"],
                              project_number=project.get("number"), lot=project.get("package_number"), stage=notice_stage(saved),
                              source_url=saved["url"], changed_fields=saved["changed_fields"], packages=package_rows(saved)))
-    return dict(**data.row(signal), versions=versions, related=data.packages.related(signal), packages=data.packages.rows[signal["id"]],
+    from app.services.commercial_claim_match import snapshot
+    related = data.packages.related(signal)
+    comparison = snapshot(db, actor, sid, signal, related)
+    from app.services.commercial_claim_pair import summary
+    dispatch = summary(db, actor, sid, signal, comparison, data.triage.get(signal["id"]))
+    return dict(**data.row(signal), versions=versions, related=related, packages=data.packages.rows[signal["id"]],
+                identity_match=comparison, dispatch=dispatch,
                 changes=obligations(signal), opportunities=checked_opportunities(db, actor, sid, signal_id, data.triage.get(str(signal_id))),
                 history=data.history(str(signal_id)))
 
 
-def sync_inbox(db, actor, sid, signal, triage, owner, state, cmd):
+def sync_inbox(db, actor, sid, signal, triage, owner, state, cmd, *, linked_id=None):
     """Persist both inbox representations in the same revision transaction."""
     if triage and triage.opportunity_id:
         _opportunity(db, actor, triage.opportunity_id)
     prior = triage.revision if triage else 0
     target = UUID(owner) if owner else None
     status = "stopped" if state == "returned" else "assigned"
-    linked = triage.opportunity_id if triage else None
+    linked = linked_id or (triage.opportunity_id if triage else None)
     values = dict(owner_id=target, status="linked" if linked and status == "assigned" else status,
                   opportunity_id=linked, due_at=triage.due_at if triage else None,
-                  reason={"claim": "销售雷达认领", "accept": "接收岗位交接", "handoff": "移交岗位核查"}.get(cmd.action, "退回"),
+                  reason={"dispatch": "按包派工", "reclaim": "重新认领", "claim": "销售雷达认领", "accept": "接收岗位交接", "handoff": "移交岗位核查"}.get(cmd.action, "退回"),
                   revision=prior + 1)
     signal_id = UUID(signal["id"])
     if triage:
@@ -402,6 +410,13 @@ def sync_inbox(db, actor, sid, signal, triage, owner, state, cmd):
     return prior + 1
 
 
+def dispatched(db, sid, identifier):
+    return db.scalar(select(WorkRecord.id).join(
+        Revision, (Revision.record_id == WorkRecord.id) & (Revision.revision == WorkRecord.revision)
+    ).where(WorkRecord.space_id == sid, WorkRecord.kind == "radar_claim_pair",
+            Revision.data["signal_id"].as_string() == identifier).limit(1)) is not None
+
+
 def act(db, actor, sid, signal_id, cmd):
     require_role(db, sid, actor, "reviewer")
     writable(db, sid)
@@ -410,6 +425,8 @@ def act(db, actor, sid, signal_id, cmd):
     signal = data.signals[identifier]
     who = str(actor.user_id)
     current_role = PERSONAS.get(actor.persona, "sales")
+    if cmd.action in ACTIONS and dispatched(db, sid, identifier):
+        raise HTTPException(409, "该信号已按包派工，请在标包派工单中办理")
     source = intel.source_for(db, actor, UUID(signal["source_id"]))
     if cmd.action == "handoff":
         _owner(db, actor, sid, cmd.recipient_id)

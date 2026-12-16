@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { IntentLinks } from "./intent-links";
 import type { RadarDashboard } from "@/lib/api/commercial-radar-operations";
 import { EvidenceReader } from "./evidence-reader";
 import { SafeSourceLink } from "./intelligence-panel";
@@ -25,6 +26,8 @@ export function RadarChangeRegister({data, initialRevision, ...props}: Intellige
     .sort((a,b) => (b.published_at ?? "").localeCompare(a.published_at ?? "") || b.version-a.version || a.revision_id.localeCompare(b.revision_id));
   const event = selected ? changes.find(e => e.revision_id === selected) : changes[0];
   return <Panel title="公告变更">
+    {data.groups.some(g => g.events.some(e=>e.kind==="intention" && e.is_current)) &&
+      <IntentLinks key={props.space.space_id+props.token} {...props}/>}
     {event ? <><Field label="更正或修订公告"><select className={fieldClass} value={event.revision_id} onChange={e=>select(e.target.value)}>
       {changes.map(e=><option key={e.revision_id} value={e.revision_id}>{e.title} · {e.package_number ? e.package_number+" 包" : "包范围待核"} · 第 {e.version} 版</option>)}
     </select></Field>

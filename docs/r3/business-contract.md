@@ -113,7 +113,7 @@ deadline 类型为 registration、question、submission、opening。请求必须
 
 ## 8. Memmy / MemOS 与共享输出
 
-`memory_mode` 为 none/memmy/memos/both。实际 runtime 检查当前 actor、组织开关、服务端目标和来源授权；未配置可返回 local-only。Memmy 对个人上下文，MemOS 对已审阅项目/团队经验。来源和当前权限仍是事实依据，经验不填充 unknown。
+`memory_mode` 省略时默认 local（本项目已审经验），none 跳过经验，memmy/memos/both 为单次显式选择。实际 runtime 检查当前 actor、组织开关、服务端目标和来源授权；未配置可返回 local-only。Memmy 对个人上下文，MemOS 对已审阅项目/团队经验。来源和当前权限仍是事实依据，经验不填充 unknown。
 
 `private_memory_context` 只存在本次创建诊断的响应，共享 Assessment 仅保存 mode/status/content_persisted=false，不保存私人召回正文或 ID。读取历史和规则回放不返回先前私人上下文。前端整理内部审阅草稿只复制白名单字段与证据，排除 private_memory_context。草稿审阅绑定自身 revision/digest/purpose，不能作为外部发送、报价或投标授权。
 

@@ -20,7 +20,11 @@ from app.services.commercial_identity import bootstrap_identity
 
 @pytest.fixture
 def team(tmp_path, monkeypatch):
-    database_url = f"sqlite:///{tmp_path / 'r5.sqlite'}"
+    yield from migrated_team(f"sqlite:///{tmp_path / 'r5.sqlite'}", monkeypatch)
+
+
+def migrated_team(database_url, monkeypatch):
+    """Use a fresh database supplied by the fixture; no existing schema or actor is reused."""
     backend = Path(__file__).resolve().parents[1]
     migration = subprocess.run(
         [sys.executable, "-m", "alembic", "upgrade", "head"],
@@ -31,8 +35,10 @@ def team(tmp_path, monkeypatch):
         timeout=120,
     )
     assert migration.returncode == 0, migration.stderr
-    engine = create_engine(database_url, connect_args={"check_same_thread": False})
-    event.listen(engine, "connect", configure_sqlite_connection)
+    sqlite = database_url.startswith("sqlite:")
+    engine = create_engine(database_url, connect_args={"check_same_thread": False} if sqlite else {})
+    if sqlite:
+        event.listen(engine, "connect", configure_sqlite_connection)
     monkeypatch.setattr(get_settings(), "commercial_team_mode", True)
     password = secrets.token_urlsafe(24)
     with Session(engine) as db:

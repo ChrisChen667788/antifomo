@@ -1,0 +1,147 @@
+{
+  "signed_output_bytes": 223,
+  "signed_hash_matches": true,
+  "format": "text/markdown; charset=utf-8",
+  "benchmarks": [
+    {
+      "label": "book_one_approved_row",
+      "sql_per_request": [
+        157,
+        157,
+        157
+      ],
+      "ms_per_request": [
+        27.3,
+        27.9,
+        29.3
+      ],
+      "median_ms": 27.9,
+      "response_bytes": [
+        2555,
+        2555,
+        2555
+      ]
+    },
+    {
+      "label": "book_one_signed_criterion",
+      "sql_per_request": [
+        189,
+        189,
+        189
+      ],
+      "ms_per_request": [
+        32.8,
+        33.2,
+        32.4
+      ],
+      "median_ms": 32.8,
+      "response_bytes": [
+        4136,
+        4136,
+        4136
+      ]
+    },
+    {
+      "label": "signal_picker_with_101_newer_notices",
+      "sql_per_request": [
+        508,
+        508,
+        508
+      ],
+      "ms_per_request": [
+        112.7,
+        101.6,
+        215.4
+      ],
+      "median_ms": 112.7,
+      "response_bytes": [
+        493965,
+        493965,
+        493965
+      ]
+    },
+    {
+      "label": "radar_cycles_0",
+      "sql_per_request": [
+        10,
+        10,
+        10
+      ],
+      "ms_per_request": [
+        5.5,
+        5.4,
+        5.4
+      ],
+      "median_ms": 5.4,
+      "response_bytes": [
+        104,
+        104,
+        104
+      ]
+    },
+    {
+      "label": "radar_cycles_1",
+      "sql_per_request": [
+        13,
+        13,
+        13
+      ],
+      "ms_per_request": [
+        5.5,
+        4.9,
+        5.1
+      ],
+      "median_ms": 5.1,
+      "response_bytes": [
+        481,
+        481,
+        481
+      ]
+    },
+    {
+      "label": "radar_cycles_5",
+      "sql_per_request": [
+        25,
+        25,
+        25
+      ],
+      "ms_per_request": [
+        7.0,
+        7.6,
+        7.8
+      ],
+      "median_ms": 7.6,
+      "response_bytes": [
+        1993,
+        1993,
+        1993
+      ]
+    },
+    {
+      "label": "radar_cycles_25",
+      "sql_per_request": [
+        85,
+        85,
+        85
+      ],
+      "ms_per_request": [
+        20.5,
+        26.3,
+        21.5
+      ],
+      "median_ms": 21.5,
+      "response_bytes": [
+        9553,
+        9553,
+        9553
+      ]
+    }
+  ],
+  "clarification_picker": {
+    "same_package_other_project_in_candidates": true,
+    "newer_unrelated_notices": 101,
+    "distinct_items_returned": 100,
+    "archived_clarification_in_candidates": false,
+    "direct_read_http": 200
+  }
+}

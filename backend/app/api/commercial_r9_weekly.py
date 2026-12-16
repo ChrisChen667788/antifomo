@@ -16,7 +16,7 @@ from app.models.commercial_business import CommercialOpportunity
 from app.models.commercial_identity import CommercialCredential
 from app.models.commercial_playbook import ActionAssignment, AssignmentEvent
 from app.schemas.commercial_workspace import StrictModel
-from app.services import commercial_business as business
+from app.services import commercial_business as business, commercial_weekly_plan as planning
 from app.services import commercial_playbook as playbook
 from app.services.commercial_identity import (
     Principal,
@@ -64,9 +64,19 @@ def weekly(
     actor: Actor,
     offset: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=100)] = 25,
+    plan: bool = False,
+    include_all: bool = False,
+    export: bool = False,
 ):
     require_role(db, sid, actor, "owner")
     day = datetime.now(ZONE).date()
+    if plan:
+        data = planning.board(db, actor, sid, day, offset, limit, include_all, blocker)
+        register = data.pop("register")
+        if export:
+            return {"day":day,"totals":data["totals"],"register":register,
+                    "attention": sum(bool(item["issue"]) for item in register)}
+        return {**data, "assignees": assignees(sid, db, actor)}
     midnight = utc(datetime.combine(day, time.min, ZONE))
     start = utc(datetime.combine(day - timedelta(days=6), time.min, ZONE))
     decisions = (
@@ -162,7 +172,9 @@ def weekly(
 
 
 @router.post("/{aid}")
-def coordinate(sid: UUID, aid: UUID, cmd: Coordinate, db: DB, actor: Actor):
+def coordinate(sid: UUID, aid: UUID, cmd: Coordinate | planning.Decision, db: DB, actor: Actor):
+    if isinstance(cmd, planning.Decision):
+        return planning.respond(db, actor, sid, aid, cmd)
     require_role(db, sid, actor, "owner")
     require_open_space(db, sid)
     row = db.scalar(
@@ -175,6 +187,8 @@ def coordinate(sid: UUID, aid: UUID, cmd: Coordinate, db: DB, actor: Actor):
     opp = playbook.locked_opp(db, actor, row.opportunity_id)
     db.refresh(row)
     playbook.authorized(db, actor, row)
+    if row.origin_key.startswith("claim-pair:"):
+        raise HTTPException(409, "请在岗位协作的标包派工单中办理")
     fingerprint = digest([EVENT, str(aid), cmd.model_dump(mode="json")])
     prior = db.scalar(
         select(AssignmentEvent).where(
@@ -187,6 +201,7 @@ def coordinate(sid: UUID, aid: UUID, cmd: Coordinate, db: DB, actor: Actor):
         if prior.request_digest != fingerprint:
             raise HTTPException(409, "Assignment idempotency conflict")
         return prior.snapshot
+    planning.protect_legacy(db, row)
     day = datetime.now(ZONE).date()
     if row.revision != cmd.expected_revision or not blocker(row, day):
         raise HTTPException(

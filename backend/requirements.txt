@@ -12,6 +12,7 @@ certifi>=2024.2.2
 pytest>=8.0.0
 ocrmac>=1.0.1; sys_platform == "darwin"
 pillow>=10.0.0
+numpy>=1.26,<3
 pypdf>=5.0.0,<6.0.0
 sentence-transformers>=5.6.0,<6.0.0
 openpyxl>=3.1,<4

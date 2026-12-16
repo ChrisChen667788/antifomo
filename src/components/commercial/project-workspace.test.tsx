@@ -166,7 +166,13 @@ it("does not mount a mismatched cross-section deep link and exposes all legacy t
   expect(groupNav.getByRole("button", { name: "资料与历史" })).toHaveAttribute("aria-current", "page");
   fireEvent.click(screen.getByText("全部工具"));
   const index = screen.getByText("全部工具").closest("details")!;
-  expect(within(index).getAllByRole("button")).toHaveLength(16);
+  const projectTools = [
+    "六卡与行动", "商机首访单", "拜访准备与记录", "投标决策", "项目会审", "标包响应编审", "追单推演",
+    "竞品异议", "标包资格与投标响应", "新人首访准备", "客户成功计划", "项目验收台账",
+    "交付与服务移交", "工单与回访", "履约与续约", "资料与引用", "项目经验",
+  ];
+  expect(within(index).getAllByRole("button").map(button => button.textContent?.trim()).sort())
+    .toEqual(projectTools.sort());
   expect(within(index).getByRole("button", { name: "标包响应编审" })).toBeVisible();
   expect(within(index).getByRole("button", { name: "客户成功计划" })).toBeVisible();
   expect(within(index).getByRole("button", { name: "追单推演" })).toBeVisible();

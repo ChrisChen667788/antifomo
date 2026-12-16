@@ -45,15 +45,34 @@ class ReassignDependency(Command):
     reason: Text
 
 
-class Protocol(Command):
+class Conditions(Command):
+    sample_ids: list[Label] = Field(min_length=1, max_length=10000)
+    environment: Text
+    script_version: Label
+
+    @model_validator(mode="after")
+    def unique_ids(self):
+        if len(set(self.sample_ids)) != len(self.sample_ids):
+            raise ValueError("同一批次的样本编号须唯一")
+        return self
+
+
+class Protocol(Conditions):
+    route: Literal["process", "data", "ai"]
+    poc_id: UUID | None = None
+    poc_revision: int | None = Field(None, ge=1)
+    sample_name: Text
+    baseline_minutes: float = Field(gt=0, le=1e6, allow_inf_nan=False)
+
     action: Literal["protocol"]
     population: Text
     sample_size: Count
     minimum_percent: Annotated[int, Field(ge=1, le=100, strict=True)]
 
 
-class Sample(Command):
-    action: Literal["sample", "retest"]
+class Sample(Conditions):
+    action: Literal["sample", "retest", "verify_sample"]
+    workflow_minutes: float = Field(gt=0, le=1e6, allow_inf_nan=False)
     tested: Count
     passed: Annotated[int, Field(ge=0, le=1_000_000, strict=True)]
     proof: Text
@@ -63,6 +82,12 @@ class Sample(Command):
         if self.passed > self.tested:
             raise ValueError("合格数不能超过检查数")
         return self
+
+
+class AssignVerifier(Command):
+    action: Literal["assign_verifier"]
+    verifier_id: UUID
+    reason: Text
 
 
 class Correct(Command):
@@ -81,6 +106,8 @@ class Withdraw(Command):
 
 
 class Receipt(Command):
+    attachment_id: UUID
+    packet_digest: Hash
     action: Literal["receipt"]
     contact: Label
     received_on: date
@@ -91,6 +118,7 @@ class Receipt(Command):
 
 
 class VerifyReceipt(Command):
+    packet_digest: Hash
     action: Literal["verify_receipt"]
     file_hash: Hash
     finding: Text
@@ -169,6 +197,7 @@ Operation = Annotated[
     | VerifyDependency
     | Protocol
     | Sample
+    | AssignVerifier
     | Correct
     | Seal
     | Withdraw

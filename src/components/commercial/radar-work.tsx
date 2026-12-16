@@ -1,4 +1,6 @@
 "use client";
+import { ClaimDispatch, DispatchNotices, type DispatchData, type DispatchNotice } from "./claim-dispatch";
+import { ClaimComparison, type ClaimComparisonData } from "./claim-comparison";
 import { EvidenceReader } from "./evidence-reader";
 import { useEffect, useRef, useState } from "react";
 import { formatTime, type IntelligenceProps } from "./source-panels";
@@ -120,6 +122,7 @@ type Quality = {
   }[];
 };
 type Board = {
+  assignment_notices?: DispatchNotice[];
   rows: Row[];
   views: View[];
   metrics: Quality;
@@ -143,6 +146,8 @@ type Package = {
   fields: { field: string; value: unknown; span_id: string; excerpt: string }[];
 };
 type Detail = Row & {
+  identity_match?: ClaimComparisonData;
+  dispatch?: DispatchData;
   changes?: {
     kind: string;
     old?: string;
@@ -316,6 +321,7 @@ export function RadarWork(props: Props) {
       </div>
       {board.data ? (
         <>
+          {!!board.data.assignment_notices?.length && <DispatchNotices items={board.data.assignment_notices} open={setCurrent}/>}
           {!!board.data.notifications?.length && (
             <section className="af-monitor-card af-monitor-pad">
               <h3>待我核对的更正</h3>
@@ -730,6 +736,10 @@ function WorkDetail(
       {d && (
         <>
           <Evidence {...props} d={d} select={props.onSelect} />
+          {d.identity_match && <ClaimComparison auth={props} path={path} data={d.identity_match} refresh={detail.reload} />}
+          {canReview(props.space.role) && d.identity_match && d.dispatch &&
+            (d.dispatch.items.length>0 || d.identity_match.lots.some(l=>l.selection && l.selection.action!=="verify")) &&
+            <ClaimDispatch {...props} path={path} data={d.dispatch} scope={d.identity_match} refresh={async()=>{await Promise.all([detail.reload(),props.onSaved()])}}/>}
           {canReview(props.space.role) && (
             <ActionForm
               key={d.work_revision}
@@ -885,6 +895,7 @@ function ActionForm(
     available.push("handoff", "return");
   if (owned && d.status === "handed_off") available.push("accept", "return");
   if (owned && d.change_pending) available.push("ack_change");
+  if (d.dispatch?.items.length) available.length = 0;
   available.push("annotate", "review");
   const [action, setAction] = useState<Action>(available[0]);
   const [role, setRole] = useState<Role>(roleOf(props.persona));

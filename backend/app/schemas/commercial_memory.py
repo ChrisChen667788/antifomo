@@ -52,6 +52,8 @@ class MemoryCandidateCreate(BaseModel):
 
 
 class MemoryRecallItem(BaseModel):
+    display_ttl_ms: int = Field(ge=0, le=30_000)
+    skill_fields: dict[str, str] | None = None
     id: UUID
     content: str
     content_digest: str
@@ -64,7 +66,28 @@ class MemoryRecallItem(BaseModel):
     lexical_overlap: float
 
 
+class ExperienceGuide(BaseModel):
+    model_config = ConfigDict(frozen=True)
+    scene: Literal["budget", "metric", "demo", "clock"]
+    title: str
+    question: str
+    stop: str
+    source: str
+    prompt: str
+
+
 class MemoryRecallResult(BaseModel):
+    source_guide: ExperienceGuide | None = None
+    lookup_id: UUID | None = None
+    route: str = "local"
+    reason: str = ""
+    clarify_key: str | None = None
+    index_watermark: str | None = None
+    semantic_status: str | None = None
+    source_ref: MemorySourceRef | None = None
+    card_revision: int | None = None
+    choice: Literal["matched", "clarify", "source_required", "no_match"] = "no_match"
+    guidance: str = ""
     items: list[MemoryRecallItem]
     provider_status: dict[str, str] = Field(default_factory=dict)
     evidence_class: str = "reviewed_experience_not_authoritative_fact"
@@ -72,9 +95,12 @@ class MemoryRecallResult(BaseModel):
 
 class MemoryRecallRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    task_ref: str | None = Field(default=None, min_length=1, max_length=120, pattern=r"\S")
     query: str = Field(min_length=1, max_length=2000)
     limit: int = Field(default=8, ge=1, le=50)
     use_providers: bool = False
+    supplement_local: bool = False
+    clarify_answer: Literal["submission","acceptance"] | None = None
 
 
 class MemoryApprovalRequest(BaseModel):

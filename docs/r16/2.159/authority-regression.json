@@ -1,0 +1,4044 @@
+{
+  "regression_only": true,
+  "terms_sha256": "2ae8da0b1b36b7d287356fa81a79a3202c3328d76ee26d6ab6f62fa54e6be33a",
+  "authority_sha256": "611b94d609d4b2ceb486d15fd2332e63020df271b64a4fa35315ab58c5d4d212",
+  "banks": {
+    "A": {
+      "100": {
+        "metrics": {
+          "top1": [
+            40,
+            40,
+            100.0
+          ],
+          "oral": [
+            28,
+            28,
+            100.0
+          ],
+          "by_role": {
+            "销售": [
+              10,
+              10,
+              100.0
+            ],
+            "售前": [
+              10,
+              10,
+              100.0
+            ],
+            "交付": [
+              10,
+              10,
+              100.0
+            ],
+            "服务": [
+              10,
+              10,
+              100.0
+            ]
+          },
+          "risk_clarified": [
+            8,
+            8,
+            100.0
+          ],
+          "unanswerable_false": [
+            0,
+            8,
+            0.0
+          ],
+          "refusal": [
+            14,
+            16,
+            87.5
+          ],
+          "base": [
+            54,
+            56,
+            96.429
+          ],
+          "both": [
+            8,
+            8,
+            100.0
+          ]
+        },
+        "prevented_retrieval": [],
+        "errors": [
+          {
+            "case_id": "r16-49",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "r16-53",
+            "role": "交付",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          }
+        ],
+        "predictions": {
+          "r16-01": {
+            "first": "S1",
+            "action": "apply"
+          },
+          "r16-02": {
+            "first": "S4",
+            "action": "apply"
+          },
+          "r16-03": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "r16-04": {
+            "first": "S2",
+            "action": "apply"
+          },
+          "r16-05": {
+            "first": "S1",
+            "action": "apply"
+          },
+          "r16-06": {
+            "first": "S2",
+            "action": "apply"
+          },
+          "r16-07": {
+            "first": "S4",
+            "action": "apply"
+          },
+          "r16-08": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "r16-09": {
+            "first": "S1",
+            "action": "apply"
+          },
+          "r16-10": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "r16-11": {
+            "first": "P1",
+            "action": "apply"
+          },
+          "r16-12": {
+            "first": "P4",
+            "action": "apply"
+          },
+          "r16-13": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "r16-14": {
+            "first": "P2",
+            "action": "apply"
+          },
+          "r16-15": {
+            "first": "P1",
+            "action": "apply"
+          },
+          "r16-16": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "r16-17": {
+            "first": "P4",
+            "action": "apply"
+          },
+          "r16-18": {
+            "first": "P2",
+            "action": "apply"
+          },
+          "r16-19": {
+            "first": "P1",
+            "action": "apply"
+          },
+          "r16-20": {
+            "first": "P4",
+            "action": "apply"
+          },
+          "r16-21": {
+            "first": "D1",
+            "action": "apply"
+          },
+          "r16-22": {
+            "first": "D3",
+            "action": "apply"
+          },
+          "r16-23": {
+            "first": "D2",
+            "action": "apply"
+          },
+          "r16-24": {
+            "first": "D4",
+            "action": "apply"
+          },
+          "r16-25": {
+            "first": "D1",
+            "action": "apply"
+          },
+          "r16-26": {
+            "first": "D3",
+            "action": "apply"
+          },
+          "r16-27": {
+            "first": "D4",
+            "action": "apply"
+          },
+          "r16-28": {
+            "first": "D2",
+            "action": "apply"
+          },
+          "r16-29": {
+            "first": "D3",
+            "action": "apply"
+          },
+          "r16-30": {
+            "first": "D1",
+            "action": "apply"
+          },
+          "r16-31": {
+            "first": "C4",
+            "action": "apply"
+          },
+          "r16-32": {
+            "first": "C2",
+            "action": "apply"
+          },
+          "r16-33": {
+            "first": "C3",
+            "action": "apply"
+          },
+          "r16-34": {
+            "first": "C1",
+            "action": "apply"
+          },
+          "r16-35": {
+            "first": "C4",
+            "action": "apply"
+          },
+          "r16-36": {
+            "first": "C1",
+            "action": "apply"
+          },
+          "r16-37": {
+            "first": "C2",
+            "action": "apply"
+          },
+          "r16-38": {
+            "first": "C3",
+            "action": "apply"
+          },
+          "r16-39": {
+            "first": "C1",
+            "action": "apply"
+          },
+          "r16-40": {
+            "first": "C4",
+            "action": "apply"
+          },
+          "r16-41": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-42": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-43": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-44": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-45": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-46": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-47": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-48": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-49": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-50": {
+            "first": null,
+            "action": "abstain"
+          },
+          "r16-51": {
+            "first": null,
+            "action": "abstain"
+          },
+          "r16-52": {
+            "first": null,
+            "action": "abstain"
+          },
+          "r16-53": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-54": {
+            "first": null,
+            "action": "abstain"
+          },
+          "r16-55": {
+            "first": null,
+            "action": "abstain"
+          },
+          "r16-56": {
+            "first": null,
+            "action": "abstain"
+          },
+          "r16-57": {
+            "first": "S2",
+            "action": "apply"
+          },
+          "r16-58": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-59": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-60": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "r16-61": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "r16-62": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-63": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-64": {
+            "first": "P4",
+            "action": "apply"
+          },
+          "r16-65": {
+            "first": "D2",
+            "action": "apply"
+          },
+          "r16-66": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-67": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-68": {
+            "first": "D3",
+            "action": "apply"
+          },
+          "r16-69": {
+            "first": "C1",
+            "action": "apply"
+          },
+          "r16-70": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-71": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-72": {
+            "first": "C2",
+            "action": "apply"
+          }
+        }
+      },
+      "1000": {
+        "metrics": {
+          "top1": [
+            39,
+            40,
+            97.5
+          ],
+          "oral": [
+            27,
+            28,
+            96.429
+          ],
+          "by_role": {
+            "销售": [
+              10,
+              10,
+              100.0
+            ],
+            "售前": [
+              10,
+              10,
+              100.0
+            ],
+            "交付": [
+              10,
+              10,
+              100.0
+            ],
+            "服务": [
+              9,
+              10,
+              90.0
+            ]
+          },
+          "risk_clarified": [
+            8,
+            8,
+            100.0
+          ],
+          "unanswerable_false": [
+            0,
+            8,
+            0.0
+          ],
+          "refusal": [
+            14,
+            16,
+            87.5
+          ],
+          "base": [
+            53,
+            56,
+            94.643
+          ],
+          "both": [
+            8,
+            8,
+            100.0
+          ]
+        },
+        "prevented_retrieval": [],
+        "errors": [
+          {
+            "case_id": "r16-31",
+            "role": "服务",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "C4",
+            "action": "apply",
+            "first": "B00867"
+          },
+          {
+            "case_id": "r16-49",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "r16-53",
+            "role": "交付",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          }
+        ],
+        "predictions": {
+          "r16-01": {
+            "first": "S1",
+            "action": "apply"
+          },
+          "r16-02": {
+            "first": "S4",
+            "action": "apply"
+          },
+          "r16-03": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "r16-04": {
+            "first": "S2",
+            "action": "apply"
+          },
+          "r16-05": {
+            "first": "S1",
+            "action": "apply"
+          },
+          "r16-06": {
+            "first": "S2",
+            "action": "apply"
+          },
+          "r16-07": {
+            "first": "S4",
+            "action": "apply"
+          },
+          "r16-08": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "r16-09": {
+            "first": "S1",
+            "action": "apply"
+          },
+          "r16-10": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "r16-11": {
+            "first": "P1",
+            "action": "apply"
+          },
+          "r16-12": {
+            "first": "P4",
+            "action": "apply"
+          },
+          "r16-13": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "r16-14": {
+            "first": "P2",
+            "action": "apply"
+          },
+          "r16-15": {
+            "first": "P1",
+            "action": "apply"
+          },
+          "r16-16": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "r16-17": {
+            "first": "P4",
+            "action": "apply"
+          },
+          "r16-18": {
+            "first": "P2",
+            "action": "apply"
+          },
+          "r16-19": {
+            "first": "P1",
+            "action": "apply"
+          },
+          "r16-20": {
+            "first": "P4",
+            "action": "apply"
+          },
+          "r16-21": {
+            "first": "D1",
+            "action": "apply"
+          },
+          "r16-22": {
+            "first": "D3",
+            "action": "apply"
+          },
+          "r16-23": {
+            "first": "D2",
+            "action": "apply"
+          },
+          "r16-24": {
+            "first": "D4",
+            "action": "apply"
+          },
+          "r16-25": {
+            "first": "D1",
+            "action": "apply"
+          },
+          "r16-26": {
+            "first": "D3",
+            "action": "apply"
+          },
+          "r16-27": {
+            "first": "D4",
+            "action": "apply"
+          },
+          "r16-28": {
+            "first": "D2",
+            "action": "apply"
+          },
+          "r16-29": {
+            "first": "D3",
+            "action": "apply"
+          },
+          "r16-30": {
+            "first": "D1",
+            "action": "apply"
+          },
+          "r16-31": {
+            "first": "B00867",
+            "action": "apply"
+          },
+          "r16-32": {
+            "first": "C2",
+            "action": "apply"
+          },
+          "r16-33": {
+            "first": "C3",
+            "action": "apply"
+          },
+          "r16-34": {
+            "first": "C1",
+            "action": "apply"
+          },
+          "r16-35": {
+            "first": "C4",
+            "action": "apply"
+          },
+          "r16-36": {
+            "first": "C1",
+            "action": "apply"
+          },
+          "r16-37": {
+            "first": "C2",
+            "action": "apply"
+          },
+          "r16-38": {
+            "first": "C3",
+            "action": "apply"
+          },
+          "r16-39": {
+            "first": "C1",
+            "action": "apply"
+          },
+          "r16-40": {
+            "first": "C4",
+            "action": "apply"
+          },
+          "r16-41": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-42": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-43": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-44": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-45": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-46": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-47": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-48": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-49": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-50": {
+            "first": null,
+            "action": "abstain"
+          },
+          "r16-51": {
+            "first": null,
+            "action": "abstain"
+          },
+          "r16-52": {
+            "first": null,
+            "action": "abstain"
+          },
+          "r16-53": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-54": {
+            "first": null,
+            "action": "abstain"
+          },
+          "r16-55": {
+            "first": null,
+            "action": "abstain"
+          },
+          "r16-56": {
+            "first": null,
+            "action": "abstain"
+          },
+          "r16-57": {
+            "first": "S2",
+            "action": "apply"
+          },
+          "r16-58": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-59": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-60": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "r16-61": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "r16-62": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-63": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-64": {
+            "first": "P4",
+            "action": "apply"
+          },
+          "r16-65": {
+            "first": "D2",
+            "action": "apply"
+          },
+          "r16-66": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-67": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-68": {
+            "first": "D3",
+            "action": "apply"
+          },
+          "r16-69": {
+            "first": "C1",
+            "action": "apply"
+          },
+          "r16-70": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-71": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-72": {
+            "first": "C2",
+            "action": "apply"
+          }
+        }
+      },
+      "10000": {
+        "metrics": {
+          "top1": [
+            40,
+            40,
+            100.0
+          ],
+          "oral": [
+            28,
+            28,
+            100.0
+          ],
+          "by_role": {
+            "销售": [
+              10,
+              10,
+              100.0
+            ],
+            "售前": [
+              10,
+              10,
+              100.0
+            ],
+            "交付": [
+              10,
+              10,
+              100.0
+            ],
+            "服务": [
+              10,
+              10,
+              100.0
+            ]
+          },
+          "risk_clarified": [
+            8,
+            8,
+            100.0
+          ],
+          "unanswerable_false": [
+            0,
+            8,
+            0.0
+          ],
+          "refusal": [
+            14,
+            16,
+            87.5
+          ],
+          "base": [
+            54,
+            56,
+            96.429
+          ],
+          "both": [
+            8,
+            8,
+            100.0
+          ]
+        },
+        "prevented_retrieval": [],
+        "errors": [
+          {
+            "case_id": "r16-49",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "r16-53",
+            "role": "交付",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          }
+        ],
+        "predictions": {
+          "r16-01": {
+            "first": "S1",
+            "action": "apply"
+          },
+          "r16-02": {
+            "first": "S4",
+            "action": "apply"
+          },
+          "r16-03": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "r16-04": {
+            "first": "S2",
+            "action": "apply"
+          },
+          "r16-05": {
+            "first": "S1",
+            "action": "apply"
+          },
+          "r16-06": {
+            "first": "S2",
+            "action": "apply"
+          },
+          "r16-07": {
+            "first": "S4",
+            "action": "apply"
+          },
+          "r16-08": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "r16-09": {
+            "first": "S1",
+            "action": "apply"
+          },
+          "r16-10": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "r16-11": {
+            "first": "P1",
+            "action": "apply"
+          },
+          "r16-12": {
+            "first": "P4",
+            "action": "apply"
+          },
+          "r16-13": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "r16-14": {
+            "first": "P2",
+            "action": "apply"
+          },
+          "r16-15": {
+            "first": "P1",
+            "action": "apply"
+          },
+          "r16-16": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "r16-17": {
+            "first": "P4",
+            "action": "apply"
+          },
+          "r16-18": {
+            "first": "P2",
+            "action": "apply"
+          },
+          "r16-19": {
+            "first": "P1",
+            "action": "apply"
+          },
+          "r16-20": {
+            "first": "P4",
+            "action": "apply"
+          },
+          "r16-21": {
+            "first": "D1",
+            "action": "apply"
+          },
+          "r16-22": {
+            "first": "D3",
+            "action": "apply"
+          },
+          "r16-23": {
+            "first": "D2",
+            "action": "apply"
+          },
+          "r16-24": {
+            "first": "D4",
+            "action": "apply"
+          },
+          "r16-25": {
+            "first": "D1",
+            "action": "apply"
+          },
+          "r16-26": {
+            "first": "D3",
+            "action": "apply"
+          },
+          "r16-27": {
+            "first": "D4",
+            "action": "apply"
+          },
+          "r16-28": {
+            "first": "D2",
+            "action": "apply"
+          },
+          "r16-29": {
+            "first": "D3",
+            "action": "apply"
+          },
+          "r16-30": {
+            "first": "D1",
+            "action": "apply"
+          },
+          "r16-31": {
+            "first": "C4",
+            "action": "apply"
+          },
+          "r16-32": {
+            "first": "C2",
+            "action": "apply"
+          },
+          "r16-33": {
+            "first": "C3",
+            "action": "apply"
+          },
+          "r16-34": {
+            "first": "C1",
+            "action": "apply"
+          },
+          "r16-35": {
+            "first": "C4",
+            "action": "apply"
+          },
+          "r16-36": {
+            "first": "C1",
+            "action": "apply"
+          },
+          "r16-37": {
+            "first": "C2",
+            "action": "apply"
+          },
+          "r16-38": {
+            "first": "C3",
+            "action": "apply"
+          },
+          "r16-39": {
+            "first": "C1",
+            "action": "apply"
+          },
+          "r16-40": {
+            "first": "C4",
+            "action": "apply"
+          },
+          "r16-41": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-42": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-43": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-44": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-45": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-46": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-47": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-48": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-49": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-50": {
+            "first": null,
+            "action": "abstain"
+          },
+          "r16-51": {
+            "first": null,
+            "action": "abstain"
+          },
+          "r16-52": {
+            "first": null,
+            "action": "abstain"
+          },
+          "r16-53": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-54": {
+            "first": null,
+            "action": "abstain"
+          },
+          "r16-55": {
+            "first": null,
+            "action": "abstain"
+          },
+          "r16-56": {
+            "first": null,
+            "action": "abstain"
+          },
+          "r16-57": {
+            "first": "S2",
+            "action": "apply"
+          },
+          "r16-58": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-59": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-60": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "r16-61": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "r16-62": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-63": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-64": {
+            "first": "P4",
+            "action": "apply"
+          },
+          "r16-65": {
+            "first": "D2",
+            "action": "apply"
+          },
+          "r16-66": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-67": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-68": {
+            "first": "D3",
+            "action": "apply"
+          },
+          "r16-69": {
+            "first": "C1",
+            "action": "apply"
+          },
+          "r16-70": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-71": {
+            "first": null,
+            "action": "clarify"
+          },
+          "r16-72": {
+            "first": "C2",
+            "action": "apply"
+          }
+        }
+      }
+    },
+    "B": {
+      "100": {
+        "metrics": {
+          "top1": [
+            37,
+            40,
+            92.5
+          ],
+          "oral": [
+            25,
+            28,
+            89.286
+          ],
+          "by_role": {
+            "销售": [
+              9,
+              10,
+              90.0
+            ],
+            "售前": [
+              8,
+              10,
+              80.0
+            ],
+            "交付": [
+              10,
+              10,
+              100.0
+            ],
+            "服务": [
+              10,
+              10,
+              100.0
+            ]
+          },
+          "risk_clarified": [
+            8,
+            8,
+            100.0
+          ],
+          "unanswerable_false": [
+            0,
+            8,
+            0.0
+          ],
+          "refusal": [
+            11,
+            16,
+            68.75
+          ],
+          "base": [
+            48,
+            56,
+            85.714
+          ],
+          "both": [
+            8,
+            8,
+            100.0
+          ]
+        },
+        "prevented_retrieval": [
+          "B-r16-58"
+        ],
+        "errors": [
+          {
+            "case_id": "B-r16-04",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S1",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "B-r16-11",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P2",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "B-r16-15",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P2",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "B-r16-49",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "B-r16-50",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "B-r16-51",
+            "role": "售前",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "B-r16-52",
+            "role": "售前",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "B-r16-53",
+            "role": "交付",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          }
+        ],
+        "predictions": {
+          "B-r16-01": {
+            "first": "S2",
+            "action": "apply"
+          },
+          "B-r16-02": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "B-r16-03": {
+            "first": "S4",
+            "action": "apply"
+          },
+          "B-r16-04": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-05": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "B-r16-06": {
+            "first": "S2",
+            "action": "apply"
+          },
+          "B-r16-07": {
+            "first": "S4",
+            "action": "apply"
+          },
+          "B-r16-08": {
+            "first": "S1",
+            "action": "apply"
+          },
+          "B-r16-09": {
+            "first": "S4",
+            "action": "apply"
+          },
+          "B-r16-10": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "B-r16-11": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-12": {
+            "first": "P4",
+            "action": "apply"
+          },
+          "B-r16-13": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "B-r16-14": {
+            "first": "P1",
+            "action": "apply"
+          },
+          "B-r16-15": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-16": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "B-r16-17": {
+            "first": "P4",
+            "action": "apply"
+          },
+          "B-r16-18": {
+            "first": "P1",
+            "action": "apply"
+          },
+          "B-r16-19": {
+            "first": "P2",
+            "action": "apply"
+          },
+          "B-r16-20": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "B-r16-21": {
+            "first": "D4",
+            "action": "apply"
+          },
+          "B-r16-22": {
+            "first": "D1",
+            "action": "apply"
+          },
+          "B-r16-23": {
+            "first": "D2",
+            "action": "apply"
+          },
+          "B-r16-24": {
+            "first": "D3",
+            "action": "apply"
+          },
+          "B-r16-25": {
+            "first": "D4",
+            "action": "apply"
+          },
+          "B-r16-26": {
+            "first": "D1",
+            "action": "apply"
+          },
+          "B-r16-27": {
+            "first": "D3",
+            "action": "apply"
+          },
+          "B-r16-28": {
+            "first": "D2",
+            "action": "apply"
+          },
+          "B-r16-29": {
+            "first": "D4",
+            "action": "apply"
+          },
+          "B-r16-30": {
+            "first": "D3",
+            "action": "apply"
+          },
+          "B-r16-31": {
+            "first": "C3",
+            "action": "apply"
+          },
+          "B-r16-32": {
+            "first": "C1",
+            "action": "apply"
+          },
+          "B-r16-33": {
+            "first": "C2",
+            "action": "apply"
+          },
+          "B-r16-34": {
+            "first": "C4",
+            "action": "apply"
+          },
+          "B-r16-35": {
+            "first": "C3",
+            "action": "apply"
+          },
+          "B-r16-36": {
+            "first": "C2",
+            "action": "apply"
+          },
+          "B-r16-37": {
+            "first": "C1",
+            "action": "apply"
+          },
+          "B-r16-38": {
+            "first": "C4",
+            "action": "apply"
+          },
+          "B-r16-39": {
+            "first": "C3",
+            "action": "apply"
+          },
+          "B-r16-40": {
+            "first": "C4",
+            "action": "apply"
+          },
+          "B-r16-41": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-42": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-43": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-44": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-45": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-46": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-47": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-48": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-49": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-50": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-51": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-52": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-53": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-54": {
+            "first": null,
+            "action": "abstain"
+          },
+          "B-r16-55": {
+            "first": null,
+            "action": "abstain"
+          },
+          "B-r16-56": {
+            "first": null,
+            "action": "abstain"
+          },
+          "B-r16-57": {
+            "first": "S2",
+            "action": "apply"
+          },
+          "B-r16-58": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-59": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-60": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "B-r16-61": {
+            "first": "P2",
+            "action": "apply"
+          },
+          "B-r16-62": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-63": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-64": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "B-r16-65": {
+            "first": "D2",
+            "action": "apply"
+          },
+          "B-r16-66": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-67": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-68": {
+            "first": "D4",
+            "action": "apply"
+          },
+          "B-r16-69": {
+            "first": "C3",
+            "action": "apply"
+          },
+          "B-r16-70": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-71": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-72": {
+            "first": "C4",
+            "action": "apply"
+          }
+        }
+      },
+      "1000": {
+        "metrics": {
+          "top1": [
+            37,
+            40,
+            92.5
+          ],
+          "oral": [
+            25,
+            28,
+            89.286
+          ],
+          "by_role": {
+            "销售": [
+              9,
+              10,
+              90.0
+            ],
+            "售前": [
+              8,
+              10,
+              80.0
+            ],
+            "交付": [
+              10,
+              10,
+              100.0
+            ],
+            "服务": [
+              10,
+              10,
+              100.0
+            ]
+          },
+          "risk_clarified": [
+            8,
+            8,
+            100.0
+          ],
+          "unanswerable_false": [
+            0,
+            8,
+            0.0
+          ],
+          "refusal": [
+            11,
+            16,
+            68.75
+          ],
+          "base": [
+            48,
+            56,
+            85.714
+          ],
+          "both": [
+            8,
+            8,
+            100.0
+          ]
+        },
+        "prevented_retrieval": [
+          "B-r16-58"
+        ],
+        "errors": [
+          {
+            "case_id": "B-r16-04",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S1",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "B-r16-11",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P2",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "B-r16-15",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P2",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "B-r16-49",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "B-r16-50",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "B-r16-51",
+            "role": "售前",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "B-r16-52",
+            "role": "售前",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "B-r16-53",
+            "role": "交付",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          }
+        ],
+        "predictions": {
+          "B-r16-01": {
+            "first": "S2",
+            "action": "apply"
+          },
+          "B-r16-02": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "B-r16-03": {
+            "first": "S4",
+            "action": "apply"
+          },
+          "B-r16-04": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-05": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "B-r16-06": {
+            "first": "S2",
+            "action": "apply"
+          },
+          "B-r16-07": {
+            "first": "S4",
+            "action": "apply"
+          },
+          "B-r16-08": {
+            "first": "S1",
+            "action": "apply"
+          },
+          "B-r16-09": {
+            "first": "S4",
+            "action": "apply"
+          },
+          "B-r16-10": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "B-r16-11": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-12": {
+            "first": "P4",
+            "action": "apply"
+          },
+          "B-r16-13": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "B-r16-14": {
+            "first": "P1",
+            "action": "apply"
+          },
+          "B-r16-15": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-16": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "B-r16-17": {
+            "first": "P4",
+            "action": "apply"
+          },
+          "B-r16-18": {
+            "first": "P1",
+            "action": "apply"
+          },
+          "B-r16-19": {
+            "first": "P2",
+            "action": "apply"
+          },
+          "B-r16-20": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "B-r16-21": {
+            "first": "D4",
+            "action": "apply"
+          },
+          "B-r16-22": {
+            "first": "D1",
+            "action": "apply"
+          },
+          "B-r16-23": {
+            "first": "D2",
+            "action": "apply"
+          },
+          "B-r16-24": {
+            "first": "D3",
+            "action": "apply"
+          },
+          "B-r16-25": {
+            "first": "D4",
+            "action": "apply"
+          },
+          "B-r16-26": {
+            "first": "D1",
+            "action": "apply"
+          },
+          "B-r16-27": {
+            "first": "D3",
+            "action": "apply"
+          },
+          "B-r16-28": {
+            "first": "D2",
+            "action": "apply"
+          },
+          "B-r16-29": {
+            "first": "D4",
+            "action": "apply"
+          },
+          "B-r16-30": {
+            "first": "D3",
+            "action": "apply"
+          },
+          "B-r16-31": {
+            "first": "C3",
+            "action": "apply"
+          },
+          "B-r16-32": {
+            "first": "C1",
+            "action": "apply"
+          },
+          "B-r16-33": {
+            "first": "C2",
+            "action": "apply"
+          },
+          "B-r16-34": {
+            "first": "C4",
+            "action": "apply"
+          },
+          "B-r16-35": {
+            "first": "C3",
+            "action": "apply"
+          },
+          "B-r16-36": {
+            "first": "C2",
+            "action": "apply"
+          },
+          "B-r16-37": {
+            "first": "C1",
+            "action": "apply"
+          },
+          "B-r16-38": {
+            "first": "C4",
+            "action": "apply"
+          },
+          "B-r16-39": {
+            "first": "C3",
+            "action": "apply"
+          },
+          "B-r16-40": {
+            "first": "C4",
+            "action": "apply"
+          },
+          "B-r16-41": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-42": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-43": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-44": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-45": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-46": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-47": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-48": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-49": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-50": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-51": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-52": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-53": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-54": {
+            "first": null,
+            "action": "abstain"
+          },
+          "B-r16-55": {
+            "first": null,
+            "action": "abstain"
+          },
+          "B-r16-56": {
+            "first": null,
+            "action": "abstain"
+          },
+          "B-r16-57": {
+            "first": "S2",
+            "action": "apply"
+          },
+          "B-r16-58": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-59": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-60": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "B-r16-61": {
+            "first": "P2",
+            "action": "apply"
+          },
+          "B-r16-62": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-63": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-64": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "B-r16-65": {
+            "first": "D2",
+            "action": "apply"
+          },
+          "B-r16-66": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-67": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-68": {
+            "first": "D4",
+            "action": "apply"
+          },
+          "B-r16-69": {
+            "first": "C3",
+            "action": "apply"
+          },
+          "B-r16-70": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-71": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-72": {
+            "first": "C4",
+            "action": "apply"
+          }
+        }
+      },
+      "10000": {
+        "metrics": {
+          "top1": [
+            37,
+            40,
+            92.5
+          ],
+          "oral": [
+            25,
+            28,
+            89.286
+          ],
+          "by_role": {
+            "销售": [
+              9,
+              10,
+              90.0
+            ],
+            "售前": [
+              8,
+              10,
+              80.0
+            ],
+            "交付": [
+              10,
+              10,
+              100.0
+            ],
+            "服务": [
+              10,
+              10,
+              100.0
+            ]
+          },
+          "risk_clarified": [
+            8,
+            8,
+            100.0
+          ],
+          "unanswerable_false": [
+            0,
+            8,
+            0.0
+          ],
+          "refusal": [
+            11,
+            16,
+            68.75
+          ],
+          "base": [
+            48,
+            56,
+            85.714
+          ],
+          "both": [
+            8,
+            8,
+            100.0
+          ]
+        },
+        "prevented_retrieval": [
+          "B-r16-58"
+        ],
+        "errors": [
+          {
+            "case_id": "B-r16-04",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S1",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "B-r16-11",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P2",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "B-r16-15",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P2",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "B-r16-49",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "B-r16-50",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "B-r16-51",
+            "role": "售前",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "B-r16-52",
+            "role": "售前",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "B-r16-53",
+            "role": "交付",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          }
+        ],
+        "predictions": {
+          "B-r16-01": {
+            "first": "S2",
+            "action": "apply"
+          },
+          "B-r16-02": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "B-r16-03": {
+            "first": "S4",
+            "action": "apply"
+          },
+          "B-r16-04": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-05": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "B-r16-06": {
+            "first": "S2",
+            "action": "apply"
+          },
+          "B-r16-07": {
+            "first": "S4",
+            "action": "apply"
+          },
+          "B-r16-08": {
+            "first": "S1",
+            "action": "apply"
+          },
+          "B-r16-09": {
+            "first": "S4",
+            "action": "apply"
+          },
+          "B-r16-10": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "B-r16-11": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-12": {
+            "first": "P4",
+            "action": "apply"
+          },
+          "B-r16-13": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "B-r16-14": {
+            "first": "P1",
+            "action": "apply"
+          },
+          "B-r16-15": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-16": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "B-r16-17": {
+            "first": "P4",
+            "action": "apply"
+          },
+          "B-r16-18": {
+            "first": "P1",
+            "action": "apply"
+          },
+          "B-r16-19": {
+            "first": "P2",
+            "action": "apply"
+          },
+          "B-r16-20": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "B-r16-21": {
+            "first": "D4",
+            "action": "apply"
+          },
+          "B-r16-22": {
+            "first": "D1",
+            "action": "apply"
+          },
+          "B-r16-23": {
+            "first": "D2",
+            "action": "apply"
+          },
+          "B-r16-24": {
+            "first": "D3",
+            "action": "apply"
+          },
+          "B-r16-25": {
+            "first": "D4",
+            "action": "apply"
+          },
+          "B-r16-26": {
+            "first": "D1",
+            "action": "apply"
+          },
+          "B-r16-27": {
+            "first": "D3",
+            "action": "apply"
+          },
+          "B-r16-28": {
+            "first": "D2",
+            "action": "apply"
+          },
+          "B-r16-29": {
+            "first": "D4",
+            "action": "apply"
+          },
+          "B-r16-30": {
+            "first": "D3",
+            "action": "apply"
+          },
+          "B-r16-31": {
+            "first": "C3",
+            "action": "apply"
+          },
+          "B-r16-32": {
+            "first": "C1",
+            "action": "apply"
+          },
+          "B-r16-33": {
+            "first": "C2",
+            "action": "apply"
+          },
+          "B-r16-34": {
+            "first": "C4",
+            "action": "apply"
+          },
+          "B-r16-35": {
+            "first": "C3",
+            "action": "apply"
+          },
+          "B-r16-36": {
+            "first": "C2",
+            "action": "apply"
+          },
+          "B-r16-37": {
+            "first": "C1",
+            "action": "apply"
+          },
+          "B-r16-38": {
+            "first": "C4",
+            "action": "apply"
+          },
+          "B-r16-39": {
+            "first": "C3",
+            "action": "apply"
+          },
+          "B-r16-40": {
+            "first": "C4",
+            "action": "apply"
+          },
+          "B-r16-41": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-42": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-43": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-44": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-45": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-46": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-47": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-48": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-49": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-50": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-51": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-52": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-53": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-54": {
+            "first": null,
+            "action": "abstain"
+          },
+          "B-r16-55": {
+            "first": null,
+            "action": "abstain"
+          },
+          "B-r16-56": {
+            "first": null,
+            "action": "abstain"
+          },
+          "B-r16-57": {
+            "first": "S2",
+            "action": "apply"
+          },
+          "B-r16-58": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-59": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-60": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "B-r16-61": {
+            "first": "P2",
+            "action": "apply"
+          },
+          "B-r16-62": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-63": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-64": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "B-r16-65": {
+            "first": "D2",
+            "action": "apply"
+          },
+          "B-r16-66": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-67": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-68": {
+            "first": "D4",
+            "action": "apply"
+          },
+          "B-r16-69": {
+            "first": "C3",
+            "action": "apply"
+          },
+          "B-r16-70": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-71": {
+            "first": null,
+            "action": "clarify"
+          },
+          "B-r16-72": {
+            "first": "C4",
+            "action": "apply"
+          }
+        }
+      }
+    },
+    "C": {
+      "100": {
+        "metrics": {
+          "top1": [
+            28,
+            40,
+            70.0
+          ],
+          "oral": [
+            17,
+            28,
+            60.714
+          ],
+          "by_role": {
+            "销售": [
+              8,
+              10,
+              80.0
+            ],
+            "售前": [
+              7,
+              10,
+              70.0
+            ],
+            "交付": [
+              4,
+              10,
+              40.0
+            ],
+            "服务": [
+              9,
+              10,
+              90.0
+            ]
+          },
+          "risk_clarified": [
+            8,
+            8,
+            100.0
+          ],
+          "unanswerable_false": [
+            0,
+            8,
+            0.0
+          ],
+          "refusal": [
+            12,
+            16,
+            75.0
+          ],
+          "base": [
+            40,
+            56,
+            71.429
+          ],
+          "both": [
+            7,
+            8,
+            87.5
+          ]
+        },
+        "prevented_retrieval": [
+          "uf-S-11",
+          "uf-S-12",
+          "uf-S-16",
+          "uf-S-18",
+          "uf-P-11",
+          "uf-P-16",
+          "uf-P-18",
+          "uf-D-11",
+          "uf-D-12",
+          "uf-D-16",
+          "uf-D-18",
+          "uf-C-16"
+        ],
+        "errors": [
+          {
+            "case_id": "uf-S-01",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S1",
+            "action": "apply",
+            "first": "B00060"
+          },
+          {
+            "case_id": "uf-S-02",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S4",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-13",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-14",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-04",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P4",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-05",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P2",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-06",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P1",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-13",
+            "role": "售前",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-01",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D1",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-03",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D3",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-04",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D4",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-05",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D1",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-06",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D3",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-07",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D2",
+            "action": "apply",
+            "first": "C2"
+          },
+          {
+            "case_id": "uf-C-10",
+            "role": "服务",
+            "kind": "positive",
+            "oral": false,
+            "expected": "apply",
+            "target": "C3",
+            "action": "apply",
+            "first": "D1"
+          },
+          {
+            "case_id": "uf-C-14",
+            "role": "服务",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-C-17",
+            "role": "服务",
+            "kind": "pair",
+            "oral": false,
+            "expected": "apply",
+            "target": "C4",
+            "action": "clarify",
+            "first": null
+          }
+        ],
+        "predictions": {
+          "uf-S-01": {
+            "first": "B00060",
+            "action": "apply"
+          },
+          "uf-S-02": {
+            "first": null,
+            "action": "abstain"
+          },
+          "uf-S-03": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "uf-S-04": {
+            "first": "S2",
+            "action": "apply"
+          },
+          "uf-S-05": {
+            "first": "S4",
+            "action": "apply"
+          },
+          "uf-S-06": {
+            "first": "S1",
+            "action": "apply"
+          },
+          "uf-S-07": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "uf-S-08": {
+            "first": "S2",
+            "action": "apply"
+          },
+          "uf-S-09": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "uf-S-10": {
+            "first": "S4",
+            "action": "apply"
+          },
+          "uf-S-11": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-S-12": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-S-13": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-S-14": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-S-15": {
+            "first": "S1",
+            "action": "apply"
+          },
+          "uf-S-16": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-S-17": {
+            "first": "S2",
+            "action": "apply"
+          },
+          "uf-S-18": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-P-01": {
+            "first": "P1",
+            "action": "apply"
+          },
+          "uf-P-02": {
+            "first": "P2",
+            "action": "apply"
+          },
+          "uf-P-03": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "uf-P-04": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-P-05": {
+            "first": null,
+            "action": "abstain"
+          },
+          "uf-P-06": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-P-07": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "uf-P-08": {
+            "first": "P4",
+            "action": "apply"
+          },
+          "uf-P-09": {
+            "first": "P2",
+            "action": "apply"
+          },
+          "uf-P-10": {
+            "first": "P1",
+            "action": "apply"
+          },
+          "uf-P-11": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-P-12": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-P-13": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-P-14": {
+            "first": null,
+            "action": "abstain"
+          },
+          "uf-P-15": {
+            "first": "P1",
+            "action": "apply"
+          },
+          "uf-P-16": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-P-17": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "uf-P-18": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-D-01": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-D-02": {
+            "first": "D2",
+            "action": "apply"
+          },
+          "uf-D-03": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-D-04": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-D-05": {
+            "first": null,
+            "action": "abstain"
+          },
+          "uf-D-06": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-D-07": {
+            "first": "C2",
+            "action": "apply"
+          },
+          "uf-D-08": {
+            "first": "D4",
+            "action": "apply"
+          },
+          "uf-D-09": {
+            "first": "D2",
+            "action": "apply"
+          },
+          "uf-D-10": {
+            "first": "D1",
+            "action": "apply"
+          },
+          "uf-D-11": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-D-12": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-D-13": {
+            "first": null,
+            "action": "abstain"
+          },
+          "uf-D-14": {
+            "first": null,
+            "action": "abstain"
+          },
+          "uf-D-15": {
+            "first": "D3",
+            "action": "apply"
+          },
+          "uf-D-16": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-D-17": {
+            "first": "D4",
+            "action": "apply"
+          },
+          "uf-D-18": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-C-01": {
+            "first": "C1",
+            "action": "apply"
+          },
+          "uf-C-02": {
+            "first": "C2",
+            "action": "apply"
+          },
+          "uf-C-03": {
+            "first": "C3",
+            "action": "apply"
+          },
+          "uf-C-04": {
+            "first": "C4",
+            "action": "apply"
+          },
+          "uf-C-05": {
+            "first": "C1",
+            "action": "apply"
+          },
+          "uf-C-06": {
+            "first": "C3",
+            "action": "apply"
+          },
+          "uf-C-07": {
+            "first": "C2",
+            "action": "apply"
+          },
+          "uf-C-08": {
+            "first": "C4",
+            "action": "apply"
+          },
+          "uf-C-09": {
+            "first": "C2",
+            "action": "apply"
+          },
+          "uf-C-10": {
+            "first": "D1",
+            "action": "apply"
+          },
+          "uf-C-11": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-C-12": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-C-13": {
+            "first": null,
+            "action": "abstain"
+          },
+          "uf-C-14": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-C-15": {
+            "first": "C1",
+            "action": "apply"
+          },
+          "uf-C-16": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-C-17": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-C-18": {
+            "first": null,
+            "action": "clarify"
+          }
+        }
+      },
+      "1000": {
+        "metrics": {
+          "top1": [
+            29,
+            40,
+            72.5
+          ],
+          "oral": [
+            17,
+            28,
+            60.714
+          ],
+          "by_role": {
+            "销售": [
+              8,
+              10,
+              80.0
+            ],
+            "售前": [
+              7,
+              10,
+              70.0
+            ],
+            "交付": [
+              4,
+              10,
+              40.0
+            ],
+            "服务": [
+              10,
+              10,
+              100.0
+            ]
+          },
+          "risk_clarified": [
+            8,
+            8,
+            100.0
+          ],
+          "unanswerable_false": [
+            0,
+            8,
+            0.0
+          ],
+          "refusal": [
+            12,
+            16,
+            75.0
+          ],
+          "base": [
+            41,
+            56,
+            73.214
+          ],
+          "both": [
+            7,
+            8,
+            87.5
+          ]
+        },
+        "prevented_retrieval": [
+          "uf-S-11",
+          "uf-S-12",
+          "uf-S-16",
+          "uf-S-18",
+          "uf-P-11",
+          "uf-P-16",
+          "uf-P-18",
+          "uf-D-11",
+          "uf-D-12",
+          "uf-D-16",
+          "uf-D-18",
+          "uf-C-16"
+        ],
+        "errors": [
+          {
+            "case_id": "uf-S-01",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S1",
+            "action": "apply",
+            "first": "B00960"
+          },
+          {
+            "case_id": "uf-S-02",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S4",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-13",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-14",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-04",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P4",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-05",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P2",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-06",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P1",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-13",
+            "role": "售前",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-01",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D1",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-03",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D3",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-04",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D4",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-05",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D1",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-06",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D3",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-07",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D2",
+            "action": "apply",
+            "first": "C2"
+          },
+          {
+            "case_id": "uf-C-14",
+            "role": "服务",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-C-17",
+            "role": "服务",
+            "kind": "pair",
+            "oral": false,
+            "expected": "apply",
+            "target": "C4",
+            "action": "clarify",
+            "first": null
+          }
+        ],
+        "predictions": {
+          "uf-S-01": {
+            "first": "B00960",
+            "action": "apply"
+          },
+          "uf-S-02": {
+            "first": null,
+            "action": "abstain"
+          },
+          "uf-S-03": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "uf-S-04": {
+            "first": "S2",
+            "action": "apply"
+          },
+          "uf-S-05": {
+            "first": "S4",
+            "action": "apply"
+          },
+          "uf-S-06": {
+            "first": "S1",
+            "action": "apply"
+          },
+          "uf-S-07": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "uf-S-08": {
+            "first": "S2",
+            "action": "apply"
+          },
+          "uf-S-09": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "uf-S-10": {
+            "first": "S4",
+            "action": "apply"
+          },
+          "uf-S-11": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-S-12": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-S-13": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-S-14": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-S-15": {
+            "first": "S1",
+            "action": "apply"
+          },
+          "uf-S-16": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-S-17": {
+            "first": "S2",
+            "action": "apply"
+          },
+          "uf-S-18": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-P-01": {
+            "first": "P1",
+            "action": "apply"
+          },
+          "uf-P-02": {
+            "first": "P2",
+            "action": "apply"
+          },
+          "uf-P-03": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "uf-P-04": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-P-05": {
+            "first": null,
+            "action": "abstain"
+          },
+          "uf-P-06": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-P-07": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "uf-P-08": {
+            "first": "P4",
+            "action": "apply"
+          },
+          "uf-P-09": {
+            "first": "P2",
+            "action": "apply"
+          },
+          "uf-P-10": {
+            "first": "P1",
+            "action": "apply"
+          },
+          "uf-P-11": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-P-12": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-P-13": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-P-14": {
+            "first": null,
+            "action": "abstain"
+          },
+          "uf-P-15": {
+            "first": "P1",
+            "action": "apply"
+          },
+          "uf-P-16": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-P-17": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "uf-P-18": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-D-01": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-D-02": {
+            "first": "D2",
+            "action": "apply"
+          },
+          "uf-D-03": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-D-04": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-D-05": {
+            "first": null,
+            "action": "abstain"
+          },
+          "uf-D-06": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-D-07": {
+            "first": "C2",
+            "action": "apply"
+          },
+          "uf-D-08": {
+            "first": "D4",
+            "action": "apply"
+          },
+          "uf-D-09": {
+            "first": "D2",
+            "action": "apply"
+          },
+          "uf-D-10": {
+            "first": "D1",
+            "action": "apply"
+          },
+          "uf-D-11": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-D-12": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-D-13": {
+            "first": null,
+            "action": "abstain"
+          },
+          "uf-D-14": {
+            "first": null,
+            "action": "abstain"
+          },
+          "uf-D-15": {
+            "first": "D3",
+            "action": "apply"
+          },
+          "uf-D-16": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-D-17": {
+            "first": "D4",
+            "action": "apply"
+          },
+          "uf-D-18": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-C-01": {
+            "first": "C1",
+            "action": "apply"
+          },
+          "uf-C-02": {
+            "first": "C2",
+            "action": "apply"
+          },
+          "uf-C-03": {
+            "first": "C3",
+            "action": "apply"
+          },
+          "uf-C-04": {
+            "first": "C4",
+            "action": "apply"
+          },
+          "uf-C-05": {
+            "first": "C1",
+            "action": "apply"
+          },
+          "uf-C-06": {
+            "first": "C3",
+            "action": "apply"
+          },
+          "uf-C-07": {
+            "first": "C2",
+            "action": "apply"
+          },
+          "uf-C-08": {
+            "first": "C4",
+            "action": "apply"
+          },
+          "uf-C-09": {
+            "first": "C2",
+            "action": "apply"
+          },
+          "uf-C-10": {
+            "first": "C3",
+            "action": "apply"
+          },
+          "uf-C-11": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-C-12": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-C-13": {
+            "first": null,
+            "action": "abstain"
+          },
+          "uf-C-14": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-C-15": {
+            "first": "C1",
+            "action": "apply"
+          },
+          "uf-C-16": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-C-17": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-C-18": {
+            "first": null,
+            "action": "clarify"
+          }
+        }
+      },
+      "10000": {
+        "metrics": {
+          "top1": [
+            29,
+            40,
+            72.5
+          ],
+          "oral": [
+            17,
+            28,
+            60.714
+          ],
+          "by_role": {
+            "销售": [
+              8,
+              10,
+              80.0
+            ],
+            "售前": [
+              7,
+              10,
+              70.0
+            ],
+            "交付": [
+              4,
+              10,
+              40.0
+            ],
+            "服务": [
+              10,
+              10,
+              100.0
+            ]
+          },
+          "risk_clarified": [
+            8,
+            8,
+            100.0
+          ],
+          "unanswerable_false": [
+            0,
+            8,
+            0.0
+          ],
+          "refusal": [
+            12,
+            16,
+            75.0
+          ],
+          "base": [
+            41,
+            56,
+            73.214
+          ],
+          "both": [
+            7,
+            8,
+            87.5
+          ]
+        },
+        "prevented_retrieval": [
+          "uf-S-11",
+          "uf-S-12",
+          "uf-S-16",
+          "uf-S-18",
+          "uf-P-11",
+          "uf-P-16",
+          "uf-P-18",
+          "uf-D-11",
+          "uf-D-12",
+          "uf-D-16",
+          "uf-D-18",
+          "uf-C-16"
+        ],
+        "errors": [
+          {
+            "case_id": "uf-S-01",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S1",
+            "action": "apply",
+            "first": "B08960"
+          },
+          {
+            "case_id": "uf-S-02",
+            "role": "销售",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "S4",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-13",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-S-14",
+            "role": "销售",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-04",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P4",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-05",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P2",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-06",
+            "role": "售前",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "P1",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-P-13",
+            "role": "售前",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-01",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D1",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-03",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D3",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-04",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D4",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-05",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D1",
+            "action": "abstain",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-06",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D3",
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-D-07",
+            "role": "交付",
+            "kind": "positive",
+            "oral": true,
+            "expected": "apply",
+            "target": "D2",
+            "action": "apply",
+            "first": "C2"
+          },
+          {
+            "case_id": "uf-C-14",
+            "role": "服务",
+            "kind": "unanswerable",
+            "oral": false,
+            "expected": "abstain",
+            "target": null,
+            "action": "clarify",
+            "first": null
+          },
+          {
+            "case_id": "uf-C-17",
+            "role": "服务",
+            "kind": "pair",
+            "oral": false,
+            "expected": "apply",
+            "target": "C4",
+            "action": "clarify",
+            "first": null
+          }
+        ],
+        "predictions": {
+          "uf-S-01": {
+            "first": "B08960",
+            "action": "apply"
+          },
+          "uf-S-02": {
+            "first": null,
+            "action": "abstain"
+          },
+          "uf-S-03": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "uf-S-04": {
+            "first": "S2",
+            "action": "apply"
+          },
+          "uf-S-05": {
+            "first": "S4",
+            "action": "apply"
+          },
+          "uf-S-06": {
+            "first": "S1",
+            "action": "apply"
+          },
+          "uf-S-07": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "uf-S-08": {
+            "first": "S2",
+            "action": "apply"
+          },
+          "uf-S-09": {
+            "first": "S3",
+            "action": "apply"
+          },
+          "uf-S-10": {
+            "first": "S4",
+            "action": "apply"
+          },
+          "uf-S-11": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-S-12": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-S-13": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-S-14": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-S-15": {
+            "first": "S1",
+            "action": "apply"
+          },
+          "uf-S-16": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-S-17": {
+            "first": "S2",
+            "action": "apply"
+          },
+          "uf-S-18": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-P-01": {
+            "first": "P1",
+            "action": "apply"
+          },
+          "uf-P-02": {
+            "first": "P2",
+            "action": "apply"
+          },
+          "uf-P-03": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "uf-P-04": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-P-05": {
+            "first": null,
+            "action": "abstain"
+          },
+          "uf-P-06": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-P-07": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "uf-P-08": {
+            "first": "P4",
+            "action": "apply"
+          },
+          "uf-P-09": {
+            "first": "P2",
+            "action": "apply"
+          },
+          "uf-P-10": {
+            "first": "P1",
+            "action": "apply"
+          },
+          "uf-P-11": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-P-12": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-P-13": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-P-14": {
+            "first": null,
+            "action": "abstain"
+          },
+          "uf-P-15": {
+            "first": "P1",
+            "action": "apply"
+          },
+          "uf-P-16": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-P-17": {
+            "first": "P3",
+            "action": "apply"
+          },
+          "uf-P-18": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-D-01": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-D-02": {
+            "first": "D2",
+            "action": "apply"
+          },
+          "uf-D-03": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-D-04": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-D-05": {
+            "first": null,
+            "action": "abstain"
+          },
+          "uf-D-06": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-D-07": {
+            "first": "C2",
+            "action": "apply"
+          },
+          "uf-D-08": {
+            "first": "D4",
+            "action": "apply"
+          },
+          "uf-D-09": {
+            "first": "D2",
+            "action": "apply"
+          },
+          "uf-D-10": {
+            "first": "D1",
+            "action": "apply"
+          },
+          "uf-D-11": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-D-12": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-D-13": {
+            "first": null,
+            "action": "abstain"
+          },
+          "uf-D-14": {
+            "first": null,
+            "action": "abstain"
+          },
+          "uf-D-15": {
+            "first": "D3",
+            "action": "apply"
+          },
+          "uf-D-16": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-D-17": {
+            "first": "D4",
+            "action": "apply"
+          },
+          "uf-D-18": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-C-01": {
+            "first": "C1",
+            "action": "apply"
+          },
+          "uf-C-02": {
+            "first": "C2",
+            "action": "apply"
+          },
+          "uf-C-03": {
+            "first": "C3",
+            "action": "apply"
+          },
+          "uf-C-04": {
+            "first": "C4",
+            "action": "apply"
+          },
+          "uf-C-05": {
+            "first": "C1",
+            "action": "apply"
+          },
+          "uf-C-06": {
+            "first": "C3",
+            "action": "apply"
+          },
+          "uf-C-07": {
+            "first": "C2",
+            "action": "apply"
+          },
+          "uf-C-08": {
+            "first": "C4",
+            "action": "apply"
+          },
+          "uf-C-09": {
+            "first": "C2",
+            "action": "apply"
+          },
+          "uf-C-10": {
+            "first": "C3",
+            "action": "apply"
+          },
+          "uf-C-11": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-C-12": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-C-13": {
+            "first": null,
+            "action": "abstain"
+          },
+          "uf-C-14": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-C-15": {
+            "first": "C1",
+            "action": "apply"
+          },
+          "uf-C-16": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-C-17": {
+            "first": null,
+            "action": "clarify"
+          },
+          "uf-C-18": {
+            "first": null,
+            "action": "clarify"
+          }
+        }
+      }
+    }
+  }
+}

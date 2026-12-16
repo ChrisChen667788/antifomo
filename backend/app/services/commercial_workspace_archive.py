@@ -163,6 +163,12 @@ def process_record(db, actor, space_id, row, item):
     if kind == "r12_bid_book":
         from app.services import commercial_r12_bid
         return commercial_r12_bid.archive_item(db, actor, space_id, row, item)
+    if kind in {"r15_renewal_result", "r15_renewal_receipt"}:
+        from app.services import commercial_renewal_results
+        return commercial_renewal_results.archive_item(db, actor, space_id, row, item)
+    if kind == "r15_success_period":
+        from app.services import commercial_success_period
+        return commercial_success_period.archive_item(db, actor, space_id, row, item)
     if kind == "r12_success_plan":
         from app.services import commercial_r12_success
         return commercial_r12_success.archive_item(db, actor, space_id, row, item)
@@ -248,6 +254,8 @@ def process_record(db, actor, space_id, row, item):
     if kind in {"role_practice", "first_visit"}:
         return advisory.readable_practice(db, actor, opp, item)
     if kind == "policy_check":
+        from app.services.commercial_policy_checks import validate_evidence
+        validate_evidence(db,actor,opp,data)
         biz._signal(db, actor, UUID(data["signal_id"]), space_id)
         refs = [
             {k: data[k] for k in ("signal_id", "revision_id")}

@@ -1,5 +1,6 @@
 "use client";
-import { FormEvent, useId, useState } from "react";
+import { displayClock } from "./skill-guidance";
+import { FormEvent, useEffect, useId, useState } from "react";
 import { CommercialApi } from "@/lib/api/commercial";
 import { AssessmentInput, BusinessApi, BusinessAssessment, EvidenceRef, FactKey, Finding, Opportunity } from "@/lib/api/commercial-business";
 import { AuthBoundary, useCommercialAction, useIdempotency } from "./use-commercial-action";
@@ -26,8 +27,22 @@ export function DiagnosticPanel({ api, token, opportunity, evidence, reviews, ed
   const [facts, setFacts] = useState<Partial<Record<FactKey, Finding>>>(previous?.input.facts ?? {});
   const [selectedReview, setReviewId] = useState(previous?.input.capability_review_id ?? "");
   const reviewId = reviews.some((review) => review.id === selectedReview) ? selectedReview : "";
-  const [memory, setMemory] = useState<AssessmentInput["memory_mode"]>("none");
+  const [memory, setMemory] = useState<AssessmentInput["memory_mode"]>("local");
   const [result, setResult] = useState(previous);
+  const [deadline, setDeadline] = useState<{scope:string; at:number}|null>(null);
+  const currentScope = JSON.stringify([token,opportunity.id]);
+  useEffect(()=>{
+    if(!deadline)return;
+    const hide=()=>setDeadline(null);
+    const timer=window.setTimeout(hide, Math.max(0,deadline.at-performance.now()));
+    window.addEventListener("offline",hide);
+    document.addEventListener("visibilitychange",hide);
+    return ()=>{
+      window.clearTimeout(timer);
+      window.removeEventListener("offline",hide);
+      document.removeEventListener("visibilitychange",hide);
+    };
+  },[deadline]);
   const draftKey = useIdempotency();
   const action = useCommercialAction({ onExpired, onForbidden }); const keyFor = useIdempotency();
   function updateFact(key: FactKey, patch: Partial<Finding>) { setFacts((old) => ({ ...old, [key]: { ...emptyFinding(), ...old[key], ...patch } })); }
@@ -35,9 +50,13 @@ export function DiagnosticPanel({ api, token, opportunity, evidence, reviews, ed
     event.preventDefault();
     if (Object.values(facts).some((item) => item && item.value !== "unknown" && !item.evidence.length)) { action.setError("每个明确的是/否判断都需要当前原文证据；无法确认时请选择未知。"); return; }
     const value = { expected_revision: opportunity.revision, problem, value_baseline: baseline, current_process: process, problem_type: type, one_off: oneOff, facts, memory_mode: memory, ...(reviewId ? { capability_review_id: reviewId } : {}) };
+    if (memory !== "none" && memory !== "local") setMemory("local");
+    const elapsed = displayClock();
     const response = await action.perform(() => api.assess(token, opportunity.id, { ...value, idempotency_key: keyFor(value) }));
     if (response) {
       setResult(response.value);
+      const remaining=elapsed(response.value.private_memory_context?.items??[]);
+      setDeadline(remaining>0 && !document.hidden && navigator.onLine ? {scope:currentScope,at:performance.now()+remaining}:null);
       onSaved(response.value);
       action.setMessage("业务诊断已保存；路线为待验证判断，不能代替交付或效果承诺。");
       // The parent may remount this panel when the opportunity revision changes.
@@ -67,9 +86,9 @@ export function DiagnosticPanel({ api, token, opportunity, evidence, reviews, ed
     const response = await action.perform(() => draftApi.createDraft(token, { ...payload, idempotency_key: draftKey(payload) }));
     if (response) action.setMessage("诊断已整理为内部草稿，请到草稿与审阅查看并发起审阅。私人记忆参考未复制。");
   }
-  const hasUnsavedChanges = result && JSON.stringify({ problem, baseline, process, type, oneOff, facts, reviewId, memory }) !== JSON.stringify({
+  const hasUnsavedChanges = result && JSON.stringify({ problem, baseline, process, type, oneOff, facts, reviewId }) !== JSON.stringify({
     problem: result.input.problem, baseline: result.input.value_baseline ?? "", process: result.input.current_process ?? "",
-    type: result.input.problem_type, oneOff: result.input.one_off ?? false, facts: result.input.facts ?? {}, reviewId: result.input.capability_review_id ?? "", memory: result.input.memory_mode ?? "none",
+    type: result.input.problem_type, oneOff: result.input.one_off ?? false, facts: result.input.facts ?? {}, reviewId: result.input.capability_review_id ?? "",
   });
   const routes = result ? [...result.result.routes].sort((a, b) => Number(b.key === result.result.recommended_route) - Number(a.key === result.result.recommended_route)) : [];
   function renderFinding(key: FactKey) {
@@ -117,7 +136,7 @@ export function DiagnosticPanel({ api, token, opportunity, evidence, reviews, ed
           })}
           <details className="rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-3">
             <summary className="cursor-pointer text-sm font-medium text-slate-600">可选经验辅助</summary>
-            <div className="mt-3"><Field label="本次记忆辅助方式"><select className={fieldClass} value={memory} onChange={(e) => setMemory(e.target.value as AssessmentInput["memory_mode"])}><option value="none">不使用外部记忆</option><option value="memmy">Memmy个人上下文</option><option value="memos">MemOS已审阅经验</option><option value="both">两者结合</option></select></Field><p className="mt-2 text-xs leading-5 text-slate-500">仅在组织策略与服务端连接允许时生效。经验不是事实来源，不替代资格或能力证据；以返回状态为准。</p></div>
+            <div className="mt-3"><Field label="本次记忆辅助方式"><select className={fieldClass} value={memory} onChange={(e) => setMemory(e.target.value as AssessmentInput["memory_mode"])}><option value="local">本项目已审经验（本地）</option><option value="none">本次不查经验</option><option value="memmy">Memmy个人上下文</option><option value="memos">MemOS已审阅经验</option><option value="both">两者结合</option></select></Field><p className="mt-2 text-xs leading-5 text-slate-500">默认只查本项目的已审经验。外部查询仅本次有效，需组织和服务端授权。资格、能力及承诺请查原件。</p></div>
           </details>
           {editable && <div className="border-t border-slate-200 pt-4"><button className={buttonClass}>保存诊断并比较路线</button><p className="mt-2 text-xs leading-5 text-slate-500">明确的是/否判断必须附原文。无法确认的条件可继续保留待核。</p></div>}
         </fieldset>
@@ -135,8 +154,10 @@ export function DiagnosticPanel({ api, token, opportunity, evidence, reviews, ed
           <PriorityView priority={result.stale ? null : result.result.priority} />
           {result.result.unknowns.length > 0 && <div><h4 className="text-sm font-semibold text-slate-900">待补证事项 <span className="ml-1 text-xs font-normal tabular-nums text-slate-500">{result.result.unknowns.length}</span></h4><ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-slate-600">{result.result.unknowns.map((unknown) => <li key={unknown}>{factLabels[unknown as FactKey] ?? unknown}</li>)}</ul></div>}
           {canCreateDraft && draftApi && <button type="button" className={`${buttonClass} w-full`} disabled={action.busy || result.stale} onClick={() => void createDraft()}>将诊断整理为内部审阅草稿</button>}
-          {result.private_memory_context && <details className="rounded-xl border border-slate-200 bg-white p-3"><summary className="cursor-pointer text-sm font-semibold text-slate-700">当前授权记忆参考</summary><p className="mt-2 text-xs leading-5 text-slate-500">仅当前操作者可见，不保存到共享诊断，不是已核事实。状态：{result.private_memory_context.status ?? "已返回"}</p>{result.private_memory_context.items?.map((item, index) => <p key={item.id ?? index} className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">{item.content}</p>)}</details>}
-          <details><summary className="cursor-pointer text-xs text-slate-500">经验调用状态</summary><pre className="mt-2 overflow-auto rounded-lg bg-white p-3 text-xs text-slate-600">{JSON.stringify(result.result.memory, null, 2)}</pre></details>
+          {result.private_memory_context && <details className="rounded-xl border border-slate-200 bg-white p-3"><summary className="cursor-pointer text-sm font-semibold text-slate-700">当前授权记忆参考</summary><p className="mt-2 text-xs leading-5 text-slate-500">仅自己可见，经验不会写入共享诊断。{!result.private_memory_context.items?.length && (result.private_memory_context.guidance ?? "没有适用的已审经验。")}{result.private_memory_context.status === "local_only" ? "本次仅查本地。" : result.private_memory_context.status === "provider_checked" ? "已核对外部候选。" : ""}</p>{result.private_memory_context.route==="handover" && <p className="text-xs text-amber-800">停止自动建议，交本项目负责人复核。</p>}
+            {!!result.private_memory_context.items?.length && deadline?.scope!==currentScope && <p className="text-xs">请在当前项目重新查验经验。</p>}
+            {deadline?.scope===currentScope && result.private_memory_context.items?.map((item, index) => <p key={item.id ?? index} className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">{item.content}</p>)}</details>}
+          {!result.private_memory_context && result.input.memory_mode !== "none" && <p className="text-xs text-slate-500">历史诊断不保留经验正文。请在项目经验中重新查询。</p>}
         </section> : <section className="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 p-5">
           <p className="text-xs font-semibold tracking-wide text-indigo-600">诊断摘要</p><h3 className="mt-2 text-base font-semibold text-slate-900">等待首份已保存诊断</h3><p className="mt-3 text-sm leading-6 text-slate-500">填写业务问题并核对三组条件后保存。这里将展示路线比较、发现问题和待补证事项。</p><div className="mt-4 border-t border-slate-200 pt-4 text-xs leading-5 text-slate-500">条件不确定时可以保留待核；当前没有预设路线、优先级或交付结论。</div>
         </section>}

@@ -1,9 +1,10 @@
 "use client";
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useState, useEffect, useRef } from "react";
 import { EvidenceReader } from "./evidence-reader";
-import type { IntelligenceSignal } from "@/lib/api/intelligence";
+import { BidClarificationPicker } from "./bid-clarification-picker";
 import { useCommercialAction } from "./use-commercial-action";
 import { libraryApi, type LibraryEntry } from "@/lib/api/commercial-library";
+import { BidImpact, type ImpactMatrix } from "./bid-impact";
 import { ProjectForm } from "./project-form";
 import { Field, fieldClass, secondaryClass } from "./ui";
 import type { ProjectProps } from "./project-tools";
@@ -25,6 +26,7 @@ type Row = {
   proof_available: boolean;
 };
 type Criterion = {
+  can_batch_review?: boolean;
   id: string;
   row_id: string;
   check: string;
@@ -42,7 +44,13 @@ type Criterion = {
       entry_revision?: number;
     } | null;
   } | null;
-  review?: { reason?: string; decision?: string };
+  proof_check?: {
+    valid: boolean;
+    reason?: string | null;
+    expires_at?: string | null;
+    explicit_lot?: boolean;
+  };
+  review?: { by?: string; reason?: string; decision?: string };
   assignment?: { owner_id: string; due_at: string; reason: string };
 };
 type Paragraph = {
@@ -53,6 +61,9 @@ type Paragraph = {
   author: string;
 };
 export type Book = {
+  package_key?: string;
+  order_by?: string;
+  impact?: ImpactMatrix;
   restart?: {
     by: string;
     at: string;
@@ -246,6 +257,8 @@ export function Clauses({
   book,
   edit,
   canRebase,
+  initialCriterion,
+  openProof,
   busy,
   send,
   openBid,
@@ -253,13 +266,26 @@ export function Clauses({
   book: Book;
   edit: boolean;
   canRebase: boolean;
+  initialCriterion?: string;
+  openProof?: (id: string) => void;
   busy: boolean;
   send: Send;
   openBid?: () => void;
 }) {
-  const [rid, chooseRow] = useState(""),
+  const project = useContext(BookReader);
+  const [rid, chooseRow] = useState(
+      book.criteria.find((c) => c.id === initialCriterion)?.row_id ?? "",
+    ),
     [source, chooseSource] = useState(""),
-    [mode, setMode] = useState("");
+    [mode, setMode] = useState(canRebase ? (initialCriterion ?? "") : "");
+  const editTarget = useRef<HTMLDivElement>(null);
+  const moveToEditor = () => {
+    editTarget.current?.focus({ preventScroll: true });
+    editTarget.current?.scrollIntoView?.({ block: "center" });
+  };
+  useEffect(() => {
+    if (initialCriterion) moveToEditor();
+  }, [initialCriterion]);
   const row = book.rows.find((r) => r.id === rid) ?? book.rows[0];
   const keys = row?.source_keys ?? [];
   const key = keys.includes(source) ? source : (keys[0] ?? "");
@@ -272,6 +298,23 @@ export function Clauses({
         {book.coverage.length} 段候选要求，{uncovered.length}{" "}
         段尚未登记为标包条款。
       </p>
+      <BidImpact
+        book={book}
+        editor={canRebase}
+        busy={busy}
+        send={send}
+        openProof={openProof}
+        assignees={project?.assignees}
+        member={(id) =>
+          project?.assignees.find((m) => m.user_id === id)?.name ?? "待核实"
+        }
+        locate={(row, id) => {
+          chooseRow(row);
+          chooseSource("");
+          setMode(canRebase ? id : "");
+          moveToEditor();
+        }}
+      />
       {book.coverage.length > 0 && (
         <details>
           <summary>原文覆盖明细</summary>
@@ -292,17 +335,19 @@ export function Clauses({
       )}
       {row ? (
         <>
-          <Picker
-            label="标包条款"
-            value={row.id}
-            options={book.rows.map((r) => [r.id, r.label])}
-            onChange={(v) => {
-              chooseRow(v);
-              chooseSource("");
-              setMode("");
-            }}
-            disabled={busy}
-          />
+          <div ref={editTarget} tabIndex={-1}>
+            <Picker
+              label="标包条款"
+              value={row.id}
+              options={book.rows.map((r) => [r.id, r.label])}
+              onChange={(v) => {
+                chooseRow(v);
+                chooseSource("");
+                setMode("");
+              }}
+              disabled={busy}
+            />
+          </div>
           <ul>
             {selected.map((c) => (
               <li key={c.id}>
@@ -423,10 +468,10 @@ export function Evidence({
   send,
   assignees,
   userId,
+  initialCriterion,
   entries,
   getEntries,
-  notices,
-  findNotices,
+  clarificationUrl,
 }: {
   book: Book;
   edit: boolean;
@@ -435,13 +480,26 @@ export function Evidence({
   send: Send;
   assignees: ProjectProps["assignees"];
   userId?: string;
+  initialCriterion?: string;
   entries: LibraryEntry[];
   getEntries: () => void;
-  notices: IntelligenceSignal[];
-  findNotices: () => void;
+  clarificationUrl: string;
 }) {
-  const [selected, select] = useState("");
-  const c = book.criteria.find((c) => c.id === selected) ?? book.criteria[0];
+  const project = useContext(BookReader);
+  const nav = useWorkspaceNavigation();
+  const [selected, select] = useState(initialCriterion ?? "");
+  const proofTarget = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (initialCriterion || selected) {
+      proofTarget.current?.focus({ preventScroll: true });
+      proofTarget.current?.scrollIntoView?.({ block: "center" });
+    }
+  }, [initialCriterion, selected]);
+  const c = selected
+    ? book.criteria.find((c) => c.id === selected)
+    : book.criteria[0];
+  if (selected && !c)
+    return <p role="status">该子项已变化，请返回条款核对当前标包。</p>;
   if (!c) return <p>请先登记至少一个可验收子项。</p>;
   const row = book.rows.find((r) => r.id === c.row_id);
   const questions = book.questions.filter(
@@ -456,7 +514,18 @@ export function Evidence({
           <ul>
             {book.queue.map((g) => (
               <li key={g.target}>
-                {book.criteria.find((c) => c.id === g.target)?.check} ·{" "}
+                <button
+                  type="button"
+                  className={secondaryClass}
+                  disabled={busy}
+                  onClick={() => {
+                    if (nav.canLeave()) select(g.target);
+                  }}
+                >
+                  {book.criteria.find((c) => c.id === g.target)?.check ??
+                    "待核对"}
+                </button>{" "}
+                ·{" "}
                 {assignees.find((x) => x.user_id === g.owner_id)?.name ??
                   "待确认成员"}{" "}
                 · {g.overdue ? "已逾期 · " : ""}
@@ -466,16 +535,22 @@ export function Evidence({
           </ul>
         </details>
       )}
-      <Picker
-        label="核验子项"
-        value={c.id}
-        options={book.criteria.map((c) => [
-          c.id,
-          c.check + " · " + states[c.status],
-        ])}
-        onChange={select}
-        disabled={busy}
-      />
+      <div ref={proofTarget} tabIndex={-1}>
+        <Picker
+          label="核验子项"
+          value={c.id}
+          options={book.criteria.map((c) => [
+            c.id,
+            c.check + " · " + states[c.status],
+          ])}
+          onChange={select}
+          disabled={busy}
+        />
+        <blockquote className="border-s-2 ps-3">
+          标包 {book.package_key} · 采购原句　{c.pin.quote}
+          {c.assignment && <p>补证要求　{c.assignment.reason}</p>}
+        </blockquote>
+      </div>
       <Locator pin={c.pin} />
       {c.assessment && (
         <>
@@ -498,6 +573,19 @@ export function Evidence({
             </button>
             <ProjectForm
               key={"assessment" + c.id}
+              skill={
+                project
+                  ? {
+                      project,
+                      opportunity: project.opportunity.id,
+                      target: [c.id, book.revision, book.bid_revision].join(
+                        "/",
+                      ),
+                      field: "note",
+                      label: "内部判断依据",
+                    }
+                  : undefined
+              }
               busy={busy}
               submit={c.assignment ? "提交补证" : "提交满足度判断"}
               fields={[
@@ -514,6 +602,7 @@ export function Evidence({
                 {
                   key: "proof",
                   label: "支持材料",
+                  recovery: { label: "载入已审核的证明", run: getEntries },
                   options: [
                     ...(row?.proof_available
                       ? [["row", "沿用标包条款的能力证明"] as const]
@@ -531,10 +620,11 @@ export function Evidence({
                   required: true,
                 },
               ]}
-              send={(f) => {
+              send={(f, skill_ref) => {
                 const entry = entries.find((e) => e.id === f.proof);
                 return send({
                   action: c.assignment ? "remedy" : "assess",
+                  ...(skill_ref ? { skill_ref } : {}),
                   target: c.id,
                   note: f.note,
                   result: f.result,
@@ -613,16 +703,6 @@ export function Evidence({
           send={(f) => send({ ...f, action: "ask", target: c.id })}
         />
       )}
-      {edit && questions.length > 0 && (
-        <button
-          type="button"
-          className={secondaryClass}
-          disabled={busy}
-          onClick={findNotices}
-        >
-          查找已入库的独立答疑公告
-        </button>
-      )}
       {questions.map((q) => (
         <div key={q.id}>
           <p>
@@ -648,41 +728,20 @@ export function Evidence({
               send={(f) => send({ ...f, action: "reply", target: q.id })}
             />
           )}
-          {edit && notices.length > 0 && (
-            <ProjectForm
-              busy={busy}
-              disclosure="从其他采购答疑公告选原句"
-              submit="登记答疑公告原句"
-              fields={[
-                {
-                  key: "pick",
-                  label: "采购答疑公告与段落",
-                  required: true,
-                  options: notices.flatMap((n) =>
-                    n.spans.map(
-                      (s) =>
-                        [n.id + "/" + s.id, n.title + " · " + s.text] as const,
-                    ),
-                  ),
-                },
-                { key: "quote", label: "核对后的答复原句", required: true },
-              ]}
-              send={(f) => {
-                const [sid, span] = f.pick.split("/");
-                const notice = notices.find((n) => n.id === sid);
-                if (!notice) return Promise.resolve(false);
-                return send({
-                  action: "reply",
-                  target: q.id,
-                  quote: f.quote,
-                  evidence: {
-                    signal_id: sid,
-                    revision_id: notice.revision_id,
-                    span_id: span,
-                    quote: f.quote,
-                  },
-                });
-              }}
+          {edit && project && (
+            <BidClarificationPicker
+              key={JSON.stringify([
+                project.space.space_id,
+                project.space.role,
+                project.userId,
+                project.opportunity.revision,
+              ])}
+              url={clarificationUrl}
+              token={project.token}
+              boundary={project}
+              target={q.id}
+              send={send}
+              saving={busy}
             />
           )}
         </div>

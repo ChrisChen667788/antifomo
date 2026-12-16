@@ -61,6 +61,8 @@ def run(args):
         remote_user_id=subject,
         cube_id=cube,
         timeout_seconds=60,
+        memos_add_mode=getattr(args, "add_mode", None),
+        memos_search_mode=getattr(args, "search_mode", None),
         processing_authorized=True,
     )
     actual = provider_from_settings(settings)
@@ -72,6 +74,8 @@ def run(args):
         "input": content,
         "binding_timeout_seconds": settings.timeout_seconds,
         "health": request(args.product_port, "/health"),
+        "add_mode": settings.memos_add_mode,
+        "search_mode": settings.memos_search_mode,
         "calls": [],
     }
 
@@ -272,6 +276,8 @@ if __name__ == "__main__":
     for name in ["product", "neo4j-http", "qdrant"]:
         parser.add_argument("--" + name + "-port", required=True, type=int)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--add-mode", choices=["fast", "fine"])
+    parser.add_argument("--search-mode", choices=["fast", "fine", "mixture"])
     parser.add_argument(
         "--prove-isolated-cleanup",
         action="store_true",

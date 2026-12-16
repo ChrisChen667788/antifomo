@@ -1,0 +1,246 @@
+{
+  "version": "2.141.1",
+  "accepted": true,
+  "probe": false,
+  "started": "2026-12-13T11:37:25.259Z",
+  "environment": "headless Chrome, isolated SQLite, authenticated loopback only",
+  "matrix": [
+    {
+      "project": "P1",
+      "author": "sales",
+      "reviewer": "owner",
+      "primary_revision": 1,
+      "expected": "66365cea-21d4-4d45-854f-96afdd4a7b7d",
+      "opened": "66365cea-21d4-4d45-854f-96afdd4a7b7d",
+      "source_digest": "515337e0bc113b421b85ca0cd8f493be9d21c805834c90b2ce0e1d2f45e626a9",
+      "missing_stop_blocked": true,
+      "default_local": true,
+      "private_hidden": true
+    },
+    {
+      "project": "P1",
+      "author": "sa",
+      "reviewer": "product",
+      "primary_revision": 1,
+      "expected": "66365cea-21d4-4d45-854f-96afdd4a7b7d",
+      "opened": "66365cea-21d4-4d45-854f-96afdd4a7b7d",
+      "source_digest": "515337e0bc113b421b85ca0cd8f493be9d21c805834c90b2ce0e1d2f45e626a9",
+      "missing_stop_blocked": true,
+      "default_local": true,
+      "private_hidden": true
+    },
+    {
+      "project": "P1",
+      "author": "delivery",
+      "reviewer": "owner",
+      "primary_revision": 1,
+      "expected": "66365cea-21d4-4d45-854f-96afdd4a7b7d",
+      "opened": "66365cea-21d4-4d45-854f-96afdd4a7b7d",
+      "source_digest": "515337e0bc113b421b85ca0cd8f493be9d21c805834c90b2ce0e1d2f45e626a9",
+      "missing_stop_blocked": true,
+      "default_local": true,
+      "private_hidden": true
+    },
+    {
+      "project": "P1",
+      "author": "service",
+      "reviewer": "product",
+      "primary_revision": 1,
+      "expected": "66365cea-21d4-4d45-854f-96afdd4a7b7d",
+      "opened": "66365cea-21d4-4d45-854f-96afdd4a7b7d",
+      "source_digest": "515337e0bc113b421b85ca0cd8f493be9d21c805834c90b2ce0e1d2f45e626a9",
+      "missing_stop_blocked": true,
+      "default_local": true,
+      "private_hidden": true
+    },
+    {
+      "project": "P2",
+      "author": "sales",
+      "reviewer": "owner",
+      "primary_revision": 1,
+      "expected": "4bac02e0-7562-4099-a06a-66008dae0e1e",
+      "opened": "4bac02e0-7562-4099-a06a-66008dae0e1e",
+      "source_digest": "4a5b48cf42236022000c63098d755e2b162545b704fbd3e3cc73380516014d76",
+      "missing_stop_blocked": true,
+      "default_local": true,
+      "private_hidden": true
+    },
+    {
+      "project": "P2",
+      "author": "sa",
+      "reviewer": "product",
+      "primary_revision": 1,
+      "expected": "4bac02e0-7562-4099-a06a-66008dae0e1e",
+      "opened": "4bac02e0-7562-4099-a06a-66008dae0e1e",
+      "source_digest": "4a5b48cf42236022000c63098d755e2b162545b704fbd3e3cc73380516014d76",
+      "missing_stop_blocked": true,
+      "default_local": true,
+      "private_hidden": true
+    },
+    {
+      "project": "P2",
+      "author": "delivery",
+      "reviewer": "owner",
+      "primary_revision": 1,
+      "expected": "4bac02e0-7562-4099-a06a-66008dae0e1e",
+      "opened": "4bac02e0-7562-4099-a06a-66008dae0e1e",
+      "source_digest": "4a5b48cf42236022000c63098d755e2b162545b704fbd3e3cc73380516014d76",
+      "missing_stop_blocked": true,
+      "default_local": true,
+      "private_hidden": true
+    },
+    {
+      "project": "P2",
+      "author": "service",
+      "reviewer": "product",
+      "primary_revision": 1,
+      "expected": "4bac02e0-7562-4099-a06a-66008dae0e1e",
+      "opened": "4bac02e0-7562-4099-a06a-66008dae0e1e",
+      "source_digest": "4a5b48cf42236022000c63098d755e2b162545b704fbd3e3cc73380516014d76",
+      "missing_stop_blocked": true,
+      "default_local": true,
+      "private_hidden": true
+    },
+    {
+      "project": "P3",
+      "author": "sales",
+      "reviewer": "owner",
+      "primary_revision": 1,
+      "expected": "46522f6d-2465-4167-a2f9-5165d9d8b4a7",
+      "opened": "46522f6d-2465-4167-a2f9-5165d9d8b4a7",
+      "source_digest": "87d8864209fd2edfa9234c32fb4af0b76cc1bcbba6b2b1ed03631dad5a8f2dfd",
+      "missing_stop_blocked": true,
+      "default_local": true,
+      "private_hidden": true
+    },
+    {
+      "project": "P3",
+      "author": "sa",
+      "reviewer": "product",
+      "primary_revision": 1,
+      "expected": "46522f6d-2465-4167-a2f9-5165d9d8b4a7",
+      "opened": "46522f6d-2465-4167-a2f9-5165d9d8b4a7",
+      "source_digest": "87d8864209fd2edfa9234c32fb4af0b76cc1bcbba6b2b1ed03631dad5a8f2dfd",
+      "missing_stop_blocked": true,
+      "default_local": true,
+      "private_hidden": true
+    },
+    {
+      "project": "P3",
+      "author": "delivery",
+      "reviewer": "owner",
+      "primary_revision": 1,
+      "expected": "46522f6d-2465-4167-a2f9-5165d9d8b4a7",
+      "opened": "46522f6d-2465-4167-a2f9-5165d9d8b4a7",
+      "source_digest": "87d8864209fd2edfa9234c32fb4af0b76cc1bcbba6b2b1ed03631dad5a8f2dfd",
+      "missing_stop_blocked": true,
+      "default_local": true,
+      "private_hidden": true
+    },
+    {
+      "project": "P3",
+      "author": "service",
+      "reviewer": "product",
+      "primary_revision": 1,
+      "expected": "46522f6d-2465-4167-a2f9-5165d9d8b4a7",
+      "opened": "46522f6d-2465-4167-a2f9-5165d9d8b4a7",
+      "source_digest": "87d8864209fd2edfa9234c32fb4af0b76cc1bcbba6b2b1ed03631dad5a8f2dfd",
+      "missing_stop_blocked": true,
+      "default_local": true,
+      "private_hidden": true
+    },
+    {
+      "project": "P4",
+      "author": "sales",
+      "reviewer": "owner",
+      "primary_revision": 1,
+      "expected": "fbbb0fd7-1ab1-4037-b304-7caddb368bca",
+      "opened": "fbbb0fd7-1ab1-4037-b304-7caddb368bca",
+      "source_digest": "acb5a5f66957e4cdc8ed8f9cf50c0cfb31702338bb5381bf638898a48cdf0d0e",
+      "missing_stop_blocked": true,
+      "default_local": true,
+      "private_hidden": true
+    },
+    {
+      "project": "P4",
+      "author": "sa",
+      "reviewer": "product",
+      "primary_revision": 1,
+      "expected": "fbbb0fd7-1ab1-4037-b304-7caddb368bca",
+      "opened": "fbbb0fd7-1ab1-4037-b304-7caddb368bca",
+      "source_digest": "acb5a5f66957e4cdc8ed8f9cf50c0cfb31702338bb5381bf638898a48cdf0d0e",
+      "missing_stop_blocked": true,
+      "default_local": true,
+      "private_hidden": true
+    },
+    {
+      "project": "P4",
+      "author": "delivery",
+      "reviewer": "owner",
+      "primary_revision": 1,
+      "expected": "fbbb0fd7-1ab1-4037-b304-7caddb368bca",
+      "opened": "fbbb0fd7-1ab1-4037-b304-7caddb368bca",
+      "source_digest": "acb5a5f66957e4cdc8ed8f9cf50c0cfb31702338bb5381bf638898a48cdf0d0e",
+      "missing_stop_blocked": true,
+      "default_local": true,
+      "private_hidden": true
+    },
+    {
+      "project": "P4",
+      "author": "service",
+      "reviewer": "product",
+      "primary_revision": 1,
+      "expected": "fbbb0fd7-1ab1-4037-b304-7caddb368bca",
+      "opened": "fbbb0fd7-1ab1-4037-b304-7caddb368bca",
+      "source_digest": "acb5a5f66957e4cdc8ed8f9cf50c0cfb31702338bb5381bf638898a48cdf0d0e",
+      "missing_stop_blocked": true,
+      "default_local": true,
+      "private_hidden": true
+    }
+  ],
+  "failures": [],
+  "snapshot": {
+    "memory-panel.tsx": "29508ef56726bdc35b12e5daf70cd42acd1645abb2cf51b24f48faa7b80e5b07",
+    "memory-sources.tsx": "a55ab4ae62428aebc0e802e9297a69e3e972f2ca1a5e18068e170411929927c5"
+  },
+  "signals": {
+    "decoys": 105,
+    "recent_page_size": 100,
+    "recent_project_matches": 0
+  },
+  "denials": {
+    "self_review": 403,
+    "stale_revision": 409
+  },
+  "browser": "Chrome/158.0.8127.108",
+  "switched": {
+    "cross_project": false,
+    "current": true,
+    "stale_frames": 0,
+    "previous": "P2",
+    "current_project": "P3",
+    "old_submission": 404,
+    "new_reviews": 0
+  },
+  "late_candidate": {
+    "extra_draft_approved": false,
+    "after_source_change": 404,
+    "refreshed": 200,
+    "stale_frames": 0
+  },
+  "offline": {
+    "width": 390,
+    "offline_hidden": true,
+    "refresh_kept_hidden": true,
+    "manual_refresh_available": true
+  },
+  "idle": {
+    "staleWrite": 409,
+    "immediatelyVisible": true,
+    "visible_at_end": false,
+    "observed_ms": 24931,
+    "focus_or_visibility_changes": 0,
+    "hidden_within_30s": true
+  },
+  "finished": "2026-12-13T11:38:47.141Z"
+}

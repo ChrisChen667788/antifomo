@@ -427,6 +427,12 @@ function Worksheet(props: Props) {
                       申请人 {member(d.author)}
                     </p>
                     <dl>
+                      {d.state === "approved" && (
+                        <>
+                          <dt>内部批准单号</dt>
+                          <dd>{row.id} · 请在原交接项关联本单，登记客户确认后生效。</dd>
+                        </>
+                      )}
                       <dt>冻结约定</dt>
                       <dd>{d.before || "未约定"}</dd>
                       <dt>变更后约定</dt>

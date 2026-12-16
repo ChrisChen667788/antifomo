@@ -1,0 +1,31 @@
+{
+  "manual": {
+    "state": "pending",
+    "can_promise": false,
+    "missing": [
+      "合同待核",
+      "接班人尚未核对"
+    ],
+    "on_duty": "de9dc1e0-6774-483e-bf23-b80ddb37850d"
+  },
+  "absent": {
+    "state": "pending",
+    "can_promise": false,
+    "missing": [
+      "合同待核",
+      "接班人尚未核对"
+    ],
+    "on_duty": "de9dc1e0-6774-483e-bf23-b80ddb37850d"
+  },
+  "unrelated_response": {
+    "detail": "Record not found in this project"
+  },
+  "linked": {
+    "state": "pending",
+    "can_promise": true,
+    "missing": [
+      "接班人尚未核对"
+    ],
+    "on_duty": "de9dc1e0-6774-483e-bf23-b80ddb37850d"
+  }
+}

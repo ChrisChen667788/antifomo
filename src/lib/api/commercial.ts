@@ -32,6 +32,7 @@ export interface CommercialApi {
   updateDraft(token: string, id: string, payload: { expected_revision: number; content: Record<string, unknown> }): Promise<CommercialDraft>;
   reviews(token: string, space: string): Promise<CommercialReview[]>;
   requestReview(token: string, payload: { draft_id: string; expected_revision: number; purpose: ReviewPurpose; comment: string }): Promise<CommercialReview>;
+  reviewExperience?(token: string, id: string): Promise<import("./commercial-memory").ExperienceReview>;
   decideReview(token: string, id: string, payload: ReviewDecisionInput): Promise<CommercialReview>;
   members(token: string, space: string): Promise<{ space_id: string; members: Membership[] }>;
   setMember(token: string, space: string, user: string, role: Exclude<SpaceRole, "owner">): Promise<Membership>;
@@ -101,6 +102,7 @@ export const commercialApi: CommercialApi = {
   updateDraft: (token, key, value) => request(`/api/commercial/drafts/${id(key)}`, token, body("PUT", value)),
   reviews: (token, space) => readCommercialPages<CommercialReview>("/api/reviews", token, space, 100),
   requestReview: (token, value) => request("/api/reviews", token, body("POST", value)),
+  reviewExperience: (token, key) => request(`/api/reviews/${id(key)}/experience`, token),
   decideReview: (token, key, value) => request(`/api/reviews/${id(key)}/decision`, token, body("POST", value)),
   members: (token, space) => request(`/api/commercial/spaces/${id(space)}/members`, token),
   setMember: (token, space, user, role) => request(`/api/commercial/spaces/${id(space)}/members/${id(user)}`, token, body("PUT", { role })),
@@ -113,6 +115,20 @@ export function commercialErrorMessage(error: unknown): string {
   if (error instanceof CommercialApiError) {
     const code = error.code;
     const messages: Record<string, string> = {
+      commercial_page_expired: "查询范围已变化，请重新读取首页。",
+      bid_gap_changed: "这个子项已有判断、分派或标包定位有变。请刷新后复核。",
+      bid_gap_deadline: "请设置晚于当前时间、早于本包截标的补证期限。",
+      bid_proof_required: "完全满足须选择独立、已核验的能力证明。",
+      bid_supplier_proof_required: "请选择能证明供应商能力的独立材料。",
+      bid_team_proof_required: "请选择已授权用于当前项目或团队的证明。",
+      bid_qualification_proof_required: "请选择已核验的资质证明。",
+      bid_proof_stale: "这份证明需要重新复核，请载入最新的已审核证明。",
+      bid_obligation_required: "原句含硬性条件，请选择必选。",
+      bid_clause_quote: "请从当前子项对应的采购原句中选择验收原句。",
+      bid_reply_revision_changed: "采购方已发布新修订，请重新查找并选取有效答复。",
+      bid_reply_quote: "请核对所选答疑段落，并填写其中的答复原句。",
+      bid_retire_quote: "请引用本标包更正中明确取消这项要求的原句。",
+      bid_revision_changed: "标包或响应稿已有更新，请核对最新版本后重新提交。",
       bid_correction_obsolete_text: "所选内容是更正前的条款。请选择对应标包更正后的原文。",
       bid_correction_date_required: "原文已给出新的时点，请填写对应的北京时间。",
       bid_correction_date_ambiguous: "所选条款里无法确定唯一的新时点。请定位对应标包和期限的更正原文。",

@@ -1,4 +1,7 @@
+import os
+from base64 import b64encode
 from datetime import datetime, timedelta
+from pathlib import Path
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
@@ -8,7 +11,7 @@ from test_r5_commercial_journey import team  # noqa: F401
 
 
 def test_acceptance_lot_to_field_lesson(roles, team):  # noqa: F811
-    call, ids, ticket_path, inp, _ = roles
+    call, ids, ticket_path, inp, signal = roles
     root = ticket_path.replace("service-cases", "acceptance-ledger")
     ticket = call(
         "editor",
@@ -49,7 +52,17 @@ def test_acceptance_lot_to_field_lesson(roles, team):  # noqa: F811
             assert rev == response["revision"]
             return response["data"]
 
+    conditions = {
+        "sample_ids": [f"S-{i}" for i in range(10)],
+        "environment": "沙箱甲",
+        "script_version": "3.2",
+    }
+    values = {**conditions, "tested": 10, "passed": 9, "workflow_minutes": 9}
     args = {
+        **conditions,
+        "sample_name": "接口样本",
+        "baseline_minutes": 8,
+        "route": "process",
         "population": "联合验收的十条调用",
         "sample_size": 10,
         "minimum_percent": 90,
@@ -62,37 +75,161 @@ def test_acceptance_lot_to_field_lesson(roles, team):  # noqa: F811
     step("editor", "verify_dependency", 403, dependency_id=dep["id"], proof="自行确认")
     step("delivery", "verify_dependency", dependency_id=dep["id"], proof="准入清单§2")
     step("delivery", "protocol", **args)
-    step("delivery", "sample", 422, tested=9, passed=9, proof="数量不符")
-    s = step("delivery", "sample", tested=10, passed=8, proof="日志 A 第3行")
+    step("delivery", "sample", 422, proof="数量不符", **{**values, "tested": 9})
+    s = step("delivery", "sample", proof="日志 A 第3行", **{**values, "passed": 8})
     assert s["samples"][0]["percent"] == 80 and s["state"] == "failed"
     step("editor", "seal", 409)
     step("delivery", "correct", cause="并发校验配置", fix="修改连接池")
-    step("delivery", "retest", 403, tested=10, passed=9, proof="自验")
-    step("editor", "retest", tested=10, passed=9, proof="日志 B 第3行")
+    pending = step("editor", "retest", proof="日志 B 第3行", **values)
+    assert pending["state"] == "verification_pending"
+    step("delivery", "verify_sample", 403, proof="整改人自验", **values)
+    step("editor", "verify_sample", 403, proof="重跑人自验", **values)
+    for patch in (
+        {"sample_ids": [*conditions["sample_ids"][:-1], "替换样本"]},
+        {"environment": "沙箱乙"},
+        {"script_version": "旧版"},
+    ):
+        step("service", "verify_sample", 409, proof="基线变化", **{**values, **patch})
+    step("editor", "seal", 409)
+    step(
+        "delivery",
+        "assign_verifier",
+        422,
+        verifier_id=ids["editor"],
+        reason="重跑人不能复验",
+    )
+    step(
+        "delivery", "assign_verifier", verifier_id=ids["service"], reason="交由服务复验"
+    )
+    checked = step("service", "verify_sample", proof="服务复验记录", **values)
+    assert checked["state"] == "passed" and [
+        v["passed"] for v in checked["samples"]
+    ] == [8, 9, 9]
+    assert checked["samples"][-1]["minutes_saved"] == -1
     sealed = step("delivery", "seal")
-    assert sealed["packets"][0]["contents"]["samples"][-1]["percent"] == 90
+    packet = sealed["packets"][0]
+    trace_path = ticket_path + "/" + ticket["id"] + "?trace_revision=1"
+    trace = call("service", "GET", trace_path)
+    runs = trace["batches"][0]["runs"]
+    assert len(runs) == 3 and runs[0]["repair_owner"] == ids["delivery"]
+    assert [x["independent_pass"] for x in runs] == [False, False, True]
+    assert runs[0]["trace_id"] == runs[-1]["trace_id"]
+    assert not trace["applies"] and trace["charged_minutes"] is None
+    call("external", "GET", trace_path, code=403)
+    call("service", "GET", trace_path + "9", code=409)
+    original = packet["digest"]
+    assert packet["contents"]["samples"][-1]["percent"] == 90
+    assert "author" not in str(packet["customer_report"]) and "日志" not in str(
+        packet["customer_report"]
+    )
     step("delivery", "withdraw", reason="登记原卷撤回")
-    step("editor", "protocol", **args)
-    step("delivery", "sample", tested=10, passed=10, proof="撤回后重新抽验")
+    step("editor", "protocol", **{**args, "route": "data"})
+    step("delivery", "sample", proof="撤回后重新抽验", **{**values, "passed": 10})
+    step("delivery", "assign_verifier", verifier_id=ids["editor"], reason="售前核实")
+    reassigned = step(
+        "delivery", "assign_verifier", verifier_id=ids["service"], reason="原复验人离岗"
+    )
+    assert reassigned["assignments"][-1]["previous"] == ids["editor"]
+    step("editor", "verify_sample", 403, proof="已改派", **values)
+    step("service", "verify_sample", proof="接手复验", **values)
     s = step("editor", "seal")
     assert (
         len(s["packets"]) == 2
         and s["packets"][0]["withdrawn"]["actor"] == ids["delivery"]
     )
+    active = s["packets"][-1]["digest"]
     today = datetime.now(ZoneInfo("Asia/Shanghai")).date()
-    file_hash = "1" * 64
-    step(
+    call(
         "admin",
-        "receipt",
-        contact="演练项目代表",
-        received_on=str(today),
-        file_hash=file_hash,
-        locator="档案演练-03",
-        note="接口修订后反馈",
-        decision="accepted",
+        "PATCH",
+        "/api/intelligence/sources/" + signal["source_id"],
+        {
+            "name": "隔离采购样本",
+            "entry_url": "https://rfp.example",
+            "approved_domains": ["rfp.example"],
+            "authorization_ref": "owned-sample",
+            "kind": "company",
+            "status": "active",
+            "expected_revision": 1,
+            "readable_scope": "body_and_attachments",
+        },
     )
-    step("editor", "verify_receipt", 422, file_hash="0" * 64, finding="错误文件")
-    step("editor", "verify_receipt", file_hash=file_hash, finding="档案原件与本批对应")
+
+    def upload(pin):
+        text = "演练项目代表确认签收。证据包 SHA-256 " + pin
+        row = call(
+            "admin",
+            "POST",
+            "/api/intelligence/signals/" + signal["id"] + "/attachments",
+            {
+                "revision_id": signal["revision_id"],
+                "url": "https://rfp.example/" + pin + ".txt",
+                "filename": "回执.txt",
+                "expected_version": 0,
+                "content_base64": b64encode(text.encode()).decode(),
+            },
+        )
+        return {
+            "attachment_id": row["id"],
+            "file_hash": row["sha256"],
+            "packet_digest": pin,
+            "contact": "演练项目代表",
+            "received_on": str(today),
+            "locator": "档案演练-03",
+            "note": "接口修订后反馈",
+            "decision": "accepted",
+        }
+
+    old = upload(original)
+    step("admin", "receipt", 409, **old)
+    step("admin", "receipt", 409, **{**old, "packet_digest": active})
+    valid = upload(active)
+    awaiting = step("admin", "receipt", **valid)
+    assert (
+        awaiting["state"] == "receipt_pending"
+        and "checked" not in awaiting["packets"][-1]["receipt"]
+    )
+    file_hash = valid["file_hash"]
+    step(
+        "editor",
+        "verify_receipt",
+        409,
+        file_hash=file_hash,
+        packet_digest=original,
+        finding="错包",
+    )
+    step(
+        "editor",
+        "verify_receipt",
+        422,
+        file_hash="0" * 64,
+        packet_digest=active,
+        finding="错误文件",
+    )
+    signed = step(
+        "editor",
+        "verify_receipt",
+        file_hash=file_hash,
+        packet_digest=active,
+        finding="档案原件与本批对应",
+    )
+    assert signed["state"] == "receipt_checked"
+    if out := os.environ.get("AF_RUN_RECEIPT"):
+        import json as data_json
+
+        Path(out).write_text(
+            data_json.dumps(
+                {
+                    "runs": checked["samples"],
+                    "reassignment": reassigned["assignments"][-1],
+                    "current": signed["packets"][-1]["customer_report"],
+                    "receipt": signed["packets"][-1]["receipt"],
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n"
+        )
     step("service", "takeover", 409, runbook="值守 §2")
     step(
         "delivery",
@@ -109,6 +246,9 @@ def test_acceptance_lot_to_field_lesson(roles, team):  # noqa: F811
         proof="切换成功",
     )
     step("service", "takeover", runbook="值守 §2")
+    from test_commercial_service_shift import exercise_shift
+
+    exercise_shift(call, ids, ticket_path, inp, signal, {"id": created["id"], "revision": rev})
     step(
         "service",
         "watch",
@@ -235,9 +375,10 @@ def test_acceptance_lot_to_field_lesson(roles, team):  # noqa: F811
 def test_reassign_departed_verifier_preserves_audit_and_independence(roles, tmp_path):  # noqa: F811
     from uuid import UUID
 
-    from app.models.commercial_identity import CommercialCredential
     from sqlalchemy import create_engine
     from sqlalchemy.orm import Session
+
+    from app.models.commercial_identity import CommercialCredential
 
     call, ids, ticket_path, _, _ = roles
     base = ticket_path.replace("service-cases", "acceptance-ledger")
@@ -292,7 +433,17 @@ def test_reassign_departed_verifier_preserves_audit_and_independence(roles, tmp_
         )
 
     proof = {"dependency_id": dep["id"], "proof": "隔离环境核对记录"}
-    protocol = {"population": "本批接口全检", "sample_size": 3, "minimum_percent": 100}
+    protocol = {
+        "population": "本批接口全检",
+        "sample_size": 3,
+        "minimum_percent": 100,
+        "sample_ids": ["一", "二", "三"],
+        "sample_name": "三项",
+        "environment": "隔离",
+        "script_version": "v1",
+        "route": "ai",
+        "baseline_minutes": 8,
+    }
     change = {
         "dependency_id": dep["id"],
         "owner_id": ids["service"],

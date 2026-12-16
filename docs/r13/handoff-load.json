@@ -1,0 +1,36 @@
+{
+  "scope": "local FastAPI TestClient and SQLite, synthetic dataset, two signed sections, three principals",
+  "quantile": "nearest rank; authorized latency and mixed throughput",
+  "levels": [
+    {
+      "concurrency": 1,
+      "requests": 16,
+      "authorized_reads": 12,
+      "correct_denials": 4,
+      "elapsed_seconds": 0.428,
+      "mixed_requests_per_second": 37.35,
+      "authorized_p50_ms": 34.4,
+      "authorized_p95_ms": 36.4
+    },
+    {
+      "concurrency": 4,
+      "requests": 16,
+      "authorized_reads": 12,
+      "correct_denials": 4,
+      "elapsed_seconds": 0.506,
+      "mixed_requests_per_second": 31.6,
+      "authorized_p50_ms": 150.5,
+      "authorized_p95_ms": 206.5
+    },
+    {
+      "concurrency": 8,
+      "requests": 16,
+      "authorized_reads": 12,
+      "correct_denials": 4,
+      "elapsed_seconds": 0.647,
+      "mixed_requests_per_second": 24.74,
+      "authorized_p50_ms": 423.3,
+      "authorized_p95_ms": 482.3
+    }
+  ]
+}

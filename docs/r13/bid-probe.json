@@ -1,0 +1,70 @@
+{
+  "scope": "isolated SQLite, synthetic imported documents, authenticated TestClient, uncompressed HTTP response; 5 repeats on same dataset",
+  "later_unrelated_notices": 101,
+  "measurement": {
+    "legacy": [
+      {
+        "sql": 508,
+        "ms": 106.62,
+        "bytes": 487585,
+        "includes_earliest_reply": false
+      },
+      {
+        "sql": 508,
+        "ms": 97.58,
+        "bytes": 487585,
+        "includes_earliest_reply": false
+      },
+      {
+        "sql": 508,
+        "ms": 96.99,
+        "bytes": 487585,
+        "includes_earliest_reply": false
+      },
+      {
+        "sql": 508,
+        "ms": 97.89,
+        "bytes": 487585,
+        "includes_earliest_reply": false
+      },
+      {
+        "sql": 508,
+        "ms": 98.14,
+        "bytes": 487585,
+        "includes_earliest_reply": false
+      }
+    ],
+    "scoped": [
+      {
+        "sql": 38,
+        "ms": 15.68,
+        "bytes": 414,
+        "includes_earliest_reply": true
+      },
+      {
+        "sql": 38,
+        "ms": 11.54,
+        "bytes": 414,
+        "includes_earliest_reply": true
+      },
+      {
+        "sql": 38,
+        "ms": 12.14,
+        "bytes": 414,
+        "includes_earliest_reply": true
+      },
+      {
+        "sql": 38,
+        "ms": 11.11,
+        "bytes": 414,
+        "includes_earliest_reply": true
+      },
+      {
+        "sql": 38,
+        "ms": 11.77,
+        "bytes": 414,
+        "includes_earliest_reply": true
+      }
+    ]
+  }
+}

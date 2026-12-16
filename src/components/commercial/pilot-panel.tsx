@@ -7,6 +7,10 @@ import {
 } from "@/lib/api/commercial";
 import { businessApi } from "@/lib/api/commercial-business";
 import { sendJSON } from "@/lib/api/commercial-project";
+import {PilotCapacity, type Capacity} from "./pilot-capacity";
+import { ReleaseReview } from "./pilot-release-review";
+import { PilotPairs } from "./pilot-pairs";
+import { PilotCosts } from "./pilot-costs";
 import { PilotOptions, type OptionResult, type TrialComparison, type ComparisonMetric } from "./pilot-options";
 import { ProjectField, ProjectForm } from "./project-form";
 import {
@@ -71,7 +75,7 @@ interface Trial {
     option_comparisons?: TrialComparison[];
     option_decisions?: OptionResult[];
     option_metrics?: ComparisonMetric[];
-    capacity?: {ready:boolean;checks:Record<string,{status:string}>};
+    capacity?: Capacity;
     confirmations: Record<string, { at: string; attestation: string }>;
     decisions: {
       choice: string;
@@ -475,12 +479,23 @@ export function PilotPanel({
                     />
                   </details>
                 )}
+                {d.environment === "rehearsal" && (mine || manager) && <PilotPairs
+                  key={JSON.stringify([userId,t.id,t.revision])} path={base+"/"+t.id} token={token}
+                  active={d.status==="active"} editable={editable} manager={manager}
+                  confirmed={mine && d.confirmations[persona]?.attestation === "rehearsal"}
+                  projects={d.cases.map(c=>[c.opportunity_id,projects.find(p=>p.id===c.opportunity_id)?.title??cases[c.kind]])}
+                  onExpired={onExpired} onForbidden={onForbidden}/>}
+                {(mine || manager) && <PilotCosts key={JSON.stringify([token,t.id,t.revision])}
+                  path={base+"/"+t.id} revision={t.revision} token={token} start={d.start_date}
+                  projects={d.cases.map(c=>[c.opportunity_id,projects.find(p=>p.id===c.opportunity_id)?.title??cases[c.kind]])}
+                  busy={busy} editable={mine && editable && !!d.confirmations[persona]}
+                  submit={body=>post("/"+t.id+"/worklogs",body,"已保存工时，请复算当前版。")}
+                  onExpired={onExpired} onForbidden={onForbidden}/>}
                 <PilotOptions token={token} projects={projects.filter(p=>d.cases.some(c=>c.opportunity_id===p.id))} revision={t.revision}
                   active={d.status==="active"} mine={mine} manager={manager&&d.status!=="closed"} busy={busy}
                   comparisons={d.option_comparisons??[]} metrics={d.option_metrics??[]} decisions={d.option_decisions??[]}
                   post={(op,body,msg)=>post("/"+t.id+"/"+op,body,msg)} onExpired={onExpired} onForbidden={onForbidden}/>
-                {d.capacity && <p>扩大范围前需核对 · {Object.entries(d.capacity.checks).map(([key,c])=>
-                  (key==="target"?"目标环境负载":key+" 连续24小时")+" "+(c.status==="passed"?"已核对":c.status==="invalid"?"回执不符":"缺回执")).join("，")}</p>}
+                {d.capacity && <PilotCapacity data={d.capacity} />}
                 {d.decisions.map((decision, i) => (
                   <p key={i}>
                     {outcome[decision.choice]} ·{" "}
@@ -497,6 +512,10 @@ export function PilotPanel({
                         }[decision.quality.status] ?? decision.quality.status)}
                   </p>
                 ))}
+                {manager && <ReleaseReview
+                  key={JSON.stringify([userId,t.id,t.revision])} path={base+"/"+t.id} token={token}
+                  rehearsal={d.environment==="rehearsal"} stopped={snapshot.scheduling_stopped}
+                  onExpired={onExpired} onForbidden={onForbidden}/>}
                 {manager && editable && (
                   <details>
                     <summary>记录负责人决定</summary>

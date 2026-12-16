@@ -83,7 +83,7 @@ describe("business decisions and evidence", () => {
     const api = business(); vi.mocked(api.assess).mockImplementation(async (_, __, input) => ({ id: "assessment-1", opportunity_id: opportunity.id, opportunity_revision: 2, input, result: { problem: input.problem, value_baseline: input.value_baseline, current_process: input.current_process, problem_type: type, one_off: oneOff, routes: [{ key: type, label, status, reason: "仍需按范围验证" }], recommended_route: type, discovery_questions: ["当前流程和价值基线是什么？"], unknowns: ["组织供给能力待核"], priority, memory: { mode: "none", status: "disabled" } }, profile_revision: 1, created_at: "2026-10-30T00:00:00Z", stale: false } as BusinessAssessment));
     render(<DiagnosticPanel api={api} token="t" opportunity={opportunity} evidence={signalEvidence(signal)} reviews={[]} editable onSaved={vi.fn()} {...auth()} />);
     fireEvent.change(screen.getByLabelText("业务问题与目标"), { target: { value: "合成业务问题" } }); fireEvent.change(screen.getByLabelText("业务场景"), { target: { value: type } }); if (oneOff) fireEvent.click(screen.getByLabelText("这是一次性业务任务（不会因此被排除）")); fireEvent.click(screen.getByRole("button", { name: "保存诊断并比较路线" }));
-    await screen.findByText(new RegExp(label)); expect(api.assess).toHaveBeenCalledWith("t", opportunity.id, expect.objectContaining({ problem_type: type, one_off: oneOff, memory_mode: "none" })); expect(screen.getByText(/不是赢单概率/)).toBeInTheDocument(); expect(screen.getByText("组织供给能力待核")).toBeInTheDocument();
+    await screen.findByText(new RegExp(label)); expect(api.assess).toHaveBeenCalledWith("t", opportunity.id, expect.objectContaining({ problem_type: type, one_off: oneOff, memory_mode: "local" })); expect(screen.getByText(/不是赢单概率/)).toBeInTheDocument(); expect(screen.getByText("组织供给能力待核")).toBeInTheDocument();
   });
   it("creates an internal review draft with lineage and excludes private recalled content", async () => {
     const api = business(); const drafts = workspace();
@@ -146,6 +146,51 @@ describe("business decisions and evidence", () => {
 });
 
 describe("optional memory UI boundaries", () => {
+  it("pins the project signal outside recent results and asks separately for each external search", async () => {
+    const api = memory();
+    const news = intelligence();
+    vi.mocked(news.signals).mockResolvedValue(Array.from({ length: 105 }, (_, index) => ({
+      ...signal, id: "other-" + index, title: "其他项目 " + index,
+    })));
+    vi.mocked(api.configuration).mockResolvedValue({
+      configured_providers: ["memos"], external_calls_default: false, local_source_guard_configured: true,
+    });
+    vi.mocked(api.recall).mockResolvedValueOnce({
+      evidence_class: "experience", provider_status: {}, items: [{
+        id: "example", kind: "procedure", content: "核对签收清单", audience: "project",
+        retrieval_mode: "local_lexical", lexical_overlap: 1,
+        source_refs: [{ resource_type: "evidence", resource_id: signal.revision_id,
+          content_digest: signal.content_sha256, revision: signal.version }],
+      }],
+    }).mockResolvedValueOnce({
+      evidence_class: "experience", provider_status: {}, items: [], choice: "source_required",
+      guidance: "请从签发的合同核对服务时限。",
+    });
+    render(<MemoryPanel api={api} intelligenceApi={news} workspaceApi={workspace()} token="t"
+      primarySignalId={signal.id} space={space} onGoReviews={vi.fn()} {...auth()} />);
+    await screen.findByText("本地基线 · 可选外部增强");
+    expect(news.signal).toHaveBeenCalledWith("t", signal.id);
+    expect(news.signals).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "整理经验候选" }));
+    expect(screen.getByLabelText("经验范围")).toHaveValue("project");
+    expect(screen.getByLabelText("计划存放方式")).toHaveValue("local");
+    expect(screen.getByLabelText(signal.title)).not.toBeChecked();
+    expect(screen.queryByLabelText("其他项目 1")).not.toBeInTheDocument();
+    const query = screen.getByLabelText("需要什么上下文或经验");
+    const useExternal = screen.getByLabelText(/本次允许调用/);
+    const search = screen.getByRole("button", { name: "检索当前有权使用的经验" });
+    expect(useExternal).not.toBeChecked();
+    fireEvent.change(query, { target: { value: "签收清单" } });
+    fireEvent.click(useExternal);
+    fireEvent.click(search);
+    expect(await screen.findByRole("link", { name: signal.title })).toHaveAttribute("href", signal.url);
+    expect(screen.getByRole("button", {name: "查看第 2 版原文"})).toBeInTheDocument();
+    expect(useExternal).not.toBeChecked();
+    fireEvent.change(query, { target: { value: "服务时限" } });
+    fireEvent.click(search);
+    await screen.findByText(/请从签发的合同核对服务时限/);
+    expect(vi.mocked(api.recall).mock.calls.map(call => call[2].use_providers)).toEqual([true, false]);
+  });
   it("defaults recall to local evidence-governed experience", async () => {
     const api = memory(); render(<MemoryPanel api={api} intelligenceApi={intelligence()} workspaceApi={workspace()} token="t" space={space} onGoReviews={vi.fn()} {...auth()} />);
     await screen.findByText(/未配置（使用本地基线）/); fireEvent.change(screen.getByLabelText("需要什么上下文或经验"), { target: { value: "流程验证经验" } }); fireEvent.click(screen.getByRole("button", { name: "检索当前有权使用的经验" }));
@@ -156,6 +201,40 @@ describe("optional memory UI boundaries", () => {
     render(<MemoryPanel api={api} intelligenceApi={intelligence()} workspaceApi={workspace()} token="t" space={space} onGoReviews={vi.fn()} {...auth()} />);
     await screen.findByText(/未配置（使用本地基线）/); fireEvent.click(screen.getByRole("button", { name: "整理经验候选" })); fireEvent.change(screen.getByLabelText("经验内容"), { target: { value: "先核实流程" } }); fireEvent.click(screen.getByLabelText(signal.title)); fireEvent.click(screen.getByRole("button", { name: "保存为经验候选" }));
     await waitFor(() => expect(api.create).toHaveBeenCalledWith("t", space.space_id, expect.objectContaining({ destination: "local", source_refs: [{ resource_type: "evidence", resource_id: signal.revision_id, revision: signal.version, content_digest: signal.content_sha256 }] })));
+  });
+  it("saves a role skill as a sourced procedure and requires a separate publishing decision", async () => {
+    const api = memory();
+    vi.mocked(api.create).mockImplementation(async (_token, _space, value) => ({
+      ...value, id: "role-procedure", space_id: space.space_id, owner_user_id: "user-1",
+      content_digest: "b".repeat(64), revision: 1, status: "candidate", review_ref: null, expires_at: null,
+    }));
+    render(<MemoryPanel api={api} intelligenceApi={intelligence()} workspaceApi={workspace()} token="t"
+      space={space} onGoReviews={vi.fn()} {...auth()} />);
+    fireEvent.click(await screen.findByRole("button", { name: "整理经验候选" }));
+    const fill = (label: string | RegExp, value: string) =>
+      fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    fill("候选类型", "role_skill");
+    fill("适用岗位", "售前");
+    fill("适用情形", "采购条款要求提供性能证据");
+    fill(/^办理步骤/, "从已获准的 SKILL.md 摘录：核对本标包原段和测试环境。");
+    fireEvent.click(screen.getByLabelText(signal.title));
+    const save = screen.getByRole("button", { name: "保存为经验候选" });
+    expect(save).toBeDisabled();
+    fill("停止或转人工的条件", "授权已撤回时停止");
+    fill("交给下一岗的产物", "含适用环境和缺口的应答草稿");
+    fill("经验范围", "project");
+    expect(screen.getByLabelText("计划存放方式")).toHaveValue("local");
+    fill("计划存放方式", "memos");
+    fireEvent.click(save);
+    await waitFor(() => expect(api.create).toHaveBeenCalledTimes(1));
+    const draft = vi.mocked(api.create).mock.calls[0][2];
+    expect(draft).toMatchObject({ audience: "project", destination: "memos", kind: "procedure",
+      source_refs: [{ resource_type: "evidence", resource_id: signal.revision_id,
+        revision: signal.version, content_digest: signal.content_sha256 }] });
+    for (const phrase of ["适用岗位：售前", "授权已撤回时停止", "核对本标包原段和测试环境", "含适用环境和缺口的应答草稿"]) {
+      expect(draft.content).toContain(phrase);
+    }
+    expect(api.publish).not.toHaveBeenCalled();
   });
   it("does not retry an unknown external memory write even when explicitly selected", async () => {
     const api = memory(); const record: MemoryRecord = { id: "memory-1", space_id: space.space_id, owner_user_id: "user-1", audience: "personal", destination: "memmy", kind: "lesson", content: "流程经验", source_refs: [], content_digest: "b".repeat(64), revision: 1, status: "approved", review_ref: null, expires_at: null }; vi.mocked(api.list).mockResolvedValue({ items: [record], limit: 200 }); vi.mocked(api.configuration).mockResolvedValue({ configured_providers: ["memmy"], external_calls_default: false, local_source_guard_configured: true }); vi.mocked(api.receipt).mockResolvedValue({ status: "unknown", remote_id_count: 0, retrieval_readiness: "not_verified" });
@@ -179,4 +258,115 @@ describe("optional memory UI boundaries", () => {
     expect(api.reconcileAbsent).toHaveBeenCalledWith("t", space.space_id, "archived", "server-proof");
     expect(api.deleteProjection).not.toHaveBeenCalled();
   });
+});
+
+describe("2.141.1 reviewed material lifetime", () => {
+  const card: MemoryRecord = {
+    id: "m", owner_user_id: "u", space_id: space.space_id, audience: "personal", destination: "local",
+    status: "approved", content: "先核对模拟凭证", source_refs: [], kind: "procedure",
+    content_digest: "a".repeat(64), revision: 1, expires_at: null, review_ref: null,
+    display_ttl_ms: 25000,
+  };
+  function panel(api: MemoryApi, token: string) {
+    return <MemoryPanel token={token} api={api} space={space} workspaceApi={workspace()}
+      intelligenceApi={intelligence()} onGoReviews={vi.fn()} {...auth()} />;
+  }
+  it("hides cached material before the new check finishes and ignores a previous account", async () => {
+    const api = { ...memory(), requireLease: true };
+    let resolve!: (page: {items: MemoryRecord[]; limit: number}) => void;
+    vi.mocked(api.list).mockResolvedValueOnce({items:[card],limit:200})
+      .mockImplementationOnce(() => new Promise(done => { resolve = done; }));
+    const view = render(panel(api, "first"));
+    fireEvent.click(await screen.findByText(card.content));
+    expect(screen.getAllByText(card.content)).toHaveLength(2);
+    fireEvent(window, new Event("offline"));
+    expect(screen.queryByText(card.content)).toBeNull();
+    fireEvent(window, new Event("online"));
+    await waitFor(() => expect(api.list).toHaveBeenCalledTimes(2));
+    view.rerender(panel(api, "second"));
+    await waitFor(() => expect(api.list).toHaveBeenCalledTimes(3));
+    resolve({items:[card],limit:200});
+    await screen.findByText("暂无当前可读经验记录。");
+    expect(screen.queryByText(card.content)).toBeNull();
+  });
+  it("rejects an unbounded response from a legacy server", async () => {
+    const api = {...memory(), requireLease: true};
+    vi.mocked(api.list).mockResolvedValue({items:[{...card,display_ttl_ms:undefined}],limit:200});
+    render(panel(api, "first"));
+    await screen.findByText(/已隐藏过期内容/);
+    expect(screen.queryByText(card.content)).toBeNull();
+  });
+  it("checks the expiry of an idle list even with no visibility event", async () => {
+    const api = {...memory(), requireLease: true};
+    vi.mocked(api.list).mockResolvedValueOnce({items:[{...card,display_ttl_ms:350}],limit:200});
+    render(panel(api, "first"));
+    fireEvent.click(await screen.findByText(card.content));
+    await screen.findByText(/原经验已不可用/);
+    expect(screen.queryByText(card.content)).toBeNull();
+    await waitFor(() => expect(screen.getByText("刷新经验与审阅状态")).toHaveFocus());
+  });
+});
+
+it("retains the stage and question when retrieval fails without reporting zero matches", async () => {
+  const api = memory();
+  vi.mocked(api.recall).mockRejectedValueOnce(new Error("timeout"));
+  render(<MemoryPanel api={api} intelligenceApi={intelligence()} workspaceApi={workspace()}
+    token="t" space={space} onGoReviews={vi.fn()} {...auth()} />);
+  await screen.findByText(/未配置（使用本地基线）/);
+  const question = screen.getByLabelText("需要什么上下文或经验");
+  fireEvent.change(question, {target:{value:"审批延迟"}});
+  fireEvent.change(screen.getByLabelText(/检索阶段提示/), {target:{value:"投标"}});
+  fireEvent.click(screen.getByRole("button", {name:"检索当前有权使用的经验"}));
+  await screen.findByText(/未能完成检索，已保留问题/);
+  expect(api.recall).toHaveBeenCalledWith("t", space.space_id, {query:"投标 审批延迟",limit:8,use_providers:false});
+  expect(question).toHaveValue("审批延迟");
+  expect(screen.queryByText(/没有返回当前有权使用的经验/)).not.toBeInTheDocument();
+});
+
+it("asks for the delivery object before suggesting a source, without starting a provider",async()=>{
+  const api = memory();
+  const common = {items:[],provider_status:{},evidence_class:"experience"};
+  vi.mocked(api.recall).mockResolvedValueOnce({...common,choice:"clarify",clarify_key:"object", guidance:"交付的是什么？"})
+    .mockResolvedValueOnce({...common,choice:"source_required",route:"acceptance",guidance:"核对已签范围与复验记录"});
+  render(<MemoryPanel api={api} intelligenceApi={intelligence()} workspaceApi={workspace()}
+    token="t" space={space} onGoReviews={vi.fn()} {...auth()} />);
+  await screen.findByText(/未配置（使用本地基线）/);
+  const question = screen.getByLabelText("需要什么上下文或经验");
+  fireEvent.change(question,{target:{value:"现在能交吗？"}});
+  fireEvent.click(screen.getByRole("button",{name:"检索当前有权使用的经验"}));
+  fireEvent.click(await screen.findByText("请客户验收"));
+  await screen.findByText("核对已签范围与复验记录");
+  expect(api.recall).toHaveBeenLastCalledWith("t",space.space_id,{query:"现在能交吗？",limit:8,
+    use_providers:false,clarify_answer:"acceptance"});
+  expect(question).toHaveValue("现在能交吗？");
+});
+
+it("points to the current original and offers a separate, editable method query without retrying", async () => {
+  const api = {...memory(), projectId: "project-1"};
+  const prompt = "如何找预算归口人核对采购意向和正式批复？";
+  vi.mocked(api.recall).mockResolvedValueOnce({
+    items: [], provider_status: {}, evidence_class: "experience", choice: "source_required", route: "evidence",
+    guidance: "核对原件", source_guide: {
+      scene: "budget", title: "预算批复", question: "已有批复吗？", stop: "暂停报价。", source: "查本年度批复。", prompt
+    }
+  });
+  render(<MemoryPanel api={api} intelligenceApi={intelligence()} workspaceApi={workspace()}
+    token="t" space={space} onGoReviews={vi.fn()} {...auth()} />);
+  await screen.findByText(/未配置（使用本地基线）/);
+  const question = screen.getByLabelText("需要什么上下文或经验");
+  fireEvent.change(question, {target: {value: "预算批了没？"}});
+  const submit = screen.getByRole("button", {name: "检索当前有权使用的经验"});
+  fireEvent.click(submit);
+  const guide = await screen.findByRole("region", {name: "原件核对指引"});
+  expect(guide).toHaveTextContent("查本年度批复。");
+  expect(guide).toHaveTextContent("暂停报价。");
+  expect(screen.queryByText("在本项目补查相似做法")).toBeNull();
+  fireEvent.click(screen.getByRole("button", {name: "改问核对方法"}));
+  expect(api.recall).toHaveBeenCalledTimes(1);
+  expect(question).toHaveFocus();
+  expect(question).toHaveValue(prompt);
+  expect(guide).not.toBeInTheDocument();
+  fireEvent.click(submit);
+  await waitFor(() => expect(api.recall).toHaveBeenLastCalledWith("t", space.space_id,
+    {query: prompt, limit: 8, use_providers: false}));
 });

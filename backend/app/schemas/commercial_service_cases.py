@@ -2,8 +2,9 @@ from datetime import date, time
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import Field, model_validator
+from pydantic import AwareDatetime, Field, model_validator
 
+from app.schemas.commercial_skill_use import Pin
 from app.schemas.commercial_business import EvidenceRef
 from app.schemas.commercial_workspace import StrictModel
 
@@ -13,6 +14,8 @@ Key = Annotated[str, Field(min_length=1, max_length=120)]
 
 
 class Contract(StrictModel):
+    pause_rule: Literal["approval", "contract"] = "approval"
+    effective_at: AwareDatetime | None = None
     idempotency_key: Key
     expected_revision: int = Field(ge=0)
     contract_ref: Text
@@ -78,13 +81,72 @@ class Write(StrictModel):
     expected_revision: int = Field(ge=1)
 
 
+class ShiftReadback(StrictModel):
+    contract: ContractPin
+    lot: ContractPin
+    delivery_revision: int = Field(ge=1)
+    window_attachment_id: UUID
+    window_start: AwareDatetime
+    window_end: AwareDatetime
+    rollback_allowed: bool = Field(strict=True)
+    contact: Key
+    escalation: Key
+    waiting_for: Key
+    first_inspection: AwareDatetime
+    observe_until: AwareDatetime
+    next_visit_at: AwareDatetime
+
+    @model_validator(mode="after")
+    def order(self):
+        if self.window_start >= self.window_end or self.first_inspection > self.observe_until:
+            raise ValueError("请核对维护窗口和观察期")
+        if not all(s.strip() for s in (self.contact, self.escalation, self.waiting_for)):
+            raise ValueError("请补齐联系人、升级路径与等待对象")
+        return self
+
+
+class PauseWindow(StrictModel):
+    approval_id: UUID
+    approved_at: AwareDatetime
+    until: AwareDatetime
+
+    @model_validator(mode="after")
+    def interval(self):
+        if self.until <= self.approved_at:
+            raise ValueError("暂停截止应晚于起点")
+        if any(d.second or d.microsecond for d in (self.approved_at, self.until)):
+            raise ValueError("请精确到分钟核对窗口")
+        return self
+
+
+class ClockWarning(StrictModel):
+    clock_kind: Literal["response", "processing"]
+    threshold_minutes: int = Field(ge=1, le=525600)
+
+
 class CaseEvent(Write):
-    action: Literal["assign", "respond", "note", "wait", "resume", "resolve", "verify", "reopen"]
+    wait_target: Literal["customer", "internal"] | None = None
+    pause_window: PauseWindow | None = None
+    warning: ClockWarning | None = None
+    readback: ShiftReadback | None = None
+    proof_owner_id: UUID | None = None
+    contract_pin: ContractPin | None = None
+    skill_ref: Pin | None = None
+    action: Literal["assign", "respond", "note", "wait", "resume", "resolve", "verify", "reopen",
+                    "accept_shift", "return_shift", "link_contract", "approve_pause", "clock_warning", "amend_terms"]
     note: Text
     owner_id: UUID | None = None
 
     @model_validator(mode="after")
     def assignment(self):
+        if self.wait_target and self.action != "wait":
+            raise ValueError("仅等待事件可登记等待对象")
+        if (self.action in ("link_contract", "amend_terms")) != bool(self.contract_pin):
+            raise ValueError("请核对合同引用")
+        for event, value in (("accept_shift", self.readback), ("return_shift", self.proof_owner_id),
+                             ("clock_warning", self.warning), ("approve_pause", self.pause_window)):
+            if (self.action == event) != bool(value):
+                raise ValueError("请按本次交接动作提供资料")
         if (self.action == "assign") != bool(self.owner_id):
             raise ValueError("Assign requires a new owner")
         return self
@@ -166,6 +228,9 @@ class CrmImport(Write):
 
 
 class CrmSync(Write):
+    entry_seconds:int|None=Field(default=None,ge=0,le=86400,strict=True)
+    effort_seconds:int|None=Field(default=None,ge=0,le=86400,strict=True)
+    correction_seconds:int|None=Field(default=None,ge=0,le=86400,strict=True)
     action: Literal["propose", "approve", "send", "reconcile", "cancel"]
     note: Text
     field: Literal["case_status"] = "case_status"

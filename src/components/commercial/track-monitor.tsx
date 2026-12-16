@@ -1,5 +1,7 @@
 "use client";
+import { SectorRules } from "./sector-rules";
 import { useEffect, useState } from "react";
+import { TrackReasons, type ExplainedCandidate } from "./track-reasons";
 import { commercialRequest } from "@/lib/api/commercial";
 import type { IntelligenceSource } from "@/lib/api/intelligence";
 import { formatTime, type IntelligenceProps } from "./source-panels";
@@ -25,6 +27,10 @@ type Config = {
   regions: string[];
   exclude_terms: string[];
   title_exclusions?: string[];
+  synonym_groups?: string[];
+  subject_exclusions?: string[];
+  implementation_exclusions?: string[];
+  buyer_exclusions?: string[];
   source_ids: string[];
   index_domains: string[];
   max_queries: number;
@@ -39,13 +45,18 @@ type Track = {
   data: Config;
   next_due_at?: string | null;
 };
-type Candidate = {
+type Candidate = ExplainedCandidate & {
   candidate_key: string;
   title: string;
   url: string;
   stage: string;
   disposition: string;
   run_disposition?: string;
+  source_id?: string;
+  first_seen_at?: string;
+  term_locations?: {term: string; fields: string[]}[];
+  stage_basis?: string;
+  purchaser?: string;
   related_changes?: { signal_id: string; revision_id: string; stage: string }[];
   reason: string;
   fit_reason: string;
@@ -126,6 +137,9 @@ const dispositions: Record<string, string> = {
   market_intelligence: "市场情报",
   archived: "已归档",
 };
+const matchFields: Record<string, string> = {
+  purchaser: "采购人名称", subject: "采购标的", title: "公告标题", body: "正文",
+};
 const outcomes: Record<string, string> = {
   unavailable: "不可访问",
   empty: "本次无新文",
@@ -148,6 +162,10 @@ const outcomes: Record<string, string> = {
 const wordFields = [
   ["terms", "赛道关键词"],
   ["aliases", "同义词"],
+  ["synonym_groups", "同义词组（示例：数字化=数智化|数字转型）"],
+  ["buyer_exclusions", "采购人排除词"],
+  ["subject_exclusions", "标的排除词"],
+  ["implementation_exclusions", "实施要求排除词"],
   ["regions", "地区"],
   ["exclude_terms", "排除词"],
   ["title_exclusions", "仅在公告标题中排除"],
@@ -345,6 +363,7 @@ function TrackForm(
       }}
     >
       <h3>{props.track ? "编辑订阅" : "新建赛道订阅"}</h3>
+      <SectorRules words={words} change={setWords}/>
       <Field label="订阅名称">
         <input
           className={fieldClass}
@@ -601,6 +620,7 @@ function TrackResults(
       </div>
       {run ? (
         <RunDetails
+          auth={props}
           run={run}
           openSignal={props.openSignal}
           openWork={props.openWork}
@@ -616,6 +636,7 @@ function TrackResults(
 
 const candidateGroups = {
   all: "全部候选",
+  needs_review: "全部待核事项",
   verify_source: "待核原文",
   track_intention: "跟踪意向",
   priority_review: "优先核查",
@@ -626,20 +647,24 @@ const candidateGroups = {
   verify_deadline: "核实截止",
   archived: "已归档",
 };
-function RunDetails({
+export function RunDetails({
+  auth,
   run,
   openSignal,
   openWork,
 }: {
+  auth?: IntelligenceProps;
   run: Run;
   openSignal: (id: string) => void;
   openWork: (id: string) => void;
 }) {
   const [group, setGroup] = useState("all");
   const candidates = run.candidates ?? [];
-  const visible = candidates.filter(
-    (c) => group === "all" || c.disposition === group,
-  );
+  const inGroup = (candidate: Candidate, key: string) => key === "all" ||
+    (key === "needs_review"
+      ? ["verify_source", "manual_review", "verify_deadline", "review_change", "priority_review"].includes(candidate.disposition)
+      : candidate.disposition === key);
+  const visible = candidates.filter(candidate => inGroup(candidate, group));
   const channels = [...(run.sources ?? []), ...(run.queries ?? [])];
   const noneCovered =
     !candidates.length &&
@@ -757,9 +782,7 @@ function RunDetails({
             {Object.entries(candidateGroups).map(([k, label]) => (
               <option key={k} value={k}>
                 {label} ·{" "}
-                {k === "all"
-                  ? candidates.length
-                  : candidates.filter((c) => c.disposition === k).length}
+                {candidates.filter(c => inGroup(c, k)).length}
               </option>
             ))}
           </select>
@@ -795,10 +818,24 @@ function RunDetails({
               </p>
             )}
             <p>{c.reason}</p>
+            {c.stage_basis && <p>类型依据　{c.stage_basis}</p>}
             {c.fit_reason && c.fit_reason !== c.reason && <p>{c.fit_reason}</p>}
+            {auth && c.rules_revision && <TrackReasons auth={auth} item={c} openWork={openWork}/>}
             <dl className="af-monitor-facts">
               <dt>命中词</dt>
-              <dd>{c.matched_terms.join(" / ")}</dd>
+              <dd>{c.term_locations?.length
+                ? c.term_locations.map(item => item.term + "（" + (item.fields.map(f => matchFields[f] ?? f).join("、") || "待核") + "）").join(" / ")
+                : c.matched_terms.join(" / ")}</dd>
+              <dt>采购人</dt><dd>{c.purchaser || "待核"}</dd>
+              <dt>首次发现</dt><dd>{c.first_seen_at ? formatTime(c.first_seen_at) : "待核"}</dd>
+              <dt>该栏目待扫</dt><dd>{(() => {
+                const channel = (run.sources ?? []).find(source => source.source_id === c.source_id);
+                if (!channel) return "本次未确认";
+                const pending = channel.cursor?.pending?.length;
+                return pending != null || channel.status === "succeeded"
+                  ? (pending ?? 0) + " 条已排队链接"
+                  : "未取得完整回执";
+              })()}</dd>
               <dt>项目 / 包号</dt>
               <dd>
                 {c.project_id || "待核"} / {c.package_id || "待核"}

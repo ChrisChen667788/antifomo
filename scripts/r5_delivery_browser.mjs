@@ -208,6 +208,13 @@ async function checkWorkspace() {
     await target.dispose();
   }
   await page.goto(web + "/commercial", { waitUntil: "networkidle2" });
+  if (process.argv.includes("--r13-visit")) {
+    const { verifyFirstVisit } = await import("./r13_first_visit_browser.mjs");
+    const report = await verifyFirstVisit({page, fixture, web, click});
+    assert.deepEqual(pageErrors, []);
+    await fs.writeFile(receipt, JSON.stringify({...report, page_errors:0}, null, 2) + "\n");
+    return;
+  }
   if (workTracks) {
     const { verifyTracks } = await import("./r10_release_browser.mjs");
     const report = await verifyTracks({ page, web, api, fixture, receipt, click, production, stable: stableR8 });

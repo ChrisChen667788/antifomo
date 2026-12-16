@@ -1,0 +1,365 @@
+{
+  "start": "2026-12-16T03:29:11+00:00",
+  "scope": "R16 dated live replay. Only public approved HTTPS entries. Stop origin upon failure.",
+  "sources": [
+    {
+      "adapter": "ccgp",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/",
+      "window_started_at": "2026-12-16T03:29:11+00:00",
+      "sample_limit": 4,
+      "read": [
+        {
+          "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261216_27886987.htm",
+          "length": 2351,
+          "sha256": "2a44b0dc54a142449960ff5a518b2161e417d71b211df1d304afd17d8cf9e757",
+          "at": "2026-12-16T03:29:12+00:00"
+        },
+        {
+          "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261216_27886902.htm",
+          "length": 3158,
+          "sha256": "fd4a7aac0862cac4c99d261e26a2d7ac2fc6c86fe5f6b277bfbbb636c5d30e6b",
+          "at": "2026-12-16T03:29:13+00:00"
+        },
+        {
+          "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261216_27886892.htm",
+          "length": 816,
+          "sha256": "81351a29b6668d6d60b0ba6d36568d6c4f96102a8fa933cc08e11784a73424d0",
+          "at": "2026-12-16T03:29:13+00:00"
+        },
+        {
+          "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261216_27886511.htm",
+          "length": 2009,
+          "sha256": "bc16435ea8329323173ec78f23ea8cf1c07fc8de4851ab25c9ecc934c1e8b6ac",
+          "at": "2026-12-16T03:29:14+00:00"
+        }
+      ],
+      "scope": "entry",
+      "listing_count": 20,
+      "has_pagination": false,
+      "selected": [
+        "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261216_27886987.htm",
+        "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261216_27886902.htm",
+        "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261216_27886892.htm",
+        "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261216_27886511.htm"
+      ],
+      "status": "checked",
+      "window_ended_at": "2026-12-16T03:29:14+00:00"
+    },
+    {
+      "adapter": "gov_policy",
+      "url": "https://www.gov.cn/zhengce/",
+      "window_started_at": "2026-12-16T03:29:14+00:00",
+      "sample_limit": 3,
+      "read": [
+        {
+          "url": "https://www.gov.cn/zhengce/content/202612/content_7089018.htm",
+          "length": 1250,
+          "sha256": "2e1f7f8620db243fef63f1dedd23ec66b95c243c4210c1eac972ccf9e90a9081",
+          "at": "2026-12-16T03:29:14+00:00"
+        },
+        {
+          "url": "https://www.gov.cn/zhengce/content/202612/content_7088989.htm",
+          "length": 10010,
+          "sha256": "41b21b94c78a90e7971bbb705302ec2a5429bb42ab76291c36b53a5e893c72bb",
+          "at": "2026-12-16T03:29:15+00:00"
+        },
+        {
+          "url": "https://www.gov.cn/zhengce/202612/content_7087837.htm",
+          "length": 4264,
+          "sha256": "f10b2788e868273abf8816677383a4879e364cf7a664419ad98824f005b8f609",
+          "at": "2026-12-16T03:29:15+00:00"
+        }
+      ],
+      "scope": "entry",
+      "listing_count": 8,
+      "has_pagination": false,
+      "selected": [
+        "https://www.gov.cn/zhengce/content/202612/content_7089018.htm",
+        "https://www.gov.cn/zhengce/content/202612/content_7088989.htm",
+        "https://www.gov.cn/zhengce/202612/content_7087837.htm"
+      ],
+      "status": "checked",
+      "window_ended_at": "2026-12-16T03:29:15+00:00"
+    },
+    {
+      "adapter": "shenzhen_hsa",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/",
+      "window_started_at": "2026-12-16T03:29:15+00:00",
+      "sample_limit": 4,
+      "read": [
+        {
+          "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13106457.html",
+          "length": 1240,
+          "sha256": "f53f197c911c89dfdeb8354f1bb3a3c2f9c66cdfc3506ff3870990702e292e64",
+          "at": "2026-12-16T03:29:17+00:00"
+        },
+        {
+          "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13095668.html",
+          "length": 1152,
+          "sha256": "05eb30115ddb74a8f02375f20fd20873ff78b9f24cb7af226f647ee3bc1e51f3",
+          "at": "2026-12-16T03:29:17+00:00"
+        },
+        {
+          "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13092187.html",
+          "length": 956,
+          "sha256": "4db66770b814bc3602b14ae9390a080d597792abbfc80aba927f3ba0e8c6d8dc",
+          "at": "2026-12-16T03:29:17+00:00"
+        },
+        {
+          "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13084548.html",
+          "length": 919,
+          "sha256": "1a701ef75e746bd5c5e71e696ba06aefd469e1444c5e2c1e2098ba528cd0f42f",
+          "at": "2026-12-16T03:29:18+00:00"
+        }
+      ],
+      "scope": "entry",
+      "listing_count": 15,
+      "has_pagination": false,
+      "selected": [
+        "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13106457.html",
+        "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13095668.html",
+        "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13092187.html",
+        "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13084548.html"
+      ],
+      "status": "checked",
+      "window_ended_at": "2026-12-16T03:29:18+00:00"
+    },
+    {
+      "adapter": "ggzy",
+      "url": "https://www.ggzy.gov.cn/information/deal/html/a/620000/0201/20261014/00625a645e8a4599459386c2d5c8a920c03e.html",
+      "window_started_at": "2026-12-16T03:29:18+00:00",
+      "sample_limit": 1,
+      "read": [
+        {
+          "url": "https://www.ggzy.gov.cn/information/deal/html/a/620000/0201/20261014/00625a645e8a4599459386c2d5c8a920c03e.html",
+          "length": 2486,
+          "sha256": "38ad0196f5576bdc4a5328b8322ef17411aed855381ac0514e4586a7720df537",
+          "at": "2026-12-16T03:29:19+00:00"
+        }
+      ],
+      "scope": "historical_control",
+      "selected": [
+        "https://www.ggzy.gov.cn/information/deal/html/a/620000/0201/20261014/00625a645e8a4599459386c2d5c8a920c03e.html"
+      ],
+      "status": "checked",
+      "window_ended_at": "2026-12-16T03:29:19+00:00"
+    }
+  ],
+  "completed": "2026-12-16T03:29:19+00:00",
+  "requests": [
+    {
+      "at_utc": "2026-12-16T03:29:11+00:00",
+      "source": "ccgp",
+      "stage": "robots",
+      "url": "https://www.ccgp.gov.cn/robots.txt",
+      "method": "GET",
+      "http_status": 404,
+      "status": "http_404"
+    },
+    {
+      "at_utc": "2026-12-16T03:29:12+00:00",
+      "source": "ccgp",
+      "stage": "entry",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 21097,
+      "sha256": "e67dd8f3b8b0b84491f805a3099e0f717e02b999412af73885ae9539b1c77d12",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-12-16T03:29:12+00:00",
+      "source": "ccgp",
+      "stage": "detail",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261216_27886987.htm",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 21409,
+      "sha256": "2b0365bdbf78c03d5ded76d1191d6e98e82acbba90bf3ba79d21279471b82d1d",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-12-16T03:29:13+00:00",
+      "source": "ccgp",
+      "stage": "detail",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261216_27886902.htm",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 21716,
+      "sha256": "094432946f225b95ba14eb63825da194ec7654d211a65b8e343184c8fd1f7161",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-12-16T03:29:13+00:00",
+      "source": "ccgp",
+      "stage": "detail",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261216_27886892.htm",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 14843,
+      "sha256": "d88038c058d46d74cc136399d622712419dbf9431cef643645cb65db433a4eaa",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-12-16T03:29:13+00:00",
+      "source": "ccgp",
+      "stage": "detail",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261216_27886511.htm",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 22305,
+      "sha256": "1e23e27b79a39407ab591c63335fbbbe60823fb54df3ad2d64c6e7adaeeaeab2",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-12-16T03:29:14+00:00",
+      "source": "gov_policy",
+      "stage": "robots",
+      "url": "https://www.gov.cn/robots.txt",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 811,
+      "sha256": "5291b88da747d0481465f4c92e13eb5dbc8dccb981bcb47ab7f2db66275bd375",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-12-16T03:29:14+00:00",
+      "source": "gov_policy",
+      "stage": "entry",
+      "url": "https://www.gov.cn/zhengce/",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 39757,
+      "sha256": "c0c6c89a687ca59ad014d4952c2674cb34420b4b1d79799db0b1d53cf8b73bf6",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-12-16T03:29:14+00:00",
+      "source": "gov_policy",
+      "stage": "detail",
+      "url": "https://www.gov.cn/zhengce/content/202612/content_7089018.htm",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 29285,
+      "sha256": "0adcb6aab819bab231266574464e599808a2b4266492abb9131d134ed4d8444b",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-12-16T03:29:15+00:00",
+      "source": "gov_policy",
+      "stage": "detail",
+      "url": "https://www.gov.cn/zhengce/content/202612/content_7088989.htm",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 65786,
+      "sha256": "ac4d8ab2aacaffea33869f4c7e760c97a1fec0beceb9f8991838017cabacc9cd",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-12-16T03:29:15+00:00",
+      "source": "gov_policy",
+      "stage": "detail",
+      "url": "https://www.gov.cn/zhengce/202612/content_7087837.htm",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 37306,
+      "sha256": "772a89a66c7d9300965e3f3cad97e3162c60e440202897da49219fc391b449e8",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-12-16T03:29:15+00:00",
+      "source": "shenzhen_hsa",
+      "stage": "robots",
+      "url": "https://hsa.sz.gov.cn/robots.txt",
+      "method": "GET",
+      "http_status": 404,
+      "status": "http_404"
+    },
+    {
+      "at_utc": "2026-12-16T03:29:16+00:00",
+      "source": "shenzhen_hsa",
+      "stage": "entry",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 32699,
+      "sha256": "1b7031da87ee097f781da9427f94c7626c1c0bd24ed636bdc1b8f844391f3417",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-12-16T03:29:16+00:00",
+      "source": "shenzhen_hsa",
+      "stage": "detail",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13106457.html",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 25964,
+      "sha256": "26af38ad8dcf567826c9c0463b94346ecd4517954dd90b39b8a511f32ddabf71",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-12-16T03:29:17+00:00",
+      "source": "shenzhen_hsa",
+      "stage": "detail",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13095668.html",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 27945,
+      "sha256": "9249cf07b532072f6d4a8d139d4e22a8594f638432a199c4213c84c573483443",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-12-16T03:29:17+00:00",
+      "source": "shenzhen_hsa",
+      "stage": "detail",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13092187.html",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 27438,
+      "sha256": "0fcf873c4c3887c6cafda630b5942e4df25e49a462ae46dfedd142560008136b",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-12-16T03:29:18+00:00",
+      "source": "shenzhen_hsa",
+      "stage": "detail",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13084548.html",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 27863,
+      "sha256": "d9899fcf7cf26118126e38920d42a7c8d63153cc30664e03b65ff08069d777f0",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-12-16T03:29:18+00:00",
+      "source": "ggzy",
+      "stage": "robots",
+      "url": "https://www.ggzy.gov.cn/robots.txt",
+      "method": "GET",
+      "http_status": 404,
+      "status": "http_404"
+    },
+    {
+      "at_utc": "2026-12-16T03:29:18+00:00",
+      "source": "ggzy",
+      "stage": "detail",
+      "url": "https://www.ggzy.gov.cn/information/deal/html/a/620000/0201/20261014/00625a645e8a4599459386c2d5c8a920c03e.html",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 3032,
+      "sha256": "144d929fd8996ece185873542918aef078b84b8f83ca1e0bba61f5a790512220",
+      "status": "ok"
+    },
+    {
+      "at_utc": "2026-12-16T03:29:19+00:00",
+      "source": "ggzy",
+      "stage": "detail",
+      "url": "https://www.ggzy.gov.cn/information/deal/html/b/620000/0201/20261014/00625a645e8a4599459386c2d5c8a920c03e.html",
+      "method": "GET",
+      "http_status": 200,
+      "bytes": 33031,
+      "sha256": "85b2cc37ac62203bd6735bbbf5909e190653691f5fb015129f1d135f076f6b2a",
+      "status": "ok"
+    }
+  ]
+}

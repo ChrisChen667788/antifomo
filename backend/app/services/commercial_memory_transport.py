@@ -35,6 +35,9 @@ class MemoryBindingSettings(BaseModel):
     remote_user_id: str | None = None
     timeout_seconds: float = Field(default=10, ge=0.1, le=60)
     max_response_bytes: int = Field(default=1_048_576, ge=256, le=4_194_304)
+    # Unset preserves the previously deployed Product wire contract.
+    memos_add_mode: Literal["fast", "fine"] | None = None
+    memos_search_mode: Literal["fast", "fine", "mixture"] | None = None
     query_export_enabled: bool = False
     record_export_enabled: bool = False
     processing_authorized: bool = False
@@ -51,6 +54,8 @@ class MemoryBindingSettings(BaseModel):
 
     @model_validator(mode="after")
     def validate_binding(self):
+        if self.provider != "memos" and (self.memos_add_mode or self.memos_search_mode):
+            raise ValueError("Product options require a MemOS binding.")
         if self.provider == "memmy" and self.owner_user_id is None:
             raise ValueError("Memmy requires an explicit personal owner.")
         if self.provider == "memos" and self.owner_user_id is not None:
@@ -121,8 +126,10 @@ class MemoryHTTPTransport:
                 if response.status < 200 or response.status >= 300:
                     raise MemoryTransportError("provider_http_error")
                 raw = response.read(self.settings.max_response_bytes + 1)
-        except (urllib.error.URLError, OSError, TimeoutError):
-            raise MemoryTransportError("provider_http_outcome_unknown") from None
+        except (urllib.error.URLError, OSError, TimeoutError) as exc:
+            failure = MemoryTransportError("provider_http_outcome_unknown")
+            failure.connector_timeout = isinstance(getattr(exc,"reason",exc),TimeoutError)
+            raise failure from None
         if len(raw) > self.settings.max_response_bytes:
             raise MemoryTransportError("provider_response_too_large")
         try:
@@ -141,4 +148,5 @@ def provider_from_settings(settings: MemoryBindingSettings):
                             owner_user_id=settings.owner_user_id, project_id=settings.project_id,
                             processing_authorized=settings.processing_authorized)
     return MemOSCoreProvider(transport=transport, binding_key=settings.effective_binding_key, space_id=settings.space_id,
-                            cube_id=settings.cube_id, remote_user_id=settings.remote_user_id, project_id=settings.project_id)
+                            cube_id=settings.cube_id, remote_user_id=settings.remote_user_id, project_id=settings.project_id,
+                            add_mode=settings.memos_add_mode, search_mode=settings.memos_search_mode)
