@@ -1,5 +1,5 @@
 {
-  "started_at": "2026-12-16T07:02:34.514269+00:00",
+  "started_at": "2026-12-16T07:16:12.072976+00:00",
   "policy": "WeChat-related tests deferred by user; no desktop or mouse automation",
   "excluded_files": [
     "backend/tests/test_access_limited_fallback.py",
@@ -424,7 +424,7 @@
         "lint"
       ],
       "exit_code": 0,
-      "seconds": 34.51
+      "seconds": 35.05
     },
     {
       "command": [
@@ -435,7 +435,7 @@
         "src/components/inbox/inbox-form-model.test.ts"
       ],
       "exit_code": 0,
-      "seconds": 22.81
+      "seconds": 20.69
     },
     {
       "command": [
@@ -444,7 +444,7 @@
         "competitive:monitor:test"
       ],
       "exit_code": 0,
-      "seconds": 0.36
+      "seconds": 0.34
     },
     {
       "command": [
@@ -453,7 +453,7 @@
         "scripts/public_url_guard.test.mjs"
       ],
       "exit_code": 0,
-      "seconds": 0.17
+      "seconds": 0.18
     },
     {
       "command": [
@@ -462,7 +462,7 @@
         "build"
       ],
       "exit_code": 0,
-      "seconds": 19.35
+      "seconds": 17.86
     },
     {
       "command": [
@@ -473,23 +473,23 @@
         "tests/test_api_stability_smoke.py"
       ],
       "exit_code": 0,
-      "seconds": 224.48
+      "seconds": 260.2
     }
   ],
   "source_before": {
     "files": 1590,
-    "sha256": "380fc6ec822183c161895f063f4a8755a0b62507eedfa22eb6972f4000db1a41"
+    "sha256": "9d164be3dbf98433144dc4f85ccbb2bc0c7fd8b7dd7c57b85c69f69e6ef92292"
   },
   "backend_groups": 4,
   "frontend": {
-    "numTotalTests": 378,
-    "numPassedTests": 378,
+    "numTotalTests": 379,
+    "numPassedTests": 379,
     "numFailedTests": 0,
     "numPendingTests": 0
   },
   "backend": {
     "name": "pytest",
-    "time": "224.445",
+    "time": "260.158",
     "tests": "1438",
     "errors": "0",
     "failures": "0",
@@ -7739,6 +7739,86 @@
       "count": 3
     },
     {
+      "file": "src/components/inbox/inbox-form-model.test.ts",
+      "status": "passed",
+      "count": 5
+    },
+    {
+      "file": "src/components/inbox/industry-skill-picker.test.tsx",
+      "status": "passed",
+      "count": 1
+    },
+    {
+      "file": "src/components/inbox/legacy-research-progress-card.test.tsx",
+      "status": "passed",
+      "count": 2
+    },
+    {
+      "file": "src/components/inbox/research-report-delivery-truth-section.test.tsx",
+      "status": "passed",
+      "count": 1
+    },
+    {
+      "file": "src/components/inbox/research-report-insights-section.test.tsx",
+      "status": "passed",
+      "count": 1
+    },
+    {
+      "file": "src/components/research/research-center-assurance-section.test.tsx",
+      "status": "passed",
+      "count": 1
+    },
+    {
+      "file": "src/components/research/research-center-release-readiness-section.test.tsx",
+      "status": "passed",
+      "count": 1
+    },
+    {
+      "file": "src/components/research/research-industry-knowledge-retrieval-assurance-section.test.tsx",
+      "status": "passed",
+      "count": 1
+    },
+    {
+      "file": "src/components/research/research-industry-knowledge-retrieval-evidence-operations-section.test.tsx",
+      "status": "passed",
+      "count": 1
+    },
+    {
+      "file": "src/components/research/research-industry-knowledge-retrieval-ranking-section.test.tsx",
+      "status": "passed",
+      "count": 1
+    },
+    {
+      "file": "src/components/research/research-markdown-archive-model.test.ts",
+      "status": "passed",
+      "count": 4
+    },
+    {
+      "file": "src/lib/api/client.test.ts",
+      "status": "passed",
+      "count": 2
+    },
+    {
+      "file": "src/lib/api/commercial-business.test.ts",
+      "status": "passed",
+      "count": 2
+    },
+    {
+      "file": "src/lib/api/commercial.test.ts",
+      "status": "passed",
+      "count": 3
+    },
+    {
+      "file": "src/lib/api/competitive-intelligence.test.ts",
+      "status": "passed",
+      "count": 3
+    },
+    {
+      "file": "src/components/settings/app-preferences-provider.test.tsx",
+      "status": "passed",
+      "count": 2
+    },
+    {
       "file": "src/components/commercial/bid-final-check.test.tsx",
       "status": "passed",
       "count": 2
@@ -7846,7 +7926,7 @@
     {
       "file": "src/components/commercial/method-copies.test.tsx",
       "status": "passed",
-      "count": 1
+      "count": 2
     },
     {
       "file": "src/components/commercial/migration-panel.test.tsx",
@@ -8167,93 +8247,13 @@
       "file": "src/components/commercial/workspace-navigation.test.tsx",
       "status": "passed",
       "count": 9
-    },
-    {
-      "file": "src/components/research/research-center-assurance-section.test.tsx",
-      "status": "passed",
-      "count": 1
-    },
-    {
-      "file": "src/components/research/research-center-release-readiness-section.test.tsx",
-      "status": "passed",
-      "count": 1
-    },
-    {
-      "file": "src/components/research/research-industry-knowledge-retrieval-assurance-section.test.tsx",
-      "status": "passed",
-      "count": 1
-    },
-    {
-      "file": "src/components/research/research-industry-knowledge-retrieval-evidence-operations-section.test.tsx",
-      "status": "passed",
-      "count": 1
-    },
-    {
-      "file": "src/components/research/research-industry-knowledge-retrieval-ranking-section.test.tsx",
-      "status": "passed",
-      "count": 1
-    },
-    {
-      "file": "src/components/research/research-markdown-archive-model.test.ts",
-      "status": "passed",
-      "count": 4
-    },
-    {
-      "file": "src/components/inbox/inbox-form-model.test.ts",
-      "status": "passed",
-      "count": 5
-    },
-    {
-      "file": "src/components/inbox/industry-skill-picker.test.tsx",
-      "status": "passed",
-      "count": 1
-    },
-    {
-      "file": "src/components/inbox/legacy-research-progress-card.test.tsx",
-      "status": "passed",
-      "count": 2
-    },
-    {
-      "file": "src/components/inbox/research-report-delivery-truth-section.test.tsx",
-      "status": "passed",
-      "count": 1
-    },
-    {
-      "file": "src/components/inbox/research-report-insights-section.test.tsx",
-      "status": "passed",
-      "count": 1
-    },
-    {
-      "file": "src/components/settings/app-preferences-provider.test.tsx",
-      "status": "passed",
-      "count": 2
-    },
-    {
-      "file": "src/lib/api/client.test.ts",
-      "status": "passed",
-      "count": 2
-    },
-    {
-      "file": "src/lib/api/commercial-business.test.ts",
-      "status": "passed",
-      "count": 2
-    },
-    {
-      "file": "src/lib/api/commercial.test.ts",
-      "status": "passed",
-      "count": 3
-    },
-    {
-      "file": "src/lib/api/competitive-intelligence.test.ts",
-      "status": "passed",
-      "count": 3
     }
   ],
   "source_after": {
     "files": 1590,
-    "sha256": "380fc6ec822183c161895f063f4a8755a0b62507eedfa22eb6972f4000db1a41"
+    "sha256": "9d164be3dbf98433144dc4f85ccbb2bc0c7fd8b7dd7c57b85c69f69e6ef92292"
   },
   "stable_tree": true,
-  "finished_at": "2026-12-16T07:07:36.594123+00:00",
+  "finished_at": "2026-12-16T07:21:46.831733+00:00",
   "status": "passed"
 }

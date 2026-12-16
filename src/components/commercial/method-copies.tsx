@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { commercialRequest, type CommercialSpace } from "@/lib/api/commercial";
 import { sendJSON } from "@/lib/api/commercial-project";
 import type { IntelligenceSignal } from "@/lib/api/intelligence";
@@ -39,6 +39,30 @@ export function MethodCopies(
   );
   const original = options.find((x) => x.span_id === selected);
   const edit = canEdit(space.role);
+  // Listen before the first read. Losing the view invalidates any response
+  // still in flight, even if the user returns before the request resolves.
+  const generation = useRef(0);
+  useLayoutEffect(() => {
+    const invalidate = () => { generation.current += 1; };
+    const hide = () => {
+      invalidate();
+      set(undefined);
+      show("");
+      choose("");
+    };
+    const visibility = () => {
+      if (document.hidden) hide();
+    };
+    window.addEventListener("blur", hide);
+    window.addEventListener("pagehide", hide);
+    document.addEventListener("visibilitychange", visibility);
+    return () => {
+      invalidate();
+      window.removeEventListener("blur", hide);
+      window.removeEventListener("pagehide", hide);
+      document.removeEventListener("visibilitychange", visibility);
+    };
+  }, [token, space.space_id, space.role]);
   useEffect(() => {
     if (!data && !reply) return;
     const clear = () => {
@@ -55,21 +79,19 @@ export function MethodCopies(
         ) - Date.now(),
       ),
     );
-    window.addEventListener("blur", clear);
-    return () => {
-      clearTimeout(t);
-      window.removeEventListener("blur", clear);
-    };
+    return () => clearTimeout(t);
   }, [data, reply]);
   async function read() {
+    const view = generation.current;
     set(undefined);
     show("");
     const result = await action.perform(() =>
       commercialRequest<Package>(path + (edit ? "?review=true" : ""), token),
     );
-    if (result) set(result.value);
+    if (result && view === generation.current && !document.hidden) set(result.value);
   }
   async function send(suffix: string, body: Record<string, unknown>) {
+    const view = generation.current;
     show("");
     const result = await action.perform(() =>
       commercialRequest<{ step?: string; stop?: string }>(
@@ -78,11 +100,13 @@ export function MethodCopies(
         sendJSON({ ...body, idempotency_key: idem({ path, suffix, ...body }) }),
       ),
     );
+    if (view !== generation.current || document.hidden) return false;
     if (!result) {
       set(undefined);
       return false;
     }
     await read();
+    if (view !== generation.current || document.hidden) return false;
     show(
       result.value.step
         ? result.value.step + " · " + result.value.stop
