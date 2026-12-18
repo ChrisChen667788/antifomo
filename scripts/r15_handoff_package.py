@@ -121,6 +121,9 @@ RELEASES["2.243.2"] = RELEASES["2.218.2"] | {
     "docs/r19/radar/fresh.json", "docs/r19/radar/attachment-audit.json",
     "docs/r19/radar/recount.py", "docs/r18/radar/public.json",
 }
+RELEASES["2.246.2"] = RELEASES["2.243.2"] | {
+    "docs/r20/README.md", "public/commercial-art/relay-20.webp",
+}
 TREES = {
     "backend/app": {".py", ".json", ".txt"},
     "backend/alembic": {".py"},

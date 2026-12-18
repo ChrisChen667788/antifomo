@@ -8,7 +8,11 @@ Which lot should sales pursue? Does the vendor letter cover it? What did the tea
 
 [76-second film](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4) · [HD download](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/film.mp4) · [24s landscape](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/teaser.mp4) · [24s portrait](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/vertical.mp4) · [中文字幕](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/en.vtt)
 
-**Commercial Workbench 2.243.2 · local development candidate** · [50 increments](./docs/r19/README.md) · [Design evidence](./docs/r19/study/README.md) · [Checks and recovery](./docs/r19/release/README.md)
+**Commercial Workbench 2.246.2 · local development candidate** · [Changes](./docs/r20/README.md) · [Enterprise workflows](./docs/r20/review/README.md) · [Local checks](./docs/r20/release/README.md)
+
+Sales can request a named specialist or use a [shared presales queue](./docs/r20/organization/pool.png). Find a [project tool](./docs/r20/project/finder.png) by task and review [two local times for one deadline](./docs/r20/global/new-york.png). Internal summaries support Chinese and English. Most of the application is still in Chinese.
+
+**Commercial Workbench 2.243.2 · previous candidate** · [50 increments](./docs/r19/README.md) · [Design evidence](./docs/r19/study/README.md) · [Checks and recovery](./docs/r19/release/README.md)
 
 Track amendments by lot, test whether introductions depend on one person, and agree on two follow-up actions. Compare staffing scenarios before committing to a date. Subtract rework and inspect quality failures when assessing time saved. [Stakeholder paths](./docs/r19/sales/screens/2.231-chain.png) · [Capacity planning](./docs/r19/service/2.238-level.png) · [Paired observations](./docs/r19/service/2.241-outcomes.png)
 

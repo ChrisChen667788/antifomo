@@ -1,0 +1,18 @@
+{
+  "checks": [
+    {
+      "width": 1440,
+      "height": 990,
+      "scheme": "light",
+      "images": 23
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scheme": "dark",
+      "images": 23
+    }
+  ],
+  "problems": [],
+  "offline": true
+}

@@ -15,14 +15,16 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const python = path.join(root, "backend/.venv311/bin/python");
 const run = promisify(execFile);
 const external = process.env.R16_PIPELINE_STAGE;
+const studio = process.argv.includes("--workbench-review");
 const outcomes = process.argv.includes("--outcomes");
 const serviceReview = outcomes || process.argv.includes("--service-review");
 const jointDiscovery = process.argv.includes("--joint-discovery");
-const strategy = process.argv.includes("--bid-strategy");
+const globalHandoff = process.argv.includes("--global-handoff");
+const strategy = globalHandoff || process.argv.includes("--bid-strategy");
 const meeting = process.argv.includes("--meeting");
-const presales = jointDiscovery || strategy || meeting || process.argv.includes("--presales");
+const presales = studio || jointDiscovery || strategy || meeting || process.argv.includes("--presales");
 const baseline = !strategy && !meeting && presales && process.argv.includes("--baseline");
-const destination = outcomes ? "output/r19/service/ui" : jointDiscovery ? "output/r19/sales/ui" : serviceReview ? "output/r18/service/ui" : strategy ? "output/r18/presales/ui" : meeting ? "output/r17/presales/ui" : presales
+const destination = process.argv.includes("--duty") ? "output/r20/organization/ui" : process.argv.includes("--project-nav") ? "output/r20/project/ui" : globalHandoff ? "output/r20/global/ui" : studio ? "output/r20/ui" : outcomes ? "output/r19/service/ui" : jointDiscovery ? "output/r19/sales/ui" : serviceReview ? "output/r18/service/ui" : strategy ? "output/r18/presales/ui" : meeting ? "output/r17/presales/ui" : presales
   ? "output/r16/presales/" + (baseline ? "baseline" : "candidate")
   : "output/r16/pipeline-ui";
 if (process.argv.includes("--attach") && !external)
@@ -212,6 +214,7 @@ async function serve() {
           path.join(root, "scripts/r16_pipeline_fixture.py"),
           fixtureDir,
           ...(presales ? ["--presales"] : []),
+          ...(studio ? ["--workbench-review", "--joint-discovery"] : []),
           ...(meeting ? ["--meeting"] : []),
           ...(jointDiscovery ? ["--joint-discovery"] : []),
           ...(strategy ? ["--bid-strategy"] : []),
@@ -306,7 +309,9 @@ async function trial() {
         new URLSearchParams({
           space: fixture.space_id,
           tab,
-          ...(tool
+          ...(globalHandoff && tool === "overview"
+            ? { opportunityId: data.project, section: "overview" }
+            : tool
             ? { opportunityId: data.project, section: serviceReview ? "delivery" : "presales", tool }
             : {}),
         }),
@@ -341,8 +346,9 @@ async function trial() {
     assert(dimensions[1] <= dimensions[0] + 1, name + " horizontal overflow");
   }
   if (presales || serviceReview) {
-    const { review } = outcomes ? await import("./r19_outcomes.mjs") : jointDiscovery ? await import("./r19_sales_ui.mjs") : serviceReview ? await import("./r18_service_review.mjs") : strategy ? await import("./r18_bid_strategy.mjs") : meeting ? await import("./r17_bid_meeting.mjs") : await import("./r16_presales_review.mjs");
+    const { review } = process.argv.includes("--duty") ? await import("./r20_duty.mjs") : process.argv.includes("--project-nav") ? await import("./r20_project.mjs") : globalHandoff ? await import("./r20_global_ui.mjs") : studio ? await import("./r20_workbench.mjs") : outcomes ? await import("./r19_outcomes.mjs") : jointDiscovery ? await import("./r19_sales_ui.mjs") : serviceReview ? await import("./r18_service_review.mjs") : strategy ? await import("./r18_bid_strategy.mjs") : meeting ? await import("./r17_bid_meeting.mjs") : await import("./r16_presales_review.mjs");
     await review({
+      web,
       open,
       button,
       fill,

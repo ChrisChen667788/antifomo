@@ -1,0 +1,64 @@
+{
+  "version": "2.246.2",
+  "increments": 6,
+  "native_compared": true,
+  "native_entries_except_manifest": 1888,
+  "archive_sha256": "fa97a1e3d5cd2e30cd5f662acc068c7d08e51ac2f8d2fc241cc1b79ac42241c6",
+  "queue_selects": {
+    "single": [
+      {
+        "sa": 3600,
+        "requester": 4499
+      },
+      {
+        "sa": 2406,
+        "requester": 3470
+      }
+    ],
+    "team": [
+      {
+        "sa": 3600,
+        "requester": 653
+      },
+      {
+        "sa": 2622,
+        "requester": 506
+      }
+    ]
+  },
+  "backend": 1684,
+  "frontend": 494,
+  "source": {
+    "files": 1750,
+    "sha256": "d84301808a94215ec98f6bf542e6c5b14ef0b0999937f35b57d7c6d150c90cc3"
+  },
+  "time_comparisons": 4312,
+  "browser_checks": 21,
+  "previous_screens": 2,
+  "portable_html_sha256": "ac20fa9dcc5ba2edb78d1953494fdf415f5d8f57ada93f8ec47ffd71fd2e73b5",
+  "screenshots": {
+    "ux/queue.png": "36793f7c00883c9713914a3833b3cdd72b143341b0f7bc7a1996185816a20b0b",
+    "ux/queue-dark.png": "475937c3cfe8845f96a4f507fa8c34d888cb64254f895218ef993ccc25126719",
+    "ux/queue-narrow.png": "25197579b01ffba01d96fce0349ff8ea097412f68a944cc3e78296d4db22def1",
+    "ux/drawer.png": "e2da75054ba3c2f3af5859eb2fbc075ed76a4d0cd08a63d06fc565531f015f51",
+    "ux/launcher.png": "d36b9c1f9bb7ecdbe70764ee70f99fa2def0de8264c85ff56b3fe03cf2263d4a",
+    "ux/filtered.png": "081606ec8a061616e8e944d2adb460b14ae12de6d2ac6bc572df8087b98749c9",
+    "ux/login.png": "83876b7bc4c1789c0e7052c919ae7d1eb3b5222609a18faeccf647a5e775e784",
+    "ux/login-dark.png": "0b02e5be412777534b05dc47ed595f35edf139c894a8dff320e3ba306836e635",
+    "ux/login-mobile.png": "07e03c22282e8384d8b1e66d68fee8df6332d9108d597f1de0abf1aa45bcebd2",
+    "organization/request.png": "f90b0fbb19159d4fa02f085136766da95bda132beb2c8dbad460afc3c8fbe0f9",
+    "organization/pool.png": "da989acdd97073fd340c0e2735e40524c6a88fdc6b9a6a485a12bc1c6b4e78f0",
+    "organization/claim.png": "42a31bd1551a6711dcaeebb8299b485c5ffb5dd8e5f6a1d58a52d0a858f18690",
+    "organization/history.png": "ea7ded9093ae5b0129243a255ab319c27e9ab7e04f83bd60ff84ee78b22c7067",
+    "organization/mobile.png": "0ef0ed648722aaad3c329d382b30e76101e7a86a065118ce6115f6d541db0257",
+    "project/finder.png": "bcc36fd273245e2bb3a8983a3e1d87de7f7873ead24c055eb3a6df820b6e67a1",
+    "project/meeting.png": "e9a67d7a0d7fdfbe219c1ae61facbf23eae5ee9cb59f5263c3638063a3e5810e",
+    "project/finder-dark.png": "95bfaa660dece728cc864df6638d98d5626115d9b008ee953e1cfa59f9abd384",
+    "project/meeting-mobile.png": "f7070f3a0b43ce11a5a23c950c72d2d75fc73e148911b43bbf395bad9232a71c",
+    "project/finder-mobile.png": "c08c5c6469b98e8369696a1bca07db479645e9edafb4319f60ca0339dd9daa71",
+    "global/new-york.png": "68fde55fab82ee2885f9850ffb1a36fae94999fb9bfa99e17dda8a694ed6e9ce",
+    "global/mobile.png": "d3560827cf9856eb2c5282b28a58d64b2a8fa06ac2678586ea2ebd22cb3831da",
+    "ux/before/queue.png": "dc310f4522827e4a79c0cf275797f656f09dbc9b7df266462f2405b59de156a7",
+    "ux/before/login.png": "16c4fb4983239e960ce622384684466df53f708210678c51ec8196704943d517"
+  }
+}

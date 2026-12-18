@@ -92,7 +92,34 @@ describe("trusted commercial workspace", () => {
     fireEvent.click(screen.getByRole("button", { name: "刷新草稿与审阅" }));
     await screen.findByText(/空间内容已隐藏/);
     expect(screen.queryByText(draft.title)).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "刷新空间权限" })).toBeInTheDocument();
+    const picker = screen.getByLabelText("当前工作空间");
+    expect(picker).toBeDisabled();
+    fireEvent.change(picker, { target: { value: "space-B" } });
+    expect(picker).toHaveValue("space-A");
+    expect(screen.queryByRole("navigation", { name: "商业工作台功能" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "刷新空间权限" }));
+    await waitFor(() => expect(screen.getByLabelText("当前工作空间")).toBeEnabled());
+    expect(api.me).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps classic layout edits if a user declines to go home", async () => {
+    window.history.replaceState(null, "", "/commercial?layout=classic");
+    const api = makeApi();
+    vi.mocked(api.drafts).mockResolvedValue([draft]);
+    await signIn(api);
+    fireEvent.click(await screen.findByRole("button", { name: /客户发现草稿/ }));
+    fireEvent.change(screen.getByLabelText("事实与出处"), { target: { value: "仍在编辑" } });
+    const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+    try {
+      const home = screen.getByRole("button", { name: "Anti-FOMO 返回首页" });
+      fireEvent.click(home);
+      expect(screen.getByLabelText("事实与出处")).toHaveValue("仍在编辑");
+      fireEvent.click(home);
+      expect(screen.queryByLabelText("事实与出处")).toBeNull();
+      expect(confirm).toHaveBeenCalledTimes(2);
+    } finally {
+      confirm.mockRestore();
+    }
   });
 
   it("preserves local input after a 409 and does not silently replace the draft", async () => {

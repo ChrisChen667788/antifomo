@@ -13,6 +13,7 @@ import { useWorkspaceNavigation } from "./workspace-navigation";
 import { useCommercialAction } from "./use-commercial-action";
 import { Notice } from "./ui";
 import { useCommercialRedesign } from "./workbench-edition";
+import { GlobalHandoff } from "./r20-handoff";
 import { LotDossier } from "./lot-dossier";
 
 import { gapFor, packageName, statusFor } from "./lot-status";
@@ -92,8 +93,20 @@ export function ProjectOverview(props: ProjectProps) {
   const events = [...opportunity.stage_events].sort((a, b) =>
     b.created_at.localeCompare(a.created_at),
   );
-  if (redesign) return <LotDossier {...props} data={data} owner={owner} error={error} refresh={read} />;
-  return (
+  const handoff = data && !error && (
+    <GlobalHandoff
+      key={opportunity.id + "/" + opportunity.revision}
+      opportunity={opportunity}
+      bids={data.bids}
+    />
+  );
+  if (redesign) return (
+    <>
+      {handoff}
+      <LotDossier {...props} data={data} owner={owner} error={error} refresh={read} />
+    </>
+  );
+  const overview = (
     <div className="cu-project-overview">
       <div className="cu-project-main">
         {blocked && (
@@ -265,6 +278,7 @@ export function ProjectOverview(props: ProjectProps) {
       </aside>
     </div>
   );
+  return <>{handoff}{overview}</>;
 }
 
 export function ProjectHistory({ opportunity, assignees, userId }: ProjectProps) {

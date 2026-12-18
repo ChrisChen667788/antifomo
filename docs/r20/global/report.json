@@ -1,0 +1,20 @@
+{
+  "checks": [
+    "new-york",
+    "mobile"
+  ],
+  "errors": [],
+  "widths": [
+    [
+      1440,
+      1440
+    ],
+    [
+      390,
+      390
+    ]
+  ],
+  "english": true,
+  "no_external_action": true,
+  "escapeFocus": true
+}

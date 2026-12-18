@@ -17,7 +17,7 @@ import { R7Outcomes } from "./r7-outcomes";
 import { PilotPanel } from "./pilot-panel";
 import { MigrationPanel } from "./migration-panel";
 import { ProfilePanel } from "./profile-panel";
-import { buttonClass, Field, fieldClass, Notice, roleLabel } from "./ui";
+import { canReview, Field, fieldClass, Notice, roleLabel } from "./ui";
 
 import { isNewLayoutEnabled, preferredSpace, useNavigationSession, useWorkspaceNavigation, WorkspaceNavigationProvider } from "./workspace-navigation";
 import Image from "next/image";
@@ -26,6 +26,10 @@ import { WorkbenchEditionProvider, redesignEnabled } from "./workbench-edition";
 import { EvidenceDirectory } from "./evidence-directory";
 import "./commercial.css";
 import "./workbench-edition.css";
+import { TeamLogin } from "./r20-login";
+import { Launcher } from "./r20-launcher";
+import { R20DutyInbox } from "./r20-duty-inbox";
+import "./r20-shell.css";
 
 type SessionState = { token: string; me: CommercialMe };
 const mobileQuery = "(max-width: 800px)";
@@ -172,7 +176,7 @@ function WorkspaceBody({ api = commercialApi, intelligenceApi = defaultIntellige
     }
   }
   async function refreshPermissions() {
-    if (!session) return;
+    if (!session || !history.canLeave()) return;
     const attempt = authGeneration.current;
     setBusy(true); setError("");
     try {
@@ -210,6 +214,7 @@ function WorkspaceBody({ api = commercialApi, intelligenceApi = defaultIntellige
   const workbenchLabels: Partial<Record<Tab,string>> = { today: "工作队列", business: "商机档案", service: "交付与服务" };
   const title = (candidate && workbenchLabels[tab]) || tabs.find(item => item.key === tab)?.label || "今日工作";
   function navigate(next: Tab) {
+    if (blocked || (!nav.modern && !history.canLeave())) return;
     setClassicRadar(undefined);
     if(nav.modern) nav.go({tab:next,radarWorkId:undefined,opportunityId:undefined,signalId:undefined});
     else {setTab(next);setProjectTarget(undefined);}
@@ -217,11 +222,13 @@ function WorkspaceBody({ api = commercialApi, intelligenceApi = defaultIntellige
     if(!nav.modern) requestAnimationFrame(() => document.getElementById("commercial-content")?.focus({ preventScroll: true }));
   }
   function openRadarWork(signalId:string) {
+    if (blocked || (!nav.modern && !history.canLeave())) return;
     if(nav.modern) nav.go({tab:"intelligence",radarWorkId:signalId,signalId:undefined});
     else if(space) {setClassicRadar({space:space.space_id,signal:signalId});setTab("intelligence");}
     setMenuOpen(false);setSourceNotice("");
   }
   function openProject(opportunityId:string,assignmentId?:string,caseId?:string) {
+    if (blocked || (!nav.modern && !history.canLeave())) return;
     if(nav.modern) nav.go({tab:"business",opportunityId,assignmentId,caseId,section:caseId ? "delivery" : "overview",tool:caseId ? (candidate ? "fulfillment" : "service") : undefined});
     else { setProjectTarget({opportunityId,assignmentId,caseId}); setTab("business"); }
     setMenuOpen(false); setSourceNotice("");
@@ -234,24 +241,28 @@ function WorkspaceBody({ api = commercialApi, intelligenceApi = defaultIntellige
     setMenuOpen(false);
     requestAnimationFrame(() => navigationToggleRef.current?.focus());
   }
+  const destinations = navigation.flatMap(section => section.items
+    .filter(item => (item.key !== "evidence" || candidate) && !(previewMode && "teamOnly" in item) && (!ownerTab(item.key) || space?.role === "owner"))
+    .map(item => ({...item, label:(candidate && workbenchLabels[item.key]) || item.label, group:section.group})));
   const brand = <><Image src="/icon.svg" width={32} height={32} alt="" aria-hidden="true" className="shrink-0" unoptimized /><span>Anti-FOMO</span></>;
   return <WorkbenchEditionProvider value={candidate}><div className="commercial-shell" data-commercial-milestone={session && space && !blocked && !previewMode ? "2.126" : undefined} data-workbench={candidate ? "2.36.2" : nav.modern ? "2.36.1" : undefined}>
     <a className="cu-skip" href="#commercial-content" tabIndex={drawerOpen ? -1 : undefined}>跳到主要内容</a>
     {previewMode && <div className="cu-preview-bar" inert={drawerOpen}><span><strong>R3 · 交互预览</strong>　合成资料 · 操作仅保留在当前页面 · 不连接外部服务</span><div className="flex gap-2"><button onClick={() => window.location.reload()}>重置预览</button><a href="/commercial">进入真实工作台</a></div></div>}
-    {!session ? <main id="commercial-content" className="cu-login">
-      <section className="cu-login-story"><a href="/commercial" className="cu-brand">{brand}</a><h1>商业工作台</h1><p>登录团队空间，查看采购公告、客户跟进事项和待审材料。</p><div className="cu-login-step"><span>发现信号</span><CommercialIcon name="arrow" size={14} /><span>判断机会</span><CommercialIcon name="arrow" size={14} /><span>协同推进</span></div></section>
-      <section className="cu-login-form"><div><h2>登录团队空间</h2><p className="mt-3 text-sm leading-6 text-slate-500">使用管理员创建的账号进入工作空间。</p><Notice error={error} /><form className="mt-7 space-y-5" onSubmit={login}><Field label="账号"><input autoComplete="username" required className={fieldClass} placeholder="输入团队账号" value={username} onChange={(e) => setUsername(e.target.value)} /></Field><Field label="密码"><input type="password" autoComplete="current-password" required className={fieldClass} value={password} onChange={(e) => setPassword(e.target.value)} /></Field><button className={buttonClass + " w-full"} disabled={busy} type="submit">{busy ? "正在登录…" : "登录"}<CommercialIcon name="arrow" size={16} /></button></form><p className="mt-5 text-xs leading-6 text-slate-500">登录仅在当前页面有效，刷新后需重新登录。</p><a href="/commercial/preview/r5" className="mt-8 inline-flex items-center gap-2 text-xs text-indigo-600">查看交互预览<CommercialIcon name="arrow" size={14} /></a></div></section>
-    </main> : <div className="cu-frame">
+    {!session ? <TeamLogin brand={brand} user={username} setUser={setUsername} password={password} setPassword={setPassword} busy={busy} error={error} onLogin={login}/> : <div className="cu-frame">
       {drawerOpen && <button tabIndex={-1} className="cu-nav-overlay" aria-label="关闭导航遮罩" onClick={closeNavigation} />}
-      <aside ref={navigationRef} tabIndex={-1} role={drawerOpen ? "dialog" : undefined} aria-modal={drawerOpen || undefined} aria-label={drawerOpen ? "工作台导航" : undefined} className="cu-sidebar" id="commercial-navigation" data-open={menuOpen} onKeyDown={(event) => { if (event.key === "Escape") closeNavigation(); }}><button className="cu-mobile-close" aria-label="收起工作台导航" onClick={closeNavigation}>收起导航<CommercialIcon name="chevron" size={14} /></button><a href="/commercial" className="cu-brand">{brand}</a>{!nav.modern && <p className="cu-brand-sub">COMMERCIAL INTELLIGENCE</p>}
-        <div className="cu-space"><Field label="当前工作空间"><select className={fieldClass} value={spaceId} disabled={busy} onChange={(e) => { if(!history.canLeave()) return; const nextTab=ownerTab(tab) && session.me.spaces.find(s=>s.space_id===e.target.value)?.role!=="owner"?"today":tab; history.reset(e.target.value,modernLayout(e.target.value),false,{tab:nextTab}); setTab(nextTab); setManageOpen(false); setSpaceId(e.target.value); setProjectTarget(undefined); setSourceNotice(""); setBlocked(false); setError(""); }}>{session.me.spaces.map((item) => <option key={item.space_id} value={item.space_id}>{item.name}</option>)}</select></Field></div>
+      <aside ref={navigationRef} tabIndex={-1} role={drawerOpen ? "dialog" : undefined} aria-modal={drawerOpen || undefined} aria-label={drawerOpen ? "工作台导航" : undefined} className="cu-sidebar" id="commercial-navigation" data-open={menuOpen} onKeyDown={(event) => { if (event.key === "Escape") closeNavigation(); }}><button className="cu-mobile-close" aria-label="收起工作台导航" onClick={closeNavigation}>收起导航<CommercialIcon name="chevron" size={14} /></button><button type="button" className="cu-brand" aria-label="Anti-FOMO 返回首页" onClick={()=>navigate("today")}>{brand}</button>{!nav.modern && <p className="cu-brand-sub">COMMERCIAL INTELLIGENCE</p>}
+        <div className="cu-space"><Field label="当前工作空间"><select className={fieldClass} value={spaceId} disabled={busy || blocked} onChange={(e) => { if(busy || blocked || !history.canLeave()) return; const nextTab=ownerTab(tab) && session.me.spaces.find(s=>s.space_id===e.target.value)?.role!=="owner"?"today":tab; history.reset(e.target.value,modernLayout(e.target.value),false,{tab:nextTab}); setTab(nextTab); setManageOpen(false); setSpaceId(e.target.value); setProjectTarget(undefined); setSourceNotice(""); setBlocked(false); setError(""); }}>{session.me.spaces.map((item) => <option key={item.space_id} value={item.space_id}>{item.name}</option>)}</select></Field></div>
         {space && !blocked && <nav aria-label="商业工作台功能">{navigation.map((group) => <div key={group.group} className="cu-nav-group">{nav.modern && group.group==="空间管理" ? <button className="cu-nav-button cu-admin-toggle" aria-expanded={manageOpen} onClick={()=>setManageOpen(v=>!v)}>{group.group}<CommercialIcon name="chevron" size={14}/></button> : <p>{group.group}</p>}{(!nav.modern || group.group!=="空间管理" || manageOpen) && group.items.filter((item) => (item.key !== "evidence" || candidate) && !(previewMode && "teamOnly" in item) && (!ownerTab(item.key) || space.role === "owner")).map(({key, label, icon}) => <button key={key} aria-pressed={tab === key} aria-current={tab === key ? "page" : undefined} className="cu-nav-button" onClick={() => navigate(key)}><CommercialIcon name={icon} /><span>{(candidate && workbenchLabels[key]) || label}</span></button>)}</div>)}</nav>}
-        <div className="cu-user"><div className="cu-user-line"><span className="cu-avatar">{personaLabel.slice(0,1)}</span><div><p className="text-xs font-semibold">{personaLabel}</p><small>{previewMode ? "演示身份 · 合成空间" : "团队工作空间"}</small></div></div><div className="cu-user-actions"><button disabled={busy} onClick={() => void refreshPermissions()}>刷新空间权限</button><button onClick={() => void logout()}>退出登录</button></div></div>
+        <div className="cu-user"><div className="cu-user-line"><span className="cu-avatar">{personaLabel.slice(0,1)}</span><div><p className="text-xs font-semibold">{personaLabel}</p><small>{previewMode ? "演示身份 · 合成空间" : "团队工作空间"}</small></div></div><div className="cu-user-actions"><button disabled={busy} onClick={() => void refreshPermissions()}>刷新空间权限</button><button onClick={() => void logout()}><CommercialIcon name="logout" size={15}/>退出登录</button></div></div>
       </aside>
-      <div className="cu-main" inert={drawerOpen}><header className="cu-topbar"><div className="cu-breadcrumb"><button ref={navigationToggleRef} aria-label={menuOpen ? "收起工作台导航" : "展开工作台导航"} aria-expanded={menuOpen} aria-controls="commercial-navigation" className="cu-mobile-toggle" onClick={toggleNavigation}><CommercialIcon name="menu" /></button><span>{nav.modern ? space?.name : "工作空间"}</span><CommercialIcon name="chevron" size={12} /><strong>{title}</strong></div><div className="cu-topbar-meta">{!nav.modern && <span>AI 行业 / 企业数字化</span>}{space && <span className="cu-pill">当前权限：{roleLabel[space.role]}</span>}</div></header>
+      <div className="cu-main" inert={drawerOpen}><header className="cu-topbar"><div className="cu-breadcrumb"><button ref={navigationToggleRef} aria-label={menuOpen ? "收起工作台导航" : "展开工作台导航"} aria-expanded={menuOpen} aria-controls="commercial-navigation" className="cu-mobile-toggle" onClick={toggleNavigation}><CommercialIcon name="menu" /></button><span>{nav.modern ? space?.name : "工作空间"}</span><CommercialIcon name="chevron" size={12} /><strong>{title}</strong></div><div className="cu-topbar-meta">
+      {space && !blocked && nav.modern && !previewMode && <Launcher<Tab> key={spaceId} entries={destinations} go={key=>{navigate(key);if(navigation[2].items.some(item=>item.key===key))setManageOpen(true);}}/>}
+      {!nav.modern && <span>AI 行业 / 企业数字化</span>}{space && <span className="cu-pill">当前权限：{roleLabel[space.role]}</span>}</div></header>
       <main id="commercial-content" tabIndex={-1} className="cu-content">{!(nav.modern && tab==="business" && projectTarget?.opportunityId) && <div className="cu-page-heading"><div><h1>{title}</h1>{!nav.modern && <p>{descriptions[tab]}</p>}</div></div>}<Notice error={error} message={blocked ? "" : sourceNotice} />
         {!space && <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-800">当前账号尚无可访问空间，请联系空间负责人分配权限。</p>}
         {space && !blocked && <div key={spaceId + ":" + generation + ":" + tab}>
+          {props && tab === "today" && !previewMode && canReview(props.space.role) &&
+            <R20DutyInbox token={props.token} spaceId={props.space.space_id} userId={session.me.user_id} onExpired={expired} onForbidden={forbidden}/>}
           {props && tab === "today" && <TodayPanel {...props} api={businessApi} userId={session.me.user_id} onOpen={openProject} onNavigate={(target) => navigate(target)} />}
           {props && tab === "intelligence" && <IntelligencePanel {...props} initialWork={nav.modern?nav.route.radarWorkId:(classicRadar?.space===props.space.space_id?classicRadar.signal:undefined)} openOpportunity={openProject} userId={session.me.user_id} persona={session.me.persona} api={intelligenceApi} teamRadar={!previewMode} />}
           {props && tab === "business" && <BusinessPanel {...props} onRadarWork={openRadarWork} persona={session.me.persona} teamProjects={!previewMode} onGoReviews={()=>navigate("drafts")} api={businessApi} intelligenceApi={intelligenceApi} workspaceApi={api} userId={session.me.user_id} initialOpportunityId={projectTarget?.opportunityId} initialAssignmentId={projectTarget?.assignmentId} initialCaseId={projectTarget?.caseId} />}

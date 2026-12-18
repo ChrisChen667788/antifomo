@@ -1,0 +1,43 @@
+{
+  "checks": [
+    "finder",
+    "meeting",
+    "finder-dark",
+    "meeting-mobile",
+    "finder-mobile"
+  ],
+  "errors": [],
+  "widths": [
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      390,
+      390
+    ],
+    [
+      390,
+      390
+    ]
+  ],
+  "project": {
+    "synthetic": true,
+    "tools": 17,
+    "focus_restored": true,
+    "retained_project": true,
+    "searches": [
+      "售前申请",
+      "投标",
+      "SLA"
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "checks": [
+    "request",
+    "pool",
+    "claim",
+    "history",
+    "mobile"
+  ],
+  "errors": [],
+  "widths": [
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      390,
+      390
+    ]
+  ],
+  "duty": {
+    "withdrawn": true,
+    "pool_assigned_by_server": true,
+    "claimed_by_same_sa": true
+  }
+}

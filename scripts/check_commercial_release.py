@@ -31,6 +31,7 @@ def source_digest():
     for root, patterns in {
         "src": ("*.ts", "*.tsx", "*.css", "ai-software-track.json", "infrastructure-track.json", "customer-service-track.json"), "backend/app": ("*.py",), "backend/tests": ("*.py",),
         "backend/alembic": ("*.py",), "scripts": ("*.py", "*.mjs", "r15*.json", "r16*.json", "r18*.json", "r19*.json"),
+        "public/commercial-art": ("relay-20.webp",),
         "docs/r19/search": ("holdout.tsv", "seal.json", "boundary.tsv", "material-guard.patch"),
         "docs/r19/radar": ("fresh.json", "attachment-audit.json", "recount.py"),
         "docs/r18/search": ("holdout.tsv", "seal.json"),

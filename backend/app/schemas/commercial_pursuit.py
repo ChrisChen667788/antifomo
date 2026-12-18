@@ -59,16 +59,23 @@ class Finding(Cited):
     interpretation: Note
 
 
-class Request(Command):
-    action: Literal["request"]
-    assignee: UUID
+class Appointment(Command):
     start: AwareDatetime
     minutes: int = Field(ge=15, le=240, strict=True)
     deliverable: Note
 
 
+class Request(Appointment):
+    action: Literal["request"]
+    assignee: UUID
+
+
+class Pool(Appointment):
+    action: Literal["pool"]
+
+
 class Reply(Command):
-    action: Literal["accept", "return", "withdraw"]
+    action: Literal["accept", "return", "withdraw", "release"]
     reason: Short
 
 
@@ -101,6 +108,7 @@ Action = Annotated[
     | Route
     | Finding
     | Request
+    | Pool
     | Reply
     | Feedback
     | Joint

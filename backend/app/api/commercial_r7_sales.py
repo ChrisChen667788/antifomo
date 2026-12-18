@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy.orm import Session
 
 from app.api import commercial_advisory as reviews
@@ -19,6 +19,13 @@ from app.services.commercial_identity import Principal, current_principal, requi
 router = APIRouter(prefix="/api/commercial/opportunities/{oid}/sales-development", tags=["commercial-sales"])
 DB = Annotated[Session, Depends(get_db)]
 Actor = Annotated[Principal, Depends(current_principal)]
+duty_router = APIRouter(tags=["commercial-sales"])
+
+
+@duty_router.get("/api/commercial/spaces/{sid}/pursuit-requests")
+def sales_duty(sid: UUID, db: DB, actor: Actor, response: Response, page: int = Query(1, ge=1)):
+    response.headers["Cache-Control"] = "private, no-store"
+    return pursuit.inbox(db, actor, sid, page=page)
 
 
 @router.get("/objections")

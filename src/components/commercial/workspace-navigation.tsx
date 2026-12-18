@@ -260,6 +260,7 @@ class Navigation {
     this.write(mode, next);
     this.publish(entry);
     this.restore(entry);
+    return true;
   };
   back = () => {
     if (this.modern && this.index > 0) window.history.back();
@@ -393,11 +394,14 @@ export function useWorkspaceUnsaved(dirty: boolean) {
   const store = useContext(Context),
     key = useRef(Symbol());
   useEffect(() => {
-    if (!store?.modern || !dirty) return;
+    if (!store || !dirty) return;
     const token = key.current;
     store.dirty.add(token);
     return () => {
       store.dirty.delete(token);
     };
   }, [store, dirty]);
+  // Successful saves may navigate before React runs this effect’s cleanup.
+  // Only release the submitting form, never another unsaved editor.
+  return useCallback(() => { store?.dirty.delete(key.current); }, [store]);
 }

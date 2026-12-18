@@ -64,3 +64,64 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.appointment {
+  padding: 14px 16px;
+  border: 1px solid var(--work-border);
+  border-radius: 8px;
+  background: var(--work-surface);
+  display: grid;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.appointment header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.appointment header span {
+  color: var(--work-accent);
+  font-weight: 600;
+  font-size: 0.8125rem;
+}
+.schedule {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--work-muted);
+}
+.basis {
+  display: grid;
+  gap: 8px;
+  font-size: 0.875rem;
+}
+.basis p {
+  display: grid;
+  grid-template-columns: 5em minmax(0, 1fr);
+  gap: 8px;
+}
+.basis b {
+  color: var(--work-muted);
+  font-weight: 500;
+}
+.trail summary {
+  cursor: pointer;
+  padding: 10px 0;
+  color: var(--work-accent);
+}
+.trail li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  padding: 8px 0;
+  border-top: 1px solid var(--work-border);
+  font-size: 0.8125rem;
+}
+.trail li time {
+  min-width: 9em;
+  color: var(--work-muted);
+  font-variant-numeric: tabular-nums;
+}

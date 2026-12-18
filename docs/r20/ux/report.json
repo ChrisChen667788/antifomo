@@ -1,0 +1,59 @@
+{
+  "checks": [
+    "queue",
+    "queue-dark",
+    "queue-narrow",
+    "drawer",
+    "launcher",
+    "filtered",
+    "login",
+    "login-dark",
+    "login-mobile"
+  ],
+  "errors": [],
+  "widths": [
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      390,
+      390
+    ],
+    [
+      390,
+      390
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      390,
+      390
+    ]
+  ],
+  "verified": {
+    "rows": 10,
+    "today": 1,
+    "search_and_restore": true,
+    "brand_preserves_session": true,
+    "password_visibility": true
+  }
+}

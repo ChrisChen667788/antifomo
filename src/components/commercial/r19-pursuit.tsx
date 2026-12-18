@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { commercialRequest } from "@/lib/api/commercial";
 import { projectPath, sendJSON } from "@/lib/api/commercial-project";
 import type { ProjectProps } from "./project-tools";
 import { ProjectForm, type ProjectField } from "./project-form";
 import { useCommercialAction, useIdempotency } from "./use-commercial-action";
-import { useWorkspaceNavigation } from "./workspace-navigation";
+import { useWorkspaceNavigation, useReturnState } from "./workspace-navigation";
 import { secondaryClass, canReview, Notice } from "./ui";
 import { beijing } from "./bid-meeting-logic";
 import styles from "./bid-meeting.module.css";
@@ -63,10 +63,26 @@ type Board = {
     end: string;
     expired?: boolean;
     stale?: boolean;
-    assignee: string;
+    assignee: string | null;
+    pooled?: boolean;
     requester: string;
     deliverable: string;
     reason?: string;
+  };
+  duty?: {
+    eligible: boolean;
+    available: boolean;
+    can_release: boolean;
+    assigned_unavailable: boolean;
+    recent: {
+      revision: number;
+      action: string;
+      by: string;
+      at: string;
+      assignee: string | null;
+      previous: string | null;
+      reason?: string;
+    }[];
   };
   objections: {
     id: string;
@@ -136,8 +152,10 @@ const results: Pairs = [
   ["hold", "暂缓"],
 ];
 const names = (list: Pairs, v: string) => list.find((a) => a[0] === v)?.[1];
-const who = (c: Context, id: string) =>
-  c.project.assignees.find((m) => m.user_id === id)?.name || "成员待核";
+const who = (c: Context, id: string | null) =>
+  id === null
+    ? "售前值班池"
+    : c.project.assignees.find((m) => m.user_id === id)?.name || "成员待核";
 
 export function JointDiscovery({
   project,
@@ -162,7 +180,11 @@ function Session({
   project: ProjectProps;
   feedbackOnly: boolean;
 }) {
-  const [tab, open] = useState(feedbackOnly ? "feedback" : "discovery");
+  const [fromQueue] = useReturnState("r20-duty-focus", false);
+  const [tab, open] = useState(
+    feedbackOnly ? "feedback" : fromQueue ? "slot" : "discovery",
+  );
+  const origin = useRef<HTMLElement>(null);
   const [board, show] = useState<Board>();
   const action = useCommercialAction(project);
   const nav = useWorkspaceNavigation();
@@ -225,6 +247,17 @@ function Session({
     if (data) action.setMessage("已保存至当前商机。");
     return true;
   }
+  const openDuty = useEffectEvent(async () => {
+    if (await send()) {
+      origin.current?.focus({ preventScroll: true });
+      origin.current?.scrollIntoView?.({ block: "start" });
+    }
+  });
+  useEffect(() => {
+    if (!fromQueue || feedbackOnly) return;
+    const timer = setTimeout(() => void openDuty(), 0);
+    return () => clearTimeout(timer);
+  }, [fromQueue, feedbackOnly]);
   const ctx = {
     b: board!,
     project,
@@ -240,7 +273,12 @@ function Session({
     ["plan", "共同下一步"],
   ];
   return (
-    <section className={styles.panel} aria-label="销售与售前联访">
+    <section
+      ref={origin}
+      tabIndex={-1}
+      className={styles.panel}
+      aria-label="销售与售前联访"
+    >
       <div className={layout.header}>
         <div>
           <strong>销售与售前联访</strong>
@@ -561,11 +599,19 @@ function Routes(c: Context) {
   );
 }
 
+const changes: Record<string, string> = {
+  request: "点名申请",
+  pool: "发布到值班池",
+  release: "转到值班池",
+  accept: "接单",
+  return: "退回",
+  withdraw: "撤回",
+};
 function Resource(c: Context) {
-  const { slot, questions, discovery } = c.b;
+  const { slot, questions, discovery, duty } = c.b;
   const owner = c.project.userId;
   const statuses: Record<string, string> = {
-    request: "待本人接单",
+    request: slot?.assignee === null ? "待售前认领" : "待本人接单",
     accept: "已接单",
     return: "已退回",
     withdraw: "已撤回",
@@ -576,57 +622,122 @@ function Resource(c: Context) {
     questions.some((q) => ["metric", "constraint"].includes(q.topic) && q.fact);
   const current = slot && ["request", "accept"].includes(slot.state);
   const assignees: Pairs = c.project.assignees
-    .filter((m) => m.user_id !== owner)
+    .filter(
+      (m) =>
+        duty?.available !== false && m.user_id !== owner && m.persona === "sa",
+    )
     .map((m) => [m.user_id, m.name]);
+  if (duty?.available)
+    assignees.unshift(["pool", "售前值班池 · 由在岗售前认领"]);
   const reply: Pairs = [];
   if (slot && current) {
-    if (slot.assignee === owner && slot.state === "request") {
-      if (!slot.expired && !slot.stale) reply.push(["accept", "接单"]);
-      reply.push(["return", "退回补充"]);
+    const canAccept = !slot.expired && !slot.stale;
+    if (slot.state === "request" && slot.requester !== owner) {
+      if (slot.assignee === null && duty?.eligible && canAccept)
+        reply.push(["accept", "由我接单"]);
+      if (slot.assignee === owner && !duty?.assigned_unavailable) {
+        if (canAccept) reply.push(["accept", "接单"]);
+        reply.push(["return", "退回补充"]);
+      }
     }
     if (
       slot.requester === owner ||
       c.project.space.role === "owner" ||
       slot.assignee === owner
-    )
+    ) {
+      if (
+        !c.b.plan?.active &&
+        canAccept &&
+        duty?.can_release &&
+        (slot.state === "request" || slot.assignee === owner)
+      )
+        reply.push(["release", "转到售前值班池"]);
       reply.push(["withdraw", "撤回安排"]);
+    }
   }
+  const knownLocal =
+    slot &&
+    Number.isFinite(Date.parse(slot.start)) &&
+    Number.isFinite(Date.parse(slot.end));
+  const format = new Intl.DateTimeFormat("zh-CN", {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  const zone = format.resolvedOptions().timeZone;
+  const reuse = slot && slot.state !== "finished" && slot.requester === owner;
   return (
     <>
-      <div className={styles.notice}>
-        <strong>{discovery}</strong>
-        　先对齐业务问题，再约工程师。接单时核查当前工作区同一成员的其他售前安排。
-      </div>
-      {questions
-        .filter((q) => q.fact)
-        .map((q) => (
-          <p key={q.topic}>
-            <strong>{q.label}</strong>　{q.fact?.quote}
-          </p>
-        ))}
       {slot && (
-        <article className={styles.record}>
-          <h4>
-            {who(c, slot.requester)} → {who(c, slot.assignee)}　
-            {statuses[slot.state]}
-          </h4>
+        <article className={layout.appointment}>
+          <header>
+            <strong>
+              {who(c, slot.requester)} → {who(c, slot.assignee)}
+            </strong>
+            <span>{statuses[slot.state]}</span>
+          </header>
+          <div className={layout.schedule}>
+            {knownLocal && (
+              <time dateTime={slot.start}>
+                {format.formatRange(new Date(slot.start), new Date(slot.end))} ·{" "}
+                {zone}
+              </time>
+            )}
+            {knownLocal && zone !== "Asia/Shanghai" && (
+              <small>
+                {beijing(slot.start)} 至 {beijing(slot.end)}（北京时间）
+              </small>
+            )}
+          </div>
           <p>
-            {beijing(slot.start)} 至 {beijing(slot.end)}（北京时间）
+            <b>期望交付</b>　{slot.deliverable}
           </p>
-          <p>期望交付　{slot.deliverable}</p>
-          {slot.reason && <p>处理意见　{slot.reason}</p>}
+          {slot.reason && (
+            <p>
+              <b>处理意见</b>　{slot.reason}
+            </p>
+          )}
+          {current && duty?.assigned_unavailable && (
+            <p className={styles.warning}>
+              原协作人已无法接单，请核对售前岗位和项目权限。
+            </p>
+          )}
           {slot.expired && (
-            <p className={styles.warning}>约定时段已过，请确认后续安排。</p>
+            <p className={styles.warning}>预约时间已过，请重新约定。</p>
           )}
           {slot.stale && (
-            <p className={styles.warning}>申请依据已变，请重新约定。</p>
+            <p className={styles.warning}>
+              情报或核实条件已更新，或共享权限有变。请撤回并复核。
+            </p>
           )}
+          {slot.assignee === null &&
+            slot.state === "request" &&
+            !slot.expired &&
+            !slot.stale && (
+              <p className={styles.hint}>
+                {slot.requester === owner
+                  ? "待有本项目权限的售前认领，暂未占用工时。"
+                  : duty?.eligible
+                    ? "同组售前可认领，先接单者负责。接单时核对本工作区预约冲突。"
+                    : "需由有本项目权限的在岗售前认领。"}
+              </p>
+            )}
           {!!reply.length && (
             <ProjectForm
               busy={c.busy}
               fields={[
-                input("reply", "本次处理", reply),
-                input("reason", "协作意见"),
+                {
+                  ...input("reply", "本次处理", reply),
+                  initial: reply[0][0] === "accept" ? "accept" : undefined,
+                },
+                input(
+                  "reason",
+                  "协作意见",
+                  undefined,
+                  "说明接手范围、缺少的条件或改派原因",
+                ),
               ]}
               submit="确认处理申请"
               send={(f) => c.send(f.reply, { reason: f.reason })}
@@ -635,42 +746,108 @@ function Resource(c: Context) {
         </article>
       )}
       {c.b.plan?.active ? (
-        <p className={styles.hint}>当前两项行动仍待复盘。</p>
+        <p className={styles.hint}>
+          两项行动已建立。撤回时段不撤销行动，请先复盘，再发起下一轮。
+        </p>
       ) : (
-        ready &&
         (!current || slot?.expired) && (
-          <ProjectForm
-            busy={c.busy}
-            fields={[
-              input("assignee", "售前协作人", assignees),
-              {
-                ...input("start", "期望开始（本地时间）"),
-                kind: "datetime-local",
-              },
-              {
-                ...input("minutes", "占用分钟"),
-                kind: "number",
-                min: 15,
-                max: 240,
-                initial: "60",
-              },
-              input(
-                "deliverable",
-                "希望售前交付什么",
-                undefined,
-                "例如同口径复测报告及条件限制",
-              ),
-            ]}
-            submit="发起售前申请"
-            send={(f) =>
-              c.send("request", {
-                ...f,
-                minutes: Number(f.minutes),
-                start: new Date(f.start).toISOString(),
-              })
-            }
-          />
+          <>
+            <p className={styles.notice}>
+              <strong>{discovery}</strong>　
+              {ready
+                ? "选熟悉项目的售前，或交给值班池。时段按 " +
+                  zone +
+                  " 填写，只查本工作区冲突。"
+                : "请先到「首访核实」确认业务影响，再补一项指标或边界。"}
+            </p>
+            {ready &&
+              (assignees.length ? (
+                <ProjectForm
+                  busy={c.busy}
+                  fields={[
+                    input("assignee", "售前协作人", assignees),
+                    {
+                      ...input("start", "期望开始（本地时间）"),
+                      kind: "datetime-local",
+                    },
+                    {
+                      ...input("minutes", "占用分钟"),
+                      kind: "number",
+                      min: 15,
+                      max: 240,
+                      initial:
+                        reuse && knownLocal
+                          ? String(
+                              (Date.parse(slot.end) - Date.parse(slot.start)) /
+                                60000,
+                            )
+                          : "60",
+                    },
+                    {
+                      ...input(
+                        "deliverable",
+                        "希望售前交付什么",
+                        undefined,
+                        "例如同口径复测报告及条件限制",
+                      ),
+                      initial: reuse ? slot.deliverable : undefined,
+                    },
+                  ]}
+                  submit="发起售前申请"
+                  send={(f) =>
+                    c.send(f.assignee === "pool" ? "pool" : "request", {
+                      ...(f.assignee === "pool"
+                        ? {}
+                        : { assignee: f.assignee }),
+                      deliverable: f.deliverable,
+                      minutes: Number(f.minutes),
+                      start: new Date(f.start).toISOString(),
+                    })
+                  }
+                />
+              ) : (
+                <p className={styles.warning}>
+                  没有可选的售前。请核对售前岗位和商机、客户来源的共享权限。
+                </p>
+              ))}
+          </>
         )
+      )}
+      {questions.some((q) => q.fact) && (
+        <div className={layout.basis}>
+          {questions
+            .filter((q) => q.fact)
+            .map((q) => (
+              <p key={q.topic}>
+                <b>{q.label}</b>
+                <span>{q.fact?.quote}</span>
+              </p>
+            ))}
+        </div>
+      )}
+      {!!duty?.recent?.length && (
+        <details className={layout.trail}>
+          <summary>近期流转 · {duty.recent.length} 条</summary>
+          <ol>
+            {duty.recent
+              .slice()
+              .reverse()
+              .map((item) => (
+                <li key={item.revision}>
+                  <time dateTime={item.at}>
+                    {format.format(new Date(item.at))}
+                  </time>
+                  <span>
+                    {who(c, item.by)} · {changes[item.action]}
+                    {item.action === "request" && item.assignee
+                      ? " → " + who(c, item.assignee)
+                      : ""}
+                    {item.reason ? "　" + item.reason : ""}
+                  </span>
+                </li>
+              ))}
+          </ol>
+        </details>
       )}
     </>
   );
@@ -758,6 +935,7 @@ function Plan(c: Context) {
   const allowed =
     slot?.state === "accept" && slot.requester === c.project.userId;
   const blocked =
+    c.b.duty?.assigned_unavailable ||
     slot?.stale ||
     slot?.expired ||
     route?.stale ||

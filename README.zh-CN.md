@@ -8,7 +8,11 @@
 
 [76 秒产品片](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4) · [下载高清 MP4](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/film.mp4) · [24 秒横版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/teaser.mp4) · [24 秒竖版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/vertical.mp4) · [中文字幕](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/en.vtt)
 
-**商业工作台 2.243.2 · 本地开发候选**　[50 项逐版说明](./docs/r19/README.md) · [对标研究](./docs/r19/study/README.md) · [回归与安装验证](./docs/r19/release/README.md)
+**商业工作台 2.246.2 · 本地开发候选**　[六项更新](./docs/r20/README.md) · [企业协作评审](./docs/r20/review/README.md) · [海外试点建议](./docs/r20/global/README.md)
+
+新人可以把核实过的客户需求交给[售前值班池](./docs/r20/organization/pool.png)，接手人直接进入商机。用“补件”或“SLA”[找项目工具](./docs/r20/project/finder.png)，在同一项目中[核对两地截止时间](./docs/r20/global/new-york.png)。[新版登录](./docs/r20/ux/login.png) · [工作队列](./docs/r20/ux/queue.png) · [验收边界](./docs/r20/release/README.md)
+
+**商业工作台 2.243.2 · 历史候选**　[50 项逐版说明](./docs/r19/README.md) · [对标研究](./docs/r19/study/README.md) · [回归与安装验证](./docs/r19/release/README.md)
 
 销售能追到具体标包的更正，识别两条引荐背后共同依赖的人。售前带着客户原话接单，交付按实际可用工时比较方案。服务把节省的时间、返工和质量放在一起复盘。增强经验检索仍按次选用。[采购沿革](./docs/r19/radar/timeline.png) · [决策链](./docs/r19/sales/screens/2.231-chain.png) · [人力排期](./docs/r19/service/2.238-level.png) · [配对复盘](./docs/r19/service/2.241-outcomes.png)
 

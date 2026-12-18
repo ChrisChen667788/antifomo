@@ -51,7 +51,7 @@ from app.api.commercial_r10_work import router as commercial_r10_work_router
 from app.api.commercial_r8_portfolio import router as commercial_r8_portfolio_router
 from app.api.commercial_r7_outcomes import router as commercial_outcomes_router
 from app.api.commercial_r7_radar import router as commercial_r7_radar_router
-from app.api.commercial_r7_sales import router as commercial_r7_sales_router
+from app.api.commercial_r7_sales import router as commercial_r7_sales_router, duty_router as commercial_duty_router
 from app.api.commercial_r7_service import router as commercial_r7_service_router
 from app.api.commercial_pilot import router as commercial_pilot_router
 from app.api.commercial_poc import router as commercial_poc_router
@@ -162,6 +162,7 @@ app.add_middleware(CommercialTeamModeMiddleware, allowed_routes=[
     ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/portfolio/(?:demands|pipeline|checkpoints/[0-9a-fA-F-]{36})"),
     ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/portfolio/(?:demands/[0-9a-f]{64}(?:/draft)?|checkpoints)"),
     ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/outcomes(?:/export)?"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/pursuit-requests"),
     ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/coverage-periods"),
     ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/coverage-periods"),
     ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:policy-opportunity-actions|bid-qualification-decisions)"),
@@ -359,6 +360,7 @@ app.include_router(commercial_quality_router)
 app.include_router(commercial_pilot_router)
 app.include_router(commercial_r7_radar_router)
 app.include_router(commercial_r7_sales_router)
+app.include_router(commercial_duty_router)
 app.include_router(commercial_r7_service_router)
 app.include_router(commercial_r8_revenue_router)
 app.include_router(commercial_r8_materials_router)

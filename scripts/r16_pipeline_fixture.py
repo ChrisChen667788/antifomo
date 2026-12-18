@@ -42,6 +42,9 @@ def main(directory, presales=False):
         if "--joint-discovery" in sys.argv:
             from r19_sales_fixture import scenario as sales_scenario
             world = sales_scenario(team)
+            if "--workbench-review" in sys.argv:
+                from r20_queue_fixture import seed
+                seed(team)
             world["facts"]()
             world["links"]()
             world["send"]("route", option="incumbent", topic="pain", hypothesis="继续沿用人工流程会拖慢响应",
