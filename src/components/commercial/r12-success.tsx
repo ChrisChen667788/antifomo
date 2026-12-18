@@ -5,6 +5,7 @@ import { commercialRequest } from "@/lib/api/commercial";
 import { projectPath, sendJSON } from "@/lib/api/commercial-project";
 import type { ProjectProps } from "./project-tools";
 import { HealthRecovery, RenewalQueue } from "./r17-success";
+import { ImpactPanel } from "./r19-impact-panel";
 import { SuccessPeriod } from "./success-period";
 import { ProjectForm, type ProjectField } from "./project-form";
 import { canReview, Field, fieldClass, Notice, secondaryClass } from "./ui";
@@ -292,6 +293,9 @@ function PlanView({
         </div>
       )}
       <HealthRecovery data={d} />
+      {canReview(props.space.role) && (d.observations.length>=2 || row.impact) && (
+        <ImpactPanel key={row.source.current_revision} plan={row} project={props} save={save} busy={busy} />
+      )}
       {win && d.calendar && (
         <div>
           <h5 className="font-medium">合同与内部通知</h5>

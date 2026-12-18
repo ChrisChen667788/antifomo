@@ -39,6 +39,16 @@ def main(directory, presales=False):
             return client.request(method, path, headers=headers[actor], json=body)
 
         team = req, ids
+        if "--joint-discovery" in sys.argv:
+            from r19_sales_fixture import scenario as sales_scenario
+            world = sales_scenario(team)
+            world["facts"]()
+            world["links"]()
+            world["send"]("route", option="incumbent", topic="pain", hypothesis="继续沿用人工流程会拖慢响应",
+                          counterexample="旧流程通过排班调整就能达标")
+            world["send"]("request", **world["slot"])
+            write_private_json(directory / "pipeline.json", {"project": world["deal"]["id"]})
+            return
         if "--bid-strategy" in sys.argv:
             from r18_proposal_fixture import scenario, claim
             offer = scenario(team)
@@ -52,6 +62,9 @@ def main(directory, presales=False):
         with SessionLocal() as db:
             call, _, path, body, _ = seed_service_basis(team,db.get_bind())
             case = call("editor","POST",path,body)
+        if "--outcomes" in sys.argv:
+            from r19_impact_fixture import seed as seed_impact
+            seed_impact(call, path, case, client, accounts, headers)
         if "--service-review" in sys.argv:
             root = path.replace("/service-cases", "/delivery-projects")
             project = call("editor", "GET", root)["items"][0]

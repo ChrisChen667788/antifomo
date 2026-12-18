@@ -2,7 +2,7 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { CommercialApi, CommercialReview, CommercialSpace } from "@/lib/api/commercial";
 import { IntelligenceApi, IntelligenceSignal } from "@/lib/api/intelligence";
-import { MemoryApi, MemoryCandidate, MemoryConfig, MemoryRecord, MemoryReceipt, RecallResult } from "@/lib/api/commercial-memory";
+import { MemoryApi, MemoryCandidate, MemoryConfig, MemoryRecord, MemoryReceipt, RecallResult, MethodChoice } from "@/lib/api/commercial-memory";
 import { AuthBoundary, useCommercialAction, useIdempotency } from "./use-commercial-action";
 import { buttonClass, canReview, Field, fieldClass, Notice, Panel, secondaryClass } from "./ui";
 import { SignalChoices } from "./business-panel";
@@ -11,6 +11,7 @@ import { MethodCopies } from "./method-copies";
 import { SkillActivity } from "./skill-activity";
 import { SafeSourceLink } from "./source-link";
 import { MethodTools, MatchReview } from "./r18-memory";
+import { MethodFollowup, RoleTransfer } from "./r19-memory";
 import { MemorySources } from "./memory-sources";
 import { formatTime } from "./source-panels";
 
@@ -191,7 +192,7 @@ function MemorySession(props: Props) {
     setRecords(prev => [...new Map([...prev, ...result.value.items].map(r => [r.id, r])).values()]);
     setNextOffset(result.value.next_offset ?? null);
   }
-  async function recallNow(event?: FormEvent, followup?: "supplement" | "submission" | "acceptance" | "task" | "hybrid") {
+  async function recallNow(event?: FormEvent, followup?: "supplement" | "submission" | "acceptance" | "task" | "hybrid", methodChoice?: MethodChoice) {
     event?.preventDefault();
     if (!query.trim() || action.busy) return;
     const request = epoch.current;
@@ -207,6 +208,7 @@ function MemorySession(props: Props) {
     setSearchState("loading");
     const result = await perform(() => api.recall(token, space.space_id, {
       ...(task.trim() ? {task_ref:task.trim()} : {}),
+      ...(methodChoice ? {method_choice:methodChoice} : {}),
       ...(followup==="task" || followup==="hybrid" ? {method_mode:followup} :
         followup==="supplement" ? {supplement_local:true} : followup ? {clarify_answer:followup} : {}),
       query: requested, limit: 8, use_providers: useProviders,
@@ -284,6 +286,14 @@ function MemorySession(props: Props) {
         {!recall.items.length && <p className="rounded-lg bg-slate-50 p-4 text-sm leading-6 text-slate-500">
           {recall.guidance || "没有返回当前有权使用的经验。请补充具体任务和项目阶段，或打开当前项目的业务原件。"}
         </p>}
+        <MethodFollowup busy={action.busy} result={recall}
+          choose={(choice) => void recallNow(undefined, "task", choice)}
+          reset={() => {
+            setRecall(null);
+            setProviders(false);
+            setSearchState("idle");
+            queryRef.current?.focus();
+          }} />
         {recall.source_guide && <section aria-label="原件核对指引"
           className="rounded-lg border border-slate-200 px-4 py-3 text-sm leading-6 text-slate-700">
           <h4 className="font-medium text-slate-900">{recall.source_guide.title}</h4>
@@ -318,9 +328,10 @@ function MemorySession(props: Props) {
           <SafeSourceLink key={s.id} url={s.url} label="打开本项目主公告"/>)}
         {recall.items.map(item => <blockquote key={item.id} className="rounded-lg border border-indigo-100 bg-indigo-50/40 p-4">
           <p className="mb-2 text-[11px] font-medium text-indigo-700">{item.audience === "personal" ? "我的上下文" : "团队经验"}</p>
+          <RoleTransfer item={item} />
           <MatchReview item={item} />
           <SkillGuidance fields={item.skill_fields} kind={item.kind} content={item.content} />
-          <MemorySources lookupId={item.audience==="project" && item.skill_fields ? recall.lookup_id : undefined} memoryId={item.id} refs={item.source_refs} signals={signals} token={token} spaceId={space.space_id}
+          <MemorySources markers={item.method_evidence?.markers} lookupId={item.audience==="project" && item.skill_fields ? recall.lookup_id : undefined} memoryId={item.id} refs={item.source_refs} signals={signals} token={token} spaceId={space.space_id}
             onExpired={onExpired} onForbidden={onForbidden} />
           <span className="mt-2 block text-xs text-slate-500">
             {item.method_evidence ? "本地任务匹配 · 已重新核验权限" : recall.route==="local_bge" ? "本项目相似做法 · 已重新核验权限" : item.retrieval_mode === "provider_ranked" ? "外部候选参与匹配" : "本地匹配"} · 先核对当前原件，再决定是否采用

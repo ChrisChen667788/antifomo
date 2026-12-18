@@ -1,4 +1,5 @@
 "use client";
+import { JointDiscovery } from "./r19-pursuit";
 import { ProductVerification } from "./product-verification";
 import {useSkillField} from "./skill-field";
 import {useVisitBrief,VisitReceipt} from "./visit-brief";
@@ -224,6 +225,7 @@ function MeetingPanel(props: ProjectProps) {
   }
   return (
     <div className="space-y-4">
+      <JointDiscovery project={props} />
       <TeamWork {...props} domain="agenda" />
       <DealReview {...props} domain="stakeholders" />
       <Panel title="会前准备">

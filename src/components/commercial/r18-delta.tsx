@@ -68,14 +68,17 @@ export function RevisionCheck({
     [notice, say] = useState("");
   const epoch = useRef(0);
   useEffect(() => {
+    const invalidate = () => {
+      epoch.current += 1;
+    };
     const hide = () => {
-      epoch.current++;
+      invalidate();
       show(null);
       say("");
     };
     window.addEventListener("blur", hide);
     return () => {
-      epoch.current++;
+      invalidate();
       window.removeEventListener("blur", hide);
     };
   }, [base, token, revision]);

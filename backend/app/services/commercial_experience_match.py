@@ -11,6 +11,7 @@ import re
 import unicodedata
 
 from app.services.commercial_experience_rank import terms
+from app.services import commercial_experience_facets as facets
 from app.services.commercial_skill_view import skill_fields
 
 
@@ -72,7 +73,7 @@ def normalize(text: str) -> str:
 
 def profile(query: str) -> dict[str, int]:
     """Two non-overlapping signals required, capped to avoid vote stuffing."""
-    text = normalize(query)
+    text = normalize(facets.expand(query))
     result = {}
     for group in TOPICS:
         objects = list(group.anchor.finditer(text))
@@ -96,6 +97,8 @@ class Evidence:
     section: str
     question: str
     tokens: tuple[str, ...]
+    markers: tuple[str, ...]
+    role_match: str
 
 
 # Match only affirmative steps. The original stop rules remain independently binding.
@@ -113,7 +116,7 @@ def support(row):
     return (fields["applies"] if fields else ""), positive
 
 
-def recommend(query, rows, original_order):
+def recommend(query, rows, original_order, *, focus=None, role=None):
     """Reorder or recover only methods with affirmative task evidence.
 
     The original lexical rank breaks close ties, but cannot admit a card on
@@ -121,7 +124,7 @@ def recommend(query, rows, original_order):
     derived from the visible method are returned.
     """
     wanted = profile(query)
-    active = [t for t in TOPICS if t.label in wanted]
+    active = [t for t in TOPICS if t.label in wanted and (not focus or t.label == focus)]
     if not active:
         return [], {}
     words = terms(normalize(query)) - _GENERIC
@@ -133,10 +136,11 @@ def recommend(query, rows, original_order):
         title, body = support(row)
         if not body:
             continue
-        combined = normalize(title + "。" + body)
+        literal = normalize(title + "。" + body)
+        combined = facets.expand(literal, focus=focus)
         matches = []
         for t in active:
-            if not t.anchor.search(combined):
+            if not t.anchor.search(combined) or facets.conflicting(t.label, literal):
                 continue
             objects = list(t.anchor.finditer(combined))
             actions = list(t.operation.finditer(combined))
@@ -150,13 +154,17 @@ def recommend(query, rows, original_order):
             continue
         score, topic_hit = max(matches, key=lambda p: p[0])
         # Never quote an identifier or user-supplied value as the reason.
-        shared = sorted(w for w in words.intersection(terms(combined))
+        shared = sorted(w for w in words.intersection(terms(literal))
                         if re.fullmatch(r"[\u3400-\u9fff]{2}", w) and
                         (topic_hit.anchor.search(w) or topic_hit.operation.search(w)))
         score += min(5, len(shared)) * 2
         section = "适用情形与步骤" if title and topic_hit.anchor.search(title) else "办理步骤" if title else "方法正文"
-        reasons[row.id] = Evidence(topic_hit.label, section, topic_hit.question, tuple(shared[:3]))
-        ranked.append(((-score, previous.get(row.id, len(previous)), str(row.id)), row))
+        fields = skill_fields(row.kind, row.content) if title else None
+        roles = set(re.findall(r"销售|售前|交付|服务", fields["role"])) if fields else set()
+        role_match = ("unknown" if not roles or not role else "same" if role in roles else "cross")
+        reasons[row.id] = Evidence(topic_hit.label, section, topic_hit.question, tuple(shared[:3]),
+                                   facets.markers(topic_hit.label), role_match)
+        ranked.append(((-score, role_match != "same", previous.get(row.id, len(previous)), str(row.id)), row))
     ranked.sort(key=lambda pair: pair[0])
     return [r for _, r in ranked], reasons
 
@@ -174,4 +182,3 @@ def combine(ordered, dense):
         rank, row = pair
         return 1 / (60 + rank) + (0.025 / 61 if row.id == dense else 0)
     return [row for _, row in sorted(enumerate(ordered, 1), key=score, reverse=True)]
-

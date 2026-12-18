@@ -424,7 +424,7 @@ function DeliveryProject({
       <RevisionCheck key={JSON.stringify([base,d.revision,props.userId,space.role,token])} base={base}
         token={token} revision={d.revision} items={d.data.items} onForbidden={props.onForbidden} onExpired={props.onExpired}
         jump={id=>focusDisclosure(prefix+"-item-"+id)} />
-      <ScopeScenario key={"scenario-"+d.revision} prefix={prefix} data={d.data} />
+      <ScopeScenario key={"scenario-"+d.revision} prefix={prefix} data={d.data} people={props.assignees} />
       <Field label="验证与签收材料来源">
         <select
           className={fieldClass}

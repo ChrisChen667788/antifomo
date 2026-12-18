@@ -1,0 +1,845 @@
+{
+  "counts": {
+    "duplicates": 0,
+    "first": {
+      "fn": 0,
+      "fp": 1,
+      "outside": 4,
+      "read": 3,
+      "tn": 33,
+      "tp": 2
+    },
+    "first_and_rescue": {
+      "fn": 0,
+      "fp": 1,
+      "outside": 4,
+      "read": 3,
+      "tn": 33,
+      "tp": 2
+    },
+    "labels": {
+      "invalid": 34,
+      "uncertain": 4,
+      "valid": 2
+    },
+    "priority": {
+      "fn": 0,
+      "fp": 1,
+      "outside": 4,
+      "read": 3,
+      "tn": 33,
+      "tp": 2
+    }
+  },
+  "manifest": {
+    "freeze_utc": "2026-12-18T09:26:12Z",
+    "frozen": {
+      "backend/app/services/commercial_track_candidates.py": "39aaaf3e9a87e0ede10f1bd32137a96e976bace82fc812f49af0ce307a677c19",
+      "backend/app/services/commercial_track_followup.py": "3842969512905395ebca87b83a3d3729f67b2588b6365c34f8ad7bb2b493d17f",
+      "backend/app/services/commercial_track_reasons.py": "7dee688305e0f6eae04e2bdfacc411bfd0cc743f7465ae07b5198f9accd94ba9",
+      "backend/app/services/commercial_track_rescue.py": "b39e9a31671b36573f9ce0b5e1901b5635da6c3130101c037c2258398ae2a9a4",
+      "backend/app/services/commercial_track_scope.py": "3cf7829c9bf4b6ab5ff0a80a24fe2140f16d811865d154affd1997453f29c119",
+      "backend/app/services/commercial_track_screening.py": "3439c44692ec40819d38aa1adfd19509d17333b7d57305699a0db05602900558",
+      "backend/app/services/commercial_track_subscriptions.py": "cc9ffc6a8d872faaab6839cf4875be9beb3ae238fe74045a51bab4ecb3b183f6",
+      "docs/r18/radar/public.json": "e7f92ceb62b811b0a9017f3994db987321d7329894797fc177229798aad00ff6",
+      "docs/r19/radar/fresh.json": "150bc92733909349fd977df22195b029761011b4ac22621d1348939d1515835c",
+      "scripts/r18_radar_study.py": "2dbbf15c073ff8214957ce79722692815090af1626c68b450f88a10fe319ed47",
+      "scripts/r19_public_radar.py": "ca30699e7d47cf75182df74d311d298aba1c0b0e6fa167bc6332926ee44deb7d",
+      "src/components/commercial/ai-software-track.json": "93d2aee098d66323bd1700a09fdb94b7d085c8c3f2744100629f72e381ac1b08",
+      "src/components/commercial/infrastructure-track.json": "b291d710ffb6e1e67d88204fe4363ebcdca2420fb3095e7edf52a04d17477344"
+    },
+    "rows": [
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:26:23.247168+00:00",
+        "sha256": "b3076782a89a5c2b98374b334790f54713547e8f5e72a7406fd1985136d03ede",
+        "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27901797.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:26:25.424913+00:00",
+        "sha256": "de10d365914f3896e707411e1f235f49fffff124613f52b3058bdaff11c06b38",
+        "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27901303.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:26:27.562827+00:00",
+        "sha256": "5fcba2c51020b5d105e86f44f5f3999379265a93829899deb750e0aaf35fa55f",
+        "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27901218.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:26:29.741274+00:00",
+        "sha256": "d4e0d69a1d81d886d00aa9a37ac74539ec040af47443ac50f373f53b9c1d2c9b",
+        "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27901214.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:26:31.933529+00:00",
+        "sha256": "2dad2d644dbd23b3728e7238cca86403857bc9bf0f05fc199771ef8f9fb47bd5",
+        "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27901216.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:26:34.117448+00:00",
+        "sha256": "746da46cfe4fec3e58b27ce5960b7c604fce9d4a31d79167ea2e1fd45fcc8b87",
+        "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27901108.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:26:36.266097+00:00",
+        "sha256": "9312da583052ca9fa2fa6be1ce2e7364d6f966f86d5582561e578b93515d319f",
+        "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27901047.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:26:38.418187+00:00",
+        "sha256": "26370c022908b77ae9471408ccd1bbccc2c36b16c88bc766a577c4b206732e8f",
+        "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27901041.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:26:40.577751+00:00",
+        "sha256": "d01e0385af1de29ff25eea8d199a0b2a7249c50f824698a486aef074e93077a4",
+        "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27901043.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:26:42.732291+00:00",
+        "sha256": "455dfea95e1eec4791d8ed999e085e8dc579509a2e092868c6a8fc128d52bfd1",
+        "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27901045.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:26:44.871168+00:00",
+        "sha256": "88581d3ca196f9a08ebd66dd52989538ef81830491a3b168254df31a9ee01a5c",
+        "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27901011.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:26:47.032831+00:00",
+        "sha256": "6f9dcfc9507059eb5ef6a3cdb20d72d2bf04b9f7118dfb7593fc2ff9d3623920",
+        "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27900941.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:26:49.256438+00:00",
+        "sha256": "a9dba19908032a040b6336f648f648fde92201f4441dc1bca5819ef28e9da4cc",
+        "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27900871.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:26:51.559178+00:00",
+        "sha256": "6984c43095e2c4e34e4c867b85fe1876d0cab71a22d131ed974aca1b3410123b",
+        "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27900766.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:26:53.720121+00:00",
+        "sha256": "5dada5acb0c77bc234198ff949d9a8cedfcb3bb8c216fbc3080809486bae8ff5",
+        "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27900768.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:26:55.881421+00:00",
+        "sha256": "5dc2e92b43953a3121e65480ea9dde6c0b89ca413568ff7fc992aba3f4499998",
+        "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27900764.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:26:58.073849+00:00",
+        "sha256": "b6a35342cea878620e27f2831de6c7c30d7b5f30fb07e9e5e438dac3a1619116",
+        "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27900681.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:27:00.255675+00:00",
+        "sha256": "7a5e1f24094e3f9da1238e74419f915731c1b35ed88248ca33afae63633d1cb6",
+        "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27900683.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:27:02.419261+00:00",
+        "sha256": "ae6777a7565cb542fb7b6d67930113f8b28d132240297d9b116f23a5dc31e942",
+        "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27900597.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:27:04.573667+00:00",
+        "sha256": "7373df00a8ba0ba7d9ae70fdc5dd9d3c772f110035264bc82f5cf53736d0fe72",
+        "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27900549.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:27:09.095516+00:00",
+        "sha256": "5200840adc8e0401bf57992e2ade957251c4c2a99b56bfaec5e5d51d0f7b847a",
+        "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908179.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:27:11.424620+00:00",
+        "sha256": "8c0f826eaedf8233ac7b722be3bca7cfc4fcbaeeb96553d854970db460d37305",
+        "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908177.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:27:13.665757+00:00",
+        "sha256": "b09954e2c2dfd2982e7aad94601e835dd55344f7ebc7cd8f1de03e50c4124814",
+        "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908178.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:27:15.984820+00:00",
+        "sha256": "8323d2e83d447339704a9c627412fe92f662f02b229d162cc1fd46dac81bf8a6",
+        "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908157.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:27:18.176927+00:00",
+        "sha256": "91daff34ac4eb8f000e530d52d06fdd7aca289ee19df89251a1dbd0173b75c06",
+        "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908174.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:27:20.462055+00:00",
+        "sha256": "197696e315c93d835d296ba2ee3713c56349fb4e9a956fe5806516a26853b823",
+        "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908166.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:27:22.731403+00:00",
+        "sha256": "fa84a4b8d415f6a701c5067c832c42f646119040060f06f6179e4f91c4708b88",
+        "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908171.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:27:24.963833+00:00",
+        "sha256": "e7a2248c42e3e9ffeef166a77027ee2178d5eb996b8fe4071aba4d18865e9710",
+        "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908175.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:27:27.204584+00:00",
+        "sha256": "25dd50680b5f8677a42bd3d26e4fe0691d194cf564ee3869ff66a2a04022a557",
+        "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908163.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:27:29.415775+00:00",
+        "sha256": "7181be8f0f5f66668e744ba4f385819c7e42421a9cebdcc1a48304f24497aaf5",
+        "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908182.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:27:31.669976+00:00",
+        "sha256": "c71e5394ce09fd3d42f754f4a82ddf95cc144bf48b3f54fc98bc0582a6477f1b",
+        "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908145.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:27:34.104307+00:00",
+        "sha256": "50f4947aa1feb51b9278dbeca4e3b162f496b4001f51aecbeea93e2c933b6c71",
+        "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908180.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:27:36.457439+00:00",
+        "sha256": "c8bc35e6120718772f227be694558aa4163573e8b24d3aadb714a107cfe33869",
+        "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908122.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:27:38.753180+00:00",
+        "sha256": "c38014d262932757d2833d2dd9c6e1957c53db91f416a9620f3b8ce31c4f007a",
+        "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908114.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:27:41.136594+00:00",
+        "sha256": "89c0e4a97719cf07880db8efce262181b24acc920919aa2ab428c922e517c293",
+        "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908127.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:27:43.441611+00:00",
+        "sha256": "60953edfc7e023eef230b4ee77c472c8ad2ef6970b5e3ca2a6e5b8ddb3ec75e2",
+        "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908106.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:27:45.719990+00:00",
+        "sha256": "c8574fa383e9b2059847d462778227d9104c02b3977b7e02c4e6ec0167b8c90b",
+        "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908095.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:27:48.134172+00:00",
+        "sha256": "5fbc91212dd0236c97ef03b99d6056342c7d345160a6608f0b3bc71b6eb8c9d6",
+        "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908093.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:27:50.498013+00:00",
+        "sha256": "2c30b07a6d01edca9d2b5cb96ecfbc31406436616282ea9e9e43d51899173d84",
+        "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908073.htm"
+      },
+      {
+        "duplicate": [],
+        "observed": "2026-12-18T09:27:52.790903+00:00",
+        "sha256": "f199b76315d6aefcc6e86ecbd2a29106a90f5a549c62986c3d2ed4db2c77b86b",
+        "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908072.htm"
+      }
+    ],
+    "sources": [
+      {
+        "available": 20,
+        "entry": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/index_7.htm",
+        "read": 20,
+        "status": "complete"
+      },
+      {
+        "available": 20,
+        "entry": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/index_12.htm",
+        "read": 20,
+        "status": "complete"
+      }
+    ]
+  },
+  "score_started_utc": "2026-12-18T09:28:35.102361+00:00",
+  "scores": [
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:26:23.247168+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "b3076782a89a5c2b98374b334790f54713547e8f5e72a7406fd1985136d03ede",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27901797.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:26:25.424913+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "de10d365914f3896e707411e1f235f49fffff124613f52b3058bdaff11c06b38",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27901303.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:26:27.562827+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "5fcba2c51020b5d105e86f44f5f3999379265a93829899deb750e0aaf35fa55f",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27901218.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:26:29.741274+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "d4e0d69a1d81d886d00aa9a37ac74539ec040af47443ac50f373f53b9c1d2c9b",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27901214.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:26:31.933529+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "2dad2d644dbd23b3728e7238cca86403857bc9bf0f05fc199771ef8f9fb47bd5",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27901216.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:26:34.117448+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "746da46cfe4fec3e58b27ce5960b7c604fce9d4a31d79167ea2e1fd45fcc8b87",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27901108.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:26:36.266097+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "9312da583052ca9fa2fa6be1ce2e7364d6f966f86d5582561e578b93515d319f",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27901047.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:26:38.418187+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "26370c022908b77ae9471408ccd1bbccc2c36b16c88bc766a577c4b206732e8f",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27901041.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:26:40.577751+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "d01e0385af1de29ff25eea8d199a0b2a7249c50f824698a486aef074e93077a4",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27901043.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:26:42.732291+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "455dfea95e1eec4791d8ed999e085e8dc579509a2e092868c6a8fc128d52bfd1",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27901045.htm",
+      "vocabulary": false
+    },
+    {
+      "first": true,
+      "first_and_rescue": true,
+      "lanes": [
+        "pending"
+      ],
+      "observed": "2026-12-18T09:26:44.871168+00:00",
+      "priority": true,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "88581d3ca196f9a08ebd66dd52989538ef81830491a3b168254df31a9ee01a5c",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27901011.htm",
+      "vocabulary": true
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:26:47.032831+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "6f9dcfc9507059eb5ef6a3cdb20d72d2bf04b9f7118dfb7593fc2ff9d3623920",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27900941.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:26:49.256438+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "a9dba19908032a040b6336f648f648fde92201f4441dc1bca5819ef28e9da4cc",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27900871.htm",
+      "vocabulary": false
+    },
+    {
+      "first": true,
+      "first_and_rescue": true,
+      "lanes": [
+        "pending"
+      ],
+      "observed": "2026-12-18T09:26:51.559178+00:00",
+      "priority": true,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "6984c43095e2c4e34e4c867b85fe1876d0cab71a22d131ed974aca1b3410123b",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27900766.htm",
+      "vocabulary": true
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:26:53.720121+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "5dada5acb0c77bc234198ff949d9a8cedfcb3bb8c216fbc3080809486bae8ff5",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27900768.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:26:55.881421+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "5dc2e92b43953a3121e65480ea9dde6c0b89ca413568ff7fc992aba3f4499998",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27900764.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:26:58.073849+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "b6a35342cea878620e27f2831de6c7c30d7b5f30fb07e9e5e438dac3a1619116",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27900681.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:27:00.255675+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "7a5e1f24094e3f9da1238e74419f915731c1b35ed88248ca33afae63633d1cb6",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27900683.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:27:02.419261+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "ae6777a7565cb542fb7b6d67930113f8b28d132240297d9b116f23a5dc31e942",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27900597.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:27:04.573667+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "7373df00a8ba0ba7d9ae70fdc5dd9d3c772f110035264bc82f5cf53736d0fe72",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261217_27900549.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:27:09.095516+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": true,
+      "sha256": "5200840adc8e0401bf57992e2ade957251c4c2a99b56bfaec5e5d51d0f7b847a",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908179.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:27:11.424620+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "8c0f826eaedf8233ac7b722be3bca7cfc4fcbaeeb96553d854970db460d37305",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908177.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:27:13.665757+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "b09954e2c2dfd2982e7aad94601e835dd55344f7ebc7cd8f1de03e50c4124814",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908178.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:27:15.984820+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "8323d2e83d447339704a9c627412fe92f662f02b229d162cc1fd46dac81bf8a6",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908157.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:27:18.176927+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "91daff34ac4eb8f000e530d52d06fdd7aca289ee19df89251a1dbd0173b75c06",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908174.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:27:20.462055+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "197696e315c93d835d296ba2ee3713c56349fb4e9a956fe5806516a26853b823",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908166.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:27:22.731403+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "fa84a4b8d415f6a701c5067c832c42f646119040060f06f6179e4f91c4708b88",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908171.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:27:24.963833+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "e7a2248c42e3e9ffeef166a77027ee2178d5eb996b8fe4071aba4d18865e9710",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908175.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:27:27.204584+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "25dd50680b5f8677a42bd3d26e4fe0691d194cf564ee3869ff66a2a04022a557",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908163.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:27:29.415775+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "7181be8f0f5f66668e744ba4f385819c7e42421a9cebdcc1a48304f24497aaf5",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908182.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:27:31.669976+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "c71e5394ce09fd3d42f754f4a82ddf95cc144bf48b3f54fc98bc0582a6477f1b",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908145.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:27:34.104307+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "50f4947aa1feb51b9278dbeca4e3b162f496b4001f51aecbeea93e2c933b6c71",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908180.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:27:36.457439+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": true,
+      "sha256": "c8bc35e6120718772f227be694558aa4163573e8b24d3aadb714a107cfe33869",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908122.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:27:38.753180+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "c38014d262932757d2833d2dd9c6e1957c53db91f416a9620f3b8ce31c4f007a",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908114.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:27:41.136594+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "89c0e4a97719cf07880db8efce262181b24acc920919aa2ab428c922e517c293",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908127.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:27:43.441611+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "60953edfc7e023eef230b4ee77c472c8ad2ef6970b5e3ca2a6e5b8ddb3ec75e2",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908106.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:27:45.719990+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "c8574fa383e9b2059847d462778227d9104c02b3977b7e02c4e6ec0167b8c90b",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908095.htm",
+      "vocabulary": false
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:27:48.134172+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "5fbc91212dd0236c97ef03b99d6056342c7d345160a6608f0b3bc71b6eb8c9d6",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908093.htm",
+      "vocabulary": false
+    },
+    {
+      "first": true,
+      "first_and_rescue": true,
+      "lanes": [
+        "app"
+      ],
+      "observed": "2026-12-18T09:27:50.498013+00:00",
+      "priority": true,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "2c30b07a6d01edca9d2b5cb96ecfbc31406436616282ea9e9e43d51899173d84",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908073.htm",
+      "vocabulary": true
+    },
+    {
+      "first": false,
+      "first_and_rescue": false,
+      "lanes": [],
+      "observed": "2026-12-18T09:27:52.790903+00:00",
+      "priority": false,
+      "rescue": false,
+      "secondary": false,
+      "sha256": "f199b76315d6aefcc6e86ecbd2a29106a90f5a549c62986c3d2ed4db2c77b86b",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261218_27908072.htm",
+      "vocabulary": false
+    }
+  ],
+  "sealed": {
+    "labels": {
+      "197696e315c93d835d296ba2ee3713c56349fb4e9a956fe5806516a26853b823": "invalid",
+      "25dd50680b5f8677a42bd3d26e4fe0691d194cf564ee3869ff66a2a04022a557": "invalid",
+      "26370c022908b77ae9471408ccd1bbccc2c36b16c88bc766a577c4b206732e8f": "invalid",
+      "2c30b07a6d01edca9d2b5cb96ecfbc31406436616282ea9e9e43d51899173d84": "valid",
+      "2dad2d644dbd23b3728e7238cca86403857bc9bf0f05fc199771ef8f9fb47bd5": "invalid",
+      "455dfea95e1eec4791d8ed999e085e8dc579509a2e092868c6a8fc128d52bfd1": "invalid",
+      "50f4947aa1feb51b9278dbeca4e3b162f496b4001f51aecbeea93e2c933b6c71": "invalid",
+      "5200840adc8e0401bf57992e2ade957251c4c2a99b56bfaec5e5d51d0f7b847a": "invalid",
+      "5dada5acb0c77bc234198ff949d9a8cedfcb3bb8c216fbc3080809486bae8ff5": "invalid",
+      "5dc2e92b43953a3121e65480ea9dde6c0b89ca413568ff7fc992aba3f4499998": "invalid",
+      "5fbc91212dd0236c97ef03b99d6056342c7d345160a6608f0b3bc71b6eb8c9d6": "uncertain",
+      "5fcba2c51020b5d105e86f44f5f3999379265a93829899deb750e0aaf35fa55f": "invalid",
+      "60953edfc7e023eef230b4ee77c472c8ad2ef6970b5e3ca2a6e5b8ddb3ec75e2": "invalid",
+      "6984c43095e2c4e34e4c867b85fe1876d0cab71a22d131ed974aca1b3410123b": "valid",
+      "6f9dcfc9507059eb5ef6a3cdb20d72d2bf04b9f7118dfb7593fc2ff9d3623920": "invalid",
+      "7181be8f0f5f66668e744ba4f385819c7e42421a9cebdcc1a48304f24497aaf5": "invalid",
+      "7373df00a8ba0ba7d9ae70fdc5dd9d3c772f110035264bc82f5cf53736d0fe72": "invalid",
+      "746da46cfe4fec3e58b27ce5960b7c604fce9d4a31d79167ea2e1fd45fcc8b87": "invalid",
+      "7a5e1f24094e3f9da1238e74419f915731c1b35ed88248ca33afae63633d1cb6": "invalid",
+      "8323d2e83d447339704a9c627412fe92f662f02b229d162cc1fd46dac81bf8a6": "uncertain",
+      "88581d3ca196f9a08ebd66dd52989538ef81830491a3b168254df31a9ee01a5c": "invalid",
+      "89c0e4a97719cf07880db8efce262181b24acc920919aa2ab428c922e517c293": "invalid",
+      "8c0f826eaedf8233ac7b722be3bca7cfc4fcbaeeb96553d854970db460d37305": "invalid",
+      "91daff34ac4eb8f000e530d52d06fdd7aca289ee19df89251a1dbd0173b75c06": "invalid",
+      "9312da583052ca9fa2fa6be1ce2e7364d6f966f86d5582561e578b93515d319f": "invalid",
+      "a9dba19908032a040b6336f648f648fde92201f4441dc1bca5819ef28e9da4cc": "invalid",
+      "ae6777a7565cb542fb7b6d67930113f8b28d132240297d9b116f23a5dc31e942": "invalid",
+      "b09954e2c2dfd2982e7aad94601e835dd55344f7ebc7cd8f1de03e50c4124814": "invalid",
+      "b3076782a89a5c2b98374b334790f54713547e8f5e72a7406fd1985136d03ede": "uncertain",
+      "b6a35342cea878620e27f2831de6c7c30d7b5f30fb07e9e5e438dac3a1619116": "uncertain",
+      "c38014d262932757d2833d2dd9c6e1957c53db91f416a9620f3b8ce31c4f007a": "invalid",
+      "c71e5394ce09fd3d42f754f4a82ddf95cc144bf48b3f54fc98bc0582a6477f1b": "invalid",
+      "c8574fa383e9b2059847d462778227d9104c02b3977b7e02c4e6ec0167b8c90b": "invalid",
+      "c8bc35e6120718772f227be694558aa4163573e8b24d3aadb714a107cfe33869": "invalid",
+      "d01e0385af1de29ff25eea8d199a0b2a7249c50f824698a486aef074e93077a4": "invalid",
+      "d4e0d69a1d81d886d00aa9a37ac74539ec040af47443ac50f373f53b9c1d2c9b": "invalid",
+      "de10d365914f3896e707411e1f235f49fffff124613f52b3058bdaff11c06b38": "invalid",
+      "e7a2248c42e3e9ffeef166a77027ee2178d5eb996b8fe4071aba4d18865e9710": "invalid",
+      "f199b76315d6aefcc6e86ecbd2a29106a90f5a549c62986c3d2ed4db2c77b86b": "invalid",
+      "fa84a4b8d415f6a701c5067c832c42f646119040060f06f6179e4f91c4708b88": "invalid"
+    },
+    "manifest_sha256": "ebdff88d1a726c44136bf10e0e3961793481a63ec6e3287433601bcf03e37a12",
+    "manifest_utc": "2026-12-18T09:27:54.317184+00:00",
+    "sealed_utc": "2026-12-18T09:28:23.061638+00:00"
+  },
+  "sealed_sha256": "fa7c1330831f7f9f241d02aa3c4069455697cb5e3255944761a46e9dff57211e"
+}

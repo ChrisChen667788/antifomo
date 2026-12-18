@@ -9,6 +9,7 @@ from fastapi import HTTPException
 from app.models.commercial_identity import CommercialCredential
 from app.services import commercial_business as business
 from app.services import commercial_r7_service as service
+from app.services import commercial_impact as impact
 from app.services import commercial_r8_revenue as team
 from app.services import commercial_r11_delivery as acceptance
 from app.services import commercial_service_queue as tickets
@@ -39,6 +40,11 @@ ROLES = {
     "answer": TEAM,
     "coach": SERVICE,
     "delegate_coach": TEAM,
+    "impact_submit": impact.AUTHOR,
+    "impact_confirm": impact.REVIEW,
+    "impact_return": impact.REVIEW,
+    "impact_withdraw": impact.AUTHOR,
+    "impact_improve": ("sa", *SERVICE),
     "reassign": ("sa", *SERVICE),
 }
 
@@ -234,6 +240,16 @@ def confirmed_outcomes(db, actor, opp):
     return linked
 
 
+def may_review_sample(db, actor, opp):
+    try:
+        require_role(db, opp.space_id, actor, "reviewer")
+    except HTTPException as exc:
+        if exc.status_code != 403:
+            raise
+        return False
+    return True
+
+
 def view(db, actor, opp, row, linked=None):
     cur, source = permitted(db, actor, opp, row["data"])
     data = row["data"]
@@ -246,8 +262,13 @@ def view(db, actor, opp, row, linked=None):
         ticket["item_id"],
     )
     linked = confirmed_outcomes(db, actor, opp) if linked is None else linked
+    detail = {}
+    if data.get("impact_trials") and may_review_sample(db, actor, opp):
+        detail["impact"] = impact.expose(data, cur)
     return {
         **row,
+        "data": {k: v for k, v in data.items() if k != "impact_trials"},
+        **detail,
         "source": {
             "title": source["data"]["title"],
             "current_revision": cur["revision"],
@@ -266,6 +287,8 @@ def archive_item(db, actor, sid, row, item):
     opp = business._opportunity(db, actor, row.opportunity_id)
     need(opp.space_id == sid, 403, "商机不在当前空间")
     permitted(db, actor, opp, item["data"])
+    if "impact_trials" in item["data"] and not may_review_sample(db, actor, opp):
+        return {**item, "data": {k: v for k, v in item["data"].items() if k != "impact_trials"}}
     return item
 
 
@@ -616,12 +639,14 @@ def update(db, actor, oid, rid, cmd):
         ):
             require_role(db, opp.space_id, actor, "owner")
         need(
-            cmd.action in usable_actions(db, opp, data, actor),
+            cmd.action.startswith("impact_") or cmd.action in usable_actions(db, opp, data, actor),
             409,
             "请检查当前阶段、经办人及尚未通过的办理条件",
         )
         who = str(actor.user_id)
-        if cmd.action in (
+        if cmd.action.startswith("impact_"):
+            note = impact.apply(db, actor, opp, data, cmd)
+        elif cmd.action in (
             "check",
             "targets",
             "observe",
@@ -658,4 +683,8 @@ def update(db, actor, oid, rid, cmd):
         command=cmd,
         create_data=build,
     )
+    if cmd.action.startswith("impact_") or row["data"].get("impact_trials"):
+        # A retried write must not return an older, already superseded decision.
+        latest_record, fresh = records.lookup(db, actor, opp.space_id, KIND, rid, oid)
+        row = records.output(latest_record, fresh)
     return view(db, actor, opp, row)

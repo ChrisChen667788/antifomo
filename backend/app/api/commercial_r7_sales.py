@@ -9,6 +9,8 @@ from app.db.session import get_db
 from app.models.commercial_playbook import ActionAssignment
 from app.schemas.commercial_r7_sales import CoachingDebrief, Objection, ReviseObjection, RevisionCommand
 from app.services import commercial_r7_sales as sales, commercial_verification as checks
+from app.schemas.commercial_pursuit import Action as PursuitCommand
+from app.services import commercial_pursuit as pursuit
 from app.services import commercial_playbook as plans
 from app.services import commercial_work_record as records
 from app.services.commercial_business import _opportunity
@@ -138,3 +140,15 @@ def verifications(oid: UUID, db: DB, actor: Actor, response: Response):
 def verify_capability(oid: UUID, cmd: checks.Verification, db: DB, actor: Actor, response: Response):
     response.headers["Cache-Control"] = "private, no-store"
     return checks.save(db, actor, _opportunity(db, actor, oid, "reviewer"), cmd)
+
+
+@router.get("/pursuit")
+def discovery(oid: UUID, db: DB, actor: Actor, response: Response):
+    response.headers["Cache-Control"] = "private, no-store"
+    return pursuit.read(db, actor, oid)
+
+
+@router.post("/pursuit")
+def update_discovery(oid: UUID, cmd: PursuitCommand, db: DB, actor: Actor, response: Response):
+    response.headers["Cache-Control"] = "private, no-store"
+    return pursuit.save(db, actor, oid, cmd)

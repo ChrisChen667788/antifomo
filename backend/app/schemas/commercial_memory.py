@@ -56,6 +56,20 @@ class MethodEvidence(BaseModel):
     section: str
     question: str
     tokens: list[str]
+    markers: list[str] = Field(default_factory=list)
+    role_match: Literal["same", "cross", "unknown"] = "unknown"
+
+
+class MethodChoice(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    focus: str = Field(pattern=r"^[a-z]{1,32}$")
+    context: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+class MethodOption(BaseModel):
+    choice: MethodChoice
+    title: str
+    limit: str
 
 
 class MemoryRecallItem(BaseModel):
@@ -85,6 +99,8 @@ class ExperienceGuide(BaseModel):
 
 
 class MemoryRecallResult(BaseModel):
+    method_options: list[MethodOption] = Field(default_factory=list)
+    method_selected: MethodOption | None = None
     method_mode: Literal["baseline", "task", "hybrid"] = "baseline"
     source_guide: ExperienceGuide | None = None
     lookup_id: UUID | None = None
@@ -103,6 +119,7 @@ class MemoryRecallResult(BaseModel):
 
 
 class MemoryRecallRequest(BaseModel):
+    method_choice: MethodChoice | None = None
     method_mode: Literal["baseline", "task", "hybrid"] = "baseline"
     model_config = ConfigDict(extra="forbid")
     task_ref: str | None = Field(default=None, min_length=1, max_length=120, pattern=r"\S")

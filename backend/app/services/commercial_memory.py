@@ -31,6 +31,7 @@ from app.services.commercial_experience_terms import current_plan as plan_experi
 from app.services.commercial_authority_guard import hold_for_review
 from app.services.commercial_experience_guidance import source_guide
 from app.services import commercial_experience_match as methods
+from app.services import commercial_experience_followup as followup
 from app.services import commercial_skill_search as search
 from app.services.commercial_skill_view import promise_conflict
 from app.services import commercial_connector_health as health
@@ -280,7 +281,7 @@ class CommercialMemoryService:
                limit: int = 8, use_providers: bool = False, destinations: set[str] | None = None,
                audiences: set[str] | None = None, task_stage: str | None = None,
                supplement_local: bool = False, clarify_answer: str | None = None,
-               method_mode: str = "baseline") -> MemoryRecallResult:
+               method_mode: str = "baseline", method_choice: dict | None = None) -> MemoryRecallResult:
         self._authorize(db, scope, principal)
         if not query.strip() or len(query) > 2000 or not 1 <= limit <= 50:
             raise MemoryBoundaryError("invalid_recall_query")
@@ -293,13 +294,27 @@ class CommercialMemoryService:
             guided and (use_providers or supplement_local or clarify_answer)
         ) or (method_mode == "hybrid" and not scope.project_id):
             raise HTTPException(422, "岗位匹配只使用本地已审方法，向量复核限当前项目且须单独请求。")
+        if method_choice is not None and method_mode != "task":
+            raise HTTPException(422, "条件追问仅支持本地任务检索。")
         if guided:
             # Narrow, never expand, the caller's authorised partition.
             destinations = destinations & {"local"}
             audiences = audiences & {"project"}
         guide = source_guide(query)
         branch, lexical_query = plan_experience(query)
-        if not branch and (hold := hold_for_review(query)):
+        selected, focus = None, None
+        if method_mode == "task":
+            options, selected, focus = followup.resolve(scope, principal, query, branch, method_choice, task_stage)
+            if options:
+                return MemoryRecallResult(
+                    method_mode=method_mode, method_options=options, source_guide=guide, items=[],
+                    choice="clarify", route="clarify", reason="method_scope", clarify_key="method",
+                    guidance="请先选择要核对的步骤。这里只提供核验方法，实际结论仍须回到项目原件。")
+        if selected:
+            # The original query still governs stops, conflicts and ranking.
+            # The second turn narrows the reviewed methods to one safe purpose.
+            branch, lexical_query = None, query
+        elif not branch and (hold := hold_for_review(query)):
             branch = ("clarify", "evidence", hold)
         if branch:
             choice, key, guidance = branch
@@ -376,7 +391,7 @@ class CommercialMemoryService:
             if not blocked or eligible:
                 candidates = (r for r in allowed if r.id not in blocked and not search.blocked(query, r)
                               and not promise_conflict(r))
-                eligible, reasons = methods.recommend(query, candidates, eligible)
+                eligible, reasons = methods.recommend(query, candidates, eligible, focus=focus, role=role)
                 choice = "matched" if eligible else "no_match"
         if blocked and not eligible:
             return MemoryRecallResult(method_mode=method_mode, source_guide=guide, items=[], provider_status=provider_status, choice="clarify", route="handover", reason="stop_condition",
@@ -433,7 +448,8 @@ class CommercialMemoryService:
                     semantic_status, marker = "source_changed", None
         first = eligible[0] if eligible else None
         route = ("local_bge" if semantic_status=="matched" else "local") if first else choice
-        return MemoryRecallResult(method_mode=method_mode, source_guide=guide, route=route, reason="verified_method" if first else "insufficient_evidence",
+        return MemoryRecallResult(method_mode=method_mode, method_selected=selected, source_guide=guide,
+           route=route, reason="verified_method" if first else "insufficient_evidence",
            source_ref=first.source_refs[0] if first and first.source_refs else None,
            card_revision=first.revision if first else None,
            semantic_status=semantic_status, index_watermark=marker, items=[MemoryRecallItem(

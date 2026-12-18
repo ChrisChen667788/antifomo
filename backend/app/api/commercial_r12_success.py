@@ -4,6 +4,8 @@ from uuid import UUID
 from fastapi import APIRouter
 
 from app.api.commercial_delivery import DB, Actor
+from app.schemas.commercial_impact import Preview
+from app.services import commercial_impact as impact
 from app.schemas.commercial_r12_success import Operation, Plan
 from app.services import (
     commercial_r12_success as success,
@@ -47,3 +49,13 @@ def periods(
 @router.post("/{rid}/periods")
 def publish(oid: UUID, rid: UUID, body: period.Publish, db: DB, actor: Actor):
     return period.publish(db, actor, oid, rid, body)
+
+
+@router.post("/{rid}/impact")
+def preview_impact(oid: UUID, rid: UUID, body: Preview, db: DB, actor: Actor):
+    return impact.examine(db, actor, oid, rid, body.expected_revision, body)
+
+
+@router.get("/{rid}/impact")
+def summarize_impact(oid: UUID, rid: UUID, expected_revision: int, db: DB, actor: Actor):
+    return impact.examine(db, actor, oid, rid, expected_revision)

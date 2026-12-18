@@ -8,7 +8,11 @@ Which lot should sales pursue? Does the vendor letter cover it? What did the tea
 
 [76-second film](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4) · [HD download](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/film.mp4) · [24s landscape](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/teaser.mp4) · [24s portrait](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/vertical.mp4) · [中文字幕](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/en.vtt)
 
-**Commercial Workbench 2.218.2 · development candidate** · [50 increments and acceptance checks](./docs/r18/README.md) · [Local installation](./docs/r18/release/README.md)
+**Commercial Workbench 2.243.2 · local development candidate** · [50 increments](./docs/r19/README.md) · [Design evidence](./docs/r19/study/README.md) · [Checks and recovery](./docs/r19/release/README.md)
+
+Track amendments by lot, test whether introductions depend on one person, and agree on two follow-up actions. Compare staffing scenarios before committing to a date. Subtract rework and inspect quality failures when assessing time saved. [Stakeholder paths](./docs/r19/sales/screens/2.231-chain.png) · [Capacity planning](./docs/r19/service/2.238-level.png) · [Paired observations](./docs/r19/service/2.241-outcomes.png)
+
+**Commercial Workbench 2.218.2 · previous candidate** · [50 increments and acceptance checks](./docs/r18/README.md) · [Local installation](./docs/r18/release/README.md)
 
 Review missed procurement notices, check mandatory bid requirements, budget the remaining preparation time and request a second review. Compare delivery dependencies and route internal support requests without changing the first response clock.
 

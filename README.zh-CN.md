@@ -8,7 +8,11 @@
 
 [76 秒产品片](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4) · [下载高清 MP4](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/film.mp4) · [24 秒横版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/teaser.mp4) · [24 秒竖版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/vertical.mp4) · [中文字幕](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/en.vtt)
 
-**商业工作台 2.218.2 · 开发候选**　[50 项逐版说明和实机演练](./docs/r18/README.md) · [研究与取舍](./docs/r18/study/README.md) · [本地安装与验收](./docs/r18/release/README.md)
+**商业工作台 2.243.2 · 本地开发候选**　[50 项逐版说明](./docs/r19/README.md) · [对标研究](./docs/r19/study/README.md) · [回归与安装验证](./docs/r19/release/README.md)
+
+销售能追到具体标包的更正，识别两条引荐背后共同依赖的人。售前带着客户原话接单，交付按实际可用工时比较方案。服务把节省的时间、返工和质量放在一起复盘。增强经验检索仍按次选用。[采购沿革](./docs/r19/radar/timeline.png) · [决策链](./docs/r19/sales/screens/2.231-chain.png) · [人力排期](./docs/r19/service/2.238-level.png) · [配对复盘](./docs/r19/service/2.241-outcomes.png)
+
+**商业工作台 2.218.2 · 历史候选**　[50 项逐版说明和实机演练](./docs/r18/README.md) · [研究与取舍](./docs/r18/study/README.md) · [本地安装与验收](./docs/r18/release/README.md)
 
 销售可以把疑似漏掉的标包找回来。售前先核否决项，再按截标前剩余时间安排补件，交给另一人复核。交付把并行与串行两种变更方案放在一起比较。服务可以请同事复测，同时保留原工单责任和首响计时。[查看变更试算](./docs/r18/service/2.217-critical.png) · [查看投标推演](./docs/r18/presales/screens/2.206-portfolio.png) · [核对实抓样本](./docs/r18/radar/README.md)
 

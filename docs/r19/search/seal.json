@@ -1,0 +1,36 @@
+{
+  "expected_sha256": "7a0a4daac4cf3262f6f503574718d1214fb9c278979742892135ff57fa454ec0",
+  "rows": 40,
+  "variants": [
+    "original",
+    "transfer"
+  ],
+  "policy": "single offered procedure only, never use gold to clarify",
+  "criteria": "both libraries: improve top1 vs baseline without losses, new mistakes or negative hits on either turn; never auto-enable",
+  "sha256": {
+    "backend/app/services/commercial_experience_boundary.py": "0dabba321ffccac58ce701ec9fd987c1cf28627bbb9ec2a6e07cd458eed2f3a4",
+    "backend/app/services/commercial_experience_facets.py": "bb1cd8bfab14152a5f29df90b43bc6e2b42e95e9a3042dc0f3963d89390b55bd",
+    "backend/app/services/commercial_experience_followup.py": "0906abbd6bfc487545d08254cd6531b34dc0bc3ae4977f5f88615b5868e3464f",
+    "backend/app/services/commercial_experience_guidance.py": "16a5f14ae93ed5c26f2c5234dcaeb0e14fbcc2c2cff1b1f38e5ad696e0049634",
+    "backend/app/services/commercial_experience_intent.py": "c7440336b8a0202cd28cba09ce757b5e57dcf83216810567a8241162e4c96f05",
+    "backend/app/services/commercial_experience_match.py": "a104e9e895dd5e4096ce67863540c940fd01d2924cab5fa4bf435cf3d97bec41",
+    "backend/app/services/commercial_experience_rank.py": "2b0bf34f8eec608ceafa36e219ed507b5308bdea45bbef9ccbadbde4381b251c",
+    "backend/app/services/commercial_experience_request.py": "309a9ca8e9c689013c9620e0f6775b602b0b74c95185057a4e0c4303f93524be",
+    "backend/app/services/commercial_experience_tasks.py": "68d2259e970756505aee4bcb8fd41021f0aa35e3219cf2a8b835b474ffd5fac1",
+    "backend/app/services/commercial_experience_terms.py": "02769e819a3dfae546f16e21b3be6fe685ef49ae6ba1ed04df8d592707ee2865",
+    "backend/app/services/commercial_memory.py": "0d83d14a468e68d6bf5adaf361b9a1f63bcbba6aa0a927a84f8430cfca867cc3",
+    "backend/app/services/commercial_skill_search.py": "ebc0764f5b781e7636812323370f3e8080e6e86df36e65191b36931b53b61d82",
+    "backend/app/services/commercial_skill_view.py": "0a3b67d1bc48352591cdbdd92ac66fdf59d3f58f36ac59a1f87197e349d2c55a",
+    "backend/app/services/commercial_authority_guard.py": "0e1c21f4e5a599655feeb6151574e54aec425968e1d12b100493368621d3ad20",
+    "backend/app/services/commercial_memory_access.py": "638b5f399a0f161220eff094516b9ac981122c05ff3b5140f60131a30638d049",
+    "backend/app/schemas/commercial_memory.py": "6ed2d3499caae3c90cb2ef5e20b3d8a942ca2e40bf8f771902e1aa809c5d0fc2",
+    "src/components/commercial/r19-memory.tsx": "8969d6ffca6cfb7e76c3513416eeac9f21035579ddef41f3a9580699f0ef5dbf",
+    "src/components/commercial/memory-panel.tsx": "496296de2cee4efe712d5bf234dea495fa6a289a3dfe975a5ae7c0bd3a3e9a80",
+    "src/components/commercial/memory-sources.tsx": "1a4b2c4ca4b7b8128c64f7ce2c21deb5cc5589300049a12a2bee2f47f774fc73",
+    "src/lib/api/commercial-memory.ts": "fca0b3d1a144451285bfd4eba75d13f84c71a7aefdad1df65e7501f0f5f396f7",
+    "docs/r15/memos/cycle.json": "1beeceb9908682f969f4597bc442ed1b0c3e488a4a7b0d888da94430f9ea3462",
+    "docs/r18/search/holdout.tsv": "f11c3b6ef94510a4d4f8d55c943135f2d365839c4d79215aeef2c2c4fd7304d2",
+    "scripts/r19_search.py": "778d643896001fa6761743b8386260d107bc3f287191eb06c0d91ab6499d8b35",
+    "scripts/r18_search.py": "08348c12efa2b88cd146deea78cbd6f06e5d16acf8d5b4e020f0147093bf1012"
+  }
+}

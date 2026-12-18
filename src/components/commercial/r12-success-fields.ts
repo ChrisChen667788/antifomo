@@ -35,6 +35,7 @@ interface Work {
   attempts: { result: string; evidence: string; review?: { reason: string } }[];
 }
 export interface Plan {
+  impact?: import("./r19-impact-data").Impact;
   delivery_outcomes: {
     title: string;
     revision: number;
@@ -121,6 +122,11 @@ export interface Board {
   choices: Ticket[];
 }
 export const labels: Record<string, string> = {
+  impact_submit:"抽样送审",
+  impact_confirm:"抽样确认",
+  impact_return:"抽样退回",
+  impact_withdraw:"抽样撤回",
+  impact_improve:"安排改进",
   create: "建立客户成功计划",
   check: "核对服务承诺",
   targets: "设定健康阈值",

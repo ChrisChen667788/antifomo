@@ -5,6 +5,7 @@ from sqlalchemy.orm import sessionmaker
 
 from app.api.commercial_intelligence import wrap
 from app.api.commercial_r8_radar import DB, Actor
+from app.services import commercial_track_followup as followup
 from app.services import commercial_track_screening as screening
 from app.services import commercial_track_subscriptions as tracks
 
@@ -22,6 +23,17 @@ def subscriptions(
         response.headers["Cache-Control"] = "private, no-store"
         return screening.shortlist(db, actor, space_id, screen_track or [], confirm, missed=missed)
     return {"items": tracks.list_tracks(db, actor, space_id)}
+
+
+@router.get("/followup")
+def review(space_id: UUID, db: DB, actor: Actor, response: Response):
+    response.headers["Cache-Control"] = "private, no-store"
+    return followup.review(db, actor, space_id)
+
+
+@router.post("/followup/decision")
+def decide(space_id: UUID, payload: followup.Decision, db: DB, actor: Actor):
+    return followup.save(db, actor, space_id, payload)
 
 
 @router.post("", status_code=201)

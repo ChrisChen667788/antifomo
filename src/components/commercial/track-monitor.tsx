@@ -1,4 +1,5 @@
 "use client";
+import { RadarFollowup } from "./r19-radar";
 import { PublicNoticePreview } from "./r18-fts";
 import { TrackScreening } from "./r17-screening";
 import { SectorRules } from "./sector-rules";
@@ -201,11 +202,17 @@ export function TrackMonitor(
   const list = useAuthorizedRead<{ items: Track[] }>(base, props.token, props);
   const [selected, setSelected] = useState("");
   const [screening, setScreening] = useState(false);
+  const [followup, setFollowup] = useState(false);
   const [publicPreview, setPublicPreview] = useState(false);
   const [editing, setEditing] = useState<"new" | "edit" | null>(null);
   const current =
     list.data?.items.find((t) => t.id === selected) ?? list.data?.items[0];
   const editor = canEdit(props.space.role);
+  if (followup) return (
+    <section className="af-monitor" aria-label="赛道监测">
+      <RadarFollowup key={props.space.space_id} {...props} base={base} close={() => setFollowup(false)} />
+    </section>
+  );
   if (publicPreview && editor) return (
     <section className="af-monitor" aria-label="赛道监测">
       <PublicNoticePreview key={props.space.space_id} close={() => setPublicPreview(false)} />
@@ -233,6 +240,11 @@ export function TrackMonitor(
           <p>按行业关键词查找项目，从检索摘要追到公告原文。</p>
         </div>
         <div className="af-monitor-actions">
+          {!editing && (
+            <button className={secondaryClass} onClick={() => setFollowup(true)}>
+              采购跟进
+            </button>
+          )}
           {!editing && editor && (
             <button className={secondaryClass} onClick={() => setPublicPreview(true)}>
               英国公告预检

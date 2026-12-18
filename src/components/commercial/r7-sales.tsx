@@ -1,4 +1,5 @@
 "use client";
+import { JointDiscovery } from "./r19-pursuit";
 import { DemandSubmission } from "./demand-events";
 import { ProductVerification } from "./product-verification";
 import { useCallback, useEffect, useState } from "react";
@@ -274,6 +275,7 @@ function Objections(props: ProjectProps) {
   ));
   return (
     <Panel title="客户竞品异议">
+      <JointDiscovery project={props} feedbackOnly />
       <Notice error={error} message={message} />
       <button
         className={secondaryClass}

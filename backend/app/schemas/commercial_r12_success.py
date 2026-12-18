@@ -7,6 +7,7 @@ from uuid import UUID
 from pydantic import Field, StringConstraints, model_validator
 
 from app.schemas.commercial_r7_service import Command
+from app.schemas.commercial_impact import Submit, Decide, Improve
 from app.schemas.commercial_r9_delivery import TicketPin
 
 Text = Annotated[
@@ -159,6 +160,9 @@ Operation = Annotated[
     | Receive
     | Answer
     | Reassign
-    | DelegateCoach,
+    | DelegateCoach
+    | Submit
+    | Decide
+    | Improve,
     Field(discriminator="action"),
 ]

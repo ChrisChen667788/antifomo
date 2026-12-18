@@ -193,7 +193,14 @@ export function quote(changes: Change[]) {
         : null,
   };
 }
-export function ScopeScenario({ data, prefix }: Jump & { data: DeliveryData }) {
+export function ScopeScenario({
+  data,
+  prefix,
+  people,
+}: Jump & {
+  data: DeliveryData;
+  people?: { user_id: string; name: string }[];
+}) {
   const [picked, choose] = useState<string[]>([]);
   const rows = alternatives(data);
   if (!rows.length) return null;
@@ -225,6 +232,7 @@ export function ScopeScenario({ data, prefix }: Jump & { data: DeliveryData }) {
       )}
       {total && (
         <ScenarioPlanner
+          people={people}
           estimate={total}
           choices={rows
             .filter(({ change }) => selected.includes(change))
@@ -233,6 +241,8 @@ export function ScopeScenario({ data, prefix }: Jump & { data: DeliveryData }) {
               title: item.title + " · " + change.new_value,
               days: change.delay_days,
               hint: change.dependencies,
+              owner: item.owner_id,
+              effort: change.effort_days,
             }))}
           jump={(id) => focusDisclosure(prefix + "-change-" + id)}
         />

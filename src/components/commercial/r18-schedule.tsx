@@ -1,12 +1,21 @@
 "use client";
+import { LevelPanel } from "./r19-level-panel";
 import { useState } from "react";
 import { calendarEnd, margin, schedule } from "./r18-plan";
 import styles from "./r17-delivery.module.css";
-type Choice = { id: string; title: string; days?: number; hint?: string };
+type Choice = {
+  id: string;
+  title: string;
+  days?: number;
+  hint?: string;
+  owner?: string;
+  effort?: number;
+};
 type Estimate = { cost: number | null; effort: number | null };
 type Snapshot = Estimate & { days: number; names: string; links: string[] };
 type Props = {
   choices: Choice[];
+  people?: { user_id: string; name: string }[];
   estimate: Estimate;
   jump: (id: string) => void;
 };
@@ -22,7 +31,7 @@ export function ScenarioPlanner(props: Props) {
     <details className={styles.panel}>
       <summary>联排变更 · 核对关键路径和预算</summary>
       <p className={styles.muted}>
-        只推演所选增量。完成前置项后才开始下一项，无关联项并行。未计工作日历和人员冲突，不调整合同。
+        只推演所选增量。完成前置项后才开始下一项，无关联项并行。先算依赖下限，再展开人员排期核对冲突。仅内部试算。
       </p>
       <div className={styles.inputs}>
         <label>
@@ -103,6 +112,7 @@ function diff(value: number | null, before: number | null, unit = "") {
 }
 function DependencyGrid({
   choices,
+  people,
   estimate,
   jump,
   base,
@@ -251,6 +261,16 @@ function DependencyGrid({
               >
                 {base ? "替换对照方案" : "设为本页对照方案"}
               </button>
+              {people?.length ? (
+                <LevelPanel
+                  key={JSON.stringify(people.map((p) => p.user_id))}
+                  people={people}
+                  tasks={tasks.map((t) => ({ ...t, owner: t.owner ?? "" }))}
+                  anchor={limits.date}
+                  limit={limits.days}
+                  jump={jump}
+                />
+              ) : null}
             </>
           )}
         </>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SourceCheck, type SourceBody } from "./r19-memory";
 import { commercialRequest } from "@/lib/api/commercial";
 import type { MemoryRef } from "@/lib/api/commercial-memory";
 import type { IntelligenceSignal } from "@/lib/api/intelligence";
@@ -8,15 +9,16 @@ import { SafeSourceLink } from "./source-link";
 import { AuthBoundary, useCommercialAction } from "./use-commercial-action";
 
 type Source = MemoryRef & { title?: string; url?: string };
-type Evidence = { space_id: string; revision_id: string; content_digest: string; raw_text: string };
-type Access = AuthBoundary & { memoryId: string; lookupId?: string; token: string; spaceId: string };
+type Evidence = SourceBody;
+type Access = AuthBoundary & { markers?: string[]; memoryId: string; lookupId?: string; token: string; spaceId: string };
 
-function SourceRevision({ source, token, spaceId, memoryId, lookupId, ...auth }: Access & { source: Source }) {
-  const [text, setText] = useState("");
+function SourceRevision({ source, token, spaceId, memoryId, lookupId, markers, ...auth }: Access & { source: Source }) {
+  const [body, setBody] = useState<Evidence | null>(null);
+  const text = body?.raw_text;
   const action = useCommercialAction(auth);
   async function showEvidence() {
     if (text) {
-      setText("");
+      setBody(null);
       return;
     }
     const result = await action.perform(() => commercialRequest<Evidence>(
@@ -29,7 +31,7 @@ function SourceRevision({ source, token, spaceId, memoryId, lookupId, ...auth }:
       action.setError("原件与当前引用不一致，请重新核对来源。");
       return;
     }
-    setText(evidence.raw_text);
+    setBody(evidence);
   }
   return <li className="space-y-1 text-xs leading-5">
     <div className="flex flex-wrap items-center gap-x-3">
@@ -39,6 +41,7 @@ function SourceRevision({ source, token, spaceId, memoryId, lookupId, ...auth }:
         {text ? "收起" : "查看"}第 {source.revision} 版原文
       </button>
     </div>
+    {body && <SourceCheck body={body} markers={markers} />}
     {text && <p className="max-h-60 overflow-auto whitespace-pre-wrap break-words rounded border bg-white p-3">{text}</p>}
     {action.error && <p role="alert">{action.error}</p>}
   </li>;

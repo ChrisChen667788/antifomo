@@ -15,12 +15,14 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const python = path.join(root, "backend/.venv311/bin/python");
 const run = promisify(execFile);
 const external = process.env.R16_PIPELINE_STAGE;
-const serviceReview = process.argv.includes("--service-review");
+const outcomes = process.argv.includes("--outcomes");
+const serviceReview = outcomes || process.argv.includes("--service-review");
+const jointDiscovery = process.argv.includes("--joint-discovery");
 const strategy = process.argv.includes("--bid-strategy");
 const meeting = process.argv.includes("--meeting");
-const presales = strategy || meeting || process.argv.includes("--presales");
+const presales = jointDiscovery || strategy || meeting || process.argv.includes("--presales");
 const baseline = !strategy && !meeting && presales && process.argv.includes("--baseline");
-const destination = serviceReview ? "output/r18/service/ui" : strategy ? "output/r18/presales/ui" : meeting ? "output/r17/presales/ui" : presales
+const destination = outcomes ? "output/r19/service/ui" : jointDiscovery ? "output/r19/sales/ui" : serviceReview ? "output/r18/service/ui" : strategy ? "output/r18/presales/ui" : meeting ? "output/r17/presales/ui" : presales
   ? "output/r16/presales/" + (baseline ? "baseline" : "candidate")
   : "output/r16/pipeline-ui";
 if (process.argv.includes("--attach") && !external)
@@ -211,8 +213,10 @@ async function serve() {
           fixtureDir,
           ...(presales ? ["--presales"] : []),
           ...(meeting ? ["--meeting"] : []),
+          ...(jointDiscovery ? ["--joint-discovery"] : []),
           ...(strategy ? ["--bid-strategy"] : []),
           ...(serviceReview ? ["--service-review"] : []),
+          ...(outcomes ? ["--outcomes"] : []),
         ],
         {
           cwd: root,
@@ -337,7 +341,7 @@ async function trial() {
     assert(dimensions[1] <= dimensions[0] + 1, name + " horizontal overflow");
   }
   if (presales || serviceReview) {
-    const { review } = serviceReview ? await import("./r18_service_review.mjs") : strategy ? await import("./r18_bid_strategy.mjs") : meeting ? await import("./r17_bid_meeting.mjs") : await import("./r16_presales_review.mjs");
+    const { review } = outcomes ? await import("./r19_outcomes.mjs") : jointDiscovery ? await import("./r19_sales_ui.mjs") : serviceReview ? await import("./r18_service_review.mjs") : strategy ? await import("./r18_bid_strategy.mjs") : meeting ? await import("./r17_bid_meeting.mjs") : await import("./r16_presales_review.mjs");
     await review({
       open,
       button,

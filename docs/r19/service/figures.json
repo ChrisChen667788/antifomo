@@ -1,0 +1,9 @@
+{
+  "seed": 2432,
+  "groups": 2500,
+  "pairs": 78535,
+  "scenarios": 7500,
+  "negative": 4734,
+  "no_positive_margin": 4729,
+  "sha256": "01492869785c6fde78a1db175daa92618466abc0ea1e7b8d7b59ae01a3b2d5e9"
+}
