@@ -18,6 +18,13 @@ const queues = {
   watch: "持续跟踪",
   closed: "已结束",
 };
+const lanes = {
+  app: "有软件交付线索",
+  combined: "设备中含软件",
+  equipment: "设备及配套服务",
+  subscription: "内容订阅",
+  pending: "需核实具体交付",
+};
 const kinds = {
   software: "软件与应用",
   mixed: "软硬件组合",
@@ -74,6 +81,7 @@ type Entry = {
   flags: Risk[];
 };
 type Row = Entry & {
+  lane?: keyof typeof lanes;
   title: string;
   package: string | null;
   signal_id: string;
@@ -82,6 +90,7 @@ type Row = Entry & {
   matches: { track: string; terms: string[]; reason: string }[];
 };
 type Screen = {
+  recheck?: { examined: number; available: number; found: number };
   checked_at: string;
   snapshot: string;
   rows: Row[];
@@ -126,10 +135,12 @@ export function TrackScreening(props: Props) {
       .slice(0, 6)
       .map((t) => t.id),
   );
+  const [missed, setMissed] = useState(false);
   const path =
     props.base +
     "?" +
-    new URLSearchParams(selected.map((id) => ["screen_track", id]));
+    new URLSearchParams(selected.map((id) => ["screen_track", id])) +
+    (missed ? "&missed=true" : "");
   return (
     <div className={styles.screen}>
       <header className="af-monitor-header">
@@ -162,6 +173,14 @@ export function TrackScreening(props: Props) {
           </label>
         ))}
       </fieldset>
+      <div className={styles.groups} role="group" aria-label="核读来源">
+        <button aria-pressed={!missed} onClick={() => setMissed(false)}>
+          订阅命中
+        </button>
+        <button aria-pressed={missed} onClick={() => setMissed(true)}>
+          查漏 · 未命中原文
+        </button>
+      </div>
       {selected.length ? (
         <Results {...props} key={path} path={path} />
       ) : (
@@ -183,8 +202,15 @@ function Results(props: Props & { path: string }) {
   const [risk, setRisk] = useState("");
   const [queue, setQueue] = useState("");
   const [active, setActive] = useState("");
+  const [purpose, setPurpose] = useState("");
   const scope = (data?.rows ?? []).filter(
     (r) =>
+      (!purpose ||
+        (purpose === "primary"
+          ? !["subscription", "equipment"].includes(r.lane ?? "")
+          : purpose === "secondary"
+            ? ["subscription", "equipment"].includes(r.lane ?? "")
+            : r.lane === purpose)) &&
       (!kind || r.kind === kind) &&
       (!risk ||
         (risk === "urgent"
@@ -209,6 +235,7 @@ function Results(props: Props & { path: string }) {
   const limited = data?.batches.filter((b) => b.state !== "covered");
   const reset = () => {
     setKind("");
+    setPurpose("");
     setRisk("");
     setQueue("");
     setActive("");
@@ -231,6 +258,13 @@ function Results(props: Props & { path: string }) {
     );
   return (
     <>
+      {data?.recheck && (
+        <p role="status">
+          批次中 {data.recheck.examined} 份未命中，仍可核对{" "}
+          {data.recheck.available} 份，发现 {data.recheck.found}{" "}
+          份软件交付线索。保留原地区与排除规则，查漏不会改变订阅。
+        </p>
+      )}
       <div className="af-monitor-header">
         {data ? (
           <details className={styles.scope}>
@@ -282,6 +316,20 @@ function Results(props: Props & { path: string }) {
           )}
           <div className={styles.filters}>
             <label>
+              软件核读
+              <select
+                className={fieldClass}
+                value={purpose}
+                onChange={(e) => setPurpose(e.target.value)}
+              >
+                <option value="">全部候选</option>
+                <option value="primary">先读 · 保留待核</option>
+                <option value="secondary">后读 · 设备与订阅</option>
+                <option value="combined">设备中含软件</option>
+                <option value="app">有软件交付线索</option>
+              </select>
+            </label>
+            <label>
               交付能力
               <select
                 className={fieldClass}
@@ -314,7 +362,7 @@ function Results(props: Props & { path: string }) {
                 ))}
               </select>
             </label>
-            {(kind || risk || queue) && (
+            {(kind || risk || queue || purpose) && (
               <button className={secondaryClass} onClick={reset}>
                 清空筛选
               </button>
@@ -452,6 +500,7 @@ function RecordView({
   toggle: () => void;
 }) {
   const reasons = [...row.flags, ...row.checks].map((k) => risks[k]);
+  const recheck = row.evidence.some((e) => e.code === "recheck");
   const examples = row.evidence.filter(
     (e, i) => row.evidence.findIndex((v) => v.offset === e.offset) === i,
   );
@@ -468,7 +517,8 @@ function RecordView({
             <strong>{row.title}</strong>
             <small>
               {row.package && "包 " + row.package + " · "}
-              {kinds[row.kind]} · {row.matches.length} 次命中
+              {kinds[row.kind]} · {row.matches.length}{" "}
+              {recheck ? "个批次复核" : "次命中"}
             </small>
           </span>
         </span>
@@ -483,6 +533,12 @@ function RecordView({
       </button>
       {expanded && (
         <div className={styles.detail}>
+          {row.lane && (
+            <p>
+              软件团队核读 · {lanes[row.lane]}
+              。以同一标包的交付要求为准，需另查资质和最新更正。
+            </p>
+          )}
           <div className={styles.evidence}>
             <div>
               <h4>标的与限制原文</h4>
@@ -497,7 +553,7 @@ function RecordView({
               ))}
             </div>
             <div>
-              <h4>订阅命中依据</h4>
+              <h4>{recheck ? "批次查漏依据" : "订阅命中依据"}</h4>
               {row.matches.map((entry, i) => (
                 <div key={i}>
                   <strong>

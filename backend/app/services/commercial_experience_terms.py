@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
+from app.services.commercial_experience_boundary import disclose, outside
 from app.services.commercial_experience_intent import plan
 from app.services.commercial_experience_request import method_focus
 from app.services.commercial_experience_tasks import task_terms
@@ -241,8 +242,10 @@ def requests_material(text: str) -> bool:
 
 def current_plan(query: str):
     text = re.sub(r"\s+", "", unicodedata.normalize("NFKC", query))
-    if requests_material(text):
+    if requests_material(text) or disclose(text):
         return ("source_required", "evidence", "经验库不提供客户原件或未脱敏资料。请由有权人员在对应项目档案中核验。"), query
+    if outside(text):
+        return ("no_match", "outside", "这是日常行政或设备支持问题，请转到对应的内部服务台。"), query
     branch, lexical = _classify(query, text)
     focus = method_focus(text)
     if (focus and branch and branch[:2] == ("clarify", "evidence")

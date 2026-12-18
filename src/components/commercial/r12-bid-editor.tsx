@@ -59,6 +59,14 @@ type Paragraph = {
   wording: string;
   criteria: string[];
   author: string;
+  redline_state?: "pending" | "accept" | "return" | "stale";
+  redlines?: {
+    at: string;
+    by: string;
+    reason: string;
+    review_reason?: string;
+    reviewer?: string;
+  }[];
 };
 export type Book = {
   package_key?: string;

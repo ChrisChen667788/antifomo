@@ -1,4 +1,5 @@
 "use client";
+import { BidStrategy } from "./bid-strategy";
 import { BidMeeting } from "./bid-meeting";
 import { BidFinalCheck } from "./bid-final-check";
 import { DemandSubmission } from "./demand-events";
@@ -501,6 +502,7 @@ function Editor({
               ["draft", "响应正文"],
               ["sign", "截标检查与签发"],
               ["meeting", "会审工作单"],
+              ["strategy", "推演与核查"],
             ].map(([id, title]) => (
               <button
                 type="button"
@@ -516,6 +518,17 @@ function Editor({
               </button>
             ))}
           </nav>
+          {page === "strategy" && (
+            <BidStrategy
+              project={props}
+              book={book}
+              bidId={bid.id}
+              url={url}
+              send={send}
+              busy={busy}
+              open={openAt}
+            />
+          )}
           {page === "meeting" && (
             <BidMeeting
               book={book}

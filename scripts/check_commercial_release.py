@@ -30,7 +30,9 @@ def source_digest():
     paths = set()
     for root, patterns in {
         "src": ("*.ts", "*.tsx", "*.css", "ai-software-track.json", "infrastructure-track.json", "customer-service-track.json"), "backend/app": ("*.py",), "backend/tests": ("*.py",),
-        "backend/alembic": ("*.py",), "scripts": ("*.py", "*.mjs", "r15*.json", "r16*.json"),
+        "backend/alembic": ("*.py",), "scripts": ("*.py", "*.mjs", "r15*.json", "r16*.json", "r18*.json"),
+        "docs/r18/search": ("holdout.tsv", "seal.json"),
+        "docs/r18/radar": ("labels.json", "recount.py"),
     }.items():
         for pattern in patterns:
             paths.update((ROOT / root).rglob(pattern))

@@ -24,8 +24,15 @@ export interface ExperienceGuide {
   source: string;
   prompt: string;
 }
-export interface RecallResult { source_guide?: ExperienceGuide | null; lookup_id?:string; route?:string; reason?:string; semantic_status?:string | null;
-  index_watermark?:string | null; clarify_key?:string | null; choice?: "matched" | "clarify" | "source_required" | "no_match"; guidance?: string; items: (MemoryDisplay & { content_digest?: string; revision?: number; id: string; content: string; kind: string; audience: string; source_refs: MemoryRef[]; retrieval_mode: string; lexical_overlap: number })[]; provider_status: Record<string, string>; evidence_class: string }
+export type MethodMode = "baseline" | "task" | "hybrid";
+export interface MethodEvidence {
+  topic: string;
+  section: string;
+  question: string;
+  tokens: string[];
+}
+export interface RecallResult { method_mode?: MethodMode; source_guide?: ExperienceGuide | null; lookup_id?:string; route?:string; reason?:string; semantic_status?:string | null;
+  index_watermark?:string | null; clarify_key?:string | null; choice?: "matched" | "clarify" | "source_required" | "no_match"; guidance?: string; items: (MemoryDisplay & { method_evidence?: MethodEvidence | null; content_digest?: string; revision?: number; id: string; content: string; kind: string; audience: string; source_refs: MemoryRef[]; retrieval_mode: string; lexical_overlap: number })[]; provider_status: Record<string, string>; evidence_class: string }
 export interface MemoryCandidate { idempotency_key: string; audience: MemoryRecord["audience"]; destination: MemoryRecord["destination"]; kind: "preference" | "working_context" | "lesson" | "procedure"; content: string; source_refs: MemoryRef[]; expires_at?: string }
 export type SkillVote = "useful" | "irrelevant" | "outdated" | "contradicted";
 export interface SkillEvent {
@@ -55,7 +62,7 @@ export interface MemoryApi {
   create(token: string, space: string, value: MemoryCandidate): Promise<MemoryRecord>;
   requestReview(token: string, space: string, memory: string): Promise<CommercialReview>;
   approve(token: string, space: string, memory: string, value: { review_id: string; expected_digest: string; expected_revision: number }): Promise<MemoryRecord>;
-  recall(token: string, space: string, value: { query: string; task_ref?:string; supplement_local?:boolean; clarify_answer?:"acceptance"|"submission"; limit: number; use_providers: boolean }): Promise<RecallResult>;
+  recall(token: string, space: string, value: { query: string; method_mode?: MethodMode; task_ref?:string; supplement_local?:boolean; clarify_answer?:"acceptance"|"submission"; limit: number; use_providers: boolean }): Promise<RecallResult>;
   revokedProjections(token: string, space: string, offset: number): Promise<{items: MemoryReceipt[]; next_offset: number | null}>;
   reconcileAbsent(token: string, space: string, memory: string, ref: string): Promise<MemoryReceipt>;
   receipt(token: string, space: string, memory: string): Promise<MemoryReceipt>;

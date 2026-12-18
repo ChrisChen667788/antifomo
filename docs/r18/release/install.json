@@ -1,0 +1,37 @@
+{
+  "mode": "install",
+  "archive_sha256": "7ec6ca82b6b7289172a8ecd9698af175f94ee43d99fb88e654eff723abfbac9e",
+  "scope": "isolated_engineering",
+  "independent_operator": false,
+  "release_approved": false,
+  "ok": true,
+  "durations_ms": {
+    "archive": 719.237,
+    "preflight": 156.041,
+    "empty_install": 9246.264,
+    "frontend_install": 13058.927
+  },
+  "stage": "complete",
+  "environment": {
+    "checks": {
+      "python_3_11": true,
+      "tool_soffice": true,
+      "tool_pdftotext": true,
+      "tool_pdffonts": true,
+      "tool_pdftoppm": true,
+      "tool_node": true,
+      "tool_npm": true,
+      "node_22": true,
+      "npm_lock": true,
+      "native_only": true,
+      "font_pair": true,
+      "locked_wheels": true
+    },
+    "missing_wheels": [],
+    "ok": true,
+    "build_digest": "34d7bc4a35690b96c4809de467b3bafba0794ead95fb091d444e647985e3f5ca",
+    "schema_revision": "20261213_0052",
+    "version": "2.218.2",
+    "file_count": 1814
+  }
+}

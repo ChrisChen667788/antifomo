@@ -142,6 +142,20 @@ def snapshot(oid: UUID, did: UUID, revision: int, purpose: Purpose, db: DB, acto
     return service.frozen_delivery(db, actor, oid, did, revision, purpose)
 
 
+@router.get("/{did}/review-delta")
+def review_delta(
+    oid: UUID, did: UUID, db: DB, actor: Actor,
+    previous: int = Query(ge=1), expected: int = Query(ge=2), summary_only: bool = False,
+):
+    from app.services.commercial_delivery_delta import review
+
+    from app.services.commercial_list_scope import project_list
+
+    with project_list(db, actor, oid) as window:
+        window.watch(did, expected)
+        return review(db, actor, window.opp, did, previous, expected, summary_only=summary_only)
+
+
 @router.get("/{did}/revisions")
 def revisions(oid: UUID, did: UUID, db: DB, actor: Actor):
     opp = _opportunity(db, actor, oid)

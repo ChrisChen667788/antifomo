@@ -11,7 +11,7 @@ import hashlib
 import json
 import re
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from typing import Any, Protocol
 from urllib.parse import quote
@@ -30,6 +30,7 @@ from app.services.commercial_experience_rank import GUIDANCE, rank_experience
 from app.services.commercial_experience_terms import current_plan as plan_experience
 from app.services.commercial_authority_guard import hold_for_review
 from app.services.commercial_experience_guidance import source_guide
+from app.services import commercial_experience_match as methods
 from app.services import commercial_skill_search as search
 from app.services.commercial_skill_view import promise_conflict
 from app.services import commercial_connector_health as health
@@ -278,7 +279,8 @@ class CommercialMemoryService:
     def recall(self, db: Session, *, scope: MemoryScope, principal: Principal, query: str,
                limit: int = 8, use_providers: bool = False, destinations: set[str] | None = None,
                audiences: set[str] | None = None, task_stage: str | None = None,
-               supplement_local: bool = False, clarify_answer: str | None = None) -> MemoryRecallResult:
+               supplement_local: bool = False, clarify_answer: str | None = None,
+               method_mode: str = "baseline") -> MemoryRecallResult:
         self._authorize(db, scope, principal)
         if not query.strip() or len(query) > 2000 or not 1 <= limit <= 50:
             raise MemoryBoundaryError("invalid_recall_query")
@@ -286,6 +288,15 @@ class CommercialMemoryService:
         audiences = {"personal", "project"} if audiences is None else audiences
         if not destinations <= {"local", "memmy", "memos"} or not audiences <= {"personal", "project"}:
             raise MemoryBoundaryError("invalid_recall_partition")
+        guided = method_mode != "baseline"
+        if method_mode not in {"baseline", "task", "hybrid"} or (
+            guided and (use_providers or supplement_local or clarify_answer)
+        ) or (method_mode == "hybrid" and not scope.project_id):
+            raise HTTPException(422, "岗位匹配只使用本地已审方法，向量复核限当前项目且须单独请求。")
+        if guided:
+            # Narrow, never expand, the caller's authorised partition.
+            destinations = destinations & {"local"}
+            audiences = audiences & {"project"}
         guide = source_guide(query)
         branch, lexical_query = plan_experience(query)
         if not branch and (hold := hold_for_review(query)):
@@ -296,10 +307,17 @@ class CommercialMemoryService:
                 key, choice = clarify_answer, "source_required"
                 guidance = ("先查本包提交形式、补遗与盖章要求。" if key == "submission"
                             else "先查已签范围、尚未验收的条件与复验记录。")
-            return MemoryRecallResult(source_guide=guide, items=[], choice=choice, route=key,
+            return MemoryRecallResult(method_mode=method_mode, source_guide=guide, items=[], choice=choice, route=key,
                                       reason="concrete_fact" if choice=="source_required" and key=="evidence" else "different_decisions",
                                       clarify_key=key if choice=="clarify" else None, guidance=guidance)
+        if guided and not methods.profile(query):
+            return MemoryRecallResult(method_mode=method_mode, source_guide=guide, items=[], choice="clarify",
+                                      route="clarify", reason="task_unclear", clarify_key="work",
+                                      guidance="请同时写出业务对象和要做的动作，例如核对哪个标包的授权范围。")
         scan = ApprovalScan() if use_providers or supplement_local else ApprovalScan.local(lexical_query, task_stage)
+        if guided:
+            # A method may share a task but no literal words with the request.
+            scan.word = None
         allowed = list(approved_records(self, db, scope, principal, destinations, audiences, scan=scan))
         provider_ranks: dict[UUID, int] = {}
         provider_status: dict[str, str] = {}
@@ -349,13 +367,35 @@ class CommercialMemoryService:
         eligible, overlap, choice = rank_experience(lexical_query, allowed, provider_ranks, role=role, stage=task_stage)
         blocked = {r.id for r in eligible if search.blocked(query,r)}
         eligible = [r for r in eligible if r.id not in blocked]
+        reasons = {}
+        if guided and choice != "source_required":
+            # Keep existing ambiguity/stop checks even when a second channel is available.
+            if eligible and (question := search.clarify_between(query, eligible)):
+                return MemoryRecallResult(method_mode=method_mode, source_guide=guide, items=[], choice="clarify",
+                                          route="clarify", reason="similar_methods", guidance=question, clarify_key="condition")
+            if not blocked or eligible:
+                candidates = (r for r in allowed if r.id not in blocked and not search.blocked(query, r)
+                              and not promise_conflict(r))
+                eligible, reasons = methods.recommend(query, candidates, eligible)
+                choice = "matched" if eligible else "no_match"
         if blocked and not eligible:
-            return MemoryRecallResult(source_guide=guide, items=[], provider_status=provider_status, choice="clarify", route="handover", reason="stop_condition",
+            return MemoryRecallResult(method_mode=method_mode, source_guide=guide, items=[], provider_status=provider_status, choice="clarify", route="handover", reason="stop_condition",
                                       guidance="已触发暂停条件。先补齐授权、输入或证明，再交本项目负责人核实。")
         if question := search.clarify_between(query,eligible):
-            return MemoryRecallResult(source_guide=guide, items=[], provider_status=provider_status, choice="clarify", route="clarify", reason="similar_methods",
+            return MemoryRecallResult(method_mode=method_mode, source_guide=guide, items=[], provider_status=provider_status, choice="clarify", route="clarify", reason="similar_methods",
                                       guidance=question, clarify_key="condition")
         semantic_status, marker = None, None
+        if method_mode == "hybrid" and eligible:
+            # One optional offline BGE vote inside the corroborated pool only.
+            # Broader/unknown hits are never imported. Keep native order on failure.
+            topic = reasons[eligible[0].id].topic
+            pool = [row for row in eligible[:3] if reasons[row.id].topic == topic]
+            hit, semantic_status, marker = search.supplement(scope, query, pool)
+            if semantic_status == "matched":
+                if hit not in {r.id for r in pool}:
+                    semantic_status, marker = "condition_mismatch", None
+                else:
+                    eligible = methods.combine(eligible, hit)
         if supplement_local and not eligible and allowed:
             original = {r.id:r.content_digest for r in allowed}
             match, semantic_status, marker = search.supplement(scope,query,allowed)
@@ -370,7 +410,22 @@ class CommercialMemoryService:
                 else:
                     semantic_status = "source_changed"
                     marker = None
-        if eligible and scan.requires_recheck:
+        if guided and eligible:
+            pins = {row.id: (row.content_digest, row.revision) for row in eligible[:limit]}
+            db.expire_all()
+            self._authorize(db, scope, principal)
+            checked = {r.id: r for r in approved_records(
+                self, db, scope, principal, destinations, audiences,
+                {uid: pin[0] for uid, pin in pins.items()}
+            ) if r.id in pins and (r.content_digest, r.revision) == pins[r.id]}
+            # A changed candidate may alter the winning method or the ambiguity
+            # decision. Withhold this result rather than silently substituting.
+            if len(checked) != len(pins):
+                return MemoryRecallResult(method_mode=method_mode, items=[], choice="no_match",
+                                          reason="source_changed", route="no_match",
+                                          guidance="方法或权限已变化，请刷新后重新核对。")
+            eligible = [checked[uid] for uid in pins]
+        elif eligible and scan.requires_recheck:
             eligible = scan.revalidate(self, db, scope, principal, destinations, audiences, eligible[:limit])
             if not eligible:
                 choice = "no_match"
@@ -378,14 +433,15 @@ class CommercialMemoryService:
                     semantic_status, marker = "source_changed", None
         first = eligible[0] if eligible else None
         route = ("local_bge" if semantic_status=="matched" else "local") if first else choice
-        return MemoryRecallResult(source_guide=guide, route=route, reason="verified_method" if first else "insufficient_evidence",
+        return MemoryRecallResult(method_mode=method_mode, source_guide=guide, route=route, reason="verified_method" if first else "insufficient_evidence",
            source_ref=first.source_refs[0] if first and first.source_refs else None,
            card_revision=first.revision if first else None,
            semantic_status=semantic_status, index_watermark=marker, items=[MemoryRecallItem(
+            method_evidence=asdict(reasons[r.id]) if r.id in reasons else None,
             id=r.id, content=r.content, content_digest=r.content_digest, revision=r.revision, kind=r.kind,
             display_ttl_ms=ttl_ms(r.expires_at), skill_fields=skill_fields(r.kind, r.content) or None,
             audience=r.audience, source_refs=r.source_refs,
-            retrieval_mode="provider_ranked" if r.id in provider_ranks else "local_lexical", lexical_overlap=overlap[r.id],
+            retrieval_mode="provider_ranked" if r.id in provider_ranks else "local_lexical", lexical_overlap=overlap.get(r.id, 0.0),
         ) for r in eligible[:limit]], provider_status=provider_status, choice=choice, guidance=GUIDANCE[choice])
 
     def publish(self, db: Session, *, scope: MemoryScope, principal: Principal, memory_id: UUID) -> CommercialMemoryReceipt:

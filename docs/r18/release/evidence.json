@@ -1,0 +1,11 @@
+{
+  "increments": 50,
+  "native_compared": true,
+  "browser_checks": 21,
+  "graphs": 4096,
+  "domestic_distinct_documents": 303,
+  "search_default_switch_passed": false,
+  "backend": 1595,
+  "frontend": 438,
+  "archive_sha256": "7ec6ca82b6b7289172a8ecd9698af175f94ee43d99fb88e654eff723abfbac9e"
+}

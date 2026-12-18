@@ -10,6 +10,7 @@ import {
 import { AuthBoundary, useCommercialAction } from "./use-commercial-action";
 import { buttonClass, Notice, secondaryClass, WorkStatus } from "./ui";
 import { useCommercialRedesign } from "./workbench-edition";
+import { ReadStatus } from "./r18-coordination";
 import { ResponseTiming } from "./r17-dispatch";
 import { ContractClock, NextVisit } from "./fulfillment-record";
 import styles from "./fulfillment-record.module.css";
@@ -57,6 +58,9 @@ export function CaseClock({
 const filters = {
   mine: "我的未结工单",
   team: "团队未结",
+  coordination: "待我协办",
+  escalate: "协办超期",
+  redo: "待我重派",
   overdue: "已超期",
   response_due: "团队待首响",
   first_hour: "首响一小时内到期或已过期",
@@ -132,7 +136,10 @@ export function ServiceQueue({ token, space, userId, onOpen, ...auth }: Props) {
     scope,
     candidate,
   ]);
-  const rows = items.filter(({ data, clocks }) => {
+  const rows = items.filter(({ data, clocks, coordination: c }) => {
+    if (filter === "coordination") return c?.state === "request" && c.assigned_to_me;
+    if (filter === "escalate") return c?.overdue;
+    if (filter === "redo") return data.owner_id === userId && (c?.state === "return" || c?.state === "stale");
     if (filter === "visit_due")
       return data.r7_followup?.status === "pending";
     if (filter === "first_hour")
@@ -184,6 +191,9 @@ export function ServiceQueue({ token, space, userId, onOpen, ...auth }: Props) {
           刷新工单
         </button>
       </div>
+      {["coordination","escalate","redo"].includes(filter) && (
+        <p className="cu-state-line">按查询时点核对内部协办。点击工单标题查看原请求，协办期限独立于合同计时。</p>
+      )}
       {["first_hour", "response_due", "visit_due"].includes(filter) && (
         <p className="cu-state-line">
           {filter === "visit_due"
@@ -254,6 +264,7 @@ export function ServiceQueue({ token, space, userId, onOpen, ...auth }: Props) {
                 </td>
                 <td data-label="处理状态">
                   {caseStates[row.data.state] ?? "状态待核"}
+                  <ReadStatus value={row.coordination} />
                 </td>
                 <td data-label="合同计时">
                   <ContractClock {...row} />
@@ -287,6 +298,7 @@ export function ServiceQueue({ token, space, userId, onOpen, ...auth }: Props) {
               clocks,
               opportunity_id,
               opportunity_title,
+              coordination,
             }) => (
               <li key={id} data-selected={selected === id}>
                 <div className="cu-case-object">
@@ -311,6 +323,7 @@ export function ServiceQueue({ token, space, userId, onOpen, ...auth }: Props) {
                   >
                     {caseStates[data.state] ?? "状态待核"}
                   </WorkStatus>
+                  <ReadStatus value={coordination} />
                   <p>
                     处理 {serviceDuration(clocks.work_minutes)} · 等待{" "}
                     {serviceDuration(clocks.waiting_minutes)}

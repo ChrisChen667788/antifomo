@@ -1,0 +1,29 @@
+{
+  "expected_sha256": "f11c3b6ef94510a4d4f8d55c943135f2d365839c4d79215aeef2c2c4fd7304d2",
+  "rows": 40,
+  "arms": [
+    "baseline",
+    "task"
+  ],
+  "default": "baseline",
+  "criteria": "task top1 > baseline, zero positive-to-wrong or lost, zero negative recommendations; never switch automatically",
+  "sha256": {
+    "backend/app/services/commercial_experience_boundary.py": "b4d282154a9366fe2c998481803448f8c3958468fe218c1d3d169c8a7fffbe4d",
+    "backend/app/services/commercial_experience_guidance.py": "16a5f14ae93ed5c26f2c5234dcaeb0e14fbcc2c2cff1b1f38e5ad696e0049634",
+    "backend/app/services/commercial_experience_intent.py": "c7440336b8a0202cd28cba09ce757b5e57dcf83216810567a8241162e4c96f05",
+    "backend/app/services/commercial_experience_match.py": "5b9cb32f03d5e35ccffe528bfb825cd7a766fbe828b3046f74ca80eb6b9ead17",
+    "backend/app/services/commercial_experience_rank.py": "2b0bf34f8eec608ceafa36e219ed507b5308bdea45bbef9ccbadbde4381b251c",
+    "backend/app/services/commercial_experience_request.py": "309a9ca8e9c689013c9620e0f6775b602b0b74c95185057a4e0c4303f93524be",
+    "backend/app/services/commercial_experience_tasks.py": "68d2259e970756505aee4bcb8fd41021f0aa35e3219cf2a8b835b474ffd5fac1",
+    "backend/app/services/commercial_experience_terms.py": "02769e819a3dfae546f16e21b3be6fe685ef49ae6ba1ed04df8d592707ee2865",
+    "backend/app/services/commercial_memory.py": "c40915d34580ef45713b8dce8ff799aa8adc772738769a37a0922a41a97b91b1",
+    "backend/app/services/commercial_skill_search.py": "ebc0764f5b781e7636812323370f3e8080e6e86df36e65191b36931b53b61d82",
+    "backend/app/services/commercial_skill_view.py": "0a3b67d1bc48352591cdbdd92ac66fdf59d3f58f36ac59a1f87197e349d2c55a",
+    "backend/app/services/commercial_authority_guard.py": "0e1c21f4e5a599655feeb6151574e54aec425968e1d12b100493368621d3ad20",
+    "backend/app/schemas/commercial_memory.py": "c6599c7ff5c16052f5e96f826f207b876185b656d84a27283368b3822acbc7ca",
+    "docs/r15/memos/cycle.json": "1beeceb9908682f969f4597bc442ed1b0c3e488a4a7b0d888da94430f9ea3462",
+    "docs/r17/memory/questions.tsv": "cf453e9d97ef8d175676f60a40ac73348c4aff135cbf9fcbd7df452bb523f3dc",
+    "scripts/r18_search.py": "08348c12efa2b88cd146deea78cbd6f06e5d16acf8d5b4e020f0147093bf1012",
+    "scripts/r17_transfer.py": "de02ce5f805f98ca64578d62747087a4cdb6811c8b6818f64a29e40315d90b79"
+  }
+}

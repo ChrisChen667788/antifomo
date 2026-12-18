@@ -35,6 +35,7 @@ type Basis = {
 };
 type Card = ProjectRecord<{
   state: "pending" | "supported" | "needs_review";
+  bid_focus?: { role: "sales" | "sa" | "delivery" };
   objection?: string;
   unresolved?: string;
   entry_id?: string;
@@ -202,7 +203,12 @@ function Objections(props: ProjectProps) {
       {c.data.basis ? (
         <>
           <p>
-            有据可答 · {c.data.basis.subject} · {c.data.basis.product_version}
+            {c.data.bid_focus
+              ? { sales: "销售", sa: "售前", delivery: "交付" }[
+                  c.data.bid_focus.role
+                ] + "待核问题"
+              : "有据可答"}{" "}
+            · {c.data.basis.subject} · {c.data.basis.product_version}
           </p>
           <blockquote className="my-2 border-l-2 pl-2">
             {c.data.basis.body}
@@ -234,10 +240,25 @@ function Objections(props: ProjectProps) {
             : "仍需查证竞品事实。"}
         </p>
       )}
-      {c.data.objection && <DemandSubmission props={props} kind="competitor_objection" id={c.id} revision={c.revision} />}
+      {c.data.objection && (
+        <DemandSubmission
+          props={props}
+          kind="competitor_objection"
+          id={c.id}
+          revision={c.revision}
+        />
+      )}
       {c.data.unresolved && <p>待核 · {c.data.unresolved}</p>}
-      {canReview(space.role) && c.data.objection && <ProductVerification key={c.revision} {...props}
-        origin="competitor_objection" sourceId={c.id} revision={c.revision} question={c.data.unresolved||c.data.objection}/>}
+      {canReview(space.role) && c.data.objection && (
+        <ProductVerification
+          key={c.revision}
+          {...props}
+          origin="competitor_objection"
+          sourceId={c.id}
+          revision={c.revision}
+          question={c.data.unresolved || c.data.objection}
+        />
+      )}
       {canReview(space.role) && (
         <button
           className={secondaryClass}
@@ -254,7 +275,14 @@ function Objections(props: ProjectProps) {
   return (
     <Panel title="客户竞品异议">
       <Notice error={error} message={message} />
-      <button className={secondaryClass} disabled={busy} onClick={() => { reload(); void props.onRecheckSources?.(); }}>
+      <button
+        className={secondaryClass}
+        disabled={busy}
+        onClick={() => {
+          reload();
+          void props.onRecheckSources?.();
+        }}
+      >
         重新核对依据
       </button>
       {modern && (

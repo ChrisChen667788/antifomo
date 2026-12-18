@@ -12,22 +12,18 @@ from fastapi import HTTPException
 from app.services import commercial_intelligence as intel
 from app.services import commercial_track_subscriptions as tracks
 from app.services.commercial_identity import require_role
-from app.services.commercial_r10_packages import LOT, key
+from app.services.commercial_track_scope import lot_lines
 from app.services.commercial_runtime import digest
 from app.services.commercial_track_candidates import BEIJING, EQUIPMENT, NEGATED_EQUIPMENT, _moment, canonical_notice_url
 from app.services.commercial_track_status import reconcile
+from app.services.commercial_track_rescue import recover
 
-# The signal may repeat the title or describe multiple lots. Only explicit
-# acquisition or implementation lines are evidence of an actual deliverable.
-SCOPE = re.compile(
-    r"^(?:[一二三四五六七八九十\d.、（）() ]+)?(?:采购标的|标的名称|采购内容|采购范围|采购需要|采购需求|"
-    r"采购品目|项目内容|服务内容|建设内容|实施要求|实施范围|技术要求|交付要求|产品名称|需求说明)\s*[：:]\s*(.+)"
-)
 SOLUTION = re.compile(
     r"软件|知识库|知识中台|知识问答|大模型应用|智能体应用|大模型平台|智能体平台|智能客服|智能坐席|"
     r"坐席辅助|智能导办|智能外呼|会话质检|文档解析|数据治理|数字档案|(?:平台|系统)(?:开发|建设|改造|升级)|"
     r"应用开发|数据中台|管理系统|检索增强生成|语义检索|智能审校|智能助手|智能工单|知识助手|"
-    r"智能咨询|文档智能|智能审查|智能填报|行业大模型"
+    r"智能咨询|文档智能|智能审查|智能填报|行业大模型|模型部署|大模型能力|推理服务框架|"
+    r"知识图谱|高质量数据集|模型调用|服务平台|虚拟仿真|分系统升级|国产化适配|应用系统|AI分析决策"
 )
 INTEGRATION = re.compile(r"系统集成|设备集成|集成服务|安装调试")
 NEGATIVE = re.compile(
@@ -35,43 +31,12 @@ NEGATIVE = re.compile(
 )
 AUTHORITY = re.compile(r"原厂授权|制造商授权|经销授权|厂商授权|厂家授权|生产商授权")
 NO_AUTHORITY = re.compile(r"(?:无须|无需|不需|不要求|不用)(?:出具|提供|提交)?" + "(?:" + AUTHORITY.pattern + ")")
-BUNDLE = re.compile(r"不得(?:拆分|分包|拆包|分项)|整包(?:投标|响应|报价)|不接受(?:拆分|拆包|分项)")
-FORBID_JOINT = re.compile(r"(?:不接受|不允许|禁止|不得)(?:以)?联合体|联合体(?:投标)?[：:]\s*否")
-LOT_LABEL = re.compile(r"^(?:采购包|合同包|分包|包件)\s*([A-Za-z0-9]+)(?=[(（:：\s]|$)")
-
-
-def _lot_lines(spans, revision, package):
-    """Keep same-revision evidence, with shared restrictions but no cross-lot claims."""
-    current = None
-    shared, own, headings = [], [], set()
-    for span in spans:
-        if span.get("revision_id") != revision:
-            continue
-        cursor = 0
-        for line in span["text"].splitlines(keepends=True):
-            text = line.strip()
-            origin = cursor + len(line) - len(line.lstrip())
-            cursor += len(line)
-            if not text:
-                continue
-            heading = LOT.match(text) or LOT_LABEL.match(text)
-            if heading:
-                current = key(next(group for group in heading.groups() if group))
-                headings.add(current)
-                rest = text[heading.end():].lstrip(" ：:")
-                origin += len(text) - len(rest)
-                text = rest
-            if current is None:
-                shared.append((span, text, origin))
-            elif current == key(package):
-                own.append((span, text, origin))
-    if headings and key(package) not in headings:
-        return [], [], True
-    return (own if headings else shared), (shared + own), False
+BUNDLE = re.compile(r"不得(?:拆分|分包|拆包|分项|仅对包内)|整包(?:投标|响应|报价)|整个包进行响应|不接受(?:拆分|拆包|分项)")
+FORBID_JOINT = re.compile(r"(?:不接受|不允许|禁止|不得)(?:以)?[\s）)]*联合体|联合体(?:投标)?[：:]\s*否")
 
 
 def _cite(line, part, match=None):
-    span, text, origin = line
+    span, text, origin = line[:3]
     start = max(0, match.start() - 55) if match and match.end() > 180 else 0
     pos = origin + start
     excerpt = text[start:start + 180]
@@ -84,16 +49,15 @@ def _blank(match):
 
 
 def inspect_lot(signal, package):
-    scope, rules, ambiguous = _lot_lines(signal["spans"], signal["revision_id"], package)
+    scope, rules, ambiguous = lot_lines(signal["spans"], signal["revision_id"], package)
     evidence = {}
     components = set()
     for line in scope:
-        match = SCOPE.match(line[1])
-        if not match:
+        if line.subject_start is None:
             continue
-        subject = match[1]
+        subject = line.text[line.subject_start:]
         # Blanking preserves offsets when a negation precedes a positive clause.
-        positive = " " * match.start(1) + NEGATIVE.sub(_blank, subject)
+        positive = " " * line.subject_start + NEGATIVE.sub(_blank, subject)
         equipment = NEGATED_EQUIPMENT.sub(_blank, positive)
         equipment = re.sub(r"(?:服务器|设备)(?:运维|维护|维保|巡检|运行环境)", _blank, equipment)
         for code, pattern in (("content", CONTENT), ("implementation", IMPLEMENT)):
@@ -120,13 +84,25 @@ def inspect_lot(signal, package):
         kind = "integration"
     else:
         kind = "unknown"
-    return dict(kind=kind, ambiguous=ambiguous, evidence=list(evidence.values()),
+    # A second pass for software teams. No notices are deleted. A mixed lot
+    # with an explicit product stays in scope even if the header says equipment.
+    lane = "pending"
+    if "content" in evidence and "implementation" not in evidence:
+        lane = "subscription"
+    elif kind in {"software", "mixed"}:
+        lane = "combined" if kind == "mixed" else "app"
+    elif kind == "hardware" and ("integration" in components or any(
+        len(set(DEVICE.findall(line.text))) >= 3 for line in scope if line.subject_start is not None
+    )):
+        lane = "equipment"
+    return dict(kind=kind, lane=lane, ambiguous=ambiguous, evidence=list(evidence.values()),
                 checks=[k for k in ("bundle", "authorization", "no_joint") if k in evidence])
 
 # A title that mentions AI is weak evidence. A database subscription can
 # co-exist with software delivery; it is only a diversion when sold alone.
+DEVICE = re.compile(r"交换机|服务器|机柜|分配器|切换台|摄像机|录音机|话筒|调音台|显示器|电源|监看屏|设备")
 CONTENT = re.compile(r"期刊|电子书|文献|学术资源|图书|科研数据库|外文数据库|电子资源")
-LICENSE = re.compile(r"采购|订阅|续订|续购|租用|访问权|使用权|购买")
+LICENSE = re.compile(r"采购|订阅|订购|续订|续购|租用|访问权|使用权|购买")
 IMPLEMENT = re.compile(r"开发|改造|平台建设|系统建设|实施服务|定制|软件部署|新建|软件许可|平台搭建")
 
 
@@ -220,6 +196,10 @@ def _row(binding, signal, copies, now):
     sid, revision, package, stage = binding
     lot = inspect_lot(signal, package)
     flags = review_flags(lot, [loc for _, item in copies for loc in item.get("term_locations", [])])
+    proof = copies[0][1].get("recheck")
+    if proof:
+        lot["evidence"].insert(0, dict(code="recheck", quote=proof["term"], offset=proof["offset"],
+                                       span_id=proof["span_id"], revision_id=revision))
     dispositions = {item["disposition"] for _, item in copies}
     deadlines = {item.get("deadline") for _, item in copies}
     deadline = next(iter(deadlines)) if len(deadlines) == 1 else None
@@ -236,17 +216,21 @@ def _row(binding, signal, copies, now):
     )
 
 
-def shortlist(db, actor, sid, selected, confirm=None):
+def shortlist(db, actor, sid, selected, confirm=None, *, missed=False):
     """Rebuild the shortlist at read and export time. No pull or workflow state change."""
     require_role(db, sid, actor, "reviewer" if confirm else "viewer")
     if not 1 <= len(selected) <= 6 or len(set(selected)) != len(selected):
         raise HTTPException(422, "请选择 1 至 6 个不重复的订阅")
     batches, items, skipped = [], [], Counter()
+    allowed = []
     for tid in sorted(selected):
         state, run = _latest(db, actor, sid, tid)
         batches.append(dict(track=str(tid), state=state, run_id=run["id"] if run else None,
                             started_at=run["created_at"].isoformat() if run else None))
         if not run:
+            continue
+        if missed:
+            allowed.append((str(tid), run))
             continue
         for item in run["candidates"]:
             if not item.get("signal_id") or item.get("evidence", {}).get("level") != "source":
@@ -255,6 +239,9 @@ def shortlist(db, actor, sid, selected, confirm=None):
             items.append((str(tid), item))
         if len(items) > 200:
             raise HTTPException(422, "候选超过 200 条，请缩小订阅范围")
+    if missed:
+        items, examined = recover(db, actor, sid, allowed, datetime.now(UTC).isoformat())
+        skipped["unavailable"] += examined["examined"] - examined["available"]
     ids = {UUID(item["signal_id"]) for _, item in items}
     signals = {signal["id"]: signal for signal in intel.list_signals(
         db, actor, sid, matching_ids=ids, limit=None, group_duplicates=False
@@ -272,6 +259,8 @@ def shortlist(db, actor, sid, selected, confirm=None):
     rows.sort(key=lambda row: (QUEUE.index(row["queue"]), row["deadline"] or "9999", row["ref"]))
     result = dict(rows=rows, batches=batches, skipped=dict(skipped),
                   merged=sum(len(group) - 1 for group in groups.values()))
+    if missed:
+        result["recheck"] = examined
     token = digest(result)
     if confirm:
         if token != confirm:

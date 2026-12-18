@@ -51,7 +51,15 @@ class MemoryCandidateCreate(BaseModel):
         return self
 
 
+class MethodEvidence(BaseModel):
+    topic: str
+    section: str
+    question: str
+    tokens: list[str]
+
+
 class MemoryRecallItem(BaseModel):
+    method_evidence: MethodEvidence | None = None
     display_ttl_ms: int = Field(ge=0, le=30_000)
     skill_fields: dict[str, str] | None = None
     id: UUID
@@ -77,6 +85,7 @@ class ExperienceGuide(BaseModel):
 
 
 class MemoryRecallResult(BaseModel):
+    method_mode: Literal["baseline", "task", "hybrid"] = "baseline"
     source_guide: ExperienceGuide | None = None
     lookup_id: UUID | None = None
     route: str = "local"
@@ -94,6 +103,7 @@ class MemoryRecallResult(BaseModel):
 
 
 class MemoryRecallRequest(BaseModel):
+    method_mode: Literal["baseline", "task", "hybrid"] = "baseline"
     model_config = ConfigDict(extra="forbid")
     task_ref: str | None = Field(default=None, min_length=1, max_length=120, pattern=r"\S")
     query: str = Field(min_length=1, max_length=2000)

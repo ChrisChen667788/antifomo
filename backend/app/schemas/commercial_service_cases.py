@@ -234,3 +234,24 @@ class CrmSync(Write):
     action: Literal["propose", "approve", "send", "reconcile", "cancel"]
     note: Text
     field: Literal["case_status"] = "case_status"
+
+
+class Coordination(Write):
+    action: Literal["request", "confirm", "return", "withdraw"]
+    note: Annotated[str, Field(min_length=1, max_length=600)]
+    receiver_id: UUID | None = None
+    due_at: AwareDatetime | None = None
+    request_revision: int | None = Field(default=None, ge=2)
+    focus: Literal["triage", "contract", "retest", "visit"] | None = None
+
+    @model_validator(mode="after")
+    def check_context(self):
+        fields = (self.receiver_id, self.due_at, self.focus)
+        if not self.note.strip():
+            raise ValueError("请写明协办事项或处理意见")
+        if self.action == "request":
+            if self.request_revision is not None or None in fields:
+                raise ValueError("请指定协办人、核对事项和回复期限")
+        elif self.request_revision is None or any(v is not None for v in fields):
+            raise ValueError("请核对原请求版本，回复时不能更换协办人或期限")
+        return self

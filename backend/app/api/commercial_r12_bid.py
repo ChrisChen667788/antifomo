@@ -132,6 +132,32 @@ class Remove(Command):
     target: UUID
 
 
+class Effort(StrictModel):
+    row_id: UUID
+    minutes: int = Field(strict=True, ge=1, le=480)
+
+
+class Scenario(Command):
+    action: Literal["simulate_bid"]
+    budget: int = Field(strict=True, ge=1, le=2880)
+    reserve: int = Field(strict=True, ge=0, le=2880)
+    effort: list[Effort] = Field(default_factory=list, max_length=300)
+
+
+class ReviseSection(Command):
+    action: Literal["revise_section"]
+    target: UUID
+    wording: Text
+    reason: Text
+
+
+class ReviewSection(Command):
+    action: Literal["review_section"]
+    target: UUID
+    decision: Literal["accept", "return"]
+    reason: Text
+
+
 class Sign(Command):
     action: Literal["sign"]
     expected_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
@@ -160,6 +186,9 @@ Action = Annotated[
     | Paragraph
     | Order
     | Remove
+    | Scenario
+    | ReviseSection
+    | ReviewSection
     | Sign
     | Recall
     | Restart,
@@ -170,10 +199,19 @@ Action = Annotated[
 @router.get("")
 def read(
     oid: UUID, bid_id: UUID, db: DB, actor: Actor, recovery: bool = False,
-    brief: Literal["timing", "handoff"] | None = None, receipt_id: UUID | None = None,
+    brief: Literal["timing", "handoff", "strategy", "compete"] | None = None,
+    receipt_id: UUID | None = None, criterion_id: UUID | None = None,
 ):
     if (brief and recovery) or (brief == "handoff") != (receipt_id is not None):
         raise HTTPException(422, "请指定一种核对方式，仅交接核对需要签发回执。")
+    if (brief == "compete") != (criterion_id is not None):
+        raise HTTPException(422, "仅竞品核对需要指定本包验收子项。")
+    if brief == "strategy":
+        from app.services.commercial_bid_strategy import read as strategy
+        return strategy(db, actor, oid, bid_id)
+    if brief == "compete":
+        from app.services.commercial_bid_compete import candidates
+        return candidates(db, actor, oid, bid_id, criterion_id)
     if brief == "timing":
         return meeting.timing(db, actor, oid, bid_id)
     if brief == "handoff":
@@ -185,6 +223,9 @@ def read(
 
 @router.post("")
 def act(oid: UUID, bid_id: UUID, command: Action, db: DB, actor: Actor):
+    if command.action == "simulate_bid":
+        from app.services.commercial_bid_strategy import read as strategy
+        return strategy(db, actor, oid, bid_id, command)
     try:
         return book.act(db, actor, oid, bid_id, command)
     except HTTPException as exc:

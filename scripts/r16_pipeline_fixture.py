@@ -39,9 +39,44 @@ def main(directory, presales=False):
             return client.request(method, path, headers=headers[actor], json=body)
 
         team = req, ids
+        if "--bid-strategy" in sys.argv:
+            from r18_proposal_fixture import scenario, claim
+            offer = scenario(team)
+            claim(offer)
+            claim(offer, "受限环境补充说明", "不支持离线检索。")
+            write_private_json(directory / "pipeline.json", {
+                "project": offer["deal"]["id"], "bid": offer["url"].split("/")[-1],
+                "target": offer["targets"][1],
+            })
+            return
         with SessionLocal() as db:
             call, _, path, body, _ = seed_service_basis(team,db.get_bind())
             case = call("editor","POST",path,body)
+        if "--service-review" in sys.argv:
+            root = path.replace("/service-cases", "/delivery-projects")
+            project = call("editor", "GET", root)["items"][0]
+            url = root + "/" + body["delivery_id"]
+
+            def write(actor, suffix, key, **change):
+                return call(actor, "POST", url + suffix, {
+                    "expected_revision": project["revision"], "idempotency_key": key, **change,
+                })
+
+            project = write("editor", "/handoffs", "second", title="复测",
+                            source=project["data"]["items"][0]["source"],
+                            deliverable="复测记录", acceptance_criteria="回执抽验", owner_id=ids["admin"])
+            second = project["data"]["items"][-1]["id"]
+            project = write("admin", "/handoffs/" + second + "/review", "accept2",
+                            decision="accept", reason="确认复测")
+            for i, item in enumerate(project["data"]["items"]):
+                project = write("editor", "/changes", "extra-" + str(i), item_id=item["id"],
+                                field="deliverable", new_value=["补充模拟环境", "增加抽验轮次"][i],
+                                impact="增加复测", dependencies=["测试账号", "模拟环境"][i],
+                                effort_days=i+1, delay_days=i+2, additional_cost=2500*(i+1),
+                                acceptance_impact="保留双轮回执")
+            write_private_json(directory / "pipeline.json",
+                               {"project":case["opportunity_id"], "case":case["id"], "revision": project["revision"]})
+            return
         a,b = offers(team,2,lots=("01","02"))
         finalize(a, long=presales and "--meeting" not in sys.argv)
         exercise = {}

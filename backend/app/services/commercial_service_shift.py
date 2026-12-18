@@ -136,12 +136,21 @@ def window(db, actor, opp, data, readback):
     )
 
 
+def effective(db, actor, opp, pin, at):
+    contract = terms(db, actor, opp, pin, latest=True)
+    start = contract.get("effective_at")
+    if start and datetime.fromisoformat(start) > at:
+        raise HTTPException(409, "登记合同尚未生效")
+
+
 def assess(db, actor, opp, data, readback, at, *, submitting=False):
     missing = []
     if readback["contract"] != data.get("contract"):
-        raise HTTPException(409, "登记合同与接班核对版本不同")
+        if submitting:
+            raise HTTPException(409, "登记合同与接班核对版本不同")
+        return ["登记合同已变化，请重新核对接班"]
     try:
-        terms(db, actor, opp, readback["contract"], latest=True)
+        effective(db, actor, opp, readback["contract"], at)
     except HTTPException:
         if submitting:
             raise
@@ -176,19 +185,37 @@ def status(db, actor, opp, data, at):
     can_promise = bool(data.get("contract"))
     if not can_promise:
         missing.append("合同待核")
+    else:
+        try:
+            effective(db, actor, opp, data["contract"], at)
+        except HTTPException as error:
+            if error.status_code not in (403, 404, 409, 410):
+                raise
+            can_promise = False
+            missing.append("登记合同尚未生效" if error.detail == "登记合同尚未生效" else "合同版本待核")
     if item:
+        if str(item.get("receiver_id", data["owner_id"])) != data["owner_id"]:
+            missing.append("当班人已变化，请重新核对")
         missing.extend(assess(db, actor, opp, data, item["readback"], at))
         if not item["received"]:
             missing.extend(item["missing"])
     else:
         missing.append("接班人尚未核对")
+    duty = data.get("temporary_owner_id", data["owner_id"]) if missing else data["owner_id"]
+    for candidate in ({data["owner_id"], duty} if item or duty != data["owner_id"] else set()):
+        try:
+            business._owner(db, actor, opp.space_id, UUID(candidate))
+        except HTTPException as error:
+            if error.status_code != 422:
+                raise
+            missing.append("当班成员权限已变化，请重新指派")
+            if candidate == duty:
+                duty = ""
     return {
         "state": "pending" if missing else "accepted",
         "can_promise": can_promise,
         "missing": list(dict.fromkeys(missing)),
-        "on_duty": data.get("temporary_owner_id", data["owner_id"])
-        if missing
-        else data["owner_id"],
+        "on_duty": duty,
     }
 
 

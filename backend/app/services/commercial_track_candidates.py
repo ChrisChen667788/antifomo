@@ -105,12 +105,20 @@ _OPENING_VENUE = re.compile(
 _BIDDING_PORTAL = re.compile(r"(?:采购与)?招投?标管理系统(?=\s*(?:https?://|[（(]以下简称|[，,]网址))")
 
 
+# Strip the venue name only when the following verb describes an administrative
+# use of the procurement system. A purchase, new module or upgrade remains visible.
+_PORTAL_ACTION = re.compile(
+    r"(?:(?:政府|集中)?采购|招投?标)(?:评审|交易)?管理系统"
+    r"(?=[，,\s]*(?:进行|完成|办理|在线)?(?:网上|电子|在线)?(?:招投标|开标|投标|报名|注册|下载采购文件))"
+)
+
+
 def _business_line(line):
     if re.search(r"采购标的|采购需求|采购内容|项目名称|系统(?:改造|开发|建设|升级)", line):
         return line
     if _OPENING_VENUE.fullmatch(line):
         return ""
-    return _BIDDING_PORTAL.sub("", line)
+    return _PORTAL_ACTION.sub("", _BIDDING_PORTAL.sub("", line))
 
 
 def _key(text):
@@ -487,6 +495,8 @@ def classify_candidates(hits, *, terms, as_of):
         }:
             state, reason = "manual_review", fit_reason
         ids = _identity(body, title)
+        if body and hit.get("_bound_lot") and hit.get("revision_id"):
+            ids["package_id"] = hit["_bound_lot"]
         named_buyer = ids["purchaser"] or (hit.get("verified_purchaser") if body else None)
         locations = _match_locations(matched, source_title or title, text, named_buyer)
         if state == "priority_review" and locations and all(m["fields"] == ["purchaser"] for m in locations):

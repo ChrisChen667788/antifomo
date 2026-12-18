@@ -8,7 +8,8 @@ import { DealReview } from "./r9-deal-review";
 import { DeliveryControl } from "./r9-delivery-control";
 import { TeamWork } from "./r8-team-work";
 import { useEffect, useId, useState } from "react";
-import { HandoffInbox, ScopeScenario } from "./r17-handoff";
+import { RevisionCheck } from "./r18-delta";
+import { focusDisclosure, HandoffInbox, ScopeScenario } from "./r17-handoff";
 import { commercialRequest } from "@/lib/api/commercial";
 import { projectPath, sendJSON } from "@/lib/api/commercial-project";
 import { memberName } from "./fulfillment-record";
@@ -420,6 +421,9 @@ function DeliveryProject({
         </section>
       )}
       <HandoffInbox key={d.revision} items={d.data.items} prefix={prefix} userId={props.userId} member={id=>memberName(props.assignees,id)} />
+      <RevisionCheck key={JSON.stringify([base,d.revision,props.userId,space.role,token])} base={base}
+        token={token} revision={d.revision} items={d.data.items} onForbidden={props.onForbidden} onExpired={props.onExpired}
+        jump={id=>focusDisclosure(prefix+"-item-"+id)} />
       <ScopeScenario key={"scenario-"+d.revision} prefix={prefix} data={d.data} />
       <Field label="验证与签收材料来源">
         <select

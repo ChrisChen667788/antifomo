@@ -17,6 +17,7 @@ from app.models.commercial_intelligence import IntelligenceSignalRevision
 from app.models.commercial_signal_evidence import SignalAttachmentRevision
 from app.services import commercial_bid as bids
 from app.services import commercial_bid_impact as impact
+from app.services import commercial_bid_quality as quality
 from app.services.commercial_bid_proof import validity
 from app.services import commercial_business as business
 from app.services import commercial_intelligence as intel
@@ -577,7 +578,11 @@ def checked_state(ctx, data, now, *, won_handoff=False):
     for c in checks:
         if c["ready"] and not uses[c["id"]]:
             block("undrafted", c["check"] + " · 尚未编入正文", c["id"])
+    by_criterion = {c["id"]: c for c in checks}
     for section in data["sections"]:
+        review_state = quality.status(section, by_criterion, ctx.bid_revision)
+        if review_state and review_state != "accept":
+            block("section_review", section["heading"] + " · 修订尚未独立复核通过", section["id"])
         if any(
             not current[cid]["ready"]
             or section["versions"][cid] != by_id(checks, cid)["edition"]
@@ -706,7 +711,12 @@ def present(ctx, revision, data):
         "sources": ctx.locator,
         "reply_keys": sorted(ctx.replies),
         "questions": data["questions"],
-        "sections": data["sections"],
+        "sections": [
+            {**section, "redline_state": quality.status(
+                section, {c["id"]: c for c in state["criteria"]}, ctx.bid_revision,
+            )} if section.get("redlines") else section
+            for section in data["sections"]
+        ],
         "order_by": data.get("order_by"),
         "receipts": [
             {**r, "valid": valid_receipt(data, state, r)} for r in data["receipts"]
@@ -1037,6 +1047,10 @@ def apply(ctx, old, cmd, who):
             field_error("bid_reply_quote", "quote", "选择本标包正式答疑原文中的答复")
         q["reply"] = {**pin, "quote": cmd.quote}
         by_id(data["criteria"], q["target"])["edition"] += 1
+    elif kind in {"revise_section", "review_section"}:
+        if state["impact"]["manual"]:
+            fail("请先重新定位当前依据")
+        quality.redact(ctx, data, checks, cmd, who)
     elif kind == "paragraph":
         ids = list(map(str, cmd.criteria))
         if len(set(ids)) != len(ids) or any(
@@ -1105,7 +1119,7 @@ def act(db, actor, oid, bid_id, cmd):
     role = (
         "editor"
         if cmd.action
-        in {"assign", "assign_gap", "review", "review_many", "sign", "recall", "rebase", "retire", "restart"}
+        in {"assign", "assign_gap", "review", "review_many", "review_section", "sign", "recall", "rebase", "retire", "restart"}
         else "reviewer"
     )
     opp = business._opportunity(db, actor, oid, role)

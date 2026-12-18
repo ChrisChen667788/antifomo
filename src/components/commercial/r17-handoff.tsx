@@ -1,4 +1,5 @@
 "use client";
+import { ScenarioPlanner } from "./r18-schedule";
 import { useState } from "react";
 import type { DeliveryData, Handoff } from "./project-delivery-data";
 import styles from "./r17-delivery.module.css";
@@ -221,6 +222,20 @@ export function ScopeScenario({ data, prefix }: Jump & { data: DeliveryData }) {
             <dd>{total.delay == null ? "待补" : total.delay + " 天"}</dd>
           </div>
         </dl>
+      )}
+      {total && (
+        <ScenarioPlanner
+          estimate={total}
+          choices={rows
+            .filter(({ change }) => selected.includes(change))
+            .map(({ item, change }) => ({
+              id: change.id,
+              title: item.title + " · " + change.new_value,
+              days: change.delay_days,
+              hint: change.dependencies,
+            }))}
+          jump={(id) => focusDisclosure(prefix + "-change-" + id)}
+        />
       )}
       {rows.map(({ change: c, item, block }) => {
         const checked = selected.includes(c);

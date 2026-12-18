@@ -17,6 +17,7 @@ import { ProjectForm } from "./project-form";
 import { ServiceContracts, type ContractPin } from "./service-contract-rules";
 import { useReturnState, useWorkspaceNavigation } from "./workspace-navigation";
 import { CaseClock } from "./service-queue";
+import { Coordination } from "./r18-coordination";
 import { EscalationBrief } from "./r17-dispatch";
 import { CaseShift } from "./service-shift";
 import { CaseEvents } from "./service-case-events";
@@ -469,6 +470,9 @@ function ServiceWorkspace(props: ProjectProps & { initialCaseId?: string }) {
               member={(id) => assignees.find((a) => a.user_id === id)?.name ?? "待核实成员"}
             />
           )}
+          {!locked && userId && <Coordination key={JSON.stringify([row.id, row.revision, row.coordination?.state, props.space.role])}
+            row={row} userId={userId} people={assignees} busy={busy} writable={writable}
+            manager={space.role === "owner"} save={save} />}
           <CaseEvents {...detail} row={row} locked={locked} />
           {!locked&&(writable ? (
             <>

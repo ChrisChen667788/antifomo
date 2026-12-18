@@ -156,6 +156,10 @@ def visible(
             if any(event.get("pause_window") for event in data["events"]):
                 data = cases.amendments.authorised(db, actor, opportunity(rec.opportunity_id)[0], data)
             measures = clocks(data)
+            if filter_by in ("coordination", "escalate", "redo") and not cases.coordination.in_view(
+                db, actor, opportunity(rec.opportunity_id)[0], data, filter_by, datetime.fromisoformat(measures["as_of"])
+            ):
+                continue
             if filter_by == "response_due" and measures["first_response_minutes"] is not None:
                 continue
             if filter_by == "first_hour" and measures["response_status"] not in ("due", "late"):
@@ -184,7 +188,7 @@ def page(db, actor, sid, *, oid=None, limit=None, cursor=None, filter_by="all"):
         oid=oid,
         cursor=cursor,
         filter_by=filter_by,
-        batch_size=min(256, limit + 1) if limit else 160,
+        batch_size=min(256, max(32, limit + 1)) if limit else 160,
     )
     selected = list(islice(rows, limit + 1)) if limit else list(rows)
     more = limit is not None and len(selected) > limit

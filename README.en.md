@@ -8,7 +8,11 @@ Which lot should sales pursue? Does the vendor letter cover it? What did the tea
 
 [76-second film](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4) · [HD download](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/film.mp4) · [24s landscape](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/teaser.mp4) · [24s portrait](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/vertical.mp4) · [中文字幕](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/en.vtt)
 
-**Commercial Workbench 2.193.2** runs on the `commercial-workbench` branch. [30 milestones](./docs/r17/README.md) · [Screen captures and six GIFs](./docs/media/frontline/README.md) · [Installation](./docs/r17/release/README.md)
+**Commercial Workbench 2.218.2 · development candidate** · [50 increments and acceptance checks](./docs/r18/README.md) · [Local installation](./docs/r18/release/README.md)
+
+Review missed procurement notices, check mandatory bid requirements, budget the remaining preparation time and request a second review. Compare delivery dependencies and route internal support requests without changing the first response clock.
+
+The film and [six GIFs](./docs/media/frontline/README.md) show [2.193.2](./docs/r17/README.md).
 
 The film shows the current UI with synthetic projects. The opening and delivery scenes use Seedance with native dialogue. Hours, prices and test counts illustrate the workflow. The classic edition remains separate.
 

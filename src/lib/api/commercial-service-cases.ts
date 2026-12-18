@@ -174,7 +174,25 @@ export interface ServiceData {
   expansions: Expansion[];
   crm: CrmState;
 }
+export type InternalRead = {
+  revision: number;
+  request_revision: number;
+  focus: "triage" | "contract" | "retest" | "visit";
+  receiver_id: string;
+  actor_id: string;
+  action: "request" | "confirm" | "return" | "withdraw";
+  note: string;
+  due_at: string;
+  at: string;
+};
 export type ServiceCase = ProjectRecord<ServiceData> & {
+  coordination?: {
+    state: InternalRead["action"] | "stale";
+    assigned_to_me: boolean;
+    overdue: boolean;
+    as_of: string;
+    history: InternalRead[];
+  };
   opportunity_id: string;
   opportunity_title: string;
   next_visit_status?: string | null;

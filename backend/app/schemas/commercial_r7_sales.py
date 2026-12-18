@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import AwareDatetime, Field, model_validator
@@ -25,7 +25,15 @@ class CoachingDebrief(RevisionCommand):
     due_at: AwareDatetime
 
 
+class BidFocus(StrictModel):
+    bid_id: UUID
+    target: UUID
+    stamp: str = Field(pattern=r"^[a-f0-9]{64}$")
+    role: Literal["sales", "sa", "delivery"]
+
+
 class Objection(SalesCommand):
+    bid_focus: BidFocus | None = None
     objection: Text
     unresolved: Text
     entry_id: UUID | None = None
@@ -35,6 +43,8 @@ class Objection(SalesCommand):
     def complete_reference(self):
         if (self.entry_id is None) != (self.entry_revision is None):
             raise ValueError("Select a complete knowledge revision")
+        if self.bid_focus and not self.entry_id:
+            raise ValueError("验收子项需要关联竞品依据")
         return self
 
 

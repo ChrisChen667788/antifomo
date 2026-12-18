@@ -10,6 +10,7 @@ import { displayClock, SkillGuidance } from "./skill-guidance";
 import { MethodCopies } from "./method-copies";
 import { SkillActivity } from "./skill-activity";
 import { SafeSourceLink } from "./source-link";
+import { MethodTools, MatchReview } from "./r18-memory";
 import { MemorySources } from "./memory-sources";
 import { formatTime } from "./source-panels";
 
@@ -190,19 +191,25 @@ function MemorySession(props: Props) {
     setRecords(prev => [...new Map([...prev, ...result.value.items].map(r => [r.id, r])).values()]);
     setNextOffset(result.value.next_offset ?? null);
   }
-  async function recallNow(event?: FormEvent, followup?: "supplement" | "submission" | "acceptance") {
+  async function recallNow(event?: FormEvent, followup?: "supplement" | "submission" | "acceptance" | "task" | "hybrid") {
     event?.preventDefault();
     if (!query.trim() || action.busy) return;
     const request = epoch.current;
     const elapsed = displayClock();
+    const requested = [stage, query.trim()].filter(Boolean).join(" ");
+    if (requested.length > 2000) {
+      action.setError("问题加阶段提示超过 2000 字，请精简后再提交。");
+      return;
+    }
     const useProviders = !followup && providers && Boolean(config?.configured_providers.length);
     setProviders(false);
     setRecall(null);
     setSearchState("loading");
     const result = await perform(() => api.recall(token, space.space_id, {
       ...(task.trim() ? {task_ref:task.trim()} : {}),
-      ...(followup==="supplement" ? {supplement_local:true} : followup ? {clarify_answer:followup} : {}),
-      query: [stage, query.trim()].filter(Boolean).join(" ").slice(0, 2000), limit: 8, use_providers: useProviders,
+      ...(followup==="task" || followup==="hybrid" ? {method_mode:followup} :
+        followup==="supplement" ? {supplement_local:true} : followup ? {clarify_answer:followup} : {}),
+      query: requested, limit: 8, use_providers: useProviders,
     }));
     if (result && request === epoch.current && permit(elapsed(result.value.items, !!api.requireLease))) {
       setRecall(result.value);
@@ -257,6 +264,21 @@ function MemorySession(props: Props) {
           searchState === "failed" ? "未能完成检索，已保留问题。请缩小范围后重试。" :
           recall ? `已返回 ${recall.items.length} 条，最多 8 条` : "可指定阶段缩小问题范围"}</span>
       </div>
+      <MethodTools
+        busy={action.busy}
+        project={Boolean(api.projectId)}
+        query={query}
+        recall={recall}
+        run={(mode) => void recallNow(undefined, mode)}
+        fill={(prompt) => {
+          setQuery(prompt);
+          setStage("");
+          setRecall(null);
+          setProviders(false);
+          setSearchState("idle");
+          queryRef.current?.focus();
+        }}
+      />
       {recall && <div className="mt-5 space-y-3 border-t border-slate-100 pt-4">
         <h3 className="text-sm font-semibold text-slate-800">已审阅经验 · 不属于权威事实证据</h3>
         {!recall.items.length && <p className="rounded-lg bg-slate-50 p-4 text-sm leading-6 text-slate-500">
@@ -286,7 +308,7 @@ function MemorySession(props: Props) {
           <button className={secondaryClass} disabled={action.busy} onClick={()=>recallNow(undefined,"submission")}>交投标文件</button>
           <button className={secondaryClass} disabled={action.busy} onClick={()=>recallNow(undefined,"acceptance")}>请客户验收</button>
         </div>}
-        {api.projectId && !recall.items.length && !recall.clarify_key && recall.route!=="handover" && recall.route!=="outside" &&
+        {api.projectId && (!recall.method_mode || recall.method_mode==="baseline") && !recall.items.length && !recall.clarify_key && recall.route!=="handover" && recall.route!=="outside" &&
           recall.choice!=="source_required" && !recall.semantic_status &&
           <button className={secondaryClass} disabled={action.busy} onClick={()=>recallNow(undefined,"supplement")}>在本项目补查相似做法</button>}
         {recall.semantic_status && recall.semantic_status!=="matched" && <p role="status" className="text-sm">
@@ -296,11 +318,12 @@ function MemorySession(props: Props) {
           <SafeSourceLink key={s.id} url={s.url} label="打开本项目主公告"/>)}
         {recall.items.map(item => <blockquote key={item.id} className="rounded-lg border border-indigo-100 bg-indigo-50/40 p-4">
           <p className="mb-2 text-[11px] font-medium text-indigo-700">{item.audience === "personal" ? "我的上下文" : "团队经验"}</p>
+          <MatchReview item={item} />
           <SkillGuidance fields={item.skill_fields} kind={item.kind} content={item.content} />
           <MemorySources lookupId={item.audience==="project" && item.skill_fields ? recall.lookup_id : undefined} memoryId={item.id} refs={item.source_refs} signals={signals} token={token} spaceId={space.space_id}
             onExpired={onExpired} onForbidden={onForbidden} />
           <span className="mt-2 block text-xs text-slate-500">
-            {recall.route==="local_bge" ? "本项目相似做法 · 已重新核验权限" : item.retrieval_mode === "provider_ranked" ? "外部候选参与匹配" : "本地匹配"} · 先核对当前原件，再决定是否采用
+            {item.method_evidence ? "本地任务匹配 · 已重新核验权限" : recall.route==="local_bge" ? "本项目相似做法 · 已重新核验权限" : item.retrieval_mode === "provider_ranked" ? "外部候选参与匹配" : "本地匹配"} · 先核对当前原件，再决定是否采用
           </span>
         </blockquote>)}
         <details className="text-xs text-slate-500"><summary className="cursor-pointer py-2">本次检索状态</summary>

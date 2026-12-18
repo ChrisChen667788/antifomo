@@ -101,7 +101,7 @@ def rehearse(args, root):
 
     initial = fresh("empty")
     build = extract(archive, args.sha256, initial / "source")
-    inject = build["version"] in ("2.157.2", "2.163.2", "2.163.3", "2.193.2")
+    inject = build["version"] in ("2.157.2", "2.163.2", "2.163.3", "2.193.2", "2.218.2")
     first = execute(initial, args.empty_python, args.fonts, build, inject_unknown=inject)
     case = first.copy()
     original = root / "matched"

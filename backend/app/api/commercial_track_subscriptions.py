@@ -16,10 +16,11 @@ def subscriptions(
     space_id: UUID, db: DB, actor: Actor, response: Response,
     screen_track: list[UUID] | None = Query(None, max_length=6),
     confirm: str | None = Query(None, pattern="^[a-f0-9]{64}$"),
+    missed: bool = False,
 ):
-    if screen_track is not None or confirm:
+    if screen_track is not None or confirm or missed:
         response.headers["Cache-Control"] = "private, no-store"
-        return screening.shortlist(db, actor, space_id, screen_track or [], confirm)
+        return screening.shortlist(db, actor, space_id, screen_track or [], confirm, missed=missed)
     return {"items": tracks.list_tracks(db, actor, space_id)}
 
 

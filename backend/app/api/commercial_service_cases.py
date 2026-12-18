@@ -8,6 +8,7 @@ from app.api.commercial_service_pack import DB, Actor
 from app.schemas.commercial_service_cases import (
     CreateCase,
     Contract,
+    Coordination,
     CaseEvent,
     CaseReview,
     Expansion,
@@ -32,7 +33,7 @@ def queue(
     cursor: str | None = Query(None, max_length=300),
     view: Literal[
         "all", "team", "mine", "overdue", "contract_overdue", "closed", "sales",
-        "response_due", "first_hour", "visit_due",
+        "response_due", "first_hour", "visit_due", "coordination", "escalate", "redo",
     ] = "all",
 ):
     return {
@@ -86,6 +87,13 @@ def event_result(oid: UUID, cid: UUID, request_id: UUID, db: DB, actor: Actor):
 @router.post(base + "/{cid}/events")
 def event(oid: UUID, cid: UUID, cmd: CaseEvent, db: DB, actor: Actor):
     return service.write(db, actor, oid, cid, cmd, service.event)
+
+
+@router.post(base + "/{cid}/coordination")
+def coordinate(oid: UUID, cid: UUID, cmd: Coordination, db: DB, actor: Actor):
+    service.write(db, actor, oid, cid, cmd, service.coordination.apply)
+    # A network retry may replay an older successful write. Read the current case.
+    return service.get(db, actor, oid, cid)
 
 
 @router.post(base + "/{cid}/reviews")

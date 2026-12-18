@@ -2,6 +2,7 @@
 from collections import defaultdict
 import re
 
+from app.services.commercial_track_scope import sections
 from app.services.commercial_notice_fields import qualification_clause
 from app.services.commercial_track_candidates import (
     EQUIPMENT, IDENTIFIERS, NEGATED_EQUIPMENT, SUBJECT, canonical_notice_url, classify_candidates,
@@ -33,21 +34,24 @@ def terms(config):
 def split_lots(hit):
     spans = hit.get("source_spans") or []
     partition = defaultdict(list)
-    lot = None
-    for span in spans:
-        m = IDENTIFIERS["package_id"].search(span["text"])
-        if m:
-            lot = m[1]
-        partition[lot].append(span)
+    for line in sections(spans, hit.get("revision_id")):
+        span = line.span
+        # Keep headings in their input spans. A multi-line span is sliced at
+        # the actual offset, so citations still point into the original.
+        if "\n" in span["text"] or "\r" in span["text"]:
+            if not line.text:
+                continue
+            span = {**span, "char_start": span["char_start"] + line.offset, "text": line.text}
+        partition[line.lot].append({**span, "_subject": line.subject_start is not None})
     lots = [key for key in partition if key]
-    if len(lots) < 2:
-        yield hit
+    if not lots:
+        yield {**hit, "source_spans": partition[None]} if partition else hit
         return
-    # Common identity is shared; the purchase scope must come from this lot.
-    common = [s for s in partition[None] if not SUBJECT.search(s["text"]) and not IMPLEMENT.search(s["text"])]
+    common = [s for s in partition[None] if not s["_subject"] and not IMPLEMENT.search(s["text"])]
     for key in lots:
-        chosen = common + partition[key]
-        yield {**hit, "source_text": "\n".join(s["text"] for s in chosen), "source_spans": chosen}
+        chosen = (common if len(lots) > 1 else partition[None]) + partition[key]
+        yield {**hit, "source_text": "\n".join(s["text"] for s in chosen), "source_spans": chosen,
+               "_bound_lot": key}
 
 
 def _field(text):
@@ -70,6 +74,8 @@ def explain(item, hit, config, revision, at):
             continue
         text = span["text"]
         field = _field(text)
+        if span.get("_subject") and field == "body":
+            field = "subject"
         if field in ("subject", "implementation"):
             scope.append(text)
         words = [(v, "include") for v in positives] + [
@@ -140,7 +146,7 @@ def classify(hits, config, revision, at, *, exact=False):
     for item in candidates:
         options = indexed[item["url"]]
         originals = [h for h in options if h.get("revision_id")]
-        hit = next((h for h in originals if not item["package_id"] or item["package_id"] in
+        hit = next((h for h in originals if not item["package_id"] or item["package_id"] == h.get("_bound_lot") or item["package_id"] in
                     IDENTIFIERS["package_id"].findall(h.get("source_text") or "")), None)
         if not hit:
             hit = originals[0] if len(originals) == 1 else {}

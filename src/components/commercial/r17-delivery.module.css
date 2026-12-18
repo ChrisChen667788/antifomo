@@ -114,3 +114,60 @@
   border: 1px solid var(--work-border);
   border-radius: 4px;
 }
+.inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: 12px;
+  margin-block: 14px;
+}
+.inputs label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.8125rem;
+  color: var(--work-muted);
+}
+.inputs input {
+  min-width: 0;
+  width: 100%;
+  min-height: 36px;
+}
+.schedule {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) 1fr minmax(11rem, auto);
+  align-items: center;
+  gap: 6px 20px;
+  padding-block: 6px;
+}
+.schedule span {
+  text-align: end;
+}
+.timeline {
+  height: 9px;
+  background: var(--work-inset);
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--work-border);
+}
+.timeline i {
+  display: block;
+  min-width: 2px;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--work-muted);
+}
+.timeline i[data-critical="true"] {
+  background: var(--work-accent);
+}
+@media (max-width: 760px) {
+  .schedule {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .schedule span {
+    text-align: start;
+    font-size: 0.8125rem;
+  }
+  .inputs input {
+    min-height: 40px;
+  }
+}

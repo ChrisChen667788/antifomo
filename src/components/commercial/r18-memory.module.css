@@ -1,0 +1,117 @@
+.tools,
+.why {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--work-text, inherit);
+  overflow-wrap: anywhere;
+  margin-block: 12px;
+}
+.tools {
+  border-block-start: 1px solid var(--work-border, #dee0e3);
+  padding-top: 10px;
+}
+.tools summary,
+.why summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.bar,
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.bar {
+  justify-content: space-between;
+}
+.tools button,
+.action {
+  font-size: 0.8125rem;
+  color: var(--work-accent, #1456f0);
+  font-weight: 500;
+  text-align: start;
+  padding: 5px 10px;
+  min-height: 32px;
+  border: 1px solid var(--work-border, #dee0e3);
+  border-radius: 5px;
+}
+.tools button:disabled {
+  opacity: 0.55;
+}
+.tools button:not(:disabled):hover,
+.tools button[aria-pressed="true"] {
+  background-color: var(--work-selected, #edf3ff);
+  border-color: var(--work-accent, #1456f0);
+}
+.tools :is(summary, button):focus-visible,
+.why :is(summary, input):focus-visible {
+  outline: 2px solid var(--work-accent, #1456f0);
+  outline-offset: 3px;
+}
+.help {
+  font-size: 0.8125rem;
+  color: var(--work-muted, #5e6672);
+  line-height: 1.6;
+}
+.guide {
+  margin-top: 8px;
+}
+.guide[open] > summary {
+  margin-bottom: 8px;
+}
+.guide .bar {
+  border-top: 1px solid var(--work-border, #dee0e3);
+  padding-block: 9px;
+}
+.guide button {
+  flex: none;
+}
+.prompt {
+  flex: 1 1 220px;
+}
+.why {
+  padding: 12px 14px;
+  background: var(--work-surface, #fff);
+  border: 1px solid var(--work-border, #dee0e3);
+  border-radius: 6px;
+}
+.why label {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin-block: 8px;
+}
+.why input {
+  flex: none;
+  accent-color: var(--work-accent, #1456f0);
+}
+@media (max-width: 620px) {
+  .tools button,
+  .action {
+    min-height: 42px;
+  }
+  .why {
+    padding: 10px;
+  }
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+  gap: 8px;
+}
+.pair .why {
+  margin-block: 0 6px;
+}
+.fields {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 8px 0 0;
+}
+.fields dt {
+  color: var(--work-muted, #5e6672);
+}
+.fields dd {
+  margin: 0;
+}

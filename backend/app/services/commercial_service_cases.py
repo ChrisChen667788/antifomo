@@ -16,6 +16,7 @@ from app.services import (
     commercial_business as business,
     commercial_work_record as records,
 )
+from app.services import commercial_coordination as coordination
 from app.services import commercial_service_shift as shifts
 from app.services import commercial_service_amendments as amendments
 from app.services.commercial_delivery import frozen_delivery
@@ -107,10 +108,14 @@ def output(db, actor, opp, record, read_scope=None, measures=None, *, at=None):
     next_visit_status = follow.get("status")
     if next_visit_status == "pending" and follow["due_on"] < measured_at.astimezone(ZONE).date().isoformat():
         next_visit_status = "overdue"
+    handover = shifts.status(db, actor, opp, data, measured_at)
+    internal = coordination.summary(db, actor, opp, data, handover, max(measured_at, coordination.now()))
+    data.pop("coordination", None)
     return {
         **record,
+        **({"coordination": internal} if internal else {}),
         "next_visit_status": next_visit_status,
-        "handover": shifts.status(db, actor, opp, data, measured_at),
+        "handover": handover,
         "data": data,
         "baseline": scope,
         "clocks": measures if measures is not None else clocks(data, measured_at),

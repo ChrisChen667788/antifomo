@@ -84,7 +84,7 @@ function ShiftDetail(props: CaseDetailProps) {
             d.contract?.revision +
             " 版 · " +
             (clock?.calendar === "custom" ? clock.opens + "–" + clock.closes : "全天")
-          : (d.contract_ref ? "手录条款待复核" : "未登记合同") + " · 已受理，不能承诺服务时限"}
+          : (d.contract ? "登记合同版本或生效时间待核" : d.contract_ref ? "手录条款待复核" : "未登记合同") + " · 已受理，不能承诺服务时限"}
       </p>
       {baseline.open_issues?.length ? (
         <p>冻结时未签收 · {baseline.open_issues.map((item) => item.title).join("、")}</p>

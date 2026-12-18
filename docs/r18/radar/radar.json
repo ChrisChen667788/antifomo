@@ -1,0 +1,37 @@
+{
+  "checks": [
+    "secondary",
+    "recheck",
+    "proof",
+    "proof-mobile",
+    "public-preview",
+    "public-preview-mobile"
+  ],
+  "errors": [],
+  "widths": [
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      390,
+      390
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      390,
+      390
+    ]
+  ]
+}
