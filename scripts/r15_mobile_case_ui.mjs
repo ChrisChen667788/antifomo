@@ -11,7 +11,9 @@ import puppeteer from "puppeteer-core";
 assert.equal(process.versions.node.split(".")[0], "22");
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const temp = await fs.mkdtemp(path.join(os.tmpdir(), "af-r15-mobile-"));
-const destination = path.join(root, "docs/r15/runs/2.153.1");
+const fieldTrial = process.env.ANTIFOMO_MOBILE_REPORT_VERSION === "2.165.2";
+const destination = process.env.ANTIFOMO_MOBILE_REPORT_DIR ||
+  path.join(root, fieldTrial ? "output/r17/field" : "docs/r15/runs/2.153.1");
 const row = {
   id: "case",
   opportunity_id: "deal",
@@ -56,6 +58,7 @@ const server = http.createServer(async (req, res) => {
     return denied ? answer({ detail: "denied" }, 403) : answer(row);
   if (url.includes("/event-result/")) {
     lookup++;
+    if (fieldTrial && lookup === 1) return answer({ status: "committed", revision: row.revision + 1 });
     return answer(
       url.endsWith("/" + key)
         ? { status: "committed", revision: row.revision }
@@ -163,7 +166,8 @@ try {
   page.on("pageerror", (error) => console.error("isolated page", error.message));
   await page.setRequestInterception(true);
   page.on("request", (r) => void (r.url().startsWith(base + "/") ? r.continue() : r.abort()));
-  const viewport = { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 1 };
+  if (fieldTrial) await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }]);
+  const viewport = { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: fieldTrial ? 2 : 1 };
   await page.setViewport(viewport);
   await page.goto(base);
   if (process.env.AF_UI_DEBUG) {
@@ -232,8 +236,19 @@ try {
   assert.equal(issued, 0);
   await click("提交处置记录");
   await click("按原请求核对结果");
+  if (fieldTrial) {
+    await page.waitForFunction(() => document.body.innerText.includes("原请求仍待核对"));
+    assert.equal(await page.evaluate(() => document.body.innerText.includes("提交处置记录")), false);
+    assert.equal(posts, 1);
+    await page.setViewport(viewport);
+    await page.evaluate(() => [...document.querySelectorAll("button")]
+      .find(el => el.textContent.trim() === "按原请求核对结果").scrollIntoView({ block: "center" }));
+    await fs.mkdir(destination, { recursive: true });
+    await page.screenshot({ path: path.join(destination, "receipt.png") });
+    await click("按原请求核对结果");
+  }
   await page.waitForFunction(() => document.body.innerText.includes("长笔记"));
-  assert.equal(lookup, 1);
+  assert.equal(lookup, fieldTrial ? 2 : 1);
   assert.equal(issued, 1);
   assert.equal(row.data.events.length, 1);
   assert.equal(row.data.events[0].action, "respond");
@@ -257,7 +272,8 @@ try {
   await page.waitForFunction(() => !document.body.textContent.includes("合成工单甲"));
   assert.equal(issued, 1);
   const result = {
-    version: "2.153.1",
+    version: fieldTrial ? "2.165.2" : "2.153.1",
+    ...(fieldTrial ? { mismatched_revision_blocked: 1 } : {}),
     fixture: "isolated component and synthetic HTTP",
     browser: await browser.version(),
     width: 390,

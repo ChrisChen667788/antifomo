@@ -350,7 +350,7 @@ it("移交审核将已调整的理由与交接项版次共同提交", async () =
     }),
   );
   render(<ProjectDelivery {...project} />);
-  fireEvent.click(await screen.findByText(/交接演练项/));
+  fireEvent.click(await screen.findByText(/交接演练项/, { selector: "summary" }));
   change("逐项核对", "return");
   await preview();
   click("确认带入");

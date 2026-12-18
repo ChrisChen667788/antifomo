@@ -1,0 +1,116 @@
+.panel {
+  color: var(--work-text);
+  margin-block: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--work-border);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.panel summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.panel summary::marker {
+  color: var(--work-accent);
+}
+.panel[open] > summary {
+  margin-block-end: 10px;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  justify-content: space-between;
+}
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.options button,
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  min-height: 32px;
+  font-weight: 500;
+  color: var(--work-muted);
+  border-radius: 5px;
+  text-align: start;
+}
+.options button[aria-pressed="true"],
+.options button:hover,
+.action:hover {
+  background: var(--work-selected);
+  color: var(--work-accent);
+}
+.action {
+  color: var(--work-accent);
+  padding-inline: 4px;
+  font-weight: 600;
+}
+.line {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--work-border);
+}
+.line label {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.line input {
+  flex: none;
+  accent-color: var(--work-accent);
+}
+.muted,
+.late {
+  font-size: 0.8125rem;
+  color: var(--work-muted);
+  line-height: 1.6;
+}
+.late {
+  color: var(--work-danger);
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  padding: 10px 12px;
+  margin-block: 10px;
+  gap: 8px;
+  background: var(--work-inset);
+  border-radius: 6px;
+}
+.facts dt {
+  font-size: 0.8125rem;
+  color: var(--work-muted);
+}
+.facts dd {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 2px 0 0;
+}
+@media (max-width: 640px) {
+  .panel {
+    padding: 10px;
+  }
+  .options button,
+  .action {
+    min-height: 42px;
+  }
+  .bar {
+    gap: 4px 10px;
+  }
+}
+.selector {
+  max-width: 100%;
+  background: var(--work-inset);
+  color: var(--work-text);
+  padding: 5px 8px;
+  border: 1px solid var(--work-border);
+  border-radius: 4px;
+}

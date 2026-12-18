@@ -4,6 +4,7 @@ import { lines, secondaryClass } from "./ui";
 import styles from "./sector-rules.module.css";
 import integrated from "./ai-software-track.json";
 import infrastructure from "./infrastructure-track.json";
+import scenarios from "./customer-service-track.json";
 const sectors = [
   {
     name: "企业 AI",
@@ -25,6 +26,7 @@ const sectors = [
   },
   { ...integrated, group: integrated.groups.join("，") },
   { ...infrastructure, group: infrastructure.groups.join("，") },
+  { ...scenarios, group: scenarios.groups.join("，") },
 ];
 export function SectorRules({
   words,
@@ -109,6 +111,9 @@ export function SectorRules({
         」，标题排除「{draft.title_exclusions.join("」「")}
         」。混合项目请复核排除词。原有手工词条会保留。
       </p>
+      {selected === scenarios && (
+        <p>用于查找以业务场景命名的项目。建议单独建订阅，再跨订阅核读。规则命中不代表已有明确采购需求。</p>
+      )}
       {selected.name === infrastructure.name && (
         <p>建议单独订阅。服务器搭售软件时，先核实整包资质、授权与交付能力。</p>
       )}

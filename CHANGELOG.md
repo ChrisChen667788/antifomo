@@ -1,5 +1,12 @@
 # Changelog
 
+## Commercial Workbench 2.193.2 · 2026-12-18
+
+- [30 business milestones](docs/r17/README.md) cover monitored opportunities, lot-specific clarifications, reviewed handoffs, repeated acceptance checks and service shifts.
+- Owners can filter weekly work across pages and export a count-only meeting summary after the visible scope is checked again. Sandbox CRM receipts stay separate from production review.
+- [Search comparisons](docs/r17/memory/README.md) keep local methods as the default. The three requests for customer originals that initially returned unrelated method cards now stop before retrieval.
+- [Capacity](docs/r17/capacity/README.md) records initial failures and the subsequent scoped download optimization. The [new film](docs/media/frontline/README.md) uses actual UI captures with synthetic data and two original scenes with native audio.
+
 ## Commercial Workbench 2.163.3 · 2026-12-16
 
 - Presales can record missing evidence and assign a follow-up in one transaction. Lot checks, blocking items and signing review share the same evidence context. Long references are checked across both export templates.

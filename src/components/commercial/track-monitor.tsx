@@ -1,4 +1,5 @@
 "use client";
+import { TrackScreening } from "./r17-screening";
 import { SectorRules } from "./sector-rules";
 import { useEffect, useState } from "react";
 import { TrackReasons, type ExplainedCandidate } from "./track-reasons";
@@ -198,10 +199,25 @@ export function TrackMonitor(
   const base = `/api/commercial/spaces/${enc(props.space.space_id)}/tracks`;
   const list = useAuthorizedRead<{ items: Track[] }>(base, props.token, props);
   const [selected, setSelected] = useState("");
+  const [screening, setScreening] = useState(false);
   const [editing, setEditing] = useState<"new" | "edit" | null>(null);
   const current =
     list.data?.items.find((t) => t.id === selected) ?? list.data?.items[0];
   const editor = canEdit(props.space.role);
+  if (screening && list.data?.items.length) {
+    return (
+      <section className="af-monitor" aria-label="赛道监测">
+        <TrackScreening
+          key={props.space.space_id}
+          {...props}
+          base={base}
+          tracks={list.data.items}
+          initial={current?.id}
+          close={() => setScreening(false)}
+        />
+      </section>
+    );
+  }
   return (
     <section className="af-monitor" aria-label="赛道监测">
       <header className="af-monitor-header">
@@ -209,11 +225,18 @@ export function TrackMonitor(
           <h2>赛道监测</h2>
           <p>按行业关键词查找项目，从检索摘要追到公告原文。</p>
         </div>
-        {editor && (
-          <button className={buttonClass} onClick={() => setEditing("new")}>
-            新建订阅
-          </button>
-        )}
+        <div className="af-monitor-actions">
+          {!editing && !!list.data?.items.length && (
+            <button className={secondaryClass} onClick={() => setScreening(true)}>
+              跨订阅核读
+            </button>
+          )}
+          {editor && (
+            <button className={buttonClass} onClick={() => setEditing("new")}>
+              新建订阅
+            </button>
+          )}
+        </div>
       </header>
       <Notice error={list.error} />
       {list.error && (

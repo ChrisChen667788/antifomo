@@ -17,7 +17,7 @@ from app.models.commercial_identity import CommercialCredential
 from app.models.commercial_playbook import ActionAssignment, AssignmentEvent
 from app.schemas.commercial_workspace import StrictModel
 from app.services import commercial_business as business, commercial_weekly_plan as planning
-from app.services import commercial_playbook as playbook
+from app.services import commercial_playbook as playbook, commercial_weekly_agenda as meeting
 from app.services.commercial_identity import (
     Principal,
     current_principal,
@@ -67,12 +67,20 @@ def weekly(
     plan: bool = False,
     include_all: bool = False,
     export: bool = False,
+    focus: meeting.Focus = 'all',
+    brief_digest: Annotated[str | None, Query(pattern=r'^[a-f0-9]{64}$')] = None,
 ):
     require_role(db, sid, actor, "owner")
     day = datetime.now(ZONE).date()
+    if (focus != "all" or brief_digest) and (not plan or export):
+        raise HTTPException(422, "请通过周会计划查看专题，完整对账须清除筛选")
     if plan:
-        data = planning.board(db, actor, sid, day, offset, limit, include_all, blocker)
+        data = planning.board(db, actor, sid, day, offset, limit, include_all, blocker, focus,
+                              summary=bool(export or brief_digest))
         register = data.pop("register")
+        agenda_rows = data.pop("agenda_rows")
+        if brief_digest:
+            return meeting.brief(agenda_rows, data["agenda"], day, brief_digest)
         if export:
             return {"day":day,"totals":data["totals"],"register":register,
                     "attention": sum(bool(item["issue"]) for item in register)}

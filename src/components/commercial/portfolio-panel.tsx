@@ -171,10 +171,10 @@ function DemandBoard({ space, token, onOpen, ...auth }: Props) {
   const action = useCommercialAction(auth);
   const requestKey = useIdempotency();
   const row = value?.items.find((d) => d.key === selected);
-  const candidates = new Map<string,string>();
+  const candidates = new Map<string, string>();
   for (const source of row?.sources ?? []) {
     if (source.account_id && source.identity_status === "candidate") {
-      candidates.set(source.account_id,source.account_name ?? "待核档案");
+      candidates.set(source.account_id, source.account_name ?? "待核档案");
     }
   }
   return (
@@ -206,7 +206,9 @@ function DemandBoard({ space, token, onOpen, ...auth }: Props) {
                       aria-expanded={d.key === selected}
                       onClick={() => select(d.key === selected ? "" : d.key)}
                     >
-                      {d.question}{d.sources[0]?.event && " · " + causes[d.sources[0].event.cause]}
+                      {d.question}
+                      {d.sources[0]?.event &&
+                        " · " + causes[d.sources[0].event.cause]}
                     </button>
                   </th>
                   <td data-label="客户">{d.accounts}</td>
@@ -231,7 +233,22 @@ function DemandBoard({ space, token, onOpen, ...auth }: Props) {
           aria-label="需求依据与取舍"
         >
           <h3>{row.question}</h3>
-          {row.sources[0]?.event && <p>按客户档案编号去重。同名须分别核对。已派 {row.sources.filter(s=>s.verification).length} 项 · 已验证 {row.sources.filter(s=>s.verification?.status==="verified").length} 项 · 需重开 {row.sources.filter(s=>s.verification?.status==="reopen").length} 项</p>}
+          {row.sources[0]?.event && (
+            <p>
+              按客户档案编号去重。同名须分别核对。已派{" "}
+              {row.sources.filter((s) => s.verification).length} 项 · 已验证{" "}
+              {
+                row.sources.filter((s) => s.verification?.status === "verified")
+                  .length
+              }{" "}
+              项 · 需重开{" "}
+              {
+                row.sources.filter((s) => s.verification?.status === "reopen")
+                  .length
+              }{" "}
+              项
+            </p>
+          )}
           <ul>
             {row.sources.map((s) => (
               <li key={s.citation_id}>
@@ -243,9 +260,32 @@ function DemandBoard({ space, token, onOpen, ...auth }: Props) {
                 </button>
                 {" · 缺口记录第 " + s.citation_revision + " 版"}
                 {s.follow_up && " · " + s.follow_up}
-                {s.account_id && <span> · {s.account_name} · 客户档案 {s.account_id.slice(0,8)} {s.identity_status === "restricted" && " · 合并关系受限"}</span>}
-                {s.verification && <ReviewDraft auth={auth} token={token} path={base+"/"+row.key+"/draft"} basis={row.basis} revision={row.revision} cid={s.citation_id} result={s.verification}/>}
-                {s.event && <DemandSource source={s} auth={auth} token={token} refresh={()=>setRefresh(n=>n+1)}/>}
+                {s.account_id && (
+                  <span>
+                    {" "}
+                    · {s.account_name} · 客户档案 {s.account_id.slice(0, 8)}{" "}
+                    {s.identity_status === "restricted" && " · 合并关系受限"}
+                  </span>
+                )}
+                {s.verification && (
+                  <ReviewDraft
+                    auth={auth}
+                    token={token}
+                    path={base + "/" + row.key + "/draft"}
+                    basis={row.basis}
+                    revision={row.revision}
+                    cid={s.citation_id}
+                    result={s.verification}
+                  />
+                )}
+                {s.event && (
+                  <DemandSource
+                    source={s}
+                    auth={auth}
+                    token={token}
+                    refresh={() => setRefresh((n) => n + 1)}
+                  />
+                )}
               </li>
             ))}
           </ul>
@@ -254,10 +294,18 @@ function DemandBoard({ space, token, onOpen, ...auth }: Props) {
               已登记{choices[row.decision.choice]} · {row.decision.reason} ·
               复核日期 {row.decision.review_on}
               {!row.decision.current && " · 请重新核对依据"}
-              {row.decision.verify && " · 替代步骤 "+row.decision.alternative+" · 复验标准 "+row.decision.verify}
+              {row.decision.verify &&
+                " · 替代步骤 " +
+                  row.decision.alternative +
+                  " · 复验标准 " +
+                  row.decision.verify}
             </p>
           )}
-          {row.sources[0]?.event && <p>取舍理由仅限负责人。每位原提报人仅收到本项的取舍类别、替代步骤、复验标准和复核日。请勿填客户标识或对外承诺。</p>}
+          {row.sources[0]?.event && (
+            <p>
+              取舍理由仅限负责人。每位原提报人仅收到本项的取舍类别、替代步骤、复验标准和复核日。请勿填客户标识或对外承诺。
+            </p>
+          )}
           <ProjectForm
             draft={{
               values: draft?.scope === draftScope(row) ? draft.values : {},
@@ -286,14 +334,22 @@ function DemandBoard({ space, token, onOpen, ...auth }: Props) {
                 kind: "textarea",
                 required: true,
               },
-              ...Array.from(candidates,([id,name])=>({
-                key:"check_"+id,label:"核对候选客户 "+name+" · "+id.slice(0,8),required:true,
-                options:[["checked","已核对客户档案及关联商机"]] as const,
+              ...Array.from(candidates, ([id, name]) => ({
+                key: "check_" + id,
+                label: "核对候选客户 " + name + " · " + id.slice(0, 8),
+                required: true,
+                options: [["checked", "已核对客户档案及关联商机"]] as const,
               })),
-              ...(row.sources[0]?.event ? [
-                {key:"alternative",label:"可分享的替代步骤",required:true},
-                {key:"verify",label:"原场景复验标准",required:true}
-              ] : []),
+              ...(row.sources[0]?.event
+                ? [
+                    {
+                      key: "alternative",
+                      label: "可分享的替代步骤",
+                      required: true,
+                    },
+                    { key: "verify", label: "原场景复验标准", required: true },
+                  ]
+                : []),
               {
                 key: "review_on",
                 label: "下次复核日期",
@@ -305,8 +361,14 @@ function DemandBoard({ space, token, onOpen, ...auth }: Props) {
             busy={action.busy}
             send={async (fields) => {
               const body = {
-                ...Object.fromEntries(Object.entries(fields).filter(([k])=>!k.startsWith("check_"))),
-                ...(candidates.size?{checked_accounts:Array.from(candidates.keys())}:{}),
+                ...Object.fromEntries(
+                  Object.entries(fields).filter(
+                    ([k]) => !k.startsWith("check_"),
+                  ),
+                ),
+                ...(candidates.size
+                  ? { checked_accounts: Array.from(candidates.keys()) }
+                  : {}),
                 basis: row.basis,
                 expected_revision: row.revision,
               };
@@ -585,7 +647,23 @@ type WeeklyRow = PlanItem & {
   decision: string | null;
   status: string;
 };
+const agendaTopics = {
+  urgent: [
+    "两日内及逾期",
+    "先核对到期日与责任人。调整内部安排后，另行确认对外日期。",
+  ],
+  owner: ["缺负责人", "指定接手人并约定反馈时间，等本人确认后再移交。"],
+  handoff: ["交接待处理", "核对退回原因和待接收人。材料补齐后再请对方确认。"],
+  dependency: ["前置受阻", "先落实前置任务负责人。可并行的事项可以先推进。"],
+} as const;
+type Topic = keyof typeof agendaTopics;
 type WeeklyQueue = {
+  agenda?: {
+    focus: Topic | "all";
+    counts: Record<Topic, number>;
+    fingerprint: string;
+    rows: number;
+  };
   totals?: {
     pending: number;
     accepted: number;
@@ -605,6 +683,7 @@ function WeeklyBoard({ space, token, onOpen, ...auth }: Props) {
   const [offset, setOffset] = useState(0);
   const pageSize = 25;
   const [includeAll, setIncludeAll] = useState(false);
+  const [topic, changeTopic] = useState<Topic | "all">("all");
   const [refresh, setRefresh] = useState(0);
   const [selected, select] = useReturnState("portfolio-weekly-assignment", "");
   const [draft, setDraft] = useState<{
@@ -636,7 +715,8 @@ function WeeklyBoard({ space, token, onOpen, ...auth }: Props) {
       "&limit=" +
       pageSize +
       "&plan=true&include_all=" +
-      includeAll,
+      includeAll +
+      (topic === "all" ? "" : "&focus=" + topic),
     token,
     refresh,
     auth,
@@ -662,7 +742,94 @@ function WeeklyBoard({ space, token, onOpen, ...auth }: Props) {
         />{" "}
         显示全部行动与独立支线
       </label>
-      {value?.totals && (
+      {value?.agenda && (
+        <section aria-label="本周先处理什么" className="space-y-2">
+          <div className="cu-list-tabs" role="group" aria-label="周会议题">
+            {(["all", ...Object.keys(agendaTopics)] as (Topic | "all")[]).map(
+              (key) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={key === topic}
+                  disabled={action.busy}
+                  onClick={() => {
+                    setOffset(0);
+                    changeTopic(key);
+                  }}
+                >
+                  {key === "all"
+                    ? "全部议题"
+                    : agendaTopics[key][0] + " " + value.agenda!.counts[key]}
+                </button>
+              ),
+            )}
+          </div>
+          <p className="cu-meta">
+            {topic === "all"
+              ? "同一行动可能涉及多个议题，数字覆盖所有页。"
+              : agendaTopics[topic][1]}
+          </p>
+          <button
+            type="button"
+            className={secondaryClass}
+            disabled={
+              action.busy || !value.agenda.rows || value.agenda.focus !== topic
+            }
+            onClick={async () => {
+              const agenda = value.agenda!;
+              const params = new URLSearchParams({
+                plan: "true",
+                include_all: String(includeAll),
+                focus: topic,
+                brief_digest: agenda.fingerprint,
+              });
+              const saved = await action.perform(() =>
+                commercialRequest<{
+                  fingerprint: string;
+                  scope: string;
+                  rows: number;
+                  groups: unknown[];
+                }>(url + "?" + params, token),
+              );
+              if (!saved || document.hidden) return;
+              const packet = saved.value;
+              if (
+                packet.fingerprint !== agenda.fingerprint ||
+                packet.scope !== topic ||
+                packet.rows !== agenda.rows ||
+                !Array.isArray(packet.groups)
+              ) {
+                action.setError("议题范围已变化，请刷新周会清单");
+                return;
+              }
+              const href = URL.createObjectURL(
+                new Blob([JSON.stringify(packet, null, 2)], {
+                  type: "application/json",
+                }),
+              );
+              const link = document.createElement("a");
+              link.href = href;
+              link.download = "agenda-" + value.day + "-" + topic + ".json";
+              link.click();
+              setTimeout(() => URL.revokeObjectURL(href), 1000);
+            }}
+          >
+            下载本议题汇总（{value.agenda.rows} 项，不含人名和项目名）
+          </button>
+          <button
+            className="cu-text-action"
+            type="button"
+            disabled={action.busy}
+            onClick={() => {
+              action.setError("");
+              setRefresh((r) => r + 1);
+            }}
+          >
+            刷新周会清单
+          </button>
+        </section>
+      )}
+      {value?.totals && topic === "all" && (
         <div className="flex flex-wrap items-center gap-3">
           <p>
             待接收 {value.totals.pending} · 已接收 {value.totals.accepted} ·

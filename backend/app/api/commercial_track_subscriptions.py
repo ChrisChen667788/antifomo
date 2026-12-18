@@ -1,17 +1,25 @@
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Query
+from fastapi import APIRouter, BackgroundTasks, Query, Response
 from sqlalchemy.orm import sessionmaker
 
 from app.api.commercial_intelligence import wrap
 from app.api.commercial_r8_radar import DB, Actor
+from app.services import commercial_track_screening as screening
 from app.services import commercial_track_subscriptions as tracks
 
 router = APIRouter(prefix="/api/commercial/spaces/{space_id}/tracks", tags=["track-subscriptions"])
 
 
 @router.get("")
-def subscriptions(space_id: UUID, db: DB, actor: Actor):
+def subscriptions(
+    space_id: UUID, db: DB, actor: Actor, response: Response,
+    screen_track: list[UUID] | None = Query(None, max_length=6),
+    confirm: str | None = Query(None, pattern="^[a-f0-9]{64}$"),
+):
+    if screen_track is not None or confirm:
+        response.headers["Cache-Control"] = "private, no-store"
+        return screening.shortlist(db, actor, space_id, screen_track or [], confirm)
     return {"items": tracks.list_tracks(db, actor, space_id)}
 
 

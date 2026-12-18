@@ -43,7 +43,7 @@ def main(directory, presales=False):
             call, _, path, body, _ = seed_service_basis(team,db.get_bind())
             case = call("editor","POST",path,body)
         a,b = offers(team,2,lots=("01","02"))
-        finalize(a, long=presales)
+        finalize(a, long=presales and "--meeting" not in sys.argv)
         exercise = {}
         if presales:
             a["send"]("recall", "admin", reason="合成演练，核对并重新签发")

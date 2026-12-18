@@ -16,6 +16,7 @@ from pydantic import Field, ValidationError, StrictBool, StrictFloat
 
 from app.schemas.commercial_workspace import StrictModel
 from app.services import commercial_pilot as pilot, commercial_work_record as records
+from app.services.commercial_release_controls import gaps
 from app.services.commercial_identity import require_role
 from app.services.commercial_runtime import digest
 
@@ -173,6 +174,7 @@ def assess(component, role, scope, proofs, source, expansion, reviewer, asof):
         if len(receipts) == 1 and next(iter(receipts.values())).result == "verified"
     }
     missing = [label for tag, label in REGISTRY[component].items() if tag not in valid]
+    missing += gaps(component, valid)
     if component == "rollout":
         missing += expansion
     if component == "native":
@@ -210,6 +212,8 @@ def assess(component, role, scope, proofs, source, expansion, reviewer, asof):
     state = "hold" if component in {"crm", "mobile", "rollout"} else "pending"
     if not missing:
         state = "limited" if component == "native" else "ready"
+        if component == "crm" and valid["permission"][1].values.get("production_scope") is False:
+            state = "sandbox"
     return state, missing, sorted(code for code, _ in valid.values())
 
 

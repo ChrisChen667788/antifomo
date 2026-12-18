@@ -30,7 +30,10 @@ def queue(
     request: Request,
     limit: int | None = Query(None, ge=1, le=100),
     cursor: str | None = Query(None, max_length=300),
-    view: Literal["all", "team", "mine", "overdue", "contract_overdue", "closed", "sales"] = "all",
+    view: Literal[
+        "all", "team", "mine", "overdue", "contract_overdue", "closed", "sales",
+        "response_due", "first_hour", "visit_due",
+    ] = "all",
 ):
     return {
         **case_queue.page(db, actor, space_id, limit=limit, cursor=cursor, filter_by=view),

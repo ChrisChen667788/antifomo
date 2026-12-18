@@ -29,7 +29,7 @@ env = dict(os.environ, COMMERCIAL_TEAM_MODE='false', PENDING_ITEM_RECOVERY_ENABL
 def source_digest():
     paths = set()
     for root, patterns in {
-        "src": ("*.ts", "*.tsx", "*.css", "ai-software-track.json", "infrastructure-track.json"), "backend/app": ("*.py",), "backend/tests": ("*.py",),
+        "src": ("*.ts", "*.tsx", "*.css", "ai-software-track.json", "infrastructure-track.json", "customer-service-track.json"), "backend/app": ("*.py",), "backend/tests": ("*.py",),
         "backend/alembic": ("*.py",), "scripts": ("*.py", "*.mjs", "r15*.json", "r16*.json"),
     }.items():
         for pattern in patterns:

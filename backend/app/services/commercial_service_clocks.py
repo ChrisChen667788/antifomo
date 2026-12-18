@@ -107,6 +107,21 @@ def _wait_mode(state, target, terms, stamp, windows, approval_pending):
     return "review" if approval_pending or not windows else "customer"
 
 
+def response_status(data, at, first_response, due, review):
+    """First-response urgency uses wall time to the contract-calendar deadline."""
+    if data.get("state") == "closed":
+        return "closed"
+    if first_response is not None:
+        return "responded"
+    if not data.get("contract") or review or due is None:
+        return "unverified"
+    if due < at:
+        return "late"
+    if due <= at + timedelta(hours=1):
+        return "due"
+    return "waiting"
+
+
 def clocks(data, at=None):
     from app.services.commercial_r7_service import advance
     from app.services.commercial_runtime import digest
@@ -268,6 +283,7 @@ def clocks(data, at=None):
         ),
         "due_at": deadline.isoformat() if deadline else None,
         "response_due_at": response_due.isoformat() if response_due else None,
+        "response_status": response_status(data, at, first_response, response_due, review),
         "work_minutes": round(working / 60, 2),
         "waiting_minutes": round(waiting / 60, 2),
         "verification_minutes": round(checking / 60, 2),

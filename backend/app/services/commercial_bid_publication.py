@@ -1,6 +1,7 @@
 """Two independent format approvals. A Markdown receipt alone never authorizes external files."""
 
 from base64 import b64decode, b64encode
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from hashlib import sha256
 from io import BytesIO
@@ -16,6 +17,8 @@ from app.services import commercial_work_record as records
 from app.services.commercial_business import _opportunity
 from app.services.commercial_runtime import digest
 from app.services.commercial_service_pack import render_word
+from app.services.commercial_list_scope import ListScope, current as active_scope, project_list
+from app.services.commercial_identity import require_role
 
 KIND = "bid_publication"
 TEMPLATES = {"bid_summary": ("业务响应摘要", 1), "bid_technical": ("逐条技术应答", 1)}
@@ -27,16 +30,37 @@ def require(condition, message, code=409):
         raise HTTPException(code, message)
 
 
-def prepare(db, actor, oid, bid_id, template, revision, receipt_id=None):
-    opp = _opportunity(db, actor, oid, "editor")
+@dataclass
+class _Download:
+    window: ListScope
+    until: datetime | None = None
+
+
+def _authorized_project(db, actor, oid, download):
+    if download is None:
+        return _opportunity(db, actor, oid, "editor")
+    window = download.window
+    require(window is active_scope(db, actor) and window.oid == oid, "访问范围已变化，请重新下载")
+    # The project scope checks account and project sources at entry and exit.
+    # Download still requires editor access, independently of list visibility.
+    require_role(db, window.opp.space_id, actor, minimum_role="editor")
+    return window.opp
+
+
+def prepare(db, actor, oid, bid_id, template, revision, receipt_id=None, *, download=None):
+    opp = _authorized_project(db, actor, oid, download)
     ctx = book.load_sources(db, actor, opp, bid_id)
-    number, data = book.stored(db, actor, opp, bid_id)
+    number, data = book.stored(db, actor, opp, bid_id, window=download.window if download else None)
     require(number == revision and data.get("active"), "响应簿或原签发已变化")
     require(not receipt_id or str(receipt_id) == data["active"], "签发回执与当前标包不符")
     receipt = book.by_id(data["receipts"], data["active"])
     view = book.current_signed_state(ctx, data)
     require(book.valid_receipt(data, view, receipt), "请核对补遗、截止时间、证明和原签发")
     require(ctx.original and not view["impact"]["manual"], "请先确定唯一标包和采购原句")
+    if download:
+        # The request can run across the cutoff even if no database version changes.
+        expires = [c["proof_check"].get("expires_at") for c in view["criteria"] if c["ready"]]
+        download.until = min([view["clock"], *(datetime.fromisoformat(at) for at in expires if at)])
     title, version = TEMPLATES[template]
     # The receipt pins the layout, including during downloads of old issued pairs.
     version = receipt.get("file_layout", version)
@@ -98,11 +122,13 @@ def key(manifest):
     return digest([manifest[k] for k in ("bid_id", "receipt_id", "template", "template_revision")])
 
 
-def current(db, actor, oid, manifest):
-    sid = _opportunity(db, actor, oid, "editor").space_id
+def current(db, actor, oid, manifest, *, download=None):
+    sid = _authorized_project(db, actor, oid, download).space_id
     found = records.documents(db, actor, sid, KIND, oid, object_key=key(manifest))
     if not found:
         return None
+    if download:
+        download.window.watch(found[0]["id"], found[0]["revision"])
     data = found[0]["data"]
     require(data["manifest_sha256"] == digest(manifest), "模板或清单已变化，请重新核读")
     return data
@@ -164,8 +190,21 @@ def commit(db, actor, oid, bid_id, cmd):
 
 
 def file(db, actor, oid, bid_id, cmd, extension, internal):
-    m, word, _ = prepare(db, actor, oid, bid_id, cmd.document, cmd.revision, cmd.receipt_id)
-    doc = current(db, actor, oid, m)
+    # Only this read gets a bounded current-revision scope. Approval, conversion
+    # and writes keep their independent checks. Exit verifies live session,
+    # project, package, response book, publication and source revisions before
+    # the Response can be sent. Never reuse data between requests or principals.
+    with project_list(db, actor, oid) as window:
+        guard = _Download(window)
+        result = _download(db, actor, oid, bid_id, cmd, extension, internal, guard)
+        require(window is active_scope(db, actor), "访问范围已变化，请重新下载")
+    require(guard.until and datetime.now(UTC) < guard.until, "已截标或证明已过期，请重新核对")
+    return result
+
+
+def _download(db, actor, oid, bid_id, cmd, extension, internal, guard):
+    m, word, _ = prepare(db, actor, oid, bid_id, cmd.document, cmd.revision, cmd.receipt_id, download=guard)
+    doc = current(db, actor, oid, m, download=guard)
     require(doc and (internal or doc["stage"] == "issued"), "尚未完成独立核读")
     if extension == "zip":
         require(not internal,"样张不提供打包下载")

@@ -7,7 +7,8 @@ import { SignedHandoff } from "./signed-handoff";
 import { DealReview } from "./r9-deal-review";
 import { DeliveryControl } from "./r9-delivery-control";
 import { TeamWork } from "./r8-team-work";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { HandoffInbox, ScopeScenario } from "./r17-handoff";
 import { commercialRequest } from "@/lib/api/commercial";
 import { projectPath, sendJSON } from "@/lib/api/commercial-project";
 import { memberName } from "./fulfillment-record";
@@ -302,6 +303,7 @@ function DeliveryProject({
   context: DeliveryContext;
   onSave: (d: Delivery) => void;
 }) {
+  const prefix = useId();
   const candidate = useCommercialRedesign();
   const navigation = useWorkspaceNavigation();
   const { token, space, opportunity: o } = props;
@@ -417,6 +419,8 @@ function DeliveryProject({
           </button>
         </section>
       )}
+      <HandoffInbox key={d.revision} items={d.data.items} prefix={prefix} userId={props.userId} member={id=>memberName(props.assignees,id)} />
+      <ScopeScenario key={"scenario-"+d.revision} prefix={prefix} data={d.data} />
       <Field label="验证与签收材料来源">
         <select
           className={fieldClass}
@@ -449,7 +453,7 @@ function DeliveryProject({
       )}
       {d.data.items.map((item) => (
         <details
-          key={item.id + ":" + d.revision}
+          key={item.id + ":" + d.revision} id={prefix+"-item-"+item.id}
           className="border-t border-slate-200 pt-2"
         >
           <summary>
@@ -786,7 +790,7 @@ function DeliveryProject({
         </details>
       ))}
       {d.data.changes.map((c) => (
-        <details key={c.id}>
+        <details key={c.id} id={prefix+"-change-"+c.id}>
           <summary>
             {fieldNames[c.field] ?? c.field} · {c.status === "approved" ? "内部已批准，待客户确认" :
               c.status === "effective" ? "客户已确认生效" : labels[c.status] ?? c.status}

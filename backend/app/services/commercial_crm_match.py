@@ -188,14 +188,45 @@ def query(db, actor, oid, adapter):
             elif old["snapshot"] == row["snapshot"] and row["state"] == "candidate":
                 row["state"] = "rejected"
     ready = {r["external_id"] for r in rows if r["object_type"] == "account" and r["state"] == "confirmed"}
+    # An adapter may return only a page of search hits. Consult the saved bindings
+    # as well so a missing sibling cannot make a local account or lot appear free.
+    occupied = {
+        (m["object_type"], m["local_id"], m["lot_id"]): m["external_id"]
+        for category, m, _ in history if category == KIND
+    }
     for row in rows:
-        row["can_confirm"] = (
-            row["state"] not in ("confirmed", "occupied")
-            and row["difference"] not in ("hierarchy", "identifier_conflict", "lot_mismatch")
-            and (row["object_type"] == "account" or row["account_ref"] in ready)
+        kind = row["object_type"]
+        assigned = occupied.get((kind, local[kind]["id"], row["lot_id"]))
+        blockers = []
+        if row["state"] == "occupied":
+            blockers.append("external_taken")
+        if assigned is not None and assigned != row["external_id"]:
+            blockers.append("local_taken")
+        if row["difference"] in ("hierarchy", "identifier_conflict", "lot_mismatch"):
+            blockers.append(row["difference"])
+        if kind == "opportunity" and row["account_ref"] not in ready:
+            blockers.append("parent_pending")
+        row["blockers"] = blockers
+        row["can_confirm"] = row["state"] != "confirmed" and not blockers
+        # Preserve the local decision as history, never present an opportunity as
+        # currently verified if its parent has since changed or disappeared.
+        row["verified_now"] = row["state"] == "confirmed" and not blockers
+        row["alternatives"] = sum(
+            r["object_type"] == kind and r["lot_id"] == row["lot_id"] and r["state"] != "rejected"
+            for r in rows if r is not row
         )
+    coverage = []
+    for lot in local["lots"] or [None]:
+        group = [r for r in rows if r["object_type"] == "opportunity" and r["lot_id"] == lot]
+        status = (
+            "verified" if any(r["verified_now"] for r in group)
+            else "missing" if not group
+            else "pending" if any(r["can_confirm"] for r in group)
+            else "blocked"
+        )
+        coverage.append({"lot_id": lot, "status": status, "count": len(group)})
     rows.sort(key=lambda r: (TYPES.index(r["object_type"]), r["difference"] != "exact", r["external_id"]))
-    return {"status": "ready", "system": system, "items": rows, "local": local, "last_checked": last}
+    return {"status": "ready", "system": system, "items": rows, "local": local, "last_checked": last, "coverage": coverage}
 
 
 def decide(db, actor, oid, command, adapter):

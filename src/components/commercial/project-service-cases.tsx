@@ -17,6 +17,7 @@ import { ProjectForm } from "./project-form";
 import { ServiceContracts, type ContractPin } from "./service-contract-rules";
 import { useReturnState, useWorkspaceNavigation } from "./workspace-navigation";
 import { CaseClock } from "./service-queue";
+import { EscalationBrief } from "./r17-dispatch";
 import { CaseShift } from "./service-shift";
 import { CaseEvents } from "./service-case-events";
 import { CaseCrm, CaseExpansions, CaseReviews } from "./service-case-followup";
@@ -461,6 +462,13 @@ function ServiceWorkspace(props: ProjectProps & { initialCaseId?: string }) {
           <CommitmentTrace auth={props} oid={row.opportunity_id} cid={row.id} revision={row.revision}/>
           <CaseShift {...detail} row={row} />
           </>}
+          {!locked && (
+            <EscalationBrief
+              key={JSON.stringify([row.id, row.revision, row.handover, row.clocks.response_status, row.clocks.overdue, row.next_visit_status])}
+              row={row}
+              member={(id) => assignees.find((a) => a.user_id === id)?.name ?? "待核实成员"}
+            />
+          )}
           <CaseEvents {...detail} row={row} locked={locked} />
           {!locked&&(writable ? (
             <>

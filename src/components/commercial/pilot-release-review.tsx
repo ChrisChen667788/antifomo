@@ -26,6 +26,7 @@ const components = {
 };
 const states = {
   limited: "限定交接",
+  sandbox: "仅限沙箱",
   pending: "待核",
   hold: "暂缓",
   revoked: "已撤销",
@@ -298,6 +299,22 @@ function Register({
     </>
   );
 }
+function isComplete(board: Board) {
+  return (
+    board.items.length ===
+      Object.keys(components).length * Object.keys(roles).length &&
+    new Set(board.items.map(id)).size === board.items.length &&
+    board.items.every(
+      (e) =>
+        e.build_digest === board.build_digest &&
+        Object.hasOwn(components, e.component) &&
+        Object.hasOwn(roles, e.role) &&
+        Object.hasOwn(states, e.state) &&
+        hash.test(e.digest),
+    )
+  );
+}
+
 function Body(props: Props) {
   const path = props.path + "/release-review";
   const [build, setBuild] = useState(""),
@@ -313,7 +330,7 @@ function Body(props: Props) {
   const valid =
     board &&
     (!build || build === board.build_digest) &&
-    board.items.every((e) => e.build_digest === board.build_digest);
+    (board.build_digest ? isComplete(board) : board.items.length === 0);
   const chosen = valid
     ? board.items.find((e) => id(e) === selected)
     : undefined;
@@ -345,7 +362,7 @@ function Body(props: Props) {
     if (
       value.revision !== board.revision ||
       value.build_digest !== board.build_digest ||
-      value.items.some((i) => i.build_digest !== board.build_digest) ||
+      !isComplete(value) ||
       value.items.map((i) => i.digest).join() !==
         board.items.map((i) => i.digest).join()
     ) {
@@ -421,7 +438,7 @@ function Body(props: Props) {
             共 {board.items.length} 项 · 已登记{" "}
             {board.items.filter((e) => e.revision > 0).length} · 限定交接{" "}
             {board.items.filter((e) => e.state === "limited").length} ·
-            待核或暂缓{" "}
+            仅限沙箱 {board.items.filter((e) => e.state === "sandbox").length} · 待核或暂缓{" "}
             {
               board.items.filter(
                 (e) => e.state === "pending" || e.state === "hold",
@@ -429,6 +446,44 @@ function Body(props: Props) {
             }{" "}
             · 已撤销 {board.items.filter((e) => e.state === "revoked").length}
           </p>
+          <details>
+            <summary>按岗位查复核期限与缺项</summary>
+            {Object.entries(roles).map(([role, label]) => {
+              const entries = board.items.filter((e) => e.role === role);
+              const urgent = entries.filter(
+                (e) =>
+                  e.revision &&
+                  e.state !== "revoked" &&
+                  (e.review_on <= day(7) || e.expires_at <= day(7)),
+              );
+              const pending = entries.filter(
+                (e) => e.missing.length && !urgent.includes(e),
+              );
+              return (
+                <div
+                  className="my-2 flex flex-wrap items-center gap-2"
+                  key={role}
+                >
+                  <strong>{label}</strong>
+                  <span>七天内或已到期 {urgent.length} 项</span>
+                  {[...urgent, ...pending].map((e) => (
+                    <button
+                      type="button"
+                      key={id(e)}
+                      className="cu-text-action"
+                      disabled={busy}
+                      onClick={() => select(id(e))}
+                    >
+                      {components[e.component]} ·{" "}
+                      {urgent.includes(e)
+                        ? "复核 " + e.review_on
+                        : "缺 " + e.missing.length + " 项"}
+                    </button>
+                  ))}
+                </div>
+              );
+            })}
+          </details>
           <table className="cu-ledger" aria-label="工程交接与组件审阅">
             <thead>
               <tr>

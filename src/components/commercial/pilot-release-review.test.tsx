@@ -200,3 +200,18 @@ it("改查越权版本后不再显示旧签收记录", async () => {
   expect(screen.queryByRole("table")).toBeNull();
   expect(document.body.textContent).not.toContain("模拟签收人");
 });
+
+it("岗位清单可直接定位，重复或缺失项不得导出", async () => {
+  const { fetch } = start();
+  await screen.findByRole("table");
+  fireEvent.click(screen.getByText("按岗位查复核期限与缺项"));
+  fireEvent.click(screen.getAllByText(/MemOS 组织记忆 · 缺/)[0]);
+  expect(
+    screen.getByRole("button", { name: "MemOS 组织记忆 · 销售 · 待核" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  const corrupt = reviewFixture();
+  corrupt.items[1] = corrupt.items[0];
+  fetch.mockResolvedValueOnce(Response.json(corrupt));
+  fireEvent.click(screen.getByText("下载脱敏决定单"));
+  expect(await screen.findByText(/凭据或决定已变化/)).toBeTruthy();
+});

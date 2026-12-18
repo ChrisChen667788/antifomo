@@ -10,6 +10,7 @@ import {
 import { AuthBoundary, useCommercialAction } from "./use-commercial-action";
 import { buttonClass, Notice, secondaryClass, WorkStatus } from "./ui";
 import { useCommercialRedesign } from "./workbench-edition";
+import { ResponseTiming } from "./r17-dispatch";
 import { ContractClock, NextVisit } from "./fulfillment-record";
 import styles from "./fulfillment-record.module.css";
 import { useReturnState } from "./workspace-navigation";
@@ -57,6 +58,9 @@ const filters = {
   mine: "我的未结工单",
   team: "团队未结",
   overdue: "已超期",
+  response_due: "团队待首响",
+  first_hour: "首响一小时内到期或已过期",
+  visit_due: "今日应访及逾期",
   closed: "已关闭",
   sales: "待我领取的续约或扩展",
 };
@@ -129,6 +133,12 @@ export function ServiceQueue({ token, space, userId, onOpen, ...auth }: Props) {
     candidate,
   ]);
   const rows = items.filter(({ data, clocks }) => {
+    if (filter === "visit_due")
+      return data.r7_followup?.status === "pending";
+    if (filter === "first_hour")
+      return data.state !== "closed" && ["due", "late"].includes(clocks.response_status ?? "");
+    if (filter === "response_due")
+      return data.state !== "closed" && clocks.first_response_minutes == null;
     if (filter === "sales")
       return data.expansions?.some(
         (x) => x.status === "proposed" && x.owner_id === userId,
@@ -174,6 +184,13 @@ export function ServiceQueue({ token, space, userId, onOpen, ...auth }: Props) {
           刷新工单
         </button>
       </div>
+      {["first_hour", "response_due", "visit_due"].includes(filter) && (
+        <p className="cu-state-line">
+          {filter === "visit_due"
+            ? "按上海日期，含已关闭工单的未完成回访。"
+            : "按查询时点计算，刷新可更新。仅登记合同且计时有效的工单进入临期筛选。"}
+        </p>
+      )}
       <Notice error={error} />
       {!loaded && !error && (
         <p role="status" className="cu-state-line">
@@ -240,6 +257,7 @@ export function ServiceQueue({ token, space, userId, onOpen, ...auth }: Props) {
                 </td>
                 <td data-label="合同计时">
                   <ContractClock {...row} />
+                  <ResponseTiming clocks={row.clocks} />
                 </td>
                 <td data-label="下次回访">
                   <NextVisit
@@ -298,7 +316,10 @@ export function ServiceQueue({ token, space, userId, onOpen, ...auth }: Props) {
                     {serviceDuration(clocks.waiting_minutes)}
                   </p>
                 </div>
-                <CaseClock data={data} clocks={clocks} />
+                <div>
+                  <CaseClock data={data} clocks={clocks} />
+                  <ResponseTiming clocks={clocks} />
+                </div>
               </li>
             ),
           )}

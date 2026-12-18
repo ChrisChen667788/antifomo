@@ -267,3 +267,39 @@ it("rechecks the current action after a competing coordination decision", async 
   expect(screen.queryByLabelText("决议和下一步")).not.toBeInTheDocument();
   expect(screen.getByRole("alert")).toHaveTextContent("请按最新清单处理");
 });
+
+it("周会议题跨页过滤，失效的汇总不产生下载", async () => {
+  const urls: URL[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (raw: string) => {
+      const url = new URL(raw, "https://example.test/");
+      urls.push(url);
+      if (!url.pathname.includes("/weekly"))
+        return Response.json({ items: [] });
+      if (url.searchParams.has("brief_digest"))
+        return Response.json({ fingerprint: "changed" });
+      const focus = url.searchParams.get("focus") || "all";
+      return Response.json({
+        items: [],
+        total: 0,
+        day: "2026-12-18",
+        assignees: [],
+        agenda: {
+          focus,
+          rows: focus === "all" ? 46 : 3,
+          counts: { urgent: 30, owner: 2, handoff: 3, dependency: 8 },
+          fingerprint: "a".repeat(64),
+        },
+      });
+    }),
+  );
+  render(<PortfolioPanel {...props} />);
+  fireEvent.click(screen.getByText("周会协调"));
+  fireEvent.click(await screen.findByText("交接待处理 3"));
+  fireEvent.click(await screen.findByText(/下载本议题汇总（3 项/));
+  expect(await screen.findByText(/议题范围已变化/)).toBeTruthy();
+  const params = urls.at(-1)!.searchParams;
+  expect(params.get("brief_digest")).toBe("a".repeat(64));
+  expect(params.get("focus")).toBe("handoff");
+});

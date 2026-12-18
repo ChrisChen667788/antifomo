@@ -144,7 +144,8 @@ export async function runCycle({db, load, cards, queries, config, now, vector, c
       pairs.push({before,reranked});
     }
     const changes=[];
-    for(const [id,outcome] of [["S3","trial.pass"],["C2","trial.fail"]]){
+    const feedbackIds = ids.has("SA") && ids.has("CA") ? ["SA", "CA"] : ["S3", "C2"];
+    for(const [id,outcome] of [[feedbackIds[0],"trial.pass"],[feedbackIds[1],"trial.fail"]]){
       const before=repos.skills.getById(id).eta;
       applySkillFeedback(id,outcome,{repos,log,config:algorithm.skill,bus:{emit(){}}});
       const after=repos.skills.getById(id).eta;

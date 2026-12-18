@@ -193,6 +193,8 @@ export type ServiceCase = ProjectRecord<ServiceData> & {
     open_issues?: { item_id:string; title:string; status:string; owner_id:string }[];
   };
   clocks: {
+    as_of?: string;
+    response_status?: "closed" | "responded" | "waiting" | "due" | "late" | "unverified";
     segments?: CaseInterval[];
     charged_minutes?: number;
     due_at?: string | null;

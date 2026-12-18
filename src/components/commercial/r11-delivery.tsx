@@ -1,4 +1,5 @@
 "use client";
+import { AcceptanceSteps, RunComparison } from "./r17-acceptance";
 import { DemandSubmission } from "./demand-events";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -324,6 +325,7 @@ function LotDetail({
   send: Send;
   fetchEvents: () => Promise<Event[]>;
 }) {
+  const actionRef = useRef<HTMLSelectElement>(null);
   const [selected, setAction] = useState(""),
     [events, setEvents] = useState<Event[] | null>(null);
   const d = row.data;
@@ -350,6 +352,7 @@ function LotDetail({
         {row.scope_title} · {row.criteria}
       </p>
       <p>本批边界 · {d.boundary}</p>
+      <AcceptanceSteps data={d} actions={actions} jump={() => actionRef.current?.focus()} />
       {d.dependencies.map((dep) => (
         <div key={dep.id}>
           <p>
@@ -401,6 +404,7 @@ function LotDetail({
           项，合格率至少 {d.protocol.minimum_percent}%
         </p>
       )}
+      <RunComparison data={d} />
       {d.samples.map((s, i) => (
         <p key={i}>
           第 {i + 1} 轮 · {s.kind && runLabels[s.kind]}{" "}
@@ -490,6 +494,7 @@ function LotDetail({
           <Field label="办理事项">
             <select
               className={fieldClass}
+              ref={actionRef}
               value={action.key}
               onChange={(e) => setAction(e.target.value)}
             >

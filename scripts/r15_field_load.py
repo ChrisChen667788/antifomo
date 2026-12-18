@@ -43,7 +43,20 @@ def build():
     )
 
 
-def collect(directory, destination):
+def collect(directory, destination, *, pg_bin=None):
+    """Keep the SQLite restore drill intact and optionally run the identical waves on an isolated PG socket."""
+    if pg_bin:
+        from r5_migration_rehearsal import pg_rehearsal
+
+        with TemporaryDirectory(prefix="af166-", dir="/tmp") as tmp:
+            return pg_rehearsal(
+                Path(tmp), pg_bin.resolve(),
+                lambda url, _: _collect(directory, destination, str(url)),
+            )
+    return _collect(directory, destination)
+
+
+def _collect(directory, destination, private_pg=None):
     import pytest
     from fastapi.testclient import TestClient
     from sqlalchemy import create_engine, delete, event
@@ -65,7 +78,7 @@ def collect(directory, destination):
     live = directory / "live.sqlite"
     with (
         pytest.MonkeyPatch.context() as patch,
-        closing(migrated_team("sqlite:///" + str(live), patch)) as source,
+        closing(migrated_team(private_pg or "sqlite:///" + str(live), patch)) as source,
     ):
         team = next(source)
         api, ids = team
@@ -188,7 +201,7 @@ def collect(directory, destination):
                     res = read(actor, endpoint)
                     assert res == (200, True), (actor, endpoint, res)
             meta = dict(
-                deployment_id="isolated-sqlite-asgi",
+                deployment_id="isolated-postgres-asgi" if private_pg else "isolated-sqlite-asgi",
                 space_id=sid,
                 pilot_id=str(uuid4()),
                 environment="rehearsal",
@@ -230,6 +243,7 @@ def collect(directory, destination):
                 status, valid = read(user, part)
                 return dict(
                     endpoint=endpoint,
+                    operation=part,
                     reader=user,
                     started_at=start,
                     finished_at=clock(),
@@ -273,13 +287,6 @@ def collect(directory, destination):
                     )
                     write(f"core-{iteration + 1}.json", legacy)
                     print(iteration + 1, legacy["p95_ms"], legacy["unexpected_failures"], flush=True)
-            backup = directory / "copy.sqlite"
-            restored = directory / "restored.sqlite"
-            with closing(sqlite3.connect(live)) as origin, closing(sqlite3.connect(backup)) as copy:
-                origin.backup(copy)
-            for ext, value in files.items():
-                (directory / ext).write_bytes(value)
-            at = clock()
             actor = ids["service"]
 
             def revoke(db):
@@ -292,6 +299,34 @@ def collect(directory, destination):
                 assert result.rowcount == 1
                 db.commit()
 
+            if private_pg:
+                # Check cross-space denials separately. They must not lower measured latency.
+                def denies(user):
+                    checks = {key: read(user, key)[0] for key in ("service-cases", "quality", "search", "batch")}
+                    checks.update({ext: request(user, "POST", export + ext, command).status_code for ext in files})
+                    return checks
+
+                with factory() as db:
+                    revoke(db)
+                out["access"] = {
+                    "other_space": denies("external"),
+                    "after_revocation": denies("service"),
+                    "editor_after_revocation": {
+                        key: read("editor", key) == (200, True)
+                        for key in ("service-cases", "quality", "search", "batch")
+                    },
+                }
+                if build() != registration["build_digest"]:
+                    raise ValueError("source changed during trial")
+                return out
+
+            backup = directory / "copy.sqlite"
+            restored = directory / "restored.sqlite"
+            with closing(sqlite3.connect(live)) as origin, closing(sqlite3.connect(backup)) as copy:
+                origin.backup(copy)
+            for ext, value in files.items():
+                (directory / ext).write_bytes(value)
+            at = clock()
             with factory() as db:
                 revoke(db)
             start = clock()

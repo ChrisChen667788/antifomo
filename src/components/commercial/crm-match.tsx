@@ -18,6 +18,10 @@ type Candidate = {
   updated_at: string;
   snapshot: string;
   identifier_value?: string;
+  account_ref?: string | null;
+  blockers?: string[];
+  alternatives?: number;
+  verified_now?: boolean;
 };
 type Local = {
   id: string;
@@ -31,6 +35,7 @@ type Report = {
   status: string;
   system?: string;
   items: Candidate[];
+  coverage?: { lot_id: string | null; status: string; count: number }[];
   last_checked?: string;
   local?: { account: Local; opportunity: Local; lots: string[] };
 };
@@ -47,9 +52,20 @@ const labels: Record<string, string> = {
   identifier_conflict: "统一标识冲突",
   lot_mismatch: "标包或客户不对应",
   exact: "标识相符",
+  verified: "已核对",
+  missing: "未返回候选",
+  pending: "需确认",
+  blocked: "待排除冲突",
+  local_taken: "本地客户或标包已关联其他编号",
+  external_taken: "外部编号已关联其他对象",
+  parent_pending: "请先重新核对上级客户",
 };
 const display = (s: string) => new Date(s).toLocaleString();
-export function CrmMatch({
+export function CrmMatch(props: Parameters<typeof MatchPanel>[0]) {
+  return <MatchPanel key={JSON.stringify([props.path, props.token, props.operator])} {...props} />;
+}
+
+function MatchPanel({
   path,
   token,
   operator,
@@ -61,6 +77,7 @@ export function CrmMatch({
   operator: boolean;
   assignees: { user_id: string; name: string }[];
 }) {
+  const [review, setReview] = useState("");
   const [report, setReport] = useState<Report | null>(null);
   const { busy, error, perform, setError } = useCommercialAction(boundary);
   const epoch = useRef(0);
@@ -68,6 +85,7 @@ export function CrmMatch({
   const close = useCallback(() => {
     epoch.current++;
     setReport(null);
+    setReview("");
     setError("");
   }, [setError]);
   useEffect(() => {
@@ -145,6 +163,14 @@ export function CrmMatch({
             local && (
               <>
                 {!report.items.length && <p>本轮无候选，请继续本地跟进。</p>}
+                {!!report.coverage?.length && <section aria-label="标包核对进度">
+                  <strong>当前核实 {report.coverage.filter(c => c.status === "verified").length} / {report.coverage.length} 包</strong>
+                  <ul className="flex flex-wrap gap-x-5 gap-y-1">
+                    {report.coverage.map(c => <li key={c.lot_id} className="break-words">
+                      {c.lot_id ? "标包 " + c.lot_id : "未分包"} · {labels[c.status]} · {c.count} 个候选
+                    </li>)}
+                  </ul>
+                </section>}
                 {(["account", "opportunity"] as const).map((type) => {
                   const a = local[type];
                   const items = report.items.filter((r) => r.object_type === type);
@@ -172,7 +198,7 @@ export function CrmMatch({
                         {items.map((row) => (
                           <article className="break-words" key={row.external_id}>
                             <strong>
-                              {row.name} · {labels[row.state]}
+                              {row.name} · {row.state === "confirmed" && row.verified_now === false ? "历史关联待重核" : labels[row.state]}
                             </strong>
                             <p>
                               {report.system} 编号 {row.external_id} · 第 {row.external_revision} 版
@@ -185,12 +211,21 @@ export function CrmMatch({
                               更新 {display(row.updated_at)} · {labels[row.difference]}
                               {row.needs_ops && " · 转运营核对"}
                             </p>
-                            <div className="flex gap-2">
+                            {row.account_ref && <p>上级客户编号 {row.account_ref}</p>}
+                            {!!row.alternatives && <p>另有 {row.alternatives} 个同位置候选，核对编号与负责人后再关联。</p>}
+                            {!!row.blockers?.length && <p role="status">{row.blockers.map(k => labels[k]).join(" · ")}</p>}
+                            {row.needs_ops && operator && row.can_confirm &&
+                              <label className="flex min-h-10 items-center gap-2">
+                                <input type="checkbox" checked={review === row.snapshot}
+                                  onChange={e => setReview(e.target.checked ? row.snapshot : "")} />
+                                已核对 {row.external_id} 的主体{row.lot_id ? "与标包 " + row.lot_id : "与负责人"}
+                              </label>}
+                            <div className="flex flex-wrap gap-2">
                               {row.can_confirm && (!row.needs_ops || operator) && (
                                 <button
                                   className={secondaryClass}
                                   type="button"
-                                  disabled={busy}
+                                  disabled={busy || (row.needs_ops && review !== row.snapshot)}
                                   onClick={() => void decide(row, "confirm")}
                                 >
                                   确认本地关联

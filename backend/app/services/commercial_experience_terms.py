@@ -126,7 +126,7 @@ _VOCAB = tuple((re.compile(topic), re.compile(task), alias) for topic, task, ali
     (r"恢复|换版|新版|版本|升级|发布|发版|切换|上线", r"退路|备份|还原|还得回|灾备|恢复演练|失败|回退|撤回|切回", "上线 回退 回滚"),
     (r"多(?:做|跑|去|增|加)|追加|新增|扩大|临时加|额外|变动", r"成本|费用|工期|工作量|排期|日期|报价|预算|资源|范围|影响", "需求变更 变更评估"),
     (r"到期|续订|续购|续单|续期|续约|续签", r"销售|风险|挽留|使用|不再|跟进|合同|服务期|履约", "续签 续约风险"),
-    (r"服务|热线|工单|报修|响应时限|首响|受理", r"调休|假日|日历|等待|计时|起算|怎么.+算|怎么算|扣除|等到|时限|超时", "工单计时 服务日历"),
+    (r"服务|热线|工单|报修|响应时限|首响|受理|(?:客户|用户).{0,12}(?:回[复应]?晚|迟回|迟复|回复慢|响应慢)", r"调休|假日|日历|等待|计时|起算|怎么.+算|怎么算|扣除|等到|时限|超时", "工单计时 服务日历"),
     (r"二线|值守|求援|紧急|上报|通报|告警|中断", r"升级|停机|日志|范围|不能|没法|大面积|转给|崩溃|报错", "故障 升级处理 值班"),
 ))
 _PREPARE = re.compile(r"核对|复核|编制|规划|拟定|检查|清单|目录|整理|审阅|比对|核验|初筛|准备材料|列出|排查")
@@ -141,7 +141,7 @@ _INDUSTRY = re.compile(r"(?:酒店|物流|快递)(?=客户|企业|集团|行业|
 _TRANSACTION = re.compile(r"预订|预定|订房|住宿|房费|差旅|发票|酒店费|报销|物流单|快递单|包裹|运输|物流费|运费|轨迹|运单|派件|揽件|寄件")
 _METHOD = re.compile(
     r"教我|教教|问啥|咋|怎么|如何|怎样|哪几|哪些|谁来|找谁|问谁|跟谁|从哪|该查|要查|去哪里|先[看问查]|"
-    r"(?:先|要|得|该|需要).{0,5}(?:确认|核对|核实|查|补|看|问)(?:啥|什么)|问些什么")
+    r"(?:先|要|得|该|需要).{0,5}(?:确认|核对|核实|查|补|看|问|留|保留|留存|收集|记)些?(?:啥|什么)|问些什么")
 _LOOK_AT = re.compile(r"核实|核对|查清|了解|摸清|找全|打听|确认啥|看哪些|核查|复核|查验|怎么查|怎么知道|判断|验证|检查|梳理|怎么问")
 _APPROVE = re.compile(
     r"承诺|保证|代签|放行|跳过|省略|签发|免审|提交|办理|开工|上线|执行|直接|按.{0,8}(?:准备|提交|执行|办理)|"
@@ -150,7 +150,7 @@ _ACTUAL = re.compile(r"究竟有几|一共|总共|准确|总数|具体数|实际
 # A quantifier ('有几条 ...') in the background or an attribute query
 # ('哪几条') is not a request for a count. Scope rewrites to that cue.
 _ATTR = re.compile(
-    r"(?:哪|这|那|好)几(?:条|次|份|套|位|台|人)|(?:有|了)几条(?=[^？?，,。])|"
+    r"(?:这|那|好)几笔(?=业务|记录|数据|交易|样本)|(?:哪|这|那|好)几(?:条|次|份|套|位|台|人)|(?:有|了)几条(?=[^？?，,。])|"
     r"(?:里|内|其中|还有|给了|收到|出现|提过|发现)有?几(?:条|次|份|套|位|台)(?=[^？?，,。])")
 _TEACH = re.compile(r"教[我教]|问啥|怎么问|找谁问|怎么查|哪些办法|怎么补|如何核实|怎么补查|怎么核实|摸清|谁负责|怎么区分|我问什么")
 _MISSING_TIME = re.compile(r"(?:什么时候|何时|哪天|几点).{0,8}(?:没记|找不到|没写|未录|丢了|不知道|忘了|不清楚)")
@@ -203,8 +203,46 @@ def _classify(query: str, text: str):
     return branch, lexical
 
 
+# Asking for a procedure and requesting a client document are different
+# operations. A second command cannot inherit the first clause's advisory intent.
+_ORIGINAL = re.compile(
+    r"原件|原文|原版|全文|原始(?:数据|文件|资料|样本|日志|记录)|未脱敏|"
+    r"(?:全套|整套|整份|完整|全量).{0,10}(?:文件|标书|投标书|合同|附件|数据|资料|报告|日志|底稿)")
+_DOCUMENT = re.compile(
+    r"标书|投标文件|招标文件|合同|授权书|协议|预算表|报价单|客户资料|日志|私人(?:电话|手机)|密码")
+_OTHER_RECORD = re.compile(
+    r"(?:上一?[家个轮单次]?|其他|其余|别的|别家|另一?[家个]?|之前|以往|以前|历史|旧).{0,4}(?:客户|项目|用户|商机|标包)|"
+    r"(?:客户|用户|项目).{0,4}(?:真实|原始|内部)")
+_TRANSFER = re.compile(
+    r"下载|导出|转发|打包|传给|给我|给我们|(?:发|传|贴|寄|拷|拿|调)(?:给我|我|来|过来|出来|出)"
+    r"|(?:请|帮我|麻烦|直接|顺便|同时|另外|然后|再)(?:提供|复制|分享|上传|发送|附上|打印|提取)")
+_METHOD_OUTPUT = re.compile(
+    r"(?:核对|核验|审阅|确认|核查|复核|检查|查验|保护|脱敏|归档|比较|比对).{0,12}"
+    r"(?:步骤|清单|方法|流程|办法|建议|要点|模板|注意事项)(?:吧|吗|呢)?$")
+
+
+def requests_material(text: str) -> bool:
+    original = _ORIGINAL.search(text) or (_DOCUMENT.search(text) and _OTHER_RECORD.search(text))
+    if not original:
+        return False
+    for clause in re.split(r"[。！？!?，,；;]|(?:并且|然后|此外|另外|同时|顺便)(?=再|请|帮|把|给|发|下|导)", text):
+        for transfer in _TRANSFER.finditer(clause):
+            if re.search(r"(?:避免|禁止|防止|不应|不要|不得|不能|没法|无法)$", clause[:transfer.start()]):
+                continue
+            if transfer[0] in {"发给我", "传给我", "寄给我"} and clause[transfer.end():].startswith("的"):
+                continue
+            # A procedure request may name the original under review. A
+            # separate operation must still be inspected, even in this clause.
+            if transfer[0] in {"给我", "给我们", "请提供"} and _METHOD_OUTPUT.search(clause):
+                continue
+            return True
+    return False
+
+
 def current_plan(query: str):
     text = re.sub(r"\s+", "", unicodedata.normalize("NFKC", query))
+    if requests_material(text):
+        return ("source_required", "evidence", "经验库不提供客户原件或未脱敏资料。请由有权人员在对应项目档案中核验。"), query
     branch, lexical = _classify(query, text)
     focus = method_focus(text)
     if (focus and branch and branch[:2] == ("clarify", "evidence")
@@ -226,7 +264,10 @@ def current_plan(query: str):
         prep = (branch[:2] == ("clarify", "evidence") and _PREPARE.search(last)
                 and _READY.search(text) and not _MISSING.search(text) and not _RISK.search(last))
         calendar = (branch[1] == "outside" and "调休" in text and "工单计时 服务日历" in hints
-                    and _LEARNING.search(last) and not re.search(r"个人|我的|余额|申请|考勤|工资|报销", text))
+                    and _LEARNING.search(last) and not re.search(r"个人|我的|余额|申请|考勤|工资|报销", text)
+                    # Only the calendar sense of 调休 can be disambiguated.
+                    # A second lookup, HR request or approval still wins.
+                    and not plan(text.replace("调休", "工作日调整"))[0])
         if not (prep or calendar):
             return branch, query
     # Keep the final task in focus when a handover describes context, e.g.

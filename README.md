@@ -1,16 +1,16 @@
 # Anti-FOMO · 销售、售前与交付的 AI 商业工作台
 
-Anti-FOMO 帮助企业 AI、软件和数字化转型团队跟进一笔项目，从第一条采购线索，到投标、交付和续约。销售能查到公告为什么值得跟、首访该问谁；售前能找到每项承诺的原文和证明；交付与服务能查到团队承诺了什么、由谁验收、哪些问题还要向客户确认。
+一条采购公告里藏着几个标包。销售要知道先跟哪一包，售前要核实原厂授权，交付要找到签过的承诺，服务要知道下一班谁接。Anti-FOMO 把这些问题连到采购原文、责任人和验收记录上，让新人也能沿着团队的打单流程做下一步。
 
 [English](./README.en.md) · [团队版启动指南](./docs/r5/team-quickstart.md) · [实测记录](./docs/media/commercial-team-r12/evidence.md) · [MIT 许可证](./LICENSE)
 
-[![投标时的承诺，今天怎么验？点击观看 Anti-FOMO 产品片](./docs/media/handoff-film/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/film.mp4)
+[![从第一条线索到最后一次验收 · 点击播放](./docs/media/frontline/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4)
 
-[播放 83 秒中文讲解](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/film.mp4) · [下载高清 MP4](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/handoff-film/film.mp4) · [20 秒横版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/teaser.mp4) · [20 秒竖版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/vertical.mp4) · [中文字幕](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/handoff-film/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/handoff-film/en.vtt)
+[76 秒产品片](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4) · [下载高清 MP4](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/film.mp4) · [24 秒横版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/teaser.mp4) · [24 秒竖版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/vertical.mp4) · [中文字幕](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/en.vtt)
 
-**本地 2.156.2 实机预览**　从一份权限审计报告看四个岗位如何协作。影片与下方新版动图使用虚构项目和隔离数据，抽验、履约数字均为演练记录。[分镜、六张动图与原始截图](./docs/media/handoff-film/README.md)
+**商业工作台 2.193.2**　从 `commercial-workbench` 分支安装。[30 个版本的功能与验收](./docs/r17/README.md) · [实机原图和 6 张动图](./docs/media/frontline/README.md) · [安装与部署](./docs/r17/release/README.md)
 
-**商业工作台 2.163.3**　从 `commercial-workbench` 分支安装。销售能看哪些公告值得核实、每条线索需要多少复核成本。售前可一次登记缺证并派工，交付可用日常问法查项目经验。[本版操作与验收](./docs/r16/2.163.3/README.md) · [经典版 2.46.2 首页](https://github.com/ChrisChen667788/antifomo)
+影片使用新版界面和合成项目。开场和交付对话由 Seedance 生成，画面中的工时、金额与达标数用于演练。经典版独立维护。
 
 ## 一条采购公告，四个岗位怎么接
 
@@ -35,17 +35,21 @@ Anti-FOMO 帮助企业 AI、软件和数字化转型团队跟进一笔项目，�
 
 *销售岗位实机。打开原图可以放大阅读，再到图册对照售前、交付与服务看到的内容。*
 
-## 从标书到验收，看同一项承诺
+## 上午拿到八条线索，先看哪两条？
 
-**售前怎样发现缺口？** 公告写着“必须提供权限审计报告”。把采购原句、已有证明和责任人放在一起，先看清还缺什么。
+**销售先读原文。** 两个订阅共命中 11 次，去掉 3 次重复后留下 8 条。两条标成优先核读。另一条看似适合软件团队，却要求服务器和软件整包响应。点开限制原句，再决定要不要投入售前。
 
-[![在工作台核对采购原句、能力证明与责任人](./docs/media/handoff-film/proof.gif)](./docs/media/handoff-film/proof.gif)
+[![跨订阅去重与整包限制](./docs/media/frontline/radar.gif)](./docs/r17/radar/README.md)
 
-**交付怎样确认修好？** 第一次抽验漏记一条访问。按原样本重跑后，由服务同事独立复验。下图为合成演练。
+**售前把疑点问清楚。** 授权书没写包号，也看不到有效期。新人可以把问题挂回采购条款，明确请谁补证。签发时再核对引用，交付接手时能查回签发原文。
 
-[![三轮抽验、整改与独立复验记录](./docs/media/handoff-film/verify.gif)](./docs/media/handoff-film/verify.gif)
+[![授权核对与新人澄清](./docs/media/frontline/proof.gif)](./docs/r17/presales/README.md)
 
-[商机认领与移交](./docs/media/handoff-film/radar.gif) · [销售首访](./docs/media/handoff-film/visit.gif) · [服务续约](./docs/media/handoff-film/review.gif) · [新人查已审核经验](./docs/media/handoff-film/learn.gif) · [片头动图](./docs/media/handoff-film/loop.gif)
+**交付把复验讲明白。** 同一批 50 项，合格数从 41 变成 46，离要求的 48 还差 2 项。客户想再加一轮联调时，先试算人日和费用，再决定是否变更。
+
+[![复测对比与范围试算](./docs/media/frontline/verify.gif)](./docs/r17/delivery/README.md)
+
+[从回执查承诺](./docs/media/frontline/review.gif) · [服务交班和客户健康](./docs/media/frontline/service.gif) · [24 秒动图](./docs/media/frontline/loop.gif) · [2.156.2 历史影片](./docs/media/handoff-film/README.md)
 
 **公开版 2.126 旧片与原图**　[播放 80 秒高清讲解](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/commercial-team-r12/walkthrough.mp4) · [下载 MP4](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/walkthrough.mp4) · [中文字幕](./docs/media/commercial-team-r12/subtitles.vtt) · [按岗位查看实机原图](./docs/media/commercial-team-r12/gallery.md)
 
@@ -56,6 +60,8 @@ Anti-FOMO 帮助企业 AI、软件和数字化转型团队跟进一笔项目，�
 - **让下一岗能接手。** Next.js 提供岗位视图，FastAPI 与 SQL 保存来源、材料修订、责任和办理回执。读取引文、签发、导出时按当前权限校验。团队可选用自托管 MemOS 召回已审阅的项目经验，个人工作上下文可单独选用 Memmy。[技术与功能边界](./docs/current-product-status.md) · [岗位建议的执行过程](./docs/r8/materials.md)
 
 ## 实测能说明什么
+
+**2.193.2**　[本机容量演练](./docs/r17/capacity/README.md)中，签发件下载从每次 282 次查询减到 40 次。四账号负载下，PostgreSQL 三轮下载 P95 为 89–93 毫秒。[72 道合成检索题](./docs/r17/memory/README.md)中，普通混合检索找到更多方法，也多给了不该出现的候选。本地岗位库仍是默认选择。
 
 **2.163.3**　[售前补件演练](./docs/r16/2.163.3-presales/README.md)中，登记同一缺口并派工由 10 步减到 5 步。[岗位检索测评](./docs/r16/2.163.3-search/field.md)分开列出未见新题和修复后回放。[公开商机实测](./docs/r16/2.163.3-radar/README.md)共读到 249 篇去重原文，双订阅回放有 21 条进入复核，其中 18 条值得跟进、2 条误报、1 条待补附件。工时采用模拟假设，尚未验证成交率和真人节省时间。
 

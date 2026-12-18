@@ -1,0 +1,55 @@
+{
+  "server": "postgres (PostgreSQL) 16.15",
+  "build_sha256": "15a01a00089e38c5f4ffe2f86cc1ea11d75eeddce83905c2d0456f3ecad97bf9",
+  "verified_downloads": 3,
+  "serial_probes": [
+    {
+      "ms": {
+        "prepare": 14.076,
+        "current": 2.842,
+        "issued_bundle": 0.214,
+        "request": 9.922
+      },
+      "selects": {
+        "prepare": 24,
+        "current": 5,
+        "issued_bundle": 0,
+        "request": 11
+      },
+      "total_selects": 40,
+      "distinct_statement_and_parameters": 18
+    },
+    {
+      "ms": {
+        "prepare": 15.279,
+        "current": 2.457,
+        "issued_bundle": 0.206,
+        "request": 8.982
+      },
+      "selects": {
+        "prepare": 24,
+        "current": 5,
+        "issued_bundle": 0,
+        "request": 11
+      },
+      "total_selects": 40,
+      "distinct_statement_and_parameters": 18
+    },
+    {
+      "ms": {
+        "prepare": 14.994,
+        "current": 2.788,
+        "issued_bundle": 0.222,
+        "request": 9.891
+      },
+      "selects": {
+        "prepare": 24,
+        "current": 5,
+        "issued_bundle": 0,
+        "request": 11
+      },
+      "total_selects": 40,
+      "distinct_statement_and_parameters": 18
+    }
+  ]
+}

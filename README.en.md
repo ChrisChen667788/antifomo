@@ -1,16 +1,16 @@
 # Anti-FOMO · An AI workbench for sales, presales and delivery
 
-Anti-FOMO helps teams selling enterprise AI, software and digital transformation projects follow an opportunity from the first procurement notice through a bid, delivery and renewal. A new rep can see why a notice matters and whom to speak to. A solution architect can trace a claim to the tender and its supporting evidence. Delivery and service can see exactly what the team promised.
+Which lot should sales pursue? Does the vendor letter cover it? What did the team sign, and who owns the next shift? Anti-FOMO links those questions to procurement clauses, assigned work and acceptance records so new teammates can follow the same process as experienced colleagues.
 
 [简体中文](./README.md) · [Team setup guide (Chinese)](./docs/r5/team-quickstart.md) · [Test evidence](./docs/media/commercial-team-r12/evidence.md) · [MIT license](./LICENSE)
 
-[![How do we test what we promised in the bid? Watch the Anti-FOMO film.](./docs/media/handoff-film/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/film.mp4)
+[![From first lead to final acceptance · Play the film](./docs/media/frontline/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4)
 
-[Watch the 83-second film in Mandarin](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/film.mp4) · [Download MP4](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/handoff-film/film.mp4) · [20s landscape](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/teaser.mp4) · [20s vertical](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/vertical.mp4) · [Chinese VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/handoff-film/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/handoff-film/en.vtt)
+[76-second film](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4) · [HD download](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/film.mp4) · [24s landscape](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/teaser.mp4) · [24s portrait](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/vertical.mp4) · [中文字幕](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/en.vtt)
 
-**Local 2.156.2 preview.** Follow an audit-report requirement across four roles. The new film and GIFs use a synthetic project. All sample counts and service results are illustrative. [Chapters, six GIFs and original screenshots](./docs/media/handoff-film/README.md)
+**Commercial Workbench 2.193.2** runs on the `commercial-workbench` branch. [30 milestones](./docs/r17/README.md) · [Screen captures and six GIFs](./docs/media/frontline/README.md) · [Installation](./docs/r17/release/README.md)
 
-**Commercial Workbench 2.163.3** runs from the `commercial-workbench` branch. A presales rep can log missing evidence and assign a follow-up in one save. Teams can search approved procedures in everyday language and compare procurement leads against reviewed notices. [Release and verification](./docs/r16/2.163.3/README.md) · [Classic 2.46.2 homepage](https://github.com/ChrisChen667788/antifomo)
+The film shows the current UI with synthetic projects. The opening and delivery scenes use Seedance with native dialogue. Hours, prices and test counts illustrate the workflow. The classic edition remains separate.
 
 ## What each teammate hands over
 
@@ -33,17 +33,21 @@ A manager can run a deal review around a specific overdue item or missing proof.
 
 *The sales view for a first visit. Open the image at full size or use the gallery for the presales, delivery and service views.*
 
-## One commitment, from bid to acceptance
+## Which two of eight leads deserve a closer look?
 
-**Presales checks the claim.** The buyer asks for an access audit report. Compare the clause with the evidence and assign the gap.
+**Sales checks the source.** Two subscriptions produce 11 matches. Removing three duplicates leaves eight leads. Two deserve attention first. Another notice requires both software and hardware. Read the original clause before committing presales time.
 
-[![The clause, evidence gap and owner in the workbench](./docs/media/handoff-film/proof.gif)](./docs/media/handoff-film/proof.gif)
+[![Deduplication and bundled requirements](./docs/media/frontline/radar.gif)](./docs/r17/radar/README.md)
 
-**Delivery verifies the fix.** One access event was missing. Presales reruns the same sample, then service verifies it independently. These are synthetic checks.
+**Presales asks a specific question.** A vendor letter omits the lot number and expiration date. Attach a clarification to the clause, assign the missing evidence and check the signed wording before delivery starts.
 
-[![Three rounds of testing and independent verification](./docs/media/handoff-film/verify.gif)](./docs/media/handoff-film/verify.gif)
+[![Verify the letter and ask a clarification](./docs/media/frontline/proof.gif)](./docs/r17/presales/README.md)
 
-[Lead handoff](./docs/media/handoff-film/radar.gif) · [First visit](./docs/media/handoff-film/visit.gif) · [Renewal review](./docs/media/handoff-film/review.gif) · [Team guidance](./docs/media/handoff-film/learn.gif) · [Animated title](./docs/media/handoff-film/loop.gif)
+**Delivery compares like with like.** In the same 50 checks, passes increase from 41 to 46. The target is 48. The team can identify the remaining gap and estimate the effort of an extra integration round.
+
+[![Retest and scope estimate](./docs/media/frontline/verify.gif)](./docs/r17/delivery/README.md)
+
+[Signed handoff](./docs/media/frontline/review.gif) · [Service shifts and account health](./docs/media/frontline/service.gif) · [24s loop](./docs/media/frontline/loop.gif) · [2.156.2 archive](./docs/media/handoff-film/README.md)
 
 **Public 2.126 archive**　[Play the 80-second HD walkthrough in Mandarin](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/commercial-team-r12/walkthrough.mp4) · [Download MP4](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/walkthrough.mp4) · [Chinese captions](./docs/media/commercial-team-r12/subtitles.vtt) · [Full-resolution UI gallery](./docs/media/commercial-team-r12/gallery.md)
 
@@ -54,6 +58,8 @@ A monitoring worker collects from registered sources within a topic, time and pa
 Next.js presents role-specific views. FastAPI and SQL persist the opportunity, source revisions, decisions and handoffs. Reading evidence, signing off and exporting recheck access. Teams can optionally publish reviewed project experience to self-hosted MemOS. Memmy provides a separate optional path for personal context. [Architecture and implementation boundaries](./docs/current-product-status.md) · [Role-advice workflow](./docs/r8/materials.md)
 
 ## What was measured
+
+**2.193.2.** [Isolated load tests](./docs/r17/capacity/README.md) reduced queries per signed download from 282 to 40. With four accounts on a local PostgreSQL instance, download P95 measured 89–93 ms over three runs. In [72 synthetic questions](./docs/r17/memory/README.md), plain hybrid retrieval found more procedures but suggested more irrelevant answers. Local search remains the default.
 
 **2.163.3** · A [headless trial](./docs/r16/2.163.3-presales/README.md) took five control actions to record and assign a missing document, down from ten. [Search evaluation](./docs/r16/2.163.3-search/field.md) separates unseen questions from regression cases. [Public procurement replay](./docs/r16/2.163.3-radar/README.md) found 18 relevant and two irrelevant notices among 20 classified hits across two subscriptions and 249 distinct documents. One additional hit needs an attachment. The cost estimate uses assumed review times. No conversion or human productivity gains were measured.
 

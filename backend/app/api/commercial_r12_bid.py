@@ -10,6 +10,7 @@ from app.schemas.commercial_skill_use import Pin
 from app.api.commercial_r8_radar import DB, Actor
 from app.schemas.commercial_business import EvidenceRef
 from app.schemas.commercial_workspace import StrictModel
+from app.services import commercial_bid_meeting as meeting
 from app.services import commercial_r12_bid as book
 from app.services import commercial_bid_clarifications as clarifications
 
@@ -167,7 +168,16 @@ Action = Annotated[
 
 
 @router.get("")
-def read(oid: UUID, bid_id: UUID, db: DB, actor: Actor, recovery: bool = False):
+def read(
+    oid: UUID, bid_id: UUID, db: DB, actor: Actor, recovery: bool = False,
+    brief: Literal["timing", "handoff"] | None = None, receipt_id: UUID | None = None,
+):
+    if (brief and recovery) or (brief == "handoff") != (receipt_id is not None):
+        raise HTTPException(422, "请指定一种核对方式，仅交接核对需要签发回执。")
+    if brief == "timing":
+        return meeting.timing(db, actor, oid, bid_id)
+    if brief == "handoff":
+        return meeting.handoff(db, actor, oid, bid_id, receipt_id)
     if recovery:
         return book.recovery(db, actor, oid, bid_id)
     return book.read(db, actor, oid, bid_id)

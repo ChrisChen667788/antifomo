@@ -54,7 +54,11 @@ function CaseEditor(props: CaseDetailProps) {
   const [hidden, setHidden] = useState(false);
   const [checking, setChecking] = useState(false);
   const [unknown, setUnknown] = useState("");
-  const sending = useRef("");
+  // Keep the exact command in this mounted case only. A later draft must never
+  // inherit the idempotency key or receipt of a different text or action.
+  const sending = useRef<{ id: string; revision: number; signature: string } | null>(null);
+  const retry = useRef<typeof sending.current>(null);
+  const pending = useRef<number | null>(null);
   const generation = useRef(0);
   const stale = draft.note !== "" && draft.revision !== row.revision;
   const canAct = userId === row.data.owner_id || space.role === "owner";
@@ -96,11 +100,13 @@ function CaseEditor(props: CaseDetailProps) {
     generation.current++;
     setChecking(false);
     setHidden(true);
-    if (sending.current) setUnknown(sending.current);
+    pending.current = null;
+    if (sending.current) setUnknown(sending.current.id);
     if (denied) {
       setDraft(empty);
       setUnknown("");
-      sending.current = "";
+      sending.current = null;
+      retry.current = null;
       adoption.reset();
     } else if (adoption.pin) adoption.hide();
     setFeedback(denied ? "授权失效，内容已清除。" : "连接中断，内容已遮蔽。");
@@ -132,24 +138,28 @@ function CaseEditor(props: CaseDetailProps) {
   }
 
   async function verify(action: "refresh" | "send" | "copy" | "query") {
-    if (checking || !navigator.onLine || (!canAct && action !== "refresh")) return;
+    if (pending.current !== null || checking || !navigator.onLine || (!canAct && action !== "refresh")) return;
     if (action === "send" && (unknown || busy || !adoption.allowSave())) return;
     const turn = ++generation.current;
-    if (action !== "refresh") setChecking(true);
+    if (action !== "refresh") {
+      pending.current = turn;
+      setChecking(true);
+    }
     try {
       if (action === "query") {
         const receipt = await limited(casesApi.eventResult(token, row.opportunity_id, row.id, unknown));
         if (turn !== generation.current) return;
-        if (receipt.status === "committed") {
+        if (receipt.status === "committed" && sending.current?.id === unknown
+          && receipt.revision === sending.current.revision + 1) {
           adoption.reset();
-          sending.current = "";
+          sending.current = null;
           setUnknown("");
           setDraft(empty);
           setFeedback("已提交至工单第 " + receipt.revision + " 版，无需重发。");
           await reload();
           return;
         }
-        if (receipt.status === "unknown") {
+        if (receipt.status !== "not_submitted") {
           setFeedback("原请求仍待核对，请勿重发。");
           return;
         }
@@ -157,6 +167,8 @@ function CaseEditor(props: CaseDetailProps) {
       const current = await refresh(turn);
       if (!current || turn !== generation.current) return;
       if (action === "query") {
+        retry.current = sending.current;
+        sending.current = null;
         setUnknown("");
         setFeedback("未找到已提交记录。请核对内容后本人确认发送。");
         return;
@@ -165,7 +177,7 @@ function CaseEditor(props: CaseDetailProps) {
       if (action === "copy") {
         if (current.revision === row.revision) {
           adoption.reset();
-          sending.current = "";
+          sending.current = null;
           setDraft({ ...draft, action: "note", owner: "", revision: current.revision });
           setFeedback("已复制到当前版本，请复核后提交。");
         }
@@ -176,24 +188,26 @@ function CaseEditor(props: CaseDetailProps) {
         return;
       }
       if (!adoption.allowSave()) return;
-      const requestId = sending.current || crypto.randomUUID();
-      sending.current = requestId;
-      const ok = await save("events", {
+      const payload = {
         ...(adoption.pin ? { skill_ref: adoption.pin } : {}),
-        idempotency_key: requestId,
         expected_revision: current.revision,
         action: draft.action,
         note,
         ...(draft.action === "wait" ? { wait_target: draft.waitTarget ?? "customer" } : {}),
         ...(draft.action === "assign" ? { owner_id: draft.owner } : {}),
-      });
+      };
+      const signature = JSON.stringify(payload);
+      const requestId = retry.current?.signature === signature ? retry.current.id : crypto.randomUUID();
+      retry.current = null;
+      sending.current = { id: requestId, revision: current.revision, signature };
+      const ok = await save("events", { ...payload, idempotency_key: requestId });
       if (turn !== generation.current) return;
       if (!ok) {
         setUnknown(requestId);
         setFeedback("未收到保存确认，请先查证。");
         return;
       }
-      sending.current = "";
+      sending.current = null;
       adoption.reset();
       setDraft(empty);
       setFeedback("已保存到工单时间线。");
@@ -203,6 +217,7 @@ function CaseEditor(props: CaseDetailProps) {
       conceal(denied);
       if (denied || action !== "refresh") await reload();
     } finally {
+      if (pending.current === turn) pending.current = null;
       if (turn === generation.current) setChecking(false);
     }
   }
@@ -214,7 +229,8 @@ function CaseEditor(props: CaseDetailProps) {
   });
   useEffect(() => {
     epoch.current = Date.now();
-    if (!locked) resume();
+    if (locked) disconnect();
+    else resume();
     try {
       for (let i = sessionStorage.length - 1; i >= 0; i--) {
         const key = sessionStorage.key(i);
@@ -286,9 +302,12 @@ function CaseEditor(props: CaseDetailProps) {
       {canAct && (
         <fieldset disabled={checking || busy} className="grid min-w-0 gap-2 sm:grid-cols-2">
           {unknown ? (
-            <button type="button" className={secondaryClass} onClick={() => void verify("query")}>
-              按原请求核对结果
-            </button>
+            <div className="grid gap-2 sm:col-span-2" role="status">
+              <p>{caseActions[draft.action]} · 请求尾号 {unknown.slice(-6)} · 仅查询回执，不会再次提交。</p>
+              <button type="button" className={secondaryClass} onClick={() => void verify("query")}>
+                按原请求核对结果
+              </button>
+            </div>
           ) : (
             <>
               <Field label="处置动作">
@@ -349,6 +368,10 @@ function CaseEditor(props: CaseDetailProps) {
               </Field>
               <div className="sm:col-span-2">{adoption.controls(draft.note)}</div>
               {note && <p className="text-sm">未提交，仅保留在当前页面。刷新或关闭会丢失。</p>}
+              {stale && <div className="sm:col-span-2" role="status">
+                <strong>草稿依据第 {draft.revision} 版，工单已到第 {row.revision} 版。</strong>
+                <p>请核对时间线。复制只带入文字，处置动作将重置为普通笔记，需要你再次确认。</p>
+              </div>}
               <div className="sticky bottom-1 self-end">
                 {stale ? (
                   <button

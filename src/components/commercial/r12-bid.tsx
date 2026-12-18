@@ -1,4 +1,5 @@
 "use client";
+import { BidMeeting } from "./bid-meeting";
 import { BidFinalCheck } from "./bid-final-check";
 import { DemandSubmission } from "./demand-events";
 import { BidPublication } from "./bid-publication";
@@ -222,7 +223,12 @@ async function fetchBook(
     throw failure;
   }
 }
-function Editor({ bid, ...props }: ProjectProps & { bid: Bid }) {
+function Editor({
+  bid,
+  bids,
+  selectBid,
+  ...props
+}: ProjectProps & { bid: Bid; bids: Bid[]; selectBid: (id: string) => void }) {
   const nav = useWorkspaceNavigation();
   const [book, setBook] = useState<Book | null>(null),
     [refresh, setRefresh] = useState(0),
@@ -494,6 +500,7 @@ function Editor({ bid, ...props }: ProjectProps & { bid: Bid }) {
               ["evidence", "证明与澄清"],
               ["draft", "响应正文"],
               ["sign", "截标检查与签发"],
+              ["meeting", "会审工作单"],
             ].map(([id, title]) => (
               <button
                 type="button"
@@ -509,6 +516,19 @@ function Editor({ bid, ...props }: ProjectProps & { bid: Bid }) {
               </button>
             ))}
           </nav>
+          {page === "meeting" && (
+            <BidMeeting
+              book={book}
+              bid={bid}
+              bids={bids}
+              selectBid={selectBid}
+              project={props}
+              edit={edit}
+              open={openAt}
+              busy={busy}
+              send={send}
+            />
+          )}
           {page === "clauses" && (
             <Clauses
               initialCriterion={locate}
@@ -751,7 +771,13 @@ function Books(props: ProjectProps) {
             ])}
             onChange={setId}
           />
-          <Editor key={bid.id} bid={bid} {...props} />
+          <Editor
+            key={bid.id}
+            bid={bid}
+            bids={bids ?? []}
+            selectBid={setId}
+            {...props}
+          />
         </>
       )}
     </section>

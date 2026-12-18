@@ -1,6 +1,7 @@
 """Compile a source-bound external response from the existing package, without copying internal review notes."""
 
 import re
+import unicodedata
 from collections import Counter
 from copy import deepcopy
 from dataclasses import dataclass, field
@@ -71,6 +72,12 @@ def source_sentences(text):
         for sentence in re.split(r"(?<=[。；;])", line):
             if sentence.strip():
                 yield sentence.strip()
+
+
+def question_identity(text):
+    # Preserve numbers and units inside the question, including decimal points
+    # and signs. Only normalize width, whitespace and terminal punctuation.
+    return " ".join(unicodedata.normalize("NFKC", text).split()).rstrip("?。.！!").strip()
 
 
 def pin_key(pin):
@@ -325,10 +332,12 @@ def load_sources(db, actor, opp, bid_id, lock=False):
     return ctx
 
 
-def stored(db, actor, opp, bid_id):
+def stored(db, actor, opp, bid_id, *, window=None):
     current = records.documents(
         db, actor, opp.space_id, KIND, opp.id, object_key=str(bid_id)
     )
+    if current and window is not None:
+        window.watch(current[0]["id"], current[0]["revision"])
     return (
         (current[0]["revision"], current[0]["data"])
         if current
@@ -964,6 +973,15 @@ def apply(ctx, old, cmd, who):
                 fail("须由另一位成员复核当前提交的证明")
             impact.review(c, cmd.decision, cmd.reason, who, ctx)
         else:
+            identity = question_identity(cmd.question)
+            if not identity:
+                field_error("bid_empty_question", "question", "请填写需要采购方明确的内容。")
+            if any(
+                q["target"] == c["id"] and not q.get("superseded")
+                and question_identity(q["question"]) == identity
+                for q in data["questions"]
+            ):
+                field_error("bid_duplicate_question", "question", "本子项已登记该问题，请查看原问题与正式答复。", 409)
             data["questions"].append(
                 {
                     "id": str(uuid4()),

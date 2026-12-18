@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { commercialRequest } from "@/lib/api/commercial";
 import { projectPath, sendJSON } from "@/lib/api/commercial-project";
 import type { ProjectProps } from "./project-tools";
+import { HealthRecovery, RenewalQueue } from "./r17-success";
 import { SuccessPeriod } from "./success-period";
 import { ProjectForm, type ProjectField } from "./project-form";
 import { canReview, Field, fieldClass, Notice, secondaryClass } from "./ui";
@@ -39,6 +40,7 @@ function SuccessBoard(props: ProjectProps) {
   const [board, setBoard] = useState<Board | null>(null),
     [selected, select] = useState(""),
     [checking, setChecking] = useState(true);
+  const detailRef = useRef<HTMLDivElement>(null);
   const seq = useRef(0),
     path = projectPath(props.opportunity.id) + "/success-plans",
     token = props.token;
@@ -148,6 +150,15 @@ function SuccessBoard(props: ProjectProps) {
                 : "先在本商机登记关联冻结交付范围的服务工单。"}
             </p>
           )}
+          <RenewalQueue
+            items={board.items}
+            busy={busy}
+            member={(id) => props.assignees.find((m) => m.user_id === id)?.name ?? "待核实成员"}
+            open={(id) => {
+              select(id);
+              requestAnimationFrame(() => detailRef.current?.focus());
+            }}
+          />
           {board.items.length > 1 && (
             <Field label="选择计划">
               <select
@@ -164,13 +175,15 @@ function SuccessBoard(props: ProjectProps) {
             </Field>
           )}
           {row && (
-            <PlanView
-              key={row.id + "/" + row.revision}
-              row={row}
-              props={props}
-              busy={busy}
-              save={(v) => save(v, row)}
-            />
+            <div ref={detailRef} tabIndex={-1}>
+              <PlanView
+                key={row.id + "/" + row.revision}
+                row={row}
+                props={props}
+                busy={busy}
+                save={(v) => save(v, row)}
+              />
+            </div>
           )}
         </div>
       )}
@@ -278,6 +291,7 @@ function PlanView({
           ))}
         </div>
       )}
+      <HealthRecovery data={d} />
       {win && d.calendar && (
         <div>
           <h5 className="font-medium">合同与内部通知</h5>

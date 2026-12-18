@@ -348,9 +348,9 @@ function Coverage(props: IntelligenceProps) {
       {item && (
         <section className="mb-4">
           <p>目录依据 · {item.data.manifest_ref}</p>
-          <ManifestActions key={item.id + ":" + item.revision} auth={props} item={item} source={item.data.source_id} refresh={reg.refresh} />
+          <ManifestActions key={"manifest:" + item.id + ":" + item.revision} auth={props} item={item} source={item.data.source_id} refresh={reg.refresh} />
           <CoverageGaps
-            key={item.id + ":" + item.revision}
+            key={"gaps:" + item.id + ":" + item.revision}
             item={item}
             complete={item.data.manifest_complete !== false}
           />

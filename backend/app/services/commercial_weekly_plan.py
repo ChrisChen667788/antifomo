@@ -22,6 +22,8 @@ from app.services.commercial_identity import Principal, require_role, utc
 from app.services.commercial_r7_sales import require_open_space
 from app.services.commercial_runtime import digest
 
+from app.services import commercial_weekly_agenda as meeting
+
 ZONE = ZoneInfo("Asia/Shanghai")
 EVENT = "weekly_plan"
 HIDDEN = (403, 404, 409, 410, 422)
@@ -336,8 +338,8 @@ def assignment_receipt(db, actor, opp, plan):
     }
 
 
-def board(db, actor, sid, day, offset, limit, include_all, blocker):
-    visible, notices, report = [], set(), []
+def board(db, actor, sid, day, offset, limit, include_all, blocker, focus: meeting.Focus = 'all', *, summary=False):
+    visible, notices, report, agenda_rows = [], set(), [], []
     totals = {"pending": 0, "accepted": 0, "returned": 0, "abandoned": 0, "blocked": 0}
     for opp in db.scalars(
         select(CommercialOpportunity).where(CommercialOpportunity.space_id == sid)
@@ -372,7 +374,7 @@ def board(db, actor, sid, day, offset, limit, include_all, blocker):
                 readable[key] = row
         if not readable:
             continue
-        latest = review(db, actor, opp)
+        latest = {} if summary else review(db, actor, opp)
         choices = [
             {"id": k, "title": r.title, "revision": r.revision}
             for k, r in readable.items()
@@ -421,11 +423,18 @@ def board(db, actor, sid, day, offset, limit, include_all, blocker):
                     "action": plan.get("action"),
                 }
             )
-            if not include_all and not issue:
+            flags = meeting.classify(row, issue, day)
+            included = bool(include_all or issue)
+            agenda_rows.append(dict(included=included, id=key, stage=opp.stage, revision=row.revision, issue=issue,
+                                    flags=flags, owner=str(row.owner_id), due=str(row.due_at)))
+            if (not included if focus == "all" else focus not in flags):
+                continue
+            if summary:
                 continue
             visible.append(
                 {
                     **tasks.assignment_out(row),
+                    "flags": flags,
                     "project": opp.title,
                     "stage": opp.stage,
                     "blocker": issue,
@@ -436,12 +445,7 @@ def board(db, actor, sid, day, offset, limit, include_all, blocker):
                     "blocked_by": [
                         readable[k].title for k in sorted(stalled[key]) if k in readable
                     ],
-                    "parallel": [
-                        readable[k].title
-                        for k in sorted(free - {key})
-                        if k not in ancestors(key, plans)
-                    ],
-                    "choices": [v for v in choices if v["id"] != key],
+                    "_context": (key, readable, free, plans, choices),
                     "restricted": restricted(row),
                     "package_receipt": pair_receipt,
                 }
@@ -454,11 +458,19 @@ def board(db, actor, sid, day, offset, limit, include_all, blocker):
             r["id"],
         )
     )
+    page = visible[offset : offset + limit]
+    for item in page:
+        key, readable, free, plans, choices = item.pop("_context")
+        upstream = ancestors(key, plans)
+        item["parallel"] = [readable[k].title for k in sorted(free - {key}) if k not in upstream]
+        item["choices"] = [v for v in choices if v["id"] != key]
     return {
-        "items": visible[offset : offset + limit],
+        "items": page,
         "day": day,
         "total": len(visible),
         "totals": totals,
         "notifications": len(notices),
         "register": report,
+        "agenda": meeting.agenda(agenda_rows, day, focus),
+        "agenda_rows": agenda_rows,
     }

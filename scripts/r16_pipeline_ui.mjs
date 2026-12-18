@@ -15,9 +15,10 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const python = path.join(root, "backend/.venv311/bin/python");
 const run = promisify(execFile);
 const external = process.env.R16_PIPELINE_STAGE;
-const presales = process.argv.includes("--presales");
-const baseline = presales && process.argv.includes("--baseline");
-const destination = presales
+const meeting = process.argv.includes("--meeting");
+const presales = meeting || process.argv.includes("--presales");
+const baseline = !meeting && presales && process.argv.includes("--baseline");
+const destination = meeting ? "output/r17/presales/ui" : presales
   ? "output/r16/presales/" + (baseline ? "baseline" : "candidate")
   : "output/r16/pipeline-ui";
 if (process.argv.includes("--attach") && !external)
@@ -207,6 +208,7 @@ async function serve() {
           path.join(root, "scripts/r16_pipeline_fixture.py"),
           fixtureDir,
           ...(presales ? ["--presales"] : []),
+          ...(meeting ? ["--meeting"] : []),
         ],
         {
           cwd: root,
@@ -331,7 +333,7 @@ async function trial() {
     assert(dimensions[1] <= dimensions[0] + 1, name + " horizontal overflow");
   }
   if (presales) {
-    const { review } = await import("./r16_presales_review.mjs");
+    const { review } = meeting ? await import("./r17_bid_meeting.mjs") : await import("./r16_presales_review.mjs");
     await review({
       open,
       button,

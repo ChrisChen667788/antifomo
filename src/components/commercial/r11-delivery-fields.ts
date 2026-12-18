@@ -12,6 +12,9 @@ type Ticket = { id: string; revision: number; title: string; scope: Pin };
 type Sample = {
   run_id?: string;
   trace_id?: string;
+  parent_run?: string | null;
+  basis_digest?: string;
+  conditions_digest?: string;
   kind?: string;
   author?: string;
   workflow_minutes?: number;
@@ -57,6 +60,7 @@ type Packet = {
   revision: number;
   withdrawn?: { reason: string };
   receipt?: {
+    packet_digest?: string;
     locator: string;
     decision: string;
     file_hash: string;
@@ -126,6 +130,7 @@ export type Lot = {
       environment?: string;
       script_version?: string;
       basis_digest?: string;
+      conditions_digest?: string;
       route?: "process" | "data" | "ai";
       baseline_minutes?: number;
       poc?: { success: string; acceptance: string } | null;
