@@ -62,6 +62,27 @@ def test_preview_is_static_vendor_claim_only_and_does_not_require_persistence() 
     assert all(item["can_auto_approve_release"] is False for item in preview["roadmap_cards"])
 
 
+def test_product_corrections_do_not_renew_historical_evidence_or_infer_capabilities() -> None:
+    preview = preview_competitive_landscape()
+    products = {row["product_key"]: row for row in preview["products"]}
+    assert "2026-12-20" in preview["governance"]["note"]
+    assert {row["observed_at"] for row in products.values()} == {"2026-08-28T00:00:00Z"}
+    assert {row["expires_at"] for row in products.values()} == {"2026-11-26T00:00:00Z"}
+    assert products["langhub"]["source_title"] == "Noumi"
+    assert "TraeWork" in products["trae"]["vendor_claim"]
+    assert {key: row["claimed_capabilities"] for key, row in products.items()} == {
+        "workbuddy": ["办公任务", "交付物"],
+        "trae": ["工程协作"],
+        "qwen_work": ["可编辑文档"],
+        "langhub": [],
+        "baidu_dumate": [],
+        "tencent_qclaw": ["本地助手", "消息入口"],
+    }
+    for card in preview["roadmap_cards"]:
+        assert card["source_digest"] == products[card["product_key"]]["source_digest"]
+        assert card["release_impact"] == "none"
+
+
 def test_expired_catalog_evidence_is_exposed_as_stale_without_changing_its_recorded_tier() -> None:
     assert (
         effective_evidence_status(

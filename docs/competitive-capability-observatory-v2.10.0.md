@@ -1,5 +1,7 @@
 # 2.10.0 Competitive Capability Observatory
 
+> Historical research. The [20 December source review](./competitive-source-review-2026-12-20.md) supersedes the source descriptions below. The former LangHub URL is tracked for its endpoint and page title only.
+
 Status: `2.10.0-development` proposed and locally implemented as a product-strategy evidence slice. This document records a source-backed product comparison and the associated engineering boundary. It does not approve a release, a production strategy change, or a competitor capability claim beyond the linked first-party material.
 
 Research date: `2026-08-28`

@@ -23,7 +23,7 @@ function canonicalize(value) {
   return value;
 }
 
-function canonicalDigest(value) {
+export function canonicalDigest(value) {
   return sha256(JSON.stringify(canonicalize(value)));
 }
 
@@ -82,7 +82,7 @@ async function fetchOfficialSource(source, fetchImpl) {
   }
 }
 
-function sourceAnalysis(source, observation, now) {
+export function sourceAnalysis(source, observation, now) {
   const expiresAt = new Date(source.expires_at);
   const stale = Number.isNaN(expiresAt.getTime()) || now > expiresAt;
   const baseline = source.baseline_content_sha256;
@@ -96,6 +96,21 @@ function sourceAnalysis(source, observation, now) {
   if (changeStatus === "unknown") reviewReasons.push("source_fetch_failed");
   if (changeStatus === "baseline_missing") reviewReasons.push("baseline_missing");
   if (changeStatus === "content_changed") reviewReasons.push("official_source_content_changed");
+  // A vendor can move an entry point without changing its normalized text.
+  // Only documented alternatives belong to the same reviewed page.
+  const review = source.semantic_review;
+  if (review?.baseline_accepted) {
+    const snapshot = source.observation_snapshot;
+    if (!baseline || review.accepted_content_sha256 !== baseline || snapshot?.normalized_text_sha256 !== baseline) {
+      reviewReasons.push("reviewed_baseline_mismatch");
+    }
+    if (observation.fetch_status === "fetched" && snapshot) {
+      const urls = [snapshot.final_url, ...(review.equivalent_final_urls ?? [])];
+      if (!urls.includes(observation.final_url) || snapshot.title !== observation.title) {
+        reviewReasons.push("official_source_identity_changed");
+      }
+    }
+  }
   // A new availability observation must not silently accept old claims or
   // clear an outstanding semantic review, even when its hash is unchanged.
   if (source.semantic_review?.status === "pending") reviewReasons.push("human_semantic_review_pending");

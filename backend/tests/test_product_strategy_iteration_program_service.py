@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Generator
+from datetime import UTC, datetime
 
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session, sessionmaker
@@ -33,7 +34,7 @@ def _session() -> Generator[Session, None, None]:
         engine.dispose()
 
 
-def test_preview_materializes_sixteen_gated_iterations_and_fresh_agent_sources() -> None:
+def test_preview_materializes_sixteen_gated_iterations_and_unverified_agent_sources() -> None:
     preview = preview_iteration_program()
 
     assert preview["iteration_program_version"] == "2.10.3-2.11.8"
@@ -57,6 +58,30 @@ def test_preview_materializes_sixteen_gated_iterations_and_fresh_agent_sources()
         assert iteration["can_auto_execute"] is False
         assert iteration["can_auto_approve_release"] is False
         assert iteration["initial_field_level_diff"]["auto_acceptance_forbidden"] is True
+
+
+def test_agent_corrections_keep_original_dates_without_model_or_legacy_capability_claims() -> None:
+    preview = preview_iteration_program(now=datetime(2026, 12, 20, tzinfo=UTC))
+    agents = {row["product_key"]: row for row in preview["agent_sources"]}
+    assert "2026-12-20" in preview["governance"]["note"]
+    assert preview["instruction_evidence"]["recorded_at"] == "2026-08-31T00:00:00Z"
+    assert {row["expires_at"] for row in agents.values()} == {"2026-09-14T00:00:00Z"}
+    assert all(row["evidence"]["status"] == "stale" for row in agents.values())
+    assert agents["google_gemini_enterprise"]["source_url"] == "https://docs.cloud.google.com/gemini/platform/agents?hl=en"
+    assert agents["coze"]["product_name"].startswith("TRAE 轻量版")
+    assert {key: row["claimed_capabilities"] for key, row in agents.items()} == {
+        "openai_codex": ["CLI 安装", "CLI 用法"],
+        "anthropic_claude_code": ["安装", "配置"],
+        "google_gemini_enterprise": ["智能体生命周期"],
+        "microsoft_copilot_studio": ["创建", "评估", "发布"],
+        "qwen_agent": ["工具调用", "示例"],
+        "coze": ["项目协作"],
+        "manus": ["v2 任务", "v2 接口"],
+    }
+    for source in agents.values():
+        text = source["current_model_signal"] + source["vendor_claim"]
+        assert not any(label in text for label in ("GPT-", "Opus", "Gemini 3", "Qwen3", "最强", "预览并部署"))
+    assert all("Langhub 回滚主张" not in row["source_basis"] for row in preview["iterations"])
 
 
 def test_initializer_is_idempotent_and_preserves_human_owned_iteration() -> None:

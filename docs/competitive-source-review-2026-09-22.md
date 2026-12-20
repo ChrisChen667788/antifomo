@@ -1,5 +1,7 @@
 # Official-source review packet — 2026-09-22
 
+> The [20 December review](./competitive-source-review-2026-12-20.md) resolves the checklist below for the specified captures and scopes. This September packet preserves the earlier findings.
+
 This packet addresses [Issue #10](https://github.com/ChrisChen667788/antifomo/issues/10). It records an agent-assisted inspection of the 13 official sources and the monitor's reproducible fetch result. It is **not a human semantic sign-off**, an independent product benchmark, a roadmap approval or a release approval.
 
 ## What changed

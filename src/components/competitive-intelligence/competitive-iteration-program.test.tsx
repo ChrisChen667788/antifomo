@@ -73,7 +73,7 @@ const fixture: ApiProductStrategyIterationProgramPreview = {
     },
     vendor_claim: "官方产品页描述并行代理工作流。",
     claimed_capabilities: ["并行代理工作流"],
-    current_model_signal: "GPT-5.6 Sol / GPT-5.3-Codex",
+    current_model_signal: "CLI 安装和用法无法证明具体型号或账号可用性。",
     lesson: "任务边界应可审查。",
     anti_fomo_decision: "整合上下文与变更证据，不复制代码执行。",
   }],

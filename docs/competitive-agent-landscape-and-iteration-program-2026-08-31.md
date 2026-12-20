@@ -1,5 +1,7 @@
 # Anti-FOMO 国内外模型 / Agent 竞品分析与 16 版本迭代方案
 
+> 2026-12-20 复核说明。本文保留 8 月的历史研究。Codex、Claude Code、Gemini 的具体型号和套餐排名表述已撤回。TRAE 轻量版单独跟踪，旧扣子编程能力不再沿用。当前范围见[逐项复核单](./competitive-source-review-2026-12-20.md)。
+
 状态：`2.10.3–2.11.8 development control plane implemented`
 研究日期：`2026-08-31`
 来源失效日：`2026-09-14`
