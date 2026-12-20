@@ -8,7 +8,11 @@
 
 [76 秒产品片](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4) · [下载高清 MP4](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/film.mp4) · [24 秒横版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/teaser.mp4) · [24 秒竖版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/vertical.mp4) · [中文字幕](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/en.vtt)
 
-**商业工作台 2.246.2 · 本地开发候选**　[六项更新](./docs/r20/README.md) · [企业协作评审](./docs/r20/review/README.md) · [海外试点建议](./docs/r20/global/README.md)
+**商业工作台 2.252.2 · 本地开发候选**　[六个业务版本](./docs/r21/README.md) · [18 张实机截图](./docs/r21/showcase.html) · [英文操作指南](./docs/r21/global/README.md) · [验收与边界](./docs/r21/release/README.md)
+
+从「项目协同」开始，销售引用首访原话、找有空且合适的售前。付款条件改动后，团队知道该找谁重新复核。交付可以在赢单前退回风险，服务接班后继续按合同计时。复盘沿用本地经验库，其他项目的同岗新人可以看到经授权、经复核的结果统计。新加坡采用合成团队演练，英国公开公告按采购过程与标包核对。
+
+**商业工作台 2.246.2 · 历史候选**　[六项更新](./docs/r20/README.md) · [企业协作评审](./docs/r20/review/README.md) · [海外试点建议](./docs/r20/global/README.md)
 
 新人可以把核实过的客户需求交给[售前值班池](./docs/r20/organization/pool.png)，接手人直接进入商机。用“补件”或“SLA”[找项目工具](./docs/r20/project/finder.png)，在同一项目中[核对两地截止时间](./docs/r20/global/new-york.png)。[新版登录](./docs/r20/ux/login.png) · [工作队列](./docs/r20/ux/queue.png) · [验收边界](./docs/r20/release/README.md)
 

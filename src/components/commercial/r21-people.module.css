@@ -1,0 +1,81 @@
+.people {
+  min-width: 0;
+}
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.people .scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.people table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.people td,
+.people th {
+  vertical-align: top;
+  text-align: left;
+  padding: 10px;
+  overflow-wrap: anywhere;
+}
+.people td {
+  border-bottom: 1px solid light-dark(#e3e9f2, #3a424d);
+}
+.people small {
+  color: light-dark(#52627a, #b7c4d7);
+}
+.tag {
+  display: inline-block;
+  margin: 2px 4px 2px 0;
+  background: light-dark(#edf3ff, #243457);
+  color: light-dark(#1b53b8, #bad3ff);
+  border-radius: 5px;
+  padding: 2px 6px;
+  font-size: 12px;
+}
+.people details {
+  margin-top: 14px;
+  min-width: 0;
+}
+.people summary {
+  cursor: pointer;
+  font-weight: 550;
+  color: light-dark(#225ac3, #afcbff);
+}
+.people fieldset {
+  padding: 0;
+  margin: 12px 0;
+  border: 0;
+  min-width: 0;
+}
+.people fieldset label,
+.people select {
+  min-width: 0;
+  max-width: 100%;
+}
+.people [role="alert"] {
+  color: light-dark(#b5292f, #ff9ca0);
+}
+@media (max-width: 580px) {
+  .people td,
+  .people th {
+    padding: 7px 4px;
+  }
+  .people fieldset {
+    grid-template-columns: 1fr;
+  }
+}
+.commands {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.people section {
+  margin-block: 18px;
+}

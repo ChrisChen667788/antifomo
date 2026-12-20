@@ -1,0 +1,43 @@
+.channel fieldset {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+.channel details p {
+  margin-block: 6px;
+}
+.channel a {
+  color: var(--work-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.preview,
+.history {
+  display: grid;
+  gap: 10px;
+}
+.preview {
+  padding: 15px;
+  border-radius: 8px;
+  border-inline-start: 3px solid var(--work-accent);
+  background: var(--work-inset);
+}
+.history section {
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--work-border);
+}
+.status {
+  color: var(--work-accent);
+  background: var(--work-selected);
+  border-radius: 5px;
+  padding: 2px 7px;
+  font-weight: 500;
+  font-size: 13px;
+}
+.channel fieldset[disabled] {
+  cursor: progress;
+}

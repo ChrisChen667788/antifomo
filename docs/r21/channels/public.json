@@ -1,0 +1,532 @@
+{
+  "source": "https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages",
+  "checked": "2026-12-20T01:41:56+00:00",
+  "cohorts": [
+    {
+      "until": "2026-11-17T15:15:00",
+      "source_sha256": "b535ecbbe2ae537ebb2f5b8f822ff968f7d02c2399a8854e56aeb1e78ba30c26",
+      "fetched": 50,
+      "kept": 37,
+      "totals": {
+        "values": 27,
+        "lot_rows": 96,
+        "enquiry_unknown": 96,
+        "excluded": 13,
+        "multi_lot_totals": 9,
+        "deadline_unknown": 4
+      },
+      "manifest": [
+        [
+          "ocds-h6vhtk-065882",
+          "108826-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07bd50",
+          "108745-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07bd2a",
+          "108678-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07bd29",
+          "108677-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07bd17",
+          "108639-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07bd16",
+          "108637-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07ba2d",
+          "108558-2026",
+          8
+        ],
+        [
+          "ocds-h6vhtk-07bcc3",
+          "108494-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07bcc2",
+          "108491-2026",
+          12
+        ],
+        [
+          "ocds-h6vhtk-07bc74",
+          "108364-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07bc6a",
+          "108349-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-06b40e",
+          "108333-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07bc49",
+          "108289-2026",
+          2
+        ],
+        [
+          "ocds-h6vhtk-07bc24",
+          "108199-2026",
+          10
+        ],
+        [
+          "ocds-h6vhtk-07b9e3",
+          "108105-2026",
+          8
+        ],
+        [
+          "ocds-h6vhtk-07bbe2",
+          "108104-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07bbb3",
+          "108017-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07bbb2",
+          "108016-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07bb07",
+          "107744-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07bade",
+          "107686-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-06db94",
+          "107683-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07ba85",
+          "107545-2026",
+          4
+        ],
+        [
+          "ocds-h6vhtk-078d15",
+          "107509-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-078b86",
+          "107373-2026",
+          8
+        ],
+        [
+          "ocds-h6vhtk-07b9e7",
+          "107240-2026",
+          2
+        ],
+        [
+          "ocds-h6vhtk-07b9dd",
+          "107223-2026",
+          2
+        ],
+        [
+          "ocds-h6vhtk-07b973",
+          "107056-2026",
+          9
+        ],
+        [
+          "ocds-h6vhtk-07b93a",
+          "106971-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07b8fd",
+          "106870-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07b8eb",
+          "106832-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07b8e0",
+          "106805-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07b85e",
+          "106577-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07b83e",
+          "106518-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-06ef14",
+          "106517-2026",
+          3
+        ],
+        [
+          "ocds-h6vhtk-07b804",
+          "106411-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07b7c3",
+          "106307-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07b7a8",
+          "106268-2026",
+          3
+        ]
+      ]
+    },
+    {
+      "until": "2026-12-18T15:15:00",
+      "source_sha256": "4aad36af09e99e214fbbba127df7ec11844d78d38bb07b304349043984391444",
+      "fetched": 50,
+      "kept": 30,
+      "totals": {
+        "excluded": 20,
+        "values": 18,
+        "lot_rows": 65,
+        "enquiry_unknown": 65,
+        "multi_lot_totals": 7,
+        "deadline_unknown": 2
+      },
+      "manifest": [
+        [
+          "ocds-h6vhtk-07d6d4",
+          "120420-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-03bedb",
+          "120355-2026",
+          2
+        ],
+        [
+          "ocds-h6vhtk-02fab1",
+          "120344-2026",
+          4
+        ],
+        [
+          "ocds-h6vhtk-07d694",
+          "120322-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07d676",
+          "120264-2026",
+          7
+        ],
+        [
+          "ocds-h6vhtk-07d5d1",
+          "119954-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-06c382",
+          "119876-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-068158",
+          "119594-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-042194",
+          "119483-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07d495",
+          "119412-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07d493",
+          "119410-2026",
+          2
+        ],
+        [
+          "ocds-h6vhtk-07d466",
+          "119336-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-06fa81",
+          "119333-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07d431",
+          "119230-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07d426",
+          "119212-2026",
+          6
+        ],
+        [
+          "ocds-h6vhtk-07d3e6",
+          "119113-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07d3e5",
+          "119112-2026",
+          7
+        ],
+        [
+          "ocds-h6vhtk-07d35d",
+          "118868-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07d35a",
+          "118864-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07d2f2",
+          "118686-2026",
+          3
+        ],
+        [
+          "ocds-h6vhtk-07d2ca",
+          "118624-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07d2ae",
+          "118573-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07d13d",
+          "118473-2026",
+          6
+        ],
+        [
+          "ocds-h6vhtk-07d26e",
+          "118469-2026",
+          5
+        ],
+        [
+          "ocds-h6vhtk-07d224",
+          "118336-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07d1a6",
+          "118115-2026",
+          2
+        ],
+        [
+          "ocds-h6vhtk-07d0ac",
+          "117656-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07d00c",
+          "117384-2026",
+          2
+        ],
+        [
+          "ocds-h6vhtk-07d001",
+          "117361-2026",
+          1
+        ],
+        [
+          "ocds-h6vhtk-07cfd0",
+          "117275-2026",
+          1
+        ]
+      ]
+    }
+  ],
+  "unique_ocids": 67,
+  "unique_normalized_buyers": 67,
+  "histories": [
+    {
+      "ocid": "ocds-h6vhtk-05e41a",
+      "source_sha256": "28b3c29ff3f0ee4edfc02bf5d013c2a24c1b82469adf6247ae4f24a08933c7ae",
+      "totals": {
+        "values": 1,
+        "gross": 1,
+        "lot_rows": 2,
+        "enquiry_unknown": 2,
+        "deadline_unknown": 1
+      },
+      "notices": [
+        {
+          "notice": "075110-2025",
+          "published": "2025-11-19T10:56:19Z",
+          "phase": "invitation",
+          "lots": 1,
+          "deadlines": [
+            "2025-12-16T12:00:00+00:00"
+          ]
+        },
+        {
+          "notice": "002364-2026",
+          "published": "2026-01-12T15:36:29Z",
+          "phase": "withdrawn",
+          "lots": 1,
+          "deadlines": []
+        }
+      ],
+      "decisions": {
+        "withdrawn": 1
+      }
+    },
+    {
+      "ocid": "ocds-h6vhtk-060303",
+      "source_sha256": "a92a015def03e78eecd1c27f5d0c2545d4207e0e154ed659721d70f149a8c529",
+      "totals": {
+        "values": 2,
+        "gross": 2,
+        "lot_rows": 6,
+        "deadline_unknown": 4,
+        "enquiry_unknown": 4
+      },
+      "notices": [
+        {
+          "notice": "001934-2026",
+          "published": "2026-01-09T14:44:22Z",
+          "phase": "invitation",
+          "lots": 1,
+          "deadlines": [
+            "2026-02-06T11:00:00Z"
+          ]
+        },
+        {
+          "notice": "010132-2026",
+          "published": "2026-02-04T16:03:16Z",
+          "phase": "update",
+          "lots": 1,
+          "deadlines": [
+            "2026-02-10T11:00:00Z"
+          ]
+        },
+        {
+          "notice": "033506-2026",
+          "published": "2026-04-13T21:47:08+01:00",
+          "phase": "closed",
+          "lots": 1,
+          "deadlines": []
+        },
+        {
+          "notice": "042310-2026",
+          "published": "2026-05-08T10:13:01+01:00",
+          "phase": "withdrawn",
+          "lots": 1,
+          "deadlines": []
+        },
+        {
+          "notice": "043185-2026",
+          "published": "2026-05-11T16:36:42+01:00",
+          "phase": "closed",
+          "lots": 1,
+          "deadlines": []
+        },
+        {
+          "notice": "047505-2026",
+          "published": "2026-05-22T09:10:12+01:00",
+          "phase": "closed",
+          "lots": 1,
+          "deadlines": []
+        }
+      ],
+      "decisions": {
+        "closed": 1
+      }
+    },
+    {
+      "ocid": "ocds-h6vhtk-059582",
+      "source_sha256": "3d361eede8d7b1248d8a7d55438e53b3d6893852fef016ef9a0b9fd370924df1",
+      "totals": {
+        "values": 1,
+        "gross": 1,
+        "lot_rows": 3,
+        "deadline_unknown": 2,
+        "enquiry_unknown": 2
+      },
+      "notices": [
+        {
+          "notice": "054523-2025",
+          "published": "2025-09-08T10:07:48+01:00",
+          "phase": "invitation",
+          "lots": 1,
+          "deadlines": [
+            "2025-10-10T13:00:00+01:00"
+          ]
+        },
+        {
+          "notice": "067566-2025",
+          "published": "2025-10-22T15:37:48+01:00",
+          "phase": "closed",
+          "lots": 1,
+          "deadlines": []
+        },
+        {
+          "notice": "078309-2025",
+          "published": "2025-12-01T08:31:04Z",
+          "phase": "closed",
+          "lots": 1,
+          "deadlines": []
+        }
+      ],
+      "decisions": {
+        "closed": 1
+      }
+    },
+    {
+      "ocid": "ocds-h6vhtk-07d6f5",
+      "source_sha256": "dfad16808c7cd57206092384f7552cb1790581bd203428260edc359c4ab00156",
+      "totals": {
+        "lot_rows": 2,
+        "enquiry_unknown": 2
+      },
+      "notices": [
+        {
+          "notice": "120472-2026",
+          "published": "2026-12-18T15:13:07Z",
+          "phase": "invitation",
+          "lots": 2,
+          "deadlines": [
+            "2027-01-29T12:00:00Z"
+          ]
+        }
+      ],
+      "decisions": {
+        "screen": 2
+      }
+    }
+  ]
+}

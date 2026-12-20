@@ -17,7 +17,7 @@ type Duty = {
   start: string;
   end: string;
   requester: string;
-  kind: "named" | "mine" | "pool";
+  kind: "named" | "mine" | "pool" | "escalated";
   expired: boolean;
   stale: boolean;
 };
@@ -128,6 +128,14 @@ function LiveInbox({ spaceId, token, onExpired, onForbidden }: Props) {
   }
   function open(row: Duty) {
     const previous = store.entry;
+    if (row.kind === "escalated") {
+      go({
+        tab: "collaboration",
+        opportunityId: row.opportunity_id,
+        tool: "people",
+      });
+      return;
+    }
     go({
       tab: "business",
       opportunityId: row.opportunity_id,
@@ -186,11 +194,13 @@ function LiveInbox({ spaceId, token, onExpired, onForbidden }: Props) {
               ? "待重核"
               : r.expired
                 ? "待改期"
-                : r.kind === "mine"
-                  ? "我的申请"
-                  : r.kind === "named"
-                    ? "指定给我"
-                    : "可认领"}
+                : r.kind === "escalated"
+                  ? "待协调"
+                  : r.kind === "mine"
+                    ? "我的申请"
+                    : r.kind === "named"
+                      ? "指定给我"
+                      : "可认领"}
           </span>
           <span title={r.title}>{r.title}</span>
           <time dateTime={r.start}>

@@ -74,6 +74,19 @@ class Pool(Appointment):
     action: Literal["pool"]
 
 
+class Offer(Appointment):
+    action: Literal["offer"]
+    assignee: UUID | None = None
+    skill: str = Field(default="", max_length=48)
+    language: str = Field(default="", max_length=48)
+
+
+class Dispatch(Command):
+    action: Literal["dispatch"]
+    assignee: UUID
+    reason: Short
+
+
 class Reply(Command):
     action: Literal["accept", "return", "withdraw", "release"]
     reason: Short
@@ -110,6 +123,8 @@ Action = Annotated[
     | Request
     | Pool
     | Reply
+    | Offer
+    | Dispatch
     | Feedback
     | Joint
     | Revisit,

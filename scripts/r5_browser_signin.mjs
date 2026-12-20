@@ -38,7 +38,7 @@ export async function signInFromForm(page, username, password) {
   );
   const submit = await page.waitForFunction(() =>
     [...document.querySelectorAll("button")].find(
-      (b) => b.textContent.trim() === "登录" && b.offsetHeight && !b.disabled,
+      (b) => ["登录", "Sign in"].includes(b.textContent.trim()) && b.offsetHeight && !b.disabled,
     ),
   );
   await submit.asElement().click();

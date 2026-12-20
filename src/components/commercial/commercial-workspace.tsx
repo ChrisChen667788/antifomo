@@ -30,6 +30,8 @@ import { TeamLogin } from "./r20-login";
 import { Launcher } from "./r20-launcher";
 import { R20DutyInbox } from "./r20-duty-inbox";
 import "./r20-shell.css";
+import "./r21.css";
+import { TeamDesk } from "./r21-desk";
 
 type SessionState = { token: string; me: CommercialMe };
 const mobileQuery = "(max-width: 800px)";
@@ -47,6 +49,7 @@ const navigation = [
     { key: "intelligence", label: "情报雷达", icon: "radar" },
     { key: "business", label: "客户与商机", icon: "business" },
     { key: "evidence", label: "依据目录", icon: "review", teamOnly: true },
+    { key: "collaboration", label: "项目协同", icon: "people", teamOnly: true },
     { key: "service", label: "服务队列", icon: "ticket", teamOnly: true },
   ] },
   { group: "协作资产", items: [
@@ -92,6 +95,7 @@ function WorkspaceBody({ api = commercialApi, intelligenceApi = defaultIntellige
   const currentTab = nav.modern ? nav.route.tab : classicTab;
   const tab = (currentTab === "evidence" && !candidate ? "intelligence" : currentTab) as Tab;
   const projectTarget=nav.modern ? nav.route : classicTarget;
+  const [deskLanguage, setDeskLanguage] = useState<"zh"|"en">("zh");
   const [menuOpen, setMenuOpen] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -158,9 +162,11 @@ function WorkspaceBody({ api = commercialApi, intelligenceApi = defaultIntellige
       if (attempt !== authGeneration.current) return;
       const authorizedSpace=preferredSpace(me.spaces.map(s=>s.space_id));
       history.reset(authorizedSpace,modernLayout(authorizedSpace),true);
+      if(deskLanguage==="en" && !previewMode && history.entry.route.tab!=="collaboration")
+        history.reset(authorizedSpace,modernLayout(authorizedSpace),false,{tab:"collaboration"});
       if(ownerTab(history.entry.route.tab) && me.spaces.find(s=>s.space_id===authorizedSpace)?.role!=="owner") history.reset(authorizedSpace,modernLayout(authorizedSpace));
       setManageOpen(navigation[2].items.some(item=>item.key===history.entry.route.tab));
-      setTab("today"); setSession({ token: result.access_token, me }); setSpaceId(authorizedSpace); setPassword(""); setSourceNotice(""); setBlocked(false); setGeneration((value) => value + 1);
+      setTab(deskLanguage==="en" ? "collaboration" : "today"); setSession({ token: result.access_token, me }); setSpaceId(authorizedSpace); setPassword(""); setSourceNotice(""); setBlocked(false); setGeneration((value) => value + 1);
     } catch (failure) {
       if (attempt === authGeneration.current) { setSession(null); setPassword(""); setError(failure instanceof CommercialApiError && failure.status === 401 ? "账号或密码无效、账号暂被锁定，或会话已过期。请确认后重试。" : commercialErrorMessage(failure)); }
     } finally { if (attempt === authGeneration.current) setBusy(false); }
@@ -183,7 +189,8 @@ function WorkspaceBody({ api = commercialApi, intelligenceApi = defaultIntellige
       const me = await api.me(session.token);
       if (attempt !== authGeneration.current) return;
       const location=me.spaces.some(s=>s.space_id===spaceId)?spaceId:me.spaces[0]?.space_id??"";
-      history.reset(location,modernLayout(location)); setTab("today"); setProjectTarget(undefined); setManageOpen(false);
+      const nextTab=tab==="collaboration" ? "collaboration" : "today";
+      history.reset(location,modernLayout(location),false,{tab:nextTab}); setTab(nextTab); setProjectTarget(undefined); setManageOpen(false);
       setSourceNotice(""); setSession({ token: session.token, me }); setSpaceId(location); setBlocked(false); setGeneration((value) => value + 1);
     } catch (failure) {
       if (attempt !== authGeneration.current) return;
@@ -194,6 +201,7 @@ function WorkspaceBody({ api = commercialApi, intelligenceApi = defaultIntellige
   const space = session?.me.spaces.find((value) => value.space_id === spaceId);
   const props = session && space ? { api, token: session.token, space, onExpired: expired, onForbidden: forbidden } : null;
   const descriptions: Record<Tab, string> = {
+    collaboration: "在同一商机中协同处理团队、报价、交付和伙伴请求。",
     service: "按负责人和合同时限跟进工单，回查上次处理与验证记录。",
     evidence: "按公告、发布单位和标包查找可读依据。",
     quality: "核对任务样本、耗时、失败原因及费用来源。",
@@ -216,7 +224,7 @@ function WorkspaceBody({ api = commercialApi, intelligenceApi = defaultIntellige
   function navigate(next: Tab) {
     if (blocked || (!nav.modern && !history.canLeave())) return;
     setClassicRadar(undefined);
-    if(nav.modern) nav.go({tab:next,radarWorkId:undefined,opportunityId:undefined,signalId:undefined});
+    if(nav.modern) nav.go({tab:next,radarWorkId:undefined,opportunityId:next==="collaboration"?nav.route.opportunityId:undefined,signalId:undefined});
     else {setTab(next);setProjectTarget(undefined);}
     setSourceNotice(""); setMenuOpen(false);
     if(!nav.modern) requestAnimationFrame(() => document.getElementById("commercial-content")?.focus({ preventScroll: true }));
@@ -245,10 +253,20 @@ function WorkspaceBody({ api = commercialApi, intelligenceApi = defaultIntellige
     .filter(item => (item.key !== "evidence" || candidate) && !(previewMode && "teamOnly" in item) && (!ownerTab(item.key) || space?.role === "owner"))
     .map(item => ({...item, label:(candidate && workbenchLabels[item.key]) || item.label, group:section.group})));
   const brand = <><Image src="/icon.svg" width={32} height={32} alt="" aria-hidden="true" className="shrink-0" unoptimized /><span>Anti-FOMO</span></>;
+  if(session && !previewMode && (tab==="collaboration" || (deskLanguage==="en" && (blocked || !space)))) {
+    return <TeamDesk key={spaceId+":"+generation} token={session.token} me={session.me} space={space} busy={busy} blocked={blocked} lang={deskLanguage}
+      onLanguage={setDeskLanguage} onExpired={expired} onForbidden={forbidden}
+      initialProject={classicTarget?.opportunityId}
+      onExit={()=>{if(!history.canLeave())return;setDeskLanguage("zh"); history.reset(spaceId,modernLayout(spaceId)); setProjectTarget(undefined); setTab("today");}}
+      onLogout={logout} onRefresh={refreshPermissions}
+      onSwitch={(id)=>{if(!blocked && !busy && history.canLeave() && session.me.spaces.some(s=>s.space_id===id)){
+        history.reset(id,modernLayout(id),false,{tab:"collaboration"});setSpaceId(id);setProjectTarget(undefined);setTab("collaboration");setSourceNotice("");
+      }}}/>;
+  }
   return <WorkbenchEditionProvider value={candidate}><div className="commercial-shell" data-commercial-milestone={session && space && !blocked && !previewMode ? "2.126" : undefined} data-workbench={candidate ? "2.36.2" : nav.modern ? "2.36.1" : undefined}>
     <a className="cu-skip" href="#commercial-content" tabIndex={drawerOpen ? -1 : undefined}>跳到主要内容</a>
     {previewMode && <div className="cu-preview-bar" inert={drawerOpen}><span><strong>R3 · 交互预览</strong>　合成资料 · 操作仅保留在当前页面 · 不连接外部服务</span><div className="flex gap-2"><button onClick={() => window.location.reload()}>重置预览</button><a href="/commercial">进入真实工作台</a></div></div>}
-    {!session ? <TeamLogin brand={brand} user={username} setUser={setUsername} password={password} setPassword={setPassword} busy={busy} error={error} onLogin={login}/> : <div className="cu-frame">
+    {!session ? <TeamLogin lang={deskLanguage} switchLanguage={previewMode?undefined:()=>{setDeskLanguage(deskLanguage==="zh"?"en":"zh");setError("");}} brand={brand} user={username} setUser={setUsername} password={password} setPassword={setPassword} busy={busy} error={error} onLogin={login}/> : <div className="cu-frame">
       {drawerOpen && <button tabIndex={-1} className="cu-nav-overlay" aria-label="关闭导航遮罩" onClick={closeNavigation} />}
       <aside ref={navigationRef} tabIndex={-1} role={drawerOpen ? "dialog" : undefined} aria-modal={drawerOpen || undefined} aria-label={drawerOpen ? "工作台导航" : undefined} className="cu-sidebar" id="commercial-navigation" data-open={menuOpen} onKeyDown={(event) => { if (event.key === "Escape") closeNavigation(); }}><button className="cu-mobile-close" aria-label="收起工作台导航" onClick={closeNavigation}>收起导航<CommercialIcon name="chevron" size={14} /></button><button type="button" className="cu-brand" aria-label="Anti-FOMO 返回首页" onClick={()=>navigate("today")}>{brand}</button>{!nav.modern && <p className="cu-brand-sub">COMMERCIAL INTELLIGENCE</p>}
         <div className="cu-space"><Field label="当前工作空间"><select className={fieldClass} value={spaceId} disabled={busy || blocked} onChange={(e) => { if(busy || blocked || !history.canLeave()) return; const nextTab=ownerTab(tab) && session.me.spaces.find(s=>s.space_id===e.target.value)?.role!=="owner"?"today":tab; history.reset(e.target.value,modernLayout(e.target.value),false,{tab:nextTab}); setTab(nextTab); setManageOpen(false); setSpaceId(e.target.value); setProjectTarget(undefined); setSourceNotice(""); setBlocked(false); setError(""); }}>{session.me.spaces.map((item) => <option key={item.space_id} value={item.space_id}>{item.name}</option>)}</select></Field></div>

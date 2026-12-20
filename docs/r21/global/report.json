@@ -1,0 +1,105 @@
+{
+  "checks": [
+    "login",
+    "opportunities",
+    "project",
+    "project-zh",
+    "evidence",
+    "staffing",
+    "restricted",
+    "assigned",
+    "terms",
+    "singapore",
+    "britain",
+    "lessons",
+    "transfer",
+    "handoff-dark-mobile",
+    "organisation-dark",
+    "intake",
+    "discovery",
+    "first-visit"
+  ],
+  "errors": [],
+  "widths": [
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      390,
+      390
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ]
+  ],
+  "createdAndQualifiedForDiscovery": true,
+  "visitConfirmed": true,
+  "projectRoleEnforced": true,
+  "draftPreserved": true,
+  "saved": true,
+  "clipboardVerified": true,
+  "isolated": true,
+  "signedOut": true
+}

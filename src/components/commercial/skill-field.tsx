@@ -28,9 +28,9 @@ type Selection = {
   error?: string;
 };
 
-function readCard(
+export function readCard(
   row: MemoryRecord & { project_id?: string },
-  target: SkillTarget,
+  target: Pick<SkillTarget, "project" | "opportunity">,
   start: number,
 ): Card[] {
   const f = row.skill_fields;

@@ -16,6 +16,7 @@ import {
 import { validQueueParam } from "./queue-preferences";
 
 const tabs = [
+  "collaboration",
   "today",
   "intelligence",
   "evidence",
@@ -105,6 +106,11 @@ function sanitize(input: Patch): WorkspaceRoute {
   if (out.tab === "intelligence" && input.signalId)
     out.signalId = input.signalId;
   if (out.tab==="intelligence" && input.radarWorkId)out.radarWorkId=input.radarWorkId;
+  if (out.tab === "collaboration") {
+    if (input.opportunityId) out.opportunityId=input.opportunityId;
+    if (["work","intake","organization","people","terms","channels","source","learning","handoff"].includes(input.tool ?? "")) out.tool=input.tool;
+    return out;
+  }
   if (out.tab !== "business" || !input.opportunityId) return out;
   for (const key of ids)
     if (key !== "signalId" && key!=="radarWorkId" && input[key]) out[key] = input[key];
@@ -153,7 +159,7 @@ class Navigation {
     this.entry = entry;
     for (const fn of this.listeners) fn();
   }
-  canLeave = () => !this.dirty.size || window.confirm(message);
+  canLeave = () => !this.dirty.size || window.confirm(document.querySelector('[data-r21][lang="en"]') ? "Discard your unsaved changes?" : message);
   private write(mode: "push" | "replace", route: WorkspaceRoute) {
     const location = url(),
       params = location.searchParams;

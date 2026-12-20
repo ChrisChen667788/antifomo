@@ -8,13 +8,13 @@ from fastapi import HTTPException
 from sqlalchemy import and_, case, or_, select
 
 from app.models.commercial_business import CommercialAccount, CommercialOpportunity
-from app.models.commercial_identity import CommercialCredential
 from app.models.commercial_intelligence import IntelligenceSignal, SourceRegistration
 from app.models.commercial_playbook import ActionAssignment
 from app.models.commercial_work_record import WorkRecord, WorkRecordRevision
-from app.models.decision_studio_entities import KnowledgeSpaceMembership
 from app.services import commercial_business as business
 from app.services import commercial_intelligence as intel
+from app.services import commercial_people as people
+from app.services import commercial_people_schedule as schedule
 from app.services import commercial_playbook as tasks
 from app.services import commercial_r7_sales as sales
 from app.services import commercial_r9_deal as deal
@@ -141,30 +141,10 @@ def changed(d, signal_revision):
     )
 
 
-def roster(db, actor, sid):
-    """Enabled, review-capable SA identities. Project grants remain a separate check."""
-    space = require_role(db, sid, actor, "reviewer")
-    members = {space.owner_user_id}
-    for ident in db.scalars(
-        select(KnowledgeSpaceMembership.member_id).where(
-            KnowledgeSpaceMembership.space_id == sid,
-            KnowledgeSpaceMembership.role.in_(("owner", "editor", "reviewer")),
-        )
-    ):
-        try:
-            members.add(UUID(ident))
-        except ValueError:
-            continue
-    return {
-        str(uid)
-        for uid in db.scalars(
-            select(CommercialCredential.user_id).where(
-                CommercialCredential.user_id.in_(members),
-                CommercialCredential.persona == "sa",
-                CommercialCredential.is_active.is_(True),
-            )
-        )
-    }
+def roster(db, actor, opp):
+    return people.assigned(
+        people.scoped_personnel(db, actor, opp.space_id, opp.id), opp.id
+    )
 
 
 def shared_sources(db, opp, *, lock=False):
@@ -210,17 +190,26 @@ def _inbox_basis(db, actor, window):
             for sid in window.signals
         )
     # Old adapters without a complete edition join require the original checks.
-    return intel.get_signal(db, actor, key)["revision_id"], shared_sources(db, window.opp)
+    return intel.get_signal(db, actor, key)["revision_id"], shared_sources(
+        db, window.opp
+    )
 
 
 def inbox(db, actor, sid, page=1):
     """Show only unhandled work. Verify the opportunity, account and sources before projection."""
     who = str(actor.user_id)
-    qualified = who in roster(db, actor, sid)
+    snapshot = people.scoped_personnel(db, actor, sid)
+    qualified = who in people.assigned(snapshot, None) or any(
+        who in layer.get("roles", {}) for layer in snapshot[2].values()
+    )
+    coordinator = snapshot[1].get("escalation", {}).get("user_id") == who
+    visible_projects = set()
     now = datetime.now(UTC)
     data = WorkRecordRevision.data
     slot = data["slot"]
     eligible = [slot["requester"].as_string() == who]
+    if coordinator:
+        eligible.append(slot["state"].as_string() == "request")
     if qualified:
         eligible.extend(
             [
@@ -262,13 +251,30 @@ def inbox(db, actor, sid, page=1):
     )
     rows, deferred = [], []
     requesters = set()
+    reserved = None
     stop = page * 20
     for record, revision, oid, current, facts in db.execute(query):
         mine = current["requester"] == who
         expired = datetime.fromisoformat(current["start"]) <= now
         if expired and len(rows) + len(deferred) > stop:
             break
-        if expired and not mine:
+        escalated = (
+            schedule.escalation(snapshot, oid, current, now)
+            if coordinator or mine
+            else None
+        )
+        assigned = bool(
+            escalated and escalated["active"] and escalated["coordinator"] == who
+        )
+        if (
+            not mine
+            and not assigned
+            and (
+                expired
+                or current.get("assignee") not in (None, who)
+                or who not in people.assigned(snapshot, oid, at=now)
+            )
+        ):
             continue
         try:
             with project_list(db, actor, oid) as window:
@@ -283,6 +289,18 @@ def inbox(db, actor, sid, page=1):
                 )
                 if stale and not mine:
                     continue
+                if not mine and not assigned and not current.get("assignee"):
+                    # Pending requests do not reserve capacity. Reuse the same
+                    # accepted-slot snapshot across this page of pooled work.
+                    if reserved is None:
+                        reserved = schedule.occupied(db, window.opp, now)
+                    matches = schedule.rank(
+                        db, window.opp, snapshot, current, now, reserved=reserved
+                    )
+                    if not any(
+                        r["user_id"] == who and not r["reasons"] for r in matches
+                    ):
+                        continue
                 if not mine and current["requester"] not in requesters:
                     business._owner(db, actor, sid, UUID(current["requester"]))
                     requesters.add(current["requester"])
@@ -290,7 +308,9 @@ def inbox(db, actor, sid, page=1):
                     "opportunity_id": str(oid),
                     "revision": revision,
                     "title": window.opp.title,
-                    "kind": "mine"
+                    "kind": "escalated"
+                    if assigned and not stale
+                    else "mine"
                     if mine
                     else "named"
                     if current["assignee"]
@@ -305,6 +325,8 @@ def inbox(db, actor, sid, page=1):
             if exc.status_code not in (403, 404, 409, 410, 422):
                 raise
             continue
+        if not mine:
+            visible_projects.add((oid, assigned))
         if expired or stale:
             if len(deferred) <= stop:
                 deferred.append(row)
@@ -322,6 +344,25 @@ def inbox(db, actor, sid, page=1):
                 raise
             raise HTTPException(409, "申请人权限已变化，请刷新值班列表。") from exc
     require_role(db, sid, actor, "reviewer")
+    if visible_projects:
+        current = people.scoped_personnel(db, actor, sid)
+        guard(
+            all(
+                (
+                    who in people.assigned(current, oid)
+                    if not escalation
+                    else who
+                    in (
+                        people.assigned(current, oid)
+                        | people.assigned(current, oid, "manager")
+                    )
+                    and current[1].get("escalation") == snapshot[1].get("escalation")
+                    and people.pin_ok(current[0], who, current[1].get("escalation", {}))
+                )
+                for oid, escalation in visible_projects
+            ),
+            "售前授权已变化，请刷新值班列表。",
+        )
     visible = rows + deferred
     return {"items": visible[stop - 20 : stop], "more": len(visible) > stop}
 
@@ -346,7 +387,7 @@ def read(db, actor, oid):
         latest = progress(db, opp, plan)
         clock = datetime.now(UTC)
         shared = shared_sources(db, opp)
-        eligible = roster(db, actor, opp.space_id) if shared else set()
+        eligible = roster(db, actor, opp) if shared else set()
         action = (
             "先核实业务影响"
             if "pain" not in facts
@@ -395,6 +436,7 @@ def read(db, actor, oid):
             "slot": slot,
             "duty": {
                 "eligible": str(actor.user_id) in eligible,
+                "assignee_ids": sorted(eligible),
                 "assigned_unavailable": bool(
                     slot and slot["assignee"] and slot["assignee"] not in eligible
                 ),
@@ -460,13 +502,13 @@ def reserve(db, opp, slot):
 def assignment(db, actor, opp, d, cmd, now):
     who = str(actor.user_id)
     slot = d.get("slot")
-    if cmd.action in ("request", "pool", "accept", "release"):
+    if cmd.action in ("request", "pool", "offer", "accept", "release", "dispatch"):
         guard(
             shared_sources(db, opp, lock=True),
             "联访双方需要共同查看商机和客户来源，请先核实共享权限。",
         )
-    eligible = roster(db, actor, opp.space_id)
-    if cmd.action in ("request", "pool"):
+    eligible = roster(db, actor, opp)
+    if cmd.action in ("request", "pool", "offer"):
         facts = d.get("facts", {})
         guard(
             "pain" in facts and ({"metric", "constraint"} & facts.keys()),
@@ -475,7 +517,7 @@ def assignment(db, actor, opp, d, cmd, now):
         if slot and slot["state"] in ("request", "accept"):
             until = slot["start"] if slot["state"] == "request" else slot["end"]
             guard(datetime.fromisoformat(until) <= now, "已有安排，请先撤回。")
-        assignee = str(cmd.assignee) if cmd.action == "request" else None
+        assignee = str(cmd.assignee) if getattr(cmd, "assignee", None) else None
         guard(cmd.start > now, "请选择未来的时段。", 422)
         if assignee:
             guard(
@@ -486,10 +528,16 @@ def assignment(db, actor, opp, d, cmd, now):
             business._owner(db, actor, opp.space_id, cmd.assignee)
         else:
             guard(eligible - {who}, "空间内没有其他可接单的售前，请先核对成员权限。")
-        guard(cmd.start.year < 9999, "请选择可用的预约日期。", 422)
+        guard(cmd.start.year <= 9997, "请选择可用的预约日期。", 422)
         start = cmd.start.astimezone(UTC)
         d["slot"] = {
             "state": "request",
+            "requested_at": now.isoformat(),
+            "returns": slot.get("returns", 0)
+            if slot and slot["state"] == "return" and slot["requester"] == who
+            else 0,
+            "skill": getattr(cmd, "skill", ""),
+            "language": getattr(cmd, "language", ""),
             "requester": who,
             "assignee": assignee,
             "pooled": not assignee,
@@ -499,8 +547,34 @@ def assignment(db, actor, opp, d, cmd, now):
             "signal_revision": str(cmd.signal_revision),
             "basis": facts.copy(),
         }
+        schedule.require_slot(
+            db, actor, opp, d["slot"], now, strict=cmd.action == "offer"
+        )
         return
     guard(slot and slot["state"] in ("request", "accept"), "没有待处理的售前申请。")
+    if cmd.action == "dispatch":
+        notice = schedule.escalation(
+            people.scoped_personnel(db, actor, opp.space_id, opp.id), opp.id, slot, now
+        )
+        guard(notice and notice["active"], "escalation_not_due")
+        guard(notice["coordinator"] == who, "coordinator_required", 403)
+        guard(
+            slot["signal_revision"] == str(cmd.signal_revision)
+            and slot["basis"] == d["facts"],
+            "stale_basis",
+        )
+        guard(str(cmd.assignee) != slot["assignee"], "choose_another_specialist", 422)
+        business._owner(db, actor, opp.space_id, UUID(slot["requester"]))
+        proposed = {
+            **slot,
+            "assignee": str(cmd.assignee),
+            "reason": cmd.reason,
+            "by": who,
+            "dispatched": True,
+        }
+        schedule.require_slot(db, actor, opp, proposed, now)
+        d["slot"] = proposed
+        return
     if cmd.action in ("withdraw", "release"):
         if who not in (slot["requester"], slot["assignee"]):
             require_role(db, opp.space_id, actor, "owner")
@@ -526,6 +600,8 @@ def assignment(db, actor, opp, d, cmd, now):
                 "state": "request",
                 "assignee": None,
                 "pooled": True,
+                "dispatched": False,
+                "requested_at": now.isoformat(),
                 "reason": cmd.reason,
                 "by": who,
             }
@@ -554,7 +630,17 @@ def assignment(db, actor, opp, d, cmd, now):
             guard(datetime.fromisoformat(slot["start"]) > now, "时段已过，请重新约定。")
             business._owner(db, actor, opp.space_id, UUID(slot["requester"]))
             reserve(db, opp, slot)
+            schedule.require_slot(db, actor, opp, slot, now)
+        elif cmd.action == "return":
+            slot = {**slot, "returns": slot.get("returns", 0) + 1}
     d["slot"] = {**slot, "state": cmd.action, "reason": cmd.reason, "by": who}
+    if (
+        cmd.action == "return"
+        and slot["returns"] >= 2
+        and not slot.get("dispatched")
+        and "requested_at" in slot
+    ):
+        d["slot"].update(state="request", assignee=None, pooled=True)
 
 
 def launch(db, actor, opp, d, cmd, now, meetings):
@@ -564,9 +650,10 @@ def launch(db, actor, opp, d, cmd, now, meetings):
     guard(slot["requester"] == str(actor.user_id), "由申请人确认联合行动。", 403)
     guard(
         shared_sources(db, opp, lock=True)
-        and slot["assignee"] in roster(db, actor, opp.space_id),
+        and slot["assignee"] in roster(db, actor, opp),
         "售前岗位或商机、客户来源权限已变化，请撤回后重新约定。",
     )
+    schedule.require_slot(db, actor, opp, slot, now)
     guard(
         cmd.due_at > now and cmd.due_at >= datetime.fromisoformat(slot["end"]),
         "行动期限需覆盖约定时段，且晚于当前时间。",
@@ -718,7 +805,16 @@ def save(db, actor, oid, cmd):
             route["finding"] = dict(
                 **cite, outcome=cmd.outcome, interpretation=cmd.interpretation
             )
-        elif act in {"request", "pool", "accept", "return", "withdraw", "release"}:
+        elif act in {
+            "request",
+            "pool",
+            "accept",
+            "return",
+            "withdraw",
+            "release",
+            "offer",
+            "dispatch",
+        }:
             guard(not active or act == "withdraw", "当前共同行动待复盘。")
             previous = d.get("slot", {}).get("assignee")
             assignment(db, actor, opp, d, cmd, now)

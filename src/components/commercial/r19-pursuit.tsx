@@ -71,6 +71,7 @@ type Board = {
   };
   duty?: {
     eligible: boolean;
+    assignee_ids?: string[];
     available: boolean;
     can_release: boolean;
     assigned_unavailable: boolean;
@@ -601,6 +602,8 @@ function Routes(c: Context) {
 
 const changes: Record<string, string> = {
   request: "点名申请",
+  offer: "匹配售前",
+  dispatch: "升级改派",
   pool: "发布到值班池",
   release: "转到值班池",
   accept: "接单",
@@ -624,7 +627,11 @@ function Resource(c: Context) {
   const assignees: Pairs = c.project.assignees
     .filter(
       (m) =>
-        duty?.available !== false && m.user_id !== owner && m.persona === "sa",
+        duty?.available !== false &&
+        m.user_id !== owner &&
+        (duty?.assignee_ids
+          ? duty.assignee_ids.includes(m.user_id)
+          : m.persona === "sa"),
     )
     .map((m) => [m.user_id, m.name]);
   if (duty?.available)

@@ -1,0 +1,79 @@
+.panel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.heading,
+.actions,
+.actions > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.heading {
+  justify-content: space-between;
+}
+.panel article {
+  margin: 12px 0;
+}
+.panel summary {
+  cursor: pointer;
+  color: light-dark(#1e56ba, #aac7ff);
+  font-weight: 550;
+  padding: 8px 0;
+}
+.panel small,
+.panel dt {
+  display: block;
+  color: light-dark(#576b81, #b7c4d9);
+  font-size: 13px;
+}
+.panel p {
+  margin: 8px 0;
+}
+.panel blockquote {
+  margin: 12px 0;
+  border-inline-start: 3px solid light-dark(#a5c6ff, #465b89);
+  background: light-dark(#f5f8fd, #1b2535);
+  padding: 12px;
+}
+.panel fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 15px 0;
+}
+.panel legend {
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.panel select,
+.panel textarea,
+.panel input {
+  min-width: 0;
+  max-width: 100%;
+}
+.panel label {
+  min-width: 0;
+  margin-bottom: 10px;
+}
+.panel dd {
+  margin: 2px 0;
+}
+.steps,
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 14px;
+  margin: 14px 0 8px;
+}
+.steps > div {
+  padding-top: 9px;
+  border-top: 1px solid light-dark(#d7dfeb, #3a4557);
+}
+.actions {
+  align-items: flex-end;
+}
+.actions label {
+  margin-bottom: 0;
+}

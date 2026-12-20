@@ -1,0 +1,23 @@
+{
+  "source": "src/components/commercial/r20-handoff-data.ts",
+  "sha256": "4499965e6e24de280f38339546d74d292c124c78d16e216476ec048fe3c769ad",
+  "zone": "Asia/Singapore",
+  "languages": [
+    "zh",
+    "en",
+    "both"
+  ],
+  "synthetic_scenarios": 37,
+  "by_type": {
+    "internal": 8,
+    "lot": 11,
+    "suppressed": 9,
+    "invalid": 9
+  },
+  "checked_views": 111,
+  "views_with_checked_timestamps": 57,
+  "views_without_timestamps": 54,
+  "private_marker_leaks": 0,
+  "rejected_invalid_selections": 2,
+  "scope": "Offline handoff formatting and risk prompts with synthetic records. No live team, browser or procurement activity."
+}

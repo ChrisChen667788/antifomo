@@ -1,0 +1,42 @@
+{
+  "authorised_to_send": false,
+  "contract_revision": 1,
+  "handoff_stage": "proposal",
+  "independent_reviews": [
+    "delivery",
+    "finance",
+    "legal"
+  ],
+  "lesson_status": "approved",
+  "lesson_valid_after_card_revocation": false,
+  "linked_native_cases": 1,
+  "mode": "synthetic API rehearsal on migrated SQLite",
+  "native_cases_created": 2,
+  "next_project_after_approval": {
+    "sales": {
+      "needs_revision": 0,
+      "no_change": 1,
+      "prevented_rework": 0
+    }
+  },
+  "next_project_after_revocation": {},
+  "original_case_revision_after_transfer": 1,
+  "outcome_before_card_revocation": {
+    "handoff": "accepted",
+    "issued": true,
+    "paid": true,
+    "service": true,
+    "signed": true
+  },
+  "reported_effect": "no_change",
+  "shift_preserved_start": true,
+  "stages": [
+    "lead",
+    "discovery",
+    "qualified",
+    "solution",
+    "proposal",
+    "won"
+  ],
+  "transition_ticket_target_minutes": 60
+}

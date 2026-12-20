@@ -87,7 +87,7 @@ def phase(tags, status):
     return "invitation" if status == "active" else "unknown"
 
 
-def release_rows(release):
+def release_rows(release, *, lot_pattern=LOT):
     notice, process = release.get("id"), release.get("ocid")
     published = timestamp(release.get("date"))
     if not published or not NOTICE.fullmatch(notice or "") or not PROCESS.fullmatch(process or ""):
@@ -97,7 +97,7 @@ def release_rows(release):
     if len(lots) > 80 or len(tender.get("items", [])) > 1000:
         raise ValueError("Lot or item limit")
     ids = {str(lot.get("id", "")) for lot in lots}
-    if len(ids) != len(lots) or not all(LOT.fullmatch(lot) for lot in ids):
+    if len(ids) != len(lots) or not all(lot_pattern.fullmatch(lot) for lot in ids):
         raise ValueError("Ambiguous lot identifiers")
     title = text(tender.get("title"))
     shared = cpv(tender)

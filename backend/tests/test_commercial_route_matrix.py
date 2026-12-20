@@ -23,6 +23,7 @@ def test_commercial_methods_have_reachable_team_routes():
             field="subject",
             clause="1",
             key="a" * 64 if "/demands/" in p else "public-sample",
+            ocid="ocds-h6vhtk-123456",
             purpose="issued",
             extension="pdf",
         )
@@ -39,3 +40,15 @@ def test_reconciliation_listing_does_not_allow_unreviewed_writes():
     path = f"/api/commercial/spaces/{uuid4()}/memories/revoked-projections"
     assert {m for m, p in policy.allowed_routes if p.fullmatch(path)} == {"GET"}
     assert not any(p.fullmatch(path + "/delete") for m, p in policy.allowed_routes)
+
+
+def test_public_history_requires_a_public_identifier_and_read_only_method():
+    options = next(m.kwargs for m in app.user_middleware if m.cls is CommercialTeamModeMiddleware)
+    policy = CommercialTeamModeMiddleware(app, **options)
+    base = f"/api/commercial/opportunities/{uuid4()}/channels/uk/"
+    def allowed(value):
+        return {method for method, pattern in policy.allowed_routes if pattern.fullmatch(base + value)}
+
+    assert allowed("ocds-h6vhtk-123456") == {"GET"}
+    for invalid in [str(uuid4()), "ocds-h6vhtk-", "ocds-h6vhtk-123456/extra", "../"]:
+        assert not allowed(invalid)
