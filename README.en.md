@@ -7,7 +7,7 @@ Anti-FOMO follows the work behind an enterprise AI or digital transformation dea
 | **[Commercial Workbench · redesigned edition 2.126](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/README.en.md)** | Choose the `commercial-workbench` branch for topic monitoring, per-lot bid responses, delivery evidence and renewal planning. |
 | **Classic edition 2.46.2 · current default branch** | Start here for the original first-visit cards, procurement amendments and delivery handover. [Classic setup guide](./docs/r5/team-quickstart.md) |
 
-[简体中文](./README.md) · [Redesigned edition and setup](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/README.en.md) · [MIT + NO CLAUDE (MITNC-1.0)](./LICENSE) · [License scope](./LICENSE-SCOPE.md)
+[简体中文](./README.md) · [Redesigned edition and setup](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/README.en.md) · [MIT license](./LICENSE)
 
 [![How do we test what we promised in the bid? Watch the Anti-FOMO film.](./docs/media/handoff-film/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/film.mp4)
 

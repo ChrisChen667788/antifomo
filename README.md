@@ -7,7 +7,7 @@ Anti-FOMO 为企业 AI、软件和数字化项目团队保存一笔商机的来�
 | **[商业工作台 · 重构版 2.126](https://github.com/ChrisChen667788/antifomo/tree/commercial-workbench)** | 想按行业和主题持续找项目、按标包编审响应稿，或核对服务履约和续约依据。使用独立分支 `commercial-workbench`。 |
 | **当前默认分支 · 经典版 2.46.2** | 已在使用首访行动卡、采购更正和交付材料签收，或希望复现原有工作流。[经典版启动指南](./docs/r5/team-quickstart.md) |
 
-[English](./README.en.md) · [重构版完整中文介绍与安装](https://github.com/ChrisChen667788/antifomo/tree/commercial-workbench) · [MIT + NO CLAUDE（MITNC-1.0）](./LICENSE) · [授权范围](./LICENSE-SCOPE.md)
+[English](./README.en.md) · [重构版完整中文介绍与安装](https://github.com/ChrisChen667788/antifomo/tree/commercial-workbench) · [经典版 MIT 许可证](./LICENSE)
 
 [![投标时的承诺，今天怎么验？点击观看 Anti-FOMO 产品片](./docs/media/handoff-film/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/film.mp4)
 
