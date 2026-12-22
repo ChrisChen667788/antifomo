@@ -2,7 +2,7 @@
 
 一条采购公告里藏着几个标包。销售要知道先跟哪一包，售前要核实原厂授权，交付要找到签过的承诺，服务要知道下一班谁接。Anti-FOMO 把这些问题连到采购原文、责任人和验收记录上，让新人也能沿着团队的打单流程做下一步。
 
-[English](./README.en.md) · [团队版启动指南](./docs/r5/team-quickstart.md) · [实测记录](./docs/media/commercial-team-r12/evidence.md) · [MIT + NO CLAUDE（MITNC-1.0）](./LICENSE) · [授权范围](./LICENSE-SCOPE.md)
+[English](./README.en.md) · [团队版启动指南](./docs/r5/team-quickstart.md) · [实测记录](./docs/media/commercial-team-r12/evidence.md) · [MIT 许可证](./LICENSE)
 
 [![从第一条线索到最后一次验收 · 点击播放](./docs/media/frontline/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4)
 

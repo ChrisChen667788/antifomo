@@ -125,10 +125,7 @@ DENY = {"synthetic-access.json", "local-manifest.json", "project.private.config.
 
 def inventory(root, version="2.156.1"):
     require(version in RELEASES, "unknown_release")
-    # Include both notices in new bundles without invalidating older MIT archives.
     names = REQUIRED | RELEASES[version]
-    if (root / "LICENSE-SCOPE.md").exists():
-        names.add("LICENSE-SCOPE.md")
     for prefix, ext in TREES.items():
         for path in (root / prefix).rglob("*"):
             rel = path.relative_to(root)

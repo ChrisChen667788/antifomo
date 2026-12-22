@@ -2,7 +2,7 @@
 
 Which lot should sales pursue? Does the vendor letter cover it? What did the team sign, and who owns the next shift? Anti-FOMO links those questions to procurement clauses, assigned work and acceptance records so new teammates can follow the same process as experienced colleagues.
 
-[简体中文](./README.md) · [Team setup guide (Chinese)](./docs/r5/team-quickstart.md) · [Test evidence](./docs/media/commercial-team-r12/evidence.md) · [MIT + NO CLAUDE (MITNC-1.0)](./LICENSE) · [License scope](./LICENSE-SCOPE.md)
+[简体中文](./README.md) · [Team setup guide (Chinese)](./docs/r5/team-quickstart.md) · [Test evidence](./docs/media/commercial-team-r12/evidence.md) · [MIT license](./LICENSE)
 
 [![From first lead to final acceptance · Play the film](./docs/media/frontline/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4)
 
