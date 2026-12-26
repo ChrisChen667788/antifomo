@@ -1,0 +1,121 @@
+.panel {
+  color: var(--work-body);
+}
+.fields {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.cols,
+.split,
+.stats,
+.tools,
+.rows button {
+  display: grid;
+  gap: 12px;
+}
+.cols {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+}
+.stats {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  background: var(--work-inset);
+  padding: 12px 15px;
+  border-radius: 8px;
+}
+.stats progress {
+  accent-color: var(--work-accent);
+  max-width: 100%;
+}
+.panel blockquote {
+  border-inline-start: 3px solid var(--work-accent);
+  padding: 10px 13px;
+  margin: 0;
+  background: var(--work-inset);
+  white-space: pre-wrap;
+}
+.note {
+  color: light-dark(#80380e, #edc584);
+}
+.tools {
+  grid-template-columns: 1fr auto auto;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.split {
+  grid-template-columns: minmax(245px, 4fr) minmax(285px, 5fr);
+  align-items: start;
+}
+.rows {
+  border: 1px solid var(--work-border);
+  border-radius: 8px;
+  overflow-y: auto;
+  max-height: min(53vh, 540px);
+}
+.rows button {
+  width: 100%;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 11px;
+  justify-items: start;
+  text-align: left;
+  align-items: baseline;
+  border: 0;
+  border-bottom: 1px solid var(--work-border);
+  padding: 12px;
+  border-radius: 0;
+}
+.rows button[aria-current="true"] {
+  background: var(--work-selected);
+  box-shadow: inset 3px 0 0 var(--work-accent);
+}
+.rows button:focus-visible {
+  outline-offset: -3px;
+}
+.rows small {
+  grid-column: 2;
+}
+.rows .number,
+.rows small,
+.stats span {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--work-muted);
+  font-variant-numeric: tabular-nums;
+}
+.rows .preview {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.rows p {
+  padding: 10px;
+}
+.detail {
+  padding: 15px;
+}
+.detail form,
+.panel details[open] summary {
+  margin-block-end: 10px;
+}
+.panel input[type="file"] {
+  width: 100%;
+}
+.panel code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+@container (max-width:650px) {
+  .split,
+  .stats {
+    grid-template-columns: 1fr;
+  }
+  .rows {
+    max-height: 220px;
+  }
+}
+.panel {
+  container-type: inline-size;
+}

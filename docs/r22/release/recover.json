@@ -1,0 +1,666 @@
+{
+  "mode": "recover",
+  "archive_sha256": "6e6b4196185278d17c44c94a9a44a26791c55191b3b1b16b3a0e4a7933390e0c",
+  "scope": "isolated_engineering",
+  "independent_operator": false,
+  "release_approved": false,
+  "ok": true,
+  "durations_ms": {
+    "archive": 1938.255,
+    "preflight": 244.77,
+    "empty_install": 11727.223,
+    "restore_install": 11958.484,
+    "exercise": 179803.199
+  },
+  "stage": "complete",
+  "environment": {
+    "checks": {
+      "python_3_11": true,
+      "tool_soffice": true,
+      "tool_pdftotext": true,
+      "tool_pdffonts": true,
+      "tool_pdftoppm": true,
+      "tool_node": true,
+      "tool_npm": true,
+      "node_22": true,
+      "npm_lock": true,
+      "native_only": true,
+      "font_pair": true,
+      "locked_wheels": true
+    },
+    "missing_wheels": [],
+    "ok": true,
+    "build_digest": "888a2ce7371e9fb7efe96d06a0f6f5d7b2acb40105a5123e17ddae2eceb863e7",
+    "schema_revision": "20261213_0052",
+    "version": "2.302.2",
+    "file_count": 1964
+  },
+  "exercise": {
+    "scope": "isolated_engineering",
+    "independent_operator": false,
+    "release_approved": false,
+    "build": {
+      "build_digest": "888a2ce7371e9fb7efe96d06a0f6f5d7b2acb40105a5123e17ddae2eceb863e7",
+      "config": "42f2b68ff63737914601cd1e7f54f53f2700ea8cc8eb7258ebc9f70e92c4fd66",
+      "fixture_digest": "4622367887bdb60e388db1fc02ca10272d70216d3fed82c4a482856acf3310cb",
+      "format": 1,
+      "guide": "22700eab157bc2f2762b92b14d308e4e1ce22d2ebe211296c423995040dcd18f",
+      "locks": {
+        "backend/requirements-r15.lock": "614e477c2e07774d4c9ca11e433b7cdd94cadc66e0e56d8fd7417c7e839de4da",
+        "package-lock.json": "4f8d2b353c0142c70f13d8762d10d1086fbae815b68556480e2ba4f4436e3e08"
+      },
+      "product": "Anti-FOMO commercial native",
+      "required_tools": [
+        "soffice",
+        "pdftotext",
+        "pdffonts",
+        "pdftoppm"
+      ],
+      "schema_revision": "20261213_0052",
+      "version": "2.302.2"
+    },
+    "files": 1964,
+    "archive_sha256": "6e6b4196185278d17c44c94a9a44a26791c55191b3b1b16b3a0e4a7933390e0c",
+    "backup_manifest_sha256": "59c4d8c65a51b7088c65082c5d7477428941232282537e48781d88947472c59a",
+    "backup": {
+      "kind": "writable-business",
+      "pending_writes": {
+        "unknown": 1,
+        "unresolved": 1,
+        "sha256": "60179e02fdfc74629eac6e0d6e8c0fb70230e6b56c4fc9cfc43057def098f286"
+      },
+      "build_digest": "888a2ce7371e9fb7efe96d06a0f6f5d7b2acb40105a5123e17ddae2eceb863e7",
+      "schema_revision": "20261213_0052",
+      "fixture_digest": "4622367887bdb60e388db1fc02ca10272d70216d3fed82c4a482856acf3310cb",
+      "attachment_manifest": {
+        "issued.docx": "10d7acc1ca09e8871ad1918c203bab5701b0d2549edbf1766003c48156217d5b",
+        "issued.pdf": "df6c8495fa005993cd2bb53c33d27819e9f488462fc5bc63951ee787d9ee29bf"
+      },
+      "issued": {
+        "bid_id": "cf0ed51b-367a-47b3-acc3-a5a0cb9d1ca8",
+        "receipt_id": "d88fb028-fd7f-487c-89ef-a5ef914bf695",
+        "template": "bid_technical",
+        "template_revision": 2,
+        "book_revision": 5,
+        "business_sha256": "12d17e2654f0c43f4b0ef0de346bb7634f1c4bce4180d1f4828ac5ec49bff306",
+        "manifest_sha256": "0120413cd74548190e7ee433373da25ef25e2b0466279ebf64646e18fabf422f"
+      },
+      "database_sha256": "33e7e7f0073cec6f5f1fd42d19ddb7b78bf71e350e2f13dfa54f12728efe22e2",
+      "prior_acl": "7833e859435ff2d660bad3be84ef7cc2186fc60127711ac4fd188004e3172a39",
+      "current_acl": "10feccb834d2b0511dd2b06b66d583b478321ebc0e29831fda93b338097d59c9",
+      "removed": [
+        "cd4ca5684fb9442f9e19bda06817edd1",
+        "a4cbb1c9-2b19-49de-8345-d890c3239ec7"
+      ]
+    },
+    "paths": {
+      "empty": {
+        "steps": [
+          {
+            "step_id": "claim",
+            "elapsed_ms": 6606.717,
+            "operator_role": "sales",
+            "result": "passed",
+            "help_count": 0,
+            "manual_repairs": 0,
+            "expected_digest": "6b0561fa4cc163e6ad9f3f1af8546683f33af374f783bb9df15d39c34accd66b",
+            "actual_digest": "6b0561fa4cc163e6ad9f3f1af8546683f33af374f783bb9df15d39c34accd66b",
+            "duplicates_blocked": 1
+          },
+          {
+            "step_id": "check_lot",
+            "elapsed_ms": 4152.655,
+            "operator_role": "sa",
+            "result": "passed",
+            "help_count": 0,
+            "manual_repairs": 0,
+            "expected_digest": "b64e3448a83a5b86466465080361c1a7e1157a27ddccd4b68069cb18caffb74a",
+            "actual_digest": "b64e3448a83a5b86466465080361c1a7e1157a27ddccd4b68069cb18caffb74a",
+            "separate_sources": true
+          },
+          {
+            "step_id": "create_card",
+            "elapsed_ms": 28.974,
+            "operator_role": "sa",
+            "result": "passed",
+            "help_count": 0,
+            "manual_repairs": 0,
+            "expected_digest": "62297cceeead1a8ae5d003580c8cb34140724c1d2dacc61ffe717bd94f56e570",
+            "actual_digest": "62297cceeead1a8ae5d003580c8cb34140724c1d2dacc61ffe717bd94f56e570",
+            "card_id": "10296078-6e7b-489a-8a5b-f093325d58b7"
+          },
+          {
+            "step_id": "independent_review",
+            "elapsed_ms": 180.201,
+            "operator_role": "sales",
+            "result": "passed",
+            "help_count": 0,
+            "manual_repairs": 0,
+            "expected_digest": "de8cbcf05ec64d1983fea9a430cb429395ab2378ab779b73117e560e60b733a7",
+            "actual_digest": "de8cbcf05ec64d1983fea9a430cb429395ab2378ab779b73117e560e60b733a7",
+            "self_approval_denied": true,
+            "original_checked": true
+          },
+          {
+            "step_id": "issue_word_pdf",
+            "elapsed_ms": 16030.681,
+            "operator_role": "sa+sales",
+            "result": "passed",
+            "help_count": 0,
+            "manual_repairs": 0,
+            "expected_digest": "e094d43344f3246ac8e79ab2a153192133e879f5e9e7f6b7f80936c24b104b7a",
+            "actual_digest": "e094d43344f3246ac8e79ab2a153192133e879f5e9e7f6b7f80936c24b104b7a",
+            "version": 5,
+            "revoked_statuses": [
+              403,
+              403
+            ],
+            "pages": 1,
+            "visible_chinese_word_boxes": 13
+          },
+          {
+            "step_id": "delivery_accept",
+            "elapsed_ms": 2836.215,
+            "operator_role": "delivery",
+            "result": "passed",
+            "help_count": 0,
+            "manual_repairs": 0,
+            "expected_digest": "b2c2d075f4b382140181e86b20db08a66f564a171aa77bf8ab24f40c210032a4",
+            "actual_digest": "b2c2d075f4b382140181e86b20db08a66f564a171aa77bf8ab24f40c210032a4",
+            "accepted_items": 1
+          },
+          {
+            "step_id": "service_first_response",
+            "elapsed_ms": 1238.777,
+            "operator_role": "service",
+            "result": "passed",
+            "help_count": 0,
+            "manual_repairs": 0,
+            "expected_digest": "72dd4fe23c7d7f9af6235ba2d94da04d6e0ba504422615406284cb729e1e67c6",
+            "actual_digest": "72dd4fe23c7d7f9af6235ba2d94da04d6e0ba504422615406284cb729e1e67c6",
+            "response_count": 1,
+            "signed_source_verified": true
+          }
+        ],
+        "memory_requests": 0,
+        "space_id": "cd4ca568-4fb9-442f-9e19-bda06817edd1",
+        "opportunity_id": "f895c129-a00b-402d-be62-545687201480",
+        "owner_id": "11257531-d049-424a-8c99-8a104a286700",
+        "member_id": "a4cbb1c9-2b19-49de-8345-d890c3239ec7",
+        "service_case_id": "dcdcd35d-17e6-4793-b5e0-25e338934357",
+        "issued_version": 5,
+        "receipt_id": "d50e69f6-c553-46ab-b0b4-86ba8afcb710",
+        "business_receipt_id": "d88fb028-fd7f-487c-89ef-a5ef914bf695",
+        "word_sha256": "10d7acc1ca09e8871ad1918c203bab5701b0d2549edbf1766003c48156217d5b",
+        "pdf_sha256": "df6c8495fa005993cd2bb53c33d27819e9f488462fc5bc63951ee787d9ee29bf",
+        "issued_command": {
+          "document": "bid_technical",
+          "revision": 5,
+          "receipt_id": "d88fb028-fd7f-487c-89ef-a5ef914bf695"
+        },
+        "issued_url": "/api/commercial/opportunities/f895c129-a00b-402d-be62-545687201480/response-book/cf0ed51b-367a-47b3-acc3-a5a0cb9d1ca8/formats/issued",
+        "approved_downloads": 2,
+        "revoked_downloads": 0,
+        "previous_files": null,
+        "path": "empty",
+        "operator_role": "synthetic_engineering",
+        "environment": {
+          "python": "3.11.2",
+          "locked_packages": 76,
+          "optional_components": [],
+          "fixture": {
+            "version": "r15-pilot-pairs-1",
+            "role_deliverables": {
+              "sales": "首访计划",
+              "sa": "投标偏离表",
+              "delivery": "签发交接单",
+              "service": "首响记录"
+            },
+            "pairs": 12
+          }
+        },
+        "schema_revision": "20261213_0052",
+        "issued": {
+          "bid_id": "cf0ed51b-367a-47b3-acc3-a5a0cb9d1ca8",
+          "receipt_id": "d88fb028-fd7f-487c-89ef-a5ef914bf695",
+          "template": "bid_technical",
+          "template_revision": 2,
+          "book_revision": 5,
+          "business_sha256": "12d17e2654f0c43f4b0ef0de346bb7634f1c4bce4180d1f4828ac5ec49bff306",
+          "manifest_sha256": "0120413cd74548190e7ee433373da25ef25e2b0466279ebf64646e18fabf422f"
+        },
+        "database_before": "64e50ec1c76cc3448b8972597479637b224a57910b3e49f5fd2551b241b09bf5",
+        "network_connects": 0,
+        "font_sha256": [
+          "9e7729ef993ca4c647882f798644f4bbf6da69bd822eac593fc68717dd6c8e2a",
+          "7db3c634bbd0301b3082a80ffcac2f422e8ef9ce0730f8b279c3e8f756598f68"
+        ],
+        "help_count": 0,
+        "steps_passed": 7,
+        "expected_steps": 7,
+        "build_digest": "888a2ce7371e9fb7efe96d06a0f6f5d7b2acb40105a5123e17ddae2eceb863e7",
+        "fixture_digest": "4622367887bdb60e388db1fc02ca10272d70216d3fed82c4a482856acf3310cb",
+        "attachment_manifest": {
+          "issued.docx": "10d7acc1ca09e8871ad1918c203bab5701b0d2549edbf1766003c48156217d5b",
+          "issued.pdf": "df6c8495fa005993cd2bb53c33d27819e9f488462fc5bc63951ee787d9ee29bf"
+        }
+      },
+      "restored": {
+        "steps": [
+          {
+            "step_id": "claim",
+            "elapsed_ms": 5451.804,
+            "operator_role": "sales",
+            "result": "passed",
+            "help_count": 0,
+            "manual_repairs": 0,
+            "expected_digest": "3177e6a1af8d5c4266bfc21bf5beb85d65a0848e110456db48b0e91faa6b4ad4",
+            "actual_digest": "3177e6a1af8d5c4266bfc21bf5beb85d65a0848e110456db48b0e91faa6b4ad4",
+            "duplicates_blocked": 1
+          },
+          {
+            "step_id": "check_lot",
+            "elapsed_ms": 1853.739,
+            "operator_role": "sa",
+            "result": "passed",
+            "help_count": 0,
+            "manual_repairs": 0,
+            "expected_digest": "b64e3448a83a5b86466465080361c1a7e1157a27ddccd4b68069cb18caffb74a",
+            "actual_digest": "b64e3448a83a5b86466465080361c1a7e1157a27ddccd4b68069cb18caffb74a",
+            "separate_sources": true
+          },
+          {
+            "step_id": "create_card",
+            "elapsed_ms": 37.217,
+            "operator_role": "sa",
+            "result": "passed",
+            "help_count": 0,
+            "manual_repairs": 0,
+            "expected_digest": "62297cceeead1a8ae5d003580c8cb34140724c1d2dacc61ffe717bd94f56e570",
+            "actual_digest": "62297cceeead1a8ae5d003580c8cb34140724c1d2dacc61ffe717bd94f56e570",
+            "card_id": "51c3adf2-0389-4f44-a26d-bf5d994fb49d"
+          },
+          {
+            "step_id": "independent_review",
+            "elapsed_ms": 162.288,
+            "operator_role": "sales",
+            "result": "passed",
+            "help_count": 0,
+            "manual_repairs": 0,
+            "expected_digest": "757f30560360949f15e6c67ac9ee3e0e98312390f05613272e4c630174d62aaa",
+            "actual_digest": "757f30560360949f15e6c67ac9ee3e0e98312390f05613272e4c630174d62aaa",
+            "self_approval_denied": true,
+            "original_checked": true
+          },
+          {
+            "step_id": "issue_word_pdf",
+            "elapsed_ms": 6510.875,
+            "operator_role": "sa+sales",
+            "result": "passed",
+            "help_count": 0,
+            "manual_repairs": 0,
+            "expected_digest": "2b778781d889779476073ba7827d9345742dd135726039b09b7843dd837658a0",
+            "actual_digest": "2b778781d889779476073ba7827d9345742dd135726039b09b7843dd837658a0",
+            "version": 5,
+            "revoked_statuses": [
+              403,
+              403
+            ],
+            "pages": 1,
+            "visible_chinese_word_boxes": 13
+          },
+          {
+            "step_id": "delivery_accept",
+            "elapsed_ms": 1099.645,
+            "operator_role": "delivery",
+            "result": "passed",
+            "help_count": 0,
+            "manual_repairs": 0,
+            "expected_digest": "f8d420208664c330443b12f911e6d08754f36e4d0596e74cd36f4dfa8e1b25ee",
+            "actual_digest": "f8d420208664c330443b12f911e6d08754f36e4d0596e74cd36f4dfa8e1b25ee",
+            "accepted_items": 1
+          },
+          {
+            "step_id": "service_first_response",
+            "elapsed_ms": 336.962,
+            "operator_role": "service",
+            "result": "passed",
+            "help_count": 0,
+            "manual_repairs": 0,
+            "expected_digest": "737ec87c558b829b860e95d8172774999378b1a98abfe0d75f07befcd24d01a6",
+            "actual_digest": "737ec87c558b829b860e95d8172774999378b1a98abfe0d75f07befcd24d01a6",
+            "response_count": 1,
+            "signed_source_verified": true
+          }
+        ],
+        "memory_requests": 0,
+        "space_id": "f1e117dc-62b1-4fce-a92e-98c38d9942b9",
+        "opportunity_id": "c56f32e4-3cb3-4e3d-9892-60cda69ab1ca",
+        "owner_id": "3ed1625f-0715-4723-993c-beebb701cf8a",
+        "member_id": "22466560-61c7-4f52-89a2-24160ec8b622",
+        "service_case_id": "6ae8a7cc-ae88-418e-9fe2-cf9a65c1aeb7",
+        "issued_version": 5,
+        "receipt_id": "bec1310a-6eaf-496a-aebf-861cd7ddc8b1",
+        "business_receipt_id": "0feb17c9-5131-46b5-8743-b3d3b7c9709b",
+        "word_sha256": "af19dc309d066cc1a2c919b053fca0286017184e3d684bc8f46396040f1f78ff",
+        "pdf_sha256": "4a2ee3956a30d80511bd2377d92be7af23c2a0bf7a10ed10e2de8d98baa3170e",
+        "issued_command": {
+          "document": "bid_technical",
+          "revision": 5,
+          "receipt_id": "0feb17c9-5131-46b5-8743-b3d3b7c9709b"
+        },
+        "issued_url": "/api/commercial/opportunities/c56f32e4-3cb3-4e3d-9892-60cda69ab1ca/response-book/8d2c17c7-4c4a-4b47-bd5b-0823d308a788/formats/issued",
+        "approved_downloads": 2,
+        "revoked_downloads": 0,
+        "previous_files": {
+          "verified_archived_files": 2,
+          "signed_items": 1,
+          "closed_bid_download_status": 409,
+          "revoked_downloads": 0,
+          "checked_version": 5
+        },
+        "path": "restored",
+        "operator_role": "synthetic_engineering",
+        "environment": {
+          "python": "3.11.2",
+          "locked_packages": 76,
+          "optional_components": [],
+          "fixture": {
+            "version": "r15-pilot-pairs-1",
+            "role_deliverables": {
+              "sales": "首访计划",
+              "sa": "投标偏离表",
+              "delivery": "签发交接单",
+              "service": "首响记录"
+            },
+            "pairs": 12
+          }
+        },
+        "schema_revision": "20261213_0052",
+        "issued": {
+          "bid_id": "8d2c17c7-4c4a-4b47-bd5b-0823d308a788",
+          "receipt_id": "0feb17c9-5131-46b5-8743-b3d3b7c9709b",
+          "template": "bid_technical",
+          "template_revision": 2,
+          "book_revision": 5,
+          "business_sha256": "12d17e2654f0c43f4b0ef0de346bb7634f1c4bce4180d1f4828ac5ec49bff306",
+          "manifest_sha256": "80ddca9f6bdb0c84403ebbc348ecd122927a624da92eaee9774b26103609bc38"
+        },
+        "database_before": "02fb9f9f6e3ca46b0b0470c32187851d29b90c822f3577a0f6d87efca8eb3e00",
+        "network_connects": 0,
+        "font_sha256": [
+          "9e7729ef993ca4c647882f798644f4bbf6da69bd822eac593fc68717dd6c8e2a",
+          "7db3c634bbd0301b3082a80ffcac2f422e8ef9ce0730f8b279c3e8f756598f68"
+        ],
+        "recovery": {
+          "attachment_manifest": {
+            "issued.docx": "10d7acc1ca09e8871ad1918c203bab5701b0d2549edbf1766003c48156217d5b",
+            "issued.pdf": "df6c8495fa005993cd2bb53c33d27819e9f488462fc5bc63951ee787d9ee29bf"
+          },
+          "issued": {
+            "bid_id": "cf0ed51b-367a-47b3-acc3-a5a0cb9d1ca8",
+            "receipt_id": "d88fb028-fd7f-487c-89ef-a5ef914bf695",
+            "template": "bid_technical",
+            "template_revision": 2,
+            "book_revision": 5,
+            "business_sha256": "12d17e2654f0c43f4b0ef0de346bb7634f1c4bce4180d1f4828ac5ec49bff306",
+            "manifest_sha256": "0120413cd74548190e7ee433373da25ef25e2b0466279ebf64646e18fabf422f"
+          },
+          "acl_sha256": "10feccb834d2b0511dd2b06b66d583b478321ebc0e29831fda93b338097d59c9",
+          "withdrawn_members": 1,
+          "verified": true,
+          "pending_writes": {
+            "unknown": 1,
+            "unresolved": 1,
+            "sha256": "60179e02fdfc74629eac6e0d6e8c0fb70230e6b56c4fc9cfc43057def098f286"
+          },
+          "external_write_retries": 0
+        },
+        "help_count": 0,
+        "steps_passed": 7,
+        "expected_steps": 7,
+        "build_digest": "888a2ce7371e9fb7efe96d06a0f6f5d7b2acb40105a5123e17ddae2eceb863e7",
+        "fixture_digest": "4622367887bdb60e388db1fc02ca10272d70216d3fed82c4a482856acf3310cb",
+        "attachment_manifest": {
+          "issued.docx": "af19dc309d066cc1a2c919b053fca0286017184e3d684bc8f46396040f1f78ff",
+          "issued.pdf": "4a2ee3956a30d80511bd2377d92be7af23c2a0bf7a10ed10e2de8d98baa3170e"
+        }
+      },
+      "rollback": {
+        "steps": [
+          {
+            "step_id": "claim",
+            "elapsed_ms": 3560.932,
+            "operator_role": "sales",
+            "result": "passed",
+            "help_count": 0,
+            "manual_repairs": 0,
+            "expected_digest": "30d5498cdb5b827ec8584780066f2b8864cb77c55ddcd1eb922491169f58a02b",
+            "actual_digest": "30d5498cdb5b827ec8584780066f2b8864cb77c55ddcd1eb922491169f58a02b",
+            "duplicates_blocked": 1
+          },
+          {
+            "step_id": "check_lot",
+            "elapsed_ms": 2375.49,
+            "operator_role": "sa",
+            "result": "passed",
+            "help_count": 0,
+            "manual_repairs": 0,
+            "expected_digest": "b64e3448a83a5b86466465080361c1a7e1157a27ddccd4b68069cb18caffb74a",
+            "actual_digest": "b64e3448a83a5b86466465080361c1a7e1157a27ddccd4b68069cb18caffb74a",
+            "separate_sources": true
+          },
+          {
+            "step_id": "create_card",
+            "elapsed_ms": 36.73,
+            "operator_role": "sa",
+            "result": "passed",
+            "help_count": 0,
+            "manual_repairs": 0,
+            "expected_digest": "62297cceeead1a8ae5d003580c8cb34140724c1d2dacc61ffe717bd94f56e570",
+            "actual_digest": "62297cceeead1a8ae5d003580c8cb34140724c1d2dacc61ffe717bd94f56e570",
+            "card_id": "ccffc970-eb21-489c-bded-dbae51507b0e"
+          },
+          {
+            "step_id": "independent_review",
+            "elapsed_ms": 180.109,
+            "operator_role": "sales",
+            "result": "passed",
+            "help_count": 0,
+            "manual_repairs": 0,
+            "expected_digest": "e0e99fb17989df5a1cb71cf0376fe29454cfc39e6c0ec36e20f4c3ece009d06a",
+            "actual_digest": "e0e99fb17989df5a1cb71cf0376fe29454cfc39e6c0ec36e20f4c3ece009d06a",
+            "self_approval_denied": true,
+            "original_checked": true
+          },
+          {
+            "step_id": "issue_word_pdf",
+            "elapsed_ms": 7344.906,
+            "operator_role": "sa+sales",
+            "result": "passed",
+            "help_count": 0,
+            "manual_repairs": 0,
+            "expected_digest": "768e6223016edf336d30efb2b73d3c2a832efab419cf7f1d4ca2c2abd06e44cf",
+            "actual_digest": "768e6223016edf336d30efb2b73d3c2a832efab419cf7f1d4ca2c2abd06e44cf",
+            "version": 5,
+            "revoked_statuses": [
+              403,
+              403
+            ],
+            "pages": 1,
+            "visible_chinese_word_boxes": 13
+          },
+          {
+            "step_id": "delivery_accept",
+            "elapsed_ms": 840.574,
+            "operator_role": "delivery",
+            "result": "passed",
+            "help_count": 0,
+            "manual_repairs": 0,
+            "expected_digest": "6d238df9701343aee945525d71434dce53942b5e08d35f6b3e87358751e530c2",
+            "actual_digest": "6d238df9701343aee945525d71434dce53942b5e08d35f6b3e87358751e530c2",
+            "accepted_items": 1
+          },
+          {
+            "step_id": "service_first_response",
+            "elapsed_ms": 596.093,
+            "operator_role": "service",
+            "result": "passed",
+            "help_count": 0,
+            "manual_repairs": 0,
+            "expected_digest": "63f28b568ef3068d4f1453f633caf75918182ddd5161a8e7588ad59414479e81",
+            "actual_digest": "63f28b568ef3068d4f1453f633caf75918182ddd5161a8e7588ad59414479e81",
+            "response_count": 1,
+            "signed_source_verified": true
+          }
+        ],
+        "memory_requests": 0,
+        "space_id": "e7034ac3-4472-4765-b40e-5fdb59a0070b",
+        "opportunity_id": "981e290a-7b5c-4dcd-8fff-d19a6b6fa017",
+        "owner_id": "c48d2f35-66ae-4258-8392-32929187111e",
+        "member_id": "6c3e53c9-103f-4ce4-b3d1-73d242c6f843",
+        "service_case_id": "243a7207-5001-434f-aedd-5daad191eae7",
+        "issued_version": 5,
+        "receipt_id": "49b71a93-4b68-40aa-8045-8b349b6c97f4",
+        "business_receipt_id": "88d84c2f-1c46-434d-a967-cb38aa1dfda2",
+        "word_sha256": "06154243cb766a372b0d072420b6ba905847fe6292c7da9a7eccca064772b06f",
+        "pdf_sha256": "339799ccedb5ff9f8a9d83fb16c721f94388c1396a41803f49d7e29e443707f2",
+        "issued_command": {
+          "document": "bid_technical",
+          "revision": 5,
+          "receipt_id": "88d84c2f-1c46-434d-a967-cb38aa1dfda2"
+        },
+        "issued_url": "/api/commercial/opportunities/981e290a-7b5c-4dcd-8fff-d19a6b6fa017/response-book/9e242b42-9458-49ae-8d2a-a80d21f2cd55/formats/issued",
+        "approved_downloads": 2,
+        "revoked_downloads": 0,
+        "previous_files": {
+          "verified_archived_files": 2,
+          "signed_items": 1,
+          "closed_bid_download_status": 409,
+          "revoked_downloads": 0,
+          "checked_version": 5
+        },
+        "path": "rollback",
+        "operator_role": "synthetic_engineering",
+        "environment": {
+          "python": "3.11.2",
+          "locked_packages": 76,
+          "optional_components": [],
+          "fixture": {
+            "version": "r15-pilot-pairs-1",
+            "role_deliverables": {
+              "sales": "首访计划",
+              "sa": "投标偏离表",
+              "delivery": "签发交接单",
+              "service": "首响记录"
+            },
+            "pairs": 12
+          }
+        },
+        "schema_revision": "20261213_0052",
+        "issued": {
+          "bid_id": "9e242b42-9458-49ae-8d2a-a80d21f2cd55",
+          "receipt_id": "88d84c2f-1c46-434d-a967-cb38aa1dfda2",
+          "template": "bid_technical",
+          "template_revision": 2,
+          "book_revision": 5,
+          "business_sha256": "12d17e2654f0c43f4b0ef0de346bb7634f1c4bce4180d1f4828ac5ec49bff306",
+          "manifest_sha256": "c6fe4784044bf15b903deb7a0676d5386b5102a4e5246ae26971bb67b2003bb8"
+        },
+        "database_before": "02fb9f9f6e3ca46b0b0470c32187851d29b90c822f3577a0f6d87efca8eb3e00",
+        "network_connects": 0,
+        "font_sha256": [
+          "9e7729ef993ca4c647882f798644f4bbf6da69bd822eac593fc68717dd6c8e2a",
+          "7db3c634bbd0301b3082a80ffcac2f422e8ef9ce0730f8b279c3e8f756598f68"
+        ],
+        "recovery": {
+          "attachment_manifest": {
+            "issued.docx": "10d7acc1ca09e8871ad1918c203bab5701b0d2549edbf1766003c48156217d5b",
+            "issued.pdf": "df6c8495fa005993cd2bb53c33d27819e9f488462fc5bc63951ee787d9ee29bf"
+          },
+          "issued": {
+            "bid_id": "cf0ed51b-367a-47b3-acc3-a5a0cb9d1ca8",
+            "receipt_id": "d88fb028-fd7f-487c-89ef-a5ef914bf695",
+            "template": "bid_technical",
+            "template_revision": 2,
+            "book_revision": 5,
+            "business_sha256": "12d17e2654f0c43f4b0ef0de346bb7634f1c4bce4180d1f4828ac5ec49bff306",
+            "manifest_sha256": "0120413cd74548190e7ee433373da25ef25e2b0466279ebf64646e18fabf422f"
+          },
+          "acl_sha256": "10feccb834d2b0511dd2b06b66d583b478321ebc0e29831fda93b338097d59c9",
+          "withdrawn_members": 1,
+          "verified": true,
+          "pending_writes": {
+            "unknown": 1,
+            "unresolved": 1,
+            "sha256": "60179e02fdfc74629eac6e0d6e8c0fb70230e6b56c4fc9cfc43057def098f286"
+          },
+          "external_write_retries": 0
+        },
+        "help_count": 1,
+        "steps_passed": 7,
+        "expected_steps": 7,
+        "build_digest": "888a2ce7371e9fb7efe96d06a0f6f5d7b2acb40105a5123e17ddae2eceb863e7",
+        "fixture_digest": "4622367887bdb60e388db1fc02ca10272d70216d3fed82c4a482856acf3310cb",
+        "attachment_manifest": {
+          "issued.docx": "06154243cb766a372b0d072420b6ba905847fe6292c7da9a7eccca064772b06f",
+          "issued.pdf": "339799ccedb5ff9f8a9d83fb16c721f94388c1396a41803f49d7e29e443707f2"
+        }
+      }
+    },
+    "readonly": {
+      "readable": true,
+      "write_blocked": true,
+      "business_accepted": false,
+      "reason": "writable_business_backup_required"
+    },
+    "corruption": {
+      "isolated": true,
+      "business_accepted": false,
+      "bad_files": [
+        "issued.pdf"
+      ]
+    },
+    "stale_acl_rejected": true,
+    "fault": {
+      "upgraded": false,
+      "reason": "injected_interruption",
+      "must_isolate": true,
+      "font_sha256": [
+        "9e7729ef993ca4c647882f798644f4bbf6da69bd822eac593fc68717dd6c8e2a",
+        "7db3c634bbd0301b3082a80ffcac2f422e8ef9ce0730f8b279c3e8f756598f68"
+      ],
+      "help_count": 1,
+      "assistance": "simulated_author_rollback",
+      "upgrade_accepted": false,
+      "rollback_build": "888a2ce7371e9fb7efe96d06a0f6f5d7b2acb40105a5123e17ddae2eceb863e7",
+      "original_backup": "59c4d8c65a51b7088c65082c5d7477428941232282537e48781d88947472c59a"
+    },
+    "engineering_observations": {
+      "empty": {
+        "provenance": "rehearsal",
+        "evidence_sha256": "26da6954b7153fcc6eb5a55b8732b77d96a293ff1cb991a927678634dcac29b8",
+        "values": {
+          "steps": 7,
+          "independent": false,
+          "signed_pair": true,
+          "denied_downloads": 0,
+          "external_calls": 0,
+          "help_count": 0
+        }
+      },
+      "restored": {
+        "provenance": "rehearsal",
+        "evidence_sha256": "24f8402c6e68485b847a7b27bf70fb855c03e6f4042424bdcaa4007b3f5ee5cc",
+        "values": {
+          "steps": 7,
+          "independent": false,
+          "signed_pair": true,
+          "denied_downloads": 0,
+          "external_calls": 0,
+          "help_count": 0
+        }
+      }
+    }
+  }
+}

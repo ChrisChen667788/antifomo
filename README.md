@@ -8,7 +8,11 @@
 
 [76 秒产品片](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4) · [下载高清 MP4](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/film.mp4) · [24 秒横版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/teaser.mp4) · [24 秒竖版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/vertical.mp4) · [中文字幕](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/en.vtt)
 
-**商业工作台 2.252.2 · 本地开发候选**　[六个业务版本](./docs/r21/README.md) · [18 张实机截图](./docs/r21/showcase.html) · [英文操作指南](./docs/r21/global/README.md) · [验收与边界](./docs/r21/release/README.md)
+**商业工作台 2.302.2 · 本地开发候选**　[50 个业务版本](./docs/r22/README.md) · [实机图集](./docs/r22/showcase.html) · [逐版核验](./docs/r22/release/versions.md)
+
+打开「我的待办」，售前能找到需要补证的标包，销售能核对预测背后的客户承诺，交付与服务能把工单追溯到签发范围。新人可以引用项目原话，提交自己的判断，接受负责人复核，再回来看项目是否真的发生了变化。
+
+**商业工作台 2.252.2 · 历史候选**　[六个业务版本](./docs/r21/README.md) · [18 张实机截图](./docs/r21/showcase.html) · [英文操作指南](./docs/r21/global/README.md) · [验收与边界](./docs/r21/release/README.md)
 
 从「项目协同」开始，销售引用首访原话、找有空且合适的售前。付款条件改动后，团队知道该找谁重新复核。交付可以在赢单前退回风险，服务接班后继续按合同计时。复盘沿用本地经验库，其他项目的同岗新人可以看到经授权、经复核的结果统计。新加坡采用合成团队演练，英国公开公告按采购过程与标包核对。
 

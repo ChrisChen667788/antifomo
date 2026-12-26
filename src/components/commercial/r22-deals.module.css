@@ -1,0 +1,130 @@
+.room {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  container-type: inline-size;
+}
+.room .bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.room .summary {
+  border-inline-start: 3px solid var(--work-accent);
+  gap: 9px;
+}
+.room .summary strong {
+  font-size: 16px;
+}
+.room .detail,
+.room small {
+  color: var(--work-muted);
+  font-size: 13px;
+}
+.room .label {
+  color: var(--work-accent);
+  background: var(--work-selected);
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 13px;
+}
+.room .groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.room .group {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  border-block-start: 1px solid var(--work-border);
+  padding-block: 10px 3px;
+}
+.room .group p,
+.room section p,
+.room h3,
+.room h2,
+.room .summary p {
+  margin: 0;
+}
+.room .tools {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.room .tools button,
+.room .bar button {
+  font-size: 13px;
+  min-height: 33px;
+  padding: 5px 10px;
+}
+.room .list {
+  display: grid;
+  gap: 6px;
+  padding-inline-start: 0;
+  list-style: none;
+  margin: 0;
+}
+.room .list li {
+  border-inline-start: 2px solid var(--work-border);
+  padding-inline-start: 10px;
+  display: grid;
+  gap: 4px;
+}
+.room .list li[data-next="true"] {
+  border-color: var(--work-accent);
+}
+.room .caption {
+  font-variant-numeric: tabular-nums;
+  color: var(--work-muted);
+  font-size: 13px;
+}
+.room .editor {
+  padding: 16px;
+  background: var(--work-page);
+  border: 1px solid var(--work-border);
+  border-radius: 10px;
+}
+.room .editor fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.room .editor select {
+  width: 100%;
+}
+.room .editor input {
+  box-sizing: border-box;
+}
+.room .quote {
+  margin: 0;
+  white-space: pre-wrap;
+  max-height: 9em;
+  overflow: auto;
+  background: var(--work-inset);
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+.room .warn {
+  color: light-dark(#8a4b04, #ffcb80);
+  font-weight: 500;
+}
+.room .editor label {
+  min-width: 0;
+}
+@container (max-width:540px) {
+  .room .groups {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .room .editor {
+    padding: 11px;
+  }
+  .room .tools button,
+  .room .bar button {
+    min-height: 38px;
+  }
+}

@@ -1,0 +1,37 @@
+[
+  {
+    "group": "competitive:monitor:test",
+    "counts": {
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "cases": [
+      "monitor reports a fetched official source as review-required when baseline is missing",
+      "monitor distinguishes unchanged content from failed or stale observations",
+      "a fresh per-source observation cannot clear pending historical semantic review",
+      "fresh observation preserves changed baseline and unknown fetch failure"
+    ]
+  },
+  {
+    "group": "public_url_guard",
+    "counts": {
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "cases": [
+      "address classification rejects local, metadata, mapped, and documentation ranges",
+      "browser policy pins validated hosts and denies every other DNS name",
+      "browser policy formats an IPv6 replacement without bracketing the host pattern",
+      "browser policy rejects a hostname if any current answer is private",
+      "request interception allows only pinned HTTP hosts and local document schemes"
+    ]
+  }
+]

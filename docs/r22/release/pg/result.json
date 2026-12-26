@@ -1,0 +1,113 @@
+{
+  "at_utc": "2026-12-26T00:29:21.832966+00:00",
+  "engine": "16.15",
+  "transport": "private unix socket, TCP disabled",
+  "mode": "synthetic API integration, empty database and migrations for each test",
+  "passed": 12,
+  "entries": [
+    {
+      "test": "test_253_probe_rate_limit_and_retry",
+      "revisions": {
+        "r22_bidroom": 1
+      },
+      "migration": "20261213_0052"
+    },
+    {
+      "test": "test_255_atomic_replacement_and_retry",
+      "revisions": {
+        "r22_bidroom": 3
+      },
+      "migration": "20261213_0052"
+    },
+    {
+      "test": "test_264_internal_bundle_and_access",
+      "revisions": {
+        "r22_bidroom": 7
+      },
+      "migration": "20261213_0052"
+    },
+    {
+      "test": "test_265_seat_reference_access_and_retry",
+      "revisions": {
+        "r22_deals": 1
+      },
+      "migration": "20261213_0052"
+    },
+    {
+      "test": "test_273_issued_terms_required_for_commit",
+      "revisions": {
+        "r22_deals": 5
+      },
+      "migration": "20261213_0052"
+    },
+    {
+      "test": "test_276_redacted_reuse_with_current_review",
+      "revisions": {
+        "r22_deals": 2
+      },
+      "migration": "20261213_0052"
+    },
+    {
+      "test": "test_278_native_case_revocation_and_retry",
+      "revisions": {
+        "service_case": 1
+      },
+      "migration": "20261213_0052"
+    },
+    {
+      "test": "test_284_failed_test_requires_rollback_then_success",
+      "revisions": {
+        "r22_service": 9,
+        "service_case": 3
+      },
+      "migration": "20261213_0052"
+    },
+    {
+      "test": "test_289_sales_receipt_and_replay",
+      "revisions": {
+        "r22_service": 4,
+        "service_case": 4
+      },
+      "migration": "20261213_0052"
+    },
+    {
+      "test": "test_291_escalation_enters_worklist",
+      "revisions": {
+        "r22_service": 2,
+        "service_case": 1
+      },
+      "migration": "20261213_0052"
+    },
+    {
+      "test": "test_300_revoked_authority_does_not_revive",
+      "revisions": {
+        "r22_practice": 2
+      },
+      "migration": "20261213_0052"
+    },
+    {
+      "test": "test_302_metrics_follow_withdrawal",
+      "revisions": {
+        "r22_practice": 4
+      },
+      "migration": "20261213_0052"
+    }
+  ],
+  "source_sha256": {
+    "tests/test_r22_bids.py": "8c85a08c835c05cf1027436ad66ce43fe65d98c1bb42eb7b262b7aa96ee27d7a",
+    "tests/test_r22_deals.py": "c8b09da83587c37132506c2175df400c233c5929e80488834149b5b0ea6163f8",
+    "tests/test_r22_service.py": "a7d2c6f750d6fb31a43699e65d6289ad5e796e02497b2e413e1dd041160d47c2",
+    "tests/test_r22_practice.py": "fc8e11d7f294a06c62a2610fe34204d4241b5b2045f8761d5eea7a1db0198782",
+    "app/services/commercial_bidroom.py": "12f67216c8a2d1ebab4a8de14884bdb158e02d8d9220dc9195531c1cf950fe7b",
+    "app/services/commercial_bidroom_fts.py": "79e9fe0d22356c963aed24511bbd046a20ac92116c503fd17d2082324f43c976",
+    "app/services/commercial_dealroom.py": "dd636b667f6b1302672484f3be5b2882caabe7268dd2189d8579f91b407cb8f8",
+    "app/services/commercial_fulfilment.py": "dd4c9592b78b70ad3ab5d00808e9f75d8e9f9323ecc467fb68f2fc5dbd93685d",
+    "app/services/commercial_practice.py": "35dfa0f36ddbbf3ad71cc74c61fb947688bba897c52c2e8afaca601ea487ea68",
+    "app/api/commercial_bidroom.py": "8fee85ab2166c0b370cd3a51990f3042c797767dc1290e4284c4142d61140411",
+    "app/api/commercial_dealroom.py": "6a7d13b0025da2f176eb722b1d0419af086fbe5dd8650a7c6a41bd85eb542b91",
+    "app/api/commercial_fulfilment.py": "27e8a72528540849624dc083eb1ed29367a2d9fc652f251efd5e7be841b15f43",
+    "app/api/commercial_practice.py": "66ba2fcf511364ff9252b3bd430fcf6157174b745b454590e5828f036b169d1e",
+    "app/main.py": "a254e4214a9a521465958e1df8a16ccfc5092686a6651d7937b922ae8c37ca27",
+    "app/schemas/commercial_bidroom.py": "0fcacfaa595d2e3a58d2c3653dbc3d31241262658818b4e72e0edae888fcb88e"
+  }
+}

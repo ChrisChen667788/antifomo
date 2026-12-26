@@ -1,0 +1,43 @@
+{
+  "time_utc": "2026-12-26T00:32:29.696228+00:00",
+  "one_project": true,
+  "roles": [
+    "sales",
+    "presales",
+    "manager",
+    "legal",
+    "finance",
+    "delivery",
+    "service"
+  ],
+  "synthetic": true,
+  "won_stage": "HTTP stage transitions with synthetic evidence",
+  "external_action": false,
+  "changed_fields": [
+    "stage",
+    "state",
+    "reviews",
+    "handoff",
+    "signed",
+    "paid"
+  ],
+  "checkpoints": [
+    "lot_visible_to_responsible_role",
+    "sales_cannot_review_evidence_as_manager",
+    "second_person_received_bid_checklist",
+    "independent_budget_contact_added",
+    "pipeline_forecast_checked",
+    "self_review_and_unchanged_followup_blocked",
+    "capability_review_separate_from_customer_evidence",
+    "stage_discovery",
+    "stage_qualified",
+    "stage_solution",
+    "stage_proposal",
+    "stage_won",
+    "handover_and_payment_observed_no_causal_claim",
+    "old_forecast_invalid_after_stage_change",
+    "service_escalation_taken",
+    "sales_handoff_required_review",
+    "reopen_invalidated_renewal_handoff"
+  ]
+}

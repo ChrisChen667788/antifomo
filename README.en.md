@@ -8,7 +8,11 @@ Which lot should sales pursue? Does the vendor letter cover it? What did the tea
 
 [76-second film](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4) · [HD download](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/film.mp4) · [24s landscape](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/teaser.mp4) · [24s portrait](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/vertical.mp4) · [中文字幕](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/en.vtt)
 
-**Commercial Workbench 2.252.2 · local development candidate** · [Use the English project desk](./docs/r21/global/README.md) · [Screen tour](./docs/r21/showcase.html) · [Verification](./docs/r21/release/README.md)
+**Commercial Workbench 2.302.2 · local development candidate** · [50 milestones](./docs/r22/README.md) · [Screen tour](./docs/r22/showcase.html) · [Verification](./docs/r22/release/README.md)
+
+Start in My worklist. Check each lot against its evidence, test a forecast against customer commitments, and trace a service case back to the signed scope. New hires can cite a source, get a second opinion and return to check what changed. The new workflow is available in English and Chinese. The detailed engineering notes are in Chinese.
+
+**Commercial Workbench 2.252.2 · previous candidate** · [Use the English project desk](./docs/r21/global/README.md) · [Screen tour](./docs/r21/showcase.html) · [Verification](./docs/r21/release/README.md)
 
 Select English before signing in to review evidence, confirm discovery notes, book presales, route exceptions and hand work over to delivery or service. Project roles, dated cover and independent review protect each decision. Local playbooks remain available without MemOS. Singapore checks use simulated roles. UK public notices require human review. The legacy workspace and some configuration tools remain in Chinese.
 

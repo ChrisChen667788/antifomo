@@ -1,0 +1,176 @@
+{
+  "checks": [
+    "login",
+    "opportunities",
+    "project",
+    "project-zh",
+    "evidence",
+    "staffing",
+    "restricted",
+    "assigned",
+    "r22-deal",
+    "r22-lot",
+    "r22-service",
+    "r22-coach",
+    "r22-rewrite",
+    "r22-waiting",
+    "r22-queue",
+    "r22-pin",
+    "r22-coach-mobile",
+    "r22-deal-mobile",
+    "r22-lot-mobile",
+    "r22-service-mobile",
+    "r22-return",
+    "terms",
+    "singapore",
+    "britain",
+    "lessons",
+    "transfer",
+    "handoff-dark-mobile",
+    "organisation-dark",
+    "intake",
+    "discovery",
+    "first-visit"
+  ],
+  "errors": [],
+  "widths": [
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      390,
+      390
+    ],
+    [
+      390,
+      390
+    ],
+    [
+      390,
+      390
+    ],
+    [
+      390,
+      390
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      390,
+      390
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ]
+  ],
+  "r22": {
+    "correction": true,
+    "queued": true,
+    "pinAndResume": true,
+    "localOnly": true
+  },
+  "createdAndQualifiedForDiscovery": true,
+  "visitConfirmed": true,
+  "projectRoleEnforced": true,
+  "draftPreserved": true,
+  "saved": true,
+  "clipboardVerified": true,
+  "isolated": true,
+  "signedOut": true
+}

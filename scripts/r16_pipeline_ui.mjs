@@ -15,7 +15,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const python = path.join(root, "backend/.venv311/bin/python");
 const run = promisify(execFile);
 const external = process.env.R16_PIPELINE_STAGE;
-const regional = process.argv.includes("--regional-team");
+const r22 = process.argv.includes("--project-team");
+const regional = r22 || process.argv.includes("--regional-team");
 const studio = regional || process.argv.includes("--workbench-review");
 const outcomes = process.argv.includes("--outcomes");
 const serviceReview = outcomes || process.argv.includes("--service-review");
@@ -25,7 +26,7 @@ const strategy = globalHandoff || process.argv.includes("--bid-strategy");
 const meeting = process.argv.includes("--meeting");
 const presales = studio || jointDiscovery || strategy || meeting || process.argv.includes("--presales");
 const baseline = !strategy && !meeting && presales && process.argv.includes("--baseline");
-const destination = regional ? "output/r21/ui" : process.argv.includes("--duty") ? "output/r20/organization/ui" : process.argv.includes("--project-nav") ? "output/r20/project/ui" : globalHandoff ? "output/r20/global/ui" : studio ? "output/r20/ui" : outcomes ? "output/r19/service/ui" : jointDiscovery ? "output/r19/sales/ui" : serviceReview ? "output/r18/service/ui" : strategy ? "output/r18/presales/ui" : meeting ? "output/r17/presales/ui" : presales
+const destination = r22 ? "output/r22/ui" : regional ? "output/r21/ui" : process.argv.includes("--duty") ? "output/r20/organization/ui" : process.argv.includes("--project-nav") ? "output/r20/project/ui" : globalHandoff ? "output/r20/global/ui" : studio ? "output/r20/ui" : outcomes ? "output/r19/service/ui" : jointDiscovery ? "output/r19/sales/ui" : serviceReview ? "output/r18/service/ui" : strategy ? "output/r18/presales/ui" : meeting ? "output/r17/presales/ui" : presales
   ? "output/r16/presales/" + (baseline ? "baseline" : "candidate")
   : "output/r16/pipeline-ui";
 if (process.argv.includes("--attach") && !external)

@@ -20,6 +20,11 @@ import { PeoplePanel, OrganizationPanel } from "./r21-people";
 import { PromisesPanel } from "./r21-promises";
 import { ChannelsPanel } from "./r21-channels";
 import { Intake, OpportunityWork, SourceReview, Transfer } from "./r21-work";
+import { DailyQueue } from "./r22-daily";
+import { PracticePanel } from "./r22-practice";
+import { BidsPanel } from "./r22-bids";
+import { DealsPanel } from "./r22-deals";
+import { ServicePanel } from "./r22-service";
 import { LearningPanel } from "./r21-learning";
 
 interface Props extends Omit<
@@ -39,10 +44,14 @@ interface Props extends Omit<
 }
 const sections = [
   ["work", "跟进", "Overview"],
+  ["dealroom", "客户推进", "Deal plan"],
   ["source", "依据与资格", "Evidence & bids"],
+  ["bidroom", "投标核对", "Bid review"],
   ["people", "售前与分工", "Staffing"],
   ["terms", "会签与履约", "Reviews & delivery"],
+  ["fulfilment", "验收与服务", "Acceptance & service"],
   ["channels", "地区与伙伴", "Markets & partners"],
+  ["practice", "岗位带教", "Coaching"],
   ["learning", "经验复盘", "Lessons"],
   ["handoff", "交接单", "Handoff"],
 ] as const;
@@ -69,20 +78,7 @@ export function TeamDesk(p: Props) {
     requestAnimationFrame(() =>
       content.current?.focus({ preventScroll: true }),
     );
-  useEffect(() => {
-    const el = content.current?.querySelector<HTMLElement>(
-      '.r21-nav button[aria-current="page"]',
-    );
-    if (!el?.parentElement) return;
-    const nav = el.parentElement;
-    const reveal = () => {
-      if (nav.scrollWidth > nav.clientWidth)
-        nav.scrollLeft = el.offsetLeft - 36;
-    };
-    reveal();
-    window.addEventListener("resize", reveal);
-    return () => window.removeEventListener("resize", reveal);
-  }, [tool, id, data, lang]);
+  const sectionIndex = sections.findIndex(([name]) => name === tool);
   const request = useCallback(
     (oid?: string, next = "work") => {
       if (modern) {
@@ -171,7 +167,8 @@ export function TeamDesk(p: Props) {
             .includes(term),
         ),
   );
-  const administrative = tool === "organization" || tool === "intake";
+  const administrative =
+    tool === "organization" || tool === "intake" || tool === "priorities";
   const refreshList = () => increment((n) => n + 1);
   const saved = (r: Opportunity) => {
     if (r.space_id !== sid) return;
@@ -276,6 +273,13 @@ export function TeamDesk(p: Props) {
                 {en ? "Reload" : "刷新"}
               </button>
             </div>
+            <button
+              aria-current={tool === "priorities" ? "page" : undefined}
+              onClick={() => request(undefined, "priorities")}
+            >
+              <CommercialIcon name="board" size={16} />
+              {en ? "My worklist" : "我的待办"}
+            </button>
             <input
               type="search"
               aria-label={en ? "Find an opportunity" : "搜索商机"}
@@ -367,34 +371,76 @@ export function TeamDesk(p: Props) {
               </select>
             </div>
             <h1>
-              {tool === "organization"
+              {tool === "priorities"
                 ? en
-                  ? "Organisation & roles"
-                  : "组织与岗位"
-                : tool === "intake"
+                  ? "My worklist"
+                  : "我的待办"
+                : tool === "organization"
                   ? en
-                    ? "New opportunity"
-                    : "新建商机"
-                  : (current?.title ?? (en ? "Project desk" : "项目协同"))}
+                    ? "Organisation & roles"
+                    : "组织与岗位"
+                  : tool === "intake"
+                    ? en
+                      ? "New opportunity"
+                      : "新建商机"
+                    : (current?.title ?? (en ? "Project desk" : "项目协同"))}
             </h1>
             {current && !administrative && (
-              <nav
-                className="r21-nav"
-                aria-label={en ? "Project tools" : "项目协同工具"}
-              >
-                {sections.map(([key, cn, us]) => (
+              <div className="r22-switch">
+                <nav
+                  className="r21-nav"
+                  aria-label={en ? "Project tools" : "项目协同工具"}
+                >
+                  {sections.map(([key, cn, us]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      aria-current={tool === key ? "page" : undefined}
+                      onClick={() => request(current.id, key)}
+                    >
+                      {en ? us : cn}
+                    </button>
+                  ))}
+                </nav>
+                <div className="r22-picker">
                   <button
-                    key={key}
                     type="button"
-                    aria-current={tool === key ? "page" : undefined}
-                    onClick={() => request(current.id, key)}
+                    aria-label={en ? "Previous workflow" : "上一流程"}
+                    disabled={sectionIndex <= 0}
+                    onClick={() =>
+                      request(current.id, sections[sectionIndex - 1][0])
+                    }
                   >
-                    {en ? us : cn}
+                    ←
                   </button>
-                ))}
-              </nav>
+                  <select
+                    aria-label={en ? "Jump to workflow" : "切换流程"}
+                    value={tool}
+                    onChange={(e) => request(current.id, e.target.value)}
+                  >
+                    {sections.map(([key, cn, us]) => (
+                      <option key={key} value={key}>
+                        {en ? us : cn}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    aria-label={en ? "Next workflow" : "下一流程"}
+                    disabled={sectionIndex >= sections.length - 1}
+                    onClick={() =>
+                      request(current.id, sections[sectionIndex + 1][0])
+                    }
+                  >
+                    →
+                  </button>
+                </div>
+              </div>
             )}
-            <div className="r21-page" key={[id, tool].join("/")}>
+            <div
+              className="r21-page"
+              key={[me.user_id, sid, id, tool].join("/")}
+            >
               {tool === "organization" ? (
                 <OrganizationPanel {...context} />
               ) : tool === "intake" ? (
@@ -403,6 +449,13 @@ export function TeamDesk(p: Props) {
                 <p role="status">{en ? "Loading…" : "读取中…"}</p>
               ) : data.error ? (
                 <p role="alert">{failureText(lang, data.error)}</p>
+              ) : tool === "priorities" ? (
+                <DailyQueue
+                  {...context}
+                  projects={filtered}
+                  open={request}
+                  zone={zone}
+                />
               ) : !props ? (
                 <section className="r21-empty">
                   <h2>
@@ -426,6 +479,18 @@ export function TeamDesk(p: Props) {
                     </button>
                   ))}
                 </section>
+              ) : tool === "practice" ? (
+                <PracticePanel
+                  {...props}
+                  zone={zone}
+                  next={(next) => request(id, next)}
+                />
+              ) : tool === "dealroom" ? (
+                <DealsPanel {...props} />
+              ) : tool === "bidroom" ? (
+                <BidsPanel {...props} />
+              ) : tool === "fulfilment" ? (
+                <ServicePanel {...props} />
               ) : tool === "people" ? (
                 <PeoplePanel {...props} />
               ) : tool === "terms" ? (

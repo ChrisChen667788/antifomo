@@ -1,0 +1,11 @@
+{
+  "at_utc": "2026-12-26T00:16:47.564333+00:00",
+  "test": "backend/tests/test_pg_task_envelope_frozen_migration.py::test_upgrading_postgres_enforces_frozen_json",
+  "test_sha256": "bac2210797a631405ac76f37f417c5c782d0db9d623e6606e13e2fb937215908",
+  "status": "passed",
+  "passed": 1,
+  "tests": 1,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0
+}

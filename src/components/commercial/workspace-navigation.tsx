@@ -108,7 +108,7 @@ function sanitize(input: Patch): WorkspaceRoute {
   if (out.tab==="intelligence" && input.radarWorkId)out.radarWorkId=input.radarWorkId;
   if (out.tab === "collaboration") {
     if (input.opportunityId) out.opportunityId=input.opportunityId;
-    if (["work","intake","organization","people","terms","channels","source","learning","handoff"].includes(input.tool ?? "")) out.tool=input.tool;
+    if (["work","intake","organization","people","terms","channels","source","learning","handoff","priorities","dealroom","bidroom","fulfilment","practice"].includes(input.tool ?? "")) out.tool=input.tool;
     return out;
   }
   if (out.tab !== "business" || !input.opportunityId) return out;

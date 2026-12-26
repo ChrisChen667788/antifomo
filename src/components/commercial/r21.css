@@ -465,3 +465,16 @@
     width: min(42%, 202px);
   }
 }
+
+.r22-switch { margin-bottom: 20px }
+.r22-switch .r21-nav { row-gap: 2px; column-gap: 6px; padding-bottom: 6px; margin-bottom: 0 }
+.r22-switch .r21-nav button { font-size: 13px; padding: 7px 10px; border: 0; border-radius: 6px }
+.r22-switch .r21-nav button[aria-current="page"] { background: var(--work-selected); color: var(--work-accent); font-weight:600 }
+.r22-picker { display:none }
+@media(min-width:801px) { .r21-rail nav {max-height: calc(100dvh - 422px)} }
+@media(max-width:800px) {
+  .r22-switch .r21-nav {display:none}
+  .r22-picker {display:grid;grid-template-columns:42px 1fr 42px;gap:8px}
+  .r22-picker select {font-weight:600;font-size:15px;color:var(--work-accent);width:100%}
+  .r21-rail > button[aria-current="page"] {grid-column:1/-1}
+}

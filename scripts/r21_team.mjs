@@ -55,6 +55,10 @@ export async function review({ open, snap, button, report, fixture }) {
     await page.select('select[name="role"]', "sales");
     await choose("Save settings");
     await see("assigned", "Saved. Check the active roles");
+    if (process.argv.includes("--project-team")) {
+      const { workflows } = await import("./r22_workflows.mjs");
+      await workflows({ page, choose, see, report });
+    }
     await choose("Reviews & delivery");
     await see("terms", "Verify source and exception terms");
     await choose("Markets & partners");

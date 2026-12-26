@@ -1,0 +1,22 @@
+{
+  "version": "2.302.2",
+  "milestones": 50,
+  "backend_main": 1787,
+  "backend_supplemental": 0,
+  "backend_unique": 1787,
+  "frontend": 540,
+  "excluded_files": 34,
+  "r22_backend": 68,
+  "r22_frontend": 27,
+  "pg_overlap": 12,
+  "node": 9,
+  "workflow_checkpoints": 17,
+  "screen_count": 31,
+  "source": {
+    "files": 1820,
+    "sha256": "a93336b7dda257b36ee5cc114a1a25fdef06baf80c38a6da7f8e752713403705"
+  },
+  "native_sha256": "6e6b4196185278d17c44c94a9a44a26791c55191b3b1b16b3a0e4a7933390e0c",
+  "checked_native": true,
+  "checked_portable": true
+}

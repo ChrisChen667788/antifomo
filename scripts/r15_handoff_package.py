@@ -126,6 +126,11 @@ RELEASES["2.246.2"] = RELEASES["2.243.2"] | {
 }
 RELEASES["2.252.2"] = RELEASES["2.246.2"] | {"docs/r21/README.md"}
 
+RELEASES["2.302.2"] = RELEASES["2.252.2"] | {
+    "docs/r22/README.md", "docs/r22/bids/README.md", "docs/r22/deals/README.md",
+    "docs/r22/service/README.md", "docs/r22/coaching/README.md",
+}
+
 TREES = {
     "backend/app": {".py", ".json", ".txt"},
     "backend/alembic": {".py"},

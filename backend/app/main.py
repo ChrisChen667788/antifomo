@@ -51,6 +51,10 @@ from app.api.commercial_r10_work import router as commercial_r10_work_router
 from app.api.commercial_r8_portfolio import router as commercial_r8_portfolio_router
 from app.api.commercial_r7_outcomes import router as commercial_outcomes_router
 from app.api.commercial_r7_radar import router as commercial_r7_radar_router
+from app.api.commercial_practice import router as commercial_practice_router
+from app.api.commercial_bidroom import router as commercial_bidroom_router
+from app.api.commercial_dealroom import router as commercial_dealroom_router
+from app.api.commercial_fulfilment import router as commercial_fulfilment_router
 from app.api.commercial_lessons import router as commercial_lessons_router
 from app.api.commercial_people import router as commercial_people_router
 from app.api.commercial_promises import router as commercial_promises_router
@@ -122,6 +126,7 @@ app.add_middleware(
 # Team deployments expose only migrated, identity-bound contracts. Legacy
 # single-user handlers are deliberately not made multi-tenant by adding a token.
 app.add_middleware(CommercialTeamModeMiddleware, allowed_routes=[
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/priorities"),
     ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/radar-cycles(?:/[0-9a-fA-F-]{36})?"),
     ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/radar-cycles(?:/[0-9a-fA-F-]{36}/(?:actions|advance))?"),
     ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/response-book/[0-9a-fA-F-]{36}(?:/download|/verify/[0-9a-fA-F-]{36}|/clarifications(?:/[0-9a-fA-F-]{36})?)?"),
@@ -169,8 +174,8 @@ app.add_middleware(CommercialTeamModeMiddleware, allowed_routes=[
     ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/pursuit-requests"),
     ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/people"),
     ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/people"),
-    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:staffing|staffing/matches|promises|channels|lessons)"),
-    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:staffing|promises|channels|lessons)"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:staffing|staffing/matches|promises|channels|practice|bidroom|dealroom|fulfilment|lessons)"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:staffing|promises|channels|practice|bidroom|dealroom|fulfilment|lessons)"),
     ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/channels/uk/ocds-[a-z0-9]{6}-[a-zA-Z0-9-]{1,65}"),
     ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/coverage-periods"),
     ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/coverage-periods"),
@@ -371,6 +376,10 @@ app.include_router(commercial_r7_radar_router)
 app.include_router(commercial_r7_sales_router)
 app.include_router(commercial_duty_router)
 app.include_router(commercial_people_router)
+app.include_router(commercial_practice_router)
+app.include_router(commercial_bidroom_router)
+app.include_router(commercial_dealroom_router)
+app.include_router(commercial_fulfilment_router)
 app.include_router(commercial_lessons_router)
 app.include_router(commercial_promises_router)
 app.include_router(commercial_channels_router)

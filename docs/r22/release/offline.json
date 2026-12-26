@@ -1,0 +1,99 @@
+{
+  "screens": {
+    "login": "8b0ddeea86f75f4162e1a0d2e719c693692316bedc6df15acf8693fd75001a39",
+    "opportunities": "660ea938a0c4c7c3e0fda99efef7ddd18c67bdf8e42ddb7277ab5b864ea132df",
+    "project": "4473e7104b80b6e49bcae1170b1c98e76168307c5db4fea25b451ba7c9ce4e19",
+    "project-zh": "6962523962874d0724038cd40491b208d4b739e8fe2fa61ae36f9d0f5653e283",
+    "evidence": "47da36e21b75100d1b884879724a31e8c11f96219a6f4dadd4d168e6168fb853",
+    "staffing": "9453666b4082b7b07c54b0ffbbfec6398829a7826ce662284332a4c342393cc0",
+    "restricted": "0bfffcf8cfafa12f61fe114383a272bed2d77313e6393dd00e464ccf1af79d1e",
+    "assigned": "c89084187b75e0061d82723d4b4447334a21544b4b9999279e05f15903fcd874",
+    "r22-deal": "e2150729fdc1fb7a06fbb58b5a0654b5ad7d5d8b34ab7e6f5b1050caee7e50b0",
+    "r22-lot": "aceea72896e1dda4181bf548e30e607fb466c228f9c04e96f1e4ffa3e3da0747",
+    "r22-service": "cac69b6e995623d88362405991935b3cabf8a7757f5150587c9780f79078d48d",
+    "r22-coach": "2cb84ba166ff8f0df62ed1637590b220ca74d689a8b8a99b5120a0dc1a41fc54",
+    "r22-rewrite": "b92ea116e72ba42e8dad840dfc4c29e3da5742adba0f0c9127ab6c250d408459",
+    "r22-waiting": "d3a45cd82824e81f8372fb736d9a797dc4e04a93fcf04b499adc8ea4716d43ee",
+    "r22-queue": "3a5e0abd9da77abac6cbdc95ce9b023294c912dac47b9004372f9e8958ce920c",
+    "r22-pin": "238857aa5f45ce833838e011ea44b7f123c8586385286acd0afdace035a15517",
+    "r22-coach-mobile": "fe7692d74a746eb245a9662e40d6c93c70a2d1057b387e2a0394f715e0760a7c",
+    "r22-deal-mobile": "bab423216836659859f5d3e98fabe13d2ad87f3a40fea9f9d64078816b1b1d2c",
+    "r22-lot-mobile": "99bbfe93fdd0f1c7dea67667d06334b77e780cf01a75c47c4ef86105d1ca6c0f",
+    "r22-service-mobile": "53878c1bc474e738b24bbbe24d346826604bb415a3a45cf72325c56d39c9c8d0",
+    "r22-return": "628a9f7144b58335cc264f429ac0c759f6dd83e61330da249d8780ccc29a7658",
+    "terms": "c0a7b0a48052ec2caced976036fd65071465e69f757a6f19ec7aad37b06fb216",
+    "singapore": "ab677b3df635cd2e14100a358847b2633c7f00aeb09b35be0e667a7416bc3128",
+    "britain": "9b9aeed6c6ddbe14e9ddf2e2751c12f245e17fc895cedb95d3a8eaf52b3085c4",
+    "lessons": "3a26c7e5e1ef615226caeef9cfe418be2d29c762429702d34e1c2b9dbb9bb9cb",
+    "transfer": "c8e2449f95c7dc33b84d98c5ab0e56419fa079f0fcc6654f56100732d82b7f3b",
+    "handoff-dark-mobile": "0602e03839505a0c5fb8a32d8bbfaca65c87682d056fc153692318a7f2303395",
+    "organisation-dark": "b5036a79e3c9deddfadec52abc4efab1c095e0656a1f6656e0d202fb5c1de10e",
+    "intake": "3ea9add076be38f28b12652c3aec741097d2d0990e8fb3e4dc78afd904c87aae",
+    "discovery": "7f633c48d3f540b674a6a18e5e886d58bb88974180152320dd30ef3aca833a84",
+    "first-visit": "7ccf2db9bc75945dfea2a58ce56ad739a888679563b3d5827ad5e128ed60eb9b"
+  },
+  "views": [
+    {
+      "type": "relative",
+      "width": 1440,
+      "height": 990,
+      "theme": "light",
+      "languages": [
+        "zh-CN",
+        "en"
+      ],
+      "count": 31,
+      "failed": [],
+      "zoom": true,
+      "reset": true,
+      "wrap": true
+    },
+    {
+      "type": "relative",
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "languages": [
+        "zh-CN",
+        "en"
+      ],
+      "count": 31,
+      "failed": [],
+      "zoom": true,
+      "reset": true,
+      "wrap": true
+    },
+    {
+      "type": "single",
+      "width": 1440,
+      "height": 990,
+      "theme": "light",
+      "languages": [
+        "zh-CN",
+        "en"
+      ],
+      "count": 31,
+      "failed": [],
+      "zoom": true,
+      "reset": true,
+      "wrap": true
+    },
+    {
+      "type": "single",
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "languages": [
+        "zh-CN",
+        "en"
+      ],
+      "count": 31,
+      "failed": [],
+      "zoom": true,
+      "reset": true,
+      "wrap": true
+    }
+  ],
+  "relative": "ef099b09a9bf742cc9fca21d2b16a3e5406f4f27b97ead846d35d42cee379f9e",
+  "single": "b5ab44ab762e7c5f251f88eebb3a0e14792e4681adfccf84a4db873b49c1bd6e"
+}
