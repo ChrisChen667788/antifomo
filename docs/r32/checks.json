@@ -127,9 +127,12 @@
   ],
   "engineering": {
     "frontendPassed": 690,
-    "backendPassed": 1846,
-    "backendSkipped": 2,
     "freshSpaceRolesSignedIn": 5,
-    "sqliteConcurrentReadWriteReplaysPassed": 50
+    "sqliteConcurrentReadWriteReplaysPassed": 50,
+    "backendInitiallySkipped": 2,
+    "backendInitialPassed": 1846,
+    "backendPostgreSQLFollowUpPassed": 2,
+    "backendCombinedPassed": 1848,
+    "cleanFixtureReplayExit": 0
   }
 }
