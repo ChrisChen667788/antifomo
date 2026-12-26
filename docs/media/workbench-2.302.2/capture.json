@@ -1,0 +1,119 @@
+{
+  "version": "2.302.2",
+  "data": "synthetic team, isolated API, no remote models",
+  "source": "production build",
+  "frames": [
+    {
+      "file": "01-priorities.png",
+      "width": 2880,
+      "height": 2564,
+      "locale": "zh-CN",
+      "theme": "light",
+      "tool": "priorities",
+      "sha256": "d1297dab16b2969ae8829f8e393d203435aee808c7208ce79d13025b78b5fe88"
+    },
+    {
+      "file": "02-decision.png",
+      "width": 2880,
+      "height": 2276,
+      "locale": "zh-CN",
+      "theme": "light",
+      "tool": "dealroom",
+      "sha256": "801fa9442d64b4029dac94b15a6f28ffb1f933547d526616957ee9099bfb98e8"
+    },
+    {
+      "file": "03-pilot.png",
+      "width": 2880,
+      "height": 1552,
+      "locale": "zh-CN",
+      "theme": "dark",
+      "tool": "dealroom",
+      "sha256": "1e6011a678a54f1f786841713bf806e295ee7152567c9c61fa393057bddb53f1"
+    },
+    {
+      "file": "04-bid.png",
+      "width": 2880,
+      "height": 2328,
+      "locale": "zh-CN",
+      "theme": "light",
+      "tool": "bidroom",
+      "sha256": "d36a62f0e66468c2e12a8d9be4b9e2fc55efc3f00786e92ace6c7732c79ec91c"
+    },
+    {
+      "file": "05-review.png",
+      "width": 2880,
+      "height": 2916,
+      "locale": "zh-CN",
+      "theme": "dark",
+      "tool": "bidroom",
+      "sha256": "2e8c33be27c33b3984d08fc8b406950160becd71f0f2095257528309aac7c4eb"
+    },
+    {
+      "file": "06-terms.png",
+      "width": 2880,
+      "height": 2424,
+      "locale": "zh-CN",
+      "theme": "light",
+      "tool": "terms",
+      "sha256": "e95cccdfad94f01a6800f86f9d5a795fb3f941c675579fb11ff02bd1dc966f19"
+    },
+    {
+      "file": "07-service.png",
+      "width": 2880,
+      "height": 2212,
+      "locale": "zh-CN",
+      "theme": "light",
+      "tool": "fulfilment",
+      "sha256": "b07007ca9d16c4909cd6aab00b391640daca347bb9546cd8eea3b7e7b17b4a5d"
+    },
+    {
+      "file": "08-renewal.png",
+      "width": 2880,
+      "height": 2888,
+      "locale": "zh-CN",
+      "theme": "light",
+      "tool": "fulfilment",
+      "sha256": "e6cecedce8938f3fe58654c61adf4533d287580f9f522ea2305df6e0bbb4a714"
+    },
+    {
+      "file": "09-coach.png",
+      "width": 2880,
+      "height": 2692,
+      "locale": "zh-CN",
+      "theme": "light",
+      "tool": "practice",
+      "sha256": "5b5d3debfc171506f3202467e27f475bc90e6b2929e63027c6ac5e580166a1f2"
+    },
+    {
+      "file": "10-rewrite.png",
+      "width": 2880,
+      "height": 1560,
+      "locale": "zh-CN",
+      "theme": "light",
+      "tool": "practice",
+      "sha256": "bee8ebd49e569941991177f5a527f37170c113332cab7bc88cc2273f23477559"
+    },
+    {
+      "file": "11-english.png",
+      "width": 2880,
+      "height": 2660,
+      "locale": "en",
+      "theme": "light",
+      "tool": "bidroom",
+      "sha256": "0a3a8eb40dbee485b33d7739066394da0603e6a619d8fdcfb52abc12eac98ab7"
+    },
+    {
+      "file": "12-mobile.png",
+      "width": 1170,
+      "height": 2454,
+      "locale": "zh-CN",
+      "theme": "dark",
+      "tool": "priorities",
+      "sha256": "08799a34d701941e7a11c2f0b20c6a3b753c14757de0deb977a41541840aca0a"
+    }
+  ],
+  "events": [],
+  "capture_date": "2026-12-26",
+  "browser": "Chrome, desktop and emulated narrow viewport",
+  "source_sha256": "a93336b7dda257b36ee5cc114a1a25fdef06baf80c38a6da7f8e752713403705"
+}

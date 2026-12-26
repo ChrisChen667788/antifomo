@@ -1,19 +1,35 @@
-# Anti-FOMO · 销售、售前与交付的 AI 商业工作台
+# Anti-FOMO · 销售、售前、交付与服务的 AI 商业工作台
 
-Anti-FOMO 为企业 AI、软件和数字化项目团队保存一笔商机的来龙去脉：从公开采购公告，经过销售首访、售前核证，到交付验收与服务接手。团队可以在这里找到依据、责任人和下一次客户沟通要解决的问题。
+新销售接手一单，先找谁确认预算？招标文件更正了，原厂授权还能用吗？客户要求扩面，合同里承诺过吗？Anti-FOMO 把公告原文、客户回复、内部审批和服务记录放回同一笔商机。新人能找到下一步该做什么，负责人也能看到判断依据。
 
 | 选择产品线 | 适合从哪里开始 |
 | --- | --- |
-| **[商业工作台 · 重构版 2.126](https://github.com/ChrisChen667788/antifomo/tree/commercial-workbench)** | 想按行业和主题持续找项目、按标包编审响应稿，或核对服务履约和续约依据。使用独立分支 `commercial-workbench`。 |
+| **[商业工作台 · 重构版 2.302.2](https://github.com/ChrisChen667788/antifomo/tree/commercial-workbench)** | 想按行业和主题持续找项目、按标包编审响应稿，或核对服务履约和续约依据。使用独立分支 `commercial-workbench`。 |
 | **当前默认分支 · 经典版 2.46.2** | 已在使用首访行动卡、采购更正和交付材料签收，或希望复现原有工作流。[经典版启动指南](./docs/r5/team-quickstart.md) |
 
 [English](./README.en.md) · [重构版完整中文介绍与安装](https://github.com/ChrisChen667788/antifomo/tree/commercial-workbench) · [经典版 MIT 许可证](./LICENSE)
 
+## 商业工作台 2.302.2 实机演示
+
+[12 张实机原图](./docs/media/workbench-2.302.2/README.md) · [团队版启动指南](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/r5/team-quickstart.md) · [工程验收记录](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/r22/release/README.md) · [最近 50 个业务版本](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/r22/release/versions.md)
+
+以下新图截自 2.302.2 本地生产构建，使用隔离的合成项目。点击图片可查看原始分辨率。
+
+**售前能否建议投标？** 园区项目第 02 包有 5 项要求，只有 2 项通过独立核对。第 18 页要求专项授权，案例还待复核，质保起算日还在等澄清。售前可以直接从原文找到要补什么、由谁补、什么时候交。
+
+[![缺哪一张授权书？](./docs/media/workbench-2.302.2/04-bid.png)](./docs/media/workbench-2.302.2/04-bid.png)
+
+**第一次带新人，经理怎么改跟进计划？** 新人只约了运维处。负责人引用双签要求退回，第二版补上信息中心，把确认签字人和核实日志权限分给销售与售前。两次判断和回访日期都留在项目里。
+
+[![第二次提交改对了什么？](./docs/media/workbench-2.302.2/10-rewrite.png)](./docs/media/workbench-2.302.2/10-rewrite.png)
+
+## 历史演示与公开采集记录
+
+**历史影片 · 2.156.2**　影片和动图用虚构项目演示一份权限审计报告如何在四个岗位间流转。[分镜、六张动图与原始截图](./docs/media/handoff-film/README.md)
+
 [![投标时的承诺，今天怎么验？点击观看 Anti-FOMO 产品片](./docs/media/handoff-film/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/film.mp4)
 
 [播放 83 秒中文讲解](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/film.mp4) · [下载高清 MP4](https://raw.githubusercontent.com/ChrisChen667788/antifomo/main/docs/media/handoff-film/film.mp4) · [20 秒横版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/teaser.mp4) · [20 秒竖版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/vertical.mp4) · [中文字幕](https://raw.githubusercontent.com/ChrisChen667788/antifomo/main/docs/media/handoff-film/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/main/docs/media/handoff-film/en.vtt)
-
-**本地 2.156.2 实机预览**　从一份权限审计报告看四个岗位如何协作。影片与下方新版动图使用虚构项目和隔离数据，抽验、履约数字均为演练记录。本次只更新宣传物料，公开源码仍为商业工作台 2.126 和经典版 2.46.2。[分镜、六张动图与原始截图](./docs/media/handoff-film/README.md)
 
 **新人跟一单，先看三个决策。**
 

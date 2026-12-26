@@ -1,19 +1,35 @@
-# Anti-FOMO · An AI workbench for sales, presales and delivery
+# Anti-FOMO · An AI workbench for sales, presales, delivery and service
 
-Anti-FOMO follows the work behind an enterprise AI or digital transformation deal. Sales can trace a lead to a notice, presales can check a claim against a clause, and delivery and service can see who owns the next commitment.
+A new rep needs the budget owner. Presales needs to check a vendor letter against an amended tender. Delivery needs to know whether a rollout was included in the agreement. Anti-FOMO keeps the original clauses, customer replies, internal approvals and service records with the same deal so each person can see what to check next.
 
 | Product line | Where to start |
 | --- | --- |
-| **[Commercial Workbench · redesigned edition 2.126](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/README.en.md)** | Choose the `commercial-workbench` branch for topic monitoring, per-lot bid responses, delivery evidence and renewal planning. |
+| **[Commercial Workbench · redesigned edition 2.302.2](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/README.en.md)** | Choose the `commercial-workbench` branch for topic monitoring, per-lot bid responses, delivery evidence and renewal planning. |
 | **Classic edition 2.46.2 · current default branch** | Start here for the original first-visit cards, procurement amendments and delivery handover. [Classic setup guide](./docs/r5/team-quickstart.md) |
 
 [简体中文](./README.md) · [Redesigned edition and setup](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/README.en.md) · [MIT license](./LICENSE)
 
+## Inside Commercial Workbench 2.302.2
+
+[12 full-resolution screenshots](./docs/media/workbench-2.302.2/README.md) · [Team setup guide](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/r5/team-quickstart.md) · [Engineering checks](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/r22/release/README.md) · [Latest 50 milestones](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/r22/release/versions.md)
+
+The new screenshots come from a local production build of 2.302.2 with synthetic project data. Open an image for the original resolution.
+
+**Is lot 02 ready to bid?** Just two of five requirements have passed review. The vendor letter on page 18 is missing, the references need another reviewer and the warranty start date is unclear. Presales can trace each gap to its source, owner and due date.
+
+[![Which letter is missing?](./docs/media/workbench-2.302.2/04-bid.png)](./docs/media/workbench-2.302.2/04-bid.png)
+
+**How does a manager coach the first follow-up?** The rep only contacted operations. The reviewer spotted a second signature requirement. The revised plan brings in IT and separates who confirms the signatories from who checks log access. Both versions and the follow-up date stay with the deal.
+
+[![What changed in the rewrite?](./docs/media/workbench-2.302.2/10-rewrite.png)](./docs/media/workbench-2.302.2/10-rewrite.png)
+
+## Earlier demos and public-source checks
+
+**Archive · 2.156.2**  The film and GIFs follow an audit report through four roles in a fictional project. [Chapters, six GIFs and original screenshots](./docs/media/handoff-film/README.md)
+
 [![How do we test what we promised in the bid? Watch the Anti-FOMO film.](./docs/media/handoff-film/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/film.mp4)
 
 [Watch the 83-second film in Mandarin](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/film.mp4) · [Download MP4](https://raw.githubusercontent.com/ChrisChen667788/antifomo/main/docs/media/handoff-film/film.mp4) · [20s landscape](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/teaser.mp4) · [20s vertical](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/vertical.mp4) · [Chinese VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/main/docs/media/handoff-film/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/main/docs/media/handoff-film/en.vtt)
-
-**Local 2.156.2 preview.** Follow an audit-report requirement across four roles. The new film and GIFs use a synthetic project. All sample counts and service results are illustrative. The public source releases remain Commercial Workbench 2.126 and Classic 2.46.2. [Chapters, six GIFs and original screenshots](./docs/media/handoff-film/README.md)
 
 **Three decisions to practice on a first deal.**
 
