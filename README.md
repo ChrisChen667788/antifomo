@@ -1,112 +1,68 @@
-# Anti-FOMO · 销售、售前、交付与服务的 AI 商业工作台
+# Anti-FOMO
 
-新销售接手一单，先找谁确认预算？招标文件更正了，原厂授权还能用吗？客户要求扩面，合同里承诺过吗？Anti-FOMO 把公告原文、客户回复、内部审批和服务记录放回同一笔商机。新人能找到下一步该做什么，负责人也能看到判断依据。
+[商业工作台 2.304](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/README.md) · [经典版 2.46.2](./docs/r5/team-quickstart.md) · [English](./README.en.md)
 
-| 选择产品线 | 适合从哪里开始 |
-| --- | --- |
-| **[商业工作台 · 重构版 2.302.2](https://github.com/ChrisChen667788/antifomo/tree/commercial-workbench)** | 想按行业和主题持续找项目、按标包编审响应稿，或核对服务履约和续约依据。使用独立分支 `commercial-workbench`。 |
-| **当前默认分支 · 经典版 2.46.2** | 已在使用首访行动卡、采购更正和交付材料签收，或希望复现原有工作流。[经典版启动指南](./docs/r5/team-quickstart.md) |
+[![Anti-FOMO · 从发现商机到交付验收](./docs/media/workbench-2.304/cover.png)](./docs/media/workbench-2.304/cover.png)
 
-[English](./README.en.md) · [重构版完整中文介绍与安装](https://github.com/ChrisChen667788/antifomo/tree/commercial-workbench) · [经典版 MIT 许可证](./LICENSE)
+**一个项目，四个岗位，一份能追溯的记录。** Anti-FOMO 是面向销售、售前、交付和服务团队的开源 AI 商业工作台。接手项目的人可以查到客户原话、投标依据和已签承诺，也知道还缺什么、下一步找谁。
 
-## 商业工作台 2.302.2 实机演示
+[看 14 张实机原图](./docs/media/workbench-2.304/README.md) · [部署工作台](#quick-start) · [查看重要更新](./CHANGELOG.md) · [验收与限制](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/r32/README.md)
 
-[12 张实机原图](./docs/media/workbench-2.302.2/README.md) · [团队版启动指南](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/r5/team-quickstart.md) · [工程验收记录](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/r22/release/README.md) · [最近 50 个业务版本](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/r22/release/versions.md)
+当前默认分支 `main` 保留经典版。要运行下图界面，请使用工作台分支。
 
-以下新图截自 2.302.2 本地生产构建，使用隔离的合成项目。点击图片可查看原始分辨率。
+## 新售前接手一份标书
 
-**售前能否建议投标？** 园区项目第 02 包有 5 项要求，只有 2 项通过独立核对。第 18 页要求专项授权，案例还待复核，质保起算日还在等澄清。售前可以直接从原文找到要补什么、由谁补、什么时候交。
+招标方把验收条件放在了表格里。技术方案有 76 条要求，另有 3 条验收条件和 1 条授权要求。**只看技术文档，就会漏掉 4 条。**
 
-[![缺哪一张授权书？](./docs/media/workbench-2.302.2/04-bid.png)](./docs/media/workbench-2.302.2/04-bid.png)
+[![按原件筛选，定位第 74 条，清除筛选后保留上下文](./docs/media/workbench-2.304/bid-review.gif)](./docs/media/workbench-2.304/bid-review.gif)
 
-**第一次带新人，经理怎么改跟进计划？** 新人只约了运维处。负责人引用双签要求退回，第二版补上信息中心，把确认签字人和核实日志权限分给销售与售前。两次判断和回访日期都留在项目里。
+先按原件核对 80 条要求，单看服务验收表，再在技术要求里搜索 `#74`。清除筛选仍停在第 74 条，方便对照上下文、指定补证人。定位条款后仍需逐项复核。
 
-[![第二次提交改对了什么？](./docs/media/workbench-2.302.2/10-rewrite.png)](./docs/media/workbench-2.302.2/10-rewrite.png)
+[查看分步原图](./docs/media/workbench-2.304/README.md) · [投标核对指南](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/r22/bids/README.md) · [历史产品片 · 76 秒](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/media/frontline/film.mp4)
 
-## 历史演示与公开采集记录
+## 团队如何一起跟单
 
-**历史影片 · 2.156.2**　影片和动图用虚构项目演示一份权限审计报告如何在四个岗位间流转。[分镜、六张动图与原始截图](./docs/media/handoff-film/README.md)
+| 岗位 | 打开项目先回答什么 | 留给下一位同事 |
+| --- | --- | --- |
+| 销售 | 公告值得跟吗？谁能引荐预算负责人？ | 公告原文、引荐路径、首访问题和跟进日期 |
+| 售前 | 哪些条款有证明？哪一项还要澄清？ | 逐条响应、原件位置、补证人和复核结论 |
+| 交付 | 客户签了哪一版？现场条件齐了吗？ | 已接手范围、退回原因、整改与复验记录 |
+| 服务 | 这项支持在承诺范围内吗？续约前还有哪些风险？ | 服务依据、工单处理结果和续约待核事项 |
 
-[![投标时的承诺，今天怎么验？点击观看 Anti-FOMO 产品片](./docs/media/handoff-film/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/film.mp4)
+**带新人时，直接看她的判断依据。** 让新销售在首访前找出一条能接触关键人的路径，让新交付解释一条退回决定。主管能从同一笔商机回看证据和负责人，下一岗也能接着办。[岗位练习](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/r22/coaching/README.md) · [交付与服务](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/r22/service/README.md)
 
-[播放 83 秒中文讲解](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/film.mp4) · [下载高清 MP4](https://raw.githubusercontent.com/ChrisChen667788/antifomo/main/docs/media/handoff-film/film.mp4) · [20 秒横版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/teaser.mp4) · [20 秒竖版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/handoff-film/vertical.mp4) · [中文字幕](https://raw.githubusercontent.com/ChrisChen667788/antifomo/main/docs/media/handoff-film/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/main/docs/media/handoff-film/en.vtt)
+[![财务、法务、交付会签和客户签字分别核对](./docs/media/workbench-2.304/review.png)](./docs/media/workbench-2.304/review.png)
 
-**新人跟一单，先看三个决策。**
+内部会签、客户签字、交付接手和回款凭据分开记录。上图为合成演示，审批通过不会自动对外发送报价。
 
-- [销售准备首访](./docs/media/handoff-film/visit.gif)　缺一份授权书，谁来签、何时补？
-- [售前核验证明](./docs/media/handoff-film/proof.gif)　采购要求写得很清楚，手头的材料足够吗？
-- [交付组织复验](./docs/media/handoff-film/verify.gif) · [服务跟进续约](./docs/media/handoff-film/review.gif)　哪次访问漏记了，哪一项服务还欠客户？
+## AI 在哪一步帮忙
 
-[![从雷达原文到销售认领和售前接手](./docs/media/handoff-film/radar.gif)](./docs/media/handoff-film/radar.gif)
-
-[新人如何查已审核经验并对照原件](./docs/media/handoff-film/learn.gif) · [下载动效片头](./docs/media/handoff-film/loop.gif)
-
-**公开栏目实测。** 2026 年 12 月 2 日，两轮试搜从深圳市医保局政府采购栏目读到四份公告，一份数智化平台设计咨询询价进入待评估队列。采购人原文写明预算上限 20.12 万元。另有 11 个链接待扫，销售仍需判断是否跟进。[采购公告原文](https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13092187.html) · [实测数据截图](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/evidence.png) · [回执与统计口径](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/media/commercial-team-r12/evidence.md)
-
-[![公开采集和工程回归的实测报告](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/evidence.png)](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/commercial-team-r12/evidence.png)
-
-```sh
-git clone --branch commercial-workbench --single-branch https://github.com/ChrisChen667788/antifomo.git
-```
-
-## 经典版 · 默认分支
-
-[![商业工作台实机截图导览：销售筛选线索、准备首访，售前核对标包更正，交付签收材料](./docs/media/commercial-team-workflow.gif)](./docs/media/commercial-team-workflow.mp4)
-
-*合成项目的实机截图导览，依次呈现线索筛选、拜访议程、标包更正和交付签收。* [打开可暂停、放大的 MP4](./docs/media/commercial-team-workflow.mp4)
-
-### 跟一单项目，团队如何分工
-
-| 到了哪一步 | 谁来办、怎么办 | 下一位同事能拿到什么 |
-|---|---|---|
-| 找商机 | 销售在获准来源里按采购主体、地区和行业词找公告，保存自己的检索条件。遇到政策线索，逐项核对适用条件和缺项。 | 有来源、有项目归属的商机，以及值得向客户确认的问题。 |
-| 做首访 | 销售和售前从行动卡中编排本次议题，分别准备客户问题和验证材料。会后逐项登记答复。 | 已确认的事实，以及带责任人、期限的待办。没有回答的问题可以原样留下。 |
-| 决定如何投标 | 售前核对标包、资格和技术条款，比较更正前后的要求。简报中的每项判断可引用修订和段落，另一位成员负责复核。 | 可回查原文的投标简报、待补材料，以及每项变更如何处置。 |
-| 把方案交给实施 | 售前从冻结的范围中选取具体条目，列出配套材料、未决条件。交付逐项核对，可退回补正或签收。 | 双方认可的交接版本、每轮修改意见，以及还需客户确认的条件。 |
-| 服务与续约 | 服务从工单核对合同、回访日期和客户反馈，销售和服务分别登记本人进展。负责人按客户数、商机数和出现次数看重复需求。 | 销售可接续跟进。产品负责人可回到具体项目，判断需求应验证、排期还是暂缓。 |
-
-[看标包更正处置](./docs/r8/acceptance/screens/lot-impact.png) · [看交付材料签收](./docs/r8/acceptance/screens/delivery-manifest.png) · [看续约准备清单](./docs/r8/acceptance/screens/renewal-readiness.png)
-
-### 新人第一单怎么练
-
-可让新销售、新售前和新交付分别用自己的账号练同一个项目。以工作台里的合成采购案例为例，01 包已终止，02 包还缺拟投产品授权书。三个岗位有各自的交卷标准。
-
-1. **新销售能组织一次有目的的首访。** 打开 02 包的原文，先明确这次拜访要确认哪项资格、应问哪个岗位。六张行动卡覆盖甲方建联、方案差异、入场时机、拜访顺序、生态协作和两周计划。选出本次议题即可。会后让售前从自己的账号找到销售记录的客户答复、责任人和日期。[拜访议程实机](./docs/r8/acceptance/screens/visit-agenda.png)
-2. **新售前能说清一句话有多少依据。** 对“拟投产品是否满足授权要求”，从对应标包引用原段，记录现有材料与缺口。竞品异议可留待举证。另一位成员能够顺着简报核实每个有据判断，也能一眼看出哪些问题仍要问客户。[标包与首访案例](./docs/r7/2.36.2/implementation.md) · [竞品异议实机](./docs/r7/screens/competitor-objection.png)
-3. **新交付能判断一件材料能否签收。** 在同一商机查看已冻结的实施范围，核对移交材料、前置条件与未决事项。条件不足时写明缺什么、退给谁。补正后再次签收，后来者能还原售前承诺与交付接收的版本。[交接与签收说明](./docs/r8/revenue.md)
-
-工作台的「新人演练」会列出首访漏问项。新人或带教人可选中一项，写下原本该怎么问、接下来向谁核实，并给负责人定一个期限。责任人在自己的行动清单里接续处理。[新人演练与带教操作](./docs/r7/2.30-2.32-sales.md)
-
-团队试点时，可按岗位记录同类任务独立完成的用时、复核退回原因和遗漏项，保留没有节时的样本。这样才看得出新人在哪一步真正能独立办单。[岗位成效的统计方式](./docs/r7/README.md)
-
-### AI 在哪几步帮忙
-
-- **准备客户沟通。** 配置研究模型后，可用授权资料起草研究与方案材料，对照候选路线、证据和待验证问题。达到资料门槛的正式报告可作为行动卡来源，供销售和售前选择本次安排。证据不足时先补证。[研究与团队工作台的实现范围](./docs/current-product-status.md)
-- **找到本岗位该查的条款。** 在商机内运行岗位建议，工作台展示使用的工具、所依据的原段和建议事项。当前执行器用一至两个本地固定工具步骤，先读商机，再按岗位找相关条款。本人核实后可以取消或采纳，采纳一次产生一条有期限的跟进事项。[岗位建议与运行边界](./docs/r8/materials.md)
-- **把个人判断交给团队复用。** 项目简报区分有引文的判断和待核问题。主管或同事可复核、退回或批准导出。试用中，销售从一封两段邮件核准第一段，售前检回该信号，销售建商机并起草简报，售前再复核。下载文件保留原文网址与修订，未选段落没有进入简报。[打开实际导出的简报样本](./docs/r8/acceptance/brief-example.txt)
-
-### 快速开始
+- **发现项目**　按主题、行业和排除词跟踪已获准的公开来源。核对采购主体、截止时间、政策适用条件和公告更正后，由销售决定是否跟进。覆盖取决于来源许可和配置。
+- **准备下一步**　结合项目证据和岗位经验整理首访问题、异议答复与补件建议。对客承诺、投标资格和最终签发由团队复核。
+- **传递经验**　本地经验库默认可用。经审核的做法可以带上适用条件和原始出处。组织记忆可选接入 [MemOS](https://github.com/MemTensor/MemOS)，个人上下文可选 Memmy。感谢相关开源社区。[断网与回退验证](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/r15/outage/README.md)
 
 <a id="quick-start"></a>
 
-使用 Node.js 22、Python 3.11 和 npm。在独立目录安装依赖。
+## 快速开始
+
+**工作台 2.304** 使用 `commercial-workbench`。准备 Node.js 22、npm 和 Python 3.11。以下命令在新目录安装依赖。
 
 ```sh
-git clone https://github.com/ChrisChen667788/antifomo.git
+git clone --single-branch --branch commercial-workbench https://github.com/ChrisChen667788/antifomo.git antifomo
 cd antifomo
 python3.11 -m venv backend/.venv311
 backend/.venv311/bin/python -m pip install -r backend/requirements.txt
 npm ci
 ```
 
-按启动指南建立试用数据库、迁移表、创建空间及分岗账号并启动前后端，随后打开 `http://127.0.0.1:3010/commercial`。新空间从空库开始，可先用一份合成采购材料完成“登记来源 → 建商机 → 分岗跟进”。需要直接查看效果的读者可先打开导览或简报样本。[团队版完整启动命令](./docs/r5/team-quickstart.md) · [研究模型与可选服务配置](./backend/README.md)
+1. 按[团队启动指南](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/r5/team-quickstart.md)建立独立数据库、创建空间和分岗账号，启动后端。
+2. 在另一终端的仓库根目录运行 `NEXT_PUBLIC_COMMERCIAL_REDESIGN_SPACES='*' NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000 npm run dev`，打开 [本机工作台](http://127.0.0.1:3010/commercial)。星号只用于独立试用，已有团队可按空间 ID 启用。
+3. 新空间初始为空。用一份获准的测试材料登记来源、认领商机、安排首访，再用另一岗位账号复核。模型和外部服务按需[单独配置](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/backend/README.md)。
 
-### 工程与验收
+**经典版 2.46.2** 位于 `main`，保留首访行动卡、采购更正与交付签收。[经典版启动指南](./docs/r5/team-quickstart.md)。两条产品线请使用独立目录和数据库。
 
-前端使用 Next.js 和 TypeScript，后端使用 FastAPI。研究任务支持 LangGraph 编排，团队工作流用 SQL 保存商机、材料修订、人工处置和任务回执。访问原文、导出简报及历史归档时重新检查来源权限。可选 MemOS 与 Memmy 适配器承接个人召回及审阅后的经验共享。[工程结构](./docs/product-surface-map.md) · [当前功能边界](./docs/current-product-status.md)
+## 工程与可信边界
 
-本仓库收录 2.37–2.46 十个业务里程碑，共 20 个小版本。默认和候选两套界面均已在隔离环境中从登录走完 20 项操作。商业回归通过后端 954 项、前端 194 项和两组 Node 测试共 9 项。上面展示的是合成项目的工程验收。真实团队的新人上手时间、节时和赢单率仍待现场验证。[版本任务与截图](./docs/r8/README.md) · [登录回放回执](./docs/r8/acceptance/stable-r8.json) · [回归记录](./docs/r8/acceptance/commercial-regression.json)
+Next.js 提供桌面和移动界面，FastAPI 校验团队身份与材料权限，LangGraph 编排多步任务，SQL 保存项目状态与修订。可本地部署，外接模型前请确认资料授权。图中均为合成记录，演示时长不代表真实工时。
 
-[迭代路线图](./docs/public-roadmap.md) · [R5 商机与交付](./docs/r5/README.md) · [R6 岗位协作](./docs/r6/README.md) · [R7 新人辅导与履约](./docs/r7/README.md) · [贡献指南](./CONTRIBUTING.zh-CN.md) · [安全反馈](./SECURITY.md)
-
-源码镜像 · [GitHub](https://github.com/ChrisChen667788/antifomo) · [ModelScope](https://modelscope.cn/models/haozi667788/antifomo)
+[界面验收](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/r32/README.md) · [受控性能测试](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/r17/capacity/README.md) · [后续重点](./docs/public-roadmap.md) · [参与贡献](./CONTRIBUTING.zh-CN.md) · [报告安全问题](./SECURITY.md) · [MIT](./LICENSE)
