@@ -1,36 +1,32 @@
-# Anti-FOMO · 销售、售前与交付的 AI 商业工作台
+# Anti-FOMO · 销售、售前、交付与服务的 AI 商业工作台
 
-一条采购公告里藏着几个标包。销售要知道先跟哪一包，售前要核实原厂授权，交付要找到签过的承诺，服务要知道下一班谁接。Anti-FOMO 把这些问题连到采购原文、责任人和验收记录上，让新人也能沿着团队的打单流程做下一步。
+**商业工作台 2.302.2**　完整源码在 `commercial-workbench` 分支。经典版 2.46.2 继续独立维护。
 
-[English](./README.en.md) · [团队版启动指南](./docs/r5/team-quickstart.md) · [实测记录](./docs/media/commercial-team-r12/evidence.md) · [MIT 许可证](./LICENSE)
+新销售接手一单，先找谁确认预算？招标文件更正了，原厂授权还能用吗？客户要求扩面，合同里承诺过吗？Anti-FOMO 把公告原文、客户回复、内部审批和服务记录放回同一笔商机。新人能找到下一步该做什么，负责人也能看到判断依据。
 
-[![从第一条线索到最后一次验收 · 点击播放](./docs/media/frontline/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4)
+[English](./README.en.md) · [团队版启动指南](./docs/r5/team-quickstart.md) · [12 张实机原图](./docs/media/workbench-2.302.2/README.md) · [工程验收记录](./docs/r22/release/README.md) · [MIT 许可证](./LICENSE)
 
-[76 秒产品片](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4) · [下载高清 MP4](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/film.mp4) · [24 秒横版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/teaser.mp4) · [24 秒竖版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/vertical.mp4) · [中文字幕](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/en.vtt)
+## 团队怎么分工，下一步谁来接
 
-**商业工作台 2.302.2 · 本地开发候选**　[50 个业务版本](./docs/r22/README.md) · [实机图集](./docs/r22/showcase.html) · [逐版核验](./docs/r22/release/versions.md)
+以下新图截自 2.302.2 本地生产构建，使用隔离的合成项目。点击图片可查看原始分辨率。
 
-打开「我的待办」，售前能找到需要补证的标包，销售能核对预测背后的客户承诺，交付与服务能把工单追溯到签发范围。新人可以引用项目原话，提交自己的判断，接受负责人复核，再回来看项目是否真的发生了变化。
+**售前能否建议投标？** 园区项目第 02 包有 5 项要求，只有 2 项通过独立核对。第 18 页要求专项授权，案例还待复核，质保起算日还在等澄清。售前可以直接从原文找到要补什么、由谁补、什么时候交。
 
-**商业工作台 2.252.2 · 历史候选**　[六个业务版本](./docs/r21/README.md) · [18 张实机截图](./docs/r21/showcase.html) · [英文操作指南](./docs/r21/global/README.md) · [验收与边界](./docs/r21/release/README.md)
+[![缺哪一张授权书？](./docs/media/workbench-2.302.2/04-bid.png)](./docs/media/workbench-2.302.2/04-bid.png)
 
-从「项目协同」开始，销售引用首访原话、找有空且合适的售前。付款条件改动后，团队知道该找谁重新复核。交付可以在赢单前退回风险，服务接班后继续按合同计时。复盘沿用本地经验库，其他项目的同岗新人可以看到经授权、经复核的结果统计。新加坡采用合成团队演练，英国公开公告按采购过程与标包核对。
+**销售晨会先过风险。** 在「我的待办」里，今天到期的申报、只联系到一位客户的试点、缺授权书的标包各有处理入口。打开客户推进，还能查看哪些人支持试点，哪些问题需要补问。
 
-**商业工作台 2.246.2 · 历史候选**　[六项更新](./docs/r20/README.md) · [企业协作评审](./docs/r20/review/README.md) · [海外试点建议](./docs/r20/global/README.md)
+[![七个项目，今天先跟哪一个？](./docs/media/workbench-2.302.2/01-priorities.png)](./docs/media/workbench-2.302.2/01-priorities.png)
 
-新人可以把核实过的客户需求交给[售前值班池](./docs/r20/organization/pool.png)，接手人直接进入商机。用“补件”或“SLA”[找项目工具](./docs/r20/project/finder.png)，在同一项目中[核对两地截止时间](./docs/r20/global/new-york.png)。[新版登录](./docs/r20/ux/login.png) · [工作队列](./docs/r20/ux/queue.png) · [验收边界](./docs/r20/release/README.md)
+**第一次带新人，经理怎么改跟进计划？** 新人只约了运维处。负责人引用双签要求退回，第二版补上信息中心，把确认签字人和核实日志权限分给销售与售前。两次判断和回访日期都留在项目里。
 
-**商业工作台 2.243.2 · 历史候选**　[50 项逐版说明](./docs/r19/README.md) · [对标研究](./docs/r19/study/README.md) · [回归与安装验证](./docs/r19/release/README.md)
+[![第二次提交改对了什么？](./docs/media/workbench-2.302.2/10-rewrite.png)](./docs/media/workbench-2.302.2/10-rewrite.png)
 
-销售能追到具体标包的更正，识别两条引荐背后共同依赖的人。售前带着客户原话接单，交付按实际可用工时比较方案。服务把节省的时间、返工和质量放在一起复盘。增强经验检索仍按次选用。[采购沿革](./docs/r19/radar/timeline.png) · [决策链](./docs/r19/sales/screens/2.231-chain.png) · [人力排期](./docs/r19/service/2.238-level.png) · [配对复盘](./docs/r19/service/2.241-outcomes.png)
+**工单关闭后，销售凭什么谈续约？** 服务人员按签发时的标准复测，负责人核对测量口径，销售再接收依据。若工单复开，原结论失效。图中的延时是虚构项目的演示读数。
 
-**商业工作台 2.218.2 · 历史候选**　[50 项逐版说明和实机演练](./docs/r18/README.md) · [研究与取舍](./docs/r18/study/README.md) · [本地安装与验收](./docs/r18/release/README.md)
+[![销售收到的续约依据是什么？](./docs/media/workbench-2.302.2/08-renewal.png)](./docs/media/workbench-2.302.2/08-renewal.png)
 
-销售可以把疑似漏掉的标包找回来。售前先核否决项，再按截标前剩余时间安排补件，交给另一人复核。交付把并行与串行两种变更方案放在一起比较。服务可以请同事复测，同时保留原工单责任和首响计时。[查看变更试算](./docs/r18/service/2.217-critical.png) · [查看投标推演](./docs/r18/presales/screens/2.206-portfolio.png) · [核对实抓样本](./docs/r18/radar/README.md)
-
-[上一版 2.193.2](./docs/r17/README.md) · [该版实机原图和 6 张动图](./docs/media/frontline/README.md)
-
-上方影片使用 2.193.2 界面和合成项目。开场和交付对话由 Seedance 生成，画面中的工时、金额与达标数用于演练。经典版独立维护。
+[12 张实机原图](./docs/media/workbench-2.302.2/README.md) · [英文操作指南](./docs/r21/global/README.md) · [最近 50 个业务版本](./docs/r22/release/versions.md)
 
 ## 一条采购公告，四个岗位怎么接
 
@@ -54,6 +50,14 @@
 [![新销售在项目内准备首访的工作台实机原图](./docs/media/commercial-team-r12/sales-visit.png)](./docs/media/commercial-team-r12/sales-visit.png)
 
 *销售岗位实机。打开原图可以放大阅读，再到图册对照售前、交付与服务看到的内容。*
+
+## 历史产品片与动图 · 2.193.2
+
+影片取自 2.193.2 合成项目。开场和交付对话由 Seedance 生成，工时、价格和测试数字用于演示。 [分镜、原图与动图](./docs/media/frontline/README.md)
+
+[![从第一条线索到最后一次验收 · 点击播放](./docs/media/frontline/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4)
+
+[76 秒产品片](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4) · [下载高清 MP4](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/film.mp4) · [24 秒横版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/teaser.mp4) · [24 秒竖版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/vertical.mp4) · [中文字幕](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/en.vtt)
 
 ## 上午拿到八条线索，先看哪两条？
 
@@ -80,6 +84,12 @@
 - **让下一岗能接手。** Next.js 提供岗位视图，FastAPI 与 SQL 保存来源、材料修订、责任和办理回执。读取引文、签发、导出时按当前权限校验。团队可选用自托管 MemOS 召回已审阅的项目经验，个人工作上下文可单独选用 Memmy。[技术与功能边界](./docs/current-product-status.md) · [岗位建议的执行过程](./docs/r8/materials.md)
 
 ## 实测能说明什么
+
+**2.302.2 工程验收**　已有回归记录包含后端 1,787 项、前端 540 项和 Node 9 项。七个岗位在同一笔合成商机上走了 17 个检查点，包括自审被拒和工单复开后原接收结论失效。PostgreSQL 复验的 12 项与主回归重叠，未重复计数。没有据此推算真人节省时间或成交率。
+
+[工程验收记录](./docs/r22/release/README.md) · [最近 50 个业务版本](./docs/r22/release/versions.md) · [七岗演练](./docs/r22/release/trial.json)
+
+[2.218.2 证据与交接](./docs/r18/README.md) · [2.243.2 采购变更](./docs/r19/README.md) · [2.246.2 任务导航](./docs/r20/README.md) · [2.252.2 组织与排班](./docs/r21/README.md) · [2.302.2 投标与带教](./docs/r22/README.md)
 
 **2.193.2**　[本机容量演练](./docs/r17/capacity/README.md)中，签发件下载从每次 282 次查询减到 40 次。四账号负载下，PostgreSQL 三轮下载 P95 为 89–93 毫秒。[72 道合成检索题](./docs/r17/memory/README.md)中，普通混合检索找到更多方法，也多给了不该出现的候选。本地岗位库仍是默认选择。
 

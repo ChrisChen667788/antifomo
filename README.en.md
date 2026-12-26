@@ -1,36 +1,32 @@
-# Anti-FOMO · An AI workbench for sales, presales and delivery
+# Anti-FOMO · An AI workbench for sales, presales, delivery and service
 
-Which lot should sales pursue? Does the vendor letter cover it? What did the team sign, and who owns the next shift? Anti-FOMO links those questions to procurement clauses, assigned work and acceptance records so new teammates can follow the same process as experienced colleagues.
+**Commercial Workbench 2.302.2**  Get the full source on `commercial-workbench`. Classic 2.46.2 remains a separate product line.
 
-[简体中文](./README.md) · [Team setup guide (Chinese)](./docs/r5/team-quickstart.md) · [Test evidence](./docs/media/commercial-team-r12/evidence.md) · [MIT license](./LICENSE)
+A new rep needs the budget owner. Presales needs to check a vendor letter against an amended tender. Delivery needs to know whether a rollout was included in the agreement. Anti-FOMO keeps the original clauses, customer replies, internal approvals and service records with the same deal so each person can see what to check next.
 
-[![From first lead to final acceptance · Play the film](./docs/media/frontline/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4)
+[简体中文](./README.md) · [Team setup guide](./docs/r5/team-quickstart.md) · [12 full-resolution screenshots](./docs/media/workbench-2.302.2/README.md) · [Engineering checks](./docs/r22/release/README.md) · [MIT license](./LICENSE)
 
-[76-second film](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4) · [HD download](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/film.mp4) · [24s landscape](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/teaser.mp4) · [24s portrait](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/vertical.mp4) · [中文字幕](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/en.vtt)
+## How the team hands work over
 
-**Commercial Workbench 2.302.2 · local development candidate** · [50 milestones](./docs/r22/README.md) · [Screen tour](./docs/r22/showcase.html) · [Verification](./docs/r22/release/README.md)
+The new screenshots come from a local production build of 2.302.2 with synthetic project data. Open an image for the original resolution.
 
-Start in My worklist. Check each lot against its evidence, test a forecast against customer commitments, and trace a service case back to the signed scope. New hires can cite a source, get a second opinion and return to check what changed. The new workflow is available in English and Chinese. The detailed engineering notes are in Chinese.
+**Is lot 02 ready to bid?** Just two of five requirements have passed review. The vendor letter on page 18 is missing, the references need another reviewer and the warranty start date is unclear. Presales can trace each gap to its source, owner and due date.
 
-**Commercial Workbench 2.252.2 · previous candidate** · [Use the English project desk](./docs/r21/global/README.md) · [Screen tour](./docs/r21/showcase.html) · [Verification](./docs/r21/release/README.md)
+[![Which letter is missing?](./docs/media/workbench-2.302.2/04-bid.png)](./docs/media/workbench-2.302.2/04-bid.png)
 
-Select English before signing in to review evidence, confirm discovery notes, book presales, route exceptions and hand work over to delivery or service. Project roles, dated cover and independent review protect each decision. Local playbooks remain available without MemOS. Singapore checks use simulated roles. UK public notices require human review. The legacy workspace and some configuration tools remain in Chinese.
+**Start the sales meeting with risk.** A filing due today, a pilot with only one customer contact and a bid missing evidence each have their own next step. Open the deal plan to see who supports the pilot and what to ask next.
 
-**Commercial Workbench 2.246.2 · previous candidate** · [Changes](./docs/r20/README.md) · [Enterprise workflows](./docs/r20/review/README.md) · [Local checks](./docs/r20/release/README.md)
+[![Seven deals, one worklist](./docs/media/workbench-2.302.2/01-priorities.png)](./docs/media/workbench-2.302.2/01-priorities.png)
 
-Sales can request a named specialist or use a [shared presales queue](./docs/r20/organization/pool.png). Find a [project tool](./docs/r20/project/finder.png) by task and review [two local times for one deadline](./docs/r20/global/new-york.png). Internal summaries support Chinese and English. Most of the application is still in Chinese.
+**How does a manager coach the first follow-up?** The rep only contacted operations. The reviewer spotted a second signature requirement. The revised plan brings in IT and separates who confirms the signatories from who checks log access. Both versions and the follow-up date stay with the deal.
 
-**Commercial Workbench 2.243.2 · previous candidate** · [50 increments](./docs/r19/README.md) · [Design evidence](./docs/r19/study/README.md) · [Checks and recovery](./docs/r19/release/README.md)
+[![What changed in the rewrite?](./docs/media/workbench-2.302.2/10-rewrite.png)](./docs/media/workbench-2.302.2/10-rewrite.png)
 
-Track amendments by lot, test whether introductions depend on one person, and agree on two follow-up actions. Compare staffing scenarios before committing to a date. Subtract rework and inspect quality failures when assessing time saved. [Stakeholder paths](./docs/r19/sales/screens/2.231-chain.png) · [Capacity planning](./docs/r19/service/2.238-level.png) · [Paired observations](./docs/r19/service/2.241-outcomes.png)
+**What can sales take to a renewal meeting?** Service retests against the agreed threshold. A reviewer checks the measurements before sales accepts the evidence. Reopening the case invalidates the old receipt. The latency figures are fictional.
 
-**Commercial Workbench 2.218.2 · previous candidate** · [50 increments and acceptance checks](./docs/r18/README.md) · [Local installation](./docs/r18/release/README.md)
+[![What did sales receive for renewal?](./docs/media/workbench-2.302.2/08-renewal.png)](./docs/media/workbench-2.302.2/08-renewal.png)
 
-Review missed procurement notices, check mandatory bid requirements, budget the remaining preparation time and request a second review. Compare delivery dependencies and route internal support requests without changing the first response clock.
-
-The film and [six GIFs](./docs/media/frontline/README.md) show [2.193.2](./docs/r17/README.md).
-
-The film shows the current UI with synthetic projects. The opening and delivery scenes use Seedance with native dialogue. Hours, prices and test counts illustrate the workflow. The classic edition remains separate.
+[12 full-resolution screenshots](./docs/media/workbench-2.302.2/README.md) · [English workflow](./docs/r21/global/README.md) · [Latest 50 milestones](./docs/r22/release/versions.md)
 
 ## What each teammate hands over
 
@@ -52,6 +48,14 @@ A manager can run a deal review around a specific overdue item or missing proof.
 [![Full-resolution first-visit screen from the sales workspace](./docs/media/commercial-team-r12/sales-visit.png)](./docs/media/commercial-team-r12/sales-visit.png)
 
 *The sales view for a first visit. Open the image at full size or use the gallery for the presales, delivery and service views.*
+
+## Earlier product film and GIFs · 2.193.2
+
+The film uses a synthetic project in 2.193.2. Seedance generated the opening and delivery dialogue. Hours, prices and test counts are illustrative. [Chapters, screenshots and GIFs](./docs/media/frontline/README.md)
+
+[![From first lead to final acceptance · Play the film](./docs/media/frontline/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4)
+
+[76-second film](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4) · [HD download](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/film.mp4) · [24s landscape](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/teaser.mp4) · [24s portrait](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/vertical.mp4) · [中文字幕](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/en.vtt)
 
 ## Which two of eight leads deserve a closer look?
 
@@ -78,6 +82,12 @@ A monitoring worker collects from registered sources within a topic, time and pa
 Next.js presents role-specific views. FastAPI and SQL persist the opportunity, source revisions, decisions and handoffs. Reading evidence, signing off and exporting recheck access. Teams can optionally publish reviewed project experience to self-hosted MemOS. Memmy provides a separate optional path for personal context. [Architecture and implementation boundaries](./docs/current-product-status.md) · [Role-advice workflow](./docs/r8/materials.md)
 
 ## What was measured
+
+**2.302.2 engineering evidence**  The recorded regression covers 1,787 backend, 540 frontend and 9 Node checks. Seven simulated roles exercised 17 checkpoints on one deal, including self-review rejection and invalidating a receipt after a case reopens. The 12 PostgreSQL repeats overlap with the suite. These checks do not measure staff time saved or win rate.
+
+[Engineering checks](./docs/r22/release/README.md) · [Latest 50 milestones](./docs/r22/release/versions.md) · [Seven-role trial](./docs/r22/release/trial.json)
+
+[2.218.2 Evidence](./docs/r18/README.md) · [2.243.2 Amendments](./docs/r19/README.md) · [2.246.2 Navigation](./docs/r20/README.md) · [2.252.2 Staffing](./docs/r21/README.md) · [2.302.2 Bids and coaching](./docs/r22/README.md)
 
 **2.193.2.** [Isolated load tests](./docs/r17/capacity/README.md) reduced queries per signed download from 282 to 40. With four accounts on a local PostgreSQL instance, download P95 measured 89–93 ms over three runs. In [72 synthetic questions](./docs/r17/memory/README.md), plain hybrid retrieval found more procedures but suggested more irrelevant answers. Local search remains the default.
 
