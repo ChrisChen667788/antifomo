@@ -1,4 +1,4 @@
-# R5 团队工作台启动与复核
+# 商业工作台 2.304 · 独立试用与复核
 
 2.19–2.21 新增的验收、恢复与离线源码包复现步骤见[工程交接](2.21-ai-handoff.md)。
 
@@ -6,7 +6,7 @@
 
 ## 在独立目录启动团队服务
 
-本机工程已建好 `backend/.venv311`。新机器从仓库根目录安装依赖。
+使用 Node.js 22、npm 和 Python 3.11。以下命令适用于 macOS 或 Linux。请在 `commercial-workbench` 分支的仓库根目录安装依赖。
 
 ```sh
 python3.11 -m venv backend/.venv311
@@ -32,7 +32,7 @@ export LANGSMITH_TRACING=false
 .venv311/bin/python -m app.services.commercial_identity --username trial-owner --name '试用负责人' --persona product --space-name '商业工作台试用'
 ```
 
-此工程的迁移头为 `20261201_0049`。管理员命令交互读取口令并返回空间 ID。在同一终端使用该空间 ID 创建销售、售前、交付和服务成员。每人使用独立账号，可以检验跨人读回和独立复核。
+本次工作台的迁移头为 `20261213_0052`。管理员命令交互读取口令并返回空间 ID。在同一终端使用该空间 ID 创建销售、售前、交付和服务成员。每人使用独立账号，可以检验跨人读回和独立复核。
 
 ```sh
 R5_SPACE_ID='<上一步返回的 space_id>'
@@ -46,8 +46,10 @@ R5_SPACE_ID='<上一步返回的 space_id>'
 在另一终端的仓库根目录运行前端，打开 `http://127.0.0.1:3010/commercial`。
 
 ```sh
-NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000 npm run dev
+NEXT_PUBLIC_COMMERCIAL_REDESIGN_SPACES='*' NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000 npm run dev
 ```
+
+仅在独立试用空间使用 `*`。已有团队把星号替换为获准试用的空间 ID，多个 ID 用逗号分隔。生产构建前也要配置该变量。未配置或在地址后加 `?layout=stable` 时使用原布局。布局开关不改变数据权限。
 
 团队模式由服务端验证身份和空间权限。初次启动是空空间。管理员在“情报雷达 → 来源与健康”登记来源及许可；若试用材料含附件，登记正文和附件的可读范围。可用已获准的手工导入材料建立信号与商机。正式站点的抓取权限、覆盖与运营频率由来源负责人确认。
 
