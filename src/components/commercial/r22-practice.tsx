@@ -1,6 +1,7 @@
 "use client";
 import {
   useRef,
+  useId,
   useCallback,
   useEffect,
   useState,
@@ -12,6 +13,9 @@ import { useTask } from "./r21-work";
 import { type TeamPanelProps, stageName } from "./r21-shared";
 import { useWorkspaceUnsaved } from "./workspace-navigation";
 import { useIdempotency } from "./use-commercial-action";
+import { CommercialIcon } from "./icons";
+import { AppIcon } from "@/components/ui/app-icon";
+import css from "./r22-practice.module.css";
 import styles from "./r22-daily.module.css";
 
 const jobs = {
@@ -212,9 +216,24 @@ export function PracticePanel(p: Props) {
   const [sheet, set] = useState<Sheet>(),
     [selected, select] = useState<Job>(),
     [position, move] = useState(0),
+    [numSelected, countSelected] = useState(0),
+    [needsAction, showAction] = useState(false),
     [editing, edit] = useState("");
+  const [quoteState, check] = useState<
+    "empty" | "short" | "missing" | "matched"
+  >("empty");
+  const note = useId();
+  const [reasonLength, countReason] = useState(0);
+  const reviews = useRef<HTMLHeadingElement>(null);
+  const response = useRef<HTMLHeadingElement>(null);
+  const excerpt = useRef<HTMLQuoteElement>(null);
+  function jumpTo(element: HTMLElement | null) {
+    element?.focus({ preventScroll: true });
+    element?.scrollIntoView?.({ block: "start" });
+  }
   const dirty = !!editing,
     epoch = useRef(0),
+    sourceText = useRef<HTMLTextAreaElement>(null),
     quoteField = useRef<HTMLTextAreaElement>(null);
   const { run, error, busy } = useTask(p),
     key = useIdempotency();
@@ -234,6 +253,10 @@ export function PracticePanel(p: Props) {
       if (document.hidden) {
         invalidate();
         set(undefined);
+        countSelected(0);
+        showAction(false);
+        check("empty");
+        countReason(0);
         edit("");
       } else if (live) void load();
     };
@@ -276,6 +299,10 @@ export function PracticePanel(p: Props) {
     );
     if (n !== epoch.current || document.hidden) return;
     set(result);
+    countSelected(0);
+    showAction(false);
+    check("empty");
+    countReason(0);
     edit("");
   };
   const practice = sheet.items.find(
@@ -286,9 +313,52 @@ export function PracticePanel(p: Props) {
   const span = sheet.spans[position] ?? sheet.spans[0];
   const canTry =
     span && (!practice || ["returned", "revise"].includes(practice.status));
+  const long = (span?.text.trim().length ?? 0) > 400;
+  function selection() {
+    const source = sourceText.current;
+    if (!source) return "";
+    return source.value
+      .slice(source.selectionStart, source.selectionEnd)
+      .trim();
+  }
+  // Only retain the match state, never a second copy of the source or the draft.
+  function verifyQuote(raw: string) {
+    const text = raw.trim();
+    const state = !text
+      ? "empty"
+      : Array.from(text).length < 4
+        ? "short"
+        : span.text.includes(text)
+          ? "matched"
+          : "missing";
+    check(state);
+    return state === "matched";
+  }
+  function takeQuote() {
+    const field = quoteField.current;
+    const text = long ? selection() : span.text.trim();
+    if (!field || text.length < 4 || text.length > 400) return;
+    if (
+      field.value.trim() &&
+      field.value.trim() !== text &&
+      !window.confirm(t("替换已填写的原文摘录？", "Replace the current quote?"))
+    )
+      return;
+    field.value = text;
+    verifyQuote(field.value);
+    field.focus();
+    edit("draft");
+  }
+  const pendingItems = sheet.items.filter(
+    (row) => row.can_review || row.reminder,
+  );
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    if (!verifyQuote(String(form.get("quote") ?? ""))) {
+      quoteField.current?.focus();
+      return;
+    }
     void send({
       action: "attempt",
       job,
@@ -323,8 +393,8 @@ export function PracticePanel(p: Props) {
       .filter(Boolean)
       .join(" · ");
   return (
-    <section className={styles.desk} aria-busy={busy}>
-      <div className={styles.top}>
+    <section className={styles.desk + " " + css.practice} aria-busy={busy}>
+      <div className={styles.top + " " + css.header}>
         <h2>{t("如何推进这个项目？", "What would you do next?")}</h2>
         <span>
           {t(
@@ -333,6 +403,8 @@ export function PracticePanel(p: Props) {
           )}
         </span>
         <button
+          aria-label={t("重读项目", "Reload project")}
+          title={t("重读项目", "Reload project")}
           disabled={busy}
           onClick={() => {
             if (
@@ -342,18 +414,49 @@ export function PracticePanel(p: Props) {
               )
             ) {
               edit("");
+              countSelected(0);
+              showAction(false);
+              check("empty");
+              countReason(0);
               set(undefined);
               void load();
             }
           }}
         >
-          {t("重读项目", "Reload project")}
+          <AppIcon name="refresh" width={15} height={15} aria-hidden="true" />
+          <span>{t("重读项目", "Reload project")}</span>
         </button>
       </div>
       {error}
-      <div className={styles.columns}>
-        <div className={styles.box}>
-          <label>
+      <nav
+        className={css.jump}
+        data-pending={pendingItems.length > 0}
+        aria-label={t("带教环节", "Coaching sections")}
+      >
+        <button type="button" onClick={() => jumpTo(response.current)}>
+          {canTry
+            ? t("填写判断", "Write decision")
+            : t("查看结论", "View result")}
+        </button>
+        <button type="button" onClick={() => jumpTo(reviews.current)}>
+          {t("复核与回访", "Review and follow-up")} · {sheet.items.length}
+        </button>
+        {pendingItems.length > 0 && (
+          <button
+            type="button"
+            disabled={busy || dirty}
+            onClick={() => {
+              showAction(true);
+              jumpTo(reviews.current);
+            }}
+          >
+            {t("直接处理", "Go to pending")} · {pendingItems.length}
+          </button>
+        )}
+      </nav>
+      <div className={styles.columns + " " + css.columns}>
+        <div className={styles.box + " " + css.prompt}>
+          <label className={css.job}>
             {t("我的岗位", "My role")}
             <select
               disabled={dirty || busy}
@@ -367,15 +470,23 @@ export function PracticePanel(p: Props) {
               ))}
             </select>
           </label>
-          <p className={styles.tip}>{jobs[job][i + 2]}</p>
-          <strong>{t("项目当前记录", "Current project record")}</strong>
-          <p>{facts(snapshot)}</p>
+          <p className={css.question}>{jobs[job][i + 2]}</p>
+          <div className={css.snapshot}>
+            <strong>
+              <CommercialIcon name="business" size={16} />
+              {t("项目当前记录", "Current project record")}
+            </strong>
+            <p>{facts(snapshot)}</p>
+          </div>
           <label>
             {t("依据原文", "Source evidence")} · v{sheet.signal_version}
             <select
               value={span?.id ?? ""}
               disabled={dirty || busy}
-              onChange={(e) => move(e.target.selectedIndex)}
+              onChange={(e) => {
+                move(e.target.selectedIndex);
+                countSelected(0);
+              }}
             >
               {sheet.spans.map((s, n) => (
                 <option key={s.id} value={s.id}>
@@ -384,9 +495,61 @@ export function PracticePanel(p: Props) {
               ))}
             </select>
           </label>
-          <blockquote className={styles.excerpt} tabIndex={0}>
-            {span?.text ?? t("未找到可核实的原文。", "No verifiable excerpt.")}
-          </blockquote>
+          {long && canTry ? (
+            <>
+              <textarea
+                key={span.id}
+                ref={sourceText}
+                className={css.selection}
+                readOnly
+                value={span.text}
+                rows={6}
+                aria-label={t("选择一段原文", "Select part of the source")}
+                onSelect={() => countSelected(selection().length)}
+              />
+              <div className={css.take}>
+                <span role="status">
+                  {numSelected
+                    ? t(
+                        "已选 " + numSelected + " 字（需 4–400 字）",
+                        numSelected + " selected (4–400 required)",
+                      )
+                    : t(
+                        "选取连续 4–400 字后引用",
+                        "Select 4–400 consecutive characters",
+                      )}
+                </span>
+                <button
+                  type="button"
+                  disabled={
+                    busy ||
+                    (dirty && editing !== "draft") ||
+                    numSelected < 4 ||
+                    numSelected > 400
+                  }
+                  onClick={takeQuote}
+                >
+                  {t("引用选中片段", "Use selection")}
+                </button>
+              </div>
+            </>
+          ) : (
+            <blockquote ref={excerpt} className={styles.excerpt} tabIndex={0}>
+              {span?.text ??
+                t("未找到可核实的原文。", "No verifiable excerpt.")}
+            </blockquote>
+          )}
+          {canTry && editing === "draft" && (
+            <button
+              type="button"
+              className={css.resume}
+              disabled={busy}
+              onClick={() => jumpTo(quoteField.current)}
+            >
+              {t("返回填写", "Return to draft")}
+              <CommercialIcon name="arrow" size={15} />
+            </button>
+          )}
           <details>
             <summary>
               {t("其他项目的同岗复盘", "Reviewed feedback from peers")}
@@ -426,13 +589,14 @@ export function PracticePanel(p: Props) {
             onChange={() => edit("draft")}
           >
             <fieldset disabled={busy || (dirty && editing !== "draft")}>
-              <h2>
+              <h2 tabIndex={-1} ref={response}>
                 {practice
                   ? t("修订判断", "Revise your decision")
                   : t("给出你的判断", "Your recommendation")}
               </h2>
               {practice && (
-                <p className={styles.tip}>
+                <p className={css.advice}>
+                  <CommercialIcon name="review" size={17} />
                   {practice.advice || actions[practice.expected][i + 2]}
                 </p>
               )}
@@ -449,31 +613,64 @@ export function PracticePanel(p: Props) {
                   ))}
                 </select>
               </label>
-              {span.text.trim().length >= 4 &&
-                span.text.trim().length <= 400 && (
+              <div className={css.quoteHeader}>
+                <label htmlFor={note + "-quote"}>
+                  {t("原文摘录 · 4–400 字", "Exact quote · 4–400 characters")}
+                </label>
+                {span.text.trim().length >= 4 && !long && (
                   <button
                     type="button"
-                    onClick={() => {
-                      if (quoteField.current) {
-                        quoteField.current.value = span.text.trim();
-                        quoteField.current.focus();
-                        edit("draft");
-                      }
-                    }}
+                    className={css.quoteButton}
+                    onClick={takeQuote}
                   >
+                    <AppIcon
+                      name="copy"
+                      width={15}
+                      height={15}
+                      aria-hidden="true"
+                    />
                     {t("引用所选原文", "Use selected excerpt")}
                   </button>
                 )}
-              <label>
-                {t("原文摘录 · 4–400 字", "Exact quote · 4–400 characters")}
-                <textarea
-                  ref={quoteField}
-                  required
-                  name="quote"
-                  minLength={4}
-                  maxLength={400}
-                />
-              </label>
+              </div>
+              <textarea
+                id={note + "-quote"}
+                ref={quoteField}
+                aria-describedby={note}
+                aria-invalid={
+                  quoteState === "missing" || quoteState === "short"
+                }
+                onChange={(event) => verifyQuote(event.currentTarget.value)}
+                required
+                name="quote"
+                minLength={4}
+                maxLength={400}
+              />
+              <div className={css.match} data-result={quoteState}>
+                <span id={note} role="status">
+                  {quoteState === "matched" ? (
+                    <CommercialIcon name="check" size={16} />
+                  ) : quoteState !== "empty" ? (
+                    <CommercialIcon name="warning" size={16} />
+                  ) : null}
+                  {quoteState === "matched"
+                    ? t("与所选原文一致", "Exact source match")
+                    : quoteState === "short"
+                      ? t("至少摘录 4 个字", "Quote at least 4 characters")
+                      : quoteState === "missing"
+                        ? t(
+                            "与所选原文不一致，请逐字摘录。",
+                            "No exact match. Quote the source verbatim.",
+                          )
+                        : t("需连续摘录，不改写", "Use a verbatim excerpt")}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => jumpTo(sourceText.current ?? excerpt.current)}
+                >
+                  {t("回看原文", "Check source")}
+                </button>
+              </div>
               <label>
                 {t(
                   "依据、责任人和核对时间 · 10–400 字",
@@ -482,18 +679,38 @@ export function PracticePanel(p: Props) {
                 <textarea
                   required
                   name="rationale"
+                  placeholder={t(
+                    "谁来推进，何时核实，哪条依据支持这个判断？",
+                    "Who owns the next step, when will you check it, and what supports your decision?",
+                  )}
+                  onChange={(e) =>
+                    countReason(Array.from(e.target.value.trim()).length)
+                  }
                   minLength={10}
                   maxLength={400}
                 />
               </label>
-              <button className="primary" disabled={busy}>
-                {t("提交判断", "Submit decision")}
-              </button>
+              <div className={css.submit}>
+                <small>
+                  {reasonLength > 0 && reasonLength < 10
+                    ? t(
+                        "还需 " + (10 - reasonLength) + " 字",
+                        10 - reasonLength + " more characters needed",
+                      )
+                    : reasonLength + " / 400"}
+                </small>
+                <button className="primary" disabled={busy}>
+                  {t("提交判断", "Submit decision")}
+                </button>
+              </div>
             </fieldset>
           </form>
         ) : (
-          <div className={styles.box}>
-            <h2>
+          <div
+            className={styles.box + " " + css.verdict}
+            data-verdict={practice?.status}
+          >
+            <h2 tabIndex={-1} ref={response}>
               {practice
                 ? states[practice.status][i]
                 : t("需补原文", "Evidence required")}
@@ -517,13 +734,16 @@ export function PracticePanel(p: Props) {
                 p.next(practice ? actions[practice.expected][4] : "source")
               }
             >
-              {t("去办理", "Open workflow")} →
+              {t("去办理", "Open workflow")}{" "}
+              <CommercialIcon name="arrow" size={16} />
             </button>
           </div>
         )}
       </div>
       <div className={styles.top}>
-        <h2>{t("复核与回访", "Review and follow-up")}</h2>
+        <h2 tabIndex={-1} ref={reviews}>
+          {t("复核与回访", "Review and follow-up")}
+        </h2>
         <span>
           {sheet.items.length} ·{" "}
           {t(
@@ -531,22 +751,47 @@ export function PracticePanel(p: Props) {
             "Visible to author and project managers",
           )}
         </span>
+        {(!!pendingItems.length || needsAction) && (
+          <button
+            type="button"
+            aria-pressed={needsAction}
+            disabled={busy || dirty}
+            onClick={() => showAction(!needsAction)}
+          >
+            {t("待我处理", "Needs my attention")} · {pendingItems.length}
+          </button>
+        )}
       </div>
-      {sheet.items.map((row) => {
+      {!sheet.items.length && (
+        <p className={css.empty}>
+          {t(
+            "首次提交判断后，可以在这里查看复核意见和回访时间。",
+            "Submit your first recommendation to see feedback and follow-up dates here.",
+          )}
+        </p>
+      )}
+      {(needsAction ? pendingItems : sheet.items).map((row) => {
         const changed = fields(changes).filter(
           (k) => JSON.stringify(snapshot[k]) !== JSON.stringify(row.before[k]),
         );
         return (
           <details
             key={row.id + row.status}
-            className={styles.box}
+            className={styles.box + " " + css.record}
             open={row.can_review || row.reminder || row.id === practice?.id}
           >
             <summary>
-              {row.author} · {jobs[row.job][i]} · {states[row.status][i]} ·{" "}
-              {t("第 ", "Round ")}
-              {row.round}
-              {t(" 次", "")} · {fmt(row.at)}
+              <b>
+                {row.author} · {jobs[row.job][i]}
+              </b>{" "}
+              <span className={css.status} data-step={row.status}>
+                {states[row.status][i]}
+              </span>{" "}
+              <span className={css.round}>
+                {t("第 ", "Round ")}
+                {row.round}
+                {t(" 次", "")} · {fmt(row.at)}
+              </span>
             </summary>
             <p className={styles.muted}>{facts(row.before)}</p>
             <blockquote className={styles.excerpt}>{row.quote}</blockquote>
@@ -652,6 +897,7 @@ export function PracticePanel(p: Props) {
               )
             )}
             <button
+              className={css.withdraw}
               disabled={busy || dirty}
               onClick={() => {
                 if (

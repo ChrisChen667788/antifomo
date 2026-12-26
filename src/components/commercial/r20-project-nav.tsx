@@ -1,6 +1,8 @@
 "use client";
 
+import { revealFocusedItem } from "./horizontal-focus";
 import {
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   useEffect,
   useId,
@@ -38,7 +40,12 @@ function ToolDialog({
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
-  const matches = findTools(query, reviewer);
+  const [scope, setScope] = useState<string>("");
+  const results = findTools(query, reviewer);
+  const matches = scope
+    ? results.filter(({ tool }) => tool.group === scope)
+    : results;
+  const options = [{ id: "", label: "全部" }, ...groups];
   const selected = matches[active]?.tool;
   const optionId = selected ? listId + "-" + selected.id : undefined;
 
@@ -53,7 +60,13 @@ function ToolDialog({
   useEffect(() => {
     if (optionId)
       document.getElementById(optionId)?.scrollIntoView?.({ block: "nearest" });
-  }, [optionId, query]);
+  }, [optionId, query, scope]);
+
+  function selectScope(id: string) {
+    setScope(id);
+    setActive(0);
+    input.current?.focus();
+  }
 
   function close() {
     dialog.current?.close?.();
@@ -122,9 +135,34 @@ function ToolDialog({
               }
             }}
           />
+          {query && (
+            <button
+              type="button"
+              aria-label="清空搜索"
+              onClick={() => {
+                setQuery("");
+                setActive(0);
+                input.current?.focus();
+              }}
+            >
+              清空
+            </button>
+          )}
           <button type="button" aria-label="关闭工具查找" onClick={close}>
             关闭
           </button>
+        </div>
+        <div role="group" aria-label="按商机分区筛选" className={styles.scopes}>
+          {options.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={scope === id}
+              onClick={() => selectScope(id)}
+            >
+              {label}
+            </button>
+          ))}
         </div>
         <div
           className={styles.results}
@@ -140,6 +178,7 @@ function ToolDialog({
               role="option"
               tabIndex={-1}
               aria-selected={index === active}
+              aria-current={current === tool.id ? "page" : undefined}
               data-return-focus={"index-" + tool.id}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => choose(tool.id)}
@@ -147,7 +186,12 @@ function ToolDialog({
             >
               <CommercialIcon name={catalog[tool.id].icon} />
               <span>
-                <strong>{toolLabel(tool)}</strong>
+                <strong>
+                  {toolLabel(tool)}
+                  {current === tool.id && (
+                    <CommercialIcon name="check" size={16} />
+                  )}
+                </strong>
                 <small>{task}</small>
               </span>
               <small>
@@ -161,21 +205,29 @@ function ToolDialog({
         {!matches.length && (
           <div className={styles.noMatch}>
             <span>没有匹配的工具。</span>
-            <button
-              type="button"
-              onClick={() => {
-                setQuery("");
-                setActive(0);
-                input.current?.focus();
-              }}
-            >
-              查看全部工具
-            </button>
+            {scope && results.length > 0 ? (
+              <button type="button" onClick={() => selectScope("")}>
+                查看其他分区的 {results.length} 项结果
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  selectScope("");
+                }}
+              >
+                查看全部工具
+              </button>
+            )}
           </div>
         )}
         <div className={styles.footer}>
           <span role="status">共 {matches.length} 项</span>
-          <span>↑ ↓ 选择　回车打开　Esc 关闭</span>
+          <span>
+            <kbd>↑</kbd> <kbd>↓</kbd> 选择　<kbd>Enter</kbd> 打开　
+            <kbd>Esc</kbd> 关闭
+          </span>
         </div>
       </div>
     </dialog>
@@ -185,6 +237,7 @@ function ToolDialog({
 export function ProjectFinder(props: SwitchProps) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLElement>(null);
+  const restoreFocus = useRef<HTMLElement | null>(null);
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
       const target = event.target;
@@ -204,6 +257,11 @@ export function ProjectFinder(props: SwitchProps) {
       )
         return;
       event.preventDefault();
+      restoreFocus.current =
+        document.activeElement instanceof HTMLElement &&
+        document.activeElement !== document.body
+          ? document.activeElement
+          : null;
       setOpen(true);
     }
     window.addEventListener("keydown", shortcut);
@@ -211,7 +269,11 @@ export function ProjectFinder(props: SwitchProps) {
   }, []);
   function dismiss() {
     setOpen(false);
-    trigger.current?.focus({ preventScroll: true });
+    const target = restoreFocus.current;
+    restoreFocus.current = null;
+    (target?.isConnected ? target : trigger.current)?.focus({
+      preventScroll: true,
+    });
   }
   return (
     <details className={"cu-project-index " + styles.index} open={open}>
@@ -220,6 +282,7 @@ export function ProjectFinder(props: SwitchProps) {
         data-return-focus="project-finder"
         aria-label="查找商机工具"
         aria-haspopup="dialog"
+        aria-expanded={open}
         aria-keyshortcuts="Alt+K"
         onClick={(event) => {
           event.preventDefault();
@@ -233,6 +296,50 @@ export function ProjectFinder(props: SwitchProps) {
       {open && <ToolDialog {...props} dismiss={dismiss} />}
     </details>
   );
+}
+
+// Disclosure navigation keeps standard Tab traversal and native button activation.
+// Arrows only move focus. Opening a different tool may trigger a draft warning.
+function navigateTools(e: ReactKeyboardEvent<HTMLDetailsElement>) {
+  const menu = e.currentTarget;
+  if (
+    !menu.open ||
+    e.ctrlKey ||
+    e.metaKey ||
+    e.altKey ||
+    e.shiftKey ||
+    e.nativeEvent.isComposing
+  )
+    return;
+  const summary = menu.querySelector("summary");
+  if (e.key === "Escape") {
+    e.preventDefault();
+    menu.open = false;
+    summary?.focus();
+    return;
+  }
+  const buttons = Array.from(menu.querySelectorAll("button"));
+  if (!buttons.length) return;
+  const n = buttons.findIndex((button) => button === e.target);
+  const last = buttons.length - 1;
+  const next =
+    e.key === "Home"
+      ? 0
+      : e.key === "End"
+        ? last
+        : ["ArrowRight", "ArrowDown"].includes(e.key)
+          ? n === last
+            ? 0
+            : n + 1
+          : ["ArrowLeft", "ArrowUp"].includes(e.key)
+            ? n <= 0
+              ? last
+              : n - 1
+            : undefined;
+  if (next !== undefined) {
+    e.preventDefault();
+    buttons[next].focus();
+  }
 }
 
 type ShortcutsProps = SwitchProps & {
@@ -256,11 +363,12 @@ export function ProjectShortcuts({
   const selected = sections.find((tool) => tool.id === current);
   const links = shortcuts(group, current, stage, reviewer, persona);
   return (
-    <nav className={styles.shortcuts} aria-label="当前分区工具">
+    <nav className={styles.shortcuts} aria-label="当前分区工具" onFocus={revealFocusedItem}>
       {group !== "overview" && (
         <details
           key={current || group}
           className={"cu-section-tools " + styles.tools}
+          onKeyDown={navigateTools}
         >
           <summary
             data-return-focus="project-current"
@@ -269,10 +377,13 @@ export function ProjectShortcuts({
               (selected ? toolLabel(selected) : "资料与历史")
             }
           >
+            {selected && (
+              <CommercialIcon name={catalog[selected.id].icon} size={16} />
+            )}
             {selected ? toolLabel(selected) : "资料与历史"}
             <CommercialIcon name="chevron" size={16} />
           </summary>
-          <div>
+          <div role="group" aria-label="分区内可用工具">
             {sections
               .filter((t) => t.group === group)
               .map((t) => toolButton(t, "tool"))}
@@ -280,7 +391,7 @@ export function ProjectShortcuts({
         </details>
       )}
       {children}
-      <div className={styles.related}>
+      <div className={styles.related} role="group" aria-label="关联工具">
         {links.map((tool) => (
           <button
             type="button"
@@ -356,18 +467,7 @@ export function ProjectHeader({
           {copy === "copied" ? (
             <CommercialIcon name="check" size={16} />
           ) : (
-            <svg
-              viewBox="0 0 16 16"
-              width="16"
-              height="16"
-              aria-hidden="true"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.2"
-            >
-              <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
-              <path d="M10.5 4V3.5A1 1 0 0 0 9.5 2.5h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H4" />
-            </svg>
+            <CommercialIcon name="copy" size={16} />
           )}
         </button>
       </div>

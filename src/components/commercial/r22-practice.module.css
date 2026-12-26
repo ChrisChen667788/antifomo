@@ -1,0 +1,323 @@
+.practice {
+  container-type: inline-size;
+}
+.practice .columns {
+  gap: 12px;
+}
+.practice .columns > * {
+  min-width: 0;
+}
+.practice .columns .selection {
+  min-height: 156px;
+  line-height: 1.7;
+  padding: 10px 12px;
+  background: var(--work-inset);
+  user-select: text;
+}
+.take {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  color: var(--work-muted);
+  font-size: 13px;
+}
+.take button,
+.practice .quoteButton {
+  color: var(--work-accent);
+  justify-self: start;
+  font-size: 13px;
+}
+.practice .verdict h2 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.practice .verdict h2::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--work-accent);
+}
+.verdict[data-verdict="approved"] h2::before {
+  background: light-dark(#126847, #79dfb8);
+}
+.practice .record {
+  display: block;
+  padding: 7px clamp(12px, 2vw, 20px);
+}
+.practice .record > :not(summary) {
+  margin-bottom: 12px;
+}
+.practice .record summary {
+  margin: 0;
+  padding-block: 9px;
+}
+.practice .record[open] summary {
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--work-border);
+  padding-bottom: 12px;
+}
+.practice .record p b {
+  display: inline;
+}
+.practice .record .withdraw {
+  color: var(--work-muted);
+  font-size: 13px;
+}
+.practice .record .withdraw:hover:not(:disabled) {
+  color: light-dark(#a53120, #ffb8ac);
+}
+.practice .empty {
+  color: var(--work-muted);
+  padding: 16px;
+  font-size: 13px;
+  border: 1px dashed var(--work-border);
+  border-radius: 8px;
+}
+@container (max-width: 700px) {
+  .practice .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .practice :is(button, select) {
+    min-height: 44px;
+  }
+}
+
+.practice :is(h2, textarea, blockquote) {
+  scroll-margin-block-start: 86px;
+}
+.practice .jump,
+.practice .match {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--work-muted);
+  font-size: 13px;
+}
+.practice .jump[data-pending="false"] {
+  display: none;
+}
+.practice .jump button,
+.practice .match button {
+  font-size: 13px;
+}
+.practice .match {
+  margin-top: -6px;
+  justify-content: space-between;
+}
+.practice .match button {
+  color: var(--work-accent);
+  background: transparent;
+  border-color: transparent;
+  padding: 3px 6px;
+  min-height: 32px;
+}
+.match[data-result="missing"] span,
+.match[data-result="short"] span {
+  color: light-dark(#a1371c, #ffb3a4);
+}
+.match[data-result="matched"] span {
+  color: light-dark(#126847, #79dfb8);
+}
+.practice textarea[aria-invalid="true"] {
+  border-color: light-dark(#b6452d, #ffb3a4);
+}
+@container (min-width:701px) {
+  .practice .columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+}
+@container (max-width:700px) {
+  .practice .jump[data-pending="false"] {
+    display: flex;
+  }
+  .practice .jump button {
+    flex: 1 1 auto;
+  }
+  .practice .match button {
+    min-height: 44px;
+  }
+}
+
+.practice :is(button, input, textarea, select) {
+  border-radius: 6px;
+}
+.practice .columns > *,
+.practice .record {
+  border-radius: 9px;
+}
+.practice .columns {
+  gap: 14px;
+}
+.practice .columns fieldset {
+  gap: 11px;
+}
+.practice .columns label {
+  font-size: 13px;
+  font-weight: 550;
+}
+.practice .columns textarea {
+  line-height: 1.65;
+  resize: vertical;
+}
+.practice .columns textarea[name="rationale"] {
+  min-height: 96px;
+}
+.practice .prompt .job {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+}
+.practice .question {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--work-text);
+  line-height: 1.55;
+}
+.practice .snapshot {
+  display: grid;
+  gap: 5px;
+  border-block: 1px solid var(--work-border);
+  padding-block: 12px;
+}
+.snapshot strong,
+.match span,
+.advice {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.snapshot strong {
+  font-size: 13px;
+}
+.snapshot p {
+  color: var(--work-muted);
+  font-size: 13px;
+}
+.practice .advice {
+  font-size: 14px;
+  line-height: 1.65;
+  background: var(--work-warning-bg);
+  color: var(--work-warning);
+  padding: 10px 12px;
+  border-radius: 6px;
+  align-items: start;
+  gap: 8px;
+}
+.advice svg,
+.match span svg {
+  flex: none;
+}
+.practice .advice svg {
+  margin-top: 3px;
+}
+.practice .quoteHeader,
+.practice .submit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  flex-wrap: wrap;
+}
+.practice .quoteHeader {
+  margin-bottom: -5px;
+}
+.practice .quoteButton,
+.practice .resume {
+  font-size: 13px;
+  background: transparent;
+  color: var(--work-accent);
+  border-color: transparent;
+  padding: 4px 6px;
+  min-height: 30px;
+}
+.practice .resume {
+  justify-self: end;
+  font-weight: 550;
+}
+.practice .match button {
+  font-size: 13px;
+}
+.practice .match span {
+  max-width: 100%;
+}
+.practice .submit small,
+.round {
+  font-size: 13px;
+  color: var(--work-muted);
+  font-variant-numeric: tabular-nums;
+}
+.practice .submit button {
+  padding-inline: 18px;
+  min-width: 120px;
+}
+.practice .record summary {
+  color: var(--work-body);
+  line-height: 1.85;
+}
+.practice .status {
+  margin: 0 7px;
+  font-size: 13px;
+  font-weight: 550;
+  border-radius: 4px;
+  background: var(--work-selected);
+  padding: 2px 6px;
+  color: var(--work-accent);
+}
+.practice .status:is([data-step="returned"], [data-step="revise"]) {
+  color: var(--work-warning);
+  background: var(--work-warning-bg);
+}
+.practice .status[data-step="approved"] {
+  background: var(--work-success-bg);
+  color: var(--work-success);
+}
+.practice .record .round {
+  font-weight: 400;
+}
+.practice .prompt blockquote {
+  border-inline-start-width: 2px;
+  line-height: 1.75;
+  font-size: 14px;
+}
+@container (max-width:700px) {
+  .practice .header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    gap: 4px 8px;
+  }
+  .practice .header button {
+    grid-area: 1/2/3/3;
+    margin: 0;
+    padding: 0;
+    min-height: 44px;
+  }
+  .practice .header button span {
+    display: none;
+  }
+  .practice .question {
+    font-size: 15px;
+  }
+  .practice .snapshot {
+    padding-block: 9px;
+  }
+  .practice .record .round {
+    display: block;
+  }
+  .practice .quoteButton,
+  .practice .resume {
+    min-height: 44px;
+  }
+  .practice .match button,
+  .practice .quoteButton {
+    padding-inline: 2px;
+  }
+  .practice .columns > * {
+    padding: 13px;
+  }
+}

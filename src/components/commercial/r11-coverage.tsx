@@ -1,4 +1,5 @@
 "use client";
+import { RadarHint } from "./radar-navigation";
 import { SectorRules } from "./sector-rules";
 import { useState } from "react";
 import { RuleTrial, type ManifestChoice } from "./rule-trial";
@@ -519,7 +520,7 @@ function TrackReport({ base, ...props }: IntelligenceProps & { base: string }) {
   );
 }
 
-export function R11Coverage(props: IntelligenceProps) {
+export function R11Coverage(props: IntelligenceProps & { openTracks?: () => void }) {
   const root =
     "/api/commercial/spaces/" + props.space.space_id + "/coverage/tracks";
   const query = useAuthorizedRead<{ items: { id: string; name: string }[] }>(
@@ -559,7 +560,9 @@ export function R11Coverage(props: IntelligenceProps) {
               )}
             </>
           ) : (
-            <p>请在赛道监测中登记订阅后查看覆盖情况。</p>
+            <RadarHint title="还没有可分析的赛道" action="前往赛道监测" onAction={props.openTracks}>
+              {canEdit(props.space.role) ? "先在赛道监测中登记订阅，再回来核对哪些公告已覆盖、哪些还需要抽查。" : "请联系可编辑订阅的同事登记赛道，登记后可在这里核对覆盖情况。"}
+            </RadarHint>
           ))}
       </div>
     </Panel>

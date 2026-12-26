@@ -4,6 +4,7 @@ import { commercialRequest, CommercialApiError } from "@/lib/api/commercial";
 import { type TeamPanelProps, failureText } from "./r21-shared";
 import { useWorkspaceUnsaved } from "./workspace-navigation";
 import styles from "./r21-promises.module.css";
+import { CommercialIcon } from "./icons";
 
 const fields = {
   quote_ref: ["报价编号 / 版本", "Quote reference / edition"],
@@ -325,6 +326,21 @@ function Workspace(p: TeamPanelProps) {
               b,
               submit,
               busy,
+              discard: () => {
+                if (
+                  dirty &&
+                  !window.confirm(
+                    tr(
+                      "放弃未保存的会签修订？",
+                      "Discard unsaved changes to these terms?",
+                    ),
+                  )
+                )
+                  return false;
+                touch(false);
+                release();
+                return true;
+              },
               en,
               user: p.userId,
               canCreate: p.space.role === "editor" || p.space.role === "owner",
@@ -343,8 +359,72 @@ type Props = {
   en: boolean;
   user: string;
   canCreate: boolean;
+  discard: () => boolean;
 };
-function BoardEditor({ b, submit, busy, en, user, canCreate }: Props) {
+// An issued proposal, a delivery receipt and a customer signature are
+// independent facts. An older handoff cannot make a stale quote valid.
+function Commitments({ b, en }: Pick<Props, "b" | "en">) {
+  const tr = translate(en);
+  const issued = b.state === "issued" && b.usable && !!b.release;
+  const stale = b.state === "stale";
+  const handoff = b.handoff?.status;
+  const receipt = (present: boolean) =>
+    present ? tr("已登记", "Recorded") : tr("未登记", "Not recorded");
+  const entries = [
+    [
+      tr("内部签发", "Authorisation"),
+      issued
+        ? tr("已签发", "Issued")
+        : stale
+          ? tr("需重核", "Recheck")
+          : tr("未签发", "Not issued"),
+      issued ? "done" : stale ? "warning" : "open",
+    ],
+    [
+      tr("交付交接", "Handoff"),
+      handoff ? status(en, handoff) : tr("尚未提交", "Not offered"),
+      handoff === "accepted"
+        ? "done"
+        : handoff === "returned"
+          ? "warning"
+          : "open",
+    ],
+    [
+      tr("客户签字", "Signature"),
+      receipt(b.signed),
+      b.signed ? "done" : "open",
+    ],
+    [
+      tr("回款凭据", "Payment record"),
+      receipt(b.paid),
+      b.paid ? "done" : "open",
+    ],
+  ];
+  return (
+    <ul
+      aria-label={tr("商业承诺与回执", "Commitments and receipts")}
+      className={styles.commitments}
+    >
+      {entries.map(([title, value, state]) => (
+        <li key={title} data-receipt={state}>
+          <CommercialIcon
+            name={
+              state === "done"
+                ? "check"
+                : state === "warning"
+                  ? "warning"
+                  : "clock"
+            }
+            size={15}
+          />
+          <span>{title}</span> <b>{value}</b>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function BoardEditor({ b, submit, busy, en, user, canCreate, discard }: Props) {
   const tr = translate(en),
     label = (key: string) => status(en, key);
   const is = (role: string) => b.roles.includes(role);
@@ -388,34 +468,197 @@ function BoardEditor({ b, submit, busy, en, user, canCreate }: Props) {
   const date = (s: string) =>
     new Date(s).toISOString().replace("T", " ").slice(0, 16) + " UTC";
   const canAct = !!p && !editing;
+  const actionArea = useRef<HTMLElement>(null);
+  const jump = useRef<HTMLButtonElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const revise = useRef<HTMLButtonElement>(null);
+  const evidence = useRef<HTMLDetailsElement>(null);
+  const noteField = useRef<HTMLTextAreaElement>(null);
+  const reviewHeading = useRef<HTMLHeadingElement>(null);
+  function focusArea(element: HTMLElement | null) {
+    element?.focus({ preventScroll: true });
+    element?.scrollIntoView?.({ block: "start" });
+  }
+  const approved = sections.filter(
+    (role) => b.reviews[role]?.decision === "approve",
+  ).length;
+  // Short, completed reviews fit in the receipt. Prioritise pending/returned
+  // departments and keep verbose notes out of the path to the next action.
+  const inlineNotes =
+    approved === sections.length &&
+    sections.every((role) => {
+      const text = b.reviews[role]?.note ?? "";
+      return text.length <= 48 && !/[\r\n]/.test(text);
+    });
   return (
     <>
-      <article>
+      <article className={styles.overview}>
         <div className={styles.heading}>
-          <h3>
+          <h3
+            ref={heading}
+            tabIndex={-1}
+            className={styles.phase}
+            data-state={b.state}
+          >
+            <CommercialIcon
+              name={
+                b.state === "issued"
+                  ? "check"
+                  : b.state === "blocked" || b.state === "stale"
+                    ? "warning"
+                    : "clock"
+              }
+              size={18}
+            />
             {label(b.state)} · v{b.revision}
           </h3>
-          <span className="r21-muted">
-            {tr(
-              "仅供内部核对，不发送报价。",
-              "For internal review only. No quote is sent.",
-            )}
-          </span>
+          {canAct && (
+            <button
+              className={styles.jump}
+              type="button"
+              ref={jump}
+              onClick={() => focusArea(actionArea.current)}
+            >
+              {tr("前往办理", "Go to actions")}{" "}
+              <CommercialIcon name="arrow" size={16} />
+            </button>
+          )}
         </div>
         {b.reason && <p role="status">{label(b.reason)}</p>}
-        <p>
-          {b.signal.title} · v{b.signal.version}
+        {p && approved < sections.length && (
+          <button
+            type="button"
+            className={styles.outstanding}
+            onClick={() => focusArea(reviewHeading.current)}
+          >
+            <CommercialIcon name="clock" size={16} />
+            <span>
+              {sections
+                .filter((role) => b.reviews[role]?.decision !== "approve")
+                .map(
+                  (role) =>
+                    label(role) +
+                    " · " +
+                    (b.reviews[role]
+                      ? tr("待修改", "Returned")
+                      : tr("待复核", "Pending")),
+                )
+                .join("　")}
+            </span>
+            <CommercialIcon name="chevron" size={15} />
+          </button>
+        )}
+        <span className={styles.notice}>
+          {tr(
+            "仅供内部核对，不发送报价。",
+            "For internal review only. No quote is sent.",
+          )}
+        </span>
+        {p && (
+          <dl className={styles.snapshot}>
+            <div>
+              <dt>{label("amount")}</dt>
+              <dd className={styles.price}>
+                <span>{p.currency}</span> <b>{p.amount}</b>
+              </dd>
+            </div>
+            <div>
+              <dt>{label("quote_ref")}</dt>
+              <dd>{p.quote_ref}</dd>
+            </div>
+            <div>
+              <dt>{tr("有效期至", "Valid until")}</dt>
+              <dd>
+                <time dateTime={p.expiry}>{date(p.expiry)}</time>
+              </dd>
+            </div>
+            <div>
+              <dt>{label("scope")}</dt>
+              <dd>{p.scope}</dd>
+            </div>
+          </dl>
+        )}
+        {p && (
+          <>
+            <Commitments b={b} en={en} />
+            <div className={styles.approvals}>
+              <h3 tabIndex={-1} ref={reviewHeading}>
+                {tr("部门会签", "Department reviews")}
+              </h3>
+              <span>
+                {tr("已通过", "Approved")} {approved} / {sections.length}
+              </span>
+            </div>
+            <div className={styles.steps}>
+              {sections.map((role) => (
+                <div
+                  key={role}
+                  data-department={role}
+                  data-decision={b.reviews[role]?.decision ?? "pending"}
+                >
+                  <strong>{label(role)}</strong>
+                  {b.reviews[role] ? (
+                    <>
+                      <p>
+                        <CommercialIcon
+                          name={
+                            b.reviews[role].decision === "approve"
+                              ? "check"
+                              : "return"
+                          }
+                          size={14}
+                        />
+                        {b.reviews[role].decision === "approve"
+                          ? tr("已通过", "Approved")
+                          : tr("待修改", "Returned")}
+                      </p>
+                      {b.reviews[role].decision === "approve" &&
+                      !inlineNotes ? (
+                        <small>
+                          {member(b.reviews[role].actor)} · v
+                          {b.reviews[role].revision}
+                        </small>
+                      ) : (
+                        info(b.reviews[role])
+                      )}
+                    </>
+                  ) : (
+                    <p>
+                      <CommercialIcon name="clock" size={14} />
+                      {tr("待复核", "Pending")}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+            {approved > 0 && !inlineNotes && (
+              <details className={styles.comments}>
+                <summary>
+                  {tr("查看通过意见", "Approval notes")} · {approved}
+                </summary>
+                {sections.map(
+                  (role) =>
+                    b.reviews[role]?.decision === "approve" && (
+                      <div key={role} className={styles.mark}>
+                        <span>{label(role)}</span>
+                        {info(b.reviews[role])}
+                      </div>
+                    ),
+                )}
+              </details>
+            )}
+          </>
+        )}
+        <p className={styles.source}>
+          <CommercialIcon name="review" size={16} />
+          <span>
+            {b.signal.title} · v{b.signal.version}
+          </span>
         </p>
         {p && (
           <>
-            <blockquote>{p.quote}</blockquote>
-            <p>
-              <strong>
-                {p.quote_ref} · {p.currency} {p.amount}
-              </strong>
-              　{p.scope} · {date(p.expiry)}
-            </p>
-            <details>
+            <blockquote tabIndex={0}>{p.quote}</blockquote>
+            <details ref={evidence}>
               <summary>
                 {tr(
                   "查看付款条件、承诺及验收范围",
@@ -430,6 +673,17 @@ function BoardEditor({ b, submit, busy, en, user, canCreate }: Props) {
                   </div>
                 ))}
               </dl>
+              <button
+                type="button"
+                className={styles.jump}
+                onClick={() => {
+                  if (!evidence.current) return;
+                  evidence.current.open = false;
+                  focusArea(evidence.current.querySelector("summary"));
+                }}
+              >
+                {tr("收起并返回核对项", "Collapse and return to checklist")}
+              </button>
               {p.contract && (
                 <p>
                   {tr("合同", "Contract")} ·{" "}
@@ -438,29 +692,11 @@ function BoardEditor({ b, submit, busy, en, user, canCreate }: Props) {
                 </p>
               )}
             </details>
-            <div className={styles.steps}>
-              {sections.map((role) => (
-                <div key={role}>
-                  <strong>{label(role)}</strong>
-                  {b.reviews[role] ? (
-                    <>
-                      <p>
-                        {b.reviews[role].decision === "approve"
-                          ? tr("已通过", "Approved")
-                          : tr("待修改", "Returned")}
-                      </p>
-                      {info(b.reviews[role])}
-                    </>
-                  ) : (
-                    <p>{tr("待复核", "Pending")}</p>
-                  )}
-                </div>
-              ))}
-            </div>
             {b.release && (
-              <p>
-                {tr("签发人", "Authorised by")} · {info(b.release)}
-              </p>
+              <div className={styles.mark}>
+                <span>{tr("签发人", "Authorised by")}</span>
+                {info(b.release)}
+              </div>
             )}
           </>
         )}
@@ -473,34 +709,84 @@ function BoardEditor({ b, submit, busy, en, user, canCreate }: Props) {
           </p>
         )}
         {h && (
-          <p>
-            {label(h.status)} · {tr("责任人", "Owner")} {member(h.owner)}{" "}
-            {h.field && " · " + label(h.field)} · {h.note}
-          </p>
+          <div className={styles.mark}>
+            <span>{label(h.status)}</span>
+            <small>
+              {tr("责任人", "Owner")} {member(h.owner)}{" "}
+              {h.field && " · " + label(h.field)} · {h.note}
+            </small>
+          </div>
         )}
         {edit && p && !editing && (
           <button
             type="button"
+            ref={revise}
             disabled={busy || !!note}
-            onClick={() => change(true)}
+            onClick={() => {
+              change(true);
+              requestAnimationFrame(() =>
+                focusArea(
+                  heading.current
+                    ?.closest("article")
+                    ?.querySelector("form select") as HTMLSelectElement | null,
+                ),
+              );
+            }}
           >
             {tr("修订会签内容", "Revise terms")}
           </button>
         )}
-        {edit && editing && <Proposal {...{ b, submit, en, busy, options }} />}
+        {edit && editing && (
+          <Proposal
+            {...{ b, submit, en, busy, options }}
+            cancel={
+              p
+                ? () => {
+                    if (!discard()) return;
+                    change(false);
+                    requestAnimationFrame(() => focusArea(revise.current));
+                  }
+                : undefined
+            }
+          />
+        )}
       </article>
       {canAct && (
-        <article>
-          <h3>{tr("本次办理", "Take action")}</h3>
+        <article className={styles.actionArea} ref={actionArea} tabIndex={-1}>
+          <div className={styles.heading}>
+            <h3>{tr("本次办理", "Take action")}</h3>
+            <button
+              type="button"
+              className={styles.jump}
+              onClick={() => focusArea(jump.current)}
+            >
+              <CommercialIcon
+                name="arrow"
+                size={15}
+                style={{ transform: "rotate(-90deg)" }}
+              />
+              {tr("返回会签摘要", "Back to review")}
+            </button>
+          </div>
+          {(t || b.linked_cases.length > 1) && (
+            <button
+              type="button"
+              className={styles.noteJump}
+              onClick={() => focusArea(noteField.current)}
+            >
+              {tr("定位办理意见", "Jump to decision note")}
+              <CommercialIcon name="arrow" size={15} />
+            </button>
+          )}
           {h?.status === "accepted" && (
             <>
-              <p>
+              <p className={styles.mark}>
                 {tr("客户签字", "Customer signature")} ·{" "}
                 {b.signed
                   ? info(b.receipts.sign)
                   : tr("未登记", "Not recorded")}
               </p>
-              <p>
+              <p className={styles.mark}>
                 {tr("回款", "Payment")} ·{" "}
                 {b.paid ? info(b.receipts.pay) : tr("未登记", "Not recorded")}
               </p>
@@ -515,7 +801,7 @@ function BoardEditor({ b, submit, busy, en, user, canCreate }: Props) {
             </>
           )}
           {t && (
-            <div>
+            <div className={styles.ticket}>
               <h3>
                 {t.title} ·{" "}
                 {t.state === "open" ? tr("处理中", "Open") : label(t.state)}
@@ -548,7 +834,7 @@ function BoardEditor({ b, submit, busy, en, user, canCreate }: Props) {
                 {tr("剩余", "Remaining")} {t.clocks.remaining_minutes ?? "—"}{" "}
                 min · {tr("重开", "Reopened")} {t.clocks.reopen_count}
               </p>
-              <p>
+              <p data-overdue={t.clocks.overdue}>
                 {tr("服务截止", "Service deadline")} ·{" "}
                 {t.clocks.due_at ? date(t.clocks.due_at) : "—"}{" "}
                 {t.clocks.overdue && tr("已超时", "Overdue")}
@@ -564,6 +850,7 @@ function BoardEditor({ b, submit, busy, en, user, canCreate }: Props) {
           <label>
             {tr("办理意见或凭据编号", "Decision note or receipt reference")}
             <textarea
+              ref={noteField}
               maxLength={600}
               value={note}
               disabled={busy}
@@ -574,6 +861,17 @@ function BoardEditor({ b, submit, busy, en, user, canCreate }: Props) {
               )}
             />
           </label>
+          <div className={styles.noteStatus}>
+            <span>
+              {note.trim().length < 2
+                ? tr(
+                    "办理前请填写至少 2 个字符。",
+                    "Enter at least 2 characters before acting.",
+                  )
+                : ""}
+            </span>
+            <span>{note.length} / 600</span>
+          </div>
           <div className={styles.actions}>
             {!h &&
               ["review", "blocked", "ready"].includes(b.state) &&
@@ -731,7 +1029,7 @@ function BoardEditor({ b, submit, busy, en, user, canCreate }: Props) {
         </details>
       )}
       {b.events.length > 0 && (
-        <details>
+        <details className={styles.history}>
           <summary>{tr("最近办理记录", "Recent activity")}</summary>
           {[...b.events].reverse().map((e) => (
             <p key={e.revision}>
@@ -754,7 +1052,11 @@ function Proposal({
   busy,
   submit,
   options,
-}: Pick<Props, "b" | "en" | "busy" | "submit"> & { options: React.ReactNode }) {
+  cancel,
+}: Pick<Props, "b" | "en" | "busy" | "submit"> & {
+  options: React.ReactNode;
+  cancel?: () => void;
+}) {
   const tr = translate(en),
     p = b.proposal,
     spans = b.signal.spans;
@@ -765,6 +1067,9 @@ function Proposal({
       ? (p?.quote ?? "")
       : (selected?.text.slice(0, 600) ?? ""),
   );
+  const pricing = useRef<HTMLInputElement>(null);
+  const delivery = useRef<HTMLTextAreaElement>(null);
+  const excerpt = useRef<HTMLTextAreaElement>(null);
   const current = spans.find((s) => s.id === span);
   const match =
     !!current &&
@@ -790,11 +1095,27 @@ function Proposal({
     });
   }
   return (
-    <form onSubmit={save}>
+    <form onSubmit={save} className={styles.proposal}>
       <fieldset disabled={busy}>
         <legend>
           {tr("核对原文与非标条件", "Verify source and exception terms")}
         </legend>
+        <nav
+          className={styles.sections}
+          aria-label={tr("定位修订项", "Find a terms field")}
+        >
+          <button type="button" onClick={() => pricing.current?.focus()}>
+            {tr("报价付款", "Pricing")}
+          </button>
+          <button type="button" onClick={() => delivery.current?.focus()}>
+            {tr("验收标准", "Acceptance")}
+          </button>
+          {cancel && (
+            <button type="button" onClick={cancel}>
+              {tr("取消修订", "Cancel revision")}
+            </button>
+          )}
+        </nav>
         <label>
           {tr("依据段落", "Evidence passage")}
           <select
@@ -818,6 +1139,7 @@ function Proposal({
         <label>
           {tr("原文摘录", "Exact quotation")}
           <textarea
+            ref={excerpt}
             value={quote}
             required
             maxLength={600}
@@ -832,7 +1154,8 @@ function Proposal({
             )}
           </p>
         )}
-        <div className="r21-grid">
+        <h3>{tr("报价与付款", "Pricing and payment")}</h3>
+        <div className={styles.inputs}>
           <label>
             {tr("币种", "Currency")}
             <select name="currency" defaultValue={p?.currency || ""} required>
@@ -844,24 +1167,27 @@ function Proposal({
               ))}
             </select>
           </label>
-          {(Object.keys(fields) as (keyof typeof fields)[]).map((key) => (
-            <label key={key}>
-              {status(en, key)}
-              <input
-                required
-                name={key}
-                minLength={key === "amount" ? 1 : 2}
-                maxLength={600}
-                defaultValue={p?.[key]}
-                inputMode={key === "amount" ? "decimal" : undefined}
-                pattern={
-                  key === "amount"
-                    ? "(?:[1-9][0-9]{0,11}(?:[.][0-9]{1,2})?|0[.](?:[1-9][0-9]?|0[1-9]))"
-                    : undefined
-                }
-              />
-            </label>
-          ))}
+          {(["quote_ref", "amount", "payment", "clause"] as const).map(
+            (key) => (
+              <label key={key}>
+                {status(en, key)}
+                <input
+                  ref={key === "quote_ref" ? pricing : undefined}
+                  required
+                  name={key}
+                  minLength={key === "amount" ? 1 : 2}
+                  maxLength={600}
+                  defaultValue={p?.[key]}
+                  inputMode={key === "amount" ? "decimal" : undefined}
+                  pattern={
+                    key === "amount"
+                      ? "(?:[1-9][0-9]{0,11}(?:[.][0-9]{1,2})?|0[.](?:[1-9][0-9]?|0[1-9]))"
+                      : undefined
+                  }
+                />
+              </label>
+            ),
+          )}
           <label>
             {tr("有效期至（UTC）", "Valid until (UTC)")}
             <input
@@ -871,6 +1197,33 @@ function Proposal({
               defaultValue={expiry}
             />
           </label>
+        </div>
+        <h3>{tr("交付边界与验收", "Delivery scope and acceptance")}</h3>
+        <div className={styles.longFields}>
+          {(
+            [
+              "objective",
+              "schedule",
+              "exclusions",
+              "acceptance",
+              "customer_tasks",
+              "risk",
+              "scope",
+            ] as const
+          ).map((key) => (
+            <label key={key}>
+              {status(en, key)}
+              <textarea
+                ref={key === "acceptance" ? delivery : undefined}
+                name={key}
+                required
+                rows={2}
+                minLength={2}
+                maxLength={600}
+                defaultValue={p?.[key]}
+              />
+            </label>
+          ))}
           <label>
             {tr("服务合同版本", "Service contract revision")}
             <select name="contract" defaultValue={valueOf(p?.contract ?? null)}>
@@ -884,9 +1237,18 @@ function Proposal({
             </select>
           </label>
         </div>
-        <button className="primary" type="submit" disabled={!match}>
-          {tr("提交会签", "Submit for review")}
-        </button>
+        <div className={styles.actions}>
+          <button className="primary" type="submit" disabled={!match}>
+            {tr("提交会签", "Submit for review")}
+          </button>
+          <button
+            type="button"
+            className={styles.jump}
+            onClick={() => excerpt.current?.focus()}
+          >
+            {tr("回看摘录", "Back to quotation")}
+          </button>
+        </div>
       </fieldset>
     </form>
   );

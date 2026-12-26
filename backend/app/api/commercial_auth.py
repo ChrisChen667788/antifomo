@@ -44,10 +44,25 @@ def spaces(response: Response, principal: Principal = Depends(current_principal)
 
 
 @router.get("/api/commercial/spaces/{space_id}/members")
-def members(space_id: UUID, principal: Principal = Depends(current_principal), db: Session = Depends(get_db)) -> dict:
+def members(space_id: UUID, response: Response, principal: Principal = Depends(current_principal), db: Session = Depends(get_db)) -> dict:
     space = require_role(db, space_id, principal, "owner")
-    rows = db.execute(select(KnowledgeSpaceMembership.member_id, KnowledgeSpaceMembership.role).where(KnowledgeSpaceMembership.space_id == space.id)).all()
-    return {"space_id": str(space.id), "members": [{"user_id": row.member_id, "role": row.role} for row in rows]}
+    # Never expand display-name access beyond the existing assignee directory.
+    from app.api.commercial_business import assignees
+
+    response.headers["Cache-Control"] = "no-store"
+    names = {entry["user_id"]: entry["name"] for entry in assignees(space.id, db, principal)}
+    rows = db.execute(
+        select(KnowledgeSpaceMembership.member_id, KnowledgeSpaceMembership.role)
+        .where(KnowledgeSpaceMembership.space_id == space.id)
+        .order_by(KnowledgeSpaceMembership.member_id)
+    )
+    return {
+        "space_id": str(space.id),
+        "members": [
+            {"user_id": mid, "role": role, **({"name": names[mid]} if names.get(mid) else {})}
+            for mid, role in rows
+        ],
+    }
 
 
 @router.put("/api/commercial/spaces/{space_id}/members/{user_id}")

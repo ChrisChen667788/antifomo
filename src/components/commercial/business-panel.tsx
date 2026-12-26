@@ -16,6 +16,7 @@ import { isWorkQueueEmpty, WorkQueueEmpty } from "./work-queue-empty";
 import { useCommercialRedesign } from "./workbench-edition";
 import { RadarProjectSources } from "./radar-work";
 import { ProjectTools } from "./project-tools";
+import { RecordList } from "./record-list";
 import { ProjectHeader } from "./r20-project-nav";
 import { CommercialIcon } from "./icons";
 import { useWorkspaceNavigation, useReturnState, useWorkspaceUnsaved } from "./workspace-navigation";
@@ -205,12 +206,22 @@ export function BusinessPanel(props: Props) {
       </RecordDisclosure>}
     </div>;
   }
-  return <div className="space-y-4"><Panel title="客户与商机" description={showingOpportunity ? undefined : "公开信号是研究入口，不自动成为已确认客户。阶段与诊断保留人工证据及修订，不覆盖历史决策。"}><div className="flex flex-wrap gap-2">{([["opportunities", "商机"], ["accounts", "客户主体"]] as const).map(([key, label]) => <button key={key} className={section === key ? buttonClass : secondaryClass} onClick={() => { if ((key !== section || creating) && canLeave()) { setSection(key); setCreating(false); } }}>{label}</button>)}<button className={secondaryClass} disabled={action.busy} onClick={() => { if (canLeave()) void refresh(); }}>刷新客户与商机</button>{canReview(space.role) && <button className={secondaryClass} disabled={!loaded || action.busy} onClick={() => { if (creating || !canLeave()) return; setCreating(true); setLocalSelection(null); setSelectedAccount(null); }}>{section === "accounts" ? "新建客户主体" : "接受线索为商机"}</button>}</div><Notice error={action.error} />
+  return <div className="space-y-4"><section aria-label="客户与商机" className="r24-register"><div className="r23-record-tabs">{([["opportunities", "商机"], ["accounts", "客户主体"]] as const).map(([key, label]) => <button key={key} aria-pressed={section === key} className={section === key ? buttonClass : secondaryClass} onClick={() => { if ((key !== section || creating) && canLeave()) { setSection(key); setCreating(false); } }}>{label}</button>)}<button className={secondaryClass} disabled={action.busy} onClick={() => { if (canLeave()) void refresh(); }} aria-label="刷新客户与商机" title="刷新客户与商机"><CommercialIcon name="refresh" size={17} /><span className="sr-only">刷新客户与商机</span></button>{canReview(space.role) && <button className={buttonClass+" r24-create"} disabled={!loaded || action.busy} onClick={() => { if (creating || !canLeave()) return; setCreating(true); setLocalSelection(null); setSelectedAccount(null); }}><CommercialIcon name="plus" size={16} /><span>{section === "accounts" ? "新建客户主体" : "接受线索为商机"}</span></button>}</div><Notice error={action.error} />
     {loaded && !(section === "accounts" ? accounts : opportunities).length && <p className="py-4 text-sm text-slate-500">尚无{section === "accounts" ? "客户主体" : "商机"}记录。</p>}
     {showingOpportunity ? <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-slate-100 pt-3">
       <div className="min-w-0 flex-1 sm:min-w-64"><Field label="切换当前商机"><select className={fieldClass} value={current?.id ?? ""} onChange={(e) => { if (setSelected(e.target.value)) setCreating(false); }}>{opportunities.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></Field></div>
       <button type="button" className={secondaryClass} onClick={() => { if (setSelected(null)) setCreating(false); }}>返回商机列表</button>
-    </div> : (<ul className="mt-4 grid gap-3 md:grid-cols-2">{section === "accounts" ? accounts.map((account) => <li key={account.id}><button className="w-full rounded-xl border border-slate-200 p-4 text-left" onClick={() => { if ((account.id !== selectedAccount || creating) && canLeave()) { setSelectedAccount(account.id); setCreating(false); } }}><span className="font-medium">{account.name}</span><span className="mt-1 block text-xs text-slate-500">{account.identity_status === "strong" ? "有强标识" : "主体候选，仍需核对"}{account.merged_into_id ? " · 已合并" : ""} · 第 {account.revision} 版</span></button></li>) : opportunities.map((item) => <li key={item.id}><button data-return-focus={"open-"+item.id} className="w-full rounded-xl border border-slate-200 p-4 text-left" onClick={() => { if (setSelected(item.id)) setCreating(false); }}><span className="font-medium">{item.title}</span><span className="mt-1 block text-xs text-slate-500">{accounts.find((account) => account.id === item.account_id)?.name ?? "主体待核"} · {stageLabels[item.stage]} · 第 {item.revision} 版</span><span className="mt-2 block text-sm text-slate-600">下一步：{item.next_action}</span></button></li>)}</ul>)}</Panel>
+    </div> : loaded && (section === "accounts" ? accounts : opportunities).length > 0 && <RecordList
+      customers={section === "accounts"} accounts={accounts} opportunities={opportunities} members={assignees}
+      userId={userId} activeAccount={selectedAccount}
+      openAccount={id=>{ if ((id !== selectedAccount || creating) && canLeave()) { setSelectedAccount(id); setCreating(false); } }}
+      openRecord={id=>{ if(setSelected(id)) setCreating(false); }}
+      collaborate={modern && props.teamProjects ? id=>go({tab:"collaboration",opportunityId:id,tool:"work"}) : undefined}
+    />}
+    {!loaded&&!action.error&&<p role="status" className="r24-loading">正在读取工作空间内的记录…</p>}
+    {!showingOpportunity && <details className="r24-identity-note"><summary>客户确认与阶段判断规则</summary>
+    <p>公开信号只作为线索。确认客户、推进阶段和修订诊断均需要人工核对，原有决策记录保留。</p></details>}
+    </section>
     {creating && section === "accounts" && <AccountEditor {...props} accounts={accounts} signals={signals} onSaved={replaceAccount} />}
     {currentAccount && !creating && section === "accounts" && <AccountDetail key={`${currentAccount.id}:${currentAccount.revision}`} {...props} account={currentAccount} accounts={accounts} signals={signals} onChanged={refresh} />}
     {creating && section === "opportunities" && <OpportunityCreator {...props} assignees={assignees} accounts={accounts} signals={signals} onSaved={replaceOpportunity} />}

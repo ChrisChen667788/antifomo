@@ -23,7 +23,20 @@ import {
   type Mode,
   type Room,
 } from "./r22-deals-data";
+import { CommercialIcon } from "./icons";
+import { AppIcon } from "@/components/ui/app-icon";
 import css from "./r22-deals.module.css";
+
+const roleSymbols = {
+  sponsor: "flag",
+  economic: "portfolio",
+  technical: "settings",
+  security: "quality",
+  procurement: "business",
+  legal: "certificate",
+} as const;
+
+type Seat = (typeof seats)[number];
 
 export function DealsPanel(p: TeamPanelProps) {
   return (
@@ -44,6 +57,13 @@ function Workspace(p: TeamPanelProps) {
   const [error, fail] = useState<{ code: string; status: number }>();
   const [busy, pending] = useState(false);
   const [dirty, mark] = useState(false);
+  const [trace, setTrace] = useState<{ origin: Seat; destination: Seat }>();
+  const [showMap, toggleMap] = useState(false);
+  const [attentionOnly, setAttention] = useState(false);
+  const [openOnly, setOpenOnly] = useState(false);
+  const [stepQuery, setStepQuery] = useState("");
+  const search = useRef<HTMLInputElement>(null);
+  const originAction = useRef<{ id: string; action: string } | null>(null);
   const release = useWorkspaceUnsaved(dirty);
   const key = useIdempotency();
   const seq = useRef(0);
@@ -51,6 +71,38 @@ function Workspace(p: TeamPanelProps) {
     seq.current += 1;
   }, []);
   const region = useRef<HTMLElement>(null);
+  const from = useRef<string | null>(null);
+  const focusSection = useCallback((key?: string | null) => {
+    const section =
+      key &&
+      region.current?.querySelector<HTMLElement>(
+        '[data-section="' + key + '"]',
+      );
+    const sourceAction = originAction.current;
+    const actionTrigger =
+      key === "steps" &&
+      section &&
+      sourceAction &&
+      Array.from(
+        section.querySelectorAll<HTMLButtonElement>("button[data-step-id]"),
+      ).find(
+        (el) =>
+          el.dataset.stepId === sourceAction.id &&
+          el.dataset.stepAction === sourceAction.action &&
+          !el.disabled,
+      );
+    // A save can remove the edited seat from the follow-up filter.
+    const destination =
+      actionTrigger ||
+      section ||
+      (key?.startsWith("seat-") &&
+        region.current?.querySelector<HTMLElement>(
+          '[data-section="contacts"]',
+        )) ||
+      region.current;
+    destination?.focus({ preventScroll: true });
+    destination?.scrollIntoView?.({ block: "start" });
+  }, []);
   const transact = useCallback(
     async (payload?: Record<string, unknown>) => {
       const n = ++seq.current;
@@ -68,9 +120,10 @@ function Workspace(p: TeamPanelProps) {
         mark(false);
         release();
         if (payload)
-          requestAnimationFrame(() =>
-            region.current?.focus({ preventScroll: true }),
-          );
+          requestAnimationFrame(() => {
+            focusSection(from.current);
+            originAction.current = null;
+          });
       } catch (e) {
         if (n !== seq.current) return;
         const status = e instanceof CommercialApiError ? e.status : 500;
@@ -88,7 +141,7 @@ function Workspace(p: TeamPanelProps) {
         if (n === seq.current) pending(false);
       }
     },
-    [url, token, onExpired, onForbidden, release],
+    [url, token, onExpired, onForbidden, release, focusSection],
   );
   useEffect(() => {
     let live = true;
@@ -96,6 +149,8 @@ function Workspace(p: TeamPanelProps) {
       if (!live) return;
       if (document.hidden) {
         invalidate();
+        setStepQuery("");
+        originAction.current = null;
         load(undefined);
         edit(undefined);
         mark(false);
@@ -111,12 +166,29 @@ function Workspace(p: TeamPanelProps) {
       document.removeEventListener("visibilitychange", update);
     };
   }, [transact, release, invalidate]);
-  function open(next?: Mode) {
+  function open(next?: Mode, trigger?: HTMLButtonElement) {
+    if (
+      !next &&
+      dirty &&
+      !window.confirm(t("放弃尚未保存的修改？", "Discard unsaved edits?"))
+    )
+      return;
+    if (next) {
+      originAction.current = next.item
+        ? { id: next.item, action: next.action }
+        : null;
+      from.current =
+        trigger?.closest("[data-section]")?.getAttribute("data-section") ??
+        null;
+    }
     edit(next);
     mark(false);
     release();
     fail(undefined);
-    requestAnimationFrame(() => region.current?.focus());
+    requestAnimationFrame(() => {
+      focusSection(next ? "editor" : from.current);
+      if (!next) originAction.current = null;
+    });
   }
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -131,6 +203,7 @@ function Workspace(p: TeamPanelProps) {
   ) : null;
   const refresh = (
     <button disabled={busy} onClick={() => void transact()}>
+      <AppIcon name="refresh" width={15} height={15} aria-hidden="true" />
       {t("重新读取", "Reload")}
     </button>
   );
@@ -170,7 +243,9 @@ function Workspace(p: TeamPanelProps) {
     <button
       type="button"
       disabled={busy}
-      onClick={() => open({ action, item, seat })}
+      data-step-id={item}
+      data-step-action={item ? action : undefined}
+      onClick={(e) => open({ action, item, seat }, e.currentTarget)}
     >
       {actions[action][i]}
     </button>
@@ -188,7 +263,7 @@ function Workspace(p: TeamPanelProps) {
       </summary>
       <p>{entry.note}</p>
       {entry.span_id && (
-        <blockquote className={css.quote}>
+        <blockquote className={css.quote} tabIndex={0}>
           {d.spans.find((s) => s.id === entry.span_id)?.text ?? "—"}
         </blockquote>
       )}
@@ -223,6 +298,70 @@ function Workspace(p: TeamPanelProps) {
     </>
   );
   const available = seats.filter((k) => d.paths[k]?.length);
+  const attention = seats.filter(
+    (k) =>
+      !contacts[k]?.valid ||
+      !d.paths[k]?.length ||
+      contacts[k].stance !== "backing",
+  );
+  // Use only complete routes returned by the server. Never infer a contact
+  // from a stale "via" field when an upstream role no longer has authority.
+  const routes = available.filter((k) => {
+    const path = d.paths[k];
+    return (
+      path.at(-1) === k &&
+      new Set(path).size === path.length &&
+      path.every(
+        (id) => seats.some((seat) => seat === id) && contacts[id]?.valid,
+      )
+    );
+  });
+  const direct = routes.filter((k) => d.paths[k].length === 1);
+  const indirect = routes.length - direct.length;
+  const openSteps = steps.filter((s) => s.state !== "done");
+  const filterContacts =
+    !trace &&
+    attentionOnly &&
+    attention.length > 0 &&
+    attention.length < seats.length;
+  const followPath = (origin: Seat, destination?: Seat) => {
+    // Preserve the reader's starting point across multiple hops, including
+    // when the introducer would normally be hidden by the follow-up filter.
+    setTrace(
+      destination
+        ? { origin: trace?.origin ?? origin, destination }
+        : undefined,
+    );
+    requestAnimationFrame(() => {
+      const seat = destination ?? origin;
+      focusSection(
+        !destination &&
+          attentionOnly &&
+          attention.length &&
+          !attention.includes(seat)
+          ? "contacts"
+          : "contact-" + seat,
+      );
+    });
+  };
+  const filterSteps =
+    openOnly && openSteps.length > 0 && openSteps.length < steps.length;
+  const terms = stepQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const visibleSteps = (filterSteps ? openSteps : steps).filter((step) => {
+    if (!terms.length) return true;
+    const text = [
+      step.note,
+      step.owner,
+      step.customer_task,
+      label(step.seat),
+      label(step.state),
+      contacts[step.seat]?.alias,
+      step.receipt?.note,
+    ]
+      .join(" ")
+      .toLowerCase();
+    return terms.every((term) => text.includes(term));
+  });
   const sales = d.roles.includes("sales");
   const action = mode?.action;
   const item = steps.find((s) => s.id === mode?.item);
@@ -280,7 +419,23 @@ function Workspace(p: TeamPanelProps) {
       {mode && action ? (
         <form
           className={css.editor}
+          data-section="editor"
+          tabIndex={-1}
+          aria-label={actions[action][i]}
           onSubmit={save}
+          onKeyDown={(event) => {
+            if (
+              event.key !== "Escape" ||
+              event.nativeEvent.isComposing ||
+              event.defaultPrevented ||
+              busy
+            )
+              return;
+            if (event.target instanceof HTMLSelectElement) return;
+            event.preventDefault();
+            event.stopPropagation();
+            open();
+          }}
           onChange={() => mark(true)}
         >
           <div className={css.bar}>
@@ -488,7 +643,7 @@ function Workspace(p: TeamPanelProps) {
                     {outcome.correction}
                   </p>
                 )}
-                <blockquote className={css.quote}>
+                <blockquote className={css.quote} tabIndex={0}>
                   {d.spans.find((s) => s.id === reviewItem.span_id)?.text}
                 </blockquote>
                 <label>
@@ -547,7 +702,7 @@ function Workspace(p: TeamPanelProps) {
         </form>
       ) : (
         <>
-          <article className={css.summary}>
+          <article className={css.summary} data-section="summary" tabIndex={-1}>
             <div className={css.bar}>
               <h2>
                 {d.closed
@@ -586,23 +741,114 @@ function Workspace(p: TeamPanelProps) {
                             )}
                     </strong>
                     {next && (
-                      <p>
-                        {next.owner} · {date(next.due)} · {label(next.state)} ·{" "}
-                        {next.customer_task}
+                      <div className={css.next}>
+                        <div className={css.accountable}>
+                          <span className={css.label} data-stage={next.state}>
+                            {label(next.state)}
+                          </span>
+                          <span>
+                            <CommercialIcon name="people" size={15} />
+                            {next.owner}
+                          </span>
+                          <span>
+                            <CommercialIcon name="clock" size={15} />
+                            {date(next.due)}
+                          </span>
+                        </div>
+                        <p>
+                          <small>{t("客户配合", "Customer action")}</small>{" "}
+                          {next.customer_task}
+                        </p>
+                      </div>
+                    )}
+                    {d.blockers.length ? (
+                      <div className={css.checks}>
+                        <span>
+                          <CommercialIcon name="warning" size={15} />
+                          {t("进入内部承诺前还需", "Before committing")} ·{" "}
+                          {d.blockers.length}
+                        </span>
+                        <ul>
+                          {d.blockers.map((k) => (
+                            <li key={k}>{obstacles[k]?.[i] ?? k}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : (
+                      <p className={css.detail}>
+                        {t(
+                          "承诺条件已满足，仍需负责人独立复核。",
+                          "Commit conditions met. Manager review is still required.",
+                        )}
                       </p>
                     )}
-                    <p className={css.detail}>
-                      {d.blockers.length
-                        ? t("进入内部承诺前还需", "Before committing") +
-                          " · " +
-                          d.blockers.map((k) => obstacles[k]?.[i]).join(" / ")
-                        : t(
-                            "承诺条件已满足，仍需负责人独立复核。",
-                            "Commit conditions met. Manager review is still required.",
-                          )}
-                    </p>
                   </>
                 )}
+                <nav
+                  className={css.shortcuts}
+                  aria-label={t("跳至客户计划", "Jump to plan section")}
+                >
+                  {[
+                    [
+                      "contacts",
+                      attention.length
+                        ? t("待跟进角色", "Roles to follow up")
+                        : t("可联系角色", "Reachable roles"),
+                      (attention.length || available.length) +
+                        " / " +
+                        seats.length,
+                    ],
+                    ["steps", t("未结行动", "Open actions"), openSteps.length],
+                    [
+                      "value",
+                      t("对照结果", "Comparison"),
+                      !trial
+                        ? "—"
+                        : !trial.current
+                          ? t("需重提", "Out of date")
+                          : trial.met
+                            ? t("已达标", "Met")
+                            : t("待改进", "Shortfall"),
+                    ],
+                    [
+                      "forecast",
+                      t("预测档位", "Forecast"),
+                      forecast?.current ? label(forecast.category) : "—",
+                    ],
+                  ].map(([key, title, number]) => (
+                    <button
+                      type="button"
+                      key={key}
+                      onClick={() => {
+                        if (key === "contacts") {
+                          setTrace(undefined);
+                          setAttention(
+                            attention.length > 0 &&
+                              attention.length < seats.length,
+                          );
+                        }
+                        if (key === "steps") {
+                          setStepQuery("");
+                          setOpenOnly(
+                            openSteps.length > 0 &&
+                              openSteps.length < steps.length,
+                          );
+                        }
+                        focusSection(String(key));
+                      }}
+                    >
+                      <span>{title}</span>
+                      <b>{number}</b>
+                      <span aria-hidden="true">
+                        <CommercialIcon
+                          name="arrow"
+                          size={16}
+                          style={{ transform: "rotate(90deg)" }}
+                        />
+                      </span>
+                    </button>
+                  ))}
+                </nav>
                 <small>
                   {t(
                     "仅内部可见，不改变商机阶段或代替客户签字。",
@@ -639,19 +885,151 @@ function Workspace(p: TeamPanelProps) {
                   )}
                 </article>
               )}
-              <article>
-                <h2>{t("决策关系", "Buying committee")}</h2>
+              <article data-section="contacts" tabIndex={-1}>
+                <div className={css.bar}>
+                  <div className={css.committee}>
+                    <h2>{t("决策关系", "Buying committee")}</h2>
+                    <small>
+                      {t("可联系", "Reachable")} {available.length} /{" "}
+                      {seats.length}
+                    </small>
+                  </div>
+                  {attention.length > 0 && attention.length < seats.length && (
+                    <button
+                      type="button"
+                      aria-pressed={filterContacts}
+                      onClick={() => {
+                        setTrace(undefined);
+                        setAttention(!filterContacts);
+                      }}
+                    >
+                      {filterContacts && (
+                        <CommercialIcon name="check" size={14} />
+                      )}
+                      {t("只看待跟进", "Needs follow-up")} · {attention.length}
+                    </button>
+                  )}
+                </div>
+                {filterContacts && (
+                  <small role="status">
+                    {t(
+                      "仅列出尚未核实、联系中断或尚未明确支持的角色。",
+                      "Showing unverified, unreachable or non-supporting roles.",
+                    )}
+                  </small>
+                )}
+                {indirect > 0 && !filterContacts && (
+                  <div className={css.network}>
+                    <button
+                      type="button"
+                      aria-expanded={showMap}
+                      className={css.routeToggle}
+                      onClick={() => toggleMap(!showMap)}
+                    >
+                      <CommercialIcon name="studio" size={16} />
+                      <b>{t("引荐路径", "Introductions")}</b>
+                      <span>
+                        {t("直接", "Direct")} {direct.length} ·{" "}
+                        {t("经引荐", "Introduced")} {indirect}
+                      </span>
+                      <CommercialIcon name="chevron" size={14} />
+                    </button>
+                    {showMap && (
+                      <div className={css.branches}>
+                        {direct.map((root) => {
+                          const via = routes.filter(
+                            (k) => k !== root && d.paths[k][0] === root,
+                          );
+                          if (!via.length) return null;
+                          return (
+                            <div
+                              key={root}
+                              className={css.route}
+                              data-route={root}
+                            >
+                              <button
+                                type="button"
+                                onClick={() => focusSection("contact-" + root)}
+                              >
+                                <CommercialIcon
+                                  name={roleSymbols[root]}
+                                  size={16}
+                                />
+                                <span>
+                                  <small>{label(root)}</small>
+                                  <b>{contacts[root].alias}</b>
+                                </span>
+                              </button>
+                              <ul>
+                                {via.map((k) => (
+                                  <li key={k}>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        focusSection("contact-" + k)
+                                      }
+                                      aria-label={[
+                                        ...d.paths[k].map(
+                                          (id) => contacts[id].alias,
+                                        ),
+                                        label(k),
+                                        label(contacts[k].stance),
+                                      ].join(" → ")}
+                                    >
+                                      <span className={css.hops}>
+                                        {d.paths[k].slice(1).map((id) => (
+                                          <span key={id}>
+                                            <CommercialIcon
+                                              name="arrow"
+                                              size={14}
+                                            />
+                                            <span>{contacts[id].alias}</span>
+                                          </span>
+                                        ))}
+                                      </span>
+                                      <small className={css.contact}>
+                                        <span data-stance={contacts[k].stance}>
+                                          {label(contacts[k].stance)}
+                                        </span>
+                                      </small>
+                                    </button>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
                 <div className={css.groups}>
-                  {seats.map((k) => {
+                  {(filterContacts ? attention : seats).map((k) => {
                     const entry = contacts[k];
                     return (
-                      <section key={k} className={css.group}>
+                      <section
+                        key={k}
+                        className={css.group}
+                        data-section={"contact-" + k}
+                        tabIndex={-1}
+                        aria-label={label(k)}
+                        data-traced={trace?.destination === k || undefined}
+                      >
                         <div className={css.bar}>
-                          <h3>{label(k)}</h3>
+                          <h3 className={css.seatTitle}>
+                            <CommercialIcon name={roleSymbols[k]} size={16} />
+                            {label(k)}
+                          </h3>
                           {!d.closed && (
                             <button
+                              data-section={"seat-" + k}
                               aria-label={actions.seat[i] + " · " + label(k)}
-                              onClick={() => open({ action: "seat", seat: k })}
+                              onClick={(e) =>
+                                open(
+                                  { action: "seat", seat: k },
+                                  e.currentTarget,
+                                )
+                              }
                             >
                               {entry ? t("更新", "Edit") : t("补充", "Add")}
                             </button>
@@ -659,33 +1037,102 @@ function Workspace(p: TeamPanelProps) {
                         </div>
                         {entry ? (
                           <>
-                            <p>
-                              <b>{entry.alias}</b> · {label(entry.stance)}
-                            </p>
-                            <small>
-                              {d.paths[k]?.length
-                                ? d.paths[k]
-                                    .map((s) => contacts[s]?.alias)
-                                    .join(" → ")
-                                : t("路径失效", "Path unavailable")}
-                            </small>
+                            <div className={css.contact}>
+                              <b>{entry.alias}</b>
+                              <span data-stance={entry.stance}>
+                                {label(entry.stance)}
+                              </span>
+                            </div>
+                            {!d.paths[k]?.length ? (
+                              <small className={css.warn}>
+                                {t("路径失效", "Path unavailable")}
+                              </small>
+                            ) : (
+                              d.paths[k].length > 1 && (
+                                <div className={css.path}>
+                                  <span>{t("经由", "Via")}</span>
+                                  {d.paths[k].slice(0, -1).map((id, index) => {
+                                    const seat = seats.find(
+                                      (value) => value === id,
+                                    );
+                                    if (!seat) return null;
+                                    const name =
+                                      contacts[seat]?.alias || label(seat);
+                                    return (
+                                      <span key={seat}>
+                                        {index > 0 && (
+                                          <CommercialIcon
+                                            name="chevron"
+                                            size={12}
+                                          />
+                                        )}
+                                        <button
+                                          type="button"
+                                          aria-label={
+                                            t("定位联系人", "Locate contact") +
+                                            " · " +
+                                            name +
+                                            " · " +
+                                            label(seat)
+                                          }
+                                          onClick={() => followPath(k, seat)}
+                                        >
+                                          {name}
+                                        </button>
+                                      </span>
+                                    );
+                                  })}
+                                </div>
+                              )
+                            )}
+                            {!entry.valid && (
+                              <span className={css.warn}>
+                                {t("岗位已失效", "Role expired")}
+                              </span>
+                            )}
                             {source(entry)}
                           </>
                         ) : (
                           <small>{t("尚未核实", "Unverified")}</small>
+                        )}
+                        {trace?.destination === k && (
+                          <button
+                            type="button"
+                            className={css.returnPath}
+                            onClick={() => followPath(trace.origin)}
+                          >
+                            <CommercialIcon
+                              name="arrow"
+                              size={14}
+                              style={{ transform: "rotate(180deg)" }}
+                            />
+                            {t("返回", "Return to")} {label(trace.origin)}
+                          </button>
                         )}
                       </section>
                     );
                   })}
                 </div>
               </article>
-              <article>
+              <article data-section="steps" tabIndex={-1}>
                 <div className={css.bar}>
                   <h2>{t("客户与我方行动", "Joint action plan")}</h2>
-                  {!d.closed &&
-                    available.length > 0 &&
-                    steps.length < 60 &&
-                    button("step")}
+                  <div className={css.tools}>
+                    {openSteps.length > 0 &&
+                      openSteps.length < steps.length && (
+                        <button
+                          type="button"
+                          aria-pressed={filterSteps}
+                          onClick={() => setOpenOnly(!filterSteps)}
+                        >
+                          {t("只看未结", "Open only")} · {openSteps.length}
+                        </button>
+                      )}
+                    {!d.closed &&
+                      available.length > 0 &&
+                      steps.length < 60 &&
+                      button("step")}
+                  </div>
                 </div>
                 {!steps.length && (
                   <p>
@@ -700,12 +1147,89 @@ function Workspace(p: TeamPanelProps) {
                         )}
                   </p>
                 )}
-                <ul className={css.list}>
-                  {steps.map((s) => (
-                    <li key={s.id} data-next={s.id === d.next_id}>
+                {(steps.length > 1 || stepQuery) && (
+                  <div className={css.findActions}>
+                    <label>
+                      <CommercialIcon name="search" size={16} />
+                      <input
+                        type="search"
+                        ref={search}
+                        value={stepQuery}
+                        aria-label={t("搜索共同行动", "Search joint actions")}
+                        placeholder={t(
+                          "行动、负责人或回执",
+                          "Task, owner or receipt",
+                        )}
+                        onChange={(event) =>
+                          setStepQuery(event.currentTarget.value)
+                        }
+                        onKeyDown={(event) => {
+                          if (
+                            event.nativeEvent.isComposing ||
+                            event.defaultPrevented
+                          )
+                            return;
+                          if (event.key === "Escape" && stepQuery) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            setStepQuery("");
+                          } else if (
+                            event.key === "Enter" &&
+                            visibleSteps.length === 1
+                          ) {
+                            event.preventDefault();
+                            const row =
+                              region.current?.querySelector<HTMLElement>(
+                                "[data-plan-row]",
+                              );
+                            row?.focus({ preventScroll: true });
+                            row?.scrollIntoView?.({ block: "nearest" });
+                          }
+                        }}
+                      />
+                    </label>
+                    <span role="status" aria-atomic="true">
+                      {visibleSteps.length} / {steps.length}{" "}
+                      {t("项", "actions")}
+                    </span>
+                  </div>
+                )}
+                {steps.length > 0 && !visibleSteps.length && (
+                  <div className={css.noMatches}>
+                    <span>
+                      {t(
+                        "当前范围没有匹配行动。",
+                        "No action matches the current filters.",
+                      )}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStepQuery("");
+                        setOpenOnly(false);
+                        search.current?.focus();
+                      }}
+                    >
+                      {t("清除筛选", "Clear filters")}
+                    </button>
+                  </div>
+                )}
+                <ul
+                  className={css.list}
+                  aria-label={t("共同行动明细", "Action details")}
+                >
+                  {visibleSteps.map((s) => (
+                    <li
+                      key={s.id}
+                      data-plan-row=""
+                      tabIndex={-1}
+                      data-next={s.id === d.next_id}
+                    >
                       <div className={css.bar}>
                         <b>{s.note}</b>
-                        <span className={css.label}>{label(s.state)}</span>
+                        <span className={css.label} data-stage={s.state}>
+                          {label(s.state)}
+                        </span>
                       </div>
                       <p>
                         {label(s.seat)} · {s.customer_task}
@@ -718,18 +1242,34 @@ function Workspace(p: TeamPanelProps) {
                             " " +
                             steps.find((v) => v.id === s.depends)?.note}
                       </small>
-                      {source(s)}
-                      {s.receipt && (
-                        <div>
-                          {s.state === s.receipt.action
-                            ? label(s.receipt.action)
-                            : t(
-                                "历史回执，需重核",
-                                "Earlier receipt · recheck",
-                              )}{" "}
-                          · {s.receipt.note}
+                      {s.state === "done" &&
+                      s.receipt?.action === "done" &&
+                      s.receipt.valid &&
+                      s.valid ? (
+                        <details>
+                          <summary>
+                            {t("查看回执与依据", "View receipt and evidence")}
+                          </summary>
+                          <p>{s.receipt.note}</p>
                           {source(s.receipt)}
-                        </div>
+                          {source(s)}
+                        </details>
+                      ) : (
+                        <>
+                          {source(s)}
+                          {s.receipt && (
+                            <div>
+                              {s.state === s.receipt.action
+                                ? label(s.receipt.action)
+                                : t(
+                                    "历史回执，需重核",
+                                    "Earlier receipt · recheck",
+                                  )}{" "}
+                              · {s.receipt.note}
+                              {source(s.receipt)}
+                            </div>
+                          )}
+                        </>
                       )}
                       {!!s.moves.length && (
                         <details>
@@ -758,8 +1298,22 @@ function Workspace(p: TeamPanelProps) {
                     </li>
                   ))}
                 </ul>
+                {steps.length > 1 && (
+                  <button
+                    className={css.back}
+                    type="button"
+                    onClick={() => focusSection("summary")}
+                  >
+                    <CommercialIcon
+                      name="arrow"
+                      size={15}
+                      style={{ transform: "rotate(-90deg)" }}
+                    />
+                    {t("返回计划摘要", "Back to plan summary")}
+                  </button>
+                )}
               </article>
-              <article>
+              <article data-section="value" tabIndex={-1}>
                 <div className={css.bar}>
                   <h2>{t("价值与替代方案", "Value and alternatives")}</h2>
                   {!d.closed && button("target")}
@@ -784,16 +1338,30 @@ function Workspace(p: TeamPanelProps) {
                 )}
                 {trial && (
                   <>
-                    <p>
-                      {label(trial.alternative)} · {t("我方", "Ours")}{" "}
-                      {trial.ours} / {t("对照", "Alternative")} {trial.theirs}{" "}
-                      {label(trial.unit)} · n={trial.sample} ·{" "}
-                      {t("当次目标", "Target at test")} {trial.goal}
-                    </p>
+                    <div className={css.comparison}>
+                      <small>
+                        {t("当次对照", "Comparison")} · {label(trial.unit)} · n=
+                        {trial.sample}
+                      </small>
+                      <dl>
+                        <div>
+                          <dt>{t("我方", "Ours")}</dt>
+                          <dd>{trial.ours}</dd>
+                        </div>
+                        <div>
+                          <dt>{label(trial.alternative)}</dt>
+                          <dd>{trial.theirs}</dd>
+                        </div>
+                        <div>
+                          <dt>{t("当次目标", "Target at test")}</dt>
+                          <dd>{trial.goal}</dd>
+                        </div>
+                      </dl>
+                    </div>
                     <b>
                       {trial.met
                         ? t("达到目标", "Target met")
-                        : t("未达目标", "Below target")}{" "}
+                        : t("未达目标", "Target missed")}{" "}
                       ·{" "}
                       {trial.delta === 0
                         ? t("持平", "Equal")
@@ -806,7 +1374,7 @@ function Workspace(p: TeamPanelProps) {
                   </>
                 )}
               </article>
-              <article>
+              <article data-section="forecast" tabIndex={-1}>
                 <div className={css.bar}>
                   <h2>{t("本单预测", "Deal forecast")}</h2>
                   {sales && !d.closed && button("forecast")}
@@ -843,10 +1411,11 @@ function Workspace(p: TeamPanelProps) {
               </article>
             </>
           )}
-          <article>
-            <h2>
-              {t("其他项目的复核经验", "Reviewed outcomes in other projects")}
-            </h2>
+          <details className={css.outcomes} open={d.patterns.length > 0}>
+            <summary>
+              {t("其他项目的复核经验", "Reviewed outcomes in other projects")} ·{" "}
+              {d.patterns.length}
+            </summary>
             <p className={css.detail}>
               {t(
                 "最多核对同空间最近更新的 30 个其他计划，仅统计当前可读且经独立复核的已结项目。",
@@ -867,7 +1436,7 @@ function Workspace(p: TeamPanelProps) {
             ) : (
               <p>{t("暂无可用记录", "No eligible outcomes")}</p>
             )}
-          </article>
+          </details>
         </>
       )}
     </section>
@@ -905,7 +1474,7 @@ function Evidence({
         </select>
       </label>
       {choice && (
-        <blockquote className={css.quote}>
+        <blockquote className={css.quote} tabIndex={0}>
           {spans.find((s) => s.id === choice)?.text}
         </blockquote>
       )}

@@ -288,3 +288,37 @@ it("copies the full reference only on request and handles denied clipboard acces
   expect(writeText).toHaveBeenLastCalledWith(id(6));
   expect(screen.queryByRole("status")).toBeNull();
 });
+
+it("keeps typed search when broadening a section and never grants hidden options", () => {
+  render(<ProjectFinder current="bid" reviewer={false} onOpen={vi.fn()} />);
+  fireEvent.click(screen.getByLabelText("查找商机工具"));
+  const query = screen.getByLabelText("搜索商机工具");
+  fireEvent.click(screen.getByRole("button", { name: "交付与服务" }));
+  expect(query).toHaveFocus();
+  fireEvent.change(query, { target: { value: "RFP" } });
+  expect(screen.getByText("没有匹配的工具。")).toBeVisible();
+  fireEvent.click(screen.getByText("查看其他分区的 1 项结果"));
+  expect(query).toHaveValue("RFP");
+  expect(screen.getByRole("option", { name: /标包响应编审/ })).toBeVisible();
+  fireEvent.click(screen.getByLabelText("清空搜索"));
+  expect(query).toHaveFocus();
+  expect(query).toHaveValue("");
+  fireEvent.change(query, { target: { value: "售前申请" } });
+  expect(screen.queryByRole("option")).toBeNull();
+});
+it("moves within tabs and open disclosures without navigating and restores focus on Escape", () => {
+  project(origin);
+  const groups = within(screen.getByRole("navigation", { name: "商机分区" }));
+  const active = groups.getByRole("button", { name: "售前与投标" });
+  fireEvent.keyDown(active, { key: "ArrowRight" });
+  expect(groups.getByRole("button", { name: "交付与服务" })).toHaveFocus();
+  expect(screen.getByText("模拟标包")).toBeVisible();
+  const summary = screen.getByLabelText(/切换分区工具/);
+  fireEvent.click(summary);
+  fireEvent.keyDown(summary, { key: "ArrowDown" });
+  const menu = within(screen.getByRole("group", { name: "分区内可用工具" }));
+  expect(menu.getAllByRole("button")[0]).toHaveFocus();
+  fireEvent.keyDown(menu.getAllByRole("button")[0], { key: "Escape" });
+  expect(summary).toHaveFocus();
+  expect(summary.closest("details")?.open).toBe(false);
+});

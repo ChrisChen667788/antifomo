@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-26",
+  "scope": "Local UI on synthetic data, desktop assistive checks and isolated engineering regression",
+  "passedStages": 20,
+  "audit": {
+    "snapshots": 102,
+    "axeFindings": 0,
+    "pageErrors": 0,
+    "withOverflowCandidates": 13,
+    "boundsFollowUp": {
+      "scenes": 13,
+      "inLocalScrollers": 27,
+      "buttonsTabFocusedVisible": 26,
+      "tablesFocusedAndScrolledToLastColumn": 1,
+      "writes": 0,
+      "pageFaults": 0,
+      "engines": [
+        "Chromium",
+        "WebKit"
+      ],
+      "countsPerEngine": true
+    }
+  },
+  "targetedPassed": {
+    "admin": {
+      "records": 30,
+      "checks": 123
+    },
+    "visual": {
+      "records": 18,
+      "checks": 93
+    },
+    "flow": {
+      "records": 12,
+      "checks": 192
+    },
+    "mobile": {
+      "records": 12
+    },
+    "devices": {
+      "records": 60,
+      "text2x": 24,
+      "coarse": 36,
+      "forcedColors": 6
+    },
+    "filter": {
+      "records": 16
+    },
+    "review": {
+      "records": 84
+    },
+    "edges": {
+      "records": 10
+    },
+    "personas": {
+      "records": 64,
+      "tasks": 16,
+      "roles": 8,
+      "misses": 0,
+      "hints": 0
+    },
+    "detail": {
+      "records": 8,
+      "contrastRecords": 12,
+      "contrastViolations": 0
+    },
+    "divider-ui": {
+      "records": 2
+    },
+    "divider-access": {
+      "records": 2
+    },
+    "tender-ui": {
+      "records": 4
+    },
+    "tender-large": {
+      "records": 4
+    },
+    "list-probe": {
+      "records": 12
+    },
+    "terms-review": {
+      "records": 6
+    },
+    "long-ui": {
+      "records": 12
+    },
+    "continuity": {
+      "checks": 24,
+      "writes": [
+        200,
+        409,
+        200,
+        200
+      ],
+      "errors": 0
+    },
+    "lifecycle": {
+      "checks": 10,
+      "events": 5,
+      "writes": 0,
+      "errors": 0
+    }
+  },
+  "desktopSafari": {
+    "version": "27.2",
+    "scenes": 9,
+    "fit": 9,
+    "compactPickerVisibleAndFits": 6,
+    "cssText2x": 3
+  },
+  "voiceOver": {
+    "steps": 5,
+    "enabledAndDomAndAxMatch": 5,
+    "restored": true,
+    "manualSpeechConfirmed": [
+      "directory opener",
+      "workflow switch"
+    ],
+    "fullSpeechVerified": false
+  },
+  "notVerified": [
+    "iOS Dynamic Type",
+    "physical touch",
+    "human usability",
+    "vendor parity"
+  ],
+  "engineering": {
+    "frontendPassed": 690,
+    "backendPassed": 1846,
+    "backendSkipped": 2,
+    "freshSpaceRolesSignedIn": 5,
+    "sqliteConcurrentReadWriteReplaysPassed": 50
+  }
+}

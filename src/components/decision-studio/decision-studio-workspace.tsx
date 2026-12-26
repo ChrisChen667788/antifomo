@@ -1,5 +1,6 @@
 "use client";
 
+import { isApiRequestError } from "@/lib/api/client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   addDecisionSource,
@@ -124,7 +125,13 @@ export function DecisionStudioWorkspace() {
     try {
       return await action();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : String(caught));
+      const code = isApiRequestError(caught) ? caught.status : 0;
+      const next = code === 403 || code === 401 ? "请确认当前工作空间和访问权限。"
+        : code === 400 || code === 422 ? "请检查必填项和所选资料后重试。"
+        : code === 404 || code === 409 ? "资料可能已变更，请刷新后重新选择。"
+        : code === 503 ? "服务暂时不可用，请稍后刷新后重试。"
+        : "请检查网络连接，刷新确认操作结果。";
+      setError(`${label}未完成。${next}`);
       return null;
     } finally {
       setWorking("");
@@ -135,13 +142,9 @@ export function DecisionStudioWorkspace() {
     const payload = await run("加载工作台", getDecisionStudioOverview);
     if (!payload) return;
     setOverview(payload);
-    if (!selectedNotebookId && payload.notebooks[0]) {
-      setSelectedNotebookId(payload.notebooks[0].id);
-    }
-    if (!policyPackId && payload.policy_packs[0]) {
-      setPolicyPackId(payload.policy_packs[0].id);
-    }
-  }, [policyPackId, run, selectedNotebookId]);
+    setSelectedNotebookId((id) => id || payload.notebooks[0]?.id || "");
+    setPolicyPackId((id) => id || payload.policy_packs[0]?.id || "");
+  }, [run]);
 
   const refreshDetail = useCallback(async () => {
     if (!selectedNotebookId) {
@@ -357,9 +360,9 @@ export function DecisionStudioWorkspace() {
       <section className="af-glass rounded-lg px-4 py-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
-            <strong className="text-[var(--af-text-primary)]">Decision Studio</strong>
+            <strong className="text-[var(--af-text-primary)]">检索模型</strong>
             <StatusPill status={overview?.embedding.enabled ? "ready" : "blocked"} label={overview?.embedding.model ?? "模型未加载"} />
-            <span className="text-xs text-[var(--af-text-tertiary)]">{overview?.version ?? "2.2.0-development"}</span>
+            {overview?.version && <span title="工作台接口版本" className="text-xs text-[var(--af-text-tertiary)]">{overview.version}</span>}
           </div>
           <div className="flex items-center gap-2">
             {readiness ? <StatusPill status={readiness.overall_status} label={`${readiness.readiness_score}/100`} /> : null}
@@ -368,9 +371,9 @@ export function DecisionStudioWorkspace() {
             </button>
           </div>
         </div>
-        {working ? <p className="mt-2 text-xs text-[var(--af-info)]">{working}...</p> : null}
-        {notice ? <p className="mt-2 text-xs text-[var(--af-success)]">{notice}</p> : null}
-        {error ? <p className="mt-2 break-words text-xs text-[var(--af-danger)]">{error}</p> : null}
+        {working ? <p role="status" className="mt-2 text-xs text-[var(--af-info)]">{working}...</p> : null}
+        {notice ? <p role="status" className="mt-2 text-xs text-[var(--af-success)]">{notice}</p> : null}
+        {error ? <p role="alert" className="mt-2 break-words text-xs text-[var(--af-danger)]">{error}</p> : null}
       </section>
 
       <div className="grid min-w-0 gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
@@ -384,6 +387,7 @@ export function DecisionStudioWorkspace() {
               <button
                 key={notebook.id}
                 type="button"
+                aria-pressed={selectedNotebookId === notebook.id}
                 onClick={() => setSelectedNotebookId(notebook.id)}
                 className={`w-full rounded-md border px-3 py-2 text-left ${
                   selectedNotebookId === notebook.id
@@ -404,18 +408,26 @@ export function DecisionStudioWorkspace() {
             ) : null}
           </div>
           <div className="mt-3 space-y-2 border-t border-[var(--af-border-subtle)] pt-3">
-            <input className="af-input py-2 text-sm" value={notebookName} onChange={(event) => setNotebookName(event.target.value)} placeholder="新 Notebook 名称" />
+            <input className="af-input py-2 text-sm" aria-label="新 Notebook 名称" value={notebookName} onChange={(event) => setNotebookName(event.target.value)} placeholder="新 Notebook 名称"
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.nativeEvent.isComposing && !working && notebookName.trim()) {
+                  event.preventDefault();
+                  void handleCreateNotebook();
+                }
+              }}
+            />
             <button className="af-btn af-btn-primary w-full py-2 text-sm" onClick={() => void handleCreateNotebook()} disabled={Boolean(working) || !notebookName.trim()}>
               创建 Notebook
             </button>
           </div>
           <div className="mt-3 space-y-2 border-t border-[var(--af-border-subtle)] pt-3">
             <div className="flex items-center justify-between gap-2">
-              <strong className="text-xs text-[var(--af-text-secondary)]">真实数据激活</strong>
+              <strong className="text-xs text-[var(--af-text-secondary)]">导入已有资料</strong>
               {activationPreview ? <StatusPill status={activationPreview.status} label={`${activationPreview.candidate_count} 条`} /> : null}
             </div>
             <input
               className="af-input py-2 text-sm"
+              aria-label="激活 Notebook 名称"
               value={activationNotebookName}
               onChange={(event) => setActivationNotebookName(event.target.value)}
               placeholder="激活 Notebook 名称"
@@ -436,12 +448,27 @@ export function DecisionStudioWorkspace() {
           </div>
         </aside>
 
-        <main className="min-w-0 space-y-4">
-          <div className="flex gap-1 overflow-x-auto rounded-lg border border-[var(--af-border-subtle)] bg-[var(--af-surface-muted)] p-1">
+        <div className="min-w-0 space-y-4">
+          <div
+            className="flex flex-wrap gap-1 border-b border-[var(--af-border-subtle)] pb-2"
+            role="group"
+            aria-label="工作区视图"
+            data-studio-switcher
+            onKeyDown={(event) => {
+              if (!(event.target instanceof HTMLButtonElement)) return;
+              const choices = Array.from(event.currentTarget.querySelectorAll("button"));
+              const index = choices.indexOf(event.target);
+              const move = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
+              if (!move || event.altKey || event.metaKey || event.ctrlKey) return;
+              event.preventDefault();
+              choices[(index + move + choices.length) % choices.length].focus();
+            }}
+          >
             {TABS.map((item) => (
               <button
                 key={item.key}
                 type="button"
+                aria-pressed={tab === item.key}
                 onClick={() => setTab(item.key)}
                 className={`shrink-0 rounded-md px-3 py-2 text-xs font-semibold ${
                   tab === item.key
@@ -501,8 +528,8 @@ export function DecisionStudioWorkspace() {
                   ))}
                 </div>
                 <div className="mt-4 space-y-2 border-t border-[var(--af-border-subtle)] pt-4">
-                  <input className="af-input" value={sourceTitle} onChange={(event) => setSourceTitle(event.target.value)} placeholder="来源标题" />
-                  <textarea className="af-input min-h-28 resize-y" value={sourceContent} onChange={(event) => setSourceContent(event.target.value)} placeholder="粘贴文本资料" />
+                  <input className="af-input" aria-label="来源标题" value={sourceTitle} onChange={(event) => setSourceTitle(event.target.value)} placeholder="来源标题" />
+                  <textarea className="af-input min-h-28 resize-y" aria-label="文本资料" value={sourceContent} onChange={(event) => setSourceContent(event.target.value)} placeholder="粘贴文本资料" />
                   <button className="af-btn af-btn-primary w-full" onClick={() => void handleAddSource()} disabled={Boolean(working) || !sourceTitle.trim() || !sourceContent.trim()}>
                     解析并加入来源
                   </button>
@@ -511,7 +538,7 @@ export function DecisionStudioWorkspace() {
 
               <section className="af-glass min-w-0 rounded-lg p-4">
                 <div className="flex flex-col gap-2 sm:flex-row">
-                  <input className="af-input flex-1" value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void handleSearch(); }} placeholder="检索问题或关键事实" />
+                  <input className="af-input flex-1" aria-label="检索问题或关键事实" value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.nativeEvent.isComposing) void handleSearch(); }} placeholder="检索问题或关键事实" />
                   <button className="af-btn af-btn-primary shrink-0" onClick={() => void handleSearch()} disabled={Boolean(working) || !query.trim() || !includedSourceIds.length}>
                     检索
                   </button>
@@ -556,8 +583,8 @@ export function DecisionStudioWorkspace() {
                       <h3 className="text-sm font-semibold text-[var(--af-text-primary)]">登记为 Claim</h3>
                       <span className="text-[11px] text-[var(--af-text-tertiary)]">{selectedHit.source_title} · {locatorLabel(selectedHit.locator)}</span>
                     </div>
-                    <input className="af-input" value={claimKey} onChange={(event) => setClaimKey(event.target.value)} placeholder="Claim key" />
-                    <textarea className="af-input min-h-20 resize-y" value={claimText} onChange={(event) => setClaimText(event.target.value)} />
+                    <input className="af-input" aria-label="Claim key" value={claimKey} onChange={(event) => setClaimKey(event.target.value)} placeholder="Claim key" />
+                    <textarea className="af-input min-h-20 resize-y" aria-label="主张内容" value={claimText} onChange={(event) => setClaimText(event.target.value)} />
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <label className="flex items-center gap-2 text-xs text-[var(--af-text-secondary)]">
                         <input type="checkbox" checked={claimCritical} onChange={(event) => setClaimCritical(event.target.checked)} />
@@ -576,10 +603,10 @@ export function DecisionStudioWorkspace() {
           {detail && tab === "contract" ? (
             <section className="af-glass rounded-lg p-4">
               <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
-                <select className="af-input" value={policyPackId} onChange={(event) => setPolicyPackId(event.target.value)}>
+                <select className="af-input" aria-label="文档规则" value={policyPackId} onChange={(event) => setPolicyPackId(event.target.value)}>
                   {overview?.policy_packs.map((pack) => <option key={pack.id} value={pack.id}>{pack.title}</option>)}
                 </select>
-                <input className="af-input" value={contractTitle} onChange={(event) => setContractTitle(event.target.value)} placeholder="正式文档名称" />
+                <input className="af-input" aria-label="正式文档名称" value={contractTitle} onChange={(event) => setContractTitle(event.target.value)} placeholder="正式文档名称" />
                 <button className="af-btn af-btn-primary" onClick={() => void handleCreateContract()} disabled={Boolean(working) || !contractTitle.trim()}>
                   创建合同
                 </button>
@@ -657,10 +684,10 @@ export function DecisionStudioWorkspace() {
           {detail && tab === "artifacts" ? (
             <section className="af-glass rounded-lg p-4">
               <div className="grid gap-3 md:grid-cols-[220px_minmax(0,1fr)_auto]">
-                <select className="af-input" value={artifactType} onChange={(event) => setArtifactType(event.target.value as DecisionArtifactType)}>
+                <select className="af-input" aria-label="产物类型" value={artifactType} onChange={(event) => setArtifactType(event.target.value as DecisionArtifactType)}>
                   {ARTIFACT_TYPES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
                 </select>
-                <input className="af-input" value={artifactTitle} onChange={(event) => setArtifactTitle(event.target.value)} placeholder="产物名称" />
+                <input className="af-input" aria-label="产物名称" value={artifactTitle} onChange={(event) => setArtifactTitle(event.target.value)} placeholder="产物名称" />
                 <button className="af-btn af-btn-primary" onClick={() => void handleGenerateArtifact()} disabled={Boolean(working) || !artifactTitle.trim()}>
                   生成产物
                 </button>
@@ -732,7 +759,7 @@ export function DecisionStudioWorkspace() {
               <section className="af-glass rounded-lg p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <h2 className="text-sm font-semibold text-[var(--af-text-primary)]">{releaseProgram?.release_version ?? "2.0.7-development"}</h2>
+                    <h2 className="text-sm font-semibold text-[var(--af-text-primary)]">{releaseProgram?.release_version ?? "发布信息待加载"}</h2>
                     <p className="mt-1 text-xs text-[var(--af-text-tertiary)]">六个版本工程实现与验收证据分别判定</p>
                   </div>
                   {releaseProgram ? <StatusPill status={releaseProgram.overall_status} label={`${releaseProgram.implementation_status} · ${releaseProgram.readiness_score}/100`} /> : null}
@@ -792,7 +819,7 @@ export function DecisionStudioWorkspace() {
               </section>
             </div>
           ) : null}
-        </main>
+        </div>
       </div>
     </div>
   );

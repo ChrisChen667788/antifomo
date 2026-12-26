@@ -262,3 +262,99 @@ it("preserves draft work across unrelated rerenders but erases it in the backgro
   ).toBeInTheDocument();
   expect(request).toHaveBeenCalledTimes(2);
 });
+
+it("limits history filters to the current case and guards edited forms", async () => {
+  const audit = {
+    action: "plan",
+    by: "Demo",
+    at: board.observed_at,
+    valid: true,
+    note: "Update patch",
+    reference: "REF78",
+  };
+  request.mockResolvedValueOnce({
+    ...board,
+    cases: [
+      { ...item, history: [audit] },
+      {
+        ...item,
+        id: "case_new",
+        history: [{ ...audit, note: "Verify again" }],
+      },
+    ],
+  });
+  render(<ServicePanel {...props} />);
+  fireEvent.click(
+    await screen.findByText(/Change, acceptance and renewal records/),
+  );
+  fill("Search case history", "not found");
+  expect(screen.queryByText("Update patch")).toBeNull();
+  fireEvent.click(screen.getByText("Clear"));
+  expect(screen.getByText("Update patch")).toBeVisible();
+  const filter = screen.getByLabelText("Search case history");
+  fill("Search case history", "ref78");
+  fireEvent.keyDown(filter, { key: "Enter" });
+  expect(screen.getByLabelText("Acceptance records")).toHaveFocus();
+  fireEvent.keyDown(filter, { key: "Escape" });
+  expect(filter).toHaveValue("");
+  expect(screen.getByText("Update patch")).toBeVisible();
+  fireEvent.change(screen.getByRole("combobox"), {
+    target: { value: "case_new" },
+  });
+  expect(screen.getByLabelText("Search case history")).toHaveValue("");
+  fireEvent.click(screen.getByText("Record first response"));
+  fill("Notes and evidence", "Keep this");
+  vi.spyOn(window, "confirm").mockReturnValue(false);
+  fireEvent.click(screen.getByText("Cancel"));
+  expect(screen.getByDisplayValue("Keep this")).toBeVisible();
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+it("keeps case navigation read-only, locks it while editing and places actions ahead of the history", async () => {
+  request.mockResolvedValueOnce({
+    ...board,
+    cases: [item, { ...item, id: "another", title: "Another case" }],
+  });
+  render(<ServicePanel {...props} />);
+  const back = await screen.findByText("Previous case");
+  expect(back).toBeDisabled();
+  fireEvent.click(screen.getByText("Next case"));
+  expect(screen.getByText("Another case")).toBeVisible();
+  expect(screen.getByText("Next case")).toBeDisabled();
+  const respond = screen.getByText("Record first response");
+  expect(
+    respond.compareDocumentPosition(screen.getByLabelText("Case events")) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  fireEvent.click(respond);
+  expect(back).toBeDisabled();
+  fireEvent.click(screen.getByText("Cancel"));
+  fireEvent.click(back);
+  expect(screen.getByText("Report delay")).toBeVisible();
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+it("identifies a lone case without a redundant case picker", async () => {
+  request.mockResolvedValueOnce(board);
+  render(<ServicePanel {...props} />);
+  expect(await screen.findByText(/Contract case · case_id/)).toBeVisible();
+  expect(screen.queryByRole("combobox")).toBeNull();
+});
+
+it("previews the types of evidence and case events that actually exist", async () => {
+  request.mockResolvedValueOnce({
+    ...board,
+    cases: [{
+      ...item,
+      history: [{ action: "plan", risk: "high", rollback_plan: "Use snapshot", at: board.observed_at, note: "Schedule", valid: true }],
+      events: [{ action: "respond", at: board.observed_at, state: "open" }],
+    }],
+  });
+  render(<ServicePanel {...props} />);
+  const history = (await screen.findByText(/Change, acceptance and renewal records/)).closest("summary");
+  expect(history).toHaveTextContent("Rollback plan");
+  expect(history).not.toHaveTextContent("Outcome measures");
+  const timeline = screen.getByText(/Recent formal case events/).closest("summary");
+  expect(timeline).toHaveTextContent("First response");
+  expect(timeline).not.toHaveTextContent("Closure");
+});

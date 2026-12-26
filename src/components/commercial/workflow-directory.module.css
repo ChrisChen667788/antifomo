@@ -1,0 +1,113 @@
+:global(.r21-root) .launch {
+  font-size: 13px;
+  color: var(--work-body);
+  flex: none;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 6px 9px;
+  border-radius: var(--work-control-radius);
+}
+.directory {
+  margin: auto;
+  padding: 0;
+  width: min(950px, 94vw);
+  max-width: 94vw;
+  max-height: 86dvh;
+  color: var(--work-body);
+  background: var(--work-page);
+  border-radius: var(--work-dialog-radius);
+  border: 1px solid var(--work-border);
+  box-shadow: var(--work-shadow-dialog);
+  overscroll-behavior: contain;
+}
+.directory::backdrop {
+  background: var(--work-overlay);
+}
+.heading,
+.body footer {
+  padding: 12px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.heading {
+  border-bottom: 1px solid var(--work-border);
+}
+.heading h2 {
+  font-size: 18px;
+}
+.heading button {
+  background: transparent;
+  color: var(--work-muted);
+  border-color: transparent;
+  padding: 0;
+  inline-size: 36px;
+}
+.groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px;
+}
+.groups section {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+}
+.groups h3 {
+  font-size: 13px;
+  color: var(--work-muted);
+  font-weight: 500;
+  padding: 2px 12px 5px;
+}
+.groups button {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) 16px;
+  text-align: start;
+  gap: 10px;
+  border: 1px solid transparent;
+  border-radius: var(--work-item-radius);
+  padding: 12px;
+  align-items: start;
+}
+.groups button svg {
+  margin-block-start: 2px;
+  color: var(--work-muted);
+}
+.groups button b {
+  font-size: 15px;
+  line-height: 1.45;
+}
+.groups button small {
+  display: block;
+  font-weight: 400;
+  color: var(--work-muted);
+  font-size: 13px;
+  line-height: 1.55;
+  margin-top: 3px;
+}
+.groups button[aria-current] :is(b, svg) {
+  color: var(--work-accent);
+}
+.body footer {
+  color: var(--work-muted);
+  font-size: 13px;
+  border-top: 1px solid var(--work-border);
+  background: var(--work-inset);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .directory[open] {
+    animation: reveal var(--work-motion-enter) var(--work-ease);
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+}
+@media (forced-colors: active) {
+  .groups button[aria-current] {
+    border-color: Highlight;
+  }
+}

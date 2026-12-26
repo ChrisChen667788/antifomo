@@ -1,5 +1,6 @@
 "use client";
 
+import { CommercialIcon } from "./icons";
 import { useState } from "react";
 import { post, useAuthorizedRead } from "./r8-radar-ui";
 import type { IntelligenceProps } from "./source-panels";
@@ -276,7 +277,8 @@ export function RadarFollowup(
                                 onClick={() => props.openSignal(e.signal_id)}
                                 aria-label={"查看" + e.title}
                               >
-                                {e.title} ↗
+                                查看{e.title}{" "}
+                                <CommercialIcon name="arrow" size={15} />
                               </button>
                             </blockquote>
                           ))}
@@ -317,7 +319,8 @@ export function RadarFollowup(
                                 className={secondaryClass}
                                 onClick={() => props.openSignal(e.signal_id)}
                               >
-                                {e.title} ↗
+                                查看{e.title}{" "}
+                                <CommercialIcon name="arrow" size={15} />
                               </button>
                             </blockquote>
                           ))}

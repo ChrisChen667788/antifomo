@@ -1,5 +1,5 @@
 "use client";
-import { Fragment, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import type {
   Assignee,
   Opportunity,
@@ -13,6 +13,8 @@ import {
 } from "./queue-preferences";
 import type { AuthBoundary } from "./use-commercial-action";
 import { useReturnState, useWorkspaceNavigation } from "./workspace-navigation";
+import { UndoFilter, useFilterUndo } from "./filter-undo";
+import styles from "./queue-feedback.module.css";
 import { FollowupReasons } from "./followup-priority";
 import { stageLabels } from "./business-shared";
 import { Notice } from "./ui";
@@ -113,8 +115,37 @@ export function CompactWorkQueue(props: Props) {
   const [search, setSearch] = useReturnState("queue-phrase", "");
   const searchBox = useRef<HTMLInputElement>(null);
   const table = useRef<HTMLTableElement>(null);
-  function find(value: string) {
+  const [manualRefresh, setManualRefresh] = useState<
+    "pending" | "done" | "failed"
+  >();
+  useEffect(() => {
+    if (!manualRefresh || manualRefresh === "pending") return;
+    const timer = window.setTimeout(() => setManualRefresh(undefined), 3500);
+    return () => window.clearTimeout(timer);
+  }, [manualRefresh]);
+  const refreshing = busy || manualRefresh === "pending";
+  const failed = !!error || manualRefresh === "failed";
+  const refreshed = !!today && manualRefresh === "done" && !failed && !busy;
+  async function refreshQueue() {
+    if (refreshing || !canLeave()) return;
+    setManualRefresh("pending");
+    try {
+      await refresh();
+      setManualRefresh("done");
+    } catch {
+      setManualRefresh("failed");
+    }
+  }
+  function find(value: string, clear = false) {
     if (!canLeave()) return;
+    if (clear && search) {
+      undo.remember("搜索", signature("", filters, 1), {
+        search,
+        filters,
+        page: currentPage,
+      });
+      searchBox.current?.focus();
+    }
     setSearch(value);
     setPage(1);
     setOpened("");
@@ -141,9 +172,8 @@ export function CompactWorkQueue(props: Props) {
       : ownerNames.has(filters.owner)
         ? filters.owner
         : "";
-  function updateFilters(changes: Partial<QueueFilters>, clearSearch = false) {
+  function updateFilters(changes: Partial<QueueFilters>) {
     if (!canLeave()) return;
-    if (clearSearch) setSearch("");
     const next = {
       ...filters,
       owner: owner === userId && owner ? "mine" : owner || "all",
@@ -219,9 +249,49 @@ export function CompactWorkQueue(props: Props) {
   );
   const showEmptyQueue =
     !error && !filtered && group === "all" && isWorkQueueEmpty(today);
-  const reset = () => {
-    updateFilters({ ...defaultQueueFilters, view: group }, true);
-  };
+  const signature = (q: string, f: QueueFilters, p: number) =>
+    JSON.stringify([q, f.view, f.due, f.sort, f.owner, p]);
+  const undo = useFilterUndo<{
+    search: string;
+    filters: QueueFilters;
+    page: number;
+  }>(
+    JSON.stringify([
+      props.spaceId,
+      userId,
+      props.canReview,
+      !!error,
+      members.map((m) => m.user_id),
+    ]),
+    signature(search, filters, currentPage),
+  );
+  function applyCriteria(q: string, next: QueueFilters, p: number) {
+    setSearch(q);
+    if (next !== filters) {
+      setFilters(next);
+      saveQueueFilters(props.spaceId, userId, next);
+    }
+    setPage(p);
+    // Restoring a view never reopens a dismissed editor or submits its data.
+    setOpened("");
+    searchBox.current?.focus();
+  }
+  function reset() {
+    if (!canLeave()) return;
+    const cleared = { ...defaultQueueFilters, view: group };
+    undo.remember("筛选", signature("", cleared, 1), {
+      search,
+      filters,
+      page: currentPage,
+    });
+    applyCriteria("", cleared, 1);
+  }
+  function restore() {
+    if (!undo.step || !canLeave()) return;
+    const previous = undo.step.previous;
+    undo.discard();
+    applyCriteria(previous.search, previous.filters, previous.page);
+  }
   return (
     <section className="cu-desk" aria-label="今日行动队列">
       <nav className="cu-desk-views cu-list-tabs" aria-label="选择工作队列">
@@ -259,10 +329,24 @@ export function CompactWorkQueue(props: Props) {
             value={search}
             onChange={(e) => find(e.target.value)}
             onKeyDown={(e) => {
-              if (e.nativeEvent.isComposing) return;
+              if (
+                e.nativeEvent.isComposing ||
+                e.altKey ||
+                e.metaKey ||
+                e.ctrlKey ||
+                e.shiftKey
+              )
+                return;
+              if (e.key === "ArrowDown" && visibleRows.length) {
+                e.preventDefault();
+                table.current
+                  ?.querySelector<HTMLButtonElement>(".cu-record-link")
+                  ?.focus();
+              }
               if (e.key === "Escape" && search) {
                 e.preventDefault();
-                find("");
+                e.stopPropagation();
+                find("", true);
               }
               if (e.key === "Enter" && rows.length === 1) {
                 e.preventDefault();
@@ -274,12 +358,9 @@ export function CompactWorkQueue(props: Props) {
             <button
               type="button"
               aria-label="清空搜索"
-              onClick={() => {
-                find("");
-                searchBox.current?.focus();
-              }}
+              onClick={() => find("", true)}
             >
-              ×
+              <CommercialIcon name="close" size={16} />
             </button>
           )}
         </div>
@@ -338,18 +419,7 @@ export function CompactWorkQueue(props: Props) {
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
         >
-          <svg
-            aria-hidden
-            width="19"
-            height="19"
-            viewBox="0 0 20 20"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          >
-            <path d="M2.5 5h15m-12 5h9m-6 5h3" />
-          </svg>
+          <CommercialIcon name="filter" size={19} />
           筛选
           {owner || due !== "all" || sort !== "due"
             ? " · " +
@@ -357,26 +427,24 @@ export function CompactWorkQueue(props: Props) {
             : ""}
         </button>
         <button
-          className="af-update"
+          className={"af-update " + styles.refresh}
           aria-label="刷新今日工作"
-          title="刷新今日工作"
-          disabled={busy}
-          onClick={() => { if (canLeave()) void refresh(); }}
+          title={failed ? "重试刷新今日工作" : "刷新今日工作"}
+          aria-disabled={refreshing}
+          aria-busy={refreshing}
+          data-success={refreshed || undefined}
+          onClick={refreshQueue}
         >
-          <svg
-            aria-hidden
-            viewBox="0 0 20 20"
-            width="18"
-            height="18"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.45"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M16.5 8A6.8 6.8 0 1 0 16 13M16.5 3v5h-5" />
-          </svg>
-          <span>刷新</span>
+          <CommercialIcon name={refreshed ? "check" : "refresh"} size={18} />
+          <span>
+            {refreshing
+              ? "刷新中"
+              : failed
+                ? "重试"
+                : refreshed
+                  ? "已刷新"
+                  : "刷新"}
+          </span>
         </button>
       </div>
       <div
@@ -443,8 +511,53 @@ export function CompactWorkQueue(props: Props) {
           {today ? rows.length + " 项 · " : ""}北京时间
         </small>
       </div>
-      <Notice error={error} />
-      {!today && !error && <p role="status">正在读取当前空间的商机…</p>}
+      {filtered && !expanded && (
+        <div className="r24-current-filters">
+          <span>
+            {[
+              owner === userId && owner ? "我负责" : ownerNames.get(owner),
+              due !== "all" && dateOptions[due],
+              sort === "priority" && "团队优先级",
+              rows.length + " 项",
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+          <button type="button" onClick={reset}>
+            重置条件
+          </button>
+        </div>
+      )}
+      {undo.step && (
+        <div className={styles.restore}>
+          <span>已清除{undo.step.label}</span>
+          <UndoFilter label={undo.step.label} restore={restore} />
+        </div>
+      )}
+      <span aria-live="polite" aria-atomic="true" className="sr-only">
+        {refreshing && today
+          ? "正在刷新工作队列"
+          : refreshed
+            ? "工作队列已刷新"
+            : undo.step
+              ? "已清除" + undo.step.label + "，可撤销。"
+              : ""}
+      </span>
+      <Notice
+        error={
+          error || (manualRefresh === "failed" ? "刷新失败，请重试。" : "")
+        }
+      />
+      {!today && !failed && (
+        <div className={styles.loading} role="status">
+          正在读取当前空间的商机…
+          <div aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+        </div>
+      )}
       {showEmptyQueue && (
         <WorkQueueEmpty
           onOpenRadar={onNavigate && (() => onNavigate("intelligence"))}
@@ -469,7 +582,60 @@ export function CompactWorkQueue(props: Props) {
         </p>
       )}
       {rows.length > 0 && (
-        <table ref={table} className="cu-ledger" aria-label="商机工作队列">
+        <table
+          ref={table}
+          className="cu-ledger"
+          aria-busy={refreshing}
+          aria-label="商机工作队列"
+          onKeyDown={(e) => {
+            if (
+              e.altKey ||
+              e.metaKey ||
+              e.ctrlKey ||
+              e.shiftKey ||
+              e.nativeEvent.isComposing
+            )
+              return;
+            const target = e.target;
+            if (
+              !(target instanceof HTMLButtonElement) ||
+              !target.matches(".cu-record-link")
+            )
+              return;
+            if (e.key === "Escape") {
+              e.preventDefault();
+              e.stopPropagation();
+              searchBox.current?.focus();
+              return;
+            }
+            if (e.key === "PageDown" || e.key === "PageUp") {
+              const pageTarget = currentPage + (e.key === "PageDown" ? 1 : -1);
+              if (pageTarget >= 1 && pageTarget <= pages) {
+                e.preventDefault();
+                turnPage(pageTarget);
+              }
+              return;
+            }
+            const links = [
+              ...e.currentTarget.querySelectorAll<HTMLButtonElement>(
+                ".cu-record-link",
+              ),
+            ];
+            const current = links.indexOf(target);
+            const dest = (
+              {
+                ArrowUp: current - 1,
+                ArrowDown: current + 1,
+                Home: 0,
+                End: links.length - 1,
+              } as Record<string, number>
+            )[e.key];
+            if (typeof dest !== "number") return;
+            e.preventDefault();
+            if (dest < 0) searchBox.current?.focus();
+            else links[dest]?.focus();
+          }}
+        >
           <thead>
             <tr>
               <th scope="col">商机与客户</th>
@@ -487,6 +653,9 @@ export function CompactWorkQueue(props: Props) {
                   <th scope="row">
                     <button
                       className="cu-record-link"
+                      aria-keyshortcuts={
+                        pages > 1 ? "PageDown PageUp" : undefined
+                      }
                       data-return-focus={"open-" + item.id}
                       onClick={() => onOpen(item.id)}
                     >
@@ -565,7 +734,8 @@ export function CompactWorkQueue(props: Props) {
                         aria-expanded={opened === item.id}
                         aria-label={"跟进依据：" + item.title}
                         onClick={() => {
-                          if (canLeave()) setOpened(opened === item.id ? "" : item.id);
+                          if (canLeave())
+                            setOpened(opened === item.id ? "" : item.id);
                         }}
                       >
                         跟进依据

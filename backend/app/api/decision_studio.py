@@ -6,6 +6,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -160,6 +161,9 @@ def _actor_user(db: Session, actor_id: str) -> User:
 def _service_error(exc: Exception) -> None:
     if isinstance(exc, HTTPException):
         raise exc
+    if isinstance(exc, SQLAlchemyError):
+        # ORM exception strings can contain the full statement and user parameters.
+        raise HTTPException(503, "Decision Studio storage is unavailable. Refresh and try again.") from exc
     if isinstance(exc, AccessDeniedError):
         raise HTTPException(status_code=403, detail=str(exc)) from exc
     if isinstance(exc, SemanticBackendUnavailable):
@@ -192,12 +196,25 @@ def _skill_for_actor(db: Session, skill_id: UUID, actor_id: str) -> GovernedSkil
     return skill
 
 
+def _overview_defaults(db: Session, actor_id: str) -> tuple[User, list[DecisionPolicyPack], list[GovernedSkill]]:
+    # Concurrent first visits can each observe missing defaults. Only retry these
+    # idempotent initializers, never a notebook edit or a submitted action.
+    for attempt in range(4):
+        try:
+            user = _actor_user(db, actor_id)
+            packs = ensure_builtin_policy_packs(db)
+            skills = ensure_first_party_skills(db, user_id=user.id)
+            return user, packs, skills
+        except IntegrityError:
+            db.rollback()
+            if attempt == 3:
+                raise
+
+
 @router.get("/overview")
 def get_overview(db: Session = Depends(get_db), actor_id: str = Depends(_actor_id)) -> dict:
     try:
-        user = _actor_user(db, actor_id)
-        packs = ensure_builtin_policy_packs(db)
-        skills = ensure_first_party_skills(db, user_id=user.id)
+        user, packs, skills = _overview_defaults(db, actor_id)
         space_ids = accessible_space_ids(db, actor_id=actor_id)
         notebooks = list_notebooks(db, user_id=user.id, space_ids=space_ids)
         return {

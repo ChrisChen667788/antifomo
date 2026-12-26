@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import { CommercialIcon } from "./icons";
 import { commercialRequest } from "@/lib/api/commercial";
 import { projectPath, sendJSON } from "@/lib/api/commercial-project";
 import { useTask } from "./r21-work";
@@ -75,6 +76,44 @@ const filters = [
   ["带教待办", "Coaching tasks"],
   ["稍后", "Later"],
 ];
+const matchesFilter: ((row: Row) => boolean)[] = [
+  () => true,
+  (r) => r.rank === 0,
+  (r) => r.owner,
+  (r) =>
+    r.counts.review > 0 ||
+    r.flags.some((f) => f === "rewrite" || f === "revisit"),
+  (r) => r.focus === "later",
+];
+
+// Arrow shortcuts work only on the list's own buttons. Native Tab remains available.
+function moveInList(event: KeyboardEvent<HTMLUListElement>) {
+  if (
+    !(event.target instanceof HTMLButtonElement) ||
+    event.nativeEvent.isComposing ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey
+  )
+    return;
+  const row = event.target.closest("li");
+  if (!row) return;
+  const target =
+    event.key === "ArrowUp"
+      ? row.previousElementSibling
+      : event.key === "ArrowDown"
+        ? row.nextElementSibling
+        : event.key === "Home"
+          ? event.currentTarget.firstElementChild
+          : event.key === "End"
+            ? event.currentTarget.lastElementChild
+            : null;
+  if (!target) return;
+  event.preventDefault();
+  target.querySelector<HTMLButtonElement>("[data-primary]")?.focus();
+}
+
 export function DailyQueue(p: Props) {
   const { lang, token, space, projects, open, zone } = p,
     i = lang === "en" ? 1 : 0;
@@ -94,13 +133,21 @@ export function DailyQueue(p: Props) {
     "/api/commercial/spaces/" +
     encodeURIComponent(space.space_id) +
     "/priorities";
-  const stamp = url + ids;
+  const stamp = JSON.stringify([url, p.userId, ids]);
+  const filtersId = useId();
+  const reasonFilter = useRef<HTMLSelectElement>(null);
+  // Keep only the reason code when navigating back. The available reasons come from this authorised page.
+  const [reason, setReason] = useReturnState("r22-reason", "");
+  const filterBar = useRef<HTMLDivElement>(null);
+  const saving = useRef(false);
   const [cycle, refresh] = useState(0);
   const read = () => refresh((n) => n + 1);
   useEffect(() => {
-    let live = true;
+    let live = true,
+      serial = 0;
     async function request() {
-      if (!live || !ids || document.hidden) return;
+      if (!live || !ids || document.hidden || saving.current) return;
+      const n = ++serial;
       const data = await run(() =>
         commercialRequest<Page>(
           url,
@@ -108,12 +155,14 @@ export function DailyQueue(p: Props) {
           sendJSON({ projects: ids.split(",") }),
         ),
       );
-      if (live && !document.hidden)
+      if (live && n === serial && !document.hidden)
         set(data ? { ...data, key: stamp } : undefined);
     }
     function show() {
-      if (document.hidden) set(undefined);
-      else void request();
+      if (document.hidden) {
+        serial++;
+        set(undefined);
+      } else void request();
     }
     void Promise.resolve().then(request);
     const timer = window.setInterval(request, 60000);
@@ -137,6 +186,8 @@ export function DailyQueue(p: Props) {
       hourCycle: "h23",
     }).format(new Date(when));
   async function mark(row: Row, action: string) {
+    if (saving.current) return;
+    saving.current = true;
     const body = { basis: row.basis, expected_revision: row.revision, action };
     const saved = await run(() =>
       commercialRequest<Row>(
@@ -145,124 +196,314 @@ export function DailyQueue(p: Props) {
         sendJSON({ ...body, idempotency_key: key({ ...body, id: row.id }) }),
       ),
     );
+    saving.current = false;
     if (saved) read();
     else set(undefined);
   }
-  const shown = rows.filter(
-    (r) =>
-      [
-        true,
-        r.rank === 0,
-        r.owner,
-        r.counts.review > 0 ||
-          r.flags.some((f) => f === "rewrite" || f === "revisit"),
-        r.focus === "later",
-      ][selected],
+  const subsets = matchesFilter.map((test) => rows.filter(test));
+  const reasons = Array.from(new Set(rows.flatMap((row) => row.flags)));
+  const activeReason = reasons.find((code) => code === reason);
+  const shown = subsets[selected].filter(
+    (row) => !activeReason || row.flags.includes(activeReason),
   );
+  const clearReason = () => {
+    setReason("");
+    reasonFilter.current?.focus();
+  };
+  const selectFilter = (n: number) => {
+    filter(n);
+    filterBar.current?.querySelectorAll("button")[n]?.focus();
+  };
   return (
-    <section className={styles.desk} aria-busy={busy}>
-      <div className={styles.top}>
-        <span>
-          {t("当前筛选 · 按页排序", "Filtered list · ranked within page")} ·{" "}
-          {page * 12 + (projects.length ? 1 : 0)}–{page * 12 + current.length} /{" "}
-          {projects.length}
-        </span>
-        <button disabled={busy || !page} onClick={() => jump(page - 1)}>
-          {t("上一页", "Previous")}
-        </button>
-        <button
-          disabled={busy || (page + 1) * 12 >= projects.length}
-          onClick={() => jump(page + 1)}
+    <section
+      className={styles.queue}
+      aria-busy={busy}
+      aria-label={t("本页待办", "Tasks on this page")}
+    >
+      <div className={styles.controls}>
+        <div
+          className={styles.filters}
+          role="group"
+          aria-label={t("筛选本页待办", "Filter this page")}
+          ref={filterBar}
         >
-          {t("下一页", "Next")}
-        </button>
-        <button disabled={busy || !projects.length} onClick={read}>
+          {filters.map((f, n) => (
+            <button
+              type="button"
+              key={f[1]}
+              aria-label={f[i]}
+              data-short={
+                i && n === 2 ? "Owned" : i && n === 3 ? "Coach" : undefined
+              }
+              aria-pressed={selected === n}
+              onClick={() => filter(n)}
+              aria-describedby={data ? filtersId + n : undefined}
+              onKeyDown={(e) => {
+                if (
+                  e.altKey ||
+                  e.ctrlKey ||
+                  e.shiftKey ||
+                  e.metaKey ||
+                  e.nativeEvent.isComposing
+                )
+                  return;
+                const next =
+                  e.key === "ArrowRight"
+                    ? (n + 1) % filters.length
+                    : e.key === "ArrowLeft"
+                      ? (n - 1 + filters.length) % filters.length
+                      : e.key === "Home"
+                        ? 0
+                        : e.key === "End"
+                          ? filters.length - 1
+                          : null;
+                if (next === null) return;
+                e.preventDefault();
+                selectFilter(next);
+              }}
+            >
+              <span>{f[i]}</span>
+              {data && (
+                <span
+                  className={styles.badge}
+                  data-risk={n === 1 && subsets[n].length > 0}
+                  id={filtersId + n}
+                  aria-hidden="true"
+                >
+                  {subsets[n].length}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          className={styles.refresh}
+          disabled={busy || !projects.length}
+          onClick={read}
+        >
+          <CommercialIcon name="refresh" size={15} />
           {t("刷新待办", "Refresh tasks")}
         </button>
+        <div className={styles.pager}>
+          {reasons.length > 0 && (
+            <select
+              ref={reasonFilter}
+              className={styles.reasonFilter}
+              aria-label={t("按本页提醒筛选", "Filter by alert on this page")}
+              value={activeReason ?? ""}
+              onChange={(e) => setReason(e.currentTarget.value)}
+            >
+              <option value="">{t("全部提醒类型", "All alert types")}</option>
+              {reasons.map((code) => (
+                <option key={code} value={code}>
+                  {flags[code][i]} ·{" "}
+                  {rows.filter((row) => row.flags.includes(code)).length}
+                </option>
+              ))}
+            </select>
+          )}
+          <span role="status">
+            {data && (
+              <>
+                {t("本页显示 ", "Showing ")}
+                {shown.length} / {rows.length}
+              </>
+            )}
+            {projects.length > 12 && (
+              <>
+                {" "}
+                ·{t("按页排序", "Ranked per page")} ·{" "}
+                {page * 12 + (projects.length ? 1 : 0)}–
+                {page * 12 + current.length} / {projects.length}
+              </>
+            )}
+          </span>
+          {projects.length > 12 && (
+            <>
+              <button
+                type="button"
+                disabled={busy || !page}
+                onClick={() => jump(page - 1)}
+              >
+                {t("上一页", "Previous")}
+              </button>
+              <button
+                type="button"
+                disabled={busy || (page + 1) * 12 >= projects.length}
+                onClick={() => jump(page + 1)}
+              >
+                {t("下一页", "Next")}
+              </button>
+            </>
+          )}
+        </div>
       </div>
       {error}
-      <div className={styles.bar}>
-        {filters.map((f, n) => (
-          <button
-            key={f[1]}
-            aria-pressed={selected === n}
-            onClick={() => filter(n)}
-          >
-            {f[i]}
-          </button>
-        ))}
-      </div>
-      {data && (
-        <div className={styles.body}>
-          {shown.map((r) => {
-            const o = current.find((x) => x.id === r.id)!;
-            return (
-              <div key={r.id} className={styles.row} data-urgent={r.rank === 0}>
-                <div>
-                  <span className={styles.muted}>
-                    {stageName(o.stage, lang)} ·{" "}
-                    {r.deadline
-                      ? fmt(r.deadline)
-                      : t("未设期限", "No deadline")}
-                    {r.focus === "pin" ? t(" · 已置顶", " · Pinned") : null}
-                  </span>
-                  <h3>{o.title}</h3>
-                  <p>{o.next_action}</p>
-                </div>
-                <div className={styles.reasons}>
-                  {r.flags.map((f) => (
-                    <span key={f}>{flags[f][i]}</span>
-                  ))}
-                  {r.until && (
-                    <span>
-                      {t("稍后至", "Later until")} {fmt(r.until)}
-                    </span>
-                  )}
-                </div>
-                <div className={styles.tools}>
-                  <button onClick={() => open(r.id, r.tool)}>
-                    {targets[r.tool][i]} →
-                  </button>
-                  {r.tool !== "practice" && (
-                    <button onClick={() => open(r.id, "practice")}>
-                      {t("进入带教", "Open coaching")}
-                    </button>
-                  )}
-                  {r.focus !== "resume" ? (
-                    <button disabled={busy} onClick={() => mark(r, "resume")}>
-                      {t("恢复", "Reset")}
-                    </button>
-                  ) : (
-                    <>
-                      <button disabled={busy} onClick={() => mark(r, "pin")}>
-                        {t("置顶", "Pin")}
-                      </button>
-                      {r.can_delay && (
-                        <button
-                          disabled={busy}
-                          onClick={() => mark(r, "later")}
-                        >
-                          {t("稍后 4 小时", "Later 4h")}
-                        </button>
-                      )}
-                    </>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-      {!busy && !error && !shown.length && (
-        <p>
-          {t(
-            "当前页没有匹配且有岗位权限的项目。",
-            "No matching projects with an active role on this page.",
-          )}
+      {!data && !error && !!current.length && (
+        <p className={styles.empty} role="status">
+          {t("正在核对本页待办…", "Checking tasks on this page…")}
         </p>
       )}
+      {data && shown.length > 0 && (
+        <div className={styles.body}>
+          <div className={styles.head} aria-hidden="true">
+            <span>{t("项目与下一步", "Project & next step")}</span>
+            <span>{t("待处理事项", "Needs attention")}</span>
+            <span>{t("截止时间", "Deadline")}</span>
+            <span>{t("操作", "Actions")}</span>
+          </div>
+          <ul
+            onKeyDown={moveInList}
+            aria-label={t("项目待办", "Project tasks")}
+          >
+            {shown.map((r) => {
+              const o = current.find((x) => x.id === r.id)!;
+              const label = filtersId + "-row-" + r.id;
+              return (
+                <li
+                  key={r.id}
+                  className={styles.row}
+                  data-urgent={r.rank === 0}
+                  aria-labelledby={label}
+                >
+                  <div className={styles.project}>
+                    <div className={styles.meta}>
+                      <h3 id={label}>{o.title}</h3>
+                      <span>{stageName(o.stage, lang)}</span>
+                      {r.focus === "pin" && (
+                        <span className={styles.pinned}>
+                          {t("已置顶", "Pinned")}
+                        </span>
+                      )}
+                    </div>
+                    {o.next_action && <p>{o.next_action}</p>}
+                  </div>
+                  <div className={styles.reasons}>
+                    {r.flags.map((f, n) => (
+                      <span
+                        key={f}
+                        data-soon={f === "today" || f === "expires"}
+                      >
+                        {r.rank === 0 && n === 0 && (
+                          <CommercialIcon name="warning" size={16} />
+                        )}
+                        {flags[f][i]}
+                      </span>
+                    ))}
+                    {r.until && (
+                      <span>
+                        <CommercialIcon name="clock" size={16} />
+                        {t("稍后至", "Later until")} {fmt(r.until)}
+                      </span>
+                    )}
+                    {r.flags.length === 0 && !r.until && (
+                      <small>{t("无提醒", "No alerts")}</small>
+                    )}
+                  </div>
+                  <div className={styles.due}>
+                    <CommercialIcon name="clock" size={16} />
+                    {r.deadline ? (
+                      <time dateTime={r.deadline}>{fmt(r.deadline)}</time>
+                    ) : (
+                      t("未设期限", "No deadline")
+                    )}
+                  </div>
+                  <div
+                    className={styles.tools}
+                    role="group"
+                    aria-labelledby={label}
+                  >
+                    <button
+                      type="button"
+                      data-primary=""
+                      data-return-focus={"daily-" + r.id}
+                      aria-describedby={label}
+                      onClick={() => open(r.id, r.tool)}
+                    >
+                      {targets[r.tool][i]}{" "}
+                      <CommercialIcon name="arrow" size={15} />
+                    </button>
+                    <div>
+                      {r.tool !== "practice" && (
+                        <button
+                          type="button"
+                          data-return-focus={"daily-coach-" + r.id}
+                          onClick={() => open(r.id, "practice")}
+                        >
+                          {t("进入带教", "Open coaching")}
+                        </button>
+                      )}
+                      {r.focus !== "resume" ? (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => mark(r, "resume")}
+                        >
+                          {t("恢复", "Reset")}
+                        </button>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => mark(r, "pin")}
+                          >
+                            {t("置顶", "Pin")}
+                          </button>
+                          {r.can_delay && (
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => mark(r, "later")}
+                            >
+                              {t("稍后 4 小时", "Later 4h")}
+                            </button>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+      {!error && (data || !current.length) && !shown.length && (
+        <div className={styles.empty}>
+          <CommercialIcon name="today" size={24} />
+          <p role="status">
+            {activeReason
+              ? t(
+                  "此分类下没有匹配该提醒的项目。",
+                  "No matching alert in this task category.",
+                )
+              : t(
+                  "当前页没有匹配且有岗位权限的项目。",
+                  "No matching projects with an active role on this page.",
+                )}
+          </p>
+          {activeReason && (
+            <button type="button" onClick={clearReason}>
+              {t("清除提醒筛选", "Clear alert filter")}
+            </button>
+          )}
+          {selected !== 0 && rows.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setReason("");
+                selectFilter(0);
+              }}
+            >
+              {t("查看本页全部", "Show all on this page")}
+            </button>
+          )}
+        </div>
+      )}
       {data && (
-        <>
+        <section className={styles.progress}>
           <h2>{t("本页带教进度", "Coaching on this page")}</h2>
           <dl className={styles.stats}>
             {(Object.keys(metrics) as Count[]).map((k) => (
@@ -275,11 +516,11 @@ export function DailyQueue(p: Props) {
           <p className={styles.muted}>
             {fmt(data.server_time)} ·{" "}
             {t(
-              "仅汇总本页有权查看的记录，不受待办标签影响。状态变化不代表带教收益。",
-              "Visible records on this page across task filters. A status change does not measure impact.",
+              "仅汇总本页有权查看的记录，不受分类和提醒筛选影响。状态变化不代表带教收益。",
+              "All visible records on this page, regardless of category or alert. A status change does not measure impact.",
             )}
           </p>
-        </>
+        </section>
       )}
     </section>
   );

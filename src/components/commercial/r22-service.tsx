@@ -28,6 +28,8 @@ import {
   type Case,
   type History,
 } from "./r22-service-copy";
+import { CommercialIcon } from "./icons";
+import { AppIcon } from "@/components/ui/app-icon";
 import styles from "./r22-service.module.css";
 
 function stamp(when?: string | null) {
@@ -249,9 +251,12 @@ function Row({ item, i }: { item: Case; i: number }) {
   return (
     <>
       <div className={styles.line}>
-        <h3>{item.title}</h3>
-        <span className={item.attention === "late" ? styles.alert : styles.sub}>
-          {states[item.state][i]} · {urgency[item.attention][i]}
+        <h3 aria-live="polite" aria-atomic="true">
+          {item.title}
+        </h3>
+        <span data-attention={item.attention} className={styles.badge}>
+          {states[item.state][i]}
+          {item.attention !== "closed" && " · " + urgency[item.attention][i]}
         </span>
       </div>
       <small>
@@ -265,17 +270,23 @@ function Row({ item, i }: { item: Case; i: number }) {
       </p>
       <dl className={styles.facts}>
         <div>
-          <dt>{t("首响", "First response")}</dt>
+          <dt>
+            {c.first_response_minutes == null
+              ? t("首响截止", "First response due")
+              : t("首响用时", "First response time")}
+          </dt>
           <dd>
             {c.first_response_minutes == null
               ? stamp(c.response_due_at)
-              : c.first_response_minutes + " min"}
+              : c.first_response_minutes + t(" 分钟", " min")}
           </dd>
         </div>
         <div>
           <dt>{t("处理余量", "SLA remaining")}</dt>
-          <dd>
-            {c.remaining_minutes == null ? "—" : c.remaining_minutes + " min"}
+          <dd data-attention={item.attention}>
+            {c.remaining_minutes == null
+              ? "—"
+              : c.remaining_minutes + t(" 分钟", " min")}
           </dd>
         </div>
         <div>
@@ -316,8 +327,19 @@ function Row({ item, i }: { item: Case; i: number }) {
           {t("防复发措施已逾期", "Corrective action overdue")}
         </p>
       )}
-      <div className={styles.box}>
+      <div
+        className={styles.box}
+        data-receipt={
+          item.received ? "received" : item.risk.length ? "risk" : "pending"
+        }
+      >
         <strong>
+          <CommercialIcon
+            name={
+              item.received ? "check" : item.risk.length ? "warning" : "clock"
+            }
+            size={16}
+          />
           {item.received
             ? t("销售已接收续约依据", "Sales handoff accepted")
             : item.reviewed
@@ -326,7 +348,13 @@ function Row({ item, i }: { item: Case; i: number }) {
                 ? t("本单续约前需核实", "Check before renewal")
                 : t("待负责人复核续约依据", "Awaiting lead review")}
         </strong>
-        <p>{item.risk.map((r) => risks[r][i]).join(" · ")}</p>
+        {item.risk.length > 0 && (
+          <ul className={styles.risks}>
+            {item.risk.map((r) => (
+              <li key={r}>{risks[r][i]}</li>
+            ))}
+          </ul>
+        )}
         <small>
           {t(
             "仅限所选工单。记录不能替代客户签署、续约决定或已核实的投资回报。",
@@ -334,6 +362,45 @@ function Row({ item, i }: { item: Case; i: number }) {
           )}
         </small>
       </div>
+    </>
+  );
+}
+
+function CaseHistory({ item, i }: { item: Case; i: number }) {
+  const t = local(i);
+  const [query, setQuery] = useState("");
+  const term = query.trim().toLowerCase();
+  const records = item.history.filter(
+    (e) =>
+      !term ||
+      [
+        actions[e.action][i],
+        e.by,
+        e.note,
+        stamp(e.at),
+        e.reference,
+        e.metric,
+        e.test,
+        e.countermeasure,
+        e.rollback_plan,
+      ].some((s) => s?.toLowerCase().includes(term)),
+  );
+  const search = useRef<HTMLInputElement>(null);
+  const historyList = useRef<HTMLOListElement>(null);
+  const evidence = [
+    item.history.some((e) => e.risk && e.rollback_plan) && t("回退方法", "Rollback plan"),
+    item.history.some((e) => e.action === "receipt") && t("验收凭据", "Acceptance receipt"),
+    item.history.some((e) => e.action === "value") && t("业务指标", "Outcome measures"),
+  ].filter(Boolean);
+  const timeline = [
+    item.events.some((e) => e.action === "respond") && t("首响", "First response"),
+    item.events.some((e) => e.action === "resolve") && t("复验", "Verification"),
+    item.events.some((e) => e.action === "verify") && t("关单", "Closure"),
+    item.events.some((e) => e.action === "reopen") && t("复开", "Reopening"),
+  ].filter(Boolean);
+
+  return (
+    <>
       {item.history.length > 0 && (
         <details
           open={["pending", "ready", "testing", "rollback_due"].includes(
@@ -346,9 +413,64 @@ function Row({ item, i }: { item: Case; i: number }) {
               "Change, acceptance and renewal records",
             )}{" "}
             · {item.history.length}
+            {evidence.length > 0 && (
+              <small className={styles.indexHint}>{evidence.join(" · ")}</small>
+            )}
           </summary>
-          <ol className={styles.history}>
-            {item.history.map((e) => (
+          <div className={styles.find}>
+            <input
+              type="search"
+              ref={search}
+              onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing) return;
+                if (event.key === "Escape" && query) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  setQuery("");
+                }
+                if (event.key === "Enter" && records.length) {
+                  event.preventDefault();
+                  historyList.current?.focus();
+                }
+              }}
+              aria-label={t("搜索本单记录", "Search case history")}
+              placeholder={t(
+                "按办理人、材料编号或记录内容筛选",
+                "Filter by author, reference or notes",
+              )}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <span role="status">
+              {records.length} / {item.history.length}
+            </span>
+            {query && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  search.current?.focus();
+                }}
+              >
+                {t("清除", "Clear")}
+              </button>
+            )}
+          </div>
+          {!records.length && (
+            <p>
+              {t(
+                "没有匹配的记录，请更换关键词。",
+                "No matches. Try a different term.",
+              )}
+            </p>
+          )}
+          <ol
+            className={styles.history}
+            ref={historyList}
+            tabIndex={records.length ? 0 : undefined}
+            aria-label={t("验收记录", "Acceptance records")}
+          >
+            {records.map((e) => (
               <Details key={e.at + e.action} e={e} i={i} />
             ))}
           </ol>
@@ -357,8 +479,18 @@ function Row({ item, i }: { item: Case; i: number }) {
       <details>
         <summary>
           {t("最近的正式工单状态", "Recent formal case events")}
+          {timeline.length > 0 && (
+            <small className={styles.indexHint}>{timeline.join(" · ")}</small>
+          )}
         </summary>
-        <ol className={styles.history}>
+        {!item.events.length && (
+          <p>{t("暂无状态记录。", "No recent case events.")}</p>
+        )}
+        <ol
+          className={styles.history}
+          tabIndex={item.events.length ? 0 : undefined}
+          aria-label={t("工单记录", "Case events")}
+        >
           {item.events.map((e, k) => (
             <li key={k}>
               {actions[e.action as Action]?.[i] ?? states[e.state][i]} ·{" "}
@@ -392,6 +524,12 @@ function Panel(p: TeamPanelProps) {
     auth.current = { onExpired, onForbidden };
   }, [onExpired, onForbidden]);
   const formTitle = useRef<HTMLHeadingElement>(null);
+  const actionBar = useRef<HTMLDivElement>(null);
+  const opening = useRef<HTMLButtonElement>(null);
+  const confirmation = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (saved) confirmation.current?.focus();
+  }, [saved]);
   const request = useCallback(
     async (body?: Record<string, unknown>, decision?: Action) => {
       if (document.hidden) return;
@@ -461,6 +599,13 @@ function Panel(p: TeamPanelProps) {
     };
   }, [request, release]);
   const row = data?.cases.find((x) => x.id === selection) ?? data?.cases[0];
+  const caseIndex = data && row ? data.cases.indexOf(row) : -1;
+  function switchCase(id: string) {
+    if (busy || action) return;
+    select(id);
+    done(undefined);
+    warn(0);
+  }
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!data || !action || busy || (!row && action !== "open")) return;
@@ -515,16 +660,20 @@ function Panel(p: TeamPanelProps) {
     <article className={styles.panel} aria-busy={busy}>
       <div className={styles.line}>
         <h2>{t("验收与服务", "Acceptance & service")}</h2>
+        {data && (
+          <small className={styles.clock}>
+            <CommercialIcon name="clock" size={15} />
+            {t("服务端快照", "Server snapshot")} · {stamp(data.observed_at)}
+          </small>
+        )}
         <button type="button" disabled={locked} onClick={() => void request()}>
+          <AppIcon name="refresh" width={15} height={15} aria-hidden="true" />
           {busy ? t("正在核对…", "Checking…") : t("刷新", "Refresh")}
         </button>
       </div>
       {data && (
         <>
-          <small>
-            {t("服务端快照", "Server snapshot")} · {stamp(data.observed_at)}
-          </small>
-          <div className={styles.line}>
+          <div className={styles.references}>
             <strong>
               {data.reference || t("未提报", "No proposal")}
               {data.release_revision && " · v" + data.release_revision}
@@ -558,7 +707,7 @@ function Panel(p: TeamPanelProps) {
               </ul>
             </div>
           )}
-          <div className={styles.tools}>
+          <div className={styles.tools + " " + styles.links}>
             {nav.modern && (
               <>
                 <button
@@ -590,6 +739,7 @@ function Panel(p: TeamPanelProps) {
               <button
                 type="button"
                 className="primary"
+                ref={opening}
                 disabled={locked}
                 onClick={() => edit("open")}
               >
@@ -599,36 +749,69 @@ function Panel(p: TeamPanelProps) {
           </div>
           {row && (
             <>
-              <label>
-                {t(
-                  "同合同可见工单，紧急在前",
-                  "Visible contract cases, least time first",
-                )}{" "}
-                · {data.cases.length}
-                <select
-                  value={row.id}
-                  disabled={locked}
-                  onChange={(e) => {
-                    select(e.target.value);
-                    done(undefined);
-                    warn(0);
-                  }}
-                >
-                  {data.cases.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {states[c.state][i]} · {c.title} · {c.id.slice(0, 8)}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <div className={styles.switcher}>
+                {data.cases.length === 1 ? (
+                  <small className={styles.caseRef}>
+                    <CommercialIcon name="ticket" size={16} />
+                    {t("合同工单", "Contract case")} · {row.id.slice(0, 8)}
+                  </small>
+                ) : (
+                  <label>
+                    {t(
+                      "同合同工单 · 紧急在前",
+                      "Contract cases · most urgent first",
+                    )}{" "}
+                    · {caseIndex + 1} / {data.cases.length}
+                    <select
+                      value={row.id}
+                      disabled={locked}
+                      onChange={(e) => switchCase(e.target.value)}
+                    >
+                      {data.cases.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {states[c.state][i]} · {c.title} · {c.id.slice(0, 8)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {data.cases.length > 1 && (
+                  <div
+                    className={styles.tools}
+                    role="group"
+                    aria-label={t("切换工单", "Switch case")}
+                  >
+                    <button
+                      type="button"
+                      disabled={locked || caseIndex === 0}
+                      onClick={() => switchCase(data.cases[caseIndex - 1].id)}
+                    >
+                      {t("上一单", "Previous case")}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={locked || caseIndex + 1 >= data.cases.length}
+                      onClick={() => switchCase(data.cases[caseIndex + 1].id)}
+                    >
+                      {t("下一单", "Next case")}
+                    </button>
+                  </div>
+                )}
+              </div>
               {action !== "open" && (
                 <>
-                  <Row item={row} i={i} />
-                  {!action && (
-                    <div className={styles.tools}>
+                  <Row key={row.id} item={row} i={i} />
+                  {!action && row.actions.length > 0 && (
+                    <div
+                      className={styles.tools}
+                      ref={actionBar}
+                      aria-label={t("办理操作", "Case actions")}
+                      role="group"
+                    >
                       {row.actions.map((a) => (
                         <button
                           key={a}
+                          data-command={a}
                           disabled={busy}
                           type="button"
                           onClick={() => edit(a)}
@@ -684,8 +867,25 @@ function Panel(p: TeamPanelProps) {
                   type="button"
                   disabled={busy}
                   onClick={() => {
+                    if (
+                      dirty &&
+                      !window.confirm(
+                        t("放弃尚未登记的修改？", "Discard unsaved edits?"),
+                      )
+                    )
+                      return;
+                    const previousAction = action;
                     choose(undefined);
                     change(false);
+                    requestAnimationFrame(() => {
+                      const trigger =
+                        previousAction === "open"
+                          ? opening.current
+                          : actionBar.current?.querySelector<HTMLButtonElement>(
+                              '[data-command="' + previousAction + '"]',
+                            );
+                      trigger?.focus();
+                    });
                     release();
                     warn(0);
                   }}
@@ -706,9 +906,12 @@ function Panel(p: TeamPanelProps) {
         </p>
       )}
       {saved && (
-        <p role="status">
+        <p role="status" tabIndex={-1} ref={confirmation}>
           {actions[saved][i]} · {t("已登记", "Recorded")}
         </p>
+      )}
+      {row && action !== "open" && (
+        <CaseHistory key={row.id} item={row} i={i} />
       )}
     </article>
   );

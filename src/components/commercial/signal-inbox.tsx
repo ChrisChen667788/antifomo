@@ -13,6 +13,7 @@ import {
   RadarApi,
 } from "@/lib/api/commercial-radar";
 import { IntelligenceSignal } from "@/lib/api/intelligence";
+import { moveButton } from "./radar-navigation";
 import { CommercialIcon } from "./icons";
 import { EvidenceReader } from "./evidence-reader";
 import "./signal-inbox.css";
@@ -72,7 +73,7 @@ export function SignalInbox(props: Props) {
   }
   return (
     <div className="space-y-4">
-      <nav aria-label="机会筛选" className="af-record-views">
+      <nav aria-label="机会筛选" className="af-record-views" onKeyDown={(e)=>moveButton(e,"horizontal")}>
         {Object.entries(views).map(([key, label]) => (
           <button
             key={key}
@@ -168,7 +169,7 @@ function FilteredInbox({
             <p className="af-record-empty">当前筛选下没有可见机会。</p>
           )}
           {!!rows.length && (
-            <table ref={list} className="af-record-table" aria-label="机会记录">
+            <table ref={list} className="af-record-table" aria-label="机会记录" onKeyDown={(e)=>moveButton(e,"vertical")}>
               <thead>
                 <tr>
                   <th scope="col">公告名称</th>

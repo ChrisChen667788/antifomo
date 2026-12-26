@@ -6,6 +6,9 @@ import {
   useState,
   type FormEvent,
 } from "react";
+import styles from "./r21-work.module.css";
+import { useFollowupEditor } from "./use-followup-editor";
+import { CommercialIcon } from "./icons";
 import { StageReview } from "./r21-stage";
 import { commercialRequest, CommercialApiError } from "@/lib/api/commercial";
 import {
@@ -150,7 +153,7 @@ export function Intake(p: Base & Saved) {
     }
   }
   return (
-    <article>
+    <article className={styles.intake}>
       <h2>{t("从已核实的情报新建", "Start from a source")}</h2>
       {error}
       {signals.length === 0 && !busy && (
@@ -198,11 +201,27 @@ export function Intake(p: Base & Saved) {
         </div>
         <label>
           {t("跟进原因", "Reason for pursuing")}
-          <textarea name="why" required maxLength={2000} />
+          <textarea
+            name="why"
+            required
+            maxLength={2000}
+            placeholder={t(
+              "写明客户需求和支持判断的原文",
+              "Describe the need and cite the supporting text",
+            )}
+          />
         </label>
         <label>
           {t("下一步", "Next action")}
-          <input name="action" required maxLength={2000} />
+          <input
+            name="action"
+            required
+            maxLength={2000}
+            placeholder={t(
+              "下一次与谁确认什么",
+              "Who will you contact and what will you confirm?",
+            )}
+          />
         </label>
         {!account && (
           <p className="r21-muted">
@@ -223,16 +242,43 @@ function time(iso: string | null, zone: Zone) {
   const date = clocks(iso, zone)?.remote;
   return date ? [date.day, date.clock, date.offset].join(" ") : "—";
 }
-export function OpportunityWork(
-  p: TeamPanelProps & Saved & { zone: Zone; next: (tool: string) => void },
-) {
-  const { lang, opportunity: o, token } = p,
-    t = values(lang),
-    { run, busy, error } = useTask(p);
-  const [draft, set] = useState(o.next_action),
-    [saved, confirm] = useState(false);
+type FollowupProps = TeamPanelProps &
+  Saved & { zone: Zone; next: (tool: string) => void };
+export function OpportunityWork(p: FollowupProps) {
+  return (
+    <FollowupEditor
+      key={JSON.stringify([
+        p.userId,
+        p.space.space_id,
+        p.space.role,
+        p.opportunity.id,
+      ])}
+      {...p}
+    />
+  );
+}
+function FollowupEditor(p: FollowupProps) {
+  const { lang, token } = p,
+    t = values(lang);
+  const {
+    row: o,
+    hidden,
+    check,
+    edit,
+    review,
+    save,
+    choose,
+    needsReview,
+    field,
+    canSave,
+    status,
+    writable,
+    draft: pending,
+    text: draft,
+  } = useFollowupEditor(p);
+  const saved = status === "saved";
+  const busy = status === "saving";
   const [members, roster] = useState<Record<string, string>>({});
-  useWorkspaceUnsaved(draft !== o.next_action);
   useEffect(() => {
     let active = true;
     void businessApi
@@ -246,21 +292,52 @@ export function OpportunityWork(
       active = false;
     };
   }, [p.space.space_id, token]);
-  const writable =
-    o.stage !== "won" &&
-    o.stage !== "lost" &&
-    p.space.role !== "viewer" &&
-    (o.owner_id === p.userId || p.space.role !== "reviewer");
+  if (hidden)
+    return (
+      <article className={styles.followup}>
+        <h2>{t("当前跟进", "Follow-up")}</h2>
+        {status === "offline" ? (
+          <>
+            <p role="alert">
+              {t(
+                "暂时无法核对权限或最新版本。草稿已隐藏，请重试核对，无需重复提交。",
+                "Could not verify access or the latest version. Your draft is hidden. Check again before submitting.",
+              )}
+            </p>
+            <button type="button" onClick={check}>
+              {t("重试核对", "Retry check")}
+            </button>
+          </>
+        ) : status === "denied" ? (
+          <p role="alert">
+            {t(
+              "权限已变化，跟进草稿已清空，请刷新权限。",
+              "Access changed. Draft cleared. Refresh permissions.",
+            )}
+          </p>
+        ) : (
+          <p role="status">
+            {t(
+              "正在核对权限与跟进版本…",
+              "Checking access and the latest version…",
+            )}
+          </p>
+        )}
+      </article>
+    );
   return (
     <>
-      <article>
+      <article className={styles.followup}>
         <div className="r21-line">
           <h2>{t("当前跟进", "Follow-up")}</h2>
           <span className="r21-muted">v{o.revision}</span>
         </div>
-        <div className="r21-grid">
+        <div className={styles.meta}>
           <p>
-            {t("商机负责人", "Owner")}
+            <span>
+              <CommercialIcon name="people" size={16} />
+              {t("商机负责人", "Owner")}
+            </span>
             <b>
               {members[o.owner_id] ??
                 (o.owner_id === p.userId
@@ -269,59 +346,165 @@ export function OpportunityWork(
             </b>
           </p>
           <p>
-            {t("跟进时间", "Follow up by")}
+            <span>
+              <CommercialIcon name="clock" size={16} />
+              {t("跟进时间", "Follow up by")}
+            </span>
             <b>{time(o.deadline, p.zone)}</b>
           </p>
         </div>
-        {writable ? (
+        {writable && needsReview && pending ? (
+          <div
+            className={styles.review}
+            data-followup-review=""
+            ref={review}
+            tabIndex={-1}
+            role="group"
+            aria-label={t("核对跟进草稿", "Compare follow-up draft")}
+          >
+            <h3 role="status">
+              {pending.revision !== o.revision
+                ? t(
+                    "跟进版本已变化，确认后再继续",
+                    "The project changed. Check both versions.",
+                  )
+                : t("此标签页有未保存的跟进", "Unsaved follow-up in this tab")}
+            </h3>
+            <dl>
+              <div>
+                <dt>
+                  {t("项目当前内容", "Current project")} · v{o.revision}
+                </dt>
+                <dd>{o.next_action}</dd>
+              </div>
+              <div>
+                <dt>
+                  {t("我的草稿", "My draft")} · v{pending.revision}
+                </dt>
+                <dd>
+                  {pending.text.trim()
+                    ? pending.text
+                    : t("（内容已清空）", "(Cleared)")}
+                </dd>
+              </div>
+            </dl>
+            <p>
+              {t(
+                "继续编辑会保留草稿，只有再次保存才会更新项目。",
+                "Continue to keep your draft. Only saving again updates the project.",
+              )}
+            </p>
+            <div className={styles.choice}>
+              <button
+                type="button"
+                className="primary"
+                onClick={() => choose(true)}
+              >
+                {t("继续编辑我的草稿", "Continue with my draft")}
+              </button>
+              <button type="button" onClick={() => choose(false)}>
+                {t("放弃草稿", "Discard draft")}
+              </button>
+              <button type="button" onClick={check}>
+                {t("核对版本", "Check version")}
+              </button>
+            </div>
+          </div>
+        ) : writable ? (
           <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              const result = await run(() =>
-                businessApi.updateOpportunity(token, o.id, {
-                  expected_revision: o.revision,
-                  next_action: draft.trim(),
-                }),
-              );
-              if (result) {
-                p.saved(result);
-                set(result.next_action);
-                confirm(true);
-              }
+            onSubmit={(event) => {
+              event.preventDefault();
+              void save();
             }}
           >
             <label>
               {t("下一步", "Next action")}
               <textarea
+                ref={field}
+                onKeyDown={(e) => {
+                  if (
+                    e.key !== "Enter" ||
+                    e.nativeEvent.isComposing ||
+                    e.altKey ||
+                    e.shiftKey ||
+                    (!e.ctrlKey && !e.metaKey)
+                  )
+                    return;
+                  e.preventDefault();
+                  if (canSave) e.currentTarget.form?.requestSubmit();
+                }}
+                aria-keyshortcuts="Control+Enter Meta+Enter"
                 disabled={busy}
                 required
                 value={draft}
                 maxLength={2000}
-                onChange={(e) => {
-                  set(e.target.value);
-                  confirm(false);
-                }}
+                onChange={(e) => edit(e.target.value)}
               />
             </label>
-            <div className="r21-line">
-              <button
-                disabled={
-                  busy || !draft.trim() || draft.trim() === o.next_action
-                }
-                className="primary"
-              >
-                {t("保存下一步", "Save next action")}
-              </button>
-              {saved && <span role="status">{t("已保存", "Saved")}</span>}
+            <div className={styles.save}>
+              <span role="status" data-dirty={draft !== o.next_action}>
+                {busy
+                  ? t("正在保存…", "Saving…")
+                  : status === "matched"
+                    ? t("已与项目内容一致", "Matches current project")
+                    : saved
+                      ? t("已保存", "Saved")
+                      : !draft.trim()
+                        ? t("请填写下一步", "Enter a next action")
+                        : draft !== o.next_action
+                          ? t("尚未保存", "Not saved")
+                          : t("与已保存内容一致", "Up to date")}
+              </span>
+              <span className={styles.count}>{draft.length} / 2000</span>
+              <div>
+                {pending && (
+                  <button type="button" disabled={busy} onClick={check}>
+                    {t("核对版本", "Check version")}
+                  </button>
+                )}
+                {draft !== o.next_action && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      edit(o.next_action);
+                      field.current?.focus();
+                    }}
+                  >
+                    {t("还原", "Reset")}
+                  </button>
+                )}
+                <button
+                  disabled={!canSave}
+                  className="primary"
+                  type="submit"
+                  title={t(
+                    "保存下一步（Ctrl 或 ⌘ + Enter）",
+                    "Save next action (Ctrl or ⌘ + Enter)",
+                  )}
+                >
+                  {t("保存下一步", "Save next action")}
+                </button>
+              </div>
             </div>
-            {error}
+            {pending && (
+              <small className={styles.retention}>
+                {t(
+                  "草稿仅在此标签页暂存。离开跟进页或切到后台后保留 30 分钟，刷新、退出或切换工作空间会清除。",
+                  "Drafts stay in this tab for 30 minutes after leaving or switching tabs. Reloading, signing out or switching workspaces clears them.",
+                )}
+              </small>
+            )}
+            {status === "invalid" && (
+              <p role="alert">{failureText(lang, 422)}</p>
+            )}
           </form>
         ) : (
           <p>{o.next_action}</p>
         )}
       </article>
       <h2>{t("协同顺序", "Project guide")}</h2>
-      <div className="r21-grid r21-guides">
+      <div className={"r21-grid r21-guides " + styles.guides}>
         {[
           [
             "source",
@@ -351,10 +534,15 @@ export function OpportunityWork(
             "验证经验适用条件并记录结果。",
             "Check the conditions and record the outcome.",
           ],
-        ].map(([to, zh, en, a, b]) => (
+        ].map(([to, zh, en, a, b], index) => (
           <button key={to} onClick={() => p.next(to)}>
+            <CommercialIcon
+              name={(["review", "people", "quality", "memory"] as const)[index]}
+              size={18}
+            />
             <strong>{t(zh, en)}</strong>
             <span>{t(a, b)}</span>
+            <CommercialIcon name="chevron" size={16} />
           </button>
         ))}
       </div>
@@ -405,7 +593,7 @@ export function SourceReview(p: TeamPanelProps & Saved) {
   }, [run, token, opportunity]);
   return (
     <>
-      <article>
+      <article className={styles.evidence}>
         <h2>{t("原始依据", "Source evidence")}</h2>
         {error}
         {source && (
@@ -643,7 +831,7 @@ export function Transfer(p: TeamPanelProps & { zone: Zone }) {
     }
   }
   return (
-    <article>
+    <article className={styles.transfer}>
       <h2>{t("内部交接", "Internal handoff")}</h2>
       <div className="r21-grid">
         <label>
@@ -697,7 +885,9 @@ export function Transfer(p: TeamPanelProps & { zone: Zone }) {
         />
         {t("使用内部邮件格式", "Include internal email template")}
       </label>
-      <pre>{preview}</pre>
+      <pre tabIndex={0} aria-label={t("交接内容预览", "Handoff preview")}>
+        {preview}
+      </pre>
       <p className="r21-muted">
         {t(
           "复制前重新核对来源。只在相应项目的获准会话内转交。",

@@ -1,10 +1,23 @@
 "use client";
+import { CommercialIcon } from "./icons";
+import {
+  AdminReadState,
+  AdminEmpty,
+  AdminJump,
+  AdminPanel,
+} from "./admin-sections";
+import sections from "./admin-navigation.module.css";
+import css from "./admin-sections.module.css";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CommercialSpace, commercialRequest } from "@/lib/api/commercial";
 import { businessApi, Opportunity } from "@/lib/api/commercial-business";
 import { ProjectForm } from "./project-form";
-import {QualityCitationReview, type CitationReviewHint, type ReviewLocation} from "./quality-citation-review";
+import {
+  QualityCitationReview,
+  type CitationReviewHint,
+  type ReviewLocation,
+} from "./quality-citation-review";
 import {
   AuthBoundary,
   useCommercialAction,
@@ -16,7 +29,6 @@ import {
   Field,
   fieldClass,
   Notice,
-  Panel,
   secondaryClass,
 } from "./ui";
 
@@ -61,7 +73,10 @@ type Obj = Record<string, string>;
 type Ref = { text: string; start: number; end: number; page: number | null };
 type Comparison = {
   id: string;
-  outputs: Record<string, { text: string; references: Ref[]; review_hint?: CitationReviewHint }>;
+  outputs: Record<
+    string,
+    { text: string; references: Ref[]; review_hint?: CitationReviewHint }
+  >;
   methods: Record<string, string> | null;
   ratings: number;
   can_rate: boolean;
@@ -134,7 +149,9 @@ type Board = {
     unknown_target: number;
     reopened: number;
     first_response_denominator: number;
-    duplicate_candidates?:number;handoff_denominator?:number;handoff_p95_seconds?:number|null;
+    duplicate_candidates?: number;
+    handoff_denominator?: number;
+    handoff_p95_seconds?: number | null;
     first_response_p95_minutes: number | null;
   };
   protocol_reference?: {
@@ -185,6 +202,7 @@ export function QualityPanel(props: Props) {
   const { space, token } = props;
   const root =
     "/api/commercial/spaces/" + encodeURIComponent(space.space_id) + "/quality";
+  const [displayedDays, setDisplayedDays] = useState(0);
   const [board, setBoard] = useState<Board | null>(null);
   const [projects, setProjects] = useState<Opportunity[]>([]);
   const [days, setDays] = useState(90);
@@ -193,43 +211,62 @@ export function QualityPanel(props: Props) {
     useCommercialAction(props);
   const idem = useIdempotency();
   async function openContext(revision: string, row: ReviewLocation) {
-    const result=await perform(()=>commercialRequest<{revision_id:string;raw_text:string;spans:{char_start:number;char_end:number}[]}>(
-      "/api/intelligence/evidence/"+encodeURIComponent(revision),token));
-    if(!result||result.value.revision_id!==revision)return null;
-    if(!result.value.spans.some(s=>s.char_start<=row.start && row.end<=s.char_end))return null;
-    // Offsets index Unicode characters in the server's original, including non-BMP characters.
-    return Array.from(result.value.raw_text).slice(Math.max(0,row.start-110),row.end+160).join("");
-  }
-  const refresh = useCallback(async () => {
     const result = await perform(() =>
-      commercialRequest<Board>(root + "?window_days=" + days, token),
+      commercialRequest<{
+        revision_id: string;
+        raw_text: string;
+        spans: { char_start: number; char_end: number }[];
+      }>("/api/intelligence/evidence/" + encodeURIComponent(revision), token),
     );
-    if (result) setBoard(result.value);
-  }, [root, token, days, perform]);
-  useEffect(() => {
-    let current = true;
-    void perform(() =>
+    if (!result || result.value.revision_id !== revision) return null;
+    if (
+      !result.value.spans.some(
+        (s) => s.char_start <= row.start && row.end <= s.char_end,
+      )
+    )
+      return null;
+    // Offsets index Unicode characters in the server's original, including non-BMP characters.
+    return Array.from(result.value.raw_text)
+      .slice(Math.max(0, row.start - 110), row.end + 160)
+      .join("");
+  }
+  // Keep the report period tied to the data that was actually returned.
+  // A delayed response from an older window must not replace the current one.
+  const readSequence = useRef(0);
+  const invalidate = useCallback(() => {
+    readSequence.current += 1;
+  }, []);
+  const refresh = useCallback(async () => {
+    const requestId = ++readSequence.current;
+    const result = await perform(() =>
       Promise.all([
         commercialRequest<Board>(root + "?window_days=" + days, token),
         businessApi.opportunities(token, space.space_id),
       ]),
-    ).then((result) => {
-      if (result && current) {
-        setBoard(result.value[0]);
-        setProjects(result.value[1]);
-      }
+    );
+    if (result && requestId === readSequence.current) {
+      setBoard(result.value[0]);
+      setProjects(result.value[1]);
+      setDisplayedDays(days);
+    }
+  }, [root, token, days, perform, space.space_id]);
+  useEffect(() => {
+    let active = true;
+    queueMicrotask(() => {
+      if (active) void refresh();
     });
     return () => {
-      current = false;
+      active = false;
+      invalidate();
     };
-  }, [root, token, space.space_id, days, perform]);
+  }, [refresh, invalidate]);
   useEffect(() => {
     const onFocus = () => {
-      void refresh();
+      if (!busy) void refresh();
     };
     window.addEventListener("focus", onFocus);
     return () => window.removeEventListener("focus", onFocus);
-  }, [refresh]);
+  }, [busy, refresh]);
   async function post(path: string, data: Record<string, unknown>) {
     const result = await perform(() =>
       commercialRequest<{ id: string }>(root + path, token, {
@@ -263,12 +300,26 @@ export function QualityPanel(props: Props) {
     });
   }
   return (
-    <div className="space-y-4">
-      <Panel title="质量与运行成本">
-        <div className="flex flex-wrap items-end gap-3">
+    <div className="space-y-4" data-admin-page="quality">
+      <AdminJump
+        compact
+        label="看板分区"
+        items={[
+          ["overview", "质量总览"],
+          ["policy", "门槛配置", !!board && space.role === "owner"],
+          ["samples", "任务样本", !!board],
+          ["results", "岗位统计", !!board],
+          ["service", "工单时效", !!board?.service],
+          ["memory", "离线对照", !!board?.protocol_reference],
+          ["runs", "运行与来源", !!board],
+        ]}
+      />
+      <AdminPanel part="overview" title="质量与运行成本">
+        <div className={sections.period}>
           <Field label="统计窗口">
             <select
               className={fieldClass}
+              disabled={busy}
               value={days}
               onChange={(e) => setDays(Number(e.target.value))}
             >
@@ -282,23 +333,54 @@ export function QualityPanel(props: Props) {
             disabled={busy}
             onClick={() => void refresh()}
           >
+            <CommercialIcon name="refresh" size={15} />
             刷新看板
           </button>
         </div>
-        <Notice error={error} message={message} />
+        {board ? (
+          <Notice error={error} message={message} />
+        ) : (
+          <AdminReadState subject="质量看板" error={error} />
+        )}
+        {board && days !== displayedDays && (
+          <p role="status" className={sections.stale}>
+            <CommercialIcon name={busy ? "clock" : "warning"} size={16} />
+            {busy ? "正在读取" : "未能载入"}最近 {days}{" "}
+            天的记录，以下指标仍为最近 {displayedDays} 天。
+          </p>
+        )}
         {board && (
-          <div className="mt-3 space-y-2">
-            <p>
-              {policy?.data.release ?? "尚未登记版本"} ·{" "}
-              {
+          <div className={sections.status}>
+            <div className={css.stage}>
+              <strong>{policy?.data.release ?? "尚未登记版本"}</strong>
+              <strong data-gate={board.gates.status}>
+                <CommercialIcon
+                  name={
+                    board.gates.status === "blocked"
+                      ? "warning"
+                      : board.gates.status === "observed"
+                        ? "outcomes"
+                        : "clock"
+                  }
+                  size={15}
+                />
                 {
-                  blocked: "触发阻断",
-                  insufficient: "待补测",
-                  observed: "已有观测",
-                }[board.gates.status]
-              }{" "}
-              · {board.samples.length} 条可读样本
-            </p>
+                  {
+                    blocked: "触发阻断",
+                    insufficient: "待补测",
+                    observed: "已有观测",
+                  }[board.gates.status]
+                }
+              </strong>
+              <span>{board.samples.length} 条可读样本</span>
+              <span>
+                候选引用命中：
+                {board.gates.citation_fraction === null
+                  ? "待测"
+                  : Math.round(board.gates.citation_fraction * 100) + "%"}
+                （{board.gates.citation_denominator} 组）
+              </span>
+            </div>
             {!!board.gates.reasons.length && (
               <p role="alert">
                 {board.gates.reasons.map((k) => errors[k] ?? k).join("、")}
@@ -310,18 +392,11 @@ export function QualityPanel(props: Props) {
                 {board.gates.missing.map((k) => errors[k] ?? k).join("、")}
               </p>
             )}
-            <p>
-              候选引用命中：
-              {board.gates.citation_fraction === null
-                ? "待测"
-                : Math.round(board.gates.citation_fraction * 100) + "%"}
-              （{board.gates.citation_denominator} 组）
-            </p>
           </div>
         )}
-      </Panel>
-      {space.role === "owner" && (
-        <Panel title="发布条件">
+      </AdminPanel>
+      {board && space.role === "owner" && (
+        <AdminPanel part="policy" title="发布条件">
           <details open={!policy}>
             <summary>登记门槛与候选流程</summary>
             <ProjectForm
@@ -390,9 +465,11 @@ export function QualityPanel(props: Props) {
                   min_citation_fraction: Number(f.citation) / 100,
                   max_cost_minor: Number(f.cost),
                   candidate_enabled: f.enabled !== "no",
-                  paused_candidate: ["ranked", "grounded_draft", "field_checked"].includes(
-                    f.enabled,
-                  )
+                  paused_candidate: [
+                    "ranked",
+                    "grounded_draft",
+                    "field_checked",
+                  ].includes(f.enabled)
                     ? f.enabled
                     : null,
                   reason: f.reason,
@@ -400,281 +477,313 @@ export function QualityPanel(props: Props) {
               }
             />
           </details>
-        </Panel>
+        </AdminPanel>
       )}
-      <Panel title="岗位任务样本">
-        {canEdit(space.role) && policy && (
-          <details>
-            <summary>登记一条任务</summary>
-            <ProjectForm
-              busy={busy}
-              submit="登记样本"
-              fields={[
-                {
-                  key: "opportunity_id",
-                  label: "关联商机",
-                  required: true,
-                  options: projects.map((v) => [v.id, v.title]),
-                },
-                {
-                  key: "role",
-                  label: "岗位任务",
-                  required: true,
-                  options: Object.entries(roles),
-                },
-                {
-                  key: "question",
-                  label: "待完成的问题",
-                  kind: "textarea",
-                  required: true,
-                },
-                { key: "baseline_tool", label: "原流程或工具", required: true },
-                {
-                  key: "authorization_ref",
-                  label: "数据使用依据",
-                  required: true,
-                },
-                {
-                  key: "evidence_quote",
-                  label: "原文答案（无答案留空）",
-                  kind: "textarea",
-                },
-                {
-                  key: "difficulty",
-                  label: "难度",
-                  required: true,
-                  options: [
-                    ["routine", "常规"],
-                    ["complex", "复杂"],
-                    ["insufficient", "资料不足"],
-                  ],
-                },
-                {
-                  key: "provenance",
-                  label: "样本来源",
-                  required: true,
-                  options: Object.entries(origin),
-                },
-              ]}
-              send={(f) =>
-                post("/samples", { ...f, answerable: !!f.evidence_quote })
-              }
-            />
-          </details>
-        )}
-        <Field label="查看任务">
-          <select
-            className={fieldClass}
-            value={selected}
-            onChange={(e) => setSelected(e.target.value)}
-          >
-            <option value="">选择已登记样本</option>
-            {board?.samples.map((s) => (
-              <option value={s.id} key={s.id}>
-                {roles[s.data.role]} · {s.data.question}
-              </option>
-            ))}
-          </select>
-        </Field>
-        {sample && (
-          <section className="mt-3 space-y-2" key={sample.id}>
-            <p>
-              {origin[sample.data.provenance]} ·{" "}
-              {sample.data.split === "holdout" ? "留出客户组" : "开发客户组"} ·{" "}
-              {sample.data.release} · 原流程：{sample.data.baseline_tool}
-            </p>
-            <p className="break-all">来源修订 {sample.data.source_revision}</p>
-            {sample.data.observations.map((o, i) => (
-              <p key={i}>
-                {o.workflow === "baseline" ? "原流程" : "辅助流程"} ·{" "}
-                {outcomes[o.outcome]} · {o.duration_seconds} 秒 {o.reason}
-              </p>
-            ))}
-            {canReview(space.role) && (
-              <>
-                <details>
-                  <summary>记录一次实际办理</summary>
-                  <ProjectForm
-                    busy={busy}
-                    submit="保存办理记录"
-                    send={observe}
-                    fields={[
-                      {
-                        key: "workflow",
-                        label: "办理方式",
-                        required: true,
-                        options: [
-                          ["baseline", "原流程"],
-                          ["assisted", "辅助流程"],
-                        ],
-                      },
-                      {
-                        key: "started_at",
-                        label: "开始时间",
-                        required: true,
-                        kind: "datetime-local",
-                      },
-                      {
-                        key: "ended_at",
-                        label: "结束时间",
-                        required: true,
-                        kind: "datetime-local",
-                      },
-                      {
-                        key: "outcome",
-                        label: "结果",
-                        required: true,
-                        options: Object.entries(outcomes),
-                      },
-                      {
-                        key: "revisions",
-                        label: "人工修订次数",
-                        kind: "number",
-                        min: 0,
-                        required: true,
-                        initial: "0",
-                      },
-                      {
-                        key: "business_error",
-                        label: "业务错误",
-                        required: true,
-                        initial: "none",
-                        options: [
-                          ["none", "无"],
-                          ["privacy", "越权"],
-                          ["hard_qualification", "硬资质误判"],
-                          ["deadline", "错截止"],
-                          ["expired", "引用或提示已过期"],
-                          ["missed_reminder", "漏提醒"],
-                          ["other", "其他"],
-                        ],
-                      },
-                      { key: "reason", label: "未完成、排除或例外原因" },
-                      {
-                        key: "model_cost_minor",
-                        label: "模型成本（未知留空）",
-                        kind: "number",
-                        min: 0,
-                      },
-                      {
-                        key: "human_cost_minor",
-                        label: "人工成本（未知留空）",
-                        kind: "number",
-                        min: 0,
-                      },
-                    ]}
-                  />
-                </details>
-                {policy?.data.candidate_enabled && (
-                  <ProjectForm
-                    busy={busy}
-                    submit="生成盲评对照"
-                    fields={[
-                      {
-                        key: "candidate",
-                        label: "对照模块",
-                        required: true,
-                        initial:
-                          policy.data.paused_candidate === "ranked"
-                            ? "grounded_draft"
-                            : "ranked",
-                        options: [
-                          ["ranked", "检索排序，与原文顺序对比"],
-                          ["field_checked", "字段证据校验（试验），与当前检索对比"],
-                          [
-                            "grounded_draft",
-                            "据原文整理答复，与同一检索结果对比",
-                          ],
-                        ].filter(
-                          ([value]) => value !== policy.data.paused_candidate,
-                        ) as [string, string][],
-                      },
-                      {
-                        key: "limit",
-                        label: "双方引用上限",
-                        kind: "number",
-                        min: 1,
-                        max: 5,
-                        initial: "2",
-                        required: true,
-                      },
-                    ]}
-                    send={(f) =>
-                      post("/samples/" + sample.id + "/replay", {
-                        expected_revision: sample.revision,
-                        candidate: f.candidate,
-                        baseline:
-                          f.candidate === "ranked"
-                            ? "source_order"
-                            : "ranked",
-                        reference_limit: Number(f.limit),
-                      })
-                    }
-                  />
-                )}
-              </>
-            )}
-            {sample.data.comparisons.map((c) => (
-              <details key={c.id}>
-                <summary>
-                  对照 {c.id.slice(0, 8)} · {c.ratings} 份评审
-                </summary>
-                {Object.entries(c.outputs).map(([key, value]) => (
-                  <section key={key} className="my-2">
-                    <strong>
-                      答复 {key} {c.methods ? methods[c.methods[key]] : ""}
-                    </strong>
-                    <p>{value.text}</p>
-                    <QualityCitationReview
-                      key={token + sample.data.source_revision + key}
-                      references={value.references}
-                      hint={value.review_hint}
-                      open={(row) => openContext(sample.data.source_revision, row)}
-                    />
-                  </section>
+      {board && (
+        <AdminPanel part="samples" title="岗位任务样本">
+          {canEdit(space.role) && policy && (
+            <details>
+              <summary>登记一条任务</summary>
+              <ProjectForm
+                busy={busy}
+                submit="登记样本"
+                fields={[
+                  {
+                    key: "opportunity_id",
+                    label: "关联商机",
+                    required: true,
+                    options: projects.map((v) => [v.id, v.title]),
+                  },
+                  {
+                    key: "role",
+                    label: "岗位任务",
+                    required: true,
+                    options: Object.entries(roles),
+                  },
+                  {
+                    key: "question",
+                    label: "待完成的问题",
+                    kind: "textarea",
+                    required: true,
+                  },
+                  {
+                    key: "baseline_tool",
+                    label: "原流程或工具",
+                    required: true,
+                  },
+                  {
+                    key: "authorization_ref",
+                    label: "数据使用依据",
+                    required: true,
+                  },
+                  {
+                    key: "evidence_quote",
+                    label: "原文答案（无答案留空）",
+                    kind: "textarea",
+                  },
+                  {
+                    key: "difficulty",
+                    label: "难度",
+                    required: true,
+                    options: [
+                      ["routine", "常规"],
+                      ["complex", "复杂"],
+                      ["insufficient", "资料不足"],
+                    ],
+                  },
+                  {
+                    key: "provenance",
+                    label: "样本来源",
+                    required: true,
+                    options: Object.entries(origin),
+                  },
+                ]}
+                send={(f) =>
+                  post("/samples", { ...f, answerable: !!f.evidence_quote })
+                }
+              />
+            </details>
+          )}
+          {!board.samples.length ? (
+            <AdminEmpty title="还没有可查看的任务样本。" icon="review">
+              {policy
+                ? canEdit(space.role)
+                  ? "请先登记一条任务，再选择样本开展复核。"
+                  : "空间成员登记任务后，可在此核对样本。"
+                : "请先由空间负责人登记发布条件。"}
+            </AdminEmpty>
+          ) : (
+            <Field label="查看任务">
+              <select
+                className={fieldClass}
+                value={selected}
+                onChange={(e) => setSelected(e.target.value)}
+              >
+                <option value="">选择已登记样本</option>
+                {board?.samples.map((s) => (
+                  <option value={s.id} key={s.id}>
+                    {roles[s.data.role]} · {s.data.question}
+                  </option>
                 ))}
-                {c.disagreement !== null && (
-                  <p>{c.disagreement ? "独立意见存在分歧" : "独立意见一致"}</p>
-                )}
-                {c.can_rate && canReview(space.role) && (
-                  <ProjectForm
-                    busy={busy}
-                    submit="提交独立评审"
-                    fields={[
-                      {
-                        key: "preferred",
-                        label: "选择",
-                        required: true,
-                        options: [
-                          ["A", "答复 A"],
-                          ["B", "答复 B"],
-                          ["tie", "相当"],
-                          ["neither", "均不适用"],
-                        ],
-                      },
-                      { key: "reason", label: "判断依据", required: true },
-                    ]}
-                    send={(f) =>
-                      post("/samples/" + sample.id + "/reviews", {
-                        ...f,
-                        expected_revision: sample.revision,
-                        replay_id: c.id,
-                      })
-                    }
-                  />
-                )}
-              </details>
-            ))}
-          </section>
-        )}
-      </Panel>
+              </select>
+            </Field>
+          )}
+          {sample && (
+            <section className="mt-3 space-y-2" key={sample.id}>
+              <p>
+                {origin[sample.data.provenance]} ·{" "}
+                {sample.data.split === "holdout" ? "留出客户组" : "开发客户组"}{" "}
+                · {sample.data.release} · 原流程：{sample.data.baseline_tool}
+              </p>
+              <p className="break-all">
+                来源修订 {sample.data.source_revision}
+              </p>
+              {sample.data.observations.map((o, i) => (
+                <p key={i}>
+                  {o.workflow === "baseline" ? "原流程" : "辅助流程"} ·{" "}
+                  {outcomes[o.outcome]} · {o.duration_seconds} 秒 {o.reason}
+                </p>
+              ))}
+              {canReview(space.role) && (
+                <>
+                  <details>
+                    <summary>记录一次实际办理</summary>
+                    <ProjectForm
+                      busy={busy}
+                      submit="保存办理记录"
+                      send={observe}
+                      fields={[
+                        {
+                          key: "workflow",
+                          label: "办理方式",
+                          required: true,
+                          options: [
+                            ["baseline", "原流程"],
+                            ["assisted", "辅助流程"],
+                          ],
+                        },
+                        {
+                          key: "started_at",
+                          label: "开始时间",
+                          required: true,
+                          kind: "datetime-local",
+                        },
+                        {
+                          key: "ended_at",
+                          label: "结束时间",
+                          required: true,
+                          kind: "datetime-local",
+                        },
+                        {
+                          key: "outcome",
+                          label: "结果",
+                          required: true,
+                          options: Object.entries(outcomes),
+                        },
+                        {
+                          key: "revisions",
+                          label: "人工修订次数",
+                          kind: "number",
+                          min: 0,
+                          required: true,
+                          initial: "0",
+                        },
+                        {
+                          key: "business_error",
+                          label: "业务错误",
+                          required: true,
+                          initial: "none",
+                          options: [
+                            ["none", "无"],
+                            ["privacy", "越权"],
+                            ["hard_qualification", "硬资质误判"],
+                            ["deadline", "错截止"],
+                            ["expired", "引用或提示已过期"],
+                            ["missed_reminder", "漏提醒"],
+                            ["other", "其他"],
+                          ],
+                        },
+                        { key: "reason", label: "未完成、排除或例外原因" },
+                        {
+                          key: "model_cost_minor",
+                          label: "模型成本（未知留空）",
+                          kind: "number",
+                          min: 0,
+                        },
+                        {
+                          key: "human_cost_minor",
+                          label: "人工成本（未知留空）",
+                          kind: "number",
+                          min: 0,
+                        },
+                      ]}
+                    />
+                  </details>
+                  {policy?.data.candidate_enabled && (
+                    <ProjectForm
+                      busy={busy}
+                      submit="生成盲评对照"
+                      fields={[
+                        {
+                          key: "candidate",
+                          label: "对照模块",
+                          required: true,
+                          initial:
+                            policy.data.paused_candidate === "ranked"
+                              ? "grounded_draft"
+                              : "ranked",
+                          options: [
+                            ["ranked", "检索排序，与原文顺序对比"],
+                            [
+                              "field_checked",
+                              "字段证据校验（试验），与当前检索对比",
+                            ],
+                            [
+                              "grounded_draft",
+                              "据原文整理答复，与同一检索结果对比",
+                            ],
+                          ].filter(
+                            ([value]) => value !== policy.data.paused_candidate,
+                          ) as [string, string][],
+                        },
+                        {
+                          key: "limit",
+                          label: "双方引用上限",
+                          kind: "number",
+                          min: 1,
+                          max: 5,
+                          initial: "2",
+                          required: true,
+                        },
+                      ]}
+                      send={(f) =>
+                        post("/samples/" + sample.id + "/replay", {
+                          expected_revision: sample.revision,
+                          candidate: f.candidate,
+                          baseline:
+                            f.candidate === "ranked"
+                              ? "source_order"
+                              : "ranked",
+                          reference_limit: Number(f.limit),
+                        })
+                      }
+                    />
+                  )}
+                </>
+              )}
+              {sample.data.comparisons.map((c) => (
+                <details key={c.id}>
+                  <summary>
+                    对照 {c.id.slice(0, 8)} · {c.ratings} 份评审
+                  </summary>
+                  {Object.entries(c.outputs).map(([key, value]) => (
+                    <section key={key} className="my-2">
+                      <strong>
+                        答复 {key} {c.methods ? methods[c.methods[key]] : ""}
+                      </strong>
+                      <p>{value.text}</p>
+                      <QualityCitationReview
+                        key={token + sample.data.source_revision + key}
+                        references={value.references}
+                        hint={value.review_hint}
+                        open={(row) =>
+                          openContext(sample.data.source_revision, row)
+                        }
+                      />
+                    </section>
+                  ))}
+                  {c.disagreement !== null && (
+                    <p>
+                      {c.disagreement ? "独立意见存在分歧" : "独立意见一致"}
+                    </p>
+                  )}
+                  {c.can_rate && canReview(space.role) && (
+                    <ProjectForm
+                      busy={busy}
+                      submit="提交独立评审"
+                      fields={[
+                        {
+                          key: "preferred",
+                          label: "选择",
+                          required: true,
+                          options: [
+                            ["A", "答复 A"],
+                            ["B", "答复 B"],
+                            ["tie", "相当"],
+                            ["neither", "均不适用"],
+                          ],
+                        },
+                        { key: "reason", label: "判断依据", required: true },
+                      ]}
+                      send={(f) =>
+                        post("/samples/" + sample.id + "/reviews", {
+                          ...f,
+                          expected_revision: sample.revision,
+                          replay_id: c.id,
+                        })
+                      }
+                    />
+                  )}
+                </details>
+              ))}
+            </section>
+          )}
+        </AdminPanel>
+      )}
       {board && (
         <>
-          <Panel title="岗位成效">
+          <AdminPanel part="results" title="岗位成效">
             {board.metrics.length === 0 ? (
-              <p>尚无办理记录。</p>
+              <AdminEmpty icon="outcomes" title="尚无办理记录。">
+                登记办理结果后，可按岗位核对完成情况与成本。
+              </AdminEmpty>
             ) : (
-              <div className="overflow-x-auto">
+              <div
+                className={css.metrics}
+                tabIndex={0}
+                role="region"
+                aria-label="岗位成效横向表格"
+              >
                 <table>
                   <thead>
                     <tr>
@@ -731,9 +840,9 @@ export function QualityPanel(props: Props) {
                 </table>
               </div>
             )}
-          </Panel>
+          </AdminPanel>
           {board.service && (
-            <Panel title="服务工单时效">
+            <AdminPanel part="service" title="服务工单时效">
               <p>
                 窗口内登记或更新 {board.service.cases} 单 · 已超期{" "}
                 {board.service.overdue} / 有时限 {board.service.sla_denominator}{" "}
@@ -745,11 +854,16 @@ export function QualityPanel(props: Props) {
                 {board.service.first_response_p95_minutes ?? "待测"} 分钟（
                 {board.service.first_response_denominator} 单有响应记录）
               </p>
-              <p>重复候选 {board.service.duplicate_candidates??0} 次 · 服务提交至销售接手 P95 {board.service.handoff_p95_seconds??"待测"} 秒（{board.service.handoff_denominator??0} 项）</p>
-            </Panel>
+              <p>
+                重复候选 {board.service.duplicate_candidates ?? 0} 次 ·
+                服务提交至销售接手 P95{" "}
+                {board.service.handoff_p95_seconds ?? "待测"} 秒（
+                {board.service.handoff_denominator ?? 0} 项）
+              </p>
+            </AdminPanel>
           )}
           {board.protocol_reference && (
-            <Panel title="可选执行器与记忆">
+            <AdminPanel part="memory" title="可选执行器与记忆">
               <details>
                 <summary>
                   离线对照 · {board.protocol_reference.measured_on}
@@ -774,9 +888,9 @@ export function QualityPanel(props: Props) {
                   </p>
                 ))}
               </details>
-            </Panel>
+            </AdminPanel>
           )}
-          <Panel title="运行额度与来源状态">
+          <AdminPanel part="runs" title="运行额度与来源状态">
             {!board.operational.runs.length && <p>窗口内暂无运行记录。</p>}
             <p>
               排队至首阶段 P95：
@@ -807,7 +921,7 @@ export function QualityPanel(props: Props) {
                 {s.error ? " · " + s.error : ""}
               </p>
             ))}
-          </Panel>
+          </AdminPanel>
         </>
       )}
     </div>

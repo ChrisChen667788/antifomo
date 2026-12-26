@@ -310,6 +310,7 @@ export function KnowledgeList({ items }: { items: ApiKnowledgeEntry[] }) {
           <input
             value={mergeTitle}
             onChange={(event) => setMergeTitle(event.target.value)}
+            aria-label={t("knowledge.mergePlaceholder", "可选：为合并后的卡片指定标题")}
             placeholder={t("knowledge.mergePlaceholder", "可选：为合并后的卡片指定标题")}
             className="af-input min-w-[260px] flex-1 bg-white/75 text-sm"
           />
@@ -327,6 +328,7 @@ export function KnowledgeList({ items }: { items: ApiKnowledgeEntry[] }) {
             <input
               value={groupDraft}
               onChange={(event) => setGroupDraft(event.target.value)}
+              aria-label={t("knowledge.batchGroupPlaceholder", "为选中卡片设置分组")}
               placeholder={t("knowledge.batchGroupPlaceholder", "为选中卡片设置分组")}
               className="af-input min-w-[260px] flex-1 bg-white/75 text-sm"
             />
@@ -388,8 +390,9 @@ export function KnowledgeList({ items }: { items: ApiKnowledgeEntry[] }) {
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
+              aria-label={t("knowledge.searchPlaceholder", "搜索标题、笔记或来源")}
               placeholder={t("knowledge.searchPlaceholder", "搜索标题、笔记或来源")}
-              className="af-input w-full bg-white/75 py-2 pl-10 pr-3 text-sm"
+              className="af-input w-full py-2 pl-10 pr-3 text-sm"
             />
           </div>
           <div className="flex flex-wrap gap-2">
@@ -397,6 +400,7 @@ export function KnowledgeList({ items }: { items: ApiKnowledgeEntry[] }) {
               <button
                 key={source}
                 type="button"
+                aria-pressed={sourceFilter === source}
                 onClick={() => setSourceFilter(source)}
                 className={`af-btn px-3 py-1.5 ${
                   sourceFilter === source ? "af-btn-primary" : "af-btn-secondary"
@@ -418,6 +422,7 @@ export function KnowledgeList({ items }: { items: ApiKnowledgeEntry[] }) {
             <button
               key={item.key}
               type="button"
+              aria-pressed={entryTypeFilter === item.key}
               onClick={() => setEntryTypeFilter(item.key as typeof entryTypeFilter)}
               className={`af-btn px-3 py-1.5 text-sm ${
                 entryTypeFilter === item.key ? "af-btn-primary" : "af-btn-secondary"
@@ -437,6 +442,7 @@ export function KnowledgeList({ items }: { items: ApiKnowledgeEntry[] }) {
             <button
               key={item.key}
               type="button"
+              aria-pressed={intelligenceFilter === item.key}
               onClick={() => setIntelligenceFilter(item.key as typeof intelligenceFilter)}
               className={`af-btn px-3 py-1.5 text-sm ${
                 intelligenceFilter === item.key ? "af-btn-primary" : "af-btn-secondary"
@@ -451,6 +457,7 @@ export function KnowledgeList({ items }: { items: ApiKnowledgeEntry[] }) {
             <button
               key={collection}
               type="button"
+              aria-pressed={collectionFilter === collection}
               onClick={() => setCollectionFilter(collection)}
               className={`af-btn px-3 py-1.5 text-sm ${
                 collectionFilter === collection ? "af-btn-primary" : "af-btn-secondary"

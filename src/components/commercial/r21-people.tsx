@@ -6,6 +6,7 @@ import {
   useState,
   type FormEvent,
 } from "react";
+import { CommercialIcon } from "./icons";
 import { CommercialApiError, commercialRequest } from "@/lib/api/commercial";
 import { useIdempotency } from "./use-commercial-action";
 import { useWorkspaceUnsaved } from "./workspace-navigation";
@@ -149,6 +150,10 @@ function DirectoryView(props: PeopleProps) {
   const [saved, setSaved] = useState(false);
   const [editing, dirty] = useState(false);
   const [basis, changed] = useState(0);
+  const [query, setQuery] = useState("");
+  const search = useRef<HTMLInputElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  const lastJump = useRef<HTMLButtonElement>(null);
   const controller = useRef<AbortController | null>(null);
   const requestKey = useIdempotency();
   const release = useWorkspaceUnsaved(editing);
@@ -234,13 +239,82 @@ function DirectoryView(props: PeopleProps) {
     });
   const person = (uid: string) =>
     data?.members.find((m) => m.user_id === uid)?.name ?? "—";
+  const terms = query
+    .normalize("NFKC")
+    .trim()
+    .toLocaleLowerCase()
+    .split(/\s+/u);
+  const results =
+    data?.members.filter((m) => {
+      const row = [m.name, path(data.units, m.unit_id), ...m.roles.map(job)]
+        .join(" ")
+        .normalize("NFKC")
+        .toLocaleLowerCase();
+      return terms.every((word) => row.includes(word));
+    }) ?? [];
+  const grouped = data?.members.some((m) => m.unit_id);
+  const links = [
+    ...(oid
+      ? [
+          ["visit", t("首访核实", "Discovery")],
+          ["booking", t("预约售前", "Booking")],
+        ]
+      : []),
+    ...(data?.admin
+      ? [
+          [
+            "roles",
+            oid ? t("调整分工", "Edit roles") : t("部门与岗位", "Manage roles"),
+          ],
+          ...(!oid ? [["shift", t("安排班次", "Shifts")]] : []),
+          ...(data.history.length ? [["log", t("变更记录", "History")]] : []),
+        ]
+      : []),
+  ];
+  function jump(key: string, trigger: HTMLButtonElement) {
+    const destination = panel.current?.querySelector<HTMLElement>(
+      '[data-section="' + key + '"]',
+    );
+    if (!destination) return;
+    lastJump.current = trigger;
+    if (destination instanceof HTMLDetailsElement) destination.open = true;
+    destination
+      .querySelector<HTMLElement>("summary, h3")
+      ?.focus({ preventScroll: true });
+    destination.scrollIntoView?.({ block: "start" });
+  }
   return (
-    <article className={styles.people}>
+    <article
+      ref={panel}
+      className={styles.people}
+      onKeyDown={(event) => {
+        if (
+          event.key !== "Escape" ||
+          event.defaultPrevented ||
+          event.nativeEvent.isComposing ||
+          !(event.target instanceof HTMLElement) ||
+          event.target.closest("input,textarea,select,dialog")
+        )
+          return;
+        const section = event.target.closest<HTMLElement>("[data-section]");
+        if (
+          !section ||
+          (event.target.closest("details") &&
+            event.target.closest("details") !== section)
+        )
+          return;
+        event.preventDefault();
+        if (section instanceof HTMLDetailsElement) section.open = false;
+        const link = lastJump.current;
+        if (link && link.dataset.jump === section.dataset.section) link.focus();
+        else section.querySelector<HTMLElement>("summary, h3")?.focus();
+      }}
+    >
       <div className={styles.heading}>
         <h2>
           {oid
             ? t("项目分工", "Project team")
-            : t("组织与岗位", "Teams and roles")}
+            : t("成员名录", "Member directory")}
         </h2>
         <button
           disabled={busy}
@@ -267,17 +341,58 @@ function DirectoryView(props: PeopleProps) {
       )}
       {data && (
         <>
-          <p className="r21-muted">
-            {t("我的生效岗位", "My active roles")}　
-            {data.my_roles.map(job).join(" · ") || "—"}　{stamp(data.as_of)}
-          </p>
+          <div className={styles.context}>
+            <span>
+              {t("我的生效岗位", "My active roles")}{" "}
+              <strong>{data.my_roles.map(job).join(" · ") || "—"}</strong>
+            </span>
+            <time dateTime={data.as_of}>
+              {t("核对时间", "Checked")} {stamp(data.as_of)}
+            </time>
+          </div>
           {!!oid && !!data.members_only.length && (
             <p>
               {t("仅限项目成员", "Explicit assignment required")}　
               {data.members_only.map(job).join(" · ")}
             </p>
           )}
-          <div className={styles.scroll}>
+          <div className={styles.tools}>
+            <div className={styles.find}>
+              <CommercialIcon name="search" size={16} />
+              <input
+                ref={search}
+                type="search"
+                value={query}
+                aria-label={t("筛选成员", "Filter members")}
+                placeholder={t("姓名、部门或岗位", "Name, team or role")}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+              <span aria-live="polite">
+                {query.trim() ? results.length + " / " : ""}
+                {data.members.length}
+              </span>
+            </div>
+            {links.length > 0 && (
+              <nav aria-label={t("直达分工与排班", "Team shortcuts")}>
+                {links.map(([key, title]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    data-jump={key}
+                    onClick={(event) => jump(key, event.currentTarget)}
+                  >
+                    {title}
+                  </button>
+                ))}
+              </nav>
+            )}
+          </div>
+          <div
+            className={styles.scroll + " " + styles.directory}
+            role="region"
+            tabIndex={0}
+            aria-label={t("成员与岗位", "Members and roles")}
+          >
             <table>
               <thead>
                 <tr>
@@ -287,15 +402,16 @@ function DirectoryView(props: PeopleProps) {
                 </tr>
               </thead>
               <tbody>
-                {data.members.map((row) => (
+                {results.map((row) => (
                   <tr key={row.user_id}>
                     <td>
                       <strong>{row.name}</strong>
-                      <br />
-                      <small>
-                        {path(data.units, row.unit_id) ||
-                          t("未分组", "Unassigned")}
-                      </small>
+                      {grouped && (
+                        <small>
+                          {path(data.units, row.unit_id) ||
+                            t("未分组", "Unassigned")}
+                        </small>
+                      )}
                     </td>
                     <td>
                       {row.roles.map((j) => (
@@ -305,7 +421,7 @@ function DirectoryView(props: PeopleProps) {
                       ))}
                       {!row.roles.length && "—"}
                     </td>
-                    <td>
+                    <td data-empty={!Object.keys(row.assignments).length}>
                       {Object.entries(row.assignments).map(([k, a]) => (
                         <div key={k}>
                           {job(k)} · {t(...actions[a.action])}
@@ -323,6 +439,24 @@ function DirectoryView(props: PeopleProps) {
                 ))}
               </tbody>
             </table>
+            {!results.length && (
+              <div className={styles.noResults}>
+                {query.trim()
+                  ? t("未找到符合条件的成员", "No matching members")
+                  : t("暂无可见成员", "No members available")}
+                {query.trim() && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery("");
+                      search.current?.focus();
+                    }}
+                  >
+                    {t("清除筛选", "Clear filter")}
+                  </button>
+                )}
+              </div>
+            )}
           </div>
           {oid && (
             <FirstVisit
@@ -366,7 +500,7 @@ function DirectoryView(props: PeopleProps) {
                 />
               )}
               {!!data.history.length && (
-                <details>
+                <details data-section="log">
                   <summary>{t("最近变更", "Recent changes")}</summary>
                   <ol>
                     {[...data.history].reverse().map((v) => (
@@ -441,7 +575,7 @@ function Editor({ data, t, job, oid, save, busy, mark }: EditProps) {
     void save(change);
   }
   return (
-    <details>
+    <details data-section="roles">
       <summary>
         {oid
           ? t("调整项目岗位与代岗", "Edit project roles and coverage")

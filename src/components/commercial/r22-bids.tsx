@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
   type FormEvent,
@@ -16,11 +17,23 @@ import {
   type Board,
   type Book,
   type Entry,
+  type DocumentPreview,
   label,
   localTime,
+  proofName,
   stamp,
 } from "./r22-bids-data";
+import { CommercialIcon } from "./icons";
+import { AppIcon } from "@/components/ui/app-icon";
 import styles from "./r22-bids.module.css";
+import {
+  OriginalInputs,
+  CoveragePanel,
+  validateFiles,
+  encodeDocuments,
+  type Originals,
+  type DocumentPayload,
+} from "./r22-bids-documents";
 
 type Submission = Record<string, unknown> & { action: string };
 type Actions = {
@@ -37,7 +50,17 @@ function values(event: FormEvent<HTMLFormElement>) {
   const data = new FormData(event.currentTarget);
   return (k: string) => String(data.get(k) ?? "");
 }
-function Editor({ board, en, submit }: Actions) {
+function Editor({
+  board,
+  en,
+  submit,
+  requestPreview,
+}: Actions & {
+  requestPreview: (
+    payload: DocumentPayload,
+    signal: AbortSignal,
+  ) => Promise<DocumentPreview>;
+}) {
   const t = copy(en),
     say = caption(en),
     feed = board.feed;
@@ -48,6 +71,85 @@ function Editor({ board, en, submit }: Actions) {
   const input = useRef<HTMLTextAreaElement>(null),
     pending = useRef(0);
   const [reading, wait] = useState(false);
+  const [draft, attach] = useState<Originals>();
+  const [preview, showPreview] = useState<DocumentPreview>();
+  const documentRequest = useRef<AbortController | null>(null);
+  const editionKey = useRef<string | null>(null);
+  useEffect(
+    () => () => {
+      documentRequest.current?.abort();
+      pending.current++;
+    },
+    [],
+  );
+  function changeDocuments(next?: Originals) {
+    editionKey.current = null;
+    documentRequest.current?.abort();
+    documentRequest.current = null;
+    showPreview(undefined);
+    fail("");
+    wait(false);
+    attach(next);
+  }
+  async function runDocuments(edition?: Submission) {
+    if (!draft || document.hidden || documentRequest.current) return;
+    const invalid = validateFiles(draft);
+    if (invalid) {
+      fail(say(invalid));
+      return;
+    }
+    if (
+      edition &&
+      (!preview?.coverage.can_import || !preview.coverage.checksum)
+    )
+      return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    documentRequest.current = controller;
+    wait(true);
+    fail("");
+    if (!edition) showPreview(undefined);
+    try {
+      const payload = await encodeDocuments(draft, signal);
+      if (signal.aborted || document.hidden) return;
+      if (edition) {
+        submit({
+          ...edition,
+          ...payload,
+          preview_checksum: preview?.coverage.checksum,
+        });
+        return;
+      }
+      const data = await requestPreview(payload, signal);
+      if (signal.aborted || document.hidden) return;
+      if (
+        data.revision !== board.revision ||
+        data.basis !== board.basis ||
+        !data.coverage.checksum
+      ) {
+        fail(say("bidroom_document_changed"));
+        return;
+      }
+      showPreview(data);
+    } catch (e) {
+      if (!signal.aborted && !document.hidden) {
+        const code =
+          e instanceof CommercialApiError ? e.code : "bidroom_document_invalid";
+        fail(
+          label(code, en) ??
+            t(
+              "未能预览，请核对文件和项目权限后再试。",
+              "Preview failed. Check the files and project access.",
+            ),
+        );
+      }
+    } finally {
+      if (!signal.aborted) {
+        documentRequest.current = null;
+        wait(false);
+      }
+    }
+  }
   const found = board.books.find((b) =>
     feed ? b.lot === lot : b.lot.toLowerCase() === lot.trim().toLowerCase(),
   );
@@ -92,167 +194,337 @@ function Editor({ board, en, submit }: Actions) {
   return (
     <article>
       <h3>{t("按标包录入核对材料", "Capture one lot for review")}</h3>
-      <p>
-        {t(
-          "只录入项目组获准查看的摘录。每行一项要求，最多 80 行。空白行计入定位，换页符切换页码。",
-          "Use authorised excerpts only. One item per line, up to 80 items. Blank lines count towards line numbers. Form feeds start a new page.",
-        )}
-      </p>
+      {!draft && (
+        <p>
+          {t(
+            "只录入项目组获准查看的摘录。每行一项要求，最多 80 行。空白行计入定位，换页符切换页码。",
+            "Use authorised excerpts only. One item per line, up to 80 items. Blank lines count towards line numbers. Form feeds start a new page.",
+          )}
+        </p>
+      )}
       <form
+        autoComplete="off"
+        onChangeCapture={(e) => {
+          // Filtering the preview must not turn a retry into a new edition.
+          if ((e.target as HTMLElement).closest("[data-preview-only]")) return;
+          editionKey.current = null;
+        }}
         onSubmit={(e) => {
           const get = values(e);
-          submit({
+          if (reading || document.hidden) return;
+          const common = {
             action: "edition",
+            idempotency_key:
+              editionKey.current ?? (editionKey.current = crypto.randomUUID()),
             lot: lot.trim(),
             title: get("title").trim(),
-            page: Number(get("page")),
             confirmation: get("confirmation").trim(),
-            text: get("text"),
-            ...(span ? { span: span.id } : {}),
+
             ...(lot.startsWith("~")
               ? { official_reference: get("official_reference") }
               : {}),
             ...(feed ? {} : { deadline: stamp(get("deadline")) }),
             ...(found ? { replace: found.id } : {}),
-          });
+          };
+          if (draft) void runDocuments(common);
+          else
+            submit({
+              ...common,
+              page: Number(get("page")),
+              text: get("text"),
+              ...(span ? { span: span.id } : {}),
+            });
         }}
       >
-        <div className={styles.cols}>
-          <label>
-            {t("标包编号", "Lot code")}
+        <fieldset className={styles.fields} disabled={reading && !!preview}>
+          <fieldset className={styles.modes} disabled={reading && !draft}>
+            <legend>{t("录入方式", "Input method")}</legend>
+            <label>
+              <input
+                type="radio"
+                name="method"
+                value="excerpt"
+                checked={!draft}
+                onChange={() => changeDocuments()}
+              />
+              {t("摘录或 TXT", "Excerpt or TXT")}
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="method"
+                value="originals"
+                checked={!!draft}
+                onChange={() => changeDocuments({ files: [], manifest: "" })}
+              />
+              {t("多份原件", "Original files")}
+            </label>
+          </fieldset>
+          <div className={styles.cols}>
+            <label>
+              {t("标包编号", "Lot code")}
+              {feed ? (
+                <select value={lot} onChange={(e) => pick(e.target.value)}>
+                  {feed.lots
+                    .filter((x) => x.available)
+                    .map((x) => (
+                      <option key={x.lot} value={x.lot}>
+                        {x.lot || t("整单", "Whole tender")} · {say(x.decision)}
+                      </option>
+                    ))}
+                </select>
+              ) : (
+                <input
+                  required
+                  maxLength={70}
+                  value={lot}
+                  onChange={(e) => pick(e.target.value)}
+                />
+              )}
+            </label>
             {feed ? (
-              <select value={lot} onChange={(e) => pick(e.target.value)}>
-                {feed.lots
-                  .filter((x) => x.available)
-                  .map((x) => (
-                    <option key={x.lot} value={x.lot}>
-                      {x.lot || t("整单", "Whole tender")} · {say(x.decision)}
-                    </option>
-                  ))}
-              </select>
+              <p>
+                {t("公告截止", "Published deadline")}
+                <br />
+                {localTime(option?.deadline, en)}
+              </p>
             ) : (
+              <label>
+                {t("递交截止（本地时间）", "Submission deadline (local)")}
+                <input name="deadline" type="datetime-local" required />
+              </label>
+            )}
+            {lot.startsWith("~") && (
+              <label>
+                {t(
+                  "原始完整包号（只核对，不保存）",
+                  "Exact source lot code (checked only)",
+                )}
+                <input name="official_reference" maxLength={192} required />
+              </label>
+            )}
+            <label>
+              {t("附件名称和版次", "Document and revision")}
               <input
                 required
-                maxLength={70}
-                value={lot}
-                onChange={(e) => pick(e.target.value)}
+                name="title"
+                maxLength={100}
+                placeholder={t("附件 B · 第 3 版", "Schedule B · rev 3")}
               />
+            </label>
+            {!draft && (
+              <label>
+                {t("首个页码", "Starting page")}
+                <input
+                  key={source}
+                  readOnly={!!span}
+                  name="page"
+                  type="number"
+                  min={1}
+                  max={99999}
+                  defaultValue={span?.page ?? 1}
+                  required
+                />
+              </label>
             )}
-          </label>
-          {feed ? (
-            <p>
-              {t("公告截止", "Published deadline")}
-              <br />
-              {localTime(option?.deadline, en)}
-            </p>
-          ) : (
-            <label>
-              {t("递交截止（本地时间）", "Submission deadline (local)")}
-              <input name="deadline" type="datetime-local" required />
-            </label>
-          )}
-          {lot.startsWith("~") && (
-            <label>
-              {t(
-                "原始完整包号（只核对，不保存）",
-                "Exact source lot code (checked only)",
-              )}
-              <input name="official_reference" maxLength={192} required />
-            </label>
-          )}
+          </div>
           <label>
-            {t("附件名称和版次", "Document and revision")}
-            <input
-              required
-              name="title"
-              maxLength={100}
-              placeholder={t("附件 B · 第 3 版", "Schedule B · rev 3")}
-            />
-          </label>
-          <label>
-            {t("首个页码", "Starting page")}
-            <input
-              key={source}
-              readOnly={!!span}
-              name="page"
-              type="number"
-              min={1}
-              max={99999}
-              defaultValue={span?.page ?? 1}
-              required
-            />
-          </label>
-        </div>
-        <label>
-          {t(
-            "核对记录（原公告、标包与更正）",
-            "Notice, lot and amendment check",
-          )}
-          <input required name="confirmation" minLength={3} maxLength={650} />
-        </label>
-        {!!board.spans?.length && (
-          <label>
-            {t("材料来源", "Evidence source")}
-            <select
-              value={source}
-              disabled={reading}
-              onChange={(e) => choose(e.target.value)}
-            >
-              <option value="">
-                {t("本地文本或粘贴", "Local text or paste")}
-              </option>
-              {board.spans.map((s, i) => (
-                <option key={s.id} value={s.id}>
-                  {t("原情报", "Project source")} {i + 1} ·{" "}
-                  {s.text.slice(0, 55)}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {!span && (
-          <label>
-            {t("从本机读取 .txt（可选）", "Load local .txt (optional)")}
-            <input
-              type="file"
-              accept=".txt"
-              onChange={(e) => void select(e.target.files?.[0])}
-            />
-          </label>
-        )}
-        {error && <p role="alert">{error}</p>}
-        <label>
-          {t("材料摘录", "Source excerpt")}
-          <textarea
-            required
-            ref={input}
-            key={source}
-            defaultValue={span?.text}
-            readOnly={reading || !!span}
-            name="text"
-            minLength={3}
-            maxLength={30000}
-            rows={6}
-          />
-        </label>
-        {found && (
-          <label key={found.id}>
-            <input type="checkbox" required />
             {t(
-              "我确认换版。该包原响应、复核与决策将退出当前工作区。",
-              "Replace this edition and remove its responses, reviews and decision from the active workspace.",
+              "核对记录（原公告、标包与更正）",
+              "Notice, lot and amendment check",
             )}
+            <input required name="confirmation" minLength={3} maxLength={650} />
           </label>
-        )}
-        <div>
-          <button className="primary" disabled={reading}>
-            {found
-              ? t("确认换版", "Replace edition")
-              : t("建立核对清单", "Build checklist")}
-          </button>
-        </div>
+          {draft ? (
+            <OriginalInputs
+              draft={draft}
+              en={en}
+              change={changeDocuments}
+              preview={preview}
+              busy={reading}
+              run={() => void runDocuments()}
+            />
+          ) : (
+            <>
+              {!!board.spans?.length && (
+                <label>
+                  {t("材料来源", "Evidence source")}
+                  <select
+                    value={source}
+                    disabled={reading}
+                    onChange={(e) => choose(e.target.value)}
+                  >
+                    <option value="">
+                      {t("本地文本或粘贴", "Local text or paste")}
+                    </option>
+                    {board.spans.map((s, i) => (
+                      <option key={s.id} value={s.id}>
+                        {t("原情报", "Project source")} {i + 1} ·{" "}
+                        {s.text.slice(0, 55)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {!span && (
+                <label>
+                  {t("从本机读取 .txt（可选）", "Load local .txt (optional)")}
+                  <input
+                    type="file"
+                    accept=".txt"
+                    onChange={(e) => void select(e.target.files?.[0])}
+                  />
+                </label>
+              )}
+              <label>
+                {t("材料摘录", "Source excerpt")}
+                <textarea
+                  required
+                  ref={input}
+                  key={source}
+                  defaultValue={span?.text}
+                  readOnly={reading || !!span}
+                  name="text"
+                  minLength={3}
+                  maxLength={30000}
+                  rows={6}
+                />
+              </label>
+            </>
+          )}
+          {reading && draft && (
+            <p role="status">{t("正在核对原件…", "Checking originals…")}</p>
+          )}
+          {error && <p role="alert">{error}</p>}
+          {found && (
+            <label key={found.id}>
+              <input type="checkbox" required />
+              {t(
+                "我确认换版。该包原响应、复核与决策将退出当前工作区。",
+                "Replace this edition and remove its responses, reviews and decision from the active workspace.",
+              )}
+            </label>
+          )}
+          <div>
+            <button
+              className="primary"
+              disabled={reading || !!(draft && !preview?.coverage.can_import)}
+            >
+              {found
+                ? t("确认换版", "Replace edition")
+                : t("建立核对清单", "Build checklist")}
+            </button>
+          </div>
+        </fieldset>
       </form>
     </article>
+  );
+}
+
+function RuleFacts({ entry, en }: { entry: Entry; en: boolean }) {
+  const info = entry.interpretation;
+  if (!info) return null;
+  const t = copy(en);
+  const conditions = [
+    info.hard && t("硬性要求", "Mandatory requirement"),
+    info.locked &&
+      info.cues.some((cue) => cue === "不得" || cue === "禁止") &&
+      t("禁止性条款", "Prohibited action"),
+    info.scored && t("涉及评分", "Scoring criterion"),
+    info.ordinary && t("普通项", "Ordinary item"),
+    info.exception && t("含例外", "Exception clause"),
+    (info.requires_dual || !!entry.correction_reason) &&
+      t("需两人独立复核", "Two reviewers required"),
+  ].filter(Boolean);
+  return (
+    <section
+      className={styles.rule}
+      aria-label={t("条款判读提示", "Interpretation hints")}
+    >
+      <b>
+        {conditions.length
+          ? conditions.join(" · ")
+          : t("需人工判读", "Classify manually")}
+      </b>
+      {!!info.cues.length && (
+        <p>
+          {t("提示依据", "Matched wording")} · {info.cues.join(" / ")}
+        </p>
+      )}
+      {info.scored &&
+        !info.hard &&
+        info.cues.some((cue) =>
+          /^(?:不得|不予|不计|计\s*0|计零|得\s*0)/u.test(cue),
+        ) && (
+          <p>
+            {t(
+              "失分本身不等于禁止行为，请对照评分标准。",
+              "A scoring consequence alone does not prohibit an action. Check the scoring criteria.",
+            )}
+          </p>
+        )}
+      {info.locked && (
+        <p>
+          {t(
+            "硬性要求已锁定，不得降级。偏差不能通过核对。",
+            "Locked as mandatory. A variance blocks acceptance.",
+          )}
+        </p>
+      )}
+      {info.exception && (
+        <p>
+          {t(
+            "请核实例外的适用范围，并逐条分工。",
+            "Check the scope of the exception before assigning this item.",
+          )}
+        </p>
+      )}
+      {!!info.proofs.length && (
+        <p>
+          {info.mode === "any"
+            ? t("材料任选其一", "Any one document")
+            : info.mode === "all"
+              ? t("材料须齐全", "All documents required")
+              : t("原文提及材料", "Document mentioned")}{" "}
+          · {info.proofs.map((key) => proofName(key, en)).join(" / ")}
+        </p>
+      )}
+      {info.threshold && (
+        <p>
+          {t(
+            "本包普通项偏差触发条件",
+            "Ordinary variances in this lot trigger at",
+          )}{" "}
+          {info.threshold.inclusive ? "≥" : ">"} {info.threshold.limit}
+        </p>
+      )}
+      {entry.correction_reason && (
+        <p>
+          {t("改判或例外理由", "Classification or exception rationale")} ·{" "}
+          {entry.correction_reason}
+        </p>
+      )}
+    </section>
+  );
+}
+
+function ProofLinks({
+  refs,
+  en,
+}: {
+  refs?: Record<string, string>;
+  en: boolean;
+}) {
+  if (!refs || !Object.keys(refs).length) return null;
+  return (
+    <dl className={styles.proofLinks}>
+      {Object.entries(refs).map(([key, ref]) => (
+        <div key={key}>
+          <dt>{proofName(key, en)}</dt>
+          <dd>{ref}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -278,20 +550,46 @@ function Detail({
   const send = (data: Submission) =>
     submit({ ...data, edition: book.id, line: entry.line });
   const exception = phase === "exception";
+  const second = phase === "second_review";
   const canReview =
     !owner &&
     ((exception && has("legal")) ||
-      (phase === "review" &&
-        has("manager", "sa") &&
-        row.exception?.actor !== userId));
-  const category =
-    row.category ?? (row.hint === "unknown" ? "required" : row.hint);
+      (has("manager", "sa") &&
+        row.exception?.actor !== userId &&
+        (phase === "review" ||
+          (second && row.review?.allow && row.review.actor !== userId))));
+  const info = row.interpretation;
+  const [category, classify] = useState(
+    info?.locked
+      ? "required"
+      : (row.category ?? (row.hint === "unknown" ? "required" : row.hint)),
+  );
+  const needsReason =
+    !!info &&
+    (info.exception || (row.hint !== "unknown" && category !== row.hint));
+  const batchCount = book.rows.filter(
+    (r) => !r.owner && r.hint === row.hint && !r.interpretation?.exception,
+  ).length;
+  const canBatch =
+    !row.owner && row.hint !== "unknown" && !needsReason && batchCount > 1;
+  const [reasonError, setReasonError] = useState(false);
+  const proofs = info && info.mode !== "none" ? info.proofs : [];
+  const [proofError, setProofError] = useState<{
+    at: number;
+    message: string;
+  }>();
+  const failProof = (form: HTMLFormElement, at: number, message: string) => {
+    setProofError({ at, message });
+    (
+      form.elements.namedItem("proof-" + at) as HTMLInputElement | null
+    )?.focus();
+  };
   const reviewForm = (
     <form
       onSubmit={(e) => {
         const get = values(e);
         send({
-          action: exception ? "exception" : "review",
+          action: exception ? "exception" : second ? "second_review" : "review",
           reason: get("reason"),
           allow: get("result") === "accept",
         });
@@ -300,7 +598,9 @@ function Detail({
       <label>
         {exception
           ? t("偏差处置", "Variance disposition")
-          : t("独立核对", "Independent review")}
+          : second
+            ? t("第二人复核", "Second review")
+            : t("独立核对", "Independent review")}
         <select name="result" required defaultValue="">
           <option value="" disabled>
             {t("请选择", "Select")}
@@ -313,29 +613,56 @@ function Detail({
         {t("复核依据", "Reason for review")}
         <input required name="reason" minLength={3} maxLength={650} />
       </label>
-      <button className="primary">{t("保存复核", "Record review")}</button>
+      <button className="primary">
+        {second
+          ? t("保存第二人复核", "Record second review")
+          : t("保存复核", "Record review")}
+      </button>
     </form>
   );
   const assign = (
     <form
+      className={styles.assignment}
       onSubmit={(e) => {
         const get = values(e);
+        if (info?.locked && category !== "required") return;
+        const reason = get("correction_reason").trim();
+        if (needsReason && (!reason || Array.from(reason).length > 500)) {
+          setReasonError(true);
+          (
+            e.currentTarget.elements.namedItem(
+              "correction_reason",
+            ) as HTMLTextAreaElement | null
+          )?.focus();
+          return;
+        }
         send({
           action: "assign",
-          category: get("category"),
+          category,
+          ...(needsReason ? { correction_reason: reason } : {}),
           owner: get("owner"),
           due: stamp(get("due")),
-          same_hint: get("same_hint") === "on",
+          same_hint: canBatch && get("same_hint") === "on",
         });
       }}
     >
       <label>
         {t("判读", "Classification")}
-        <select name="category" defaultValue={category}>
+        <select
+          name="category"
+          value={category}
+          onChange={(e) => {
+            classify(e.currentTarget.value);
+            setReasonError(false);
+          }}
+        >
           {["required", "scored", "information"]
             .filter(
               (c) =>
-                c === "required" || row.hint === "unknown" || c === row.hint,
+                c === "required" ||
+                (info
+                  ? !info.locked
+                  : row.hint === "unknown" || c === row.hint),
             )
             .map((c) => (
               <option key={c} value={c}>
@@ -344,6 +671,39 @@ function Detail({
             ))}
         </select>
       </label>
+      {needsReason && (
+        <>
+          <label>
+            {t(
+              "改判或例外理由（1–500 字）",
+              "Classification or exception rationale (1–500 characters)",
+            )}
+            <textarea
+              required
+              minLength={1}
+              maxLength={500}
+              name="correction_reason"
+              defaultValue={row.correction_reason}
+              aria-invalid={reasonError}
+              onChange={() => setReasonError(false)}
+            />
+          </label>
+          {reasonError && (
+            <p role="alert">
+              {t(
+                "请输入 1–500 字的有效理由。",
+                "Enter a reason of 1–500 characters.",
+              )}
+            </p>
+          )}
+          <small>
+            {t(
+              "仅分工这一条，需两位不同的复核人。",
+              "Assign individually. Two different reviewers are required.",
+            )}
+          </small>
+        </>
+      )}
       <label>
         {t("响应负责人", "Response owner")}
         <select name="owner" required defaultValue={row.owner?.actor ?? ""}>
@@ -361,20 +721,16 @@ function Detail({
         {t("内部截止（本地时间）", "Internal deadline (local)")}
         <input type="datetime-local" required name="due" />
       </label>
-      {!row.owner &&
-        row.hint !== "unknown" &&
-        book.rows.some(
-          (r) => !r.owner && r.line !== row.line && r.hint === row.hint,
-        ) && (
-          <label>
-            <input type="checkbox" name="same_hint" />
-            {t(
-              "同时指派该包全部同类未分工项",
-              "Assign all unassigned items with this hint in the lot",
-            )}{" "}
-            ({book.rows.filter((r) => !r.owner && r.hint === row.hint).length})
-          </label>
-        )}
+      {canBatch && (
+        <label>
+          <input type="checkbox" name="same_hint" />
+          {t(
+            "同时指派该包全部同类未分工项",
+            "Assign all unassigned items with this hint in the lot",
+          )}{" "}
+          ({batchCount}){info && t("，不含例外条款", " · exceptions excluded")}
+        </label>
+      )}
       {reply && (
         <label>
           <input required type="checkbox" />
@@ -384,7 +740,7 @@ function Detail({
           )}
         </label>
       )}
-      <button>
+      <button className={ready ? undefined : "primary"}>
         {ready ? t("重新分工", "Reassign") : t("确认分工", "Assign")}
       </button>
     </form>
@@ -393,13 +749,65 @@ function Detail({
     <form
       onSubmit={(e) => {
         const get = values(e);
+        const variance = get("variance") === "yes";
+        const refs: [string, string][] = [];
+        const unique = new Set<string>();
+        for (const [index, material] of proofs.entries()) {
+          const ref = get("proof-" + index).trim();
+          if (!ref) {
+            if (!variance && info?.mode === "all")
+              return failProof(
+                e.currentTarget,
+                index,
+                t(
+                  "请逐项填写材料引用。",
+                  "Provide a reference for each document.",
+                ),
+              );
+            continue;
+          }
+          if (Array.from(ref).length > 240)
+            return failProof(
+              e.currentTarget,
+              index,
+              t(
+                "每项引用最多 240 字。",
+                "Limit each reference to 240 characters.",
+              ),
+            );
+          const normal = ref
+            .replace(/\s+/gu, "")
+            .normalize("NFKC")
+            .toLowerCase();
+          if (unique.has(normal))
+            return failProof(
+              e.currentTarget,
+              index,
+              t(
+                "引用重复，请写明不同的文件或页码。",
+                "Duplicate reference. Specify a different document or page.",
+              ),
+            );
+          unique.add(normal);
+          refs.push([material, ref]);
+        }
+        if (!variance && info?.mode === "any" && !refs.length)
+          return failProof(
+            e.currentTarget,
+            0,
+            t(
+              "至少填写一项材料引用。",
+              "Provide at least one document reference.",
+            ),
+          );
         send({
           action: "reply",
+          ...(proofs.length ? { proof_refs: Object.fromEntries(refs) } : {}),
           response: get("response"),
           reference: get("reference"),
           quote: get("quote"),
           valid_to: stamp(get("valid_to")),
-          variance: get("variance") === "yes",
+          variance,
         });
       }}
     >
@@ -443,6 +851,7 @@ function Detail({
         {t("偏差", "Variance")}
         <select
           name="variance"
+          onChange={() => setProofError(undefined)}
           required
           defaultValue={reply ? (reply.variance ? "yes" : "no") : ""}
         >
@@ -453,6 +862,35 @@ function Detail({
           <option value="yes">{t("存在偏差", "Variance identified")}</option>
         </select>
       </label>
+      {proofs.length > 0 && (
+        <fieldset className={styles.proofs}>
+          <legend>
+            {info?.mode === "all"
+              ? t("材料引用 · 每项必填", "Document references · all required")
+              : t("材料引用 · 至少一项", "Document references · at least one")}
+          </legend>
+          <small>
+            {t(
+              "每项 1–240 字，分别写明材料编号和页码。缺项时可选“存在偏差”登记。",
+              "Use a distinct document ID and page for each reference (1–240 characters). Declare a variance if evidence is missing.",
+            )}
+          </small>
+          {proofs.map((material, index) => (
+            <label key={material}>
+              {proofName(material, en)}
+              <input
+                name={"proof-" + index}
+                maxLength={240}
+                minLength={1}
+                defaultValue={reply?.proof_refs?.[material] ?? ""}
+                aria-invalid={proofError?.at === index}
+                onChange={() => setProofError(undefined)}
+              />
+            </label>
+          ))}
+          {proofError && <p role="alert">{proofError.message}</p>}
+        </fieldset>
+      )}
       <button>
         {reply
           ? t("重提并重新复核", "Replace and request review")
@@ -462,18 +900,31 @@ function Detail({
   );
   return (
     <article className={styles.detail}>
-      <div className="r21-line">
-        <strong>
-          {t("页", "Page")} {entry.page} · {t("行", "Line")} {entry.number}
-        </strong>
-        <span>{say(phase)}</span>
+      <div className={"r21-line " + styles.readingTitle}>
+        <h3 tabIndex={-1} aria-keyshortcuts="ArrowLeft ArrowRight Escape">
+          {entry.location ? (
+            t("第 " + entry.line + " 项", "Item " + entry.line)
+          ) : (
+            <>
+              {t("页", "Page")} {entry.page} · {t("行", "Line")} {entry.number}
+            </>
+          )}
+        </h3>
+        <span data-state={phase} className={styles.state}>
+          {say(phase)}
+        </span>
       </div>
-      <blockquote>{entry.text}</blockquote>
-      <p>
-        {say(row.category ?? row.hint)}
-        {row.owner &&
-          " · " + name(row.owner.actor) + " · " + localTime(row.due, en)}
-      </p>
+      {entry.location && <p className={styles.location}>{entry.location}</p>}
+      <blockquote className={styles.sourceText}>{entry.text}</blockquote>
+      <RuleFacts entry={entry} en={en} />
+      {(row.owner || !has("manager", "sa", "sales")) && (
+        <p className={styles.owner}>
+          {row.owner && <CommercialIcon name="people" size={16} />}
+          {say(row.category ?? row.hint)}
+          {row.owner &&
+            " · " + name(row.owner.actor) + " · " + localTime(row.due, en)}
+        </p>
+      )}
       {row.question && (
         <p>
           <b>{t("澄清", "Question")}</b>　{row.question.text}
@@ -493,12 +944,18 @@ function Detail({
             {reply.reference} · {localTime(reply.valid_to, en)}
             {reply.variance && t(" · 有偏差", " · Variance")}
           </p>
+          <ProofLinks refs={reply.proof_refs} en={en} />
           <blockquote>{reply.quote}</blockquote>
-          {[row.exception, row.review].map(
+          {[row.exception, row.review, row.second_review].map(
             (s, i) =>
               s && (
                 <p key={i}>
-                  {name(s.actor)} ·{" "}
+                  {i === 0
+                    ? t("偏差处置", "Variance")
+                    : i === 1
+                      ? t("独立复核", "Review")
+                      : t("第二人复核", "Second review")}{" "}
+                  · {name(s.actor)} ·{" "}
                   {s.allow ? t("接受", "Accepted") : t("退回", "Returned")} ·{" "}
                   {s.reason}
                 </p>
@@ -536,6 +993,14 @@ function Detail({
             </form>
           )}
           {canReview && reviewForm}
+          {second && !canReview && (
+            <p className={styles.note}>
+              {t(
+                "请另一位售前或负责人复核。响应人、偏差处理人和首位复核人不可兼任。",
+                "A different presales specialist or manager must review. The response owner, variance reviewer and first reviewer are excluded.",
+              )}
+            </p>
+          )}
           {owner && ready && phase !== "clarify" && (
             <>
               {reply ? (
@@ -598,25 +1063,272 @@ function Detail({
   );
 }
 
-function Matrix(props: Actions & { book: Book; canSwitch: () => boolean }) {
-  const { board, book, userId, en, submit, canSwitch } = props;
+type ReviewView = {
+  line: number;
+  search: string;
+  onlyMine: boolean;
+  pending: boolean;
+  file: string;
+  status: string;
+};
+const initialView: ReviewView = {
+  line: 1,
+  search: "",
+  onlyMine: false,
+  pending: false,
+  file: "",
+  status: "",
+};
+const normal = (s: string) => s.normalize("NFKC").toLowerCase();
+const sourceOf = (row: Entry, files: string[]) =>
+  files.find((name) => row.location?.startsWith(name + " · "));
+
+function EvidenceMap({
+  files,
+  rows,
+  file,
+  choose,
+  en,
+}: {
+  files: string[];
+  rows: Entry[];
+  file: string;
+  choose: (filename: string) => boolean;
+  en: boolean;
+}) {
+  const t = copy(en);
+  const [open, toggle] = useState(false);
+  const mapped = new Map(
+    files.map((name) => [name, { total: 0, accepted: 0 }]),
+  );
+  for (const row of rows) {
+    const name = sourceOf(row, files);
+    const item = name && mapped.get(name);
+    if (!item) continue;
+    item.total++;
+    if (row.status === "accepted") item.accepted++;
+  }
+  const sorted = Array.from(mapped).sort((a, b) => b[1].total - a[1].total);
+  const located = sorted.reduce((sum, [, counts]) => sum + counts.total, 0);
+  return (
+    <div className={styles.distribution}>
+      <button
+        type="button"
+        className={styles.legend}
+        aria-expanded={open}
+        onClick={() => toggle(!open)}
+      >
+        <CommercialIcon name="portfolio" size={16} />
+        <b>
+          {t("原件分布", "Source breakdown")} · {files.length}
+        </b>
+        <span className={styles.ribbon} aria-hidden="true">
+          {sorted.map(
+            ([name, { total }], i) =>
+              total > 0 && (
+                <span
+                  key={name}
+                  data-selected={name === file || undefined}
+                  data-tone={i % 3}
+                  style={{ flexGrow: total }}
+                />
+              ),
+          )}
+        </span>
+        <span>
+          {t("已定位", "Located")} {located} / {rows.length}
+        </span>
+        <CommercialIcon name="chevron" size={15} />
+      </button>
+      {open && (
+        <div
+          className={styles.breakdown}
+          role="group"
+          aria-label={t("按原件查看条款", "Browse by original")}
+        >
+          <small>
+            {t(
+              "本标包全部条款 · 选择原件后保留其他筛选条件",
+              "Whole lot · Selecting a file keeps other filters",
+            )}
+          </small>
+          {sorted.map(([name, { total, accepted }], i) => (
+            <button
+              type="button"
+              key={name}
+              aria-pressed={file === name}
+              onClick={() => {
+                if (choose(file === name ? "" : name)) toggle(false);
+              }}
+            >
+              <span data-tone={i % 3}>
+                <span>{name}</span>
+              </span>
+              <span className={styles.fileBar} aria-hidden="true">
+                <span
+                  data-tone={i % 3}
+                  style={{ width: (total / rows.length) * 100 + "%" }}
+                />
+              </span>
+              <span>
+                {t("条款", "Items")} {total}
+              </span>
+              <span>
+                {t("已核对", "Reviewed")} {accepted}
+              </span>
+            </button>
+          ))}
+          {located < rows.length && (
+            <small>
+              {t("尚未定位到原件", "No matching file")} ·{" "}
+              {rows.length - located}
+            </small>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// On long touch lists browser smooth scrolling can stop several screens
+// short after the reader is hidden. Restore focus and visibility together.
+function focusClauseTarget(target: HTMLElement | null | undefined) {
+  if (!target) return;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView?.({
+    block: "nearest",
+    inline: "nearest",
+    behavior: "instant",
+  });
+}
+
+function Matrix(
+  props: Actions & {
+    book: Book;
+    canSwitch: () => boolean;
+    view: ReviewView;
+    remember: (view: ReviewView) => void;
+  },
+) {
+  const { board, book, userId, en, submit, canSwitch, view, remember } = props;
   const t = copy(en),
     say = caption(en);
-  const [line, focus] = useState(1),
-    [onlyMine, mine] = useState(false),
-    [pending, filter] = useState(false),
-    [search, find] = useState("");
-  const rows = book.rows.filter(
-    (row) =>
-      (!onlyMine || row.owner?.actor === userId) &&
-      (!pending || row.status !== "accepted") &&
-      row.text.toLowerCase().includes(search.trim().toLowerCase()),
-  );
-  const shown = rows.find((r) => r.line === line) ?? rows[0];
-  const count = book.counts.accepted ?? 0;
+  const { line, search, pending, onlyMine, status, file } = view;
+  // Longest prefix first: a file name may itself contain the location separator.
+  const files =
+    book.coverage?.mode === "originals"
+      ? book.coverage.files
+          .map((f) => f.filename)
+          .sort((a, b) => b.length - a.length)
+      : [];
+  const statuses = [...new Set(book.rows.map((r) => r.status))];
+  if (status && !statuses.includes(status)) statuses.push(status);
+  const showNavigator = book.rows.length >= 10 || files.length > 1;
+  const searchHelp = useId();
+  const rowHelp = useId();
+  const searchBox = useRef<HTMLInputElement>(null);
+  const [reading, setReading] = useState(false);
+  const currentRow = useRef<HTMLButtonElement>(null);
+  const detail = useRef<HTMLDivElement>(null);
+  const directFocus = useRef<"detail" | "row" | null>(null);
+  useEffect(() => {
+    const to = directFocus.current;
+    if (to === "detail") {
+      focusClauseTarget(detail.current?.querySelector("h3"));
+    } else if (to === "row") focusClauseTarget(currentRow.current);
+    directFocus.current = null;
+  });
+
   const name = (id: string) =>
     board.team.find((m) => m.id === id)?.name ??
     t("授权已变", "Access changed");
+  function matching(filters: ReviewView) {
+    const terms = normal(filters.search).trim().split(/\s+/).filter(Boolean);
+    return book.rows.filter((row) => {
+      if (filters.onlyMine && row.owner?.actor !== userId) return false;
+      if (filters.pending && row.status === "accepted") return false;
+      if (filters.status && row.status !== filters.status) return false;
+      if (filters.file && filters.file !== sourceOf(row, files)) return false;
+      if (!terms.length) return true;
+      const fields = [
+        row.text,
+        row.location,
+        say(row.category ?? row.hint),
+        say(row.status),
+        row.owner && name(row.owner.actor),
+        !row.location ? row.page + "." + row.number : undefined,
+      ].map((v) => normal(v ?? ""));
+      return terms.every((term) =>
+        /^#\d+$/.test(term)
+          ? Number(term.slice(1)) === row.line
+          : fields.some((field) => field.includes(term)),
+      );
+    });
+  }
+  const rows = matching(view);
+  const shown = rows.find((r) => r.line === line) ?? rows[0];
+  const index = rows.indexOf(shown);
+  // Keep the selected item inside a desktop scrolling list, without pulling
+  // the document away from a focused filter or jumping on a narrow screen.
+  useEffect(() => {
+    const row = currentRow.current;
+    const list = row?.parentElement;
+    if (
+      !row ||
+      !list ||
+      !list.clientHeight ||
+      list.clientHeight >= list.scrollHeight
+    )
+      return;
+    const bounds = list.getBoundingClientRect();
+    const rect = row.getBoundingClientRect();
+    if (rect.top < bounds.top || rect.bottom > bounds.bottom)
+      list.scrollBy?.({
+        top:
+          rect.top -
+          bounds.top -
+          Math.max(0, (list.clientHeight - rect.height) / 2),
+        behavior: "instant",
+      });
+  }, [shown?.line, index, rows.length, reading]);
+  function openEntry(row: Entry) {
+    if (row !== shown && !canSwitch()) return;
+    if (reading && row === shown) {
+      focusClauseTarget(detail.current?.querySelector("h3"));
+      return;
+    }
+    directFocus.current = "detail";
+    remember({ ...view, line: row.line });
+    setReading(true);
+  }
+  function returnToList() {
+    if (!reading) {
+      focusClauseTarget(currentRow.current);
+      return;
+    }
+    directFocus.current = "row";
+    setReading(false);
+  }
+  function updateFilters(change: Partial<ReviewView>) {
+    const next = { ...view, ...change };
+    const results = matching(next);
+    // A filter that retains the same editor must not release the unsaved guard.
+    if (shown && !results.includes(shown) && !canSwitch()) return false;
+    if (shown && results.includes(shown)) next.line = shown.line;
+    else setReading(false);
+    remember(next);
+    return true;
+  }
+  const count = book.counts.accepted ?? 0;
+  const exceeded = book.limits?.some((limit) => limit.exceeded) ?? false;
+  const originals = book.coverage?.mode === "originals";
+  const incomplete = originals && !book.coverage?.complete;
+  const canProceed = book.ready && !exceeded && !incomplete;
+  const activeFilter = !!search || pending || onlyMine || !!status || !!file;
+  function resetFilters() {
+    if (updateFilters({ ...initialView, line }))
+      focusClauseTarget(searchBox.current);
+  }
   return (
     <>
       {book.block && (
@@ -624,31 +1336,53 @@ function Matrix(props: Actions & { book: Book; canSwitch: () => boolean }) {
           {say(book.block)}
         </p>
       )}
+      {incomplete && book.coverage && (
+        <CoveragePanel coverage={book.coverage} en={en} />
+      )}
       {book.rows.length > 0 && (
         <>
-          <div className={styles.stats}>
-            <div>
-              <h3>{book.title}</h3>
-              <span>
-                {t("投标截止", "Closing")} {localTime(book.deadline, en)}
-                {book.enquiry &&
-                  t(" · 答疑截止 ", " · Questions by ") +
-                    localTime(book.enquiry, en)}
-              </span>
-            </div>
-            <label>
-              {t("独立核对通过", "Reviewed")} {count} / {book.rows.length}
-              <progress max={book.rows.length} value={count} />
-            </label>
-          </div>
-          <details>
-            <summary>
-              {t(
-                "查看原件核对记录与摘录摘要",
-                "Source check and excerpt digest",
+          <details className={styles.source}>
+            <summary
+              className={styles.stats}
+              title={t(
+                "展开标包名称、原件核对记录与摘录摘要",
+                "Lot title, source check and excerpt digest",
               )}
+            >
+              <span className={styles.deadlines}>
+                <strong>{book.title}</strong>
+                <span>
+                  {originals
+                    ? t("原件清单", "Original files")
+                    : t("仅核对摘录", "Excerpt only")}
+                </span>
+                <span>
+                  <CommercialIcon name="clock" size={15} />
+                  {t("投标截止", "Closing")} {localTime(book.deadline, en)}
+                  {book.enquiry &&
+                    t(" · 答疑截止 ", " · Questions by ") +
+                      localTime(book.enquiry, en)}
+                </span>
+              </span>
+              <span className={styles.progress}>
+                <span>{t("独立核对通过", "Reviewed")}</span>{" "}
+                <b>
+                  {count} / {book.rows.length}
+                </b>
+                <progress
+                  aria-label={t("独立核对通过", "Reviewed")}
+                  max={book.rows.length}
+                  value={count}
+                />
+              </span>
             </summary>
+            <strong>
+              {t("原件核对记录与摘录摘要", "Source check and excerpt digest")}
+            </strong>
             <p>{book.confirmation}</p>
+            {book.coverage && !incomplete && (
+              <CoveragePanel coverage={book.coverage} en={en} />
+            )}
             {book.anchor && (
               <p>
                 {t(
@@ -660,23 +1394,81 @@ function Matrix(props: Actions & { book: Book; canSwitch: () => boolean }) {
             )}
             <code>SHA-256 · {book.sha256}</code>
           </details>
-          <div className={styles.split}>
+          {files.length > 1 && (
+            <EvidenceMap
+              files={files}
+              rows={book.rows}
+              file={file}
+              en={en}
+              choose={(name) => {
+                if (!updateFilters({ file: name })) return false;
+                focusClauseTarget(searchBox.current);
+                return true;
+              }}
+            />
+          )}
+          <div
+            className={styles.split}
+            data-view={reading && shown ? "detail" : "list"}
+          >
             <div>
               <div className={styles.tools}>
-                <input
-                  type="search"
-                  aria-label={t("搜索条款", "Search requirements")}
-                  placeholder={t("搜索条款", "Search requirements")}
-                  value={search}
-                  onChange={(e) => {
-                    if (canSwitch()) find(e.target.value);
-                  }}
-                />
+                <div className={styles.search}>
+                  <span id={searchHelp} className="sr-only">
+                    {t(
+                      "多词空格分隔，输入 # 加序号精确查找。按回车查看，向下键移至列表。",
+                      "Separate words with spaces. Use # followed by the item number for an exact match. Enter opens a result, down arrow moves to the list.",
+                    )}
+                  </span>
+                  <AppIcon
+                    name="search"
+                    width={16}
+                    height={16}
+                    aria-hidden="true"
+                  />
+                  <input
+                    ref={searchBox}
+                    type="search"
+                    aria-label={t("搜索条款", "Search requirements")}
+                    aria-describedby={searchHelp}
+                    aria-keyshortcuts="ArrowDown Enter Escape"
+                    placeholder={
+                      originals
+                        ? t("条款、文件或负责人", "Text, file or owner")
+                        : t("条款、页.行或负责人", "Text, page.line or owner")
+                    }
+                    onKeyDown={(event) => {
+                      if (
+                        event.nativeEvent.isComposing ||
+                        event.ctrlKey ||
+                        event.metaKey ||
+                        event.shiftKey ||
+                        event.altKey
+                      )
+                        return;
+                      if (event.key === "Escape" && activeFilter) {
+                        event.stopPropagation();
+                        event.preventDefault();
+                        resetFilters();
+                      } else if (event.key === "Enter" && shown) {
+                        event.preventDefault();
+                        openEntry(shown);
+                      } else if (event.key === "ArrowDown" && shown) {
+                        event.preventDefault();
+                        focusClauseTarget(currentRow.current);
+                      }
+                    }}
+                    value={search}
+                    onChange={(e) => {
+                      updateFilters({ search: e.target.value });
+                    }}
+                  />
+                </div>
                 <button
                   type="button"
                   aria-pressed={onlyMine}
                   onClick={() => {
-                    if (canSwitch()) mine(!onlyMine);
+                    updateFilters({ onlyMine: !onlyMine });
                   }}
                 >
                   {t("我的", "Mine")}
@@ -685,30 +1477,202 @@ function Matrix(props: Actions & { book: Book; canSwitch: () => boolean }) {
                   type="button"
                   aria-pressed={pending}
                   onClick={() => {
-                    if (canSwitch()) filter(!pending);
+                    updateFilters({
+                      pending: !pending,
+                      status: status === "accepted" ? "" : status,
+                    });
                   }}
                 >
                   {t("待完成", "Open")}
                 </button>
               </div>
-              <div className={styles.rows}>
+              {showNavigator && (
+                <div
+                  className={styles.locators}
+                  role="group"
+                  aria-label={t("定位标书条款", "Locate requirements")}
+                >
+                  {files.length > 1 && (
+                    <select
+                      value={file}
+                      data-filtered={!!file || undefined}
+                      aria-label={t(
+                        "按原件筛选条款",
+                        "Filter requirements by file",
+                      )}
+                      title={file || t("全部原件", "All files")}
+                      onChange={(e) => updateFilters({ file: e.target.value })}
+                    >
+                      <option value="">{t("全部原件", "All files")}</option>
+                      {files.map((name) => (
+                        <option key={name}>{name}</option>
+                      ))}
+                    </select>
+                  )}
+                  <select
+                    value={status}
+                    data-filtered={!!status || undefined}
+                    aria-label={t(
+                      "按状态筛选条款",
+                      "Filter requirements by status",
+                    )}
+                    onChange={(e) =>
+                      updateFilters({
+                        status: e.target.value,
+                        pending:
+                          e.target.value === "accepted" ? false : pending,
+                      })
+                    }
+                  >
+                    <option value="">{t("全部状态", "All statuses")}</option>
+                    {statuses.map((key) => (
+                      <option value={key} key={key}>
+                        {say(key)}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label={t("跳至条款", "Jump to requirement")}
+                    value=""
+                    disabled={!rows.length}
+                    onChange={(e) => {
+                      const target = rows.find(
+                        (r) => String(r.line) === e.target.value,
+                      );
+                      if (target) openEntry(target);
+                    }}
+                  >
+                    <option value="" disabled>
+                      {t("跳至条款", "Jump to item")}
+                    </option>
+                    {rows.map((r) => (
+                      <option value={r.line} key={r.line}>
+                        #{r.line} · {r.location ?? r.page + "." + r.number} ·{" "}
+                        {r.text.slice(0, 50)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+              <div
+                className={styles.rowHeader}
+                data-long={showNavigator}
+                data-filtered={activeFilter}
+              >
+                <span role="status">
+                  {t("条款", "Requirements")} · {rows.length} /{" "}
+                  {book.rows.length}
+                </span>
+                {showNavigator && (
+                  <button
+                    type="button"
+                    className={styles.backToSearch}
+                    onClick={() => focusClauseTarget(searchBox.current)}
+                  >
+                    <CommercialIcon name="search" size={14} />
+                    {t("定位条款", "Find item")}
+                  </button>
+                )}
+                {activeFilter ? (
+                  <button type="button" onClick={resetFilters}>
+                    {t("清除筛选", "Clear filters")}
+                  </button>
+                ) : (
+                  <span>
+                    {showNavigator
+                      ? t(
+                          "多词用空格分隔 · #序号",
+                          "Space between words · #item",
+                        )
+                      : t("↑ ↓ 选择，回车查看", "↑ ↓ to move, Enter to open")}
+                  </span>
+                )}
+              </div>
+              <span id={rowHelp} className="sr-only">
+                {t(
+                  "上下键移动，翻页键跳十条。回车查看，详情标题上按左右键逐条核对。Esc 返回。",
+                  "Move with the arrows, jump ten items with Page Up or Page Down. Enter opens a requirement. Use left or right on its heading to review adjacent items. Escape returns.",
+                )}
+              </span>
+              <div
+                className={styles.rows}
+                aria-describedby={rowHelp}
+                role="group"
+                aria-label={t("标包条款", "Lot requirements")}
+              >
                 {rows.length ? (
-                  rows.map((r) => (
+                  rows.map((r, index) => (
                     <button
                       key={r.line}
+                      ref={r === shown ? currentRow : undefined}
                       type="button"
                       aria-current={r === shown ? "true" : undefined}
+                      tabIndex={r === shown ? 0 : -1}
+                      aria-keyshortcuts="ArrowDown ArrowUp Home End PageDown PageUp Enter ArrowRight Escape"
+                      onKeyDown={(e) => {
+                        if (
+                          e.nativeEvent.isComposing ||
+                          e.altKey ||
+                          e.ctrlKey ||
+                          e.metaKey ||
+                          e.shiftKey
+                        )
+                          return;
+                        if (e.key === "Escape") {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          focusClauseTarget(searchBox.current);
+                          return;
+                        }
+                        if (e.key === "ArrowRight") {
+                          e.preventDefault();
+                          openEntry(r);
+                          return;
+                        }
+                        const moves: Record<string, number> = {
+                          ArrowDown: index + 1,
+                          ArrowUp: index - 1,
+                          PageDown: Math.min(index + 10, rows.length - 1),
+                          PageUp: Math.max(0, index - 10),
+                          Home: 0,
+                          End: rows.length - 1,
+                        };
+                        if (!Object.hasOwn(moves, e.key)) return;
+                        const target = moves[e.key];
+                        e.preventDefault();
+                        const buttons =
+                          e.currentTarget.parentElement?.querySelectorAll(
+                            "button",
+                          );
+                        focusClauseTarget(buttons?.[target]);
+                      }}
                       onClick={() => {
-                        if (r !== shown && canSwitch()) focus(r.line);
+                        openEntry(r);
                       }}
                     >
                       <span className={styles.number}>
-                        {r.page}.{r.number}
+                        {r.location
+                          ? t("第 " + r.line + " 项", "Item " + r.line)
+                          : r.page + "." + r.number}
                       </span>
                       <span className={styles.preview}>{r.text}</span>
                       <small>
-                        {r.owner ? name(r.owner.actor) : say(r.hint)} ·{" "}
-                        {say(r.status)}
+                        <span className={styles.rowMeta}>
+                          {r.location && (
+                            <span
+                              className={styles.location}
+                              title={r.location}
+                            >
+                              {r.location}
+                            </span>
+                          )}
+                          <span>
+                            {r.owner ? name(r.owner.actor) : say(r.hint)}
+                          </span>
+                        </span>
+                        <span data-state={r.status} className={styles.state}>
+                          {say(r.status)}
+                        </span>
                       </small>
                     </button>
                   ))
@@ -718,29 +1682,178 @@ function Matrix(props: Actions & { book: Book; canSwitch: () => boolean }) {
               </div>
             </div>
             {shown && (
-              <Detail
-                key={shown.line + "-" + board.revision}
-                {...props}
-                entry={shown}
-              />
+              <div
+                className={styles.reader}
+                ref={detail}
+                onKeyDown={(e) => {
+                  if (
+                    e.nativeEvent.isComposing ||
+                    e.defaultPrevented ||
+                    e.metaKey ||
+                    e.altKey ||
+                    e.ctrlKey ||
+                    e.shiftKey ||
+                    !(e.target instanceof HTMLElement) ||
+                    e.target.closest("form, input, select, textarea, dialog")
+                  )
+                    return;
+                  if (
+                    e.target.matches("h3[tabindex]") &&
+                    (e.key === "ArrowLeft" || e.key === "ArrowRight")
+                  ) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const adjacent =
+                      rows[index + (e.key === "ArrowLeft" ? -1 : 1)];
+                    if (adjacent && !e.repeat) openEntry(adjacent);
+                    return;
+                  }
+                  if (e.key === "Escape") {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    returnToList();
+                  }
+                }}
+              >
+                <div
+                  role="group"
+                  className={styles.step}
+                  aria-label={t("逐条核对", "Review requirements")}
+                >
+                  <button type="button" onClick={returnToList}>
+                    <CommercialIcon
+                      name="arrow"
+                      size={15}
+                      style={{ transform: "rotate(180deg)" }}
+                    />
+                    {t("返回条款", "Back to list")}
+                  </button>
+                  <span aria-live="polite" aria-atomic="true">
+                    {index + 1} / {rows.length}
+                    {activeFilter && (
+                      <span className="sr-only">
+                        {t(" 筛选结果", " filtered results")}
+                      </span>
+                    )}
+                  </span>
+                  <button
+                    type="button"
+                    title={t(
+                      "标题上按 ← 查看上一条",
+                      "Previous · ← on the heading",
+                    )}
+                    disabled={!index}
+                    onClick={() => openEntry(rows[index - 1])}
+                  >
+                    <CommercialIcon
+                      name="chevron"
+                      size={15}
+                      style={{ transform: "rotate(180deg)" }}
+                    />
+                    {t("上一条", "Previous")}
+                  </button>
+                  <button
+                    type="button"
+                    title={t(
+                      "标题上按 → 查看下一条",
+                      "Next · → on the heading",
+                    )}
+                    disabled={index + 1 >= rows.length}
+                    onClick={() => openEntry(rows[index + 1])}
+                  >
+                    {t("下一条", "Next")}
+                    <CommercialIcon name="chevron" size={15} />
+                  </button>
+                </div>
+                {showNavigator && activeFilter && (
+                  <div className={styles.scope}>
+                    <CommercialIcon name="filter" size={14} />
+                    <span>
+                      {[
+                        onlyMine && t("我的", "Mine"),
+                        pending && t("待完成", "Open"),
+                        status && say(status),
+                        file,
+                        search.trim(),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  </div>
+                )}
+                <Detail
+                  key={shown.line + "-" + board.revision}
+                  {...props}
+                  entry={shown}
+                />
+              </div>
             )}
           </div>
-          <article>
-            <h3>{t("标包决策与交接", "Lot decision and handoff")}</h3>
-            <p>
-              {book.ready
-                ? t(
-                    "已核对全部录入行。需另行核实原件是否完整。",
-                    "All entered lines reviewed. Check the completeness of the source separately.",
-                  )
-                : t(
-                    "内部建议参与前须完成逐行核对，且至少有一项硬性或评分要求。",
-                    "Review all lines including at least one mandatory or scored item before recommending a bid.",
-                  )}
+          <article className={styles.handoff}>
+            <h3>
+              <CommercialIcon name="handoff" size={17} />
+              {t("标包决策与交接", "Lot decision and handoff")}
+            </h3>
+            {!!book.limits?.length && (
+              <section className={styles.limits}>
+                <b>{t("本标包普通项偏差", "Ordinary variances in this lot")}</b>
+                {book.limits.map((limit) => {
+                  const source = book.rows.find((r) => r.line === limit.line);
+                  return (
+                    <p key={limit.line} data-block={limit.exceeded}>
+                      {source?.location ??
+                        (source
+                          ? t(
+                              "第 " +
+                                source.page +
+                                " 页第 " +
+                                source.number +
+                                " 行",
+                              "Page " + source.page + ", line " + source.number,
+                            )
+                          : t("条款 ", "Requirement ") + limit.line)}
+                      {" · "}
+                      {t("已登记 ", "Count ")}
+                      {limit.count}
+                      {" · "}
+                      {t("触发条件 ", "Trigger ")}
+                      {limit.inclusive ? "≥" : ">"} {limit.limit}
+                      {" · "}
+                      {limit.exceeded
+                        ? t("已触发", "Triggered")
+                        : t("未触发", "Not triggered")}
+                    </p>
+                  );
+                })}
+              </section>
+            )}
+            <p className={exceeded || incomplete ? styles.note : undefined}>
+              {incomplete
+                ? say("bidroom_document_coverage")
+                : exceeded
+                  ? t(
+                      "本包普通项偏差已触发累计门槛，不能建议参与。",
+                      "The lot variance limit has been triggered. You cannot recommend this bid.",
+                    )
+                  : canProceed
+                    ? originals
+                      ? t(
+                          "已核对全部录入行，仍需核实公告与原件清单一致。",
+                          "All entered lines reviewed. Confirm the manifest matches the notice.",
+                        )
+                      : t(
+                          "已核对全部录入行。需另行核实原件是否完整。",
+                          "All entered lines reviewed. Check the completeness of the source separately.",
+                        )
+                    : t(
+                        "内部建议参与前须完成逐行核对，且至少有一项硬性或评分要求。",
+                        "Review all lines including at least one mandatory or scored item before recommending a bid.",
+                      )}
             </p>
             {book.decision && (
               <p>
-                {book.decision_live
+                {book.decision_live &&
+                (!book.decision.proceed || (!exceeded && !incomplete))
                   ? book.decision.proceed
                     ? t("内部建议参与", "Proceed to internal bid preparation")
                     : t("内部建议不参与", "Do not pursue")
@@ -753,6 +1866,7 @@ function Matrix(props: Actions & { book: Book; canSwitch: () => boolean }) {
                 key={board.revision}
                 onSubmit={(e) => {
                   const get = values(e);
+                  if (get("decision") === "yes" && !canProceed) return;
                   submit({
                     action: "decide",
                     edition: book.id,
@@ -768,7 +1882,7 @@ function Matrix(props: Actions & { book: Book; canSwitch: () => boolean }) {
                       <option value="" disabled>
                         {t("请选择", "Select")}
                       </option>
-                      <option value="yes" disabled={!book.ready}>
+                      <option value="yes" disabled={!canProceed}>
                         {t("建议参与", "Recommend bid")}
                       </option>
                       <option value="no">{t("不参与", "No bid")}</option>
@@ -789,7 +1903,7 @@ function Matrix(props: Actions & { book: Book; canSwitch: () => boolean }) {
                 </div>
               </form>
             )}
-            {book.packet && (
+            {book.packet && !exceeded && !incomplete && (
               <>
                 <details open>
                   <summary>
@@ -798,9 +1912,21 @@ function Matrix(props: Actions & { book: Book; canSwitch: () => boolean }) {
                   <ol>
                     {book.packet.lines.map((r) => (
                       <li key={r.line}>
-                        {r.reference} · {name(r.owner)} → {name(r.reviewer)} ·{" "}
+                        {book.rows.find((row) => row.line === r.line)
+                          ?.location && (
+                          <small>
+                            {
+                              book.rows.find((row) => row.line === r.line)
+                                ?.location
+                            }
+                          </small>
+                        )}
+                        {r.reference} · {name(r.owner)} → {name(r.reviewer)}
+                        {r.second_reviewer &&
+                          " → " + name(r.second_reviewer)} ·{" "}
                         {localTime(r.valid_to, en)}
                         {r.variance && t(" · 偏差", " · Variance")}
+                        <ProofLinks refs={r.proof_refs} en={en} />
                       </li>
                     ))}
                   </ol>
@@ -855,6 +1981,15 @@ export function BidsPanel(p: TeamPanelProps) {
     />
   );
 }
+function viewKey(board: Board, book: Book) {
+  return JSON.stringify([
+    board.basis,
+    book.id,
+    book.sha256,
+    board.roles,
+    book.block,
+  ]);
+}
 function Room({
   opportunity,
   lang,
@@ -872,6 +2007,8 @@ function Room({
   const [current, pick] = useState(""),
     [editing, edit] = useState(false),
     [dirty, mark] = useState(false);
+  // In-memory navigation only. Never retain an answer, file or draft across edits.
+  const [views, setViews] = useState(() => new Map<string, ReviewView>());
   const session = useRef<AbortController | null>(null);
   const path = projectPath(opportunity.id) + "/bidroom";
   const release = useWorkspaceUnsaved(dirty);
@@ -885,9 +2022,14 @@ function Room({
       try {
         const data = await commercialRequest<Board>(path, token, {
           signal: controller.signal,
+          cache: "no-store",
           ...(body ? { method: "POST", body: JSON.stringify(body) } : {}),
         });
         if (controller.signal.aborted) return;
+        setViews((previous) => {
+          const allowed = new Set(data.books.map((b) => viewKey(data, b)));
+          return new Map([...previous].filter(([id]) => allowed.has(id)));
+        });
         if (body?.action === "edition") {
           edit(false);
           pick(data.books.find((b) => b.lot === body.lot)?.id ?? "");
@@ -901,6 +2043,7 @@ function Room({
         const code = err instanceof CommercialApiError ? err.code : undefined;
         if ([401, 403, 404, 409].includes(status) || !body) {
           set(undefined);
+          setViews(new Map());
           mark(false);
           release();
         }
@@ -917,6 +2060,7 @@ function Room({
     function reset() {
       session.current?.abort();
       set(undefined);
+      setViews(new Map());
       mark(false);
       edit(false);
       release();
@@ -942,6 +2086,41 @@ function Room({
     release();
     return true;
   };
+  async function requestPreview(payload: DocumentPayload, signal: AbortSignal) {
+    if (!board || busy || signal.aborted || document.hidden) throw new Error();
+    try {
+      return await commercialRequest<DocumentPreview>(
+        path + "/documents/preview",
+        token,
+        {
+          method: "POST",
+          cache: "no-store",
+          signal,
+          body: JSON.stringify({
+            ...payload,
+            basis: board.basis,
+            expected_revision: board.revision,
+          }),
+        },
+      );
+    } catch (e) {
+      if (
+        !signal.aborted &&
+        e instanceof CommercialApiError &&
+        [401, 403, 404, 409].includes(e.status)
+      ) {
+        set(undefined);
+        setViews(new Map());
+        mark(false);
+        release();
+        fail({ status: e.status, code: e.code });
+        if (e.status === 401) onExpired();
+        else if (e.status === 403)
+          onForbidden(e.code === "source_access_denied" ? "source" : undefined);
+      }
+      throw e;
+    }
+  }
   const submit = (value: Submission) => {
     if (!board || busy) return;
     const data = {
@@ -949,7 +2128,12 @@ function Room({
       basis: board.basis,
       expected_revision: board.revision,
     };
-    void load({ ...data, idempotency_key: key(data) });
+    // Keep file bytes and excerpt text out of the retry signature.
+    void load({
+      ...data,
+      idempotency_key:
+        value.action === "edition" ? value.idempotency_key : key(data),
+    });
   };
   const book = board?.books.find((b) => b.id === current) ?? board?.books[0];
   const author = board?.roles.some((r) =>
@@ -964,23 +2148,29 @@ function Room({
       aria-label={t("投标核对", "Bid review")}
       aria-busy={busy}
     >
-      <div className="r21-line">
-        <h2>{t("投标核对", "Bid review")}</h2>
+      <div className={styles.heading}>
+        <div>
+          <h2>{t("投标核对", "Bid review")}</h2>
+          <p className={styles.context}>
+            {t(
+              "内部核对 · 本地时间。切换标签页会清空未保存内容。",
+              "Internal review · Local times. Switching tabs clears unsaved edits.",
+            )}
+          </p>
+        </div>
         <button
+          aria-label={t("刷新", "Refresh")}
+          title={t("刷新", "Refresh")}
           disabled={busy}
           onClick={() => {
             if (canSwitch()) void load();
           }}
         >
-          {t("刷新", "Refresh")}
+          <AppIcon name="refresh" width={15} height={15} aria-hidden="true" />
+          <span>{t("刷新", "Refresh")}</span>
         </button>
       </div>
-      <p>
-        {t(
-          "仅供内部投标准备。时间按本地显示。切到其他标签页会清除未保存内容。",
-          "Internal preparation only. Times use your local zone. Unsaved edits clear when you leave this tab.",
-        )}
-      </p>
+
       {error && (
         <p role="alert">
           {label(error.code ?? "", en) ?? failureText(lang, error.status)}
@@ -1047,9 +2237,9 @@ function Room({
             </article>
           )}
           {book && (
-            <div className="r21-line">
+            <div className={styles.lot}>
               <label>
-                {t("标包", "Lot")}
+                <span>{t("标包", "Lot")}</span>
                 <select
                   value={book.id}
                   onChange={(e) => {
@@ -1069,22 +2259,43 @@ function Room({
               </label>
               {author && !board.closed && (
                 <button
+                  aria-label={
+                    editing
+                      ? t("回到清单", "Back to checklist")
+                      : t("新建或换版", "New or replacement edition")
+                  }
                   onClick={() => {
                     if (canSwitch()) edit(!editing);
                   }}
                 >
-                  {editing
-                    ? t("回到清单", "Back to checklist")
-                    : t("新建或换版", "New or replacement edition")}
+                  <span className={styles.fullLabel}>
+                    {editing
+                      ? t("回到清单", "Back to checklist")
+                      : t("新建或换版", "New or replacement edition")}
+                  </span>
+                  <span className={styles.shortLabel}>
+                    {editing
+                      ? t("返回", "Back")
+                      : t("新建/换版", "New / revise")}
+                  </span>
                 </button>
               )}
             </div>
           )}
           {showEditor ? (
-            <Editor {...{ board, en, userId, submit }} />
+            <Editor
+              key={board.basis + "-" + board.revision}
+              {...{ board, en, userId, submit, requestPreview }}
+            />
           ) : book ? (
             <Matrix
-              key={book.id}
+              key={viewKey(board, book)}
+              view={views.get(viewKey(board, book)) ?? initialView}
+              remember={(view) =>
+                setViews((prev) =>
+                  new Map(prev).set(viewKey(board, book), view),
+                )
+              }
               {...{ board, en, userId, book, submit, canSwitch }}
             />
           ) : (

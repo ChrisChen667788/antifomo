@@ -17,16 +17,6 @@
   line-height: 1.25;
 }
 .r21-root {
-  color-scheme: light dark;
-  --work-inset: light-dark(#f5f7fa, #17191f);
-  --work-text: light-dark(#162442, #edf2ff);
-  --work-body: light-dark(#2b3c54, #dae1ef);
-  --work-muted: light-dark(#576883, #a6b5ce);
-  --work-border: light-dark(#dae1ed, #364054);
-  --work-selected: light-dark(#eaf1ff, #203252);
-  --work-accent: light-dark(#1b55cf, #8cb7ff);
-  --work-page: light-dark(#fff, #1e222b);
-  --work-surface: var(--work-page);
   font:
     14px/1.55 -apple-system,
     BlinkMacSystemFont,
@@ -49,7 +39,7 @@
   background: var(--work-page);
   color: var(--work-body);
   border: 1px solid var(--work-border);
-  border-radius: 7px;
+  border-radius: var(--work-control-radius);
   padding: 7px 11px;
   min-height: 36px;
   font: inherit;
@@ -69,20 +59,27 @@
   opacity: 0.53;
   cursor: default;
 }
-.r21-root button:not(:disabled):hover,
+@media (hover: hover) {
+  .r21-root button:not(:disabled):hover {
+    color: var(--work-accent);
+    background: var(--work-selected);
+  }
+}
 .r21-root button[aria-pressed="true"],
 .r21-root button[aria-current="page"] {
   color: var(--work-accent);
   background: var(--work-selected);
 }
 .r21-root button.primary {
-  background: #245edc;
-  color: white;
-  border-color: #245edc;
+  background: var(--work-accent-fill);
+  color: var(--work-on-accent);
+  border-color: var(--work-accent-fill);
 }
-.r21-root button.primary:not(:disabled):hover {
-  background: #1649bc;
-  color: white;
+@media (hover: hover) {
+  .r21-root button.primary:not(:disabled):hover {
+    background: var(--work-accent-hover);
+    color: var(--work-on-accent);
+  }
 }
 .r21-root :focus-visible,
 .af-fields .r21-language:focus-visible {

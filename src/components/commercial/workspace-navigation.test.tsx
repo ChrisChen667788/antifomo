@@ -177,3 +177,41 @@ it("removed records skip nested object history and restore the origin queue", as
     expect(screen.getByRole("status")).toHaveTextContent("today||mine"),
   );
 });
+
+function Continuity() {
+  const session = useNavigationSession();
+  const nav = useWorkspaceNavigation();
+  useEffect(() => session.reset(space, true), [session]);
+  const [query, search] = useReturnState("records-query", "");
+  const [privateText, type] = useReturnState("private-body", "");
+  const [radar, setRadar] = useReturnState("radar-filter", "");
+  return <>
+    <button onClick={()=>nav.go({tab:"business"})}>档案</button>
+    <button onClick={()=>nav.go({tab:"intelligence"})}>雷达</button>
+    <button onClick={()=>nav.go({tab:"intelligence",radarWorkId:deal})}>直达</button>
+    <button onClick={()=>nav.go({tab:"collaboration",opportunityId:deal,tool:"work"})}>协同</button>
+    <button onClick={()=>{search("内测公司");type("不能记住的正文");}}>填入</button>
+    <button onClick={()=>setRadar("公示")}>搜公告</button>
+    <button onClick={()=>search("")}>清掉</button>
+    <button onClick={()=>session.reset(space,true)}>重验权限</button>
+    <output>{[nav.route.tab,query,privateText,radar].join("|")}</output>
+  </>;
+}
+it("recalls only list filters across sections and clears them on permission refresh", () => {
+  render(<WorkspaceNavigationProvider><Continuity/></WorkspaceNavigationProvider>);
+  const press=(...names:string[])=>names.forEach(n=>fireEvent.click(screen.getByText(n)));
+  press("档案","填入","协同");
+  expect(screen.getByText("collaboration|||")).toBeVisible();
+  press("档案");
+  expect(screen.getByText("business|内测公司||")).toBeVisible();
+  expect(decodeURIComponent(window.location.search)+JSON.stringify(window.history.state)).not.toMatch(/内测公司|正文/);
+  press("清掉","协同","档案");
+  expect(screen.getByText("business|||")).toBeVisible();
+  press("填入","协同","重验权限","档案");
+  expect(screen.getByText("business|||")).toBeVisible();
+});
+it("does not silently filter out a directly opened notice", () => {
+  render(<WorkspaceNavigationProvider><Continuity/></WorkspaceNavigationProvider>);
+  for (const name of ["雷达","搜公告","协同","直达"]) fireEvent.click(screen.getByText(name));
+  expect(screen.getByText("intelligence|||")).toBeVisible();
+});

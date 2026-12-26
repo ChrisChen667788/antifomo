@@ -54,85 +54,120 @@ export function TeamLogin({
         <div className="af-entry-title">
           <div className="cu-brand">{brand}</div>
           <h1>{en ? "Commercial workspace" : "商业工作台"}</h1>
-          <p>{en ? "Sales, presales and delivery in one project record" : "商机跟进、售前协作与项目交付"}</p>
+          <p>
+            {en
+              ? "Sales, presales and delivery in one project record"
+              : "商机跟进、售前协作与项目交付"}
+          </p>
         </div>
       </section>
       <section className="af-entry-form">
         <div className="af-fields">
-          {switchLanguage && <button className="r21-language" type="button" disabled={!ready || busy} onClick={switchLanguage}>{en ? "简体中文" : "English"}</button>}
-<h2>{en ? "Sign in to your team" : "登录团队空间"}</h2>
-          <p>{en ? "Use the account provided by your workspace administrator." : "使用空间管理员分配的账号。"}</p>
-          <Notice error={en && error ? "Sign-in unavailable. Check your credentials or session and try again." : error} />
+          {switchLanguage && (
+            <button
+              className="r21-language"
+              type="button"
+              disabled={!ready || busy}
+              onClick={switchLanguage}
+            >
+              {en ? "简体中文" : "English"}
+            </button>
+          )}
+          <h2>{en ? "Sign in to your team" : "登录团队空间"}</h2>
+          <p>
+            {en
+              ? "Use the account provided by your workspace administrator."
+              : "使用空间管理员分配的账号。"}
+          </p>
+          <Notice
+            error={
+              en && error
+                ? "Sign-in unavailable. Check your credentials or session and try again."
+                : error
+            }
+          />
           <form
+            aria-busy={busy}
             onSubmit={(e) => {
               toggle(false);
               onLogin(e);
             }}
           >
-            <label htmlFor="team-account">{en?"Username":"账号"}</label>
+            <label htmlFor="team-account">{en ? "Username" : "账号"}</label>
             <input
               id="team-account"
               autoComplete="username"
-              disabled={!ready}
+              disabled={busy || !ready}
               required
-              placeholder={en?"Team account":"输入团队账号"}
+              placeholder={en ? "Team account" : "输入团队账号"}
               value={user}
               onChange={(e) => setUser(e.target.value)}
             />
-            <label htmlFor="team-secret">{en?"Password":"密码"}</label>
+            <label htmlFor="team-secret">{en ? "Password" : "密码"}</label>
             <div className="af-secret">
               <input
                 id="team-secret"
                 type={visible ? "text" : "password"}
                 autoComplete="current-password"
-                disabled={!ready}
+                disabled={busy || !ready}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder={en?"Password":"输入密码"}
+                placeholder={en ? "Password" : "输入密码"}
+                onKeyDown={(e) => warn(!!e.getModifierState?.("CapsLock"))}
                 onKeyUp={(e) => warn(!!e.getModifierState?.("CapsLock"))}
                 onBlur={() => warn(false)}
               />
               <button
                 type="button"
-                disabled={!ready}
+                disabled={busy || !ready}
                 aria-pressed={visible}
-                aria-label={en?(visible?"Hide password":"Show password"):visible ? "隐藏密码" : "显示密码"}
+                aria-label={
+                  en
+                    ? visible
+                      ? "Hide password"
+                      : "Show password"
+                    : visible
+                      ? "隐藏密码"
+                      : "显示密码"
+                }
                 onClick={() => toggle(!visible)}
               >
-                <svg
-                  aria-hidden
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.65"
-                  strokeLinecap="round"
-                >
-                  <path d="M2 12Q6 5 12 5t10 7q-4 7-10 7T2 12Z" />
-                  <circle cx="12" cy="12" r="3" />
-                  {!visible && <path d="m4 4 16 16" />}
-                </svg>
+                <CommercialIcon name={visible ? "eye" : "concealed"} size={20} />
               </button>
             </div>
-            {caps && <small role="status">{en?"Caps Lock is on":"已开启大写锁定"}</small>}
+            {caps && (
+              <small role="status">
+                {en ? "Caps Lock is on" : "已开启大写锁定"}
+              </small>
+            )}
             <button
               className="cu-button af-submit"
               type="submit"
               disabled={busy || !ready}
             >
-              {en?(busy?"Signing in…":"Sign in"):busy ? "正在登录…" : "登录"}
+              {en
+                ? busy
+                  ? "Signing in…"
+                  : "Sign in"
+                : busy
+                  ? "正在登录…"
+                  : "登录"}
               <CommercialIcon name="arrow" size={17} />
             </button>
           </form>
           <p className="af-entry-note">
-            {en?"Refreshing the page signs you out.":"登录仅在当前页面有效，刷新后需重新登录。"}
+            <CommercialIcon name="clock" size={15} />
+            {en
+              ? "Refreshing the page signs you out."
+              : "登录仅在当前页面有效，刷新后需重新登录。"}
           </p>
-          {!en && <a href="/commercial/preview/r5">
-            查看交互预览
-            <CommercialIcon name="arrow" size={16} />
-          </a>}
+          {!en && (
+            <a href="/commercial/preview/r5">
+              查看交互预览
+              <CommercialIcon name="arrow" size={16} />
+            </a>
+          )}
         </div>
       </section>
     </main>

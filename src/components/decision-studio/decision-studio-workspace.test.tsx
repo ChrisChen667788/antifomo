@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DecisionStudioWorkspace } from "@/components/decision-studio/decision-studio-workspace";
+import { ApiRequestError } from "@/lib/api/client";
 import type {
   DecisionNotebookDetail,
   DecisionNotebookSummary,
@@ -130,6 +131,30 @@ describe("DecisionStudioWorkspace", () => {
         },
       ],
     });
+  });
+
+  it("does not expose database details or a fallback version on first load and recovers on refresh", async () => {
+    apiMock.getDecisionStudioOverview.mockRejectedValueOnce(new ApiRequestError(503, "private SQL parameters"));
+    render(<DecisionStudioWorkspace />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("服务暂时不可用");
+    expect(screen.queryByText(/private SQL/)).not.toBeInTheDocument();
+    expect(screen.queryByText(overview.version)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "刷新" }));
+    expect(await screen.findByText(overview.version)).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(apiMock.getDecisionStudioOverview).toHaveBeenCalledTimes(2);
+  });
+
+  it("moves focus across workspace actions without switching or starting a request", async () => {
+    render(<DecisionStudioWorkspace />);
+    await screen.findByText("BAAI/bge-m3");
+    const actions = screen.getByRole("group", { name: "工作区视图" }).querySelectorAll("button");
+    fireEvent.keyDown(actions[0], { key: "ArrowLeft" });
+    expect(actions[actions.length - 1]).toHaveFocus();
+    expect(actions[0]).toHaveAttribute("aria-pressed", "true");
+    fireEvent.keyDown(actions[actions.length - 1], { key: "ArrowRight" });
+    expect(actions[0]).toHaveFocus();
+    expect(apiMock.createDecisionNotebook).not.toHaveBeenCalled();
   });
 
   it("shows the real embedding route and creates a notebook", async () => {

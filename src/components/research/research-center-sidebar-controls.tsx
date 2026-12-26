@@ -54,8 +54,7 @@ export function ResearchCenterSidebarControls({
           <section className="af-glass rounded-[30px] p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="af-kicker">今日摘要</p>
-                <h3 className="mt-2 text-lg font-semibold text-[var(--af-text-primary)]">今日研究摘要</h3>
+                <h3 className="text-lg font-semibold text-[var(--af-text-primary)]">今日研究摘要</h3>
                 <p className="mt-2 text-sm text-[var(--af-text-tertiary)]">
                   {sanitizeExternalDisplayText("先看今日重点，再决定是否刷新专题。")}
                 </p>
@@ -63,7 +62,7 @@ export function ResearchCenterSidebarControls({
               <button
                 type="button"
                 onClick={() => void handleRefreshDailyBrief()}
-                className="af-btn af-btn-secondary border px-3 py-1.5 text-xs"
+                className="af-btn af-btn-secondary shrink-0 border px-3 py-1.5 text-xs"
                 disabled={dailyBriefRefreshing}
               >
                 {dailyBriefRefreshing ? "刷新中..." : "刷新"}
@@ -131,6 +130,7 @@ export function ResearchCenterSidebarControls({
                   key={item.key}
                   type="button"
                   onClick={() => setFilter(item.key)}
+                  aria-pressed={filter === item.key}
                   className={segmentButtonClass(filter === item.key)}
                 >
                   {item.label} · {item.count}
@@ -141,10 +141,11 @@ export function ResearchCenterSidebarControls({
             <div className="mt-4 space-y-3">
               <div className="flex items-center gap-2 rounded-[20px] border border-[var(--af-border-subtle)] bg-[var(--af-surface-elevated)] px-3 py-2 shadow-[var(--af-shadow-soft)]">
                 <input
+                  aria-label={t("research.centerSearchPlaceholder", "搜索关键词、甲方、预算、投标...")}
                   value={queryDraft}
                   onChange={(event) => setQueryDraft(event.target.value)}
                   onKeyDown={(event) => {
-                    if (event.key === "Enter") {
+                    if (event.key === "Enter" && !event.nativeEvent.isComposing) {
                       handleSearchSubmit();
                     }
                   }}
@@ -158,6 +159,7 @@ export function ResearchCenterSidebarControls({
 
               <button
                 type="button"
+                aria-pressed={focusOnly}
                 onClick={() => setFocusOnly((value) => !value)}
                 className={`af-btn w-full justify-center border px-4 py-2 ${focusOnly ? "af-btn-primary" : "af-btn-secondary"}`}
               >
@@ -176,6 +178,7 @@ export function ResearchCenterSidebarControls({
                       key={item.key}
                       type="button"
                       onClick={() => setRetrievalLens(item.key)}
+                      aria-pressed={retrievalLens === item.key}
                       className={segmentButtonClass(retrievalLens === item.key)}
                     >
                       {item.label} · {item.count}
@@ -195,6 +198,7 @@ export function ResearchCenterSidebarControls({
                       key={item.key}
                       type="button"
                       onClick={() => setPerspective(item.key)}
+                      aria-pressed={perspective === item.key}
                       className={segmentButtonClass(perspective === item.key)}
                     >
                       {item.label}

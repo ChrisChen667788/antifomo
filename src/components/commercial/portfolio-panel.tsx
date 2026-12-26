@@ -1,4 +1,6 @@
 "use client";
+import { AdminEmpty } from "./admin-sections";
+import css from "./admin-sections.module.css";
 import { ReviewDraft, type Verification } from "./demand-feedback";
 import { DemandSource, type DemandEvent, causes } from "./demand-events";
 
@@ -225,7 +227,9 @@ function DemandBoard({ space, token, onOpen, ...auth }: Props) {
             </tbody>
           </table>
         ) : (
-          <p>当前可读商机尚无已登记的产品缺口。</p>
+          <AdminEmpty title="当前可读商机尚无已登记的产品缺口。">
+            在商机中记录客户要求、现有能力和差距后，可按受影响客户数一起评估。
+          </AdminEmpty>
         ))}
       {row && (
         <section
@@ -1061,7 +1065,7 @@ function WeeklyBoard({ space, token, onOpen, ...auth }: Props) {
 export function PortfolioPanel(props: Props) {
   const [tab, setTab] = useReturnState("portfolio-section", "demands");
   return (
-    <div className="space-y-4">
+    <div className={css.review + " space-y-4"}>
       <div className="cu-list-tabs" role="group" aria-label="复盘主题">
         {[
           ["demands", "产品需求取舍"],
@@ -1071,6 +1075,26 @@ export function PortfolioPanel(props: Props) {
           <button
             key={key}
             aria-pressed={tab === key}
+            onKeyDown={(e) => {
+              if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+              const buttons =
+                e.currentTarget.parentElement?.querySelectorAll("button");
+              if (!buttons) return;
+              const index = Array.from(buttons).indexOf(e.currentTarget);
+              const to =
+                e.key === "ArrowRight"
+                  ? (index + 1) % buttons.length
+                  : e.key === "ArrowLeft"
+                    ? (index + buttons.length - 1) % buttons.length
+                    : e.key === "Home"
+                      ? 0
+                      : e.key === "End"
+                        ? buttons.length - 1
+                        : null;
+              if (to === null) return;
+              e.preventDefault();
+              buttons[to]?.focus();
+            }}
             onClick={() => setTab(key)}
           >
             {label}

@@ -1,11 +1,13 @@
 "use client";
+import asset from "./asset-workspace.module.css";
+import { CommercialIcon } from "./icons";
 import {ConnectorDiagnostics} from "./connector-diagnostics";
 import { useState } from "react";
 import { CommercialSpace, commercialRequest } from "@/lib/api/commercial";
 import { sendJSON } from "@/lib/api/commercial-project";
 import { ProjectForm } from "./project-form";
 import { AuthBoundary, useCommercialAction, useIdempotency } from "./use-commercial-action";
-import { buttonClass, Notice, Panel, secondaryClass } from "./ui";
+import { buttonClass, Notice, secondaryClass } from "./ui";
 
 interface Connector {
   revision: number;
@@ -25,6 +27,7 @@ export function ConnectorPanel({
 }: AuthBoundary & { space: CommercialSpace; token: string }) {
   const [providers, setProviders] = useState<Connector[]>([]);
   const [opened, setOpened] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const [provider, setProvider] = useState("memmy");
   const [operations, setOperations] = useState<string[]>([]);
   const { busy, error, perform, message, setMessage } = useCommercialAction(boundary);
@@ -45,13 +48,24 @@ export function ConnectorPanel({
   const entry = providers.find((r) => r.data.provider === provider);
   const owner = space.role === "owner";
   return (
-    <Panel title="连接器许可">
+    <section className={asset.connector} aria-label="连接器许可">
+      <div className={asset.toolbar}>
+        <div className={asset.caption}>
+          <CommercialIcon name="settings" size={17} />
+          <h2>连接器许可</h2>
+          <span>Memmy、MemOS 的外部操作范围</span>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {opened && !collapsed && <button className={secondaryClass} disabled={busy} onClick={() => void open()}>刷新许可</button>}
+          <button className={secondaryClass} disabled={busy} aria-expanded={opened && !collapsed}
+            onClick={() => opened ? setCollapsed(!collapsed) : void open()}>
+            {opened && !collapsed ? "收起许可" : "查看连接器许可"}
+          </button>
+        </div>
+      </div>
       <Notice error={error} message={message} />
-      <button className={secondaryClass} disabled={busy} onClick={() => void open()}>
-        {opened ? "刷新许可" : "查看连接器许可"}
-      </button>
       {opened && (
-        <div className="mt-3 space-y-3">
+        <div hidden={collapsed} className={asset.permissions}>
           <div className="flex gap-2">
             {["memmy", "memos"].map((k, i) => (
               <button
@@ -157,6 +171,6 @@ export function ConnectorPanel({
           )}
         </div>
       )}
-    </Panel>
+    </section>
   );
 }

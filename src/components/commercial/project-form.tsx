@@ -1,4 +1,5 @@
 "use client";
+import styles from "./r20-project.module.css";
 import { useSkillField, type SkillRef, type SkillTarget } from "./skill-field";
 import { type ReactNode, type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { buttonClass, Field, fieldClass } from "./ui";
@@ -74,7 +75,16 @@ export function ProjectForm({
   const adoption = useSkillField(skill);
   const manual = (f:ProjectField) => edits[f.key] ?? f.initial ?? "";
   const valueFor = (f: ProjectField) => skill?.field === f.key ? adoption.text ?? manual(f) : manual(f);
-  const firstMissing = fields.find((f) => f.required && !valueFor(f).trim());
+  const required = fields.filter(f=>f.required);
+  const missing = required.filter(f=>!valueFor(f).trim());
+  const firstMissing = missing[0];
+  function focusNext() {
+    const field = formRef.current?.elements.namedItem(firstMissing.key);
+    if(field instanceof HTMLElement) {
+      field.focus({preventScroll:true});
+      field.scrollIntoView?.({block:"center"});
+    }
+  }
   useWorkspaceUnsaved(fields.some((f) => valueFor(f) !== (f.initial ?? "")));
 
   async function save(e: FormEvent<HTMLFormElement>) {
@@ -83,8 +93,7 @@ export function ProjectForm({
     const form = e.currentTarget;
     if (firstMissing) {
       setProblem(firstMissing.key);
-      const field = form.elements.namedItem(firstMissing.key);
-      if (field instanceof HTMLElement) field.focus();
+      focusNext();
       return;
     }
     if (!form.reportValidity()) return;
@@ -122,6 +131,13 @@ export function ProjectForm({
       noValidate={modern}
       aria-busy={busy || saving}
     >
+      {modern && required.length >= 3 && <div className={styles.completion}>
+        <span>必填项 {required.length - missing.length} / {required.length}</span>
+        <progress aria-label="已填写必填项" value={required.length-missing.length} max={required.length} />
+        {firstMissing && <button type="button" disabled={busy || saving || adoption.blocked} onClick={focusNext}>
+          定位待填项 · {firstMissing.label}
+        </button>}
+      </div>}
       <fieldset disabled={busy || saving} className="grid gap-3 sm:grid-cols-2">
         {beforeFields}
         {fields.map((f) => {

@@ -20,6 +20,7 @@ import {
   type Referral,
 } from "./r21-channels-data";
 import styles from "./r21-channels.module.css";
+import { CommercialIcon } from "./icons";
 
 type Command = Record<string, unknown>;
 type Save = (body: Command, form?: string) => void;
@@ -56,6 +57,17 @@ function ProjectChannels({
   const [board, set] = useState<Board>();
   const [error, fail] = useState<{ status: number; code: string }>();
   const [sample, preview] = useState<Process>();
+  const previewArea = useRef<HTMLDivElement>(null);
+  const previewTrigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!sample) return;
+    previewArea.current?.focus({ preventScroll: true });
+    previewArea.current?.scrollIntoView?.({ block: "nearest" });
+  }, [sample]);
+  function closePreview() {
+    preview(undefined);
+    previewTrigger.current?.focus();
+  }
   const [busy, pending] = useState(false);
   const [dirty, mark] = useState<string[]>([]);
   const [formVersion, reset] = useState(0);
@@ -224,7 +236,7 @@ function ProjectChannels({
       )}
       {board && (
         <fieldset disabled={busy} key={formVersion}>
-          <article>
+          <article className={styles.market}>
             <h3>
               {market
                 ? t(market)
@@ -233,13 +245,13 @@ function ProjectChannels({
                   : "选择项目地区"}
             </h3>
             {config && (
-              <p>
+              <p className={styles.zone}>
                 {zone} · {config.currency} ·{" "}
                 {en ? "Source currency retained." : "保留原始币种。"}
               </p>
             )}
             {config?.checks && (
-              <p>
+              <p className={styles.checks}>
                 {t(config.procurement)} · {t(config.deployment)}
                 <br />
                 {en ? "Verify before proceeding" : "跟进前核对"} ·{" "}
@@ -247,18 +259,58 @@ function ProjectChannels({
               </p>
             )}
             {canConfigure && (
-              <div className="r21-line">
-                {(["SG", "GB"] as const).map((m) => (
-                  <button
-                    key={m}
-                    disabled={market === m}
-                    aria-pressed={market === m}
-                    onClick={() => save({ action: "region", market: m })}
-                  >
-                    {t(m)}
-                  </button>
-                ))}
-              </div>
+              <>
+                {!market && (
+                  <p className="r21-muted">
+                    {en
+                      ? "Choose the time zone, source currency and procurement checks for this project. Selecting a market saves the setting."
+                      : "地区决定时区、原始币种和采购核对方式。选择后立即保存。"}
+                  </p>
+                )}
+                <div
+                  className={styles.regions}
+                  data-configured={!!market}
+                  role="group"
+                  aria-label={en ? "Project market" : "项目地区"}
+                >
+                  {(["SG", "GB"] as const).map((m) => {
+                    const region = board.markets[m];
+                    return (
+                      <div key={m}>
+                        <button
+                          type="button"
+                          disabled={market === m}
+                          aria-pressed={market === m}
+                          onClick={() => save({ action: "region", market: m })}
+                        >
+                          {t(m)}
+                          <CommercialIcon
+                            name={market === m ? "check" : "chevron"}
+                            size={16}
+                          />
+                        </button>
+                        {!market && region && (
+                          <>
+                            <span>
+                              {region.zone} · {region.currency}
+                            </span>
+                            {region.procurement && (
+                              <strong>{t(region.procurement)}</strong>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+            {!market && !canConfigure && (
+              <p>
+                {en
+                  ? "Ask a sales, partner or manager role to select the market."
+                  : "请项目销售、伙伴或负责人选择地区。"}
+              </p>
             )}
             <p className="r21-muted">
               {en
@@ -274,6 +326,7 @@ function ProjectChannels({
               </h3>
               {operational && (
                 <form
+                  className={styles.ocid}
                   onChange={() => {
                     preview(undefined);
                     edit("query");
@@ -301,13 +354,25 @@ function ProjectChannels({
                       ? "Preview and link each read the UK public service using this ID only. Never enter a private reference."
                       : "预览和关联各向英国公开服务读取一次，只发送该公开编号。请勿输入内部编号。"}
                   </p>
-                  <button>
+                  <button ref={previewTrigger}>
                     {en ? "Preview public notices" : "预览公开公告"}
                   </button>
                 </form>
               )}
               {sample && (
-                <div className={styles.preview}>
+                <div
+                  className={styles.preview}
+                  ref={previewArea}
+                  role="region"
+                  tabIndex={-1}
+                  aria-label={en ? "Public notice preview" : "公告预览"}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape" && !e.defaultPrevented) {
+                      e.preventDefault();
+                      closePreview();
+                    }
+                  }}
+                >
                   <strong>
                     {en ? "Preview · not saved" : "预览 · 尚未保存"}
                   </strong>
@@ -315,6 +380,7 @@ function ProjectChannels({
                   <div className="r21-line">
                     <button
                       className="primary"
+                      disabled={!sample.notices.length}
                       onClick={() =>
                         save(
                           {
@@ -328,7 +394,7 @@ function ProjectChannels({
                     >
                       {en ? "Confirm and link" : "确认关联"}
                     </button>
-                    <button onClick={() => preview(undefined)}>
+                    <button type="button" onClick={closePreview}>
                       {en ? "Close preview" : "关闭预览"}
                     </button>
                   </div>
@@ -371,7 +437,7 @@ function ProjectChannels({
                   );
                 }}
               >
-                <div className="r21-grid">
+                <div className={styles.invitation}>
                   <label>
                     {en ? "Channel" : "转介渠道"}
                     <select name="network">
@@ -501,7 +567,15 @@ function History({
 }) {
   const en = lang === "en",
     t = (key: string) => caption(key, lang);
-  const latest = process.notices.at(-1)!;
+  const latest = process.notices.at(-1);
+  if (!latest)
+    return (
+      <p role="status">
+        {en
+          ? "No notices to review. Verify the public ID and try again."
+          : "未返回可核对的公告。请核对公开采购过程编号后重试。"}
+      </p>
+    );
   const stamp = (s: string | null) => timeAt(s, "Europe/London", lang);
   return (
     <div className={styles.history}>
@@ -536,7 +610,9 @@ function History({
               <b>
                 {row.lot || t("invitation")} {row.subject}
               </b>
-              <span className={styles.status}>{t(row.decision)}</span>
+              <span className={styles.status} data-decision={row.decision}>
+                {t(row.decision)}
+              </span>
             </div>
             {(row.classification?.length ?? 0) > 0 && (
               <p>
@@ -588,7 +664,7 @@ function History({
                   target="_blank"
                   rel="noreferrer"
                 >
-                  {n.notice} ↗
+                  {n.notice} <CommercialIcon name="external" size={15} />
                 </a>{" "}
                 · {t(n.stage)} · {stamp(n.published)}
               </p>
@@ -648,7 +724,10 @@ function ReferralCard({
         <h3>
           {r.partner}　{r.reference}
         </h3>
-        <span className={styles.status}>
+        <span
+          className={styles.status}
+          data-decision={stale ? "unknown" : (r.issue ?? r.state)}
+        >
           {stale ? t("unknown") : t(r.issue ?? r.state)}
         </span>
       </div>

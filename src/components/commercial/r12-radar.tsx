@@ -1,5 +1,6 @@
 "use client";
 
+import { RadarHint } from "./radar-navigation";
 import {SourceHealth,type SourceStatus} from "./source-health";
 import { useEffect, useState } from "react";
 import { post, useAuthorizedRead } from "./r8-radar-ui";
@@ -322,10 +323,11 @@ function Cycle({ root, ...props }: IntelligenceProps & { root: string }) {
     </Panel>
   );
 }
-export function R12Radar(props: IntelligenceProps) {
+type RadarIndexProps = IntelligenceProps & { openTracks?: () => void };
+export function R12Radar(props: RadarIndexProps) {
   return <RadarIndex key={props.space.space_id + props.token} {...props} />;
 }
-function RadarIndex(props: IntelligenceProps) {
+function RadarIndex(props: RadarIndexProps) {
   const root =
     "/api/commercial/spaces/" + props.space.space_id + "/radar-cycles";
   const query = useAuthorizedRead<Index>(root, props.token, props);
@@ -420,7 +422,9 @@ function RadarIndex(props: IntelligenceProps) {
               </div>
             </form>
           ) : (
-            <p>请在赛道订阅中选择至少一个已授权并启用的采集来源。</p>
+            <RadarHint title="还没有可用的赛道订阅" action="前往赛道监测" onAction={props.openTracks}>
+              请在赛道订阅中选择至少一个已授权并启用的采集来源。
+            </RadarHint>
           ))}
         {data && !!data.items.length && (
           <Field label="已建计划">

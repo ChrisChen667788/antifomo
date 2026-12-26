@@ -1,3 +1,8 @@
+.channel > fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
 .channel fieldset {
   padding: 0;
   margin: 0;
@@ -40,4 +45,216 @@
 }
 .channel fieldset[disabled] {
   cursor: progress;
+}
+
+.channel summary {
+  padding-block: 6px;
+}
+.channel summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.channel [role="note"] {
+  background: var(--work-inset);
+  padding: 10px 12px;
+  border-radius: 7px;
+}
+.history {
+  font-variant-numeric: tabular-nums;
+}
+.history section {
+  gap: 6px;
+}
+.status[data-decision]:is(
+    [data-decision="withdrawn"],
+    [data-decision="declined"],
+    [data-decision="closed"],
+    [data-decision="past"]
+  ) {
+  color: var(--work-muted);
+  background: var(--work-inset);
+}
+.status:is(
+  [data-decision="review_change"],
+  [data-decision="changed"],
+  [data-decision="missing_time"],
+  [data-decision="unknown"],
+  [data-decision="lot_review"],
+  [data-decision="expired"],
+  [data-decision="missing_lot"],
+  [data-decision="ambiguous"],
+  [data-decision="verify_reference"]
+) {
+  color: light-dark(#8e400c, #ffc497);
+  background: light-dark(#fff0e1, #432b1f);
+}
+.status:is([data-decision="eligible"], [data-decision="attested"]) {
+  color: light-dark(#066147, #78dfba);
+  background: light-dark(#e3f6ee, #153932);
+}
+
+.channel {
+  min-width: 0;
+  container: channels / inline-size;
+  overflow-wrap: anywhere;
+}
+.channel .market {
+  gap: 10px;
+}
+.market .zone {
+  font-size: 13px;
+  color: var(--work-muted);
+  font-variant-numeric: tabular-nums;
+}
+.market .checks {
+  line-height: 1.75;
+}
+.regions {
+  display: grid;
+  max-width: 780px;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block: 6px;
+}
+.regions > div {
+  display: grid;
+  align-content: start;
+  position: relative;
+  gap: 6px;
+  padding: 14px 16px;
+  background: var(--work-surface);
+  border: 1px solid var(--work-border);
+  border-radius: 9px;
+}
+.regions > div:has(button:enabled):hover {
+  background: var(--work-inset);
+  border-color: var(--work-accent);
+}
+.regions > div:focus-within {
+  outline: 2px solid var(--work-accent);
+  outline-offset: 2px;
+}
+.regions > div > span,
+.regions > div > strong {
+  font-size: 13px;
+  color: var(--work-muted);
+  font-weight: 400;
+}
+.channel .regions button {
+  border: 0;
+  padding: 0;
+  min-height: 28px;
+  font-size: 15px;
+  justify-content: space-between;
+  gap: 8px;
+  background: transparent;
+  color: var(--work-text);
+  font-weight: 600;
+}
+.channel .regions button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.channel .regions button svg {
+  color: var(--work-accent);
+}
+.channel .regions button:focus-visible {
+  outline: 0;
+}
+.channel .regions button:not(:disabled):hover {
+  color: var(--work-accent);
+  background: transparent;
+}
+.regions[data-configured="true"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 0;
+}
+.regions[data-configured="true"] > div {
+  padding: 2px 10px;
+  border-radius: 6px;
+}
+.regions[data-configured="true"] > div:has([aria-pressed="true"]) {
+  background: var(--work-selected);
+  border-color: transparent;
+}
+.channel .regions[data-configured="true"] button {
+  font-size: 13px;
+  font-weight: 550;
+}
+.channel .regions button[aria-pressed="true"] {
+  opacity: 1;
+  color: var(--work-accent);
+}
+.channel .status {
+  border-radius: 4px;
+}
+.channel .history section {
+  padding-block: 14px;
+  font-size: 14px;
+}
+.channel .preview {
+  scroll-margin-block: 80px;
+}
+.channel .history p {
+  line-height: 1.65;
+  margin: 0;
+}
+.channel .history summary {
+  cursor: pointer;
+}
+.channel .ocid {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  align-items: end;
+}
+.ocid p {
+  grid-row: 2;
+  grid-column: 1/-1;
+}
+.ocid > button {
+  grid-area: 1/2;
+}
+.invitation {
+  display: grid;
+  gap: 14px 16px;
+  align-items: end;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.channel select {
+  text-overflow: ellipsis;
+  max-width: 100%;
+  min-width: 0;
+}
+@container channels (max-width:760px) {
+  .invitation {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container channels (max-width:580px) {
+  .regions,
+  .invitation,
+  .channel .ocid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ocid > button {
+    grid-area: auto;
+  }
+  .regions {
+    margin: 0;
+    gap: 8px;
+  }
+  .regions > div {
+    gap: 4px;
+    padding: 10px 12px;
+  }
+  .channel .regions[data-configured="true"] button {
+    min-height: 40px;
+  }
+  .channel .preview {
+    padding: 10px;
+  }
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { revealFocusedItem } from "./horizontal-focus";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -15,7 +16,13 @@ import {
   stageName,
   failureText,
 } from "./r21-shared";
-import { CommercialIcon } from "./icons";
+import { CommercialIcon, type CommercialIconName } from "./icons";
+import { Launcher } from "./r20-launcher";
+import { useFollowupRoster } from "./use-followup-session";
+import { WorkflowDirectory } from "./workflow-directory";
+import { RailToggle, WorkflowStrip } from "./workspace-controls";
+import { ProjectDivider } from "./project-divider";
+import divider from "./project-divider.module.css";
 import { PeoplePanel, OrganizationPanel } from "./r21-people";
 import { PromisesPanel } from "./r21-promises";
 import { ChannelsPanel } from "./r21-channels";
@@ -56,6 +63,20 @@ const sections = [
   ["handoff", "交接单", "Handoff"],
 ] as const;
 
+const symbols: Record<(typeof sections)[number][0], CommercialIconName> = {
+  work: "board",
+  dealroom: "business",
+  source: "folder",
+  bidroom: "review",
+  people: "people",
+  terms: "check",
+  fulfilment: "ticket",
+  channels: "globe",
+  practice: "memory",
+  learning: "outcomes",
+  handoff: "handoff",
+};
+
 export function TeamDesk(p: Props) {
   const { lang, space, me, token } = p,
     en = lang === "en";
@@ -69,9 +90,35 @@ export function TeamDesk(p: Props) {
   const [refresh, increment] = useState(0);
   const [hidden, hide] = useState(false);
   const sid = space?.space_id;
+  const workspaceName = me.spaces.find((s) => s.space_id === sid)?.name;
   const [zone, setZone] = useState<"Asia/Singapore" | "Europe/London">(
     "Asia/Singapore",
   );
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountBar = useRef<HTMLDivElement>(null);
+  const accountButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!accountOpen) return;
+    function close(e: Event) {
+      if (!accountBar.current?.contains(e.target as Node))
+        setAccountOpen(false);
+    }
+    function escape(e: KeyboardEvent) {
+      if (e.key === "Escape" && !e.isComposing) {
+        setAccountOpen(false);
+        accountButton.current?.focus();
+      }
+    }
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("focusin", close);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("focusin", close);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [accountOpen]);
+  const [narrow, toggleRail] = useState(false);
   const [expanded, expand] = useState(false);
   const content = useRef<HTMLElement>(null);
   const focus = () =>
@@ -92,6 +139,7 @@ export function TeamDesk(p: Props) {
     [modern, go, canLeave],
   );
   const { onExpired } = p;
+  const reconcileDrafts = useFollowupRoster();
   useEffect(() => {
     if (!sid || p.blocked) return;
     let live = true,
@@ -106,7 +154,9 @@ export function TeamDesk(p: Props) {
         .opportunities(token, sid!)
         .then((rows) => {
           if (!live || stamp !== seq) return;
-          setData({ rows: rows.filter((r) => r.space_id === sid) });
+          const authorized = rows.filter((r) => r.space_id === sid);
+          reconcileDrafts(authorized);
+          setData({ rows: authorized });
           hide(false);
         })
         .catch((err) => {
@@ -115,6 +165,8 @@ export function TeamDesk(p: Props) {
             onExpired();
             return;
           }
+          if (err instanceof CommercialApiError && [403, 404, 410].includes(err.status))
+            reconcileDrafts([]);
           setData({
             rows: [],
             error: err instanceof CommercialApiError ? err.status : 500,
@@ -128,7 +180,7 @@ export function TeamDesk(p: Props) {
       live = false;
       document.removeEventListener("visibilitychange", read);
     };
-  }, [token, sid, p.blocked, onExpired, refresh]);
+  }, [token, sid, p.blocked, onExpired, refresh, reconcileDrafts]);
   const valid = space && !p.blocked;
   const rows = data?.rows ?? [];
   const current = rows.find((x) => x.id === id);
@@ -169,6 +221,45 @@ export function TeamDesk(p: Props) {
   );
   const administrative =
     tool === "organization" || tool === "intake" || tool === "priorities";
+  const actions = [
+    {
+      key: "priorities",
+      label: en ? "My worklist" : "我的待办",
+      icon: "today",
+      group: en ? "Desk" : "项目协同",
+    },
+    {
+      key: "organization",
+      label: en ? "Organisation & roles" : "组织与岗位",
+      icon: "people",
+      group: en ? "Desk" : "项目协同",
+    },
+    ...(current && !administrative
+      ? sections.map(([key, cn, us]) => ({
+          key,
+          label: en ? us : cn,
+          icon: symbols[key],
+          group: en ? "This project" : "当前项目",
+          keywords: cn + " " + us,
+        }))
+      : []),
+    ...filtered.map((o) => ({
+      key: "open/" + o.id,
+      label: o.title,
+      icon: "business" as const,
+      group: stageName(o.stage, lang),
+      keywords: [
+        o.queue_context?.account_name,
+        o.queue_context?.package_number,
+      ].join(" "),
+    })),
+  ] satisfies {
+    key: string;
+    label: string;
+    icon: CommercialIconName;
+    group: string;
+    keywords?: string;
+  }[];
   const refreshList = () => increment((n) => n + 1);
   const saved = (r: Opportunity) => {
     if (r.space_id !== sid) return;
@@ -178,16 +269,35 @@ export function TeamDesk(p: Props) {
     if (!id || r.id !== id) request(r.id);
   };
   return (
-    <div data-r21="" lang={lang} className="r21-root">
+    <div
+      data-r21=""
+      data-narrow={narrow || undefined}
+      lang={lang}
+      className="r21-root"
+    >
       <a className="r21-jump" href="#collaboration-main">
         {en ? "Skip to project" : "跳到项目"}
       </a>
       <header className="r21-header">
-        <button type="button" className="r21-brand" onClick={() => request()}>
+        <button
+          type="button"
+          className="r21-brand"
+          aria-label={en ? "Anti-FOMO · Projects" : "Anti-FOMO · 项目协同"}
+          onClick={() => request()}
+        >
           <Image src="/icon.svg" width={27} height={27} alt="" unoptimized />
           Anti-FOMO
         </button>
+        {valid && (
+          <RailToggle
+            project
+            en={en}
+            narrow={narrow}
+            onChange={() => toggleRail((v) => !v)}
+          />
+        )}
         <select
+          title={workspaceName}
           aria-label={en ? "Workspace" : "工作空间"}
           value={sid ?? ""}
           disabled={p.blocked || p.busy}
@@ -199,21 +309,67 @@ export function TeamDesk(p: Props) {
             </option>
           ))}
         </select>
+        <span className="desk-space-label" aria-hidden="true">
+          {workspaceName}
+          <CommercialIcon
+            name="chevron"
+            size={13}
+            style={{ transform: "rotate(90deg)" }}
+          />
+        </span>
         <div className="r21-spacer" />
-        <button type="button" onClick={() => p.onLanguage(en ? "zh" : "en")}>
+        {valid && !hidden && (
+          <Launcher
+            en={en}
+            project
+            entries={actions}
+            go={(key) => {
+              if (key.startsWith("open/")) {
+                const target = key.slice(5);
+                if (filtered.some((r) => r.id === target)) request(target);
+              } else if (key === "priorities" || key === "organization")
+                request(undefined, key);
+              else if (current) request(current.id, key);
+            }}
+          />
+        )}
+        <button type="button" className="desk-language" onClick={() => p.onLanguage(en ? "zh" : "en")}>
+          <CommercialIcon name="globe" size={16} />
           {en ? "简体中文" : "English"}
         </button>
-        {valid && (
-          <button type="button" onClick={p.onExit}>
-            {en ? "Chinese workspace" : "返回工作台"}
+        <div className="r23-account" ref={accountBar}>
+          <button
+            className="r23-overflow"
+            type="button"
+            ref={accountButton}
+            aria-controls="r23-account-items"
+            aria-expanded={accountOpen}
+            aria-label={en ? "Workspace actions" : "空间操作"}
+            onClick={() => setAccountOpen((v) => !v)}
+          >
+            <CommercialIcon name="more" size={18} />
           </button>
-        )}
-        <button type="button" disabled={p.busy} onClick={p.onRefresh}>
-          {en ? "Refresh access" : "刷新权限"}
-        </button>
-        <button type="button" onClick={p.onLogout}>
-          {en ? "Sign out" : "退出"}
-        </button>
+          <div
+            id="r23-account-items"
+            data-open={accountOpen || undefined}
+            onClick={() => setAccountOpen(false)}
+          >
+            {valid && (
+              <button type="button" onClick={p.onExit}>
+                <CommercialIcon name="home" size={16} />
+                {en ? "Chinese workspace" : "返回工作台"}
+              </button>
+            )}
+            <button type="button" disabled={p.busy} onClick={p.onRefresh}>
+              <CommercialIcon name="refresh" size={15} />
+              {en ? "Refresh access" : "刷新权限"}
+            </button>
+            <button type="button" onClick={p.onLogout}>
+              <CommercialIcon name="logout" size={15} />
+              {en ? "Sign out" : "退出"}
+            </button>
+          </div>
+        </div>
       </header>
       {!context ? (
         <div className="r21-empty" role="alert">
@@ -223,9 +379,10 @@ export function TeamDesk(p: Props) {
         </div>
       ) : (
         <div
-          className="r21-body"
+          className={"r21-body " + divider.split}
           style={{ visibility: hidden ? "hidden" : "visible" }}
         >
+          <ProjectDivider en={en} collapsed={narrow} controls="r21-queue" />
           {(current || administrative) && (
             <button
               className="r21-mobile"
@@ -258,7 +415,7 @@ export function TeamDesk(p: Props) {
                 expand(false);
             }}
           >
-            <div className="r21-line">
+            <div className="r21-line r23-queue-heading">
               <h2>{en ? "Opportunities" : "商机队列"}</h2>
               <button
                 aria-label={en ? "Reload list" : "刷新列表"}
@@ -280,24 +437,31 @@ export function TeamDesk(p: Props) {
               <CommercialIcon name="board" size={16} />
               {en ? "My worklist" : "我的待办"}
             </button>
-            <input
-              type="search"
-              aria-label={en ? "Find an opportunity" : "搜索商机"}
-              placeholder={
-                en ? "Account, project or next step" : "客户、项目或下一步"
-              }
-              value={search}
-              onChange={(e) => find(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.nativeEvent.isComposing) return;
-                if (e.key === "Escape") find("");
-                if (e.key === "Enter" && filtered.length === 1) {
-                  expand(false);
-                  request(filtered[0].id);
+            <div className="r23-find">
+              <CommercialIcon name="search" size={16} />
+              <input
+                type="search"
+                aria-label={en ? "Find an opportunity" : "搜索商机"}
+                placeholder={
+                  en ? "Account, project or next step" : "客户、项目或下一步"
                 }
-              }}
-            />
-            <div className="r21-line">
+                value={search}
+                onChange={(e) => find(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.nativeEvent.isComposing) return;
+                  if (e.key === "Escape" && search) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    find("");
+                  }
+                  if (e.key === "Enter" && filtered.length === 1) {
+                    expand(false);
+                    request(filtered[0].id);
+                  }
+                }}
+              />
+            </div>
+            <div className="r21-line r23-filter">
               <button
                 type="button"
                 aria-pressed={personal}
@@ -305,7 +469,19 @@ export function TeamDesk(p: Props) {
               >
                 {en ? "Assigned to me" : "由我负责"}
               </button>
-              <span className="r21-muted">
+              {(search || personal) && (
+                <button
+                  type="button"
+                  className="r23-clear"
+                  onClick={() => {
+                    find("");
+                    mine(false);
+                  }}
+                >
+                  {en ? "Clear" : "清除筛选"}
+                </button>
+              )}
+              <span className="r21-muted" role="status">
                 {filtered.length} / {rows.length}
               </span>
             </div>
@@ -314,13 +490,16 @@ export function TeamDesk(p: Props) {
                 className="primary"
                 onClick={() => request(undefined, "intake")}
               >
-                {en ? "+ New opportunity" : "＋ 新建商机"}
+                <CommercialIcon name="plus" size={16} />
+                {en ? "New opportunity" : "新建商机"}
               </button>
             )}
-            <nav aria-label={en ? "Project list" : "项目列表"}>
+            <nav aria-label={en ? "Project list" : "项目列表"} onFocus={revealFocusedItem}>
               {filtered.map((o) => (
                 <button
                   key={o.id}
+                  data-stage={o.stage}
+                  data-return-focus={"team-" + o.id}
                   aria-current={o.id === id ? "page" : undefined}
                   onClick={() => request(o.id)}
                 >
@@ -356,19 +535,71 @@ export function TeamDesk(p: Props) {
           </aside>
           <main ref={content} id="collaboration-main" tabIndex={-1}>
             <div className="r21-line r21-topline">
-              <span>
+              <span className="r23-path">
+                <CommercialIcon
+                  name={
+                    current && !administrative
+                      ? symbols[sections[sectionIndex]?.[0] ?? "work"]
+                      : tool === "priorities"
+                        ? "today"
+                        : tool === "organization"
+                          ? "people"
+                          : "business"
+                  }
+                  size={16}
+                />
                 {en ? "Project desk" : "项目协同"}
-                {current ? "　/　" + stageName(current.stage, lang) : ""}
+                {current && !administrative && (
+                  <>
+                    <CommercialIcon name="chevron" size={12} />
+                    {current.queue_context?.account_name && (
+                      <>
+                        <span className="desk-client">{current.queue_context.account_name}</span>
+                        <CommercialIcon name="chevron" size={12} />
+                      </>
+                    )}
+                    <span className="r23-stage" data-stage={current.stage}>
+                      {stageName(current.stage, lang)}
+                    </span>
+                  </>
+                )}
               </span>
-              <select
-                aria-label={en ? "Display time zone" : "显示时区"}
-                value={zone}
-                onChange={(e) => setZone(e.target.value as typeof zone)}
-              >
-                {["Asia/Singapore", "Europe/London"].map((z) => (
-                  <option key={z}>{z}</option>
-                ))}
-              </select>
+              <div className="r23-time">
+                {!en && modern && current && !administrative && (
+                  <button
+                    type="button"
+                    className="r23-archive"
+                    onClick={() =>
+                      go({
+                        tab: "business",
+                        opportunityId: current.id,
+                        section: "overview",
+                      })
+                    }
+                  >
+                    <CommercialIcon name="folder" size={15} />
+                    商机档案
+                  </button>
+                )}
+                <select
+                  title={zone}
+                  aria-label={en ? "Display time zone" : "显示时区"}
+                  value={zone}
+                  onChange={(e) => setZone(e.target.value as typeof zone)}
+                >
+                  {["Asia/Singapore", "Europe/London"].map((z) => (
+                    <option value={z} key={z} title={z}>
+                      {z === "Asia/Singapore"
+                        ? en
+                          ? "Singapore"
+                          : "新加坡"
+                        : en
+                          ? "London"
+                          : "伦敦"}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
             <h1>
               {tool === "priorities"
@@ -387,57 +618,83 @@ export function TeamDesk(p: Props) {
             </h1>
             {current && !administrative && (
               <div className="r22-switch">
-                <nav
-                  className="r21-nav"
-                  aria-label={en ? "Project tools" : "项目协同工具"}
+                <WorkflowStrip
+                  active={tool}
+                  en={en}
+                  chooser={
+                    <WorkflowDirectory
+                      key={current.id}
+                      items={sections}
+                      icons={symbols}
+                      en={en}
+                      active={tool}
+                      onChoose={(key) => request(current.id, key)}
+                    />
+                  }
                 >
                   {sections.map(([key, cn, us]) => (
                     <button
                       key={key}
                       type="button"
+                      data-divider={
+                        key === "people" || key === "practice" || undefined
+                      }
                       aria-current={tool === key ? "page" : undefined}
                       onClick={() => request(current.id, key)}
                     >
                       {en ? us : cn}
                     </button>
                   ))}
-                </nav>
+                </WorkflowStrip>
                 <div className="r22-picker">
                   <button
                     type="button"
                     aria-label={en ? "Previous workflow" : "上一流程"}
+                    title={sections[sectionIndex - 1]?.[en ? 2 : 1]}
                     disabled={sectionIndex <= 0}
                     onClick={() =>
                       request(current.id, sections[sectionIndex - 1][0])
                     }
                   >
-                    ←
+                    <CommercialIcon
+                      name="arrow"
+                      size={16}
+                      style={{ transform: "rotate(180deg)" }}
+                    />
                   </button>
-                  <select
-                    aria-label={en ? "Jump to workflow" : "切换流程"}
-                    value={tool}
-                    onChange={(e) => request(current.id, e.target.value)}
-                  >
-                    {sections.map(([key, cn, us]) => (
-                      <option key={key} value={key}>
-                        {en ? us : cn}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="desk-mobile-switch">
+                    <span aria-hidden="true">
+                      {sections[sectionIndex]?.[en ? 2 : 1]}
+                      <CommercialIcon name="chevron" size={16} style={{transform:"rotate(90deg)"}} />
+                    </span>
+                    <select
+                      aria-label={en ? "Jump to workflow" : "切换流程"}
+                      value={tool}
+                      onChange={(e) => request(current.id, e.target.value)}
+                    >
+                      {sections.map(([key, cn, us]) => (
+                        <option key={key} value={key}>
+                          {en ? us : cn}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                   <button
                     type="button"
                     aria-label={en ? "Next workflow" : "下一流程"}
+                    title={sections[sectionIndex + 1]?.[en ? 2 : 1]}
                     disabled={sectionIndex >= sections.length - 1}
                     onClick={() =>
                       request(current.id, sections[sectionIndex + 1][0])
                     }
                   >
-                    →
+                    <CommercialIcon name="arrow" size={16} />
                   </button>
                 </div>
               </div>
             )}
             <div
+              data-workflow={tool}
               className="r21-page"
               key={[me.user_id, sid, id, tool].join("/")}
             >
@@ -472,10 +729,22 @@ export function TeamDesk(p: Props) {
                       ? "Review source evidence, assign responsibilities and check commitments before delivery."
                       : "从项目原文开始，安排岗位分工，核对承诺与交付结果。"}
                   </p>
+                  {filtered.length === 0 && (search || personal) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        find("");
+                        mine(false);
+                      }}
+                    >
+                      {en ? "Clear filters" : "清除筛选条件"}
+                    </button>
+                  )}
                   {filtered.slice(0, 4).map((r) => (
                     <button key={r.id} onClick={() => request(r.id)}>
                       <strong>{r.title}</strong>
-                      {r.next_action}
+                      <span>{r.next_action}</span>
+                      <CommercialIcon name="arrow" size={16} />
                     </button>
                   ))}
                 </section>

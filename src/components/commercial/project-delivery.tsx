@@ -14,6 +14,7 @@ import { commercialRequest } from "@/lib/api/commercial";
 import { projectPath, sendJSON } from "@/lib/api/commercial-project";
 import { memberName } from "./fulfillment-record";
 import styles from "./fulfillment-record.module.css";
+import project from "./r20-project.module.css";
 import { useCommercialRedesign } from "./workbench-edition";
 import { useWorkspaceNavigation } from "./workspace-navigation";
 import { ProjectProps } from "./project-tools";
@@ -73,6 +74,7 @@ function DeliveryWorkspace(props: ProjectProps) {
   const { token, space, opportunity: o } = props;
   const [context, setContext] = useState<DeliveryContext | null>(null);
   const [tab, setTab] = useState("handoff");
+  const nav=useWorkspaceNavigation();
   const { perform, error, busy } = useCommercialAction(props);
   const idem = useIdempotency();
   useEffect(() => {
@@ -94,11 +96,8 @@ function DeliveryWorkspace(props: ProjectProps) {
   }
   return (
     <div className="space-y-4">
-      <TeamWork {...props} domain="handoff" />
-      <DeliveryControl {...props} domain="scope-change" />
-      <DeliveryControl {...props} domain="risk" />
       <Notice error={error} />
-      <nav aria-label="交付协作" className="flex flex-wrap gap-2">
+      <nav aria-label="交付协作" className={project.deliveryTabs}>
         {[
           ["handoff", "承诺与验收"],
           ["poc", "架构与 POC"],
@@ -108,12 +107,13 @@ function DeliveryWorkspace(props: ProjectProps) {
             key={k}
             className={secondaryClass}
             aria-pressed={tab === k}
-            onClick={() => setTab(k)}
+            onClick={() => {if (tab !== k && nav.canLeave()) setTab(k);}}
           >
             {v}
           </button>
         ))}
       </nav>
+      {!context && busy && <p role="status">正在读取交付范围和协作记录…</p>}
       {context && tab === "handoff" && (
         <Panel title="交付项目">
           {!context.projects.length && o.stage !== "won" && (
@@ -197,6 +197,9 @@ function DeliveryWorkspace(props: ProjectProps) {
           }
         />
       )}
+      <TeamWork {...props} domain="handoff" />
+      <DeliveryControl {...props} domain="scope-change" />
+      <DeliveryControl {...props} domain="risk" />
     </div>
   );
 }

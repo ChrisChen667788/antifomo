@@ -1,90 +1,208 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useAppPreferences } from "@/components/settings/app-preferences-provider";
 import { AppIcon } from "@/components/ui/app-icon";
+import { classicLabels } from "./classic-labels";
+import css from "./classic.module.css";
 
-const navItems = [
-  { href: "/", labelKey: "nav.feed", fallback: "首页", icon: "home" as const },
-  { href: "/commercial", labelKey: "nav.commercial", fallback: "商业工作台", icon: "knowledge" as const },
-  { href: "/inbox", labelKey: "nav.inbox", fallback: "Solution Intelligence", icon: "inbox" as const },
-  { href: "/research", labelKey: "nav.research", fallback: "商机情报", icon: "spark" as const },
-  { href: "/competitive", labelKey: "nav.competitive", fallback: "竞品策略", icon: "spark" as const },
-  { href: "/studio", labelKey: "nav.studio", fallback: "Decision Studio", icon: "knowledge" as const },
-  { href: "/saved", labelKey: "nav.saved", fallback: "稍后读", icon: "bookmark" as const },
-  { href: "/knowledge", labelKey: "nav.knowledge", fallback: "知识库", icon: "knowledge" as const },
-  { href: "/focus", labelKey: "nav.focus", fallback: "专注", icon: "focus" as const },
-  { href: "/session-summary", labelKey: "nav.summary", fallback: "专注总结", icon: "summary" as const },
-  { href: "/collector", labelKey: "nav.collector", fallback: "采集", icon: "collector" as const },
-  { href: "/settings", labelKey: "nav.settings", fallback: "设置", icon: "settings" as const },
-];
-
-function isActive(pathname: string, href: string): boolean {
-  if (href === "/") {
-    return pathname === "/";
-  }
-  return pathname.startsWith(href);
+function isActive(pathname: string, href: string) {
+  if (href === "/") return pathname === "/" || pathname.startsWith("/items/");
+  return pathname === href || pathname.startsWith(href + "/");
 }
 
 export function MainNav() {
   const pathname = usePathname();
-  const { t } = useAppPreferences();
-  const navRef = useRef<HTMLElement | null>(null);
+  if (isActive(pathname, "/commercial")) return null;
+  return <ClassicNav key={pathname} pathname={pathname} />;
+}
+
+function ClassicNav({ pathname }: { pathname: string }) {
+  const { t, preferences } = useAppPreferences();
+  const labels = classicLabels(preferences.language);
+  const groups = [
+    {
+      title: labels.workspace,
+      items: [
+        ["/", t("nav.feed", "首页"), "home"],
+        ["/commercial", labels.workbench, "briefcase"],
+        ["/inbox", t("nav.inbox", "解决方案智囊"), "inbox"],
+        ["/research", t("nav.research", "商机情报"), "radar"],
+      ],
+    },
+    {
+      title: labels.research,
+      items: [
+        ["/competitive", labels.competitive, "compare"],
+        ["/studio", "Decision Studio", "studio"],
+        ["/knowledge", t("nav.knowledge", "知识库"), "knowledge"],
+        ["/saved", t("nav.saved", "稍后读"), "bookmark"],
+      ],
+    },
+    {
+      title: labels.personal,
+      items: [
+        ["/focus", t("nav.focus", "专注"), "focus"],
+        ["/session-summary", t("nav.summary", "专注总结"), "summary"],
+        ["/collector", t("nav.collector", "采集"), "collector"],
+        ["/settings", t("nav.settings", "设置"), "settings"],
+      ],
+    },
+  ] as const;
+  const dialog = useRef<HTMLDialogElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState("");
+
+  function open() {
+    if (!dialog.current || dialog.current.open) return;
+    setQuery("");
+    const list = dialog.current.querySelector("nav");
+    if (list) list.scrollTop = 0;
+    dialog.current.showModal();
+    search.current?.focus();
+  }
 
   useEffect(() => {
-    const activeItem = navRef.current?.querySelector<HTMLElement>("[data-active='true']");
-    activeItem?.scrollIntoView({ block: "nearest", inline: "center" });
-  }, [pathname]);
+    const key = (event: globalThis.KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey) return;
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") return;
+      if (document.querySelector("dialog[open], [aria-modal=true]")) return;
+      if (
+        event.target instanceof HTMLElement &&
+        event.target.closest("input,textarea,select,[contenteditable=true]")
+      )
+        return;
+      event.preventDefault();
+      open();
+    };
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  }, []);
 
-  if (pathname === "/commercial" || pathname.startsWith("/commercial/")) {
-    return null; // Commercial routes own their responsive workspace navigation.
+  function navigate(event: KeyboardEvent<HTMLDialogElement>) {
+    if (event.nativeEvent.isComposing || event.defaultPrevented) return;
+    const links = Array.from(event.currentTarget.querySelectorAll("a"));
+    if (!links.length) return;
+    const index = links.indexOf(event.target as HTMLAnchorElement);
+    if (index >= 0 && (event.key === "Home" || event.key === "End")) {
+      event.preventDefault();
+      links[event.key === "Home" ? 0 : links.length - 1].focus();
+    } else if (event.target === search.current && event.key === "Enter") {
+      event.preventDefault();
+      links[0].click();
+    } else if (
+      (index >= 0 || event.target === search.current) &&
+      ["ArrowDown", "ArrowUp"].includes(event.key)
+    ) {
+      event.preventDefault();
+      if (index === 0 && event.key === "ArrowUp") search.current?.focus();
+      else if (event.key === "ArrowDown") links[(index + 1) % links.length].focus();
+      else links[index < 0 ? links.length - 1 : index - 1].focus();
+    }
+  }
+
+  function links(filter?: string) {
+    const needle = filter?.trim().toLowerCase();
+    const items = groups.map(({ title, items }) => {
+      const match = items.filter(
+        ([href, label]) =>
+          !needle ||
+          [label, href, title, href === "/" ? labels.feed : ""].join(" ").toLowerCase().includes(needle),
+      );
+      if (!match.length) return null;
+      return (
+        <div className={css.group} key={title}>
+          <p>{title}</p>
+          {match.map(([href, label, icon]) => (
+            <Link
+              key={href}
+              href={href}
+              prefetch={false}
+              className={css.link}
+              aria-current={isActive(pathname, href) ? "page" : undefined}
+              onClick={filter === undefined ? undefined : () => dialog.current?.close()}
+            >
+              <AppIcon name={icon} aria-hidden="true" />
+              {label}
+            </Link>
+          ))}
+        </div>
+      );
+    });
+    return items.some(Boolean) ? (
+      items
+    ) : (
+      <p role="status" className={css.empty}>
+        {labels.empty}
+      </p>
+    );
   }
 
   return (
-    <header className="sticky top-0 z-40 px-3 pt-3 md:px-6 md:pt-4">
-      <div className="af-glass af-topbar-glass mx-auto flex w-full max-w-6xl items-center gap-3 rounded-lg px-3 py-2 md:px-4 md:py-2.5">
-        <div className="shrink-0">
-          <p className="text-[11px] font-semibold uppercase text-[var(--af-text-tertiary)]">
-            Anti-FOMO
-          </p>
-        </div>
-        <nav ref={navRef} className="flex flex-1 items-center justify-start gap-1.5 overflow-x-auto md:justify-end">
-          {navItems.map((item) => {
-            const active = isActive(pathname, item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`af-btn af-nav-chip shrink-0 px-3 py-1.5 text-[13px] ${
-                  active ? "af-nav-chip-active" : "af-nav-chip-idle"
-                }`}
-                data-active={active ? "true" : undefined}
-              >
-                <AppIcon name={item.icon} className="h-3.5 w-3.5 shrink-0" />
-                {t(item.labelKey, item.fallback)}
-              </Link>
-            );
-          })}
-
+    <header className={css.shell}>
+      <a href="#classic-main" className={css.skip}>
+        {labels.skip}
+      </a>
+      <Link href="/" className={css.brand} prefetch={false}>
+        <Image src="/icon.svg" width={26} height={26} unoptimized alt="" />
+        Anti-FOMO
+      </Link>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-keyshortcuts="Control+k Meta+k"
+        className={css.find}
+        onClick={open}
+      >
+        <span className={css.findDesktop}>
+          <AppIcon name="search" aria-hidden="true" />
+          {labels.search}
+        </span>
+        <span className={css.findMobile}>
+          <AppIcon name="menu" width={18} height={18} />
+          {labels.nav}
+        </span>
+        <kbd aria-hidden="true">⌘ / Ctrl K</kbd>
+      </button>
+      <nav aria-label={labels.nav} className={css.desktop}>
+        {links()}
+      </nav>
+      <dialog
+        className={css.dialog}
+        ref={dialog}
+        aria-label={labels.nav}
+        onKeyDown={navigate}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) dialog.current?.close();
+        }}
+      >
+        <div className={css.query}>
+          <AppIcon name="search" aria-hidden="true" />
           <input
             type="search"
-            placeholder={t("common.searchPlaceholder", "搜索")}
-            className="af-input ml-1 hidden w-36 py-1.5 text-[13px] md:block"
+            autoComplete="off"
+            ref={search}
+            placeholder={labels.search}
+            aria-label={labels.search}
+            value={query}
+            onChange={(event) => setQuery(event.currentTarget.value)}
           />
-          <Link
-            href="/settings"
-            aria-label={t("common.settings", "设置")}
-            className="af-glass-orb-btn ml-1"
-          >
-            <AppIcon name="settings" className="h-4 w-4" />
-          </Link>
-          <div className="af-glass-orb-badge ml-1" aria-label="Anti-FOMO badge">
-            AF
-          </div>
+          <button type="button" aria-label={labels.close} onClick={() => dialog.current?.close()}>
+            <AppIcon name="close" width={18} height={18} />
+          </button>
+        </div>
+        <nav key={query} aria-label={labels.nav}>
+          {links(query)}
         </nav>
-      </div>
+        <div className={css.shortcuts}>
+          <span><kbd>↑ ↓</kbd> {labels.move}</span>
+          <span><kbd>↵</kbd> {labels.open}</span>
+          <span><kbd>Esc</kbd> {labels.close}</span>
+        </div>
+      </dialog>
     </header>
   );
 }

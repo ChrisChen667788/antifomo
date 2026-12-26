@@ -13,7 +13,7 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
-function setup(reviewer = false) {
+function setup(reviewer = false, openTracks?: () => void) {
   const requests: { path: string; body: Record<string, unknown> }[] = [];
   const row = {
     id: "cycle",
@@ -56,7 +56,7 @@ function setup(reviewer = false) {
           return Response.json(row);
         }
         return Response.json({
-          tracks: [{ id: "track", name: "知识库采购", revision: 3 }],
+          tracks: openTracks ? [] : [{ id: "track", name: "知识库采购", revision: 3 }],
           items: created ? [row] : [],
         });
       }
@@ -69,7 +69,7 @@ function setup(reviewer = false) {
     }),
   );
   render(
-    <R12Radar
+    <R12Radar openTracks={openTracks}
       {...{
         token: "t",
         space: {
@@ -85,6 +85,17 @@ function setup(reviewer = false) {
   );
   return requests;
 }
+it("opens the prerequisite without creating or starting a collection plan", async () => {
+  const open = vi.fn();
+  const requests = setup(false, open);
+  const next = await screen.findByRole("button", { name: "前往赛道监测" });
+  const reads = requests.length;
+  fireEvent.click(next);
+  expect(open).toHaveBeenCalledOnce();
+  expect(requests).toHaveLength(reads);
+  expect(screen.queryByRole("button", { name: "创建采集计划" })).toBeNull();
+});
+
 it("creates a bounded plan for a selected track and pauses at the current revision", async () => {
   const req = setup();
   fireEvent.change(await screen.findByLabelText("最多轮数"), {

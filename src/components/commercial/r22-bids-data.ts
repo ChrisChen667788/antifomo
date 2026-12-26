@@ -1,11 +1,51 @@
 export type Person = { actor: string };
 export type Sign = Person & { allow: boolean; reason: string };
+type Threshold = { limit: number; inclusive: boolean };
+export type Interpretation = {
+  hard: boolean;
+  scored: boolean;
+  exception: boolean;
+  ordinary: boolean;
+  proofs: string[];
+  mode: "all" | "any" | "none";
+  threshold?: Threshold | null;
+  cues: string[];
+  requires_dual: boolean;
+  locked: boolean;
+};
+export type Coverage = {
+  mode: "originals" | "excerpt";
+  complete: boolean;
+  can_import: boolean;
+  files: {
+    filename: string;
+    digest: string;
+    format: string;
+    version: string;
+    complete: boolean;
+    rows: number;
+    warnings: string[];
+  }[];
+  missing: string[];
+  warnings: string[];
+  expected_files: string[];
+  row_count: number;
+};
+export type DocumentPreview = {
+  basis: string;
+  revision: number;
+  coverage: Coverage & { checksum: string };
+  rows: { page: number; text: string; location: string }[];
+};
 export type Entry = {
+  location?: string;
   line: number;
   page: number;
   number: number;
   text: string;
   hint: string;
+  interpretation?: Interpretation;
+  correction_reason?: string;
   status: string;
   owner?: Person;
   due?: string;
@@ -15,14 +55,17 @@ export type Entry = {
   response?: {
     text: string;
     reference: string;
+    proof_refs?: Record<string, string>;
     quote: string;
     variance: boolean;
     valid_to: string;
   };
   exception?: Sign;
   review?: Sign;
+  second_review?: Sign;
 };
 export type Book = {
+  coverage?: Coverage;
   id: string;
   lot: string;
   title?: string;
@@ -34,6 +77,7 @@ export type Book = {
   rows: Entry[];
   counts: Record<string, number>;
   ready: boolean;
+  limits?: (Threshold & { line: number; count: number; exceeded: boolean })[];
   sha256?: string;
   decision?: Person & { proceed: boolean; reason: string };
   decision_live: boolean;
@@ -44,6 +88,8 @@ export type Book = {
       line: number;
       reference: string;
       reviewer: string;
+      second_reviewer?: string;
+      proof_refs?: Record<string, string>;
       owner: string;
       variance: boolean;
       valid_to: string;
@@ -96,7 +142,7 @@ const labels: Record<string, [string, string]> = {
   information: ["说明项", "Information"],
   unknown: ["待判读", "Unclassified"],
   unassigned: ["待分工", "Assign"],
-  reassign: ["授权已变，重新分工", "Reassign after access change"],
+  reassign: ["需重新核对分工", "Check assignment"],
   clarify: ["等澄清", "Clarification pending"],
   overdue: ["响应超期", "Overdue"],
   respond: ["待响应", "Response due"],
@@ -104,6 +150,7 @@ const labels: Record<string, [string, string]> = {
   noncompliant: ["硬性条件不符", "Mandatory gap"],
   exception: ["待法务处理偏差", "Legal review"],
   review: ["待独立复核", "Independent review"],
+  second_review: ["待第二人复核", "Second independent review"],
   returned: ["已退回", "Returned"],
   accepted: ["已核对", "Reviewed"],
   edition_changed: [
@@ -147,6 +194,30 @@ const labels: Record<string, [string, string]> = {
   watch: ["意向阶段", "Planning"],
   withdrawn: ["已撤回", "Withdrawn"],
   missing_lot: ["新公告未列此包", "Absent from latest release"],
+  bidroom_document_size: [
+    "最多 10 份原件，合计不超过 5 MiB。",
+    "Choose up to 10 files, 5 MiB in total.",
+  ],
+  bidroom_document_format: [
+    "请选用 PDF、DOCX 或 XLSX 文件，文本请通过摘录录入。",
+    "Choose PDF, DOCX or XLSX. Use excerpt mode for plain text.",
+  ],
+  bidroom_document_duplicate: [
+    "存在重名或重复文件，请逐份核实。",
+    "Check for duplicate filenames or repeated files.",
+  ],
+  bidroom_document_invalid: [
+    "文件或清单无效，请核实文件是否损坏及名称是否准确。",
+    "Check the manifest, filenames and file contents.",
+  ],
+  bidroom_document_coverage: [
+    "原件不完整，请补齐缺件并核对未读部分。",
+    "Resolve missing or unreadable originals before recommending a bid.",
+  ],
+  bidroom_document_changed: [
+    "文件与预览不一致，请重新预览。",
+    "Files have changed. Preview again.",
+  ],
   bidroom_capacity: [
     "该项目的当前标包合计最多 240 行。",
     "Maximum 240 active lines per project.",
@@ -164,8 +235,20 @@ const labels: Record<string, [string, string]> = {
     "At most 80 nonempty lines and 1,200 characters per line.",
   ],
   bidroom_category: [
-    "不能调低硬性或评分提示。",
-    "A flagged criterion cannot be downgraded.",
+    "锁定的硬性要求不可降级。改判或含例外时请逐条分工并填写理由。",
+    "Keep locked requirements mandatory. Record a reason individually for exceptions or reclassification.",
+  ],
+  bidroom_proofs: [
+    "按组合要求补齐材料，分别引用不同的文件或页码。",
+    "Complete the evidence set using distinct references for each item.",
+  ],
+  bidroom_batch: [
+    "请逐条核对例外或已分工的条款。",
+    "Review exceptions and assigned requirements individually.",
+  ],
+  bidroom_phase: [
+    "办理状态已变化，请刷新后复核。",
+    "Review status changed. Refresh before proceeding.",
   ],
   bidroom_evidence: [
     "请检查证明有效期或未关闭的澄清。",
@@ -184,6 +267,19 @@ const labels: Record<string, [string, string]> = {
     "Check the enquiry deadline and open questions.",
   ],
 };
+const materials: Record<string, string> = {
+  截图: "Screenshot",
+  第三方检测报告: "Third-party test report",
+  检测报告: "Test report",
+  原厂能力证明: "Manufacturer capability statement",
+  承诺函: "Letter of commitment",
+  授权书: "Letter of authorisation",
+  合同: "Contract",
+  验收证明: "Acceptance record",
+};
+export function proofName(key: string, en: boolean) {
+  return en && Object.hasOwn(materials, key) ? materials[key] : key;
+}
 export function label(code: string, en: boolean) {
   return labels[code]?.[en ? 1 : 0];
 }

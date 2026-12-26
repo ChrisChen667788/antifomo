@@ -176,6 +176,7 @@ app.add_middleware(CommercialTeamModeMiddleware, allowed_routes=[
     ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/people"),
     ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:staffing|staffing/matches|promises|channels|practice|bidroom|dealroom|fulfilment|lessons)"),
     ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:staffing|promises|channels|practice|bidroom|dealroom|fulfilment|lessons)"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/bidroom/documents/preview"),
     ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/channels/uk/ocds-[a-z0-9]{6}-[a-zA-Z0-9-]{1,65}"),
     ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/coverage-periods"),
     ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/coverage-periods"),

@@ -150,3 +150,25 @@ it("keeps currency and disambiguates both London 01:30 values", () => {
     timeAt("2026-10-25T01:30+00:00", "Europe/London", "en"),
   );
 });
+
+it("keeps the original ID and returns focus when dismissing a preview", async () => {
+  const ocid = "ocds-h6vhtk-060303";
+  send.mockResolvedValueOnce({ ...board, market: "GB" }).mockResolvedValueOnce({
+    ocid,
+    fingerprint: "sig",
+    notices: [],
+    current: [],
+  });
+  render(<ChannelsPanel {...props} />);
+  const input = await screen.findByLabelText("Public procurement ID (OCID)");
+  fireEvent.change(input, { target: { value: ocid } });
+  const open = screen.getByText("Preview public notices");
+  fireEvent.click(open);
+  const panel = await screen.findByLabelText("Public notice preview");
+  expect(panel).toHaveFocus();
+  expect(screen.getByText("Confirm and link")).toBeDisabled();
+  fireEvent.keyDown(panel, { key: "Escape" });
+  expect(open).toHaveFocus();
+  expect(input).toHaveValue(ocid);
+  expect(send).toHaveBeenCalledTimes(2);
+});

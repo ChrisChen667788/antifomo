@@ -3,6 +3,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { AttachmentRevision, DuplicateCandidate, RadarApi } from "@/lib/api/commercial-radar";
 import { IntelligenceSignal } from "@/lib/api/intelligence";
 import { commercialRequest, CommercialApiError, CommercialSpace } from "@/lib/api/commercial";
+import { fieldName } from "./radar-navigation";
 import { factLabels } from "./intelligence-panel";
 import { AuthBoundary, useCommercialAction } from "./use-commercial-action";
 import { buttonClass, canEdit, Field, fieldClass, Notice, Panel, secondaryClass } from "./ui";
@@ -158,7 +159,7 @@ export function SignalAttachments({
               <p>
                 {item.page_no ? "第 " + item.page_no + " 页 · " : ""}
                 {parseLabels[item.parse_status] ?? item.parse_status}
-                {item.changed_fields.length ? " · " + item.changed_fields.map(key => factLabels[key] ?? key).join("、") : ""}
+                {item.changed_fields.length ? " · " + item.changed_fields.map(key => fieldName(factLabels,key)).join("、") : ""}
               </p>
               <details>
                 <summary>核对文件原文、摘要与来源</summary>

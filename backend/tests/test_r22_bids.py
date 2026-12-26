@@ -259,7 +259,7 @@ def test_261_variance_and_separation(desk):
     desk.c["staff"]("admin", "legal")
     desk.send("exception", allow=True, reason="In scope")
     desk.approve(code=403)
-    desk.assign()
+    desk.assign(correction_reason="The amendment makes delivery mandatory")
     desk.answer(variance=True)
     assert desk.row["status"] == "noncompliant"
     desk.send("exception", allow=True, reason="Accept", code=409)

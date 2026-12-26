@@ -1,0 +1,85 @@
+/* Keep a native picker for switches and external keyboards. A separate
+   visible label can flow onto two lines when a select would truncate it. */
+.r21-root .desk-mobile-switch {
+  position: relative;
+  min-width: 0;
+}
+.r21-root .desk-mobile-switch > span {
+  height: 100%;
+  min-height: 44px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--control-edge);
+  border-radius: var(--work-control-radius);
+  padding: 8px 10px;
+  color: var(--work-accent);
+  background: var(--work-page);
+  font-size: max(16px, 1rem);
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.r21-root .desk-mobile-switch > select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  font-size: max(16px, 1rem);
+}
+.r21-root .desk-mobile-switch:focus-within > span {
+  outline: 2px solid var(--work-focus);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .r21-root .desk-mobile-switch:focus-within > span {
+    outline-color: Highlight;
+  }
+  .r21-root .desk-mobile-switch > span {
+    border-color: ButtonText;
+  }
+}
+@media (max-width: 800px), (pointer: coarse) {
+  :is(.r21-root[data-r21], .commercial-shell[data-workbench])
+    :is(input, select, textarea):not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="file"],
+      [type="color"]
+    ) {
+    /* Avoid iOS form zoom. Do not disable pinch zoom or user font scaling. */
+    font-size: max(16px, 1rem);
+    scroll-margin-block: 5rem 7rem;
+  }
+  .r21-root[data-r21] .r22-picker button {
+    min-width: 44px;
+    height: auto;
+    align-self: stretch;
+  }
+  .r21-root[data-r21] .r21-body > main,
+  .commercial-shell[data-workbench] .cu-content {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  :is(.r21-root, .commercial-shell) :is(button, summary, a[href]) {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: color-mix(
+      in srgb,
+      var(--work-accent) 15%,
+      transparent
+    );
+  }
+}
+@supports (-webkit-touch-callout: none) {
+  /* Dynamic Type on iOS. Preserve semantic typography elsewhere. */
+  .r21-root[data-r21] .r22-picker .desk-mobile-switch > span,
+  :is(.r21-root[data-r21], .commercial-shell[data-workbench])
+    :is(input[type="search"], input[type="text"], textarea) {
+    font: -apple-system-body;
+  }
+  .r21-root[data-r21] .r22-picker .desk-mobile-switch > span {
+    font-weight: 600;
+  }
+}

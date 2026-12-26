@@ -162,12 +162,12 @@ export function KnowledgeCommercialHub({
   const topAlert = filteredAlerts[0] || topAlerts[0] || null;
   const topReviewItem = filteredReviewQueue[0] || reviewQueue[0] || null;
   const summaryCards = [
-    { label: "账户对象", value: dashboard.account_count, hint: "已沉淀可跟进甲方/账户" },
-    { label: "机会对象", value: dashboard.opportunity_count, hint: "已对象化的商机条目" },
+    { label: "账户对象", value: dashboard.account_count, hint: "可跟进的客户" },
+    { label: "机会对象", value: dashboard.opportunity_count, hint: "已整理的商机" },
     { label: "高可信研报", value: dashboard.high_confidence_report_count, hint: "可信度较高的研报" },
-    { label: "标杆案例", value: dashboard.benchmark_case_count, hint: "可用于客户教育与对标" },
-    { label: "规则提醒", value: topAlerts.length, hint: "需优先关注的监控、风险和审查项" },
-    { label: "审查队列", value: reviewQueue.length, hint: "建议优先人工复核的结论" },
+    { label: "标杆案例", value: dashboard.benchmark_case_count, hint: "可用于客户对标" },
+    { label: "规则提醒", value: topAlerts.length, hint: "需优先关注的风险" },
+    { label: "审查队列", value: reviewQueue.length, hint: "待人工复核的结论" },
   ];
 
   const handleCommercialAction = async (taskType: CommercialActionTaskType) => {
@@ -196,11 +196,10 @@ export function KnowledgeCommercialHub({
   };
 
   return (
-    <section className="af-glass rounded-[30px] p-5 md:p-6">
+    <section data-account-hub className="af-glass rounded-lg p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="af-kicker">商业情报工作台</p>
-          <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-slate-900">
+          <h2 className="text-lg font-semibold text-[var(--af-text-primary)]">
             账户、机会和下一步动作
           </h2>
           <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-500">
@@ -208,40 +207,28 @@ export function KnowledgeCommercialHub({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/knowledge/accounts" className="af-btn af-btn-primary px-4 py-2">
-            账户页
-          </Link>
-          <Link href="/knowledge" className="af-btn af-btn-secondary border px-4 py-2">
-            返回知识库
-          </Link>
+          {expanded ? (
+            <a href="#accounts-filter" className="af-btn af-btn-primary px-4 py-2">筛选账户</a>
+          ) : (
+            <Link href="/knowledge/accounts" className="af-btn af-btn-primary px-4 py-2">账户页</Link>
+          )}
+          {expanded && (
+            <Link href="/knowledge" className="af-btn af-btn-secondary border px-4 py-2">
+              返回知识库
+            </Link>
+          )}
         </div>
       </div>
 
-      <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-4">
-        {summaryCards.slice(0, 4).map((card) => (
-          <article
-            key={card.label}
-            className="af-surface-card rounded-[24px] border p-4"
-          >
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">{card.label}</p>
-            <p className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-slate-900">{card.value}</p>
-            <p className="mt-2 text-sm leading-6 text-slate-500">{card.hint}</p>
-          </article>
+      <dl data-summary-strip className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        {summaryCards.map((card) => (
+          <div key={card.label} className="min-w-0 px-3 py-1">
+            <dt className="text-sm font-medium text-[var(--af-text-secondary)]">{card.label}</dt>
+            <dd className="mt-1 text-xl font-semibold tabular-nums text-[var(--af-text-primary)]">{card.value}</dd>
+            <dd className="mt-1 text-xs leading-5 text-[var(--af-text-tertiary)]">{card.hint}</dd>
+          </div>
         ))}
-      </div>
-
-      <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
-        {summaryCards.slice(4).map((card) => (
-          <article
-            key={card.label}
-            className="af-surface-card rounded-[24px] border p-4"
-          >
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">{card.label}</p>
-            <p className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-slate-900">{card.value}</p>
-            <p className="mt-2 text-sm leading-6 text-slate-500">{card.hint}</p>
-          </article>
-        ))}
-      </div>
+      </dl>
 
       <section className="af-surface-card mt-6 rounded-[26px] border p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -278,9 +265,9 @@ export function KnowledgeCommercialHub({
             ))}
           </div>
         </div>
-        <div className="mt-4 grid grid-cols-1 gap-3 xl:grid-cols-4">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <article className="rounded-[20px] border border-white/90 bg-white/88 p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Top Account</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">重点账户</p>
             <p className="mt-2 text-sm font-semibold text-slate-900">{topAccount?.name || "待补对象"}</p>
             <p className="mt-2 text-sm leading-6 text-slate-600">
               {sanitizeExternalDisplayText(topAccount?.next_best_action || topAccount?.latest_signal || "当前没有高优先级账户动作。")}
@@ -335,12 +322,22 @@ export function KnowledgeCommercialHub({
           </div>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <div className="min-w-[240px] flex-1 rounded-[18px] border border-white/80 bg-white/88 px-3 py-2">
+          <div className="min-w-[min(100%,240px)] flex-1">
             <input
+              id={expanded ? "accounts-filter" : undefined}
+              aria-label="搜索账户、机会和提醒"
+              type="search"
               value={workspaceQuery}
               onChange={(event) => setWorkspaceQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape" && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  setWorkspaceQuery("");
+                  setFocusFilter("all");
+                }
+              }}
               placeholder="搜索账户、机会、提醒、预算、联系人..."
-              className="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
+              className="af-input"
             />
           </div>
           {[
@@ -353,6 +350,7 @@ export function KnowledgeCommercialHub({
             <button
               key={item.key}
               type="button"
+              aria-pressed={focusFilter === item.key}
               onClick={() => setFocusFilter(item.key as typeof focusFilter)}
               className={`rounded-full px-3 py-1.5 text-sm ${
                 focusFilter === item.key ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600"
@@ -361,6 +359,12 @@ export function KnowledgeCommercialHub({
               {item.label}
             </button>
           ))}
+          {(workspaceQuery || focusFilter !== "all") && (
+            <button type="button" className="af-btn af-btn-secondary" onClick={() => {
+              setWorkspaceQuery("");
+              setFocusFilter("all");
+            }}>清除筛选</button>
+          )}
         </div>
       </section>
 
@@ -383,6 +387,7 @@ export function KnowledgeCommercialHub({
                 <button
                   key={module.key}
                   type="button"
+                  aria-pressed={visibleModules[module.key]}
                   onClick={() => setVisibleModules((current) => ({ ...current, [module.key]: !current[module.key] }))}
                   className={`rounded-full px-3 py-1 text-xs ${
                     visibleModules[module.key]
@@ -402,6 +407,7 @@ export function KnowledgeCommercialHub({
                 <button
                   key={view.key}
                   type="button"
+                  aria-pressed={activeRoleView?.key === view.key}
                   onClick={() => setRoleViewKey(view.key)}
                   className={`rounded-full px-3 py-1.5 text-sm ${
                     activeRoleView?.key === view.key

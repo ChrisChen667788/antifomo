@@ -71,10 +71,21 @@ export function KnowledgeMergeWorkspace({
     }
   };
 
+  if (!entries.length) {
+    return (
+      <section className="af-glass p-5" role="status">
+        <h2 className="font-semibold">{t("knowledge.emptyMerge", "没有可供合并的卡片")}</h2>
+        <p className="my-3 text-sm">{t("knowledge.mergeStart", "从知识库选择至少两张你有权限读取的卡片，再预览合并内容。")}</p>
+        <Link href="/knowledge" className="af-btn af-btn-primary px-4 py-2">
+          {t("knowledge.selectMerge", "去知识库选择卡片")}
+        </Link>
+      </section>
+    );
+  }
+
   return (
     <div className="space-y-5">
       <section className="af-glass rounded-[30px] p-5 md:p-6">
-        <p className="af-kicker">{t("knowledge.mergeTitle", "知识卡片合并")}</p>
         <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-slate-900">
           {t("knowledge.mergeHint", "勾选 2 条及以上卡片后可合并为新卡片")}
         </h2>

@@ -829,22 +829,27 @@ export function InboxForm() {
   return (
     <>
       <section className="af-glass rounded-[30px] p-5 md:p-7">
-        <div className="mb-5">
-          <p className="af-kicker">{t("inbox.intakeKicker", "Content Intake")}</p>
-          <h2 className="mt-1 text-2xl font-semibold text-[var(--af-text-primary)]">
-            {t("inbox.intakeTitle", "添加新内容")}
-          </h2>
-          <p className="mt-2 text-sm text-[var(--af-text-tertiary)]">
-            {t("inbox.intakeDesc", "粘贴链接或文本，整理成摘要、标签和建议动作。")}
-          </p>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-semibold text-[var(--af-text-primary)]">
+              {t("inbox.intakeTitle", "添加新内容")}
+            </h2>
+            <p className="mt-1 text-sm text-[var(--af-text-tertiary)]">
+              {t("inbox.intakeDesc", "粘贴链接或文本，整理成摘要、标签和建议动作。")}
+            </p>
+          </div>
+          <a className="af-btn af-btn-secondary" href="#intake-topic">
+            {t("inbox.keywordInput", "关键词研究")}
+          </a>
         </div>
 
-        <div className="space-y-4">
-          <section className="rounded-2xl border border-[var(--af-border-subtle)] bg-[var(--af-surface-elevated)] p-4">
-            <label className="block text-sm font-semibold text-[var(--af-text-secondary)]">
+        <div className="grid gap-4 lg:grid-cols-2">
+          <section className="lg:col-span-2 rounded-2xl border border-[var(--af-border-subtle)] bg-[var(--af-surface-elevated)] p-4">
+            <label htmlFor="intake-url" className="block text-sm font-semibold text-[var(--af-text-secondary)]">
               {t("inbox.urlInput", "URL 输入")}
             </label>
             <input
+              id="intake-url"
               type="url"
               value={url}
               onChange={(event) => setUrl(event.target.value)}
@@ -864,10 +869,11 @@ export function InboxForm() {
           </section>
 
           <section className="rounded-2xl border border-[var(--af-border-subtle)] bg-[var(--af-surface-elevated)] p-4">
-            <label className="block text-sm font-semibold text-[var(--af-text-secondary)]">
+            <label htmlFor="intake-batchUrls" className="block text-sm font-semibold text-[var(--af-text-secondary)]">
               {t("inbox.batchInput", "批量 URL 输入")}
             </label>
             <textarea
+              id="intake-batchUrls"
               rows={6}
               value={batchUrls}
               onChange={(event) => setBatchUrls(event.target.value)}
@@ -902,15 +908,16 @@ export function InboxForm() {
           </section>
 
           <section className="rounded-2xl border border-[var(--af-border-subtle)] bg-[var(--af-surface-elevated)] p-4">
-            <label className="block text-sm font-semibold text-[var(--af-text-secondary)]">
+            <label htmlFor="intake-rawText" className="block text-sm font-semibold text-[var(--af-text-secondary)]">
               {t("inbox.textInput", "纯文本输入")}
             </label>
             <textarea
+              id="intake-rawText"
               rows={8}
               value={rawText}
               onChange={(event) => setRawText(event.target.value)}
               placeholder={t("inbox.textPlaceholder", "粘贴你想处理的文本...")}
-              className="af-input mt-2 resize-none leading-6"
+              className="af-input mt-2 resize-y leading-6"
             />
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs text-[var(--af-text-tertiary)]">
@@ -929,19 +936,19 @@ export function InboxForm() {
             </div>
           </section>
 
-          <MultiFormatImportPanel />
+          <div className="lg:col-span-2"><MultiFormatImportPanel /></div>
         </div>
 
-        {error ? <p className="mt-4 text-sm text-rose-600">{error}</p> : null}
+        {error ? <p role="alert" className="mt-4 text-sm text-rose-600">{error}</p> : null}
       </section>
 
       <section className="mt-5 rounded-2xl border border-[var(--af-border-subtle)] bg-[var(--af-surface-elevated)] px-4 py-4 shadow-[var(--af-shadow-soft)] md:px-5 md:py-5">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <label className="block text-[13px] font-semibold text-[var(--af-text-secondary)]">
+            <label htmlFor="intake-topic" className="block text-[13px] font-semibold text-[var(--af-text-secondary)]">
               {t("inbox.keywordInput", "关键词研究")}
             </label>
-            <p className="mt-1.5 max-w-[560px] text-[10px] leading-[1.7] text-[var(--af-text-tertiary)]">
+            <p className="mt-1.5 max-w-[560px] text-xs leading-[1.7] text-[var(--af-text-tertiary)]">
               {t(
                 "inbox.keywordDesc",
                 "整理机会、客户和下一步建议。",
@@ -955,6 +962,7 @@ export function InboxForm() {
 
         <input
           type="text"
+          id="intake-topic"
           value={researchKeyword}
           onChange={(event) => setResearchKeyword(event.target.value)}
           placeholder={t(
@@ -966,6 +974,7 @@ export function InboxForm() {
 
         <textarea
           rows={4}
+          aria-label={t("inbox.keywordDesc", "研究重点")}
           value={researchFocus}
           onChange={(event) => setResearchFocus(event.target.value)}
           placeholder={t(
@@ -978,6 +987,7 @@ export function InboxForm() {
         <div className="mt-3 flex flex-wrap gap-2">
           <button
             type="button"
+            aria-pressed={researchMode === "fast"}
             onClick={() => setResearchMode("fast")}
             disabled={researching}
             className={`inline-flex items-center justify-center rounded-full border px-4 py-2 text-[12px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${
@@ -990,6 +1000,7 @@ export function InboxForm() {
           </button>
           <button
             type="button"
+            aria-pressed={researchMode === "deep"}
             onClick={() => setResearchMode("deep")}
             disabled={researching}
             className={`inline-flex items-center justify-center rounded-full border px-4 py-2 text-[12px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${
@@ -1003,13 +1014,13 @@ export function InboxForm() {
         </div>
 
         <div className="mt-3 space-y-1">
-          <p className="text-[10px] leading-[1.7] text-[var(--af-text-tertiary)]">
+          <p className="text-xs leading-[1.7] text-[var(--af-text-tertiary)]">
             {t(
               "inbox.keywordHelper",
               "输入行业、场景或目标客户即可开始。",
             )}
           </p>
-          <p className="text-[10px] leading-[1.7] text-[var(--af-text-tertiary)]">{researchModeHint}</p>
+          <p className="text-xs leading-[1.7] text-[var(--af-text-tertiary)]">{researchModeHint}</p>
         </div>
 
         <div className="mt-3">
@@ -1025,7 +1036,7 @@ export function InboxForm() {
           </button>
         </div>
 
-        {researchError ? <p className="mt-3 text-sm text-rose-600">{researchError}</p> : null}
+        {researchError ? <p role="alert" className="mt-3 text-sm text-rose-600">{researchError}</p> : null}
       </section>
 
       {researching ? (
@@ -1216,45 +1227,49 @@ export function InboxForm() {
                     ) : null}
                   </div>
                 ) : null}
-                <label className="mt-4 block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
+                <label htmlFor="intake-followupResearchFocus" className="mt-4 block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
                   追问重点
                 </label>
                 <textarea
+                  id="intake-followupResearchFocus"
                   rows={3}
                   value={followupResearchFocus}
                   onChange={(event) => setFollowupResearchFocus(event.target.value)}
                   placeholder="例如：补甲方组织入口、预算来源、二期节奏和竞品中标情况"
-                  className="af-input mt-2 resize-none leading-6"
+                  className="af-input mt-2 resize-y leading-6"
                 />
-                <label className="mt-4 block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
+                <label htmlFor="intake-supplemental_context" className="mt-4 block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
                   新信息 / 新背景
                 </label>
                 <textarea
+                  id="intake-supplemental_context"
                   rows={4}
                   value={deliverySupplement.supplemental_context}
                   onChange={(event) => updateDeliverySupplementField("supplemental_context", event.target.value)}
                   placeholder="补充新的背景、约束或判断。"
-                  className="af-input mt-2 resize-none leading-6"
+                  className="af-input mt-2 resize-y leading-6"
                 />
-                <label className="mt-4 block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
+                <label htmlFor="intake-supplemental_evidence" className="mt-4 block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
                   新证据 / 待核验线索
                 </label>
                 <textarea
+                  id="intake-supplemental_evidence"
                   rows={4}
                   value={deliverySupplement.supplemental_evidence}
                   onChange={(event) => updateDeliverySupplementField("supplemental_evidence", event.target.value)}
                   placeholder="粘贴新来源、会议纪要或待核验线索。"
-                  className="af-input mt-2 resize-none leading-6"
+                  className="af-input mt-2 resize-y leading-6"
                 />
-                <label className="mt-4 block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
+                <label htmlFor="intake-supplemental_requirements" className="mt-4 block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
                   新需求 / 输出要求
                 </label>
                 <textarea
+                  id="intake-supplemental_requirements"
                   rows={4}
                   value={deliverySupplement.supplemental_requirements}
                   onChange={(event) => updateDeliverySupplementField("supplemental_requirements", event.target.value)}
                   placeholder="例如：优先补项目边界、预算口径和落地节奏。"
-                  className="af-input mt-2 resize-none leading-6"
+                  className="af-input mt-2 resize-y leading-6"
                 />
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                   <p className="text-xs text-[var(--af-text-tertiary)]">
@@ -1292,10 +1307,11 @@ export function InboxForm() {
                 </p>
                 <div className="mt-4 grid grid-cols-1 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
+                    <label htmlFor="intake-solution_scenario" className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
                       解决方案场景
                     </label>
                     <input
+                      id="intake-solution_scenario"
                       type="text"
                       value={deliverySupplement.solution_scenario}
                       onChange={(event) => updateDeliverySupplementField("solution_scenario", event.target.value)}
@@ -1304,10 +1320,11 @@ export function InboxForm() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
+                    <label htmlFor="intake-target_customer" className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
                       目标客户
                     </label>
                     <input
+                      id="intake-target_customer"
                       type="text"
                       value={deliverySupplement.target_customer}
                       onChange={(event) => updateDeliverySupplementField("target_customer", event.target.value)}
@@ -1316,10 +1333,11 @@ export function InboxForm() {
                     />
                   </div>
                   <div className="md:col-span-2">
-                    <label className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
+                    <label htmlFor="intake-vertical_scene" className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
                       更垂直的场景
                     </label>
                     <input
+                      id="intake-vertical_scene"
                       type="text"
                       value={deliverySupplement.vertical_scene}
                       onChange={(event) => updateDeliverySupplementField("vertical_scene", event.target.value)}
@@ -1342,10 +1360,11 @@ export function InboxForm() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
+                    <label htmlFor="intake-project_name" className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
                       项目名称
                     </label>
                     <input
+                      id="intake-project_name"
                       type="text"
                       value={deliverySupplement.project_name}
                       onChange={(event) => updateDeliverySupplementField("project_name", event.target.value)}
@@ -1354,10 +1373,11 @@ export function InboxForm() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
+                    <label htmlFor="intake-project_owner" className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
                       建设单位 / 业主
                     </label>
                     <input
+                      id="intake-project_owner"
                       type="text"
                       value={deliverySupplement.project_owner}
                       onChange={(event) => updateDeliverySupplementField("project_owner", event.target.value)}
@@ -1366,10 +1386,11 @@ export function InboxForm() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
+                    <label htmlFor="intake-project_region" className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
                       区域 / 范围
                     </label>
                     <input
+                      id="intake-project_region"
                       type="text"
                       value={deliverySupplement.project_region}
                       onChange={(event) => updateDeliverySupplementField("project_region", event.target.value)}
@@ -1378,10 +1399,11 @@ export function InboxForm() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
+                    <label htmlFor="intake-implementation_window" className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
                       实施窗口
                     </label>
                     <input
+                      id="intake-implementation_window"
                       type="text"
                       value={deliverySupplement.implementation_window}
                       onChange={(event) => updateDeliverySupplementField("implementation_window", event.target.value)}
@@ -1390,10 +1412,11 @@ export function InboxForm() {
                     />
                   </div>
                   <div className="md:col-span-2">
-                    <label className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
+                    <label htmlFor="intake-investment_estimate" className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
                       投资估算 / 预算口径
                     </label>
                     <input
+                      id="intake-investment_estimate"
                       type="text"
                       value={deliverySupplement.investment_estimate}
                       onChange={(event) => updateDeliverySupplementField("investment_estimate", event.target.value)}
@@ -1444,49 +1467,53 @@ export function InboxForm() {
                     {exportingSolutionArtifact === "solution_delivery_pptx" ? "导出中..." : "导出可编辑对客 PPTX"}
                   </button>
                 </div>
-                <label className="mt-4 block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
+                <label htmlFor="intake-construction_basis" className="mt-4 block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
                   建设依据 / 报告引用口径
                 </label>
                 <textarea
+                  id="intake-construction_basis"
                   rows={3}
                   value={deliverySupplement.construction_basis}
                   onChange={(event) => updateDeliverySupplementField("construction_basis", event.target.value)}
                   placeholder="补充立项依据、政策依据、会议纪要或内部口径。"
-                  className="af-input mt-2 resize-none leading-6"
+                  className="af-input mt-2 resize-y leading-6"
                 />
-                <label className="mt-4 block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
+                <label htmlFor="intake-scope_statement" className="mt-4 block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
                   建设范围 / 建议方案边界
                 </label>
                 <textarea
+                  id="intake-scope_statement"
                   rows={3}
                   value={deliverySupplement.scope_statement}
                   onChange={(event) => updateDeliverySupplementField("scope_statement", event.target.value)}
                   placeholder="补充建设范围、边界约束、项目拆分口径。"
-                  className="af-input mt-2 resize-none leading-6"
+                  className="af-input mt-2 resize-y leading-6"
                 />
                 <div className="mt-4 grid grid-cols-1 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
+                    <label htmlFor="intake-expected_benefits" className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
                       预期效益
                     </label>
                     <textarea
+                      id="intake-expected_benefits"
                       rows={3}
                       value={deliverySupplement.expected_benefits}
                       onChange={(event) => updateDeliverySupplementField("expected_benefits", event.target.value)}
                       placeholder="补充业务收益、管理收益或项目目标。"
-                      className="af-input mt-2 resize-none leading-6"
+                      className="af-input mt-2 resize-y leading-6"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
+                    <label htmlFor="intake-cross_validation_notes" className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--af-text-tertiary)]">
                       交叉验证说明
                     </label>
                     <textarea
+                      id="intake-cross_validation_notes"
                       rows={3}
                       value={deliverySupplement.cross_validation_notes}
                       onChange={(event) => updateDeliverySupplementField("cross_validation_notes", event.target.value)}
                       placeholder="说明哪些输入来自人工补充，哪些需要后续继续核验。"
-                      className="af-input mt-2 resize-none leading-6"
+                      className="af-input mt-2 resize-y leading-6"
                     />
                   </div>
                 </div>

@@ -1,12 +1,14 @@
 from __future__ import annotations
 
+from contextlib import suppress
 from datetime import datetime, timezone
 from pathlib import Path
 import subprocess
 from typing import Any
-from uuid import UUID
+from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
-from sqlalchemy import desc, select
+from sqlalchemy import desc, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.entities import Item
@@ -102,11 +104,12 @@ def _build_audio_script(payload: dict[str, Any]) -> str:
 
 
 def _generate_audio(snapshot: DailyBriefSnapshot, *, script: str) -> tuple[str, str | None]:
+    # A refresh may supersede this render before say returns. Publish only
+    # after checking the generation inside the final short transaction.
     AUDIO_ROOT.mkdir(parents=True, exist_ok=True)
-    audio_path = AUDIO_ROOT / f"{snapshot.id}.aiff"
-    try:
-        subprocess.run(["say", "-o", str(audio_path), script], check=True, capture_output=True, text=True, timeout=20)
-    except Exception:
+    audio_path = AUDIO_ROOT / f"{snapshot.items_payload['_audio_generation']}.aiff"
+    subprocess.run(["say", "-o", str(audio_path), script], check=True, capture_output=True, text=True, timeout=20)
+    if not audio_path.stat().st_size:
         return "unavailable", None
     return "ready", f"/api/mobile/daily-brief/audio/{snapshot.id}"
 
@@ -130,44 +133,85 @@ def _build_brief_payload(db: Session, *, user_id: UUID) -> dict[str, Any]:
 
 def build_daily_brief_snapshot(db: Session, *, user_id: UUID, force_refresh: bool = False) -> DailyBriefSnapshot:
     brief_date = _today_key()
-    existing = db.scalar(
+    lookup = (
         select(DailyBriefSnapshot)
-        .where(DailyBriefSnapshot.user_id == user_id)
-        .where(DailyBriefSnapshot.brief_date == brief_date)
-        .order_by(desc(DailyBriefSnapshot.created_at))
+        .where(DailyBriefSnapshot.user_id == user_id, DailyBriefSnapshot.brief_date == brief_date)
+        .order_by(desc(DailyBriefSnapshot.created_at), desc(DailyBriefSnapshot.id))
         .limit(1)
+        .execution_options(populate_existing=True)
     )
+    existing = db.scalar(lookup)
     if existing is not None and not force_refresh:
         return existing
 
     payload = _build_brief_payload(db, user_id=user_id)
-    if existing is None:
-        snapshot = DailyBriefSnapshot(
-            user_id=user_id,
-            brief_date=brief_date,
-            items_payload=payload,
-            audio_status="pending",
-        )
-        db.add(snapshot)
-        db.flush()
-    else:
-        snapshot = existing
-        snapshot.items_payload = payload
-        snapshot.audio_status = "pending"
-        snapshot.audio_url = None
-        snapshot.audio_script = None
-        db.add(snapshot)
-        db.flush()
-
     script = _build_audio_script(payload)
-    audio_status, audio_url = _generate_audio(snapshot, script=script)
-    snapshot.audio_status = audio_status
-    snapshot.audio_url = audio_url
-    snapshot.audio_script = script
-    db.add(snapshot)
-    db.commit()
-    db.refresh(snapshot)
-    return snapshot
+    generation = uuid4().hex
+    # Older databases have a non-unique user/date index. Use the primary
+    # key to arbitrate simultaneous first inserts across worker processes,
+    # while retaining any existing snapshot ID and its public audio URL.
+    snapshot_id = existing.id if existing else uuid5(
+        NAMESPACE_URL, f"anti-fomo:daily-brief:{user_id}:{brief_date}"
+    )
+    pending = {**payload, "_audio_generation": generation}
+
+    change = (
+        update(DailyBriefSnapshot)
+        .where(DailyBriefSnapshot.id == snapshot_id, DailyBriefSnapshot.user_id == user_id)
+        .execution_options(synchronize_session=False)
+    )
+
+    def publish_text(*, create: bool) -> None:
+        # An explicit SQLite read transaction cannot upgrade a stale WAL
+        # snapshot to a writer. Release it before the short text write.
+        if db.get_bind().dialect.name == "sqlite":
+            db.commit()
+        fields = dict(items_payload=pending, audio_script=script, audio_status="pending", audio_url=None)
+        if create:
+            db.add(DailyBriefSnapshot(id=snapshot_id, user_id=user_id, brief_date=brief_date, **fields))
+        else:
+            db.execute(change.values(**fields))
+        db.commit()
+
+    try:
+        publish_text(create=existing is None)
+    except IntegrityError:
+        db.rollback()
+        if existing is not None:
+            raise
+        winner = db.scalar(lookup)
+        if winner is None or winner.id != snapshot_id:
+            raise
+        if not force_refresh:
+            return winner
+        publish_text(create=False)
+
+    # Use a transient copy: reading expired ORM attributes after commit
+    # would acquire another connection for the entire speech synthesis.
+    render = DailyBriefSnapshot(id=snapshot_id, user_id=user_id, brief_date=brief_date, items_payload=pending)
+    staged = AUDIO_ROOT / f"{generation}.aiff"
+    try:
+        try:
+            audio_status, audio_url = _generate_audio(render, script=script)
+        except Exception:
+            # Audio is optional. The persisted text and script stay usable.
+            audio_status, audio_url = "unavailable", None
+
+        result = db.execute(
+            change.where(DailyBriefSnapshot.items_payload["_audio_generation"].as_string() == generation)
+            .values(items_payload=payload, audio_status=audio_status, audio_url=audio_url)
+        )
+        if result.rowcount == 1 and audio_status == "ready":
+            try:
+                if staged.exists():
+                    staged.replace(AUDIO_ROOT / f"{snapshot_id}.aiff")
+            except OSError:
+                db.execute(change.values(audio_status="unavailable", audio_url=None))
+        db.commit()
+    finally:
+        with suppress(OSError):
+            staged.unlink(missing_ok=True)
+    return db.scalars(lookup).one()
 
 
 def serialize_daily_brief(snapshot: DailyBriefSnapshot) -> dict[str, Any]:

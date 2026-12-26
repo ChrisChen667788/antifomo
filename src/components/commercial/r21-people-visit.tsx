@@ -237,6 +237,7 @@ export function FirstVisit({ props, url, t, members, onVerified }: Props) {
   }
   return (
     <details
+      data-section="visit"
       onToggle={(event) => {
         if (event.currentTarget.open && !busy && !data) void load();
       }}

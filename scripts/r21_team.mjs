@@ -104,7 +104,7 @@ export async function review({ open, snap, button, report, fixture }) {
     await page.emulateMediaFeatures([
       { name: "prefers-color-scheme", value: "light" },
     ]);
-    await choose("+ New opportunity");
+    await choose("New opportunity");
     const field = async (name, text) => {
       const node = await get('[name="' + name + '"]');
       await node.focus();

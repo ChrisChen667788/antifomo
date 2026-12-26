@@ -1,4 +1,6 @@
 "use client";
+import { RadarHint } from "./radar-navigation";
+import { useReturnState } from "./workspace-navigation";
 import { useState } from "react";
 import type { IntelligenceProps } from "./source-panels";
 import { useIdempotency } from "./use-commercial-action";
@@ -43,15 +45,15 @@ const kinds: Record<string, string> = {
 };
 
 export function RadarSearch(
-  props: IntelligenceProps & { openSignal: (id: string) => void },
+  props: IntelligenceProps & { openSignal: (id: string) => void; openSources?: () => void },
 ) {
   const { space, token } = props;
   const base = "/api/commercial/spaces/" + space.space_id + "/signal-search";
   const [tracking, setTracking] = useState("");
-  const [draft, setDraft] = useState(initial),
-    [active, setActive] = useState(initial),
+  const [draft, setDraft] = useReturnState("radar-search-draft", initial),
+    [active, setActive] = useReturnState("radar-search-applied", initial),
     [name, setName] = useState(""),
-    [offset, setOffset] = useState(0);
+    [offset, setOffset] = useReturnState("radar-search-offset", 0);
   const hits = useAuthorizedRead<{ items: Hit[]; total: number }>(
     base + "?" + new URLSearchParams({ ...active, offset: String(offset) }),
     token,
@@ -246,9 +248,9 @@ export function RadarSearch(
                 </tbody>
               </table>
             ) : (
-              <p className="cu-search-empty">
+              <RadarHint title="没有匹配的信号" action="核对来源与健康" onAction={props.openSources}>
                 当前空间没有匹配信号。可以调整检索条件，或到“来源与健康”核对采集情况。
-              </p>
+              </RadarHint>
             )}
             {hits.data.total > 25 && (
               <nav aria-label="信号结果翻页">

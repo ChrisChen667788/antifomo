@@ -17,7 +17,7 @@ export interface CommercialDraft { id: string; space_id: string; owner_id: strin
 export type ReviewPurpose = "internal" | "customer_facing" | "experience_promotion";
 export interface CommercialReview { id: string; space_id: string; draft_id: string; title: string; draft_revision: number; content_digest: string; purpose: ReviewPurpose; status: string; decision: string; effective: boolean; reviewer_id: string; reason: string; external_action_authorized: boolean }
 export interface CommercialRun { id: string; space_id: string; actor_id: string; workflow_key: string; status: string; revision: number; error_code?: string | null; stages: unknown[]; tool_calls: unknown[]; budget_minor_units: number; spent_minor_units: number; reserved_minor_units: number; max_tool_calls: number; tool_calls_used: number; created_at?: string; external_write_supported: boolean }
-export interface Membership { user_id: string; role: SpaceRole }
+export interface Membership { user_id: string; role: SpaceRole; name?: string }
 export interface LoginResult { access_token: string; token_type: string; expires_at: string }
 export interface ReviewDecisionInput { expected_revision: number; expected_digest: string; decision: "approved" | "changes_requested" | "rejected"; reason: string }
 export interface CommercialApi {

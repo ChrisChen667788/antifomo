@@ -334,3 +334,26 @@ it("reuses an existing meeting for a constraint and purges it on revoked access"
   });
   expect(screen.queryByDisplayValue(call.facts)).not.toBeInTheDocument();
 });
+
+it("filters visible team members locally and returns from a section with the filter intact", async () => {
+  send.mockResolvedValueOnce(value);
+  render(<PeoplePanel {...props} />);
+  const filter = await screen.findByLabelText("Filter members");
+  fireEvent.change(filter, { target: { value: "Ｎorth engineer" } });
+  expect(screen.getByText("Engineer")).toBeVisible();
+  expect(screen.queryByText("Owner")).toBeNull();
+  const edit = screen.getByRole("button", { name: "Edit roles" });
+  fireEvent.click(edit);
+  const summary = screen.getByText("Edit project roles and coverage");
+  expect(summary).toHaveFocus();
+  expect(summary.closest("details")?.open).toBe(true);
+  fireEvent.keyDown(summary, { key: "Escape" });
+  expect(summary.closest("details")?.open).toBe(false);
+  expect(edit).toHaveFocus();
+  expect(filter).toHaveValue("Ｎorth engineer");
+  fireEvent.change(filter, { target: { value: "No such role" } });
+  fireEvent.click(screen.getByText("Clear filter"));
+  expect(filter).toHaveFocus();
+  expect(filter).toHaveValue("");
+  expect(send).toHaveBeenCalledTimes(1);
+});

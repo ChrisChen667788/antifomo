@@ -3,6 +3,8 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { commercialRequest } from "@/lib/api/commercial";
 import { scopedMemoryApi } from "@/lib/api/commercial-memory";
 import { projectPath, sendJSON } from "@/lib/api/commercial-project";
+import { CommercialIcon, type CommercialIconName } from "./icons";
+import ui from "./r21-learning.module.css";
 import { readCard } from "./skill-field";
 import { useTask } from "./r21-work";
 import { useIdempotency } from "./use-commercial-action";
@@ -187,23 +189,63 @@ export function LearningPanel(p: TeamPanelProps) {
       populate(undefined);
     }
   }
-  const trail = (r: Outcome) =>
-    [
-      r.issued
-        ? t("签发有效", "Release current")
-        : t("无有效签发", "No current release"),
-      handoffs[r.handoff][i],
-      r.signed ? t("已签字", "Signed") : t("未签字", "Not signed"),
-      r.paid ? t("已付款", "Paid") : t("未付款", "Not paid"),
-      r.service ? t("有服务工单", "Service case opened") : null,
-    ]
-      .filter(Boolean)
-      .join(" · ");
+  function trail(r: Outcome) {
+    const facts: [CommercialIconName, string, boolean, boolean?][] = [
+      [
+        "review",
+        r.issued
+          ? t("签发有效", "Release current")
+          : t("无有效签发", "No current release"),
+        r.issued,
+      ],
+      [
+        "handoff",
+        handoffs[r.handoff][i],
+        r.handoff === "accepted",
+        r.handoff === "returned",
+      ],
+      [
+        "edit",
+        r.signed ? t("已签字", "Signed") : t("未签字", "Not signed"),
+        r.signed,
+      ],
+      [
+        "business",
+        r.paid ? t("已付款", "Paid") : t("未付款", "Not paid"),
+        r.paid,
+      ],
+    ];
+    if (r.service)
+      facts.push(["ticket", t("有服务工单", "Service case opened"), false]);
+    return (
+      <ul className={ui.facts} aria-label={t("项目结果", "Project outcomes")}>
+        {facts.map(([icon, text, complete, returned]) => (
+          <li
+            key={icon}
+            data-state={
+              returned ? "returned" : complete ? "confirmed" : undefined
+            }
+          >
+            <CommercialIcon name={icon} size={17} />
+            {text}
+          </li>
+        ))}
+      </ul>
+    );
+  }
   return (
     <>
       <article>
         <div className="r21-line">
-          <h2>{t("岗位复盘", "Role review")}</h2>
+          <div className={ui.heading}>
+            <h2>{t("岗位复盘", "Role review")}</h2>
+            {data && (
+              <span className="r21-muted">
+                {t("原文", "Source")} v{data.source_version} ·{" "}
+                {t("承诺记录", "Commitment record")} v{data.proposal_revision}
+              </span>
+            )}
+          </div>
           <button
             disabled={busy}
             onClick={() => {
@@ -211,60 +253,71 @@ export function LearningPanel(p: TeamPanelProps) {
               void refresh();
             }}
           >
+            <CommercialIcon name="refresh" size={15} />
             {t("刷新", "Refresh")}
           </button>
         </div>
         {error}
-        {data && (
-          <>
-            <p>
-              {t("原文", "Source")} v{data.source_version} ·{" "}
-              {t("承诺记录", "Commitment record")} v{data.proposal_revision}
-            </p>
-            <p>{trail(data.result)}</p>
-          </>
-        )}
+        {data && trail(data.result)}
       </article>
       {data && target && (
         <article>
-          <label>
-            {t("以哪个岗位复盘", "Review as")}
-            <select
-              value={target}
-              disabled={busy}
-              onChange={(e) => {
-                select(e.target.value as Job);
-                choose(undefined);
-                populate(undefined);
-              }}
-            >
-              {data.jobs.map((r) => (
-                <option key={r} value={r}>
-                  {jobs[r][i]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <strong>{jobs[target][2 + i]}</strong>
-          <p>
-            {counts
-              ? Object.entries(counts)
-                  .map(
-                    ([k, n]) => impact[k as keyof typeof impact][i] + " " + n,
-                  )
-                  .join(" · ")
-              : t(
-                  "其他可读项目暂无经复核的同岗记录。",
-                  "No reviewed observations from this role in other accessible projects.",
+          <div className={ui.role}>
+            <label>
+              {t("以哪个岗位复盘", "Review as")}
+              <select
+                value={target}
+                disabled={busy}
+                onChange={(e) => {
+                  select(e.target.value as Job);
+                  choose(undefined);
+                  populate(undefined);
+                }}
+              >
+                {data.jobs.map((r) => (
+                  <option key={r} value={r}>
+                    {jobs[r][i]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className={ui.suggestion}>
+              <span>{t("本次核查重点", "What to check")}</span>
+              <strong>{jobs[target][2 + i]}</strong>
+            </div>
+          </div>
+          <div className={ui.related}>
+            <h3>{t("其他项目的同岗经验", "Same role across projects")}</h3>
+            <p>
+              {counts
+                ? Object.entries(counts)
+                    .map(
+                      ([k, n]) => impact[k as keyof typeof impact][i] + " " + n,
+                    )
+                    .join(" · ")
+                : t(
+                    "其他可读项目暂无经复核的同岗记录。",
+                    "No reviewed observations from this role in other accessible projects.",
+                  )}
+            </p>
+            <details>
+              <summary>
+                {t("统计范围与复核方式", "Scope and review criteria")}
+              </summary>
+              <p className="r21-muted">
+                {t(
+                  "按最近更新的 30 个其他项目复盘簿统计。效果由岗位人员反馈，独立复核后计入，不代表实际节省工时。",
+                  "Counts cover up to 30 recent project logs. Outcomes are self-reported and independently reviewed. Time savings are unmeasured.",
                 )}
-          </p>
-          <p className="r21-muted">
-            {t(
-              "按最近更新的 30 个其他项目复盘簿统计。效果由岗位人员反馈，独立复核后计入，不代表实际节省工时。",
-              "Counts cover up to 30 recent project logs. Outcomes are self-reported and independently reviewed. Time savings are unmeasured.",
-            )}
-          </p>
-          <button disabled={busy} onClick={() => void lookup()}>
+              </p>
+            </details>
+          </div>
+          <button
+            className={ui.lookup}
+            disabled={busy}
+            onClick={() => void lookup()}
+          >
+            <CommercialIcon name="memory" size={16} />
             {t("查本项目本地操作卡", "Find local project playbooks")}
           </button>
           {pool && (
@@ -359,7 +412,7 @@ export function LearningPanel(p: TeamPanelProps) {
             </>
           ) : (
             !data.can_record && (
-              <p>
+              <p className={ui.hint}>
                 {t(
                   "有退回意见或交接记录后可复盘。失效的承诺需先重审。",
                   "Record outcomes after a return or handoff. Renew stale commitments first.",
@@ -375,7 +428,7 @@ export function LearningPanel(p: TeamPanelProps) {
             v{e.proposal_revision} · {jobs[e.job][i]} · {impact[e.impact][i]} ·{" "}
             {status[e.status][i]}
           </strong>
-          <p>{trail(e.result)}</p>
+          {trail(e.result)}
           {e.with_procedure && (
             <p>{t("已关联项目操作卡", "Project procedure linked")}</p>
           )}

@@ -8,7 +8,10 @@ import {
   type ServiceCase,
 } from "@/lib/api/commercial-service-cases";
 import { AuthBoundary, useCommercialAction } from "./use-commercial-action";
-import { buttonClass, Notice, secondaryClass, WorkStatus } from "./ui";
+import { CommercialIcon } from "./icons";
+import { AppIcon } from "@/components/ui/app-icon";
+import queue from "./service-queue.module.css";
+import { Notice, secondaryClass, WorkStatus } from "./ui";
 import { useCommercialRedesign } from "./workbench-edition";
 import { ReadStatus } from "./r18-coordination";
 import { ResponseTiming } from "./r17-dispatch";
@@ -23,7 +26,9 @@ export function CaseClock({
   const candidate = useCommercialRedesign();
   if (candidate) return <ContractClock data={data} clocks={clocks} />;
   const remaining = clocks.remaining_minutes;
-  const paused = clocks.paused ?? (data.contract && data.state === "waiting" && data.pause_while_waiting);
+  const paused =
+    clocks.paused ??
+    (data.contract && data.state === "waiting" && data.pause_while_waiting);
   const waitNote =
     paused &&
     data.events?.filter((event) => event.action === "wait").at(-1)?.note;
@@ -69,6 +74,20 @@ const filters = {
   sales: "待我领取的续约或扩展",
 };
 type Filter = keyof typeof filters;
+const groups = [
+  { name: "工单归属", icon: "ticket", keys: ["mine", "team", "closed"] },
+  {
+    name: "时限提醒",
+    icon: "clock",
+    keys: ["response_due", "first_hour", "overdue"],
+  },
+  {
+    name: "协办分工",
+    icon: "people",
+    keys: ["coordination", "escalate", "redo"],
+  },
+  { name: "回访跟进", icon: "handoff", keys: ["visit_due", "sales"] },
+] as const;
 type Props = AuthBoundary & {
   token: string;
   space: CommercialSpace;
@@ -137,13 +156,20 @@ export function ServiceQueue({ token, space, userId, onOpen, ...auth }: Props) {
     candidate,
   ]);
   const rows = items.filter(({ data, clocks, coordination: c }) => {
-    if (filter === "coordination") return c?.state === "request" && c.assigned_to_me;
+    if (filter === "coordination")
+      return c?.state === "request" && c.assigned_to_me;
     if (filter === "escalate") return c?.overdue;
-    if (filter === "redo") return data.owner_id === userId && (c?.state === "return" || c?.state === "stale");
-    if (filter === "visit_due")
-      return data.r7_followup?.status === "pending";
+    if (filter === "redo")
+      return (
+        data.owner_id === userId &&
+        (c?.state === "return" || c?.state === "stale")
+      );
+    if (filter === "visit_due") return data.r7_followup?.status === "pending";
     if (filter === "first_hour")
-      return data.state !== "closed" && ["due", "late"].includes(clocks.response_status ?? "");
+      return (
+        data.state !== "closed" &&
+        ["due", "late"].includes(clocks.response_status ?? "")
+      );
     if (filter === "response_due")
       return data.state !== "closed" && clocks.first_response_minutes == null;
     if (filter === "sales")
@@ -159,28 +185,21 @@ export function ServiceQueue({ token, space, userId, onOpen, ...auth }: Props) {
           : data.owner_id === userId))
     );
   });
+  function switchTo(view: Filter) {
+    setPages([""]);
+    setFilter(view);
+    setSelected("");
+  }
   return (
-    <section aria-label="跨项目服务队列" className="cu-queue-surface">
-      <div
-        className="cu-filter-bar mb-4 flex flex-wrap gap-2"
-        role="group"
-        aria-label="工单范围"
-      >
-        {Object.entries(filters).map(([key, label]) => (
-          <button
-            key={key}
-            className={filter === key ? buttonClass : secondaryClass}
-            aria-pressed={filter === key}
-            onClick={() => {
-              setPages([""]);
-              setFilter(key as Filter);
-              setSelected("");
-            }}
-          >
-            {label}
-          </button>
-        ))}
+    <section
+      aria-label="跨项目服务队列"
+      className={"cu-queue-surface " + queue.panel}
+    >
+      <div className={queue.toolbar}>
+        <h2>服务工单</h2>
+        <span role="status">{loaded ? "本页 " + rows.length + " 条" : ""}</span>
         <button
+          type="button"
           className={secondaryClass}
           disabled={busy}
           onClick={() => {
@@ -188,11 +207,45 @@ export function ServiceQueue({ token, space, userId, onOpen, ...auth }: Props) {
             setRefresh((n) => n + 1);
           }}
         >
+          <AppIcon name="refresh" width={15} height={15} aria-hidden="true" />
           刷新工单
         </button>
       </div>
-      {["coordination","escalate","redo"].includes(filter) && (
-        <p className="cu-state-line">按查询时点核对内部协办。点击工单标题查看原请求，协办期限独立于合同计时。</p>
+      <div
+        className={"cu-filter-bar " + queue.groups}
+        role="group"
+        aria-label="工单范围"
+      >
+        {groups.map((group) => (
+          <div
+            key={group.name}
+            className={queue.group}
+            role="group"
+            aria-label={group.name}
+          >
+            <strong>
+              <CommercialIcon name={group.icon} size={16} />
+              {group.name}
+            </strong>
+            <div>
+              {group.keys.map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={filter === key}
+                  onClick={() => switchTo(key)}
+                >
+                  {filters[key]}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      {["coordination", "escalate", "redo"].includes(filter) && (
+        <p className="cu-state-line">
+          按查询时点核对内部协办。点击工单标题查看原请求，协办期限独立于合同计时。
+        </p>
       )}
       {["first_hour", "response_due", "visit_due"].includes(filter) && (
         <p className="cu-state-line">
@@ -208,17 +261,21 @@ export function ServiceQueue({ token, space, userId, onOpen, ...auth }: Props) {
         </p>
       )}
       {loaded && !rows.length && (
-        <div className="cu-state-line">
+        <div className={queue.empty}>
+          <div aria-hidden="true">
+            <CommercialIcon name="ticket" size={24} />
+          </div>
           <p>当前筛选下没有工单。</p>
+          <span>
+            {next
+              ? "本页没有匹配结果，可以继续查看下一页。"
+              : "已查看「" + filters[filter] + "」，可切换其他范围或稍后刷新。"}
+          </span>
           {filter !== "team" && (
             <button
               type="button"
               className={secondaryClass}
-              onClick={() => {
-                setPages([""]);
-                setFilter("team");
-                setSelected("");
-              }}
+              onClick={() => switchTo("team")}
             >
               查看团队未结工单
             </button>

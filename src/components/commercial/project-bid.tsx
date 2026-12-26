@@ -5,7 +5,8 @@ import { EvidenceReader } from "./evidence-reader";
 import type { EvidenceRef } from "@/lib/api/commercial-business";
 import { useWorkspaceNavigation } from "./workspace-navigation";
 import { FieldChecks } from "./field-checks";
-import { useEffect, useState } from "react";
+import styles from "./r20-project.module.css";
+import { useEffect, useRef, useState } from "react";
 import { CommercialApiError, commercialRequest } from "@/lib/api/commercial";
 import { projectPath, sendJSON, ProjectRecord } from "@/lib/api/commercial-project";
 import { intelligenceApi, IntelligenceSignal } from "@/lib/api/intelligence";
@@ -581,14 +582,27 @@ export function ProjectBid(props: ProjectProps) {
     setSelected(b.id);
     if(nav.modern && nav.route.bidId!==b.id)nav.go({bidId:b.id,rowId:undefined},"replace");
   }
+  const matrix = useRef<HTMLDivElement>(null);
+  const create = useRef<HTMLDetailsElement>(null);
+  const canRegister = canReview(space.role) && signals.some((s) => s.id === o.signal_id && s.notice_kind !== "termination");
   const requested=nav.modern?nav.route.bidId:selected;
   const bid=requested?bids.find(b=>b.id===requested):bids[0];
   return (
     <div className="space-y-4">
       {!nav.modern && <><ProjectPolicy {...props} /><R7PolicyAction {...props} /></>}
+      {nav.modern && (canRegister || bids.length > 0) && <div className={styles.bidJump}>
+        <span>{bids.length ? bids.length+" 个可读标包" : "尚未建立标包"}</span>
+        <button type="button" onClick={()=>{
+          if(!bids.length && create.current) create.current.open=true;
+          const target = !bids.length ? create.current?.querySelector("input") : matrix.current?.querySelector("select");
+          (target??matrix.current)?.focus({preventScroll:true});
+          matrix.current?.scrollIntoView?.({block:"start"});
+        }}>{bids.length ? "跳转至投标响应矩阵" : "去登记首个标包"}</button>
+      </div>}
       <R7BidDecision {...props} />
       <ChangeImpacts {...props}/>
       <DealReview {...props} domain="scoring" />
+      <div ref={matrix} tabIndex={-1} className={styles.matrix}>
       <Panel title="投标响应矩阵">
         <button
           className={secondaryClass}
@@ -620,9 +634,8 @@ export function ProjectBid(props: ProjectProps) {
           </section>
         ))}
         <Notice error={error} />
-        {canReview(space.role) &&
-          signals.some((s) => s.id === o.signal_id && s.notice_kind !== "termination") && (
-            <details>
+        {canRegister && (
+            <details ref={create}>
               <summary>建立标包</summary>
               <ProjectForm
                 fields={[
@@ -670,6 +683,7 @@ export function ProjectBid(props: ProjectProps) {
           />
         )}
       </Panel>
+      </div>
       {nav.modern && <details className="rounded-md border p-3"><summary>政策适用与机会研判</summary><ProjectPolicy {...props}/><R7PolicyAction {...props}/></details>}
     </div>
   );

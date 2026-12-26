@@ -1,29 +1,4 @@
 /* Modern team workspaces share a palette. Edition switches select workflows. */
-.commercial-shell[data-workbench] {
-  --work-page: light-dark(#ffffff, #17181a);
-  --work-text: light-dark(#1f2329, #f0f1f3);
-  --work-body: light-dark(#373c43, #d0d3d8);
-  --work-muted: light-dark(#5e6672, #a8adb6);
-  --work-surface: var(--work-page);
-  --work-inset: light-dark(#f5f6f7, #222428);
-  --work-border: light-dark(#dee0e3, #393c42);
-  --work-border-strong: light-dark(#858b96, #757b86);
-  --work-accent: light-dark(#1456f0, #75a4ff);
-  --work-accent-fill: var(--work-accent);
-  --work-on-accent: light-dark(#ffffff, #101c34);
-  --work-accent-hover: light-dark(#1146c7, #95b9ff);
-  --work-selected: light-dark(#edf3ff, #202f4b);
-  --work-focus: var(--work-accent);
-  --work-teal: light-dark(#006f72, #73d6d0);
-  --work-teal-bg: light-dark(#e7f6f4, #173331);
-  --work-warning: light-dark(#894b04, #ffc681);
-  --work-warning-bg: light-dark(#fff3de, #382e20);
-  --work-success: light-dark(#176442, #8dd7ae);
-  --work-success-bg: light-dark(#e9f6ed, #1d3328);
-  --work-danger: light-dark(#ad302e, #ffaba5);
-  --work-danger-bg: light-dark(#fff0ee, #392626);
-  font-variant-numeric: tabular-nums;
-}
 [data-workbench] .cu-sidebar {
   background: var(--work-inset);
 }

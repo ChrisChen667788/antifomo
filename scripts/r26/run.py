@@ -1,0 +1,212 @@
+"""Replay the R26 trial with disposable credentials and loopback-only servers."""
+
+from contextlib import ExitStack, contextmanager
+from pathlib import Path
+import argparse
+import os, sys, socket, shutil, subprocess, tempfile, time, urllib.request
+from urllib.error import URLError
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+
+
+@contextmanager
+def serve(cmd, cwd, env, url, log):
+    with log.open("w") as stream:
+        proc = subprocess.Popen(
+            cmd, env=env, cwd=cwd, stdout=stream, stderr=subprocess.STDOUT
+        )
+        try:
+            for _ in range(100):
+                if proc.poll() is not None:
+                    raise RuntimeError("Local server exited before becoming ready")
+                try:
+                    with urllib.request.urlopen(url, timeout=3) as res:
+                        if res.status == 200:
+                            break
+                except URLError:
+                    time.sleep(0.25)
+            else:
+                raise RuntimeError("Local server timed out")
+            yield
+        finally:
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(10)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--smoke",
+        action="store_true",
+        help="Check the fixture, sign-in, document ingestion, navigation and the two-tab write path",
+    )
+    parser.add_argument(
+        "--r27", action="store_true",
+        help="Include the R27 keyboard, approval, radar, divider and list probes",
+    )
+    parser.add_argument(
+        "--r32", action="store_true",
+        help="Include R27 and the admin, evidence, continuity, mobile and overflow probes",
+    )
+    args = parser.parse_args()
+    if args.r32:
+        args.r27 = True
+    if args.r27 and args.smoke:
+        parser.error("--r27 and --r32 require a full run")
+    os.umask(0o077)
+    destination = ROOT / "output"
+    destination.mkdir(exist_ok=True)
+    edition = "r32" if args.r32 else "r27" if args.r27 else "r26"
+    out = Path(tempfile.mkdtemp(prefix=f"{edition}-trial-", dir=destination))
+    print("Local results", out, flush=True)
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if k
+        in {
+            "HOME",
+            "PATH",
+            "TMPDIR",
+            "LANG",
+            "R26_PLAYWRIGHT",
+            "R26_CHROME",
+            "PLAYWRIGHT_BROWSERS_PATH",
+            "NODE_PATH",
+        }
+    }
+    if sys.platform == "darwin":
+        env.setdefault(
+            "R26_CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+        )
+    if not env.get("R26_CHROME"):
+        raise RuntimeError("Set R26_CHROME to a local Chrome executable")
+    with tempfile.TemporaryDirectory(prefix="af-r26-") as tmp, ExitStack() as stack:
+        d = Path(tmp)
+        with socket.socket() as first, socket.socket() as second:
+            for s in (first, second):
+                s.bind(("127.0.0.1", 0))
+            web, api = map(lambda s: str(s.getsockname()[1]), (first, second))
+        local = "http://127.0.0.1:"
+        env.update(
+            R26_TMP=tmp,
+            R26_PORTS=f"webport={web}\napiport={api}",
+            PYTHONDONTWRITEBYTECODE="1",
+            COMMERCIAL_TEAM_MODE="true",
+            COMMERCIAL_MEMORY_CONFIG_PATH="",
+            WECHAT_AGENT_AUTO_START="false",
+            PENDING_ITEM_RECOVERY_ENABLED="false",
+            RESEARCH_JOB_WORKER_ENABLED="false",
+            LANGCHAIN_TRACING_V2="false",
+            LANGSMITH_TRACING="false",
+            LLM_PROVIDER="mock",
+            STRATEGY_LLM_PROVIDER="mock",
+            NEXT_TELEMETRY_DISABLED="1",
+            NEXT_PUBLIC_COMMERCIAL_REDESIGN_SPACES="*",
+            COMMERCIAL_CORS_ORIGINS=local + web,
+            NEXT_PUBLIC_API_BASE_URL=local + api,
+        )
+
+        def run(cmd, cwd):
+            subprocess.run(cmd, cwd=cwd, env=env, check=True)
+
+        run([sys.executable, "-B", HERE / "seed.py", d / "store"], ROOT)
+        env.update(DATABASE_URL="sqlite:///" + str(d / "store" / "r5.sqlite"))
+        app = d / "app"
+        app.mkdir()
+        for f in ("src", "public"):
+            shutil.copytree(ROOT / f, app / f)
+        for f in (
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "next.config.ts",
+            "postcss.config.mjs",
+        ):
+            shutil.copy(ROOT / f, app / f)
+        (app / "node_modules").symlink_to(
+            ROOT / "node_modules", target_is_directory=True
+        )
+        run(["npm", "run", "build", "--", "--webpack"], app)
+        stack.enter_context(
+            serve(
+                [
+                    sys.executable,
+                    "-B",
+                    "-m",
+                    "uvicorn",
+                    "app.main:app",
+                    "--host",
+                    "127.0.0.1",
+                    "--port",
+                    api,
+                    "--no-access-log",
+                ],
+                ROOT / "backend",
+                env,
+                local + api + "/healthz",
+                d / "api.log",
+            )
+        )
+        stack.enter_context(
+            serve(
+                [
+                    "node_modules/.bin/next",
+                    "start",
+                    "--hostname",
+                    "127.0.0.1",
+                    "-p",
+                    web,
+                ],
+                app,
+                env,
+                local + web + "/commercial",
+                d / "web.log",
+            )
+        )
+        stages = ["long", "filter", "continuity", "lifecycle"]
+        if not args.smoke:
+            stages += [
+                "personas",
+                "long-ui",
+                "tender-ui",
+                "tender-large",
+                "devices",
+                "audit",
+            ]
+        if args.r27:
+            stages.extend(
+                "../r27/" + name
+                for name in (
+                    "review",
+                    "detail",
+                    "edges",
+                    "divider-ui",
+                    "divider-access",
+                    "terms-review",
+                    "list-probe",
+                )
+            )
+        if args.r32:
+            stages.extend(
+                "../r32/" + name for name in ("admin", "visual", "flow", "mobile", "bounds")
+            )
+        for stage in stages:
+            print("Stage", stage, flush=True)
+            run(
+                ["node", HERE / (stage + ".mjs")]
+                + (["launch", "full", "axe"] if stage == "audit" else [])
+                + (["--r27"] if args.r27 and stage == "personas" else []),
+                out,
+            )
+        if args.r32:
+            run(["node", HERE.parent / "r32" / "bounds.mjs", "--webkit"], out)
+
+
+if __name__ == "__main__":
+    main()

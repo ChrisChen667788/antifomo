@@ -1,0 +1,132 @@
+.track {
+  display: none;
+}
+@media (min-width: 801px) {
+  [data-r21]:not([data-narrow]) > .split {
+    position: relative;
+    grid-template-columns:
+      var(--project-rail-width, clamp(252px, 19.5vw, 304px))
+      minmax(0, 1fr);
+  }
+  .track:not([hidden]) {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--project-rail-width);
+    display: block;
+    width: 0;
+    z-index: 4;
+  }
+}
+.grip {
+  cursor: col-resize;
+  position: absolute;
+  inset-block: 0;
+  width: 24px;
+  inset-inline-start: -12px;
+  touch-action: none;
+  user-select: none;
+}
+.grip:before {
+  content: "";
+  display: block;
+  position: absolute;
+  inset-block: 0;
+  left: 11px;
+  width: 2px;
+}
+.track .grip:focus-visible {
+  outline: none;
+}
+.handle {
+  position: sticky;
+  top: 42dvh;
+  display: block;
+  width: 4px;
+  height: 38px;
+  margin-inline: auto;
+  border-radius: var(--work-label-radius);
+  background: var(--work-border-strong);
+  pointer-events: none;
+}
+.badge {
+  display: none;
+  position: absolute;
+  min-width: max-content;
+  inset-inline-start: 16px;
+  top: 0;
+  padding: 4px 9px;
+  color: var(--work-text);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  border-radius: var(--work-control-radius);
+  background: var(--work-page);
+  box-shadow: 0 3px 10px var(--work-shadow);
+  border: 1px solid var(--work-border);
+}
+.grip:is(:focus-visible, [data-dragging]) .badge {
+  display: block;
+}
+.grip:is(:focus-visible, [data-dragging])::before,
+.grip:is(:focus-visible, [data-dragging]) .handle {
+  background: var(--work-focus);
+}
+@media (hover: hover) {
+  .grip:hover .handle,
+  .grip:hover:before {
+    background: var(--work-accent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .grip::before,
+  .handle {
+    transition: background-color var(--work-motion-response) var(--work-ease);
+  }
+}
+.choices {
+  position: fixed;
+  inset-inline-start: calc(var(--project-rail-width) + 14px);
+  transform: translateY(-50%);
+  max-height: min(204px, calc(100dvh - 16px));
+  max-width: min(360px, 55vw);
+  overflow: auto;
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  background: var(--work-page);
+  color: var(--work-body);
+  border: 1px solid var(--work-border);
+  border-radius: var(--work-panel-radius);
+  box-shadow: var(--work-shadow-dialog);
+}
+.choices strong {
+  padding: 5px 10px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.track .choices button {
+  text-align: start;
+  justify-content: space-between;
+  gap: 18px;
+  border: none;
+  min-height: 44px;
+}
+.track .choices button > span {
+  color: var(--work-muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.track .choices button[aria-pressed="true"] > span {
+  color: inherit;
+}
+@media (forced-colors: active) {
+  .handle {
+    border: 2px solid ButtonText;
+  }
+  .track .grip:focus-visible .handle {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+}

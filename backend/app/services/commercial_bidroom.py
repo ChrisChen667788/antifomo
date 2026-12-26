@@ -1,6 +1,8 @@
 """Internal bid evidence. Public notices bind the edition, not the authority to submit it."""
 
+import base64
 import re
+import unicodedata
 from copy import deepcopy
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
@@ -9,6 +11,8 @@ from uuid import uuid4
 from fastapi import HTTPException
 
 from app.services import commercial_bidroom_fts as fts
+from app.services import commercial_bid_documents as documents
+from app.services import commercial_bid_rules as rules
 from app.services import commercial_channels as channels
 from app.services import commercial_channels_uk as uk
 from app.services import commercial_work_record as records
@@ -24,14 +28,6 @@ from app.services.commercial_runtime import digest
 KIND = "r22_bidroom"
 AUTHORS = {"sa", "sales", "manager"}
 MEMBERS = AUTHORS | {"delivery", "finance", "legal"}
-REQUIRED = re.compile(
-    r"\b(?:must|shall|mandatory|ineligible|required|disqualif\w*)\b|资格|必须|废标|须|应当|不得|应提供|一票否决",
-    re.IGNORECASE,
-)
-SCORED = re.compile(
-    r"\b(?:scores?|points?|weighted|weighting|marks?)\b|分值|评分|得分|权重|[0-9]+分",
-    re.IGNORECASE,
-)
 
 
 def clock():
@@ -43,14 +39,122 @@ def ensure(test, code, status=409):
         raise HTTPException(status, {"code": "bidroom_" + code})
 
 
-def hint(text):
-    return (
-        "required"
-        if REQUIRED.search(text)
-        else "scored"
-        if SCORED.search(text)
-        else "unknown"
+def _file_key(name):
+    key = unicodedata.normalize("NFKC", name).casefold()
+    ensure(
+        key.strip() == key and key not in ("", ".", "..")
+        and not re.search(r"[\\/:]", key)
+        and not any(unicodedata.category(char).startswith("C") for char in key),
+        "document_invalid", 422,
     )
+    return key
+
+
+def _bundle(oid, author, cmd):
+    """Derive all locations and coverage from authorised bytes, never from UI rows."""
+    expected = {_file_key(name): name for name in cmd.expected_files}
+    ensure(len(expected) == len(cmd.expected_files), "document_duplicate", 422)
+    pending, names, hashes = [], set(), set()
+    size = 0
+    for original in cmd.documents:
+        key = _file_key(original.filename)
+        ensure(key.endswith((".docx", ".xlsx", ".pdf")), "document_format", 422)
+        ensure(key not in names, "document_duplicate", 422)
+        names.add(key)
+        try:
+            raw = base64.b64decode(original.content, validate=True)
+        except ValueError:
+            raise HTTPException(422, {"code": "bidroom_document_invalid"}) from None
+        size += len(raw)
+        ensure(size <= documents.MAX_BYTES, "document_size", 413)
+        ensure(raw and base64.b64encode(raw).decode("ascii") == original.content, "document_invalid", 422)
+        fingerprint = sha256(raw).hexdigest()
+        ensure(fingerprint not in hashes, "document_duplicate", 422)
+        hashes.add(fingerprint)
+        pending.append((original.filename, raw))
+    missing = [name for key, name in expected.items() if key not in names]
+    files, rows, warnings = [], [], []
+    limited = False
+    for name, raw in pending:
+        report = documents.inspect_document(name, raw)
+        limited |= report["limited"]
+        files.append({
+            "filename": name,
+            "rows": len(report["rows"]),
+            **{k: report[k] for k in ("digest", "format", "version", "complete", "warnings")},
+        })
+        rows.extend(
+            {**row, "location": name + " · " + row["location"]}
+            for row in report["rows"]
+        )
+    if missing:
+        warnings.append(f"缺少 {len(missing)} 份清单原件，待核")
+    if any(not file["complete"] for file in files):
+        warnings.append("存在未读或需人工核对的原件，请查看各文件提示")
+    if not rows:
+        warnings.append("没有可用于核对的原文行")
+    if limited:
+        warnings.append("原件超出解析上限，不能以部分内容定版")
+    if len(rows) > 80:
+        warnings.append("超过每包 80 行上限，请分包处理")
+    characters = sum(len(row["text"]) for row in rows) + max(0, len(rows) - 1)
+    if characters > 30000:
+        warnings.append("超过每包 30000 字上限")
+    can_import = not limited and 0 < len(rows) <= 80 and characters <= 30000
+    coverage = {
+        "mode": "originals",
+        "files": files,
+        "missing": missing,
+        "expected_files": cmd.expected_files,
+        "row_count": len(rows),
+        "warnings": warnings,
+        "complete": can_import and not warnings,
+        "can_import": can_import,
+    }
+    coverage["checksum"] = digest([
+        str(oid), author, cmd.basis, cmd.expected_revision, coverage, rows,
+    ])
+    return {"basis": cmd.basis, "revision": cmd.expected_revision, "rows": rows, "coverage": coverage}
+
+
+def _inspect_access(db, actor, oid, cmd, *, previewing):
+    with project_list(db, actor, oid) as ctx:
+        auth, _, basis = source(ctx)
+        require_open_space(db, ctx.opp.space_id)
+        ensure(ctx.opp.stage not in ("lost", "won"), "closed")
+        ensure(basis == cmd.basis, "basis")
+        author = ticket(auth, str(actor.user_id), ["sa", "sales", "manager"])
+        if previewing:
+            ensure(load(ctx)[0] == cmd.expected_revision, "revision")
+        reconfirm(ctx, auth, basis)
+    return author
+
+
+def preview(db, actor, oid, cmd):
+    author = _inspect_access(db, actor, oid, cmd, previewing=True)
+    db.rollback()  # Never keep a snapshot or write lock while parsing files.
+    result = _bundle(oid, author, cmd)
+    ensure(author == _inspect_access(db, actor, oid, cmd, previewing=True), "staff_changed")
+    return result
+
+
+def _excerpt(rows):
+    # Legacy editions have no manifest. This does not assert full-file coverage.
+    return {
+        "mode": "excerpt", "complete": False, "files": [], "expected_files": [], "missing": [],
+        "warnings": ["仅核对已录入摘录，未核对整包原件"], "row_count": len(rows),
+        "can_import": True, "checksum": "",
+    }
+
+
+def hint(text):
+    return rules.classify(rules.interpret(text))
+
+
+def _refresh_rules(row):
+    # When an older book is opened, present current hints without granting fresh approvals.
+    info = rules.interpret(row["text"])
+    return dict(row, interpretation=info, hint=rules.classify(info))
 
 
 def lines(text, page):
@@ -66,13 +170,15 @@ def lines(text, page):
             if not line.strip():
                 continue
             ensure(len(out) < 80 and len(line) <= 1200 and p <= 99999, "size", 422)
+            info = rules.interpret(line)
             out.append(
                 {
                     "line": len(out) + 1,
                     "page": p,
                     "number": number,
                     "text": line,
-                    "hint": hint(line),
+                    "hint": rules.classify(info),
+                    "interpretation": info,
                 }
             )
     ensure(out, "empty", 422)
@@ -185,6 +291,11 @@ def status(row, auth, now):
         return "unassigned"
     if not valid(auth, row["owner"]) or not valid(auth, row["assigned"]):
         return "reassign"
+    info = row["interpretation"]
+    if info["locked"] and row["category"] != "required":
+        return "reassign"
+    if info["exception"] and not row.get("correction_reason"):
+        return "reassign"
     if row.get("question") and not row.get("resolution"):
         return "clarify"
     if row.get("resolution") and not valid(auth, row["resolution"]):
@@ -194,6 +305,8 @@ def status(row, auth, now):
         return "overdue" if deadline(row["due"]) <= now else "respond"
     if deadline(reply["valid_to"]) <= now:
         return "expired"
+    if not reply["variance"] and not rules.proof_complete(info, reply.get("proof_refs", {})):
+        return "respond"
     if reply["variance"]:
         if row["category"] == "required":
             return "noncompliant"
@@ -205,7 +318,17 @@ def status(row, auth, now):
     decision = row.get("review")
     if not valid(auth, decision):
         return "review"
-    return "accepted" if decision["allow"] else "returned"
+    if not decision["allow"]:
+        return "returned"
+    if rules.dual(row):
+        second = row.get("second_review")
+        if not valid(auth, second) or second["actor"] in (
+            row["owner"]["actor"], decision["actor"], row.get("exception", {}).get("actor")
+        ):
+            return "second_review"
+        if not second["allow"]:
+            return "returned"
+    return "accepted"
 
 
 def manifest(item):
@@ -222,6 +345,8 @@ def manifest(item):
             | {
                 "owner": row["owner"]["actor"],
                 "reviewer": row["review"]["actor"],
+                **({"second_reviewer": row["second_review"]["actor"]} if row.get("second_review") else {}),
+                **({"proof_refs": row["response"]["proof_refs"]} if row["response"].get("proof_refs") else {}),
                 "reference": row["response"]["reference"],
                 "valid_to": row["response"]["valid_to"],
                 "variance": row["response"]["variance"],
@@ -235,12 +360,17 @@ def summarize(item, auth, current, now, basis, stage):
     issue = freeze(item, auth, current, now, basis, stage)
     rows = []
     counts = {}
-    for row in item["rows"]:
+    for original in item["rows"]:
+        row = _refresh_rules(original)
         flag = status(row, auth, now)
         counts[flag] = counts.get(flag, 0) + 1
         rows.append(dict(**row, status=flag))
+    limits = rules.lot_limits(rows)
+    coverage = item.get("coverage") or _excerpt(rows)
     ready = (
         not issue
+        and (coverage["mode"] == "excerpt" or coverage["complete"])
+        and not any(x["exceeded"] for x in limits)
         and counts.get("accepted") == len(rows)
         and any(x.get("category") in ("required", "scored") for x in rows)
     )
@@ -250,8 +380,10 @@ def summarize(item, auth, current, now, basis, stage):
     return {
         **item,
         "rows": rows,
+        "coverage": coverage,
         "block": issue,
         "counts": counts,
+        "limits": limits,
         "ready": ready,
         "decision_live": live,
         "packet": packet,
@@ -338,7 +470,7 @@ def read(db, actor, oid):
         return output
 
 
-def edition(cmd, books, who, auth, current, now, market):
+def edition(cmd, books, who, auth, current, now, market, bundle=None):
     author = ticket(auth, who, ["sa", "sales", "manager"])
     old = next(
         (
@@ -384,7 +516,25 @@ def edition(cmd, books, who, auth, current, now, market):
         )
         due = cmd.deadline.isoformat()
         enquiry = None
-    text = cmd.text.replace("\r\n", "\n").replace("\r", "\n")
+    if bundle:
+        coverage = bundle["coverage"]
+        rows = []
+        for number, entry in enumerate(bundle["rows"], 1):
+            info = rules.interpret(entry["text"])
+            rows.append({
+                **entry,
+                "line": number,
+                "number": number,
+                "hint": rules.classify(info),
+                "interpretation": info,
+            })
+        hashes = [file["digest"] for file in coverage["files"]]
+        document_digest = hashes[0] if len(hashes) == 1 else digest(hashes)
+    else:
+        text = cmd.text.replace("\r\n", "\n").replace("\r", "\n")
+        rows = lines(text, cmd.page)
+        coverage = _excerpt(rows)
+        document_digest = sha256(text.encode()).hexdigest()
     value = {
         "id": str(uuid4()),
         "basis": cmd.basis,
@@ -395,8 +545,9 @@ def edition(cmd, books, who, auth, current, now, market):
         "deadline": due,
         "enquiry": enquiry,
         "at": now.isoformat(),
-        "sha256": sha256(text.encode()).hexdigest(),
-        "rows": lines(text, cmd.page),
+        "sha256": document_digest,
+        "rows": rows,
+        "coverage": coverage,
     }
     if old:
         value["supersedes"] = {
@@ -412,14 +563,21 @@ def edition(cmd, books, who, auth, current, now, market):
 
 
 def change(row, cmd, who, auth, book, now):
+    row.update(_refresh_rules(row))
     action = cmd.action
     if action == "assign":
         signer = ticket(auth, who, ["sa", "sales", "manager"])
         ensure(now < cmd.due <= deadline(book["deadline"]), "due", 422)
-        ensure(row["hint"] != "required" or cmd.category == "required", "category", 422)
-        ensure(
-            row["hint"] != "scored" or cmd.category != "information", "category", 422
-        )
+        info = row["interpretation"]
+        ensure(not info["locked"] or cmd.category == "required", "category", 422)
+        corrected = row["hint"] != "unknown" and cmd.category != row["hint"]
+        needs_reason = corrected or info["exception"]
+        ensure(not needs_reason or (cmd.correction_reason and not cmd.same_hint), "category", 422)
+        if cmd.correction_reason:
+            ensure(not cmd.same_hint, "category", 422)
+            row["correction_reason"] = cmd.correction_reason
+        else:
+            row.pop("correction_reason", None)
         owner = ticket(
             auth,
             str(cmd.owner),
@@ -428,7 +586,7 @@ def change(row, cmd, who, auth, book, now):
         row.update(
             owner=owner, assigned=signer, category=cmd.category, due=cmd.due.isoformat()
         )
-        for key in ("response", "review", "exception"):
+        for key in ("response", "review", "exception", "second_review"):
             row.pop(key, None)
         return
     phase = status(row, auth, now)
@@ -442,7 +600,7 @@ def change(row, cmd, who, auth, book, now):
             "enquiry",
         )
         row["question"] = {"actor": who, "text": cmd.question, "at": now.isoformat()}
-        for key in ("resolution", "response", "review", "exception"):
+        for key in ("resolution", "response", "review", "exception", "second_review"):
             row.pop(key, None)
     elif action == "resolve":
         signer = ticket(auth, who, ["sales", "manager"])
@@ -453,12 +611,16 @@ def change(row, cmd, who, auth, book, now):
             "source": cmd.source,
             "at": now.isoformat(),
         }
-        for key in ("response", "review", "exception"):
+        for key in ("response", "review", "exception", "second_review"):
             row.pop(key, None)
     elif action == "reply":
         ensure(owner, "owner", 403)
         ensure(phase != "clarify" and cmd.valid_to > now, "evidence", 422)
+        info = row["interpretation"]
+        ensure(cmd.proof_refs.keys() <= set(info["proofs"]), "proofs", 422)
+        ensure(cmd.variance or rules.proof_complete(info, cmd.proof_refs), "proofs", 422)
         row["response"] = {
+            **({"proof_refs": cmd.proof_refs} if cmd.proof_refs else {}),
             "text": cmd.response,
             "reference": cmd.reference,
             "quote": cmd.quote,
@@ -468,6 +630,7 @@ def change(row, cmd, who, auth, book, now):
         }
         row.pop("exception", None)
         row.pop("review", None)
+        row.pop("second_review", None)
     else:
         ensure(not owner, "separate", 403)
         if action == "exception":
@@ -475,6 +638,10 @@ def change(row, cmd, who, auth, book, now):
         else:
             signer = ticket(auth, who, ["manager", "sa"])
             ensure(who != row.get("exception", {}).get("actor"), "separate", 403)
+        if action == "second_review":
+            ensure(who != row.get("review", {}).get("actor"), "separate", 403)
+        else:
+            row.pop("second_review", None)
         ensure(phase == action, "phase")
         row[action] = {
             **signer,
@@ -487,6 +654,15 @@ def change(row, cmd, who, auth, book, now):
 def write(db, actor, oid, cmd):
     who = str(actor.user_id)
     require_open_space(db, _opportunity(db, actor, oid, "reviewer").space_id)
+    bundle = None
+    if cmd.action == "edition" and cmd.documents:
+        # records.write still performs the optimistic revision check and exact
+        # command replay. Recompute bytes first, outside the transaction.
+        author = _inspect_access(db, actor, oid, cmd, previewing=False)
+        db.rollback()
+        bundle = _bundle(oid, author, cmd)
+        ensure(bundle["coverage"]["checksum"] == cmd.preview_checksum, "document_changed")
+        ensure(bundle["coverage"]["can_import"], "document_coverage", 422)
     probe = None
     if cmd.action == "probe":
         with project_list(db, actor, oid) as window:
@@ -527,8 +703,10 @@ def write(db, actor, oid, cmd):
                 ensure(ctx.opp.stage not in ("lost", "won"), "closed")
                 if cmd.action == "edition":
                     item = edition(
-                        cmd, books, who, auth, current, now, linked.get("market")
+                        cmd, books, who, auth, current, now, linked.get("market"), bundle
                     )
+                    if bundle:
+                        ensure(item["author"] == author, "staff_changed")
                     if cmd.span:
                         span = next(
                             (s for s in excerpts(ctx) if s["id"] == str(cmd.span)), None
@@ -574,15 +752,17 @@ def write(db, actor, oid, cmd):
                     else:
                         ensure(1 <= cmd.line <= len(item["rows"]), "line", 422)
                         row = item["rows"][cmd.line - 1]
+                        row.update(_refresh_rules(row))
                         if cmd.action == "assign" and cmd.same_hint:
                             ensure(
-                                not row.get("owner") and row["hint"] != "unknown",
+                                not row.get("owner") and row["hint"] != "unknown" and not row["interpretation"]["exception"],
                                 "batch",
                             )
                             for sibling in item["rows"]:
                                 if (
                                     not sibling.get("owner")
-                                    and sibling["hint"] == row["hint"]
+                                    and hint(sibling["text"]) == row["hint"]
+                                    and not rules.interpret(sibling["text"])["exception"]
                                 ):
                                     change(sibling, cmd, who, auth, item, now)
                         else:

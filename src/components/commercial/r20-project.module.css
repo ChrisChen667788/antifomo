@@ -168,15 +168,38 @@
   border-radius: 6px;
   list-style: none;
 }
-.shortcuts .tools.tools summary svg {
+.shortcuts .tools.tools summary svg:last-child {
   transform: rotate(90deg);
 }
-.shortcuts .tools.tools[open] summary svg {
+.shortcuts .tools.tools[open] summary svg:last-child {
   transform: rotate(-90deg);
 }
 .shortcuts .tools.tools[open] > div {
-  padding: 6px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(195px, 100%), 1fr));
+  padding: 8px;
   gap: 4px;
+  border: 1px solid var(--work-border);
+  border-radius: 8px;
+  margin-top: 6px;
+  background: var(--work-surface);
+}
+.shortcuts .tools.tools button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 6px 9px;
+}
+.tools button svg {
+  flex: none;
+  color: var(--work-muted);
+}
+.tools button[aria-current] svg {
+  color: var(--work-accent);
+}
+.tools button[aria-current] svg:last-child {
+  margin-inline-start: auto;
 }
 .tools[open] ~ .related {
   display: none;
@@ -217,7 +240,7 @@
 }
 .dialogBody {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
   max-height: calc(100dvh - 34px);
 }
 .search {
@@ -257,6 +280,31 @@
 .noMatch button:hover {
   background: var(--work-inset);
 }
+.scopes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 12px 6px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+.scopes button {
+  min-height: 30px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  flex: none;
+  font-size: 13px;
+  color: var(--work-muted);
+  font-weight: 500;
+}
+.scopes button[aria-pressed="true"] {
+  color: var(--work-accent);
+  background: var(--work-selected);
+  font-weight: 650;
+}
+.scopes button[aria-pressed="false"]:hover {
+  background: var(--work-inset);
+}
 .results {
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -270,11 +318,11 @@
 }
 .option {
   display: grid;
-  grid-template-columns: 20px 1fr auto;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 8px 12px;
+  padding: 9px 12px;
   text-align: left;
   border-radius: 7px;
   font-size: 14px;
@@ -284,13 +332,33 @@
   display: grid;
   gap: 1px;
 }
+.option > svg {
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  background: var(--work-inset);
+  border-radius: 7px;
+  color: var(--work-muted);
+}
+.option[aria-selected="true"] > svg,
+.option[aria-current] > svg {
+  color: var(--work-accent);
+  background: var(--work-surface);
+}
 .option strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-weight: 600;
 }
 .option small {
   font-size: 12px;
   color: var(--work-muted);
   line-height: 18px;
+}
+.option[aria-current] strong svg,
+.option[aria-current] > small {
+  color: var(--work-accent);
 }
 .option:hover {
   background: var(--work-inset);
@@ -312,6 +380,15 @@
   font-size: 12px;
   color: var(--work-muted);
 }
+.footer kbd {
+  padding: 2px 5px;
+  font:
+    11px/1.5 system-ui,
+    sans-serif;
+  border: 1px solid var(--work-border);
+  background: var(--work-inset);
+  border-radius: 4px;
+}
 @media (max-width: 940px) {
   .index kbd {
     display: none;
@@ -331,7 +408,8 @@
   .shortcuts .tools.tools button,
   .shortcuts button:global(.cu-button),
   .search button,
-  .noMatch button {
+  .noMatch button,
+  .scopes button {
     min-height: 44px;
   }
   .search input {
@@ -370,6 +448,7 @@
   }
   .dialogBody {
     max-height: calc(78dvh - 2px);
+    overflow: auto;
   }
   .search {
     padding: 6px 10px;
@@ -384,13 +463,98 @@
     display: none;
   }
   .option {
-    grid-template-columns: 20px 1fr;
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+}
+@media (max-height: 390px) {
+  .dialog {
+    margin: auto;
+    max-height: calc(100dvh - 12px);
+  }
+  .dialogBody {
+    max-height: calc(100dvh - 14px);
+  }
+  .footer {
+    display: none;
+  }
+  .search,
+  .scopes {
+    padding-block: 2px;
   }
 }
 @media (forced-colors: active) {
+  .scopes button[aria-pressed="true"],
   .option[aria-selected="true"],
   .search:focus-within {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
+}
+
+.sections { min-width:0; }
+.completion, .bidJump {
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px 12px;
+  align-items:center;
+  color:var(--work-muted);
+  background:var(--work-inset);
+  font-variant-numeric:tabular-nums;
+  font-size:13px;
+  padding:4px 10px;
+  border-radius:6px;
+}
+.completion progress {
+  width:76px;
+  height:6px;
+  accent-color:var(--work-accent);
+}
+.completion button, .bidJump button {
+  padding:4px 0;
+  color:var(--work-accent);
+  font-weight:550;
+  margin-inline-start:auto;
+  text-align:start;
+  min-height:32px;
+}
+.completion button:hover, .bidJump button:hover { text-decoration:underline; text-underline-offset:4px; }
+.matrix { scroll-margin-top:76px; }
+.matrix:focus-visible { outline:2px solid var(--work-accent); outline-offset:3px; }
+.deliveryTabs {
+  display:flex;
+  flex-wrap:wrap;
+  gap:3px;
+  width:fit-content;
+  background:var(--work-inset);
+  padding:3px;
+  border-radius:8px;
+}
+.deliveryTabs button:global(.cu-button) {
+  border-color:transparent;
+  color:var(--work-body);
+  font-size:13px;
+  background:transparent;
+}
+.deliveryTabs button[aria-pressed="true"]:global(.cu-button) {
+  border-color:var(--work-border);
+  color:var(--work-accent);
+  background:var(--work-surface);
+}
+@media (max-width:640px) {
+  .sections .bar, .sections .shortcuts { margin-block:4px; }
+  .sections .shortcuts:not(:has(.tools[open])) {
+    flex-wrap:nowrap;
+    gap:5px;
+    overflow-x:auto;
+    scrollbar-width:thin;
+    overscroll-behavior-inline:contain;
+  }
+  .sections .shortcuts:not(:has(.tools[open])) > * { flex:none; }
+  .sections .shortcuts .related { overflow:visible; max-width:none; }
+  .sections .shortcuts .tools summary { white-space:nowrap; }
+  .sections .shortcuts button:focus-visible, .sections .shortcuts summary:focus-visible { outline-offset:-3px; }
+  .deliveryTabs { width:100%; display:grid; grid-template-columns:1fr 1fr 1fr; }
+  .deliveryTabs button:global(.cu-button) { padding-inline:2px; white-space:normal; min-height:44px; }
+  .completion button, .bidJump button { min-height:44px; }
+  .completion progress { width:44px; }
 }

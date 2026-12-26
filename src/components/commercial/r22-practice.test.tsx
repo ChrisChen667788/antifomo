@@ -97,7 +97,7 @@ it("290/291 lists only current project ids and deep-links to blocked lot", async
   );
   expect(await screen.findByText("Lot blocked")).toBeVisible();
   expect(screen.queryByText("Later 4h")).toBeNull();
-  fireEvent.click(screen.getByText("Bid review →"));
+  fireEvent.click(screen.getByRole("button", { name: "Bid review" }));
   expect(open).toHaveBeenCalledWith("opp", "bidroom");
 });
 it("292 saves personal focus against the selected project revision", async () => {
@@ -173,4 +173,106 @@ it("300 late replies cannot restore excerpts after tab is hidden", async () => {
     resolve(sheet);
   });
   expect(screen.queryByText("Sample excerpt only")).toBeNull();
+});
+
+it("can select a short exact quote from long material without overwriting an existing quote silently", async () => {
+  const text = "Prefix " + "A".repeat(455);
+  req.mockResolvedValueOnce({ ...sheet, spans: [{ id: "long", text }] });
+  show();
+  const source = (await screen.findByLabelText(
+    "Select part of the source",
+  )) as HTMLTextAreaElement;
+  const take = screen.getByText("Use selection");
+  expect(take).toBeDisabled();
+  source.focus();
+  source.setSelectionRange(0, text.length);
+  fireEvent.select(source);
+  expect(take).toBeDisabled();
+  source.setSelectionRange(0, 6);
+  fireEvent.select(source);
+  fireEvent.click(take);
+  expect(screen.getByLabelText(/Exact quote/)).toHaveValue("Prefix");
+  vi.spyOn(window, "confirm").mockReturnValueOnce(false);
+  source.focus();
+  source.setSelectionRange(7, 13);
+  fireEvent.select(source);
+  fireEvent.click(take);
+  expect(screen.getByLabelText(/Exact quote/)).toHaveValue("Prefix");
+  expect(req).toHaveBeenCalledTimes(1);
+});
+it("narrows review history to actionable entries and disables filtering mid-review", async () => {
+  req.mockResolvedValueOnce({
+    ...sheet,
+    items: [
+      item,
+      {
+        ...item,
+        id: "older",
+        can_review: false,
+        author: "Old",
+        rationale: "Archived answer",
+      },
+    ],
+  });
+  show();
+  const filter = await screen.findByRole("button", {
+    name: /Needs my attention/,
+  });
+  fireEvent.click(filter);
+  expect(screen.queryByText(/Old · Sales/)).toBeNull();
+  fireEvent.change(screen.getByLabelText("Review decision"), {
+    target: { value: "scope" },
+  });
+  expect(filter).toBeDisabled();
+});
+
+it("checks verbatim text locally before posting and lets a trainee recheck the source without losing notes", async () => {
+  req.mockResolvedValueOnce(sheet);
+  show();
+  const excerpt = await screen.findByRole("blockquote");
+  const quote = screen.getByLabelText(/Exact quote/);
+  const reason = screen.getByLabelText(/Reason, owner/);
+  fireEvent.change(quote, { target: { value: "Paraphrase only" } });
+  fireEvent.change(reason, {
+    target: { value: "Check test results together" },
+  });
+  fireEvent.change(screen.getByLabelText("Next step"), {
+    target: { value: "verify" },
+  });
+  fireEvent.click(screen.getByText("Submit decision"));
+  expect(quote).toHaveFocus();
+  expect(quote).toHaveAccessibleDescription(/No exact match/);
+  expect(quote).toHaveAttribute("aria-invalid", "true");
+  fireEvent.click(screen.getByText("Check source"));
+  expect(excerpt).toHaveFocus();
+  fireEvent.change(quote, { target: { value: "Sample excerpt" } });
+  expect(quote).toHaveAccessibleDescription("Exact source match");
+  expect(reason).toHaveValue("Check test results together");
+  expect(req).toHaveBeenCalledTimes(1);
+});
+it("jumps directly to pending reviews without issuing a command", async () => {
+  req.mockResolvedValueOnce({ ...sheet, items: [item] });
+  show();
+  fireEvent.click(await screen.findByText("Go to pending · 1"));
+  expect(
+    screen.getByRole("heading", { name: "Review and follow-up" }),
+  ).toHaveFocus();
+  expect(screen.getByText("Needs my attention · 1")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  expect(req).toHaveBeenCalledTimes(1);
+});
+
+it("returns to the exact quote after reading, with the rationale intact", async () => {
+  req.mockResolvedValueOnce(sheet);
+  show();
+  const reason = await screen.findByLabelText(/Reason, owner/);
+  fireEvent.change(reason, { target: { value: "Ask" } });
+  expect(screen.getByText("7 more characters needed")).toBeVisible();
+  fireEvent.click(screen.getByText("Check source"));
+  fireEvent.click(screen.getByText("Return to draft"));
+  expect(screen.getByLabelText(/Exact quote/)).toHaveFocus();
+  expect(reason).toHaveValue("Ask");
+  expect(req).toHaveBeenCalledTimes(1);
 });

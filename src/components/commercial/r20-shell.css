@@ -1,17 +1,4 @@
 /* R20. Shared frame, access and wayfinding. */
-.commercial-shell[data-workbench] {
-  --work-inset: light-dark(#f5f7fa, #202226);
-  --work-text: light-dark(#182333, #f0f3f8);
-  --work-body: light-dark(#344158, #d6dcec);
-  --work-muted: light-dark(#59687b, #abb6c7);
-  --work-border: light-dark(#e0e6ed, #353b46);
-  --work-selected: light-dark(#e5edff, #213451);
-  --work-accent: light-dark(#1956d8, #88b2ff);
-  --work-accent-fill: var(--work-accent);
-  --work-page: light-dark(#fff, #16181d);
-  --work-surface: var(--work-page);
-  --af-edge: clamp(20px, 2.6vw, 44px);
-}
 .af-entry {
   display: grid;
   grid-template-columns: 1.1fr 1fr;

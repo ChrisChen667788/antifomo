@@ -107,5 +107,14 @@ it("2.229.2 preserves the secondary lane and permits reopening", async () => {
   fireEvent.click(screen.getByText("设备招标公告"));
   expect(screen.getByText(/建议次读/)).toBeVisible();
   fireEvent.click(screen.getByText("全部 · 2"));
-  expect(screen.getByText("系统开发采购公告")).toBeVisible();
+  const restored = screen.getByRole("button", {
+    name: /^系统开发采购公告/,
+    expanded: false,
+  });
+  expect(restored).toBeVisible();
+  fireEvent.click(restored);
+  expect(restored).toHaveAttribute("aria-expanded", "true");
+  expect(
+    screen.getByRole("button", { name: "查看系统开发采购公告" }),
+  ).toBeVisible();
 });

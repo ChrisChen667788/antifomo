@@ -3,6 +3,7 @@ import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { commercialRequest, type CommercialSpace } from "@/lib/api/commercial";
 import { sendJSON } from "@/lib/api/commercial-project";
 import type { IntelligenceSignal } from "@/lib/api/intelligence";
+import asset from "./asset-workspace.module.css";
 import { ProjectForm } from "./project-form";
 import { type AuthBoundary, useCommercialAction, useIdempotency } from "./use-commercial-action";
 import { Notice, secondaryClass, canEdit } from "./ui";
@@ -117,7 +118,7 @@ export function MethodCopies(
     return true;
   }
   return (
-    <details className="my-3 rounded border p-3">
+    <details className={asset.methods}>
       <summary>跨团队方法 · 只传通用步骤</summary>
       <p>本团队编号 {space.space_id}。内部带教专用，不能作为项目证明。</p>
       <button className={secondaryClass} type="button" onClick={read} disabled={action.busy}>
@@ -127,9 +128,9 @@ export function MethodCopies(
       {space.role === "owner" && (
         <details>
           <summary>审阅材料并提供方法</summary>
-          <label>
-            在本团队核对原文{" "}
-            <select value={selected} onChange={(e) => choose(e.target.value)}>
+          <label className={asset.methodSource}>
+            在本团队核对原文
+            <select className="cu-field" value={selected} onChange={(e) => choose(e.target.value)}>
               <option value="">请选择</option>
               {options.map((x) => (
                 <option key={x.span_id} value={x.span_id}>
@@ -141,7 +142,10 @@ export function MethodCopies(
           {original && (
             <>
               <div className="grid gap-2 md:grid-cols-2">
-                <blockquote>{original.quote}</blockquote>
+                <blockquote>
+                  <strong>{original.title}</strong>
+                  <p>{original.quote}</p>
+                </blockquote>
                 <p>
                   移除原文、地址、识别信息和指令。仅传下选通用方法及失效日。请先核对原件授权和对方团队编号。
                 </p>

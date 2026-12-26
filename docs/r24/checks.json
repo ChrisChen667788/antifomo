@@ -1,0 +1,1037 @@
+{
+  "build": {
+    "base": "2fc9494",
+    "branch": "commercial-workbench",
+    "scope": "R24 / local 2.303 and 2.304",
+    "published": false,
+    "localDate": "2026-12-26",
+    "synthetic": true,
+    "wechat": false,
+    "paidTenantBenchmark": false,
+    "24h": false
+  },
+  "frontend": {
+    "files": 148,
+    "passed": 606,
+    "deferred": [
+      "src/components/inbox/research-recovery-card.test.tsx",
+      "src/components/research/research-center-upgrade-diagnostics-section.test.tsx",
+      "src/components/settings/model-control-plane-panel.test.tsx",
+      "src/lib/focus-runtime-model.test.ts",
+      "src/lib/focus-wechat-batch-config.test.ts"
+    ],
+    "typecheck": "pass",
+    "eslintChanged": "pass",
+    "productionBuild": "pass"
+  },
+  "backend": {
+    "totalTargetedPassed": 110,
+    "tender": 67,
+    "membership": 17,
+    "briefConcurrency": 8,
+    "decisionStudio": 18,
+    "database": "isolated SQLite"
+  },
+  "gallery": {
+    "entries": 41,
+    "scenes": 74,
+    "current": 183,
+    "previous": 115,
+    "viewerViewportWidths": [
+      1450,
+      768,
+      390,
+      320
+    ],
+    "untestedIntermediateCaptures": [
+      "bid-reader.png",
+      "radar-reader.png"
+    ]
+  },
+  "workflow": [
+    "login",
+    "opportunities",
+    "project",
+    "project-zh",
+    "evidence",
+    "staffing",
+    "restricted",
+    "assigned",
+    "r22-deal",
+    "r22-lot",
+    "r22-service",
+    "r22-coach",
+    "r22-rewrite",
+    "r22-waiting",
+    "r22-queue",
+    "r22-pin",
+    "r22-coach-mobile",
+    "r22-deal-mobile",
+    "r22-lot-mobile",
+    "r22-service-mobile",
+    "r22-return",
+    "terms",
+    "singapore",
+    "britain",
+    "lessons",
+    "transfer",
+    "handoff-dark-mobile",
+    "organisation-dark",
+    "intake",
+    "discovery",
+    "first-visit"
+  ],
+  "interactionAssertions": [
+    "archive filter",
+    "launcher focus",
+    "find workflow",
+    "open bid workflow",
+    "row density",
+    "hide sidebar",
+    "unique result enter",
+    "retained search",
+    "show sidebar",
+    "matching project",
+    "open account",
+    "dismiss with focus restoration"
+  ],
+  "screens": {
+    "count": 181,
+    "errors": 0,
+    "pageOverflow": 0,
+    "axeTags": [
+      "wcag2a",
+      "wcag2aa",
+      "wcag21aa"
+    ],
+    "violations": 0,
+    "states": {
+      "accounts": {
+        "width": 1440,
+        "documentHeight": 1346
+      },
+      "accounts:md": {
+        "width": 390,
+        "documentHeight": 2440
+      },
+      "bidroom": {
+        "width": 1440,
+        "documentHeight": 1026
+      },
+      "bidroom:ed": {
+        "width": 1440,
+        "documentHeight": 1025
+      },
+      "bidroom:em": {
+        "width": 390,
+        "documentHeight": 940
+      },
+      "bidroom:f": {
+        "width": 1440,
+        "documentHeight": 1534,
+        "verified": [
+          "清单内原件已读取"
+        ]
+      },
+      "bidroom:fg": {
+        "width": 1440,
+        "documentHeight": 1380,
+        "verified": [
+          "清单内原件已读取",
+          "1 / 10"
+        ]
+      },
+      "bidroom:fi": {
+        "width": 1440,
+        "documentHeight": 1534,
+        "verified": [
+          "原件覆盖不完整",
+          "缺失文件",
+          "原厂授权.pdf",
+          "待核"
+        ]
+      },
+      "bidroom:fj": {
+        "width": 1440,
+        "documentHeight": 1358,
+        "verified": [
+          "清单内原件已读取",
+          "saved version, rules and file provenance"
+        ]
+      },
+      "bidroom:h": {
+        "width": 1440,
+        "documentHeight": 1358,
+        "verified": [
+          "不得转包"
+        ]
+      },
+      "bidroom:k": {
+        "width": 1440,
+        "documentHeight": 1026
+      },
+      "bidroom:md": {
+        "width": 390,
+        "documentHeight": 940
+      },
+      "bidroom:mdf": {
+        "width": 390,
+        "documentHeight": 2181,
+        "verified": [
+          "清单内原件已读取"
+        ]
+      },
+      "bidroom:mdfg": {
+        "width": 390,
+        "documentHeight": 1916,
+        "verified": [
+          "清单内原件已读取",
+          "1 / 10"
+        ]
+      },
+      "bidroom:mdfi": {
+        "width": 390,
+        "documentHeight": 2182,
+        "verified": [
+          "原件覆盖不完整",
+          "缺失文件",
+          "原厂授权.pdf",
+          "待核"
+        ]
+      },
+      "bidroom:mdr": {
+        "width": 390,
+        "documentHeight": 1385,
+        "verified": [
+          "第三方检测报告"
+        ]
+      },
+      "bidroom:mdz": {
+        "width": 390,
+        "documentHeight": 940
+      },
+      "bidroom:mu": {
+        "width": 320,
+        "documentHeight": 1056
+      },
+      "bidroom:muf": {
+        "width": 320,
+        "documentHeight": 2201,
+        "verified": [
+          "清单内原件已读取"
+        ]
+      },
+      "bidroom:mufi": {
+        "width": 320,
+        "documentHeight": 2270,
+        "verified": [
+          "原件覆盖不完整",
+          "缺失文件",
+          "原厂授权.pdf",
+          "待核"
+        ]
+      },
+      "bidroom:r": {
+        "width": 1440,
+        "documentHeight": 1358,
+        "verified": [
+          "第三方检测报告"
+        ]
+      },
+      "bidroom:s": {
+        "width": 1440,
+        "documentHeight": 1026
+      },
+      "business": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "business:md": {
+        "width": 390,
+        "documentHeight": 1402
+      },
+      "business:mdp": {
+        "width": 390,
+        "documentHeight": 1402
+      },
+      "business:mu": {
+        "width": 320,
+        "documentHeight": 1450
+      },
+      "business:n": {
+        "width": 1024,
+        "documentHeight": 1209
+      },
+      "business:p": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "business:s": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "business:v": {
+        "width": 768,
+        "documentHeight": 1194
+      },
+      "channels": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "channels:ed": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "channels:em": {
+        "width": 390,
+        "documentHeight": 847
+      },
+      "channels:md": {
+        "width": 390,
+        "documentHeight": 847
+      },
+      "collaboration": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "collaboration:md": {
+        "width": 390,
+        "documentHeight": 1042
+      },
+      "compare": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "compare:md": {
+        "width": 390,
+        "documentHeight": 897
+      },
+      "competitive": {
+        "width": 1440,
+        "documentHeight": 1743
+      },
+      "competitive:md": {
+        "width": 390,
+        "documentHeight": 2841
+      },
+      "dealroom": {
+        "width": 1440,
+        "documentHeight": 2704
+      },
+      "dealroom:ed": {
+        "width": 1440,
+        "documentHeight": 2703
+      },
+      "dealroom:em": {
+        "width": 390,
+        "documentHeight": 3639
+      },
+      "dealroom:eq": {
+        "width": 1440,
+        "documentHeight": 2703
+      },
+      "dealroom:md": {
+        "width": 390,
+        "documentHeight": 3523
+      },
+      "drafts": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "drafts:md": {
+        "width": 390,
+        "documentHeight": 844
+      },
+      "evidence": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "evidence:md": {
+        "width": 390,
+        "documentHeight": 1437
+      },
+      "failure:accounts": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "failure:accounts:md": {
+        "width": 390,
+        "documentHeight": 897
+      },
+      "fulfilment": {
+        "width": 1440,
+        "documentHeight": 1015
+      },
+      "fulfilment:ed": {
+        "width": 1440,
+        "documentHeight": 1014
+      },
+      "fulfilment:em": {
+        "width": 390,
+        "documentHeight": 1253
+      },
+      "fulfilment:md": {
+        "width": 390,
+        "documentHeight": 1233
+      },
+      "handoff": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "handoff:ed": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "handoff:em": {
+        "width": 390,
+        "documentHeight": 907
+      },
+      "handoff:md": {
+        "width": 390,
+        "documentHeight": 887
+      },
+      "inbox": {
+        "width": 1440,
+        "documentHeight": 1846
+      },
+      "inbox:md": {
+        "width": 390,
+        "documentHeight": 2360
+      },
+      "intake": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "intake:ed": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "intake:em": {
+        "width": 390,
+        "documentHeight": 871
+      },
+      "intake:md": {
+        "width": 390,
+        "documentHeight": 871
+      },
+      "intelligence": {
+        "width": 1440,
+        "documentHeight": 1289
+      },
+      "intelligence:a-1": {
+        "width": 1440,
+        "documentHeight": 1079
+      },
+      "intelligence:a-10": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "intelligence:a-11": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "intelligence:a-2": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "intelligence:a-3": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "intelligence:a-4": {
+        "width": 1440,
+        "documentHeight": 1188
+      },
+      "intelligence:a-5": {
+        "width": 1440,
+        "documentHeight": 1008
+      },
+      "intelligence:a-6": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "intelligence:a-7": {
+        "width": 1440,
+        "documentHeight": 1024
+      },
+      "intelligence:a-8": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "intelligence:a-9": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "intelligence:md": {
+        "width": 390,
+        "documentHeight": 1951
+      },
+      "intelligence:md-1": {
+        "width": 390,
+        "documentHeight": 1451
+      },
+      "intelligence:md-10": {
+        "width": 390,
+        "documentHeight": 844
+      },
+      "intelligence:md-11": {
+        "width": 390,
+        "documentHeight": 844
+      },
+      "intelligence:md-2": {
+        "width": 390,
+        "documentHeight": 844
+      },
+      "intelligence:md-3": {
+        "width": 390,
+        "documentHeight": 844
+      },
+      "intelligence:md-4": {
+        "width": 390,
+        "documentHeight": 913
+      },
+      "intelligence:md-5": {
+        "width": 390,
+        "documentHeight": 1183
+      },
+      "intelligence:md-6": {
+        "width": 390,
+        "documentHeight": 844
+      },
+      "intelligence:md-7": {
+        "width": 390,
+        "documentHeight": 1059
+      },
+      "intelligence:md-8": {
+        "width": 390,
+        "documentHeight": 844
+      },
+      "intelligence:md-9": {
+        "width": 390,
+        "documentHeight": 844
+      },
+      "intelligence:mdz": {
+        "width": 390,
+        "documentHeight": 1951
+      },
+      "intelligence:mu": {
+        "width": 320,
+        "documentHeight": 1951
+      },
+      "intelligence:n": {
+        "width": 1024,
+        "documentHeight": 1414
+      },
+      "knowledge": {
+        "width": 1440,
+        "documentHeight": 1428
+      },
+      "knowledge:md": {
+        "width": 390,
+        "documentHeight": 2848
+      },
+      "learning": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "learning:ed": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "learning:em": {
+        "width": 390,
+        "documentHeight": 847
+      },
+      "learning:md": {
+        "width": 390,
+        "documentHeight": 847
+      },
+      "login": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "login:e": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "login:md": {
+        "width": 390,
+        "documentHeight": 844
+      },
+      "login:mu": {
+        "width": 320,
+        "documentHeight": 844
+      },
+      "members": {
+        "width": 1440,
+        "documentHeight": 1082
+      },
+      "members:md": {
+        "width": 390,
+        "documentHeight": 1679
+      },
+      "members:mu": {
+        "width": 320,
+        "documentHeight": 1875
+      },
+      "memory": {
+        "width": 1440,
+        "documentHeight": 1059
+      },
+      "memory:md": {
+        "width": 390,
+        "documentHeight": 1213
+      },
+      "merge": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "merge:md": {
+        "width": 390,
+        "documentHeight": 897
+      },
+      "migration": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "migration:md": {
+        "width": 390,
+        "documentHeight": 844
+      },
+      "organization": {
+        "width": 1440,
+        "documentHeight": 1041
+      },
+      "organization:ed": {
+        "width": 1440,
+        "documentHeight": 1041
+      },
+      "organization:em": {
+        "width": 390,
+        "documentHeight": 1006
+      },
+      "organization:md": {
+        "width": 390,
+        "documentHeight": 1006
+      },
+      "organization:mu": {
+        "width": 320,
+        "documentHeight": 1068
+      },
+      "outcomes": {
+        "width": 1440,
+        "documentHeight": 1021
+      },
+      "outcomes:md": {
+        "width": 390,
+        "documentHeight": 1134
+      },
+      "people": {
+        "width": 1440,
+        "documentHeight": 1260
+      },
+      "people:ed": {
+        "width": 1440,
+        "documentHeight": 1259
+      },
+      "people:em": {
+        "width": 390,
+        "documentHeight": 1250
+      },
+      "people:md": {
+        "width": 390,
+        "documentHeight": 1250
+      },
+      "pilot": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "pilot:md": {
+        "width": 390,
+        "documentHeight": 844
+      },
+      "portfolio": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "portfolio:md": {
+        "width": 390,
+        "documentHeight": 844
+      },
+      "practice": {
+        "width": 1440,
+        "documentHeight": 1296
+      },
+      "practice:ed": {
+        "width": 1440,
+        "documentHeight": 1295
+      },
+      "practice:em": {
+        "width": 390,
+        "documentHeight": 2109
+      },
+      "practice:md": {
+        "width": 390,
+        "documentHeight": 2012
+      },
+      "practice:mu": {
+        "width": 320,
+        "documentHeight": 2081
+      },
+      "priorities": {
+        "width": 1440,
+        "documentHeight": 1033
+      },
+      "priorities:ed": {
+        "width": 1440,
+        "documentHeight": 1033
+      },
+      "priorities:em": {
+        "width": 390,
+        "documentHeight": 1615
+      },
+      "priorities:md": {
+        "width": 390,
+        "documentHeight": 1596
+      },
+      "priorities:mu": {
+        "width": 320,
+        "documentHeight": 1721
+      },
+      "priorities:n": {
+        "width": 1024,
+        "documentHeight": 1099
+      },
+      "profile": {
+        "width": 1440,
+        "documentHeight": 1528
+      },
+      "profile:md": {
+        "width": 390,
+        "documentHeight": 2310
+      },
+      "profile:mu": {
+        "width": 320,
+        "documentHeight": 2456
+      },
+      "project": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "project:a-1": {
+        "width": 1440,
+        "documentHeight": 1042
+      },
+      "project:a-2": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "project:a-3": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "project:md": {
+        "width": 390,
+        "documentHeight": 1238
+      },
+      "project:md-1": {
+        "width": 390,
+        "documentHeight": 1057
+      },
+      "project:md-2": {
+        "width": 390,
+        "documentHeight": 844
+      },
+      "project:md-3": {
+        "width": 390,
+        "documentHeight": 844
+      },
+      "project:n": {
+        "width": 1024,
+        "documentHeight": 1167
+      },
+      "quality": {
+        "width": 1440,
+        "documentHeight": 1749
+      },
+      "quality:md": {
+        "width": 390,
+        "documentHeight": 2046
+      },
+      "quality:mu": {
+        "width": 320,
+        "documentHeight": 2143
+      },
+      "research": {
+        "width": 1440,
+        "documentHeight": 2717
+      },
+      "research:md": {
+        "width": 390,
+        "documentHeight": 3233
+      },
+      "runs": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "runs:md": {
+        "width": 390,
+        "documentHeight": 844
+      },
+      "saved": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "saved:md": {
+        "width": 390,
+        "documentHeight": 897
+      },
+      "service": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "service:md": {
+        "width": 390,
+        "documentHeight": 853
+      },
+      "source": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "source:ed": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "source:em": {
+        "width": 390,
+        "documentHeight": 847
+      },
+      "source:md": {
+        "width": 390,
+        "documentHeight": 847
+      },
+      "studio": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "studio:k": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "studio:md": {
+        "width": 390,
+        "documentHeight": 897
+      },
+      "terms": {
+        "width": 1440,
+        "documentHeight": 1332
+      },
+      "terms:ed": {
+        "width": 1440,
+        "documentHeight": 1331
+      },
+      "terms:em": {
+        "width": 390,
+        "documentHeight": 1666
+      },
+      "terms:md": {
+        "width": 390,
+        "documentHeight": 1635
+      },
+      "today": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "today:k": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "today:md": {
+        "width": 390,
+        "documentHeight": 1484
+      },
+      "today:mu": {
+        "width": 320,
+        "documentHeight": 1594
+      },
+      "today:n": {
+        "width": 1024,
+        "documentHeight": 960
+      },
+      "work": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "work:ed": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "work:em": {
+        "width": 390,
+        "documentHeight": 1023
+      },
+      "work:ez": {
+        "width": 1440,
+        "documentHeight": 960
+      },
+      "work:md": {
+        "width": 390,
+        "documentHeight": 1004
+      }
+    }
+  },
+  "mobileDark390_R23_R24_px": {
+    "today:md": [
+      1484,
+      1484
+    ],
+    "login:md": [
+      844,
+      844
+    ],
+    "business:md": [
+      1696,
+      1402
+    ],
+    "intelligence:md": [
+      1903,
+      1951
+    ],
+    "evidence:md": [
+      1531,
+      1437
+    ],
+    "service:md": [
+      895,
+      853
+    ],
+    "drafts:md": [
+      844,
+      844
+    ],
+    "memory:md": [
+      1570,
+      1213
+    ],
+    "profile:md": [
+      2238,
+      2310
+    ],
+    "members:md": [
+      1863,
+      1679
+    ],
+    "migration:md": [
+      844,
+      844
+    ],
+    "runs:md": [
+      844,
+      844
+    ],
+    "quality:md": [
+      2024,
+      2046
+    ],
+    "outcomes:md": [
+      1176,
+      1134
+    ],
+    "portfolio:md": [
+      844,
+      844
+    ],
+    "pilot:md": [
+      844,
+      844
+    ],
+    "priorities:md": [
+      1624,
+      1596
+    ],
+    "work:md": [
+      1003,
+      1004
+    ],
+    "source:md": [
+      846,
+      847
+    ],
+    "dealroom:md": [
+      3529,
+      3523
+    ],
+    "bidroom:md": [
+      1390,
+      940
+    ],
+    "people:md": [
+      1249,
+      1250
+    ],
+    "fulfilment:md": [
+      1227,
+      1233
+    ],
+    "terms:md": [
+      1634,
+      1635
+    ],
+    "channels:md": [
+      846,
+      847
+    ],
+    "practice:md": [
+      1899,
+      2012
+    ],
+    "learning:md": [
+      846,
+      847
+    ],
+    "handoff:md": [
+      886,
+      887
+    ],
+    "intake:md": [
+      870,
+      871
+    ],
+    "organization:md": [
+      1005,
+      1006
+    ],
+    "collaboration:md": [
+      1041,
+      1042
+    ],
+    "project:md": [
+      1298,
+      1238
+    ],
+    "research:md": [
+      5516,
+      3233
+    ],
+    "studio:md": [
+      897,
+      897
+    ],
+    "competitive:md": [
+      30083,
+      2841
+    ],
+    "knowledge:md": [
+      2816,
+      2848
+    ],
+    "inbox:md": [
+      2279,
+      2360
+    ],
+    "saved:md": [
+      897,
+      897
+    ]
+  }
+}

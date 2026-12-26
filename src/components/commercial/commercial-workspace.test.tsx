@@ -244,3 +244,20 @@ describe("trusted commercial workspace", () => {
     expect(api.cancelRun).toHaveBeenCalledWith("example-token-in-memory", "run-1", "本次资料需重新核对");
   });
 });
+
+it("keeps the open draft and review visible when filtering draft titles", async () => {
+  const api = makeApi();
+  const second = {...draft, id:"second", title:"试点建议", kind:"strategy"};
+  vi.mocked(api.drafts).mockResolvedValue([draft, second]);
+  vi.mocked(api.reviews).mockResolvedValue([review]);
+  await signIn(api);
+  fireEvent.click(await screen.findByRole("button", {name:/客户发现草稿/}));
+  const facts = screen.getByLabelText("事实与出处");
+  fireEvent.change(facts, {target: {value: "工作中，不可重置"}});
+  fireEvent.change(screen.getByRole("searchbox", {name:"筛选已载入的草稿"}), {target: {value: "策略草稿"}});
+  expect(screen.queryByRole("button", {name:/客户发现草稿/})).toBeNull();
+  expect(screen.getByRole("button", {name:/试点建议/})).toBeVisible();
+  expect(facts).toHaveValue("工作中，不可重置");
+  expect(screen.getByText("待审阅")).toBeVisible();
+  expect(api.updateDraft).not.toHaveBeenCalled();
+});

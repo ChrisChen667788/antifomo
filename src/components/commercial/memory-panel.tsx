@@ -1,4 +1,6 @@
 "use client";
+import asset from "./asset-workspace.module.css";
+import { CommercialIcon } from "./icons";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { CommercialApi, CommercialReview, CommercialSpace } from "@/lib/api/commercial";
 import { IntelligenceApi, IntelligenceSignal } from "@/lib/api/intelligence";
@@ -84,6 +86,16 @@ function MemorySession(props: Props) {
   const [selected, setSelected] = useState<Pick<MemoryRecord, "id" | "revision" | "content_digest"> | null>(null);
   const [query, setQuery] = useState("");
   const queryRef = useRef<HTMLInputElement>(null);
+  const results = useRef<HTMLDivElement>(null);
+  const detail = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLElement>(null);
+  function focusSection(node: HTMLElement | null) {
+    node?.focus({preventScroll:true});
+    node?.scrollIntoView?.({block:"start"});
+  }
+  function focusDetail() {
+    requestAnimationFrame(()=>focusSection(detail.current));
+  }
   const [task, setTask] = useState("");
   const [stage, setStage] = useState("");
   const [searchState, setSearchState] = useState<"idle" | "loading" | "failed">("idle");
@@ -215,6 +227,10 @@ function MemorySession(props: Props) {
     }));
     if (result && request === epoch.current && permit(elapsed(result.value.items, !!api.requireLease))) {
       setRecall(result.value);
+      requestAnimationFrame(()=>{
+        if(request===epoch.current && results.current && results.current.getBoundingClientRect().top>window.innerHeight * 0.65)
+          focusSection(results.current);
+      });
       setSearchState("idle");
     } else if (request === epoch.current) setSearchState("failed");
   }
@@ -239,20 +255,12 @@ function MemorySession(props: Props) {
     if (unavailable) refreshButton.current?.focus({preventScroll: true});
   }, [unavailable]);
   function changeScope(next: MemoryRecord["audience"]) { setScope(next); setSelected(null); setCreating(false); }
-  return <div className="space-y-5">
-    {!api.projectId && !masked && <MethodCopies {...props} signals={signals} key={space.space_id} />}
-    <header className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-xl font-semibold tracking-tight text-slate-900">上下文与已审阅经验</h2><p className="mt-1.5 max-w-2xl text-sm leading-6 text-slate-500">把个人工作约束与可复用的团队经验分开。经验用于辅助判断，不能替代客户事实或资格证明。</p></div><button className={secondaryClass} disabled={action.busy} ref={refreshButton} onClick={() => void refresh()}>刷新经验与审阅状态</button></header>
+  return <div className={asset.memory}>
+    <header className={asset.toolbar}><div><h2 className={asset.caption}><CommercialIcon name="memory" size={18} />上下文与已审阅经验</h2><p className="mt-1.5 max-w-2xl text-sm leading-6 text-slate-500">个人记录与团队经验分开管理。经验不能替代客户事实或资格证明。</p></div><button className={secondaryClass} disabled={action.busy} ref={refreshButton} onClick={() => void refresh()}>刷新经验与审阅状态</button></header>
     <Notice error={action.error} message={action.message} />
     {masked && <p role="status" className="text-sm text-amber-800">已隐藏过期内容，重新核对权限后才能查看。</p>}
     {unavailable && <p role="status" className="text-sm text-amber-800">原经验已不可用，请重新核对依据。</p>}
-    {api.uses && canReview(space.role) && !masked && <SkillActivity token={token} api={api} space={space}
-      record={record} onExpired={onExpired} onForbidden={onForbidden} />}
-    {nextOffset !== null && <button disabled={action.busy} className={secondaryClass} onClick={() => void more()}>读取更多经验</button>}
-    <section aria-label="当前记忆运行配置" className="rounded-xl border border-slate-200 bg-white p-4">
-      <div className="flex flex-wrap items-center gap-2"><span className={`h-2 w-2 rounded-full ${config ? "bg-indigo-500" : "bg-slate-300"}`} aria-hidden="true" /><p className="text-sm font-semibold text-slate-800">{config ? config.configured_providers.length ? "本地基线 · 可选外部增强" : "本地经验基线" : action.error ? "当前配置未能读取" : "正在读取当前配置"}</p>{config && <span className="rounded-md bg-slate-100 px-2 py-1 text-[11px] text-slate-600">{config.external_calls_default ? "运行时标记默认外部调用；本页仍需逐次确认" : "外部查询默认关闭"}</span>}</div>
-      {config && <p className="mt-2 text-xs leading-6 text-slate-500">外部提供者：{config.configured_providers.length ? `${config.configured_providers.join("、")} 已配置，连接与可召回性未在此验证` : "未配置（使用本地基线）"}。{config.local_source_guard_configured ? "已配置来源权限检查。" : "来源权限检查未配置；请先由管理员核实。"}</p>}
-    </section>
-    <section className="rounded-xl border border-slate-200 bg-white p-5" aria-label="查找当前可用经验"><form className="space-y-3" onSubmit={recallNow}><div className="grid items-end gap-3 md:grid-cols-[minmax(0,1fr)_auto]"><Field label="需要什么上下文或经验"><input required maxLength={2000} className={fieldClass} ref={queryRef} placeholder="例如：首次客户访谈需要补齐哪些条件？" value={query} disabled={action.busy} onChange={(e) => { setQuery(e.target.value); setRecall(null); }} /></Field><button className={buttonClass} disabled={action.busy}>检索当前有权使用的经验</button></div><div className="flex flex-wrap items-center justify-between gap-3"><p className="text-xs leading-5 text-slate-500">默认只查本地已审经验。外部辅助仅对本次提问有效。</p><label className="flex items-start gap-2 text-xs leading-5 text-slate-600"><input type="checkbox" className="mt-1 accent-indigo-600" checked={providers} disabled={action.busy || !config?.configured_providers.length} onChange={(e) => setProviders(e.target.checked)} />本次允许调用已配置提供者辅助排序（仍检查组织授权）</label></div></form>
+    <section className={asset.lookup} aria-label="查找当前可用经验"><form className="space-y-3" onSubmit={recallNow}><div className="grid items-end gap-3 md:grid-cols-[minmax(0,1fr)_auto]"><Field label="需要什么上下文或经验"><input required maxLength={2000} className={fieldClass} ref={queryRef} placeholder="例如：首次客户访谈需要补齐哪些条件？" value={query} disabled={action.busy} onChange={(e) => { setQuery(e.target.value); setRecall(null); setSearchState("idle"); }} /></Field><button className={buttonClass} disabled={action.busy}><CommercialIcon name="search" size={16} />检索当前有权使用的经验</button></div><div className="flex flex-wrap items-center justify-between gap-3"><p className="text-xs leading-5 text-slate-500">默认只查本地已审经验。{config && !config.configured_providers.length ? "当前未配置外部提供者。" : "外部辅助仅对本次提问有效。"}</p><label className="flex items-start gap-2 text-xs leading-5 text-slate-600"><input type="checkbox" className="mt-1 accent-indigo-600" checked={providers} disabled={action.busy || !config?.configured_providers.length} onChange={(e) => setProviders(e.target.checked)} />本次允许调用已配置提供者辅助排序（仍检查组织授权）</label></div></form>
       <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-600">
         {api.projectId && canReview(space.role) && <label>关联办理编号
           <input className="ml-2 rounded border p-1.5" value={task} maxLength={120} disabled={action.busy}
@@ -281,8 +289,11 @@ function MemorySession(props: Props) {
           queryRef.current?.focus();
         }}
       />
-      {recall && <div className="mt-5 space-y-3 border-t border-slate-100 pt-4">
-        <h3 className="text-sm font-semibold text-slate-800">已审阅经验 · 不属于权威事实证据</h3>
+      {recall && <div ref={results} tabIndex={-1} className={"mt-5 space-y-3 border-t border-slate-100 pt-4 "+asset.anchor}>
+        <div className={asset.toolbar}>
+          <h3 className="text-sm font-semibold text-slate-800">已审阅经验 · 不属于权威事实证据</h3>
+          <button type="button" className={asset.back} onClick={()=>focusSection(queryRef.current)}>修改问题</button>
+        </div>
         {!recall.items.length && <p className="rounded-lg bg-slate-50 p-4 text-sm leading-6 text-slate-500">
           {recall.guidance || "没有返回当前有权使用的经验。请补充具体任务和项目阶段，或打开当前项目的业务原件。"}
         </p>}
@@ -349,19 +360,30 @@ function MemorySession(props: Props) {
         </details>
       </div>}
     </section>
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200"><nav aria-label="经验使用范围" className="flex gap-1">{([["personal", "我的上下文"], ["project", "团队已审阅经验"]] as const).map(([key, label]) => <button key={key} aria-pressed={scope === key} className={`min-h-11 border-b-2 px-3 pb-3 pt-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-indigo-600 ${scope === key ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-500 hover:text-slate-900"}`} onClick={() => changeScope(key)}>{label}</button>)}</nav>{canReview(space.role) && <button className={`${secondaryClass} mb-2`} onClick={() => { setCreating(true); setSelected(null); }}>整理经验候选</button>}</div>
+    <section aria-label="当前记忆运行配置" className={asset.runtime}>
+      <div className="flex flex-wrap items-center gap-2"><span className={`h-2 w-2 rounded-full ${config ? "bg-indigo-500" : "bg-slate-300"}`} aria-hidden="true" /><p className="text-sm font-semibold text-slate-800">{config ? config.configured_providers.length ? "本地基线 · 可选外部增强" : "本地经验基线" : action.error ? "当前配置未能读取" : "正在读取当前配置"}</p>{config && <span className="rounded-md bg-slate-100 px-2 py-1 text-[11px] text-slate-600">{config.external_calls_default ? "运行时标记默认外部调用；本页仍需逐次确认" : "外部查询默认关闭"}</span>}</div>
+      {config && <p className="mt-2 text-xs leading-6 text-slate-500">外部提供者：{config.configured_providers.length ? `${config.configured_providers.join("、")} 已配置，连接与可召回性未在此验证` : "未配置（使用本地基线）"}。{config.local_source_guard_configured ? "已配置来源权限检查。" : "来源权限检查未配置；请先由管理员核实。"}</p>}
+    </section>
+    {api.uses && canReview(space.role) && !masked && <SkillActivity token={token} api={api} space={space}
+      record={record} onExpired={onExpired} onForbidden={onForbidden} />}
+    {nextOffset !== null && <button disabled={action.busy} className={secondaryClass} onClick={() => void more()}>读取更多经验</button>}
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200"><nav aria-label="经验使用范围" className="flex gap-1">{([["personal", "我的上下文"], ["project", "团队已审阅经验"]] as const).map(([key, label]) => <button key={key} aria-pressed={scope === key} className={`min-h-11 border-b-2 px-3 pb-3 pt-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-indigo-600 ${scope === key ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-500 hover:text-slate-900"}`} onClick={() => changeScope(key)}>{label}</button>)}</nav>{canReview(space.role) && <button className={`${secondaryClass} mb-2`} onClick={() => { setCreating(true); setSelected(null);focusDetail(); }}>整理经验候选</button>}</div>
     <div className="grid items-start gap-4 xl:grid-cols-[minmax(280px,0.8fr)_minmax(0,1.25fr)]">
-      <section aria-label="当前范围经验记录" className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <section ref={list} tabIndex={-1} aria-label="当前范围经验记录" className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="space-y-3 border-b border-slate-100 p-4"><div className="flex items-center justify-between gap-2"><h3 className="text-sm font-semibold text-slate-800">{scope === "personal" ? "我的上下文" : teamStatus === "approved" ? "已批准团队经验" : teamStatus === "candidate" ? "团队经验候选" : "已撤销团队经验"}</h3><span className="text-xs text-slate-500">{loaded ? `${visible.length} 条` : "载入中"}</span></div><p className="text-xs leading-5 text-slate-500">{scope === "personal" ? "仅当前账号有权读取的个人记录，不会复制为团队正文。" : "只展示当前可读的空间记录，使用时仍需有效审阅与来源权限。"}</p>{scope === "project" && <div role="group" aria-label="团队经验状态" className="flex flex-wrap gap-1.5">{[["approved", "已批准"], ["candidate", "待审阅候选"], ["revoked", "已撤销"]].map(([key, label]) => <button key={key} aria-pressed={teamStatus === key} className={`min-h-9 rounded-lg px-2.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-indigo-600 ${teamStatus === key ? "bg-indigo-50 text-indigo-800" : "text-slate-500 hover:bg-slate-100"}`} onClick={() => { setTeamStatus(key); setSelected(null); setCreating(false); }}>{label}</button>)}</div>}</div>
         {!loaded && !masked && !action.error && <p role="status" className="p-5 text-sm text-slate-500">正在读取当前可见记录…</p>}
         {loaded && !visible.length && <div className="space-y-2 p-5"><p className="text-sm font-medium text-slate-700">{!records.length ? "暂无当前可读经验记录。" : scope === "personal" ? "当前返回范围内没有个人上下文。" : teamStatus === "approved" ? "当前返回范围内没有已批准的团队经验。" : "当前状态下暂无可读记录。"}</p><p className="text-xs leading-6 text-slate-500">可以先整理有来源的经验候选，完成审阅后再复用。</p></div>}
         {scope === "project" && teamStatus === "revoked" && canReview(space.role) &&
           <RevokedMemOSReceipts key={token + space.space_id} {...props}/>}
-        <ul className="max-h-80 divide-y divide-slate-100 overflow-y-auto xl:max-h-[600px]">{visible.map((item) => <li key={item.id}><button aria-pressed={record?.id === item.id} className={`w-full space-y-2 p-4 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600 ${record?.id === item.id ? "bg-indigo-50/60" : "hover:bg-slate-50"}`} onClick={() => { setSelected({ id: item.id, revision: item.revision, content_digest: item.content_digest }); setCreating(false); }}><span className="flex flex-wrap items-center justify-between gap-2 text-[11px]"><span className={`rounded-md px-2 py-1 ${item.status === "approved" ? "bg-indigo-50 text-indigo-700" : item.status === "revoked" ? "bg-slate-100 text-slate-500" : "bg-amber-50 text-amber-800"}`}>{statusLabels[item.status] ?? item.status}</span><span className="text-slate-400">第 {item.revision} 版</span></span><span className="line-clamp-3 block text-sm font-medium leading-6 text-slate-800">{item.content.slice(0, 180)}</span><span className="block text-xs text-slate-500">{item.source_refs.length} 条来源依据 · {item.expires_at ? `失效 ${formatTime(item.expires_at)}` : "未设置失效时间"}</span></button></li>)}</ul>
+        <ul className="max-h-80 divide-y divide-slate-100 overflow-y-auto xl:max-h-[600px]">{visible.map((item) => <li key={item.id}><button aria-pressed={record?.id === item.id} className={`w-full space-y-2 p-4 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600 ${record?.id === item.id ? "bg-indigo-50/60" : "hover:bg-slate-50"}`} onClick={() => { setSelected({ id: item.id, revision: item.revision, content_digest: item.content_digest }); setCreating(false); focusDetail(); }}><span className="flex flex-wrap items-center justify-between gap-2 text-[11px]"><span className={`rounded-md px-2 py-1 ${item.status === "approved" ? "bg-indigo-50 text-indigo-700" : item.status === "revoked" ? "bg-slate-100 text-slate-500" : "bg-amber-50 text-amber-800"}`}>{statusLabels[item.status] ?? item.status}</span><span className="text-slate-400">第 {item.revision} 版</span></span><span className="line-clamp-3 block text-sm font-medium leading-6 text-slate-800">{item.content.slice(0, 180)}</span><span className="block text-xs text-slate-500">{item.source_refs.length} 条来源依据 · {item.expires_at ? `失效 ${formatTime(item.expires_at)}` : "未设置失效时间"}</span></button></li>)}</ul>
         <p className="border-t border-slate-100 px-4 py-3 text-[11px] leading-5 text-slate-400">范围统计仅针对本次返回的可见记录，最多 {limit} 条；不代表团队全部记忆。</p>
       </section>
+      <div ref={detail} tabIndex={-1} className={asset.anchor} data-empty={!creating && !record}>
+        {(creating || record) && <button type="button" className={asset.back} onClick={()=>focusSection(list.current?.querySelector<HTMLButtonElement>("li button[aria-pressed=true]") ?? list.current)}>↑ 返回经验列表</button>}
       {creating ? <MemoryCreator {...props} signals={signals} initialAudience={scope} onSaved={saved} /> : record ? <MemoryDetail key={`${record.id}:${record.status}:${record.revision}`} {...props} record={record} signals={signals} review={reviews[record.id]} config={config} onSaved={saved} onRefresh={refresh} onReview={(review) => setReviews((old) => ({ ...old, [record.id]: review }))} /> : <section className="flex min-h-64 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white/60 p-8 text-center"><div><p className="text-sm font-medium text-slate-700">选一条经验，先看适用依据</p><p className="mt-2 max-w-xs text-sm leading-6 text-slate-500">正文、原文修订和有效审阅放在一起核对。选中记录后再查看存放方式与授权详情。</p></div></section>}
+      </div>
     </div>
+    {!api.projectId && !masked && <MethodCopies {...props} signals={signals} key={space.space_id} />}
   </div>;
 }
 function MemoryCreator({

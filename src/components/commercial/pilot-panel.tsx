@@ -1,4 +1,6 @@
 "use client";
+import { AdminJump, AdminPanel, AdminEmpty } from "./admin-sections";
+import css from "./admin-sections.module.css";
 import { useEffect, useState } from "react";
 import {
   CommercialSpace,
@@ -7,18 +9,23 @@ import {
 } from "@/lib/api/commercial";
 import { businessApi } from "@/lib/api/commercial-business";
 import { sendJSON } from "@/lib/api/commercial-project";
-import {PilotCapacity, type Capacity} from "./pilot-capacity";
+import { PilotCapacity, type Capacity } from "./pilot-capacity";
 import { ReleaseReview } from "./pilot-release-review";
 import { PilotPairs } from "./pilot-pairs";
 import { PilotCosts } from "./pilot-costs";
-import { PilotOptions, type OptionResult, type TrialComparison, type ComparisonMetric } from "./pilot-options";
+import {
+  PilotOptions,
+  type OptionResult,
+  type TrialComparison,
+  type ComparisonMetric,
+} from "./pilot-options";
 import { ProjectField, ProjectForm } from "./project-form";
 import {
   AuthBoundary,
   useCommercialAction,
   useIdempotency,
 } from "./use-commercial-action";
-import { Notice, Panel, secondaryClass } from "./ui";
+import { Notice, secondaryClass } from "./ui";
 
 const roles = { sales: "销售", sa: "售前", delivery: "交付", service: "服务" };
 const cases = {
@@ -63,7 +70,12 @@ interface Trial {
       result: number | null;
       outcome: string;
       maintenance_minutes: number;
-      baseline_minutes?:number|null; assisted_minutes?:number|null; actual_cost_fen?:number|null; missed_items?:number|null; rework_count?:number|null; human_checks?:number|null;
+      baseline_minutes?: number | null;
+      assisted_minutes?: number | null;
+      actual_cost_fen?: number | null;
+      missed_items?: number | null;
+      rework_count?: number | null;
+      human_checks?: number | null;
       note: string;
     }[];
     participants: Record<string, string>;
@@ -149,7 +161,9 @@ export function PilotPanel({
   onForbidden,
 }: Props) {
   const [snapshot, setSnapshot] = useState<TeamPilot>();
-  const [projects, setProjects] = useState<{ id: string; title: string; signal_id:string }[]>([]);
+  const [projects, setProjects] = useState<
+    { id: string; title: string; signal_id: string }[]
+  >([]);
   const [digest, setDigest] = useState("");
   const { busy, error, message, perform, setMessage } = useCommercialAction({
     onExpired,
@@ -293,8 +307,21 @@ export function PilotPanel({
     );
   }
   return (
-    <div className="space-y-4">
-      <Panel title="四岗位试点">
+    <div className="space-y-4" data-admin-page="pilot">
+      <AdminJump compact
+        label="试点分区"
+        items={[
+          ["trials", "试点概况"],
+          ["exit", "归档与退出", !!manager && !!snapshot],
+          [
+            "erase",
+            "清单复核",
+            space.role === "editor" &&
+              snapshot?.erasure_review?.data.status === "proposed",
+          ],
+        ]}
+      />
+      <AdminPanel part="trials" title="四岗位试点">
         <Notice error={error} message={message} />
         {manager && snapshot && !snapshot.scheduling_stopped && (
           <details>
@@ -310,23 +337,52 @@ export function PilotPanel({
         {!snapshot ? (
           <p>正在读取试点…</p>
         ) : !snapshot.items.length ? (
-          <p>当前空间暂无可读试点。</p>
+          <AdminEmpty title="当前空间暂无可读试点。">
+            {manager && !snapshot.scheduling_stopped
+              ? "先登记试点范围、四个岗位及验收标准，再请参与人逐一确认。"
+              : "仅展示当前权限内的试点。请与负责人核实岗位和参与范围。"}
+          </AdminEmpty>
         ) : (
-          snapshot.items.map((t) => {
+          snapshot.items.map((t, index) => {
             const d = t.data,
               editable = d.status !== "closed" && !snapshot.scheduling_stopped;
             const mine = d.participants[persona] === userId;
             return (
-              <article key={t.id} className="my-4 border-t pt-3">
-                <h3 className="font-semibold">{d.title}</h3>
-                <p>
-                  {status[d.status]} · {d.start_date} 至 {d.end_date} ·{" "}
-                  {d.environment === "rehearsal"
-                    ? "合成演练"
-                    : d.environment === "customer"
-                      ? "客户试点"
-                      : "内部试用"}
-                </p>
+              <details
+                key={t.id}
+                className={css.trial}
+                open={index === 0 || (mine && editable)}
+              >
+                <summary>
+                  <strong>{d.title}</strong>
+                  <span>
+                    {status[d.status]} ·{" "}
+                    {d.environment === "rehearsal"
+                      ? "合成演练"
+                      : d.environment === "customer"
+                        ? "客户试点"
+                        : "内部试用"}
+                  </span>
+                  {mine && (
+                    <span>
+                      我的岗位 ·{" "}
+                      {roles[persona as keyof typeof roles] ?? persona}
+                    </span>
+                  )}
+                </summary>
+                <div className={css.stage}>
+                  <strong>
+                    {d.start_date} 至 {d.end_date}
+                  </strong>
+                  <span>
+                    已确认岗位{" "}
+                    {
+                      Object.keys(roles).filter((k) => d.confirmations[k])
+                        .length
+                    }{" "}
+                    / {Object.keys(roles).length}
+                  </span>
+                </div>
                 <p>数据授权：{d.data_permission}</p>
                 <p>
                   原流程：{d.baseline_tool}。验收标准：{d.success_criteria}
@@ -342,11 +398,17 @@ export function PilotPanel({
                           : "演练确认"
                         : "待确认"}
                       {d.role_tasks?.[k] && <p>{d.role_tasks[k]}</p>}
-                      {t.metrics[k].paired > 0 && <p>{units[k]}较原流程变化{" "}
-                        {t.metrics[k].deltas.map(value => value > 0 ? "+" + value : value).join("、")}</p>}
-                      办理 {t.metrics[k].observations} 次，含对照 {t.metrics[k].paired} 次
-                      ，失败 {t.metrics[k].failed}，放弃{" "}
-                      {t.metrics[k].abandoned}，维护{" "}
+                      {t.metrics[k].paired > 0 && (
+                        <p>
+                          {units[k]}较原流程变化{" "}
+                          {t.metrics[k].deltas
+                            .map((value) => (value > 0 ? "+" + value : value))
+                            .join("、")}
+                        </p>
+                      )}
+                      办理 {t.metrics[k].observations} 次，含对照{" "}
+                      {t.metrics[k].paired} 次 ，失败 {t.metrics[k].failed}
+                      ，放弃 {t.metrics[k].abandoned}，维护{" "}
                       {t.metrics[k].maintenance_minutes} 分钟
                     </li>
                   ))}
@@ -391,7 +453,14 @@ export function PilotPanel({
                               → {obs.result ?? "未测"} · 维护{" "}
                               {obs.maintenance_minutes} 分钟
                             </p>
-                            <p>旧流程／本次耗时 {obs.baseline_minutes ?? "未知"}／{obs.assisted_minutes ?? "未知"} 分钟 · 漏项 {obs.missed_items ?? "未知"} · 返工 {obs.rework_count ?? "未知"} · 人工核查 {obs.human_checks ?? "未知"} · 实际成本 {obs.actual_cost_fen ?? "未知"} 分</p>
+                            <p>
+                              旧流程／本次耗时 {obs.baseline_minutes ?? "未知"}
+                              ／{obs.assisted_minutes ?? "未知"} 分钟 · 漏项{" "}
+                              {obs.missed_items ?? "未知"} · 返工{" "}
+                              {obs.rework_count ?? "未知"} · 人工核查{" "}
+                              {obs.human_checks ?? "未知"} · 实际成本{" "}
+                              {obs.actual_cost_fen ?? "未知"} 分
+                            </p>
                             <p>{obs.note}</p>
                           </li>
                         );
@@ -455,7 +524,19 @@ export function PilotPanel({
                           kind: "number",
                           min: 0,
                         },
-                        ...Object.entries({baseline_minutes:"旧流程实测分钟",assisted_minutes:"本次实测分钟",missed_items:"漏项数",rework_count:"返工次数",human_checks:"人工查证次数",actual_cost_fen:"实际成本（人民币分）"}).map(([key,label])=>({key,label,kind:"number" as const,min:0})),
+                        ...Object.entries({
+                          baseline_minutes: "旧流程实测分钟",
+                          assisted_minutes: "本次实测分钟",
+                          missed_items: "漏项数",
+                          rework_count: "返工次数",
+                          human_checks: "人工查证次数",
+                          actual_cost_fen: "实际成本（人民币分）",
+                        }).map(([key, label]) => ({
+                          key,
+                          label,
+                          kind: "number" as const,
+                          min: 0,
+                        })),
                         text("note", "任务证据、人工修订与例外"),
                       ]}
                       submit="保存我的结果"
@@ -470,7 +551,19 @@ export function PilotPanel({
                             baseline: f.baseline ? Number(f.baseline) : null,
                             result: f.result ? Number(f.result) : null,
                             maintenance_minutes: Number(f.maintenance),
-                            ...Object.fromEntries(["baseline_minutes","assisted_minutes","missed_items","rework_count","human_checks","actual_cost_fen"].map(key=>[key,f[key] ? Number(f[key]) : null])),
+                            ...Object.fromEntries(
+                              [
+                                "baseline_minutes",
+                                "assisted_minutes",
+                                "missed_items",
+                                "rework_count",
+                                "human_checks",
+                                "actual_cost_fen",
+                              ].map((key) => [
+                                key,
+                                f[key] ? Number(f[key]) : null,
+                              ]),
+                            ),
                             note: f.note,
                           },
                           "岗位结果已保存。",
@@ -479,22 +572,71 @@ export function PilotPanel({
                     />
                   </details>
                 )}
-                {d.environment === "rehearsal" && (mine || manager) && <PilotPairs
-                  key={JSON.stringify([userId,t.id,t.revision])} path={base+"/"+t.id} token={token}
-                  active={d.status==="active"} editable={editable} manager={manager}
-                  confirmed={mine && d.confirmations[persona]?.attestation === "rehearsal"}
-                  projects={d.cases.map(c=>[c.opportunity_id,projects.find(p=>p.id===c.opportunity_id)?.title??cases[c.kind]])}
-                  onExpired={onExpired} onForbidden={onForbidden}/>}
-                {(mine || manager) && <PilotCosts key={JSON.stringify([token,t.id,t.revision])}
-                  path={base+"/"+t.id} revision={t.revision} token={token} start={d.start_date}
-                  projects={d.cases.map(c=>[c.opportunity_id,projects.find(p=>p.id===c.opportunity_id)?.title??cases[c.kind]])}
-                  busy={busy} editable={mine && editable && !!d.confirmations[persona]}
-                  submit={body=>post("/"+t.id+"/worklogs",body,"已保存工时，请复算当前版。")}
-                  onExpired={onExpired} onForbidden={onForbidden}/>}
-                <PilotOptions token={token} projects={projects.filter(p=>d.cases.some(c=>c.opportunity_id===p.id))} revision={t.revision}
-                  active={d.status==="active"} mine={mine} manager={manager&&d.status!=="closed"} busy={busy}
-                  comparisons={d.option_comparisons??[]} metrics={d.option_metrics??[]} decisions={d.option_decisions??[]}
-                  post={(op,body,msg)=>post("/"+t.id+"/"+op,body,msg)} onExpired={onExpired} onForbidden={onForbidden}/>
+                {d.environment === "rehearsal" && (mine || manager) && (
+                  <PilotPairs
+                    key={JSON.stringify([userId, t.id, t.revision])}
+                    path={base + "/" + t.id}
+                    token={token}
+                    active={d.status === "active"}
+                    editable={editable}
+                    manager={manager}
+                    confirmed={
+                      mine &&
+                      d.confirmations[persona]?.attestation === "rehearsal"
+                    }
+                    projects={d.cases.map((c) => [
+                      c.opportunity_id,
+                      projects.find((p) => p.id === c.opportunity_id)?.title ??
+                        cases[c.kind],
+                    ])}
+                    onExpired={onExpired}
+                    onForbidden={onForbidden}
+                  />
+                )}
+                {(mine || manager) && (
+                  <PilotCosts
+                    key={JSON.stringify([token, t.id, t.revision])}
+                    path={base + "/" + t.id}
+                    revision={t.revision}
+                    token={token}
+                    start={d.start_date}
+                    projects={d.cases.map((c) => [
+                      c.opportunity_id,
+                      projects.find((p) => p.id === c.opportunity_id)?.title ??
+                        cases[c.kind],
+                    ])}
+                    busy={busy}
+                    editable={mine && editable && !!d.confirmations[persona]}
+                    submit={(body) =>
+                      post(
+                        "/" + t.id + "/worklogs",
+                        body,
+                        "已保存工时，请复算当前版。",
+                      )
+                    }
+                    onExpired={onExpired}
+                    onForbidden={onForbidden}
+                  />
+                )}
+                <PilotOptions
+                  token={token}
+                  projects={projects.filter((p) =>
+                    d.cases.some((c) => c.opportunity_id === p.id),
+                  )}
+                  revision={t.revision}
+                  active={d.status === "active"}
+                  mine={mine}
+                  manager={manager && d.status !== "closed"}
+                  busy={busy}
+                  comparisons={d.option_comparisons ?? []}
+                  metrics={d.option_metrics ?? []}
+                  decisions={d.option_decisions ?? []}
+                  post={(op, body, msg) =>
+                    post("/" + t.id + "/" + op, body, msg)
+                  }
+                  onExpired={onExpired}
+                  onForbidden={onForbidden}
+                />
                 {d.capacity && <PilotCapacity data={d.capacity} />}
                 {d.decisions.map((decision, i) => (
                   <p key={i}>
@@ -512,10 +654,17 @@ export function PilotPanel({
                         }[decision.quality.status] ?? decision.quality.status)}
                   </p>
                 ))}
-                {manager && <ReleaseReview
-                  key={JSON.stringify([userId,t.id,t.revision])} path={base+"/"+t.id} token={token}
-                  rehearsal={d.environment==="rehearsal"} stopped={snapshot.scheduling_stopped}
-                  onExpired={onExpired} onForbidden={onForbidden}/>}
+                {manager && (
+                  <ReleaseReview
+                    key={JSON.stringify([userId, t.id, t.revision])}
+                    path={base + "/" + t.id}
+                    token={token}
+                    rehearsal={d.environment === "rehearsal"}
+                    stopped={snapshot.scheduling_stopped}
+                    onExpired={onExpired}
+                    onForbidden={onForbidden}
+                  />
+                )}
                 {manager && editable && (
                   <details>
                     <summary>记录负责人决定</summary>
@@ -537,13 +686,13 @@ export function PilotPanel({
                     />
                   </details>
                 )}
-              </article>
+              </details>
             );
           })
         )}
-      </Panel>
+      </AdminPanel>
       {manager && snapshot && (
-        <Panel title="工作区归档与退出">
+        <AdminPanel part="exit" title="工作区归档与退出">
           <button
             className={secondaryClass}
             disabled={busy}
@@ -564,7 +713,7 @@ export function PilotPanel({
                 )?.name ?? "已登记成员"}
                 。
               </p>
-              <details>
+              <details data-consequence>
                 <summary>单独审阅擦除清单</summary>
                 <p>先下载退出后的最新归档。审批记录保留范围和责任人。</p>
                 {snapshot.erasure_review && (
@@ -612,7 +761,7 @@ export function PilotPanel({
               </details>
             </>
           ) : (
-            <details>
+            <details data-consequence>
               <summary>停止本空间后续调度</summary>
               <p>已保存资料仍可查阅。进行中的外部动作会交给指定成员对账。</p>
               <ProjectForm
@@ -637,11 +786,11 @@ export function PilotPanel({
               />
             </details>
           )}
-        </Panel>
+        </AdminPanel>
       )}
       {space.role === "editor" &&
         snapshot?.erasure_review?.data.status === "proposed" && (
-          <Panel title="独立复核擦除清单">
+          <AdminPanel part="erase" title="独立复核擦除清单">
             <p>{snapshot.erasure_review.data.reason}</p>
             {impact}
             <p className="break-all">
@@ -665,7 +814,7 @@ export function PilotPanel({
                 )
               }
             />
-          </Panel>
+          </AdminPanel>
         )}
     </div>
   );

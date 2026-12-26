@@ -128,3 +128,17 @@ it("只显示已提供的目的地，按键切换，回车选择", () => {
   expect(dialog.open).toBe(false);
   expect(workbenchMatch("SLA 核对", "ＳＬＡ　核")).toBe(true);
 });
+
+it("moves from search to the queue and back without opening a record on focus", () => {
+  const open = queue();
+  const input = screen.getByLabelText("搜索队列");
+  const rows = Array.from(document.querySelectorAll(".cu-record-link"));
+  input.focus();
+  fireEvent.keyDown(input, { key: "ArrowDown" });
+  expect(rows[0]).toHaveFocus();
+  fireEvent.keyDown(rows[0], { key: "End" });
+  expect(rows.at(-1)).toHaveFocus();
+  fireEvent.keyDown(rows.at(-1)!, { key: "Escape" });
+  expect(input).toHaveFocus();
+  expect(open).not.toHaveBeenCalled();
+});

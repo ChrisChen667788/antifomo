@@ -214,3 +214,21 @@ def test_team_cors_preflight_only_for_migrated_target(setup):
     assert client.options("/api/tasks", headers=h).status_code == 403
     assert client.options("/api/commercial/auth/login", headers={**h, "origin": "http://untrusted.example"}).status_code == 400
     assert client.post("/api/task-envelopes", json={}).status_code == 401
+
+
+def test_member_names_follow_directory_and_space_visibility(setup):
+    client, _, ids = setup
+    owner, guest = headers(login(client, "alice")), headers(login(client, "bob"))
+    url = f'/api/commercial/spaces/{ids["A"]}/members'
+    target = url + "/" + str(ids["bob"])
+    first = client.get(url, headers=owner)
+    assert "no-store" in first.headers["cache-control"]
+    assert "Bob" not in first.text
+    for role in ("viewer", "reviewer", "editor", "viewer"):
+        assert client.put(target, headers=owner, json={"role": role}).is_success
+        assert client.get(url, headers=guest).status_code == 403
+        data = client.get(url, headers=owner).json()["members"]
+        row = next(m for m in data if m["user_id"] == str(ids["bob"]))
+        assert row.get("name") == ("Bob" if role != "viewer" else None)
+    assert client.delete(target, headers=owner).is_success
+    assert str(ids["bob"]) not in client.get(url, headers=owner).text

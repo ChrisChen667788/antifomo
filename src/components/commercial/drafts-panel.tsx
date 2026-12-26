@@ -1,11 +1,13 @@
 "use client";
+import asset from "./asset-workspace.module.css";
+import { CommercialIcon } from "./icons";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { CommercialApi, CommercialDraft, CommercialReview, CommercialSpace, ReviewDecisionInput, ReviewPurpose } from "@/lib/api/commercial";
 import type { ExperienceReview } from "@/lib/api/commercial-memory";
 import { displayClock } from "./skill-guidance";
 import { MemorySources } from "./memory-sources";
 import { AuthBoundary, useCommercialAction, useIdempotency } from "./use-commercial-action";
-import { useWorkspaceUnsaved } from "./workspace-navigation";
+import { useWorkspaceNavigation, useWorkspaceUnsaved } from "./workspace-navigation";
 import { buttonClass, canEdit, canReview, Field, fieldClass, Notice, Panel, secondaryClass } from "./ui";
 
 const purposes: Record<ReviewPurpose, string> = { internal: "内部使用", customer_facing: "对客材料审阅", experience_promotion: "经验入库审阅" };
@@ -36,6 +38,7 @@ function matchesExperience(data: ExperienceReview, review: CommercialReview, dra
 export function DraftsPanel({ api, token, space, onExpired, onForbidden }: { api: CommercialApi; token: string; space: CommercialSpace } & AuthBoundary) {
   const [drafts, setDrafts] = useState<CommercialDraft[]>([]);
   const [reviews, setReviews] = useState<CommercialReview[]>([]);
+  const [filter, setFilter] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -53,23 +56,81 @@ export function DraftsPanel({ api, token, space, onExpired, onForbidden }: { api
   const current = drafts.find((item) => item.id === selected);
   function replaceDraft(draft: CommercialDraft) { setDrafts((old) => [draft, ...old.filter((item) => item.id !== draft.id)]); setSelected(draft.id); setCreating(false); }
   function replaceReview(review: CommercialReview) { setReviews((old) => [review, ...old.filter((item) => item.id !== review.id)]); }
-  return <div className="space-y-5">
-    <Panel title="草稿与审阅" description="先保留事实、假设和未知项。审阅绑定具体版本与用途；接受审阅不会自动发送材料或授权外部操作。">
-      <div className="flex flex-wrap gap-2"><button className={secondaryClass} disabled={action.busy} onClick={() => void refresh()}>刷新草稿与审阅</button>{canEdit(space.role) && <button className={buttonClass} onClick={() => { setCreating(true); setSelected(null); }}>新建草稿</button>}</div>
+  const needle = filter.trim().toLowerCase();
+  const visible = drafts.filter(item => [item.title, kinds[item.kind] ?? item.kind].some(value => value.toLowerCase().includes(needle)));
+  const pending = reviews.filter(review => review.status === "open");
+  const queue = useRef<HTMLDivElement>(null);
+  const files = useRef<HTMLElement>(null);
+  const editor = useRef<HTMLDivElement>(null);
+  const navigation = useWorkspaceNavigation();
+  function jump(target: HTMLElement | null | undefined) {
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView?.({block:"start"});
+  }
+  function openDraft(id:string|null) {
+    if ((creating || current) && selected !== id && !navigation.canLeave()) return;
+    setCreating(!id);
+    setSelected(id);
+    requestAnimationFrame(()=>jump(editor.current));
+  }
+  function returnToList() {
+    jump(files.current?.querySelector<HTMLButtonElement>("li button[aria-pressed=true]") ?? files.current);
+  }
+  return <div className={asset.drafts}>
+    <section ref={files} tabIndex={-1} aria-label="草稿列表" className={asset.draftSection}>
+      <div className={asset.toolbar}>
+        <h2 className={asset.caption}>
+          <CommercialIcon name="review" size={18} />草稿列表
+          {loaded && <span>{drafts.length} 份</span>}
+        </h2>
+        <div className="flex flex-wrap gap-2">
+          <button className={secondaryClass} disabled={action.busy} onClick={() => void refresh()}>刷新草稿与审阅</button>
+          {canEdit(space.role) && <button className={buttonClass} onClick={() => openDraft(null)}>新建草稿</button>}
+        </div>
+      </div>
+      <p className={asset.count}>分别记录事实、假设和待补材料。审阅仅对指定版本和用途生效，不会自动发送材料或授权外部操作。</p>
       <Notice error={action.error} message={action.message} />
-      {loaded && !drafts.length && <p className="py-6 text-sm text-slate-500">这个空间还没有草稿。可先整理一个业务问题和待验证事项。</p>}
-      <ul className="mt-4 grid gap-2 md:grid-cols-2">{drafts.map((draft) => <li key={draft.id}><button className={`w-full rounded-xl border p-4 text-left ${selected === draft.id ? "border-teal-500 bg-teal-50" : "border-slate-200 hover:bg-slate-50"}`} onClick={() => { setCreating(false); setSelected(draft.id); }}><span className="block font-medium text-slate-900">{draft.title}</span><span className="mt-1 block text-xs text-slate-500">{kinds[draft.kind] ?? draft.kind} · 第 {draft.revision} 版 · 草稿</span></button></li>)}</ul>
-    </Panel>
+      {loaded && !drafts.length && <p className={asset.empty}>这个空间还没有草稿。可先整理一个业务问题和待验证事项。</p>}
+      {loaded && (drafts.length > 1 || filter || reviews.length > 0) && (
+        <div className={asset.toolbar}>
+          {(drafts.length>1 || filter) && <div className={asset.search}>
+            <CommercialIcon name="search" size={17} />
+            <input className={fieldClass} type="search" aria-label="筛选已载入的草稿" placeholder="按标题或类型筛选草稿"
+              value={filter} onChange={event => setFilter(event.target.value)} />
+          </div>}
+          {needle && <button className={secondaryClass} onClick={() => setFilter("")}>清除筛选</button>}
+          {reviews.length > 0 && <button className={secondaryClass} onClick={() => jump(queue.current)}>前往审阅队列</button>}
+        </div>
+      )}
+      {needle && <p role="status" className={asset.count}>{visible.length ? "匹配 " + visible.length + " 份草稿" : "没有匹配的草稿。"} · 审阅队列不受筛选影响</p>}
+      <ul className={asset.files}>{visible.map((draft) => <li key={draft.id}>
+        <button type="button" aria-pressed={selected === draft.id} onClick={() => openDraft(draft.id)}>
+          <span>{draft.title}</span>
+          <span>{kinds[draft.kind] ?? draft.kind} · 第 {draft.revision} 版 · 草稿</span>
+          <CommercialIcon name="chevron" size={16}/>
+        </button>
+      </li>)}</ul>
+    </section>
+    {(creating || current) && <div className={asset.anchor} tabIndex={-1} ref={editor}>
+      <button type="button" className={asset.back} onClick={returnToList}>↑ 返回草稿列表</button>
     {creating && <DraftEditor key="new" api={api} token={token} space={space} onExpired={onExpired} onForbidden={onForbidden} onSaved={replaceDraft} onReview={replaceReview} onReload={refresh} />}
     {current && !creating && isManifest(current) && <Panel title={current.title}>
       <p className="text-sm">此条经验绑定原始版本。请到审阅队列按本人权限核对正文及出处。</p>
       <a className="text-sm text-indigo-700 underline" href={`#experience-${current.id}`}>定位经验审阅</a>
     </Panel>}
     {current && !creating && !isManifest(current) && <DraftEditor key={`${current.id}:${current.revision}`} draft={current} api={api} token={token} space={space} onExpired={onExpired} onForbidden={onForbidden} onSaved={(value) => { replaceDraft(value); setReviews((old) => old.map((review) => review.draft_id === value.id && review.draft_revision !== value.revision ? { ...review, status: "stale", effective: false } : review)); }} onReview={replaceReview} onReload={refresh} />}
-    <Panel title="审阅队列" description="版本发生变化时，旧审阅会失效。审阅人应阅读相应草稿，并说明接受、退回或拒绝的理由。">
+    </div>}
+    <div ref={queue} tabIndex={-1} className={asset.queue}>
+      <div className={asset.toolbar}>
+        <h2 className={asset.caption}><CommercialIcon name="quality" size={18} />审阅队列</h2>
+        <button type="button" className={asset.back} onClick={returnToList}>↑ 草稿列表</button>
+        {pending.length>0 && <button type="button" className={asset.back} onClick={()=>jump(queue.current?.querySelector<HTMLElement>("article[data-pending=true]"))}>定位首条待审阅</button>}
+        {loaded && <span className={asset.reviewCounts}>未关闭 {pending.length} · 全部 {reviews.length}</span>}
+      </div>
+      <p className={asset.count}>版本发生变化时，旧审阅会失效。请先阅读对应版本，再填写接受、退回或拒绝的理由。</p>
       {loaded && !reviews.length && <p className="text-sm text-slate-500">暂无审阅请求。</p>}
       <div className="space-y-4">{reviews.map((review) => <ReviewCard key={JSON.stringify([token, space.space_id, space.role, review.id, review.status, review.content_digest])} review={review} draft={drafts.find((draft) => draft.id === review.draft_id)} api={api} token={token} space={space} onExpired={onExpired} onForbidden={onForbidden} onDecided={replaceReview} />)}</div>
-    </Panel>
+    </div>
   </div>;
 }
 
@@ -181,7 +242,7 @@ function ReviewCard({ review, draft, api, token, space, onExpired, onForbidden, 
     if (result) onDecided(result.value);
     else if (manifest) setExperience(null);
   }
-  return <article id={manifest ? `experience-${review.draft_id}` : undefined} className="rounded-xl border border-slate-200 p-4">
+  return <article tabIndex={-1} data-pending={review.status==="open"} id={manifest ? `experience-${review.draft_id}` : undefined} className={asset.review}>
     <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold text-slate-900">{review.title}</h3><span className={`rounded-full px-3 py-1 text-xs ${stale ? "bg-amber-100 text-amber-800" : review.effective ? "bg-teal-100 text-teal-800" : "bg-slate-100 text-slate-700"}`}>{stale ? "已失效 · 需要新版本审阅" : review.effective ? "当前版本已接受" : decisions[review.decision] ?? review.status}</span></div>
     <p className="mt-2 text-sm text-slate-600">{purposes[review.purpose]} · 第 {review.draft_revision} 版 · {review.effective && !stale ? "在该用途下有效" : "尚无有效接受结论"}</p>
     {review.reason && <p className="mt-2 whitespace-pre-wrap text-sm">处理理由：{review.reason}</p>}
@@ -206,6 +267,6 @@ function ReviewCard({ review, draft, api, token, space, onExpired, onForbidden, 
     {!current && !stale && <p className="mt-2 text-sm text-amber-700">当前列表未包含对应版本，请刷新或打开草稿核对；此处暂不可处理。</p>}
     <p className="mt-3 text-xs text-slate-500">仅记录内容审阅，不授权对外发送、报价、投标或其他外部动作。</p>
     <Notice error={action.error} />
-    {canReview(space.role) && review.status === "open" && !stale && <div className="mt-3 space-y-3"><Field label={`审阅理由：${review.title}`}><textarea rows={2} maxLength={2000} className={fieldClass} value={reason} onChange={(e) => setReason(e.target.value)} /></Field><p className="text-xs text-slate-500">先展开阅读内容，并填写理由。</p><div className="flex flex-wrap gap-2"><button className={buttonClass} disabled={!enabled || experience?.can_accept === false} onClick={() => void decide("approved")}>接受</button><button className={secondaryClass} disabled={!enabled} onClick={() => void decide("changes_requested")}>退回修改</button><button className={secondaryClass} disabled={!enabled} onClick={() => void decide("rejected")}>拒绝</button></div></div>}
+    {canReview(space.role) && review.status === "open" && !stale && <div className="mt-3 space-y-3"><Field label={`审阅理由：${review.title}`}><textarea rows={2} maxLength={2000} className={fieldClass} value={reason} onChange={(e) => setReason(e.target.value)} /></Field><p className="text-xs text-slate-500" aria-live="polite">{!contentReady?"先展开阅读内容，并填写理由。": !reason.trim()?"请填写本次审阅理由。":"操作将绑定当前版本与审阅用途。"}</p><div className="flex flex-wrap gap-2"><button className={buttonClass} disabled={!enabled || experience?.can_accept === false} onClick={() => void decide("approved")}>接受</button><button className={secondaryClass} disabled={!enabled} onClick={() => void decide("changes_requested")}>退回修改</button><button className={secondaryClass} disabled={!enabled} onClick={() => void decide("rejected")}>拒绝</button></div></div>}
   </article>;
 }

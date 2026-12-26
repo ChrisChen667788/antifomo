@@ -2,6 +2,8 @@
 
 import type { ReactNode } from "react";
 import { useAppPreferences } from "@/components/settings/app-preferences-provider";
+import { classicLabels } from "./classic-labels";
+import css from "./classic.module.css";
 
 interface PageShellProps {
   title: string;
@@ -11,26 +13,25 @@ interface PageShellProps {
   children: ReactNode;
 }
 
-export function PageShell({
-  title,
-  description,
-  titleKey,
-  descriptionKey,
-  children,
-}: PageShellProps) {
-  const { t } = useAppPreferences();
+export function PageShell({ title, description, titleKey, descriptionKey, children }: PageShellProps) {
+  const { t, preferences } = useAppPreferences();
+  const labels = classicLabels(preferences.language);
+  const heading = titleKey === "page.feed.title" ? labels.feed : titleKey ? t(titleKey, title) : title;
+  const hint =
+    descriptionKey === "page.feed.description"
+      ? labels.feedHint
+      : descriptionKey
+        ? t(descriptionKey, description)
+        : description;
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 pb-8 pt-6 md:px-8 md:pb-12 md:pt-8">
-      <header className="af-fade-up mb-7 md:mb-9">
-        <p className="af-kicker mb-2">{t("page.kicker", "Anti-fomo Experience")}</p>
-        <h1 className="af-headline">{titleKey ? t(titleKey, title) : title}</h1>
-        {description ? (
-          <p className="af-subtext mt-2 max-w-3xl">
-            {descriptionKey ? t(descriptionKey, description) : description}
-          </p>
-        ) : null}
-      </header>
-      <div className="af-fade-up min-w-0">{children}</div>
-    </section>
+    <main className={css.page} id="classic-main" tabIndex={-1}>
+      <div className={css.canvas}>
+        <header className={css.heading}>
+          <h1>{heading}</h1>
+          {hint ? <p>{hint}</p> : null}
+        </header>
+        {children}
+      </div>
+    </main>
   );
 }

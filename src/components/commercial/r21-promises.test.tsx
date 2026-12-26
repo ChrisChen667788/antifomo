@@ -164,3 +164,161 @@ it("keeps the current service owner and charged minutes visible until shift acce
   });
   expect(command().owner_id).toBeUndefined();
 });
+
+it("keeps a pending review note while navigating between actions and the quote", async () => {
+  request.mockResolvedValueOnce(base);
+  render(<PromisesPanel {...props} />);
+  const jump = await screen.findByText("Go to actions");
+  const note = screen.getByLabelText("Decision note or receipt reference");
+  fireEvent.click(jump);
+  expect(note.closest("article")).toHaveFocus();
+  fireEvent.change(note, { target: { value: "Check the milestones" } });
+  fireEvent.click(screen.getByText("Back to review"));
+  expect(jump).toHaveFocus();
+  expect(note).toHaveValue("Check the milestones");
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+it("keeps returned reviews in view and jumps past the quote without altering review permissions", async () => {
+  request.mockResolvedValueOnce({
+    ...base,
+    roles: ["delivery"],
+    state: "blocked",
+    members: [{ id: "reviewer", name: "Team A" }],
+    reviews: {
+      finance: {
+        actor: "reviewer",
+        decision: "approve",
+        revision: 1,
+        note: "Pricing established",
+      },
+      legal: {
+        actor: "reviewer",
+        decision: "return",
+        revision: 2,
+        note: "Specify warranty period",
+      },
+    },
+  });
+  render(<PromisesPanel {...props} />);
+  const jump = await screen.findByRole("button", {
+    name: /Legal · Returned.*Delivery · Pending/,
+  });
+  fireEvent.click(jump);
+  expect(screen.getByText("Department reviews")).toHaveFocus();
+  expect(screen.getByText(/Specify warranty period/)).toBeVisible();
+  fireEvent.click(screen.getByText("Approval notes · 1"));
+  expect(screen.getByText(/Pricing established/)).toBeVisible();
+  expect(screen.getByText("Delivery · Approve")).toBeDisabled();
+  expect(screen.queryByText("Legal · Approve")).toBeNull();
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+it("collapses the source checklist and returns keyboard focus without clearing the decision", async () => {
+  request.mockResolvedValueOnce(base);
+  render(<PromisesPanel {...props} />);
+  const title = await screen.findByText("Review payment, scope and acceptance");
+  const field = screen.getByLabelText("Decision note or receipt reference");
+  fireEvent.change(field, { target: { value: "Verify pricing" } });
+  fireEvent.click(title);
+  expect(title.closest("details")).toHaveAttribute("open");
+  fireEvent.click(screen.getByText("Collapse and return to checklist"));
+  expect(title.closest("details")).not.toHaveAttribute("open");
+  expect(title).toHaveFocus();
+  expect(field).toHaveValue("Verify pricing");
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+it("moves within an unsaved revision and requires explicit discard before returning to the revision button", async () => {
+  request.mockResolvedValueOnce(base);
+  render(<PromisesPanel {...props} />);
+  fireEvent.click(await screen.findByText("Revise terms"));
+  await waitFor(() =>
+    expect(screen.getByLabelText("Evidence passage")).toHaveFocus(),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Acceptance" }));
+  const field = screen.getByLabelText("Acceptance criteria and proof");
+  expect(field).toHaveFocus();
+  fireEvent.change(field, { target: { value: "Revised proof" } });
+  fireEvent.click(screen.getByRole("button", { name: "Back to quotation" }));
+  expect(screen.getByLabelText("Exact quotation")).toHaveFocus();
+  fireEvent.click(screen.getByRole("button", { name: "Pricing" }));
+  expect(screen.getByLabelText("Quote reference / edition")).toHaveFocus();
+  const discard = vi
+    .spyOn(window, "confirm")
+    .mockReturnValueOnce(false)
+    .mockReturnValueOnce(true);
+  try {
+    fireEvent.click(screen.getByText("Cancel revision"));
+    expect(field).toHaveValue("Revised proof");
+    fireEvent.click(screen.getByText("Cancel revision"));
+    await waitFor(() => expect(screen.getByText("Revise terms")).toHaveFocus());
+    expect(discard).toHaveBeenCalledTimes(2);
+    expect(request).toHaveBeenCalledTimes(1);
+  } finally {
+    discard.mockRestore();
+  }
+});
+
+it.each([false, true])(
+  "keeps short signed notes inline and folds verbose reviews (long=%s)",
+  async (long) => {
+    const reviews = Object.fromEntries(
+      ["finance", "legal", "delivery"].map((role) => [
+        role,
+        {
+          decision: "approve",
+          actor: "reviewer",
+          revision: 3,
+          note: role + (long ? " milestone".repeat(6) : " approved"),
+        },
+      ]),
+    );
+    request.mockResolvedValueOnce({ ...base, reviews });
+    render(<PromisesPanel {...props} />);
+    const review = await screen.findByText(/legal (approved|milestone)/);
+    if (long) {
+      expect(review).not.toBeVisible();
+      fireEvent.click(screen.getByText("Approval notes · 3"));
+    } else {
+      expect(screen.queryByText(/Approval notes/)).toBeNull();
+    }
+    expect(review).toBeVisible();
+  },
+);
+
+it("keeps the exact currency and amount and labels each review without relying on color", async () => {
+  request.mockResolvedValueOnce({
+    ...base,
+    proposal: { ...proposal, amount: "9007199254740993.07" },
+  });
+  render(<PromisesPanel {...props} />);
+  const price = (
+    await screen.findByText("9007199254740993.07", { selector: "dd b" })
+  ).closest("dd");
+  expect(price?.textContent).toBe("SGD 9007199254740993.07");
+  expect(
+    document.querySelectorAll('[data-department] p svg[aria-hidden="true"]'),
+  ).toHaveLength(3);
+});
+
+it("does not confuse an expired authorisation with a valid handoff or payment", async () => {
+  request.mockResolvedValueOnce({
+    ...base,
+    state: "stale",
+    usable: false,
+    handoff: { status: "accepted", owner: "previous" },
+    paid: true,
+    signed: false,
+    receipts: { pay: { revision: 1, actor: "finance", note: "recorded" } },
+  });
+  render(<PromisesPanel {...props} />);
+  const facts = await screen.findByRole("list", {
+    name: "Commitments and receipts",
+  });
+  expect(
+    Array.from(facts.querySelectorAll("li"), (el) => el.dataset.receipt),
+  ).toEqual(["warning", "done", "open", "done"]);
+  expect(facts).toHaveTextContent("Recheck");
+  expect(facts).toHaveTextContent("Signature Not recorded");
+});

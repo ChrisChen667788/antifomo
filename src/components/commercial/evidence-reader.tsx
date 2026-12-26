@@ -11,6 +11,7 @@ import {
   type AuthBoundary,
 } from "./use-commercial-action";
 
+import { EvidenceFind } from "./evidence-find";
 import styles from "./evidence-reader.module.css";
 
 type Location = {
@@ -364,15 +365,8 @@ export function EvidencePassage({
                   </blockquote>
                 </details>
               )}
-              {active.parts.map((s, i) => (
-                <div key={s.id} className={styles.text + " my-4"}>
-                  <small>
-                    {s.page ? "第 " + s.page + " 页" : "第 " + (i + 1) + " 段"}
-                    {s.id === anchor?.id ? " · 引用位置" : ""}
-                  </small>
-                  <p className="whitespace-pre-wrap break-words">{s.text}</p>
-                </div>
-              ))}
+              <EvidenceFind key={active.id} parts={active.parts}
+                reference={active.id === pin.id ? anchor?.id : undefined} />
             </>
           ) : (
             <p role="status">

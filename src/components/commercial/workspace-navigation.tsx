@@ -138,6 +138,16 @@ function routeFromUrl(space: string) {
 function fresh(route: WorkspaceRoute): Entry {
   return { route, values: new Map(), scroll: 0 };
 }
+// List presentation is local to the authenticated workspace. Never retain a
+// document, an open drawer, a remote cursor or a form through this channel.
+const listFields: ReadonlyMap<string, string[]> = new Map([
+  ["today", ["work-queue-filters", "work-queue-page", "queue-phrase", "queue-more-filters"]],
+  ["business", ["records-query", "records-stage", "records-view", "records-sort", "customers-query", "customers-type"]],
+  ["collaboration", ["team-search", "team-mine"]],
+  ["intelligence", ["radar-kind", "radar-filter"]],
+  ["service", ["service-filter"]],
+  ["evidence", ["directory-filter"]],
+]);
 const defaultEntry = fresh(home);
 class Navigation {
   entry = defaultEntry;
@@ -146,6 +156,7 @@ class Navigation {
   private epoch = "";
   private index = 0;
   private entries: Entry[] = [];
+  private listMemory = new Map<string, unknown>();
   private listeners = new Set<() => void>();
   readonly dirty = new Set<symbol>();
   subscribe = (fn: () => void) => {
@@ -200,6 +211,7 @@ class Navigation {
     this.space = space;
     this.modern = modern;
     this.dirty.clear();
+    this.listMemory.clear();
     this.epoch = crypto.randomUUID();
     this.index = 0;
     this.repairPop = false;
@@ -210,10 +222,14 @@ class Navigation {
   }
   private capture() {
     this.entry.scroll = window.scrollY;
+    for (const name of listFields.get(this.entry.route.tab) ?? []) {
+      if (this.entry.values.has(name)) this.listMemory.set(name, this.entry.values.get(name));
+      else this.listMemory.delete(name);
+    }
     const key = document.activeElement?.closest<HTMLElement>(
       "[data-return-focus]",
     )?.dataset.returnFocus;
-    if (key) this.entry.focus = key;
+    this.entry.focus = key;
   }
   private restore(entry: Entry) {
     if (typeof requestAnimationFrame === "undefined") return;
@@ -260,6 +276,13 @@ class Navigation {
       for (const name of ["radar-section", "radar-kind", "radar-filter"]) {
         if (this.entry.values.has(name))
           entry.values.set(name, this.entry.values.get(name));
+      }
+    }
+    // Back/Forward still use their exact Entry. A fresh navigation inherits
+    // just the latest filters. Never narrow a direct link to a different notice.
+    if (!(next.tab === "intelligence" && (next.signalId || next.radarWorkId))) {
+      for (const name of listFields.get(next.tab) ?? []) {
+        if (this.listMemory.has(name)) entry.values.set(name, this.listMemory.get(name));
       }
     }
     this.entries[this.index] = entry;

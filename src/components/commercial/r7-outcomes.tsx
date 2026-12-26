@@ -1,5 +1,7 @@
 "use client";
-import { useEffect, useState } from "react";
+import { AdminEmpty } from "./admin-sections";
+import css from "./admin-sections.module.css";
+import { useEffect, useRef, useState } from "react";
 import {
   commercialRequest,
   commercialResponse,
@@ -137,14 +139,23 @@ export function R7Outcomes({ token, space, onOpen, ...auth }: Props) {
   const pageSize = report?.limit || 25;
   const observationId = (row: Row) =>
     [row.pilot_id, row.opportunity_id, row.role].join("-");
+  const jump = useRef(false);
+  const detail = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (error || invalid) jump.current = false;
+    if (report && jump.current) {
+      jump.current = false;
+      detail.current?.focus();
+    }
+  }, [report, error, invalid]);
   function drill(role: string, group: Cohort) {
+    if (role === detailRole && cohort === group && offset === 0)
+      detail.current?.focus();
+    else jump.current = true;
     setDetailRole(role);
     setCohort(group);
     setOffset(0);
     setSelected("");
-    requestAnimationFrame(() =>
-      document.getElementById("cu-observation-detail")?.focus(),
-    );
   }
   function clearFilters() {
     setDetailRole("");
@@ -293,7 +304,7 @@ export function R7Outcomes({ token, space, onOpen, ...auth }: Props) {
       {report && (
         <>
           {candidate ? (
-            <div className="cu-report-scope">
+            <div className={"cu-report-scope " + css.stage}>
               <strong>
                 {minutes(report.summary.median_saved_minutes)}
                 {report.summary.pairs > 0 && "（中位数）"}
@@ -325,7 +336,7 @@ export function R7Outcomes({ token, space, onOpen, ...auth }: Props) {
             </p>
           )}
           <div
-            className="overflow-x-auto"
+            className="overflow-x-auto cu-role-stats"
             role="region"
             aria-label="岗位统计横向表格"
             tabIndex={0}
@@ -392,6 +403,7 @@ export function R7Outcomes({ token, space, onOpen, ...auth }: Props) {
           <h3
             className="cu-panel-title"
             id="cu-observation-detail"
+            ref={detail}
             tabIndex={-1}
           >
             观察明细
@@ -430,7 +442,22 @@ export function R7Outcomes({ token, space, onOpen, ...auth }: Props) {
               </span>
             </div>
           )}
-          {report.items.length === 0 && <p>当前条件下暂无岗位观察。</p>}
+          {report.items.length === 0 && (
+            <AdminEmpty title="当前条件下暂无岗位观察。">
+              {detailRole || cohort !== "all"
+                ? "可放宽明细范围，保留当前观察日期和试点环境。"
+                : "请核对试点环境与日期范围。成对节时需要同一任务的前后用时。"}
+            </AdminEmpty>
+          )}
+          {candidate && (detailRole || cohort !== "all") && (
+            <button
+              type="button"
+              className={secondaryClass}
+              onClick={() => drill("", "all")}
+            >
+              仅清除明细筛选
+            </button>
+          )}
           {selected &&
             !report.items.some((r) => observationId(r) === selected) && (
               <p role="status" className="cu-state-line">

@@ -1,4 +1,5 @@
 "use client";
+import { RadarHint } from "./radar-navigation";
 import { useState } from "react";
 import { IntentLinks } from "./intent-links";
 import type { RadarDashboard } from "@/lib/api/commercial-radar-operations";
@@ -19,7 +20,7 @@ const checks: Record<string, [string, string]> = {
   format:["落实签章、装订与递交材料各自的经办人。","逐项核对响应文件章节、技术依据与附件。"],
   qualification:["联系供方核实取件人和可提供证明的时间。","查验签发主体、适用范围及资格有效期。"],
 };
-export function RadarChangeRegister({data, initialRevision, ...props}: IntelligenceProps & {data: RadarDashboard; initialRevision?:string}) {
+export function RadarChangeRegister({data, initialRevision, openInbox, ...props}: IntelligenceProps & {data: RadarDashboard; openInbox?:()=>void; initialRevision?:string}) {
   const [selected, select] = useState(initialRevision ?? "");
   const [role, setRole] = useState<"sales"|"sa">("sales");
   const changes = data.groups.flatMap(g => g.events.filter(e => e.kind === "correction" || e.version > 1))
@@ -51,6 +52,7 @@ export function RadarChangeRegister({data, initialRevision, ...props}: Intellige
           </details></td></tr>)}</tbody>
     </table> : <p>正文已更新，具体影响待核。{event.signal_id && <EvidenceReader {...props} spaceId={props.space.space_id}
       context={event.title} signalId={event.signal_id} revisionId={event.revision_id} label="读取该版公告"/>}</p>}</> :
-    <p>{selected ? <>指定的公告修订当前不可读。<button className={secondaryClass} onClick={()=>select("")}>返回可见公告</button></> : "当前可见的公告中没有更正或后续修订。"}</p>}
+    selected ? <p>指定的公告修订当前不可读。<button className={secondaryClass} onClick={()=>select("")}>返回可见公告</button></p> :
+    <RadarHint title="暂无可见更正" action="查看雷达收件箱" onAction={openInbox}>当前可见的公告中没有更正或后续修订。</RadarHint>}
   </Panel>;
 }

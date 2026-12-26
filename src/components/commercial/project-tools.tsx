@@ -1,4 +1,5 @@
 "use client";
+import { revealFocusedItem } from "./horizontal-focus";
 import { useMemo, useState } from "react";
 import { Assignee, Opportunity } from "@/lib/api/commercial-business";
 import { scopedMemoryApi } from "@/lib/api/commercial-memory";
@@ -31,7 +32,7 @@ import { ProjectOverview, ProjectHistory } from "./project-overview";
 import { useCommercialRedesign } from "./workbench-edition";
 import { CommercialIcon } from "./icons";
 import "./project-workspace.css";
-import { groups, sections, toolLabel } from "./r20-project-catalog";
+import { catalog, groups, sections, toolLabel } from "./r20-project-catalog";
 import { ProjectFinder, ProjectShortcuts } from "./r20-project-nav";
 import styles from "./r20-project.module.css";
 
@@ -123,7 +124,11 @@ export function ProjectTools(props: ProjectProps) {
         openTool(item.id);
       }}
     >
+      {candidate && <CommercialIcon name={catalog[item.id].icon} size={16} />}
       {toolLabel(item)}
+      {candidate && section === item.id && (
+        <CommercialIcon name="check" size={16} />
+      )}
     </button>
   );
   const visit = modern &&
@@ -154,7 +159,7 @@ export function ProjectTools(props: ProjectProps) {
       </button>
     );
   return (
-    <div className="space-y-4">
+    <div className={candidate ? "space-y-4 "+styles.sections : "space-y-4"}>
       {modern ? (
         <>
           <div
@@ -187,7 +192,41 @@ export function ProjectTools(props: ProjectProps) {
                 </select>
               </div>
             )}
-            <nav className="cu-project-tabs" aria-label="商机分区">
+            <nav
+              className="cu-project-tabs"
+              aria-label="商机分区"
+              onFocus={revealFocusedItem}
+              onKeyDown={(e) => {
+                if (
+                  !candidate ||
+                  e.altKey ||
+                  e.ctrlKey ||
+                  e.metaKey ||
+                  e.shiftKey ||
+                  e.nativeEvent.isComposing
+                )
+                  return;
+                const buttons = Array.from(
+                  e.currentTarget.querySelectorAll("button"),
+                );
+                const n = buttons.findIndex((item) => item === e.target);
+                if (n < 0) return;
+                const next =
+                  e.key === "ArrowRight"
+                    ? (n + 1) % buttons.length
+                    : e.key === "ArrowLeft"
+                      ? (n + buttons.length - 1) % buttons.length
+                      : e.key === "Home"
+                        ? 0
+                        : e.key === "End"
+                          ? buttons.length - 1
+                          : null;
+                if (next !== null) {
+                  e.preventDefault();
+                  buttons[next].focus();
+                }
+              }}
+            >
               {groups.map((item) => (
                 <button
                   key={item.id}

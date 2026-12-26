@@ -1,0 +1,466 @@
+/* Common geometry for the desk and workbench. Edges that meet a table,
+   underline or adjoining segment remain square. */
+.commercial-shell,
+.r21-root[data-r21],
+.af-entry {
+  --work-field-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23697e9b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 6 4.5 4.5L12.5 6'/%3E%3C/svg%3E");
+}
+:where(.commercial-shell, .r21-root, .af-entry) [data-glyph] {
+  flex: none;
+  vertical-align: middle;
+  pointer-events: none;
+}
+:where(.commercial-shell, .r21-root)
+  :where(button, input, select, textarea, summary) {
+  border-radius: var(--work-control-radius);
+}
+.commercial-shell .cu-content .cu-panel,
+.r21-root .r21-page > article {
+  border-radius: var(--work-panel-radius);
+}
+:is(.commercial-shell, .r21-root) dialog.af-switch[open] {
+  border-radius: var(--work-dialog-radius);
+  border: 1px solid var(--work-border);
+  box-shadow: var(--work-shadow-dialog);
+}
+:is(.commercial-shell, .r21-root) .af-launch kbd {
+  border-radius: var(--work-label-radius);
+}
+:is(.commercial-shell, .r21-root)
+  .af-switch
+  [role="option"]
+  > [data-glyph="return"] {
+  justify-self: end;
+  color: var(--work-accent);
+}
+:is(.commercial-shell, .r21-root) :where(button, .cu-button):active:enabled {
+  filter: brightness(0.96);
+}
+:is(.commercial-shell, .r21-root)
+  :where(button, .cu-button):disabled
+  [data-glyph] {
+  color: inherit;
+}
+:is(.commercial-shell, .r21-root) :where(input, textarea, select) {
+  caret-color: var(--work-accent);
+}
+@media (forced-colors: none) {
+  :is(.commercial-shell[data-workbench], .r21-root[data-r21])
+    :is(.cu-frame, .r21-body, .r21-header)
+    select:not([multiple], [size]) {
+    appearance: none;
+    padding-inline-end: 29px;
+    background-image: var(--work-field-chevron);
+    background-position: right 8px center;
+    background-size: 14px;
+    background-repeat: no-repeat;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.commercial-shell, .r21-root)
+    :where(button, select, input, textarea, summary, a) {
+    transition:
+      color 0.12s ease,
+      background-color 0.12s ease,
+      border-color 0.12s ease,
+      box-shadow 0.12s ease;
+  }
+}
+.r21-root[data-r21] .r21-body {
+  background: var(--work-canvas);
+}
+.r21-root[data-r21] .r21-rail {
+  background: var(--work-page);
+  border-inline-end: 1px solid var(--work-border);
+}
+.r21-root .r21-rail nav {
+  padding: 3px 1px 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--control-edge) transparent;
+}
+.r21-root .r21-rail nav button {
+  border-radius: var(--work-control-radius);
+  border-color: transparent;
+  padding-inline: 14px;
+}
+.r21-root[data-r21] .r21-rail nav button[aria-current] {
+  box-shadow: none;
+  border-color: transparent;
+  color: var(--work-accent);
+}
+.r21-root .r21-rail nav button[aria-current] b {
+  font-weight: 630;
+  color: var(--work-accent);
+}
+.r21-root .r21-rail nav button[aria-current]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(50% - 10px);
+  width: 3px;
+  height: 20px;
+  background: var(--work-accent);
+  border-radius: 0 3px 3px 0;
+}
+.r21-root[data-r21] .r21-topline .r23-time select {
+  color: var(--work-body);
+  background-color: var(--work-page);
+  border-radius: var(--work-control-radius);
+  min-width: 0;
+  width: auto;
+}
+.r21-root[data-r21] .r22-picker button {
+  border-radius: var(--work-control-radius);
+}
+.r21-root[data-r21] .r21-rail .r23-find input {
+  background: var(--work-inset);
+  border-color: var(--work-border);
+}
+.r21-root[data-r21] .r21-rail .r23-find input:focus {
+  background: var(--work-page);
+  border-color: var(--work-accent);
+}
+@media (min-width: 801px) {
+  .r21-root[data-r21] .r22-switch .r21-nav button {
+    position: relative;
+    margin-block: 4px 6px;
+    padding-block: 6px;
+    min-height: 35px;
+    border: 0;
+    border-radius: var(--work-control-radius);
+  }
+  .r21-root[data-r21] .r22-switch .r21-nav button[aria-current] {
+    color: var(--work-accent);
+    background: transparent;
+    font-weight: 620;
+  }
+  .r21-root[data-r21] .r22-switch .r21-nav button[aria-current]::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: -6px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+  .r21-root .r22-switch .r21-nav button[data-divider] {
+    margin-left: 6px;
+  }
+  .r21-root .r22-switch .r21-nav button[data-divider]::before {
+    content: "";
+    position: absolute;
+    width: 1px;
+    height: 15px;
+    top: calc(50% - 7.5px);
+    left: -7px;
+    background: var(--control-edge);
+  }
+
+}
+@media (max-width: 800px) {
+  .r21-root[data-r21] .r22-picker :is(button, select) {
+    min-height: 44px;
+  }
+  .r21-root[data-r21] .r21-topline .r23-time select {
+    min-height: 38px;
+  }
+  .r21-root[data-r21][lang="en"] .r21-topline .r23-time select {
+    max-width: 116px;
+  }
+}
+@media (forced-colors: active) {
+  :is(.commercial-shell, .r21-root)
+    :is([aria-current="page"], [aria-pressed="true"], [aria-selected="true"]) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  :is(.commercial-shell, .r21-root) button:focus-visible {
+    outline: 2px dashed ButtonText;
+    outline-offset: -3px;
+  }
+}
+.desk-space-label {
+  display: none;
+}
+@media (max-width: 520px) and (forced-colors: none) {
+  .r21-root[data-r21] .r21-header > select,
+  .r21-root .r21-header .desk-space-label {
+    grid-area: 1/2;
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+  }
+  .r21-root[data-r21] .r21-header > select {
+    opacity: 0;
+    align-self: stretch;
+    height: 100%;
+  }
+  .r21-root .r21-header .desk-space-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    padding: 3px 6px;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    pointer-events: none;
+    border-radius: var(--work-control-radius);
+    border: 1px solid var(--work-border);
+    color: var(--work-body);
+  }
+  .r21-root .r21-header > select:focus-visible + .desk-space-label {
+    outline: 2px solid var(--work-focus);
+    outline-offset: 1px;
+  }
+  .r21-root .r21-header > select:disabled + .desk-space-label {
+    color: var(--work-muted);
+    background: var(--work-inset);
+  }
+}
+
+/* The viewport owns document scrolling, including scrollIntoView on the desk. */
+@media (prefers-reduced-motion: reduce) {
+  :is(html, body):has(.commercial-shell, .r21-root, .af-entry) {
+    scroll-behavior: auto;
+  }
+}
+.commercial-shell .r24-identity-note summary {
+  min-height: 28px;
+  padding-block: 4px;
+}
+.r21-root .r21-rail nav {
+  grid-auto-rows: max-content;
+  grid-template-columns: minmax(0, 1fr);
+}
+.r21-root .r21-rail nav button {
+  height: auto;
+  min-block-size: max-content;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.r21-root .r21-rail nav button > :is(span, b) {
+  flex: none;
+  max-width: 100%;
+}
+.r21-root .r21-rail nav button span::before {
+  flex-shrink: 0;
+}
+@media (max-width: 800px) {
+  /* Let the toolbar wrap as one unit around the project switcher. A fixed
+     negative margin made the two hit areas overlap at large text sizes. */
+  .r21-root[data-r21] .r21-body .r21-mobile[aria-expanded="false"] {
+    float: inline-start;
+    margin: 10px 6px 4px 14px;
+    min-height: 44px;
+    max-width: calc(100% - 28px);
+    white-space: normal;
+  }
+  .r21-root[data-r21] .r21-mobile + .r21-rail.collapsed + main .r21-topline {
+    margin: 0;
+    padding-top: 10px;
+    min-width: fit-content;
+  }
+  .r21-root[data-r21] .r21-topline .r23-time {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    max-width: 100%;
+    min-height: 44px;
+    margin-inline-start: auto;
+  }
+  .r21-root[data-r21] .r21-topline .r23-time :is(button, select) {
+    min-height: 44px;
+    flex-shrink: 0;
+    max-width: 100%;
+  }
+  .r21-root[data-r21] .r21-body main > h1 {
+    clear: both;
+  }
+}
+
+/* A shared hierarchy for the queue and the project surface. Only controls
+   that actually float above the document receive a raised shadow. */
+.r21-root[data-r21] .r21-body > .r21-rail {
+  background: var(--rail-bg);
+}
+.r21-root .r21-rail .r23-find input {
+  background: var(--work-page);
+  border-radius: var(--work-item-radius);
+}
+.r21-root .r21-rail .r23-filter button:not([aria-pressed="true"]) {
+  color: var(--work-body);
+}
+.r21-root .r21-rail nav button {
+  border-radius: var(--work-item-radius);
+}
+.r21-root .r21-rail > .primary {
+  border-radius: var(--work-control-radius);
+}
+.r21-root .r21-body .r21-page article,
+.commercial-shell[data-workbench] .cu-content .cu-panel {
+  border-radius: var(--work-panel-radius);
+  box-shadow: var(--work-shadow-edge);
+}
+.r21-root .r21-body .r21-page article article,
+.commercial-shell[data-workbench] .cu-content .cu-panel .cu-panel {
+  box-shadow:none;
+  border-radius:var(--work-item-radius);
+}
+.r21-root .r23-path {
+  flex-wrap: wrap;
+  min-width:0;
+  gap:5px 8px;
+}
+.r21-root .desk-client {color:var(--work-body);font-weight:550}
+.r21-root .r23-path > svg {flex:none}
+.r21-root .r23-time {flex-wrap:wrap}
+.r21-root .r23-path .r23-stage {
+  color: var(--work-body);
+  font-size: 13px;
+}
+.r21-root .r23-path .r23-stage::before,
+.r21-root .r21-rail nav button span::before {
+  flex: 0 0 7px;
+}
+.r21-root .r21-body main > h1 {text-wrap:balance}
+.r21-root .r21-page :is(h2,h3),
+.commercial-shell[data-workbench] .cu-panel-title {letter-spacing:-.012em}
+.r21-root .r21-page :is(input,select,textarea,button):not([type="radio"],[type="checkbox"]) {
+  font-variant-numeric:tabular-nums;
+}
+.r21-root .r21-page :is(input,select,textarea)[aria-invalid=true]:focus,
+.commercial-shell .cu-content .cu-field[aria-invalid=true]:focus {
+  border-color:var(--work-danger);
+  outline-color:var(--work-danger);
+}
+:is(.commercial-shell, .r21-root) :is(input,select,textarea)[aria-invalid=true] {
+  border-color:var(--work-danger);
+}
+:is(.commercial-shell, .r21-root) :where(input[type="checkbox"],input[type="radio"]) {
+  accent-color:var(--work-accent-fill);
+  cursor:pointer;
+}
+@media (forced-colors:none) {
+  .r21-root button.primary:enabled,
+  .commercial-shell .cu-button:not(.cu-button-secondary,.cu-button-danger):enabled {
+    background-image:linear-gradient(to bottom, #ffffff0a, transparent 75%);
+    box-shadow:inset 0 1px #ffffff1f, 0 1px 2px var(--work-shadow);
+  }
+  .r21-root button.primary:enabled:active,
+  .commercial-shell .cu-button:not(.cu-button-secondary,.cu-button-danger):enabled:active {
+    box-shadow:inset 0 1px 3px #00133824;
+  }
+  .r21-root .r21-page button.primary:disabled,
+  .commercial-shell .cu-content button.cu-button:not(.cu-button-secondary,.cu-button-danger):disabled {
+    opacity:1;
+    background:var(--work-inset);
+    color:var(--work-muted);
+    border-color:var(--work-border);
+  }
+}
+/* Native details semantics with one optical chevron across plain disclosures.
+   Leave bespoke file previews, navigation and labelled toolbars intact. */
+:is(.r21-root .r21-page,.commercial-shell .cu-content) details:not([data-section]) > summary:not([class]) {
+  list-style:none;
+  cursor:pointer;
+  min-block-size:28px;
+  line-height:1.55;
+}
+:is(.r21-root .r21-page,.commercial-shell .cu-content) details:not([data-section]) > summary:not([class])::-webkit-details-marker{display:none}
+:is(.r21-root .r21-page,.commercial-shell .cu-content) details:not([data-section]) > summary:not([class])::before{
+  content:"";
+  display:inline-block;
+  inline-size:.47em;
+  block-size:.47em;
+  margin:0 .76em .12em .12em;
+  border:solid currentColor;
+  border-width:0 1.5px 1.5px 0;
+  transform:rotate(-45deg);
+}
+:is(.r21-root .r21-page,.commercial-shell .cu-content) details:not([data-section])[open] > summary:not([class])::before{
+  transform:translateY(-.1em) rotate(45deg);
+}
+@media (hover:hover) {
+  :is(.r21-root .r21-page,.commercial-shell .cu-content) details:not([data-section]) > summary:not([class]):hover {
+    color:var(--work-accent);
+    text-decoration:underline;
+    text-decoration-thickness:1px;
+    text-underline-offset:.23em;
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  :is(.r21-root .r21-page,.commercial-shell .cu-content) details:not([data-section]) > summary:not([class])::before {
+    transition:transform var(--work-motion-response) var(--work-ease);
+  }
+}
+/* The workflow strip stays within thumb/keyboard reach while reading long records. */
+.r21-root .r23-strip .desk-return {
+  display:none;
+  min-inline-size:34px;
+  block-size:34px;
+  padding:0;
+  border-radius:var(--work-control-radius);
+}
+@media(min-width:801px) {
+  .r21-root[data-r21] .r21-header .desk-language {
+    border-inline-end:1px solid var(--work-border);
+    border-start-end-radius:0;
+    border-end-end-radius:0;
+    padding-inline-end:15px;
+  }
+  .r21-root[data-r21] .r21-rail nav button[aria-current] {
+    background:color-mix(in srgb,var(--work-selected) 90%,var(--work-accent) 10%);
+    border-color:color-mix(in srgb,var(--work-accent) 14%,transparent);
+  }
+  .r21-root[data-r21] .r21-rail nav button[aria-current] span {
+    color:var(--work-body);
+  }
+  .r21-root .r22-switch .r21-nav button[aria-current=page] {
+    color:var(--work-accent);
+  }
+  .r21-root .r21-page > article {
+    padding-block:clamp(16px,1.35vw,22px);
+  }
+  .r21-root .r21-body > main .r22-switch {
+    background:var(--work-canvas);
+    margin-bottom:16px;
+  }
+}
+@media(min-width: 1024px) and (min-height:600px) {
+  .r21-root .r21-body main .r22-switch {
+    position:sticky;
+    top:0;
+    z-index:3;
+  }
+  .r21-root .r23-strip[data-pinned] .desk-return {display:inline-flex}
+  .r21-root .r23-strip[data-pinned] {box-shadow:0 5px 8px -8px var(--work-border-strong)}
+}
+@media(max-width:800px) {
+  .r21-root .r21-header button.desk-language svg {display:none}
+  .r21-root[data-r21] .r21-body main > h1 {text-wrap:pretty}
+  .r21-root .r22-picker select:enabled{background:var(--work-page)}
+  :is(.r21-root .r21-page,.commercial-shell .cu-content) details:not([data-section]) > summary:not([class]) {
+    min-height:44px;
+    padding-block:10px;
+  }
+}
+
+/* Keep row labels in sight while comparing the right-hand metrics. */
+.commercial-shell .cu-role-stats {
+  scroll-padding-inline-start: 6rem;
+  overscroll-behavior-inline: contain;
+}
+.commercial-shell .cu-role-stats th:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--work-page);
+  box-shadow: 1px 0 var(--work-border);
+  min-width: 4.5rem;
+}
+.commercial-shell .cu-role-stats thead th:first-child {
+  background: var(--work-inset);
+}

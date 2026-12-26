@@ -90,7 +90,7 @@ export function ShiftEditor({ data, save, mark, busy, t }: ShiftProps) {
     });
   }
   return (
-    <details>
+    <details data-section="shift">
       <summary>{t("售前班次与升级", "Presales shifts and escalation")}</summary>
       <label>
         {t("选择设置项或排班成员", "Choose a rule or team member")}
@@ -485,9 +485,9 @@ export function DutyPlanner({ props, url, t, person, admin }: DutyProps) {
       });
   }
   return (
-    <section>
+    <section data-section="booking">
       <div className={styles.heading}>
-        <h3>{t("售前预约", "Presales booking")}</h3>
+        <h3 tabIndex={-1}>{t("售前预约", "Presales booking")}</h3>
         <button disabled={busy} onClick={() => void read(query)}>
           {data
             ? t("刷新预约", "Refresh booking")
@@ -616,7 +616,15 @@ export function DutyPlanner({ props, url, t, person, admin }: DutyProps) {
                     "Eligible scheduled members first, then lowest load. Unscheduled members can take requests without required skills or language.",
                   )}
                 </p>
-                <div className={styles.scroll}>
+                <div
+                  className={styles.scroll + " " + styles.availability}
+                  role="region"
+                  tabIndex={0}
+                  aria-label={t(
+                    "售前负荷与排班",
+                    "Presales workload and availability",
+                  )}
+                >
                   <table>
                     <thead>
                       <tr>
@@ -637,6 +645,19 @@ export function DutyPlanner({ props, url, t, person, admin }: DutyProps) {
                           </td>
                           <td>
                             {r.load} / {r.limit ?? "—"}
+                            {r.limit != null && r.limit > 0 && (
+                              <meter
+                                className={styles.meter}
+                                aria-label={
+                                  t("已用负荷", "Assigned load") +
+                                  " · " +
+                                  r.name
+                                }
+                                min={0}
+                                max={r.limit}
+                                value={Math.min(r.load, r.limit)}
+                              />
+                            )}
                           </td>
                           <td>
                             {r.reasons
