@@ -1,0 +1,149 @@
+{
+  "synthetic": true,
+  "scope": "Two original Git source trees each bootstrapped an isolated database with two imported sources, one authorized and one unrelated account. Upgraded via merged Alembic, re-applied head and verified SQLite file backup or PostgreSQL stopped-cluster copy on a private socket.",
+  "started": "2026-12-27T10:53:59.882076+00:00",
+  "cases": [
+    {
+      "server": "SQLite 3.39.4",
+      "old_commit": "2d616a1224c027c01c6886fcb44ea9cf958a7553",
+      "engine": "sqlite",
+      "start": "20261118_0048",
+      "head": "20261227_0055",
+      "tables_before": 132,
+      "tables_after": 140,
+      "before": {
+        "nonempty_tables": 9,
+        "total_rows": 13,
+        "digest": "c324a533bc27622f9bd2045c307c9f02c7cdc0a187ddfc4d0b10752d83f2b29d",
+        "source_digests": [
+          "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+          "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+        ],
+        "outsider_status": 403
+      },
+      "after": {
+        "nonempty_tables": 9,
+        "total_rows": 13,
+        "digest": "c324a533bc27622f9bd2045c307c9f02c7cdc0a187ddfc4d0b10752d83f2b29d",
+        "source_digests": [
+          "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+          "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+        ],
+        "outsider_status": 403
+      },
+      "reapply_head_unchanged": true,
+      "restored_identical": true,
+      "queue_index_verified": true,
+      "upgrade_seconds": 1.227,
+      "total_seconds": 6.849,
+      "result": "passed"
+    },
+    {
+      "server": "postgres (PostgreSQL) 16.15",
+      "old_commit": "2d616a1224c027c01c6886fcb44ea9cf958a7553",
+      "engine": "postgresql",
+      "start": "20261118_0048",
+      "head": "20261227_0055",
+      "tables_before": 132,
+      "tables_after": 140,
+      "before": {
+        "nonempty_tables": 9,
+        "total_rows": 13,
+        "digest": "544752458b953b8b3377a3c2e1a25b3504e9f25008a423f5e9b978b354644023",
+        "source_digests": [
+          "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+          "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+        ],
+        "outsider_status": 403
+      },
+      "after": {
+        "nonempty_tables": 9,
+        "total_rows": 13,
+        "digest": "544752458b953b8b3377a3c2e1a25b3504e9f25008a423f5e9b978b354644023",
+        "source_digests": [
+          "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+          "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+        ],
+        "outsider_status": 403
+      },
+      "reapply_head_unchanged": true,
+      "restored_identical": true,
+      "queue_index_verified": true,
+      "upgrade_seconds": 1.399,
+      "total_seconds": 10.957,
+      "result": "passed"
+    },
+    {
+      "server": "SQLite 3.39.4",
+      "old_commit": "e44181eb18237bc7b569102e346e6c819caf9987",
+      "engine": "sqlite",
+      "start": "20261213_0052",
+      "head": "20261227_0055",
+      "tables_before": 136,
+      "tables_after": 140,
+      "before": {
+        "nonempty_tables": 9,
+        "total_rows": 13,
+        "digest": "5b233c640c6fd907ec841e75671c1dd7576b54b5c50a72bf971ca9af9fdf5539",
+        "source_digests": [
+          "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+          "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+        ],
+        "outsider_status": 403
+      },
+      "after": {
+        "nonempty_tables": 9,
+        "total_rows": 13,
+        "digest": "5b233c640c6fd907ec841e75671c1dd7576b54b5c50a72bf971ca9af9fdf5539",
+        "source_digests": [
+          "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+          "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+        ],
+        "outsider_status": 403
+      },
+      "reapply_head_unchanged": true,
+      "restored_identical": true,
+      "queue_index_verified": true,
+      "upgrade_seconds": 1.241,
+      "total_seconds": 7.195,
+      "result": "passed"
+    },
+    {
+      "server": "postgres (PostgreSQL) 16.15",
+      "old_commit": "e44181eb18237bc7b569102e346e6c819caf9987",
+      "engine": "postgresql",
+      "start": "20261213_0052",
+      "head": "20261227_0055",
+      "tables_before": 136,
+      "tables_after": 140,
+      "before": {
+        "nonempty_tables": 9,
+        "total_rows": 13,
+        "digest": "9c42e4833b0c00085a6467ce7eeb995b11671cede3d477caa6768294589a1aba",
+        "source_digests": [
+          "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+          "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+        ],
+        "outsider_status": 403
+      },
+      "after": {
+        "nonempty_tables": 9,
+        "total_rows": 13,
+        "digest": "9c42e4833b0c00085a6467ce7eeb995b11671cede3d477caa6768294589a1aba",
+        "source_digests": [
+          "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+          "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+        ],
+        "outsider_status": 403
+      },
+      "reapply_head_unchanged": true,
+      "restored_identical": true,
+      "queue_index_verified": true,
+      "upgrade_seconds": 2.176,
+      "total_seconds": 11.574,
+      "result": "passed"
+    }
+  ],
+  "finished": "2026-12-27T10:54:41.668470+00:00",
+  "result": "passed"
+}

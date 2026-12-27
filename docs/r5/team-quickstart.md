@@ -1,4 +1,4 @@
-# 商业工作台 2.304 · 独立试用与复核
+# 商业工作台 · 独立试用与复核
 
 2.19–2.21 新增的验收、恢复与离线源码包复现步骤见[工程交接](2.21-ai-handoff.md)。
 
@@ -6,7 +6,7 @@
 
 ## 在独立目录启动团队服务
 
-使用 Node.js 22、npm 和 Python 3.11。以下命令适用于 macOS 或 Linux。请在 `commercial-workbench` 分支的仓库根目录安装依赖。
+使用 Node.js 22、npm 和 Python 3.11。以下命令适用于 macOS 或 Linux。请在默认分支的仓库根目录执行 `npm run version:check`，然后安装依赖。旧库先按[升级规程](../../PUBLISHING.md)制作独立副本。
 
 ```sh
 python3.11 -m venv backend/.venv311

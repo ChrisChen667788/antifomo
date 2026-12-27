@@ -1,6 +1,6 @@
 # Anti-FOMO
 
-**V3–V5 开发预览**　·　[稳定版 2.304](https://github.com/ChrisChen667788/antifomo/tree/commercial-workbench)　·　[经典版 2.46.2](https://github.com/ChrisChen667788/antifomo/tree/main)　·　[English](./README.en.md)
+**3.0.0-rc.1 · 统一候选版**　·　[版本与升级](./PUBLISHING.md)　·　[重要更新](./CHANGELOG.md)　·　[English](./README.en.md)
 
 **开源 AI 商业工作台**　把一条采购公告，做成能交付的项目。
 
@@ -10,9 +10,9 @@
 
 [![Anti-FOMO · 从发现商机到交付验收](./docs/media/workbench-2.304/cover.png)](./docs/media/workbench-2.304/cover.png)
 
-[看 76 秒产品片](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4)　·　[商机雷达](#radar)　[客户推进](#sales)　[售前投标](#bids)　[会签与交付](#delivery)　[服务续约](#service)　[新人带教](#coaching)　[技术架构](#architecture)
+[看 76 秒产品片](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@bebf60388a1ef990f71b6c533df05f9c52017e6b/docs/media/frontline/film.mp4)　·　[商机雷达](#radar)　[客户推进](#sales)　[售前投标](#bids)　[会签与交付](#delivery)　[服务续约](#service)　[新人带教](#coaching)　[技术架构](#architecture)
 
-> 本页按任务展示候选版和历代界面。TED 来自真实公开查询，内部项目、人员、合同和账务均为合成数据。预览使用本地经验库，模型和 MemOS 可选。正式签发保留人工复核。
+> 一个版本包含经典流程、商业工作台与原预览功能。V3–V5 是研发规划分组。当前候选版适合隔离试用。TED 来自真实公开查询，内部项目与账务为合成数据。模型和 MemOS 可选，正式签发保留人工复核。
 
 <a id="ted"></a>
 
@@ -294,9 +294,9 @@
 
 ## 产品片与历代实机图册
 
-[![点击观看《从第一条线索到最后一次验收》](./docs/media/frontline/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4)
+[![点击观看《从第一条线索到最后一次验收》](./docs/media/frontline/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@bebf60388a1ef990f71b6c533df05f9c52017e6b/docs/media/frontline/film.mp4)
 
-[76 秒主片](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4) · [24 秒横版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/teaser.mp4) · [24 秒竖版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/vertical.mp4) · [中文字幕](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/en.vtt) · [逐段原图](./docs/media/frontline/README.md)
+[76 秒主片](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@bebf60388a1ef990f71b6c533df05f9c52017e6b/docs/media/frontline/film.mp4) · [24 秒横版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@bebf60388a1ef990f71b6c533df05f9c52017e6b/docs/media/frontline/teaser.mp4) · [24 秒竖版](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@bebf60388a1ef990f71b6c533df05f9c52017e6b/docs/media/frontline/vertical.mp4) · [中文字幕](https://raw.githubusercontent.com/ChrisChen667788/antifomo/bebf60388a1ef990f71b6c533df05f9c52017e6b/docs/media/frontline/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/bebf60388a1ef990f71b6c533df05f9c52017e6b/docs/media/frontline/en.vtt) · [逐段原图](./docs/media/frontline/README.md)
 
 产品片取自 2.193.2 的合成项目，含两段 Seedance 剧情和实机界面演示。短片可下载。另有 [2.302.2 的 12 张原图](./docs/media/workbench-2.302.2/README.md)、[2.156.2 交接讲解](./docs/media/handoff-film/README.md)和 [2.126 岗位图册](./docs/media/commercial-team-r12/gallery.md)。
 
@@ -313,10 +313,10 @@
 
 ## 快速开始
 
-**开发预览** 使用 `preview-v3-v5`。准备 Node.js 22、npm 和 Python 3.11，在新目录安装。涉及迁移的演练只使用可销毁的测试库。
+从默认分支安装，使用 Node.js 22 和 Python 3.11。首次试用请使用空目录和独立数据库。已有部署先看[升级与回退步骤](./PUBLISHING.md)。
 
 ```sh
-git clone --single-branch --branch preview-v3-v5 https://github.com/ChrisChen667788/antifomo.git antifomo
+git clone --single-branch https://github.com/ChrisChen667788/antifomo.git antifomo
 cd antifomo
 python3.11 -m venv backend/.venv311
 backend/.venv311/bin/python -m pip install -r backend/requirements.txt
@@ -327,10 +327,10 @@ npm ci
 2. 在另一终端的仓库根目录运行 `NEXT_PUBLIC_COMMERCIAL_REDESIGN_SPACES='*' NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000 npm run dev`，打开 [本机工作台](http://127.0.0.1:3010/commercial)。星号只用于独立试用，已有团队可按空间 ID 启用。
 3. 新空间初始为空。用一份获准的测试材料登记来源、认领商机、安排首访，再用另一岗位账号复核。模型和外部服务按需[单独配置](./backend/README.md)。
 
-**经典版 2.46.2** 位于 `main`，保留首访行动卡、采购更正与交付签收。[经典版启动指南](https://github.com/ChrisChen667788/antifomo/blob/main/docs/r5/team-quickstart.md)。两条产品线请使用独立目录和数据库。
+运行 `npm run version:check` 核对源码版本，再查后端 `GET /healthz` 的 `version`。两者应一致。旧版回退点、数据迁移与试用边界见[版本管理说明](./PUBLISHING.md)。
 
 ## 工程与可信边界
 
-Next.js 提供桌面和移动界面，FastAPI 校验团队身份与材料权限，LangGraph 编排多步任务，SQL 保存项目状态与修订。可本地部署，外接模型前请确认资料授权。图中均为合成记录，演示时长不代表真实工时。
+Next.js 提供桌面和移动界面，FastAPI 校验团队身份与材料权限，LangGraph 编排多步任务，SQL 保存项目状态与修订。可本地部署，外接模型前请确认资料授权。团队业务演示使用合成记录，公开采购示例另有标注，演示时长不代表真实工时。
 
 [界面验收](./docs/r32/README.md) · [受控性能测试](./docs/r17/capacity/README.md) · [后续重点](./docs/public-roadmap.md) · [参与贡献](./CONTRIBUTING.zh-CN.md) · [报告安全问题](./SECURITY.md) · [MIT](./LICENSE)

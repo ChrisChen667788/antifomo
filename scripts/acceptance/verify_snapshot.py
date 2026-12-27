@@ -1,4 +1,4 @@
-"""Offline consistency checks for the V3–V5 candidate. Does not run production tests."""
+"""Offline consistency checks for the current release and historical field trials. Does not run production tests."""
 
 import json
 from hashlib import sha256
@@ -7,6 +7,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = ROOT / "docs/acceptance/evidence"
 MEDIA = ROOT / "docs/media/field-notes"
+VERSION = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
+CURRENT = ROOT / "docs/releases" / VERSION
 
 
 def require(ok, name):
@@ -52,9 +54,34 @@ def source(side):
     ).hexdigest()
 
 
+def check_upgrades():
+    receipt = json.loads((CURRENT / "upgrade.json").read_text(encoding="utf-8"))
+    require(receipt["synthetic"] and receipt["result"] == "passed", "upgrade trial")
+    starts = {"20261118_0048", "20261213_0052"}
+    cases = receipt["cases"]
+    pairs = {(r["start"], r["engine"]) for r in cases}
+    expected = {(s, db) for s in starts for db in ("sqlite", "postgresql")}
+    require(pairs == expected and len(cases) == len(expected), "upgrade matrix")
+    for case in cases:
+        require(
+            case["result"] == "passed"
+            and case["before"] == case["after"]
+            and case["before"]["total_rows"] > 0
+            and case["before"]["outsider_status"] == 403
+            and case["head"] == "20261227_0055"
+            and case["reapply_head_unchanged"]
+            and case["restored_identical"]
+            and case["queue_index_verified"],
+            "upgrade " + case["start"] + " " + case["engine"],
+        )
+
+
 def check_regression():
     for side in ("fe", "be"):
-        result = read("final-" + side)
+        # The original V3–V5 test receipts belong to bebf603 and stay immutable.
+        result = json.loads(
+            (CURRENT / f"final-{side}.json").read_text(encoding="utf-8")
+        )
         require(result["stable"] and result["code"] == 0, side)
         require((result["files"], result["source"]) == source(side), side + " source")
         require(
@@ -208,6 +235,7 @@ if __name__ == "__main__":
     check_media()
     check_comparisons()
     check_transactions()
+    check_upgrades()
     check_regression()
     print(
         "Source inputs and local acceptance records agree. Production acceptance is outstanding."

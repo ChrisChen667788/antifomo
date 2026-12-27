@@ -1,6 +1,6 @@
 # Anti-FOMO
 
-**V3–V5 development preview** · [Stable 2.304](https://github.com/ChrisChen667788/antifomo/tree/commercial-workbench) · [Classic 2.46.2](https://github.com/ChrisChen667788/antifomo/tree/main) · [简体中文](./README.md)
+**3.0.0-rc.1 · Release candidate** · [Upgrade guide](./PUBLISHING.md) · [Version history](./CHANGELOG.md) · [简体中文](./README.md)
 
 **Open-source workspace for commercial teams**　From a public tender to a commitment your team can deliver.
 
@@ -10,9 +10,9 @@ Sales finds an opportunity. Presales checks the lot. Commercial owners review th
 
 [![Anti-FOMO · From first lead to final sign-off](./docs/media/workbench-2.304/cover-en.png)](./docs/media/workbench-2.304/cover-en.png)
 
-[Watch the 76-second film](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4)　·　[Find leads](#radar) · [Plan a deal](#sales) · [Review a bid](#bids) · [Deliver](#delivery) · [Renew](#service) · [Coach](#coaching) · [Architecture](#architecture)
+[Watch the 76-second film](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@bebf60388a1ef990f71b6c533df05f9c52017e6b/docs/media/frontline/film.mp4)　·　[Find leads](#radar) · [Plan a deal](#sales) · [Review a bid](#bids) · [Deliver](#delivery) · [Renew](#service) · [Coach](#coaching) · [Architecture](#architecture)
 
-> These examples span the preview and prior releases. TED notices are public. People, internal projects and payments are synthetic. Local knowledge works without a model or MemOS. People retain sign-off authority.
+> One installation includes the original workflows, the commercial workbench and the former preview. V3–V5 are planning groups. This candidate is for isolated trials. TED notices are public. Other business data is synthetic. Models and MemOS are optional. People retain sign-off authority.
 
 <a id="ted"></a>
 
@@ -294,9 +294,9 @@ The local library works independently. Thank you to the [MemOS](https://github.c
 
 ## Film and original galleries
 
-[![Watch From first lead to final acceptance](./docs/media/frontline/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4)
+[![Watch From first lead to final acceptance](./docs/media/frontline/poster.jpg)](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@bebf60388a1ef990f71b6c533df05f9c52017e6b/docs/media/frontline/film.mp4)
 
-[76-second film](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4) · [24-second landscape cut](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/teaser.mp4) · [Vertical cut](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/vertical.mp4) · [Chinese captions](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/commercial-workbench/docs/media/frontline/en.vtt) · [Scenes and sources](./docs/media/frontline/README.md)
+[76-second film](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@bebf60388a1ef990f71b6c533df05f9c52017e6b/docs/media/frontline/film.mp4) · [24-second landscape cut](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@bebf60388a1ef990f71b6c533df05f9c52017e6b/docs/media/frontline/teaser.mp4) · [Vertical cut](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@bebf60388a1ef990f71b6c533df05f9c52017e6b/docs/media/frontline/vertical.mp4) · [Chinese captions](https://raw.githubusercontent.com/ChrisChen667788/antifomo/bebf60388a1ef990f71b6c533df05f9c52017e6b/docs/media/frontline/zh-CN.vtt) · [English VTT](https://raw.githubusercontent.com/ChrisChen667788/antifomo/bebf60388a1ef990f71b6c533df05f9c52017e6b/docs/media/frontline/en.vtt) · [Scenes and sources](./docs/media/frontline/README.md)
 
 The 2.193.2 film combines two Seedance dramatizations with product captures using fictional records. Short clips are downloadable. Explore [12 screens from 2.302.2](./docs/media/workbench-2.302.2/README.md), the [2.156.2 handover film](./docs/media/handoff-film/README.md) and the [2.126 role gallery](./docs/media/commercial-team-r12/gallery.md).
 
@@ -313,10 +313,10 @@ The 2.193.2 film combines two Seedance dramatizations with product captures usin
 
 ## Run locally
 
-**Development preview** uses `preview-v3-v5`. Install Node.js 22, npm and Python 3.11. Start in a new directory. Use disposable databases for migration rehearsals.
+Use the default branch with Node.js 22 and Python 3.11. Use a fresh directory and an isolated database. [Read the upgrade and rollback instructions](./PUBLISHING.md) before connecting an existing installation.
 
 ```sh
-git clone --single-branch --branch preview-v3-v5 https://github.com/ChrisChen667788/antifomo.git antifomo
+git clone --single-branch https://github.com/ChrisChen667788/antifomo.git antifomo
 cd antifomo
 python3.11 -m venv backend/.venv311
 backend/.venv311/bin/python -m pip install -r backend/requirements.txt
@@ -327,7 +327,7 @@ npm ci
 2. In a second terminal at the repository root run `NEXT_PUBLIC_COMMERCIAL_REDESIGN_SPACES='*' NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000 npm run dev`. Open [the workbench](http://127.0.0.1:3010/commercial). Use specific space IDs instead of `*` for a staged rollout.
 3. New workspaces start empty. Register a permitted sample, claim a lead, plan a meeting and review as another role. [Configure model services](./backend/README.md) separately.
 
-[Classic 2.46.2](https://github.com/ChrisChen667788/antifomo/blob/main/docs/r5/team-quickstart.md) remains on `main` with visit cards, procurement corrections and delivery receipts. Use separate directories and databases.
+Check `GET /healthz` for the running backend version. It should match `npm run version:check`. The [release history](./PUBLISHING.md) pins earlier snapshots and separates trial results from production sign-off.
 
 ## Architecture and evidence
 

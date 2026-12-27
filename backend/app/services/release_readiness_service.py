@@ -70,6 +70,7 @@ LOW_QUALITY_TARGET_RATE = 0.10
 LOW_QUALITY_LEGACY_BASELINE_RATE = 0.303
 DIAGNOSTICS_TARGET_SCORE = 80
 STALE_STABILITY_ARTIFACT_DAYS = 3
+# Frozen 2.9.5 evidence format. The running application version lives in app.__version__.
 RELEASE_SEMVER = "2.9.5"
 RELEASE_VERSION = "2.9.5-retrieval-evidence-operations-command-center"
 

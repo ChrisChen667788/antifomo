@@ -1,0 +1,17 @@
+{
+  "started": "2026-12-27T10:47:37.990250+00:00",
+  "source": "44f8ec71423754a10554249e2dc8131c117b4fdb3aebd4d07eb8d2eeb196810c",
+  "files": 1046,
+  "excluded_files": 34,
+  "server": "postgres (PostgreSQL) 16.15",
+  "test_files": 317,
+  "code": 0,
+  "time": "567.182",
+  "tests": "2055",
+  "errors": "0",
+  "failures": "0",
+  "skipped": "0",
+  "failures_detail": [],
+  "finished": "2026-12-27T10:57:10.183997+00:00",
+  "stable": true
+}

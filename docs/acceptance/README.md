@@ -1,6 +1,6 @@
 # Anti-FOMO · V3–V5 候选版验收
 
-**结论**　适合使用隔离数据进行团队试用。默认使用原生工作流、本地经验库和规则检查。模型、向量检索与 MemOS 可以独立关闭。所有者切换引用、签发、商业承诺和实际收款仍需授权人员决定。此分支不替换 2.304 的稳定部署。
+**结论**　适合使用隔离数据进行团队试用。默认使用原生工作流、本地经验库和规则检查。模型、向量检索与 MemOS 可以独立关闭。所有者切换引用、签发、商业承诺和实际收款仍需授权人员决定。本页保留合并前 `bebf603` 的隔离验证数据。[统一版本回归](../releases/3.0.0-rc.1.md)单独记录。
 
 [产品首页](../../README.md) · [20 张浏览器原图](../media/field-notes/README.md) · [法国采购实查](ted.md) · [迭代清单](../next/README.md) · [首页取舍依据](github-study.md)
 
@@ -71,7 +71,7 @@
 
 前端[修复前的首次回归](evidence/first-frozen-fe.json)有一项失败。`r22-bids.test.tsx` 的筛选冲突和权限切换场景耗时 5.77 秒，报告仅返回 `STACK_TRACE_ERROR`，不能确定根因。默认配置单文件复跑 51 项通过。[单例超时放宽至 20 秒](evidence/second-frozen-fe.json)后全组通过。[恢复默认超时后再次复查](evidence/third-frozen-fe.json)，标包筛选通过，旧资料迁移有一次焦点检查失败。标题挂载与 React 焦点效果发生在不同阶段。仅修正 `migration-panel.test.tsx`，等待预演和批次明细各自获得焦点，仍要求焦点落在原目标上。修改后单文件连续 5 轮、每轮 6 项通过。最终回归使用默认测试超时。
 
-在干净检出目录执行 `python3 -B scripts/acceptance/verify_snapshot.py`。脚本按相对路径对源码文件逐个计算 SHA-256，再校验按键排序的摘要清单。范围见[脚本](../../scripts/acceptance/verify_snapshot.py)。它还检查截图及主要测试回执的自洽性。文件变更、额外构建产物或行尾转换可能引起摘要差异。离线校验不重新执行压测，也不代表第三方审计。
+在历史提交 `bebf603` 的干净检出目录执行 `python3 -B scripts/acceptance/verify_snapshot.py`。脚本按相对路径对源码文件逐个计算 SHA-256，再校验按键排序的摘要清单。范围见[脚本](../../scripts/acceptance/verify_snapshot.py)。它还检查截图及主要测试回执的自洽性。文件变更、额外构建产物或行尾转换可能引起摘要差异。离线校验不重新执行压测，也不代表第三方审计。
 
 ### 转入生产试点前
 

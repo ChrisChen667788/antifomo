@@ -4,7 +4,8 @@ on:
   push:
     branches:
       - main
-      - master
+    tags:
+      - "v[0-9]*"
   pull_request:
   workflow_dispatch:
 
@@ -26,7 +27,7 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
-    timeout-minutes: 30
+    timeout-minutes: 60
 
     steps:
       - name: Checkout
@@ -44,6 +45,9 @@ jobs:
           python-version: "3.11"
           cache: pip
           cache-dependency-path: backend/requirements.txt
+
+      - name: Verify product version
+        run: npm run version:check
 
       - name: Install frontend dependencies
         run: npm ci
@@ -64,11 +68,39 @@ jobs:
       - name: Scan tracked files for secrets
         run: npm run security:scan
 
+      - name: Prepare native database and office checks
+        run: |
+          backend/.venv311/bin/python -m pip check
+          sudo apt-get update -qq
+          sudo apt-get install -y libreoffice-writer fonts-noto-cjk poppler-utils fontconfig postgresql
+          echo "ANTIFOMO_TEST_PG_BIN=$(pg_config --bindir)" >> "$GITHUB_ENV"
+
       - name: Run commercial regression
         env:
           COMMERCIAL_CHECK_OUTPUT: /tmp/anti-fomo-commercial-check.json
+          COMMERCIAL_CHECK_GROUPS: "4"
+          COMMERCIAL_CHECK_PROVENANCE: "1"
+          AF_TEST_CLONE_SCHEMA: "1"
+          NEXT_TELEMETRY_DISABLED: "1"
           COMMERCIAL_TEST_POSTGRES_URL: postgresql+pg8000://postgres@localhost:5432/postgres
         run: npm run check:commercial
+
+      - name: Verify exported PDFs and Chinese Word samples
+        env:
+          COMMERCIAL_VERIFY_PDF_PREVIEW: "1"
+        run: |
+          backend/.venv311/bin/python scripts/r5_delivery_replay.py --receipt /tmp/commercial-export.json
+          backend/.venv311/bin/python scripts/r13_render_check.py
+
+      - name: Upload commercial checks
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: commercial-acceptance
+          path: |
+            /tmp/anti-fomo-commercial-check.json
+            /tmp/commercial-export.json
+            docs/r13/preview/
 
       - name: Upload Next.js build
         uses: actions/upload-artifact@v4

@@ -82,7 +82,7 @@ def run(work, source, report):
                 "config": {
                     "model_name_or_path": "disabled",
                     "api_base": "http://127.0.0.1:1/v1",
-                    "api_key": "synthetic-disabled",
+                    "api_key": "disabled",
                 },
             }
         }

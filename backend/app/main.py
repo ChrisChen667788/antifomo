@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app import __version__
 from app.api.collector_external_ingest import router as collector_external_ingest_router
 from app.api.collector_ingest import router as collector_ingest_router
 from app.api.collector_ocr_routes import router as collector_ocr_router
@@ -107,7 +108,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         shutdown_background_workers()
 
 
-app = FastAPI(title=settings.app_name, lifespan=lifespan)
+app = FastAPI(title=settings.app_name, version=__version__, lifespan=lifespan)
 from app.services.commercial_memory_config import load_memory_runtime
 from app.services.commercial_intelligence import source_guard, source_subject_allowed
 app.state.commercial_memory_runtime = load_memory_runtime(
@@ -297,7 +298,7 @@ async def private_workspace_cache_policy(request, call_next):
 
 @app.get("/healthz", tags=["system"])
 def healthz() -> dict[str, str]:
-    return {"status": "ok"}
+    return {"status": "ok", "version": __version__}
 
 
 def startup_init_db() -> None:

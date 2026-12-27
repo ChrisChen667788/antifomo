@@ -1,13 +1,15 @@
 # Anti-FOMO · 当前能力 / Current product status
 
-商业工作台源码在 `commercial-workbench`。`main` 继续提供经典版 2.46.2。两条分支独立部署。
+**3.0.0-rc.1 · 统一候选版**　从[默认分支](../README.md)安装。经典流程、工作台和原来的预览功能都在同一套前后端运行。[升级和版本关系](../PUBLISHING.md) · [合并验证](releases/3.0.0-rc.1.md)
 
-| 产品线 | 可复核的工作 | 从这里开始 |
+| 使用者 | 可以验证的工作 | 操作与限制 |
 | --- | --- | --- |
-| 工作台 2.304 | 从来源到商机、标书、承诺、交接、服务和新人练习。默认本地岗位经验，组织记忆可选 | [操作画面](../docs/media/workbench-2.304/README.md) · [配置](../docs/r5/team-quickstart.md) · [测试](../docs/r32/README.md) |
-| 经典版 2.46.2 | 首访、补件、采购核查、交付签收 | [经典版启动指南](https://github.com/ChrisChen667788/antifomo/blob/main/docs/r5/team-quickstart.md) |
+| 销售 | 公开采购、情报筛选、首访和决策链跟进 | [法国采购实查](acceptance/ted.md) · [工作台图册](media/field-notes/README.md) |
+| 售前与标务 | 标包范围、条款定位、证明复核、长卷交接 | [逐页复核与授权](next/v3-volumes.md) · [历史迁移限制](acceptance/history.md) |
+| 交付与服务 | 承诺对照、客户签收、值班时钟、整改复验 | [交付和续约](next/service.md) · [历代界面](media/workbench-2.304/README.md) |
+| 管理员与财务 | 按空间授权、只读 CRM 对账和合成收款核算 | [实测与限制](next/v5-assurance.md) · [团队启动](r5/team-quickstart.md) |
 
-公开来源可用性取决于接入许可与部署环境。演示样本均为合成记录。没有证据证明覆盖所有招投标平台、替代法务审核或提高特定客户的赢单率。团队签发和外部发送分开核实。
+公开来源可用性取决于接入许可与部署环境。除标明来源的公开公告外，业务样本采用合成数据。没有证据证明覆盖所有招投标平台、替代法务审核或提高特定客户的赢单率。团队签发和外部发送分开核实。
 
 [历史状态与评审](../docs/current-product-status.archive.md) · [下一步](../docs/public-roadmap.md)
 

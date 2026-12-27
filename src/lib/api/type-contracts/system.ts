@@ -24,6 +24,7 @@ export interface LLMDryRunResult {
 
 export interface ApiHealth {
   status: string;
+  version?: string;
 }
 
 export type ModelRouteStatus = "configured" | "fallback" | "disabled" | "local" | "external";
