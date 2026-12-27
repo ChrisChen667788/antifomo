@@ -166,3 +166,34 @@
 @media (forced-colors: active) {
   .r21-root [id="active-workflow"]:focus-visible {outline-color: Highlight}
 }
+
+/* Keep native zoom available. The font floor prevents a focus zoom on
+   small inputs, and the lower gutter lets the last field clear the IME. */
+@media (any-pointer: coarse) {
+  .r21-root[data-r21] .r21-body .r21-page :is(
+    input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"]),
+    textarea, select
+  ) {
+    font-size: max(1rem, 16px);
+    scroll-margin-block: 12px;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  .r21-root[data-r21] .r21-page :is(legend,label,fieldset) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  @media (pointer: coarse) {
+    html:has(.r21-root[data-r21]) {
+      font: -apple-system-body;
+    }
+    .r21-root[data-r21] .r21-body .r21-page :is(label,button,summary,small) {
+      font-size: max(.875rem, 14px);
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+  }
+}

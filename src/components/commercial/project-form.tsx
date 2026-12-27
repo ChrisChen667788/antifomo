@@ -1,5 +1,6 @@
 "use client";
 import styles from "./project-form.module.css";
+import { FormCompletion } from "./r41-form-completion";
 import { CommercialIcon } from "./icons";
 import { useSkillField, type SkillRef, type SkillTarget } from "./skill-field";
 import { type ReactNode, type FormEvent, useEffect, useId, useRef, useState } from "react";
@@ -155,40 +156,24 @@ export function ProjectForm({
 
   const editor = (
     <form
-      className="cu-project-form my-3 space-y-3"
+      className={`cu-project-form my-3 space-y-3 ${modern ? styles.editor : ""}`}
       onSubmit={save}
       ref={formRef}
       noValidate={modern}
       aria-busy={busy || saving}
     >
       {modern && required.length >= 3 && (
-        <div className={styles.completion}>
-          <div className={styles.count}>
-            <span>必填项 {filled} / {required.length}</span>
-            <progress
-              aria-label="已填写必填项"
-              aria-valuetext={`已填写 ${filled} 项，共 ${required.length} 项`}
-              value={filled}
-              max={required.length}
-            />
-          </div>
-          {target ? (
-            <button
-              type="button"
-              aria-controls={controlId(target.key)}
-              disabled={busy || saving || adoption.blocked}
-              onClick={() => focusField(target.key)}
-            >
-              <CommercialIcon name="focus" size={16} />
-              <span>{correction ? "定位待修改项" : "定位待填项"} · {target.label}</span>
-            </button>
-          ) : (
-            <span className={styles.filled} role="status">
-              <CommercialIcon name="check" size={16} />
-              必填项已填齐
-            </span>
-          )}
-        </div>
+        <FormCompletion
+          total={required.length}
+          filled={filled}
+          disabled={busy || saving || adoption.blocked}
+          target={target && {
+            id: controlId(target.key),
+            correction: !!correction,
+            label: target.label,
+            jump: () => focusField(target.key),
+          }}
+        />
       )}
       <fieldset disabled={busy || saving} className={`grid gap-3 sm:grid-cols-2 ${modern ? styles.fields : ""}`}>
         {beforeFields}

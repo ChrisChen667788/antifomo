@@ -3,7 +3,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0 16px;
+  gap: 0 14px;
   padding: 4px 8px 4px 14px;
   border-radius: var(--work-control-radius, 7px);
   background: var(--work-inset);
@@ -45,6 +45,10 @@
   gap: 6px;
   min-height: 34px;
   min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  border-color: transparent;
+  background: transparent;
   text-align: start;
   padding: 5px 8px;
   border-radius: var(--work-label-radius, 5px);
@@ -140,4 +144,20 @@ p.failure:focus-visible {
 @media (forced-colors: active) {
   button.submit[aria-busy=true]::after { background-color: Highlight; }
   p.failure { border: 1px solid CanvasText; }
+}
+
+
+/* An embedded editor can be far narrower than its parent window. */
+.editor { container: project-editor / inline-size; }
+@container project-editor (max-width: 32rem) {
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 12px;
+  }
+  .fields > div { grid-column: 1 / -1; }
+}
+@media (forced-colors: active) {
+  .completion { border: 1px solid CanvasText; }
+  .completion button { border-color: ButtonText; }
+  .completion button:focus-visible { outline-color: Highlight; }
 }

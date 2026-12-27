@@ -1,0 +1,2132 @@
+{
+  "R40": {
+    "reading": [
+      {
+        "engine": "chromium",
+        "width": 390,
+        "en": false,
+        "ok": true,
+        "writes": 0,
+        "shots": [
+          "reading/chromium-390-zh-start.png",
+          "reading/chromium-390-zh-network.png",
+          "reading/chromium-390-zh-roles.png",
+          "reading/chromium-390-zh-review.png",
+          "reading/chromium-390-zh-risk.png"
+        ],
+        "trials": [
+          {
+            "pass": 1,
+            "operations": [
+              "open actions",
+              "select risk"
+            ],
+            "elapsedMs": 97
+          },
+          {
+            "pass": 2,
+            "operations": [
+              "open actions",
+              "select risk"
+            ],
+            "elapsedMs": 91
+          }
+        ],
+        "full": {
+          "height": 5579,
+          "over": 0,
+          "mode": "all",
+          "heights": {
+            "summary": 562,
+            "decision": 1176,
+            "contacts": 1283,
+            "steps": 972,
+            "value": 671,
+            "forecast": 389
+          },
+          "roles": 6,
+          "actions": 3,
+          "checks": 3,
+          "sourceCount": 6,
+          "people": 6
+        },
+        "priorityVisible": false,
+        "priorityFocus": false
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "en": true,
+        "ok": true,
+        "writes": 0,
+        "shots": [
+          "reading/chromium-390-en-start.png",
+          "reading/chromium-390-en-network.png",
+          "reading/chromium-390-en-roles.png",
+          "reading/chromium-390-en-review.png",
+          "reading/chromium-390-en-risk.png"
+        ],
+        "trials": [
+          {
+            "pass": 1,
+            "operations": [
+              "open actions",
+              "select risk"
+            ],
+            "elapsedMs": 58
+          },
+          {
+            "pass": 2,
+            "operations": [
+              "open actions",
+              "select risk"
+            ],
+            "elapsedMs": 58
+          }
+        ],
+        "full": {
+          "height": 5976,
+          "over": 0,
+          "mode": "all",
+          "heights": {
+            "summary": 557,
+            "decision": 1357,
+            "contacts": 1421,
+            "steps": 1055,
+            "value": 671,
+            "forecast": 389
+          },
+          "roles": 6,
+          "actions": 3,
+          "checks": 3,
+          "sourceCount": 6,
+          "people": 6
+        },
+        "priorityVisible": false,
+        "priorityFocus": false
+      },
+      {
+        "engine": "chromium",
+        "width": 320,
+        "en": true,
+        "ok": true,
+        "writes": 0,
+        "shots": [
+          "reading/chromium-320-en-start.png",
+          "reading/chromium-320-en-network.png",
+          "reading/chromium-320-en-roles.png",
+          "reading/chromium-320-en-review.png",
+          "reading/chromium-320-en-risk.png"
+        ],
+        "trials": [
+          {
+            "pass": 1,
+            "operations": [
+              "open actions",
+              "select risk"
+            ],
+            "elapsedMs": 57
+          },
+          {
+            "pass": 2,
+            "operations": [
+              "open actions",
+              "select risk"
+            ],
+            "elapsedMs": 56
+          }
+        ],
+        "full": {
+          "height": 6946,
+          "over": 0,
+          "mode": "all",
+          "heights": {
+            "summary": 666,
+            "decision": 1549,
+            "contacts": 1702,
+            "steps": 1224,
+            "value": 795,
+            "forecast": 437
+          },
+          "roles": 6,
+          "actions": 3,
+          "checks": 3,
+          "sourceCount": 6,
+          "people": 6
+        },
+        "priorityVisible": false,
+        "priorityFocus": false
+      },
+      {
+        "engine": "chromium",
+        "width": 320,
+        "en": false,
+        "ok": true,
+        "writes": 0,
+        "shots": [
+          "reading/chromium-320-zh-start.png",
+          "reading/chromium-320-zh-network.png",
+          "reading/chromium-320-zh-roles.png",
+          "reading/chromium-320-zh-review.png",
+          "reading/chromium-320-zh-risk.png"
+        ],
+        "trials": [
+          {
+            "pass": 1,
+            "operations": [
+              "open actions",
+              "select risk"
+            ],
+            "elapsedMs": 100
+          },
+          {
+            "pass": 2,
+            "operations": [
+              "open actions",
+              "select risk"
+            ],
+            "elapsedMs": 90
+          }
+        ],
+        "full": {
+          "height": 6174,
+          "over": 0,
+          "mode": "all",
+          "heights": {
+            "summary": 606,
+            "decision": 1276,
+            "contacts": 1421,
+            "steps": 1174,
+            "value": 763,
+            "forecast": 409
+          },
+          "roles": 6,
+          "actions": 3,
+          "checks": 3,
+          "sourceCount": 6,
+          "people": 6
+        },
+        "priorityVisible": false,
+        "priorityFocus": false
+      },
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "en": false,
+        "ok": true,
+        "writes": 0,
+        "shots": [
+          "reading/chromium-1440-zh-start.png",
+          "reading/chromium-1440-zh-network.png",
+          "reading/chromium-1440-zh-roles.png",
+          "reading/chromium-1440-zh-review.png",
+          "reading/chromium-1440-zh-risk.png"
+        ],
+        "trials": [
+          {
+            "pass": 1,
+            "operations": [
+              "open actions",
+              "select risk"
+            ],
+            "elapsedMs": 50
+          },
+          {
+            "pass": 2,
+            "operations": [
+              "open actions",
+              "select risk"
+            ],
+            "elapsedMs": 50
+          }
+        ],
+        "full": {
+          "height": 3666,
+          "over": 0,
+          "mode": "all",
+          "heights": {
+            "summary": 327,
+            "decision": 847,
+            "contacts": 572,
+            "steps": 814,
+            "value": 593,
+            "forecast": 347
+          },
+          "roles": 6,
+          "actions": 3,
+          "checks": 3,
+          "sourceCount": 6,
+          "people": 6
+        },
+        "priorityVisible": false,
+        "priorityFocus": false
+      },
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "en": true,
+        "ok": true,
+        "writes": 0,
+        "shots": [
+          "reading/chromium-1440-en-start.png",
+          "reading/chromium-1440-en-network.png",
+          "reading/chromium-1440-en-roles.png",
+          "reading/chromium-1440-en-review.png",
+          "reading/chromium-1440-en-risk.png"
+        ],
+        "trials": [
+          {
+            "pass": 1,
+            "operations": [
+              "open actions",
+              "select risk"
+            ],
+            "elapsedMs": 50
+          },
+          {
+            "pass": 2,
+            "operations": [
+              "open actions",
+              "select risk"
+            ],
+            "elapsedMs": 49
+          }
+        ],
+        "full": {
+          "height": 3679,
+          "over": 0,
+          "mode": "all",
+          "heights": {
+            "summary": 327,
+            "decision": 861,
+            "contacts": 572,
+            "steps": 814,
+            "value": 593,
+            "forecast": 347
+          },
+          "roles": 6,
+          "actions": 3,
+          "checks": 3,
+          "sourceCount": 6,
+          "people": 6
+        },
+        "priorityVisible": false,
+        "priorityFocus": false
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "en": false,
+        "ok": true,
+        "writes": 0,
+        "shots": [
+          "reading/webkit-390-zh-start.png",
+          "reading/webkit-390-zh-network.png",
+          "reading/webkit-390-zh-roles.png",
+          "reading/webkit-390-zh-review.png",
+          "reading/webkit-390-zh-risk.png"
+        ],
+        "trials": [
+          {
+            "pass": 1,
+            "operations": [
+              "open actions",
+              "select risk"
+            ],
+            "elapsedMs": 111
+          },
+          {
+            "pass": 2,
+            "operations": [
+              "open actions",
+              "select risk"
+            ],
+            "elapsedMs": 101
+          }
+        ],
+        "full": {
+          "height": 5579,
+          "over": 0,
+          "mode": "all",
+          "heights": {
+            "summary": 562,
+            "decision": 1176,
+            "contacts": 1284,
+            "steps": 972,
+            "value": 671,
+            "forecast": 388
+          },
+          "roles": 6,
+          "actions": 3,
+          "checks": 3,
+          "sourceCount": 6,
+          "people": 6
+        },
+        "priorityVisible": false,
+        "priorityFocus": false
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "en": true,
+        "ok": true,
+        "writes": 0,
+        "shots": [
+          "reading/webkit-390-en-start.png",
+          "reading/webkit-390-en-network.png",
+          "reading/webkit-390-en-roles.png",
+          "reading/webkit-390-en-review.png",
+          "reading/webkit-390-en-risk.png"
+        ],
+        "trials": [
+          {
+            "pass": 1,
+            "operations": [
+              "open actions",
+              "select risk"
+            ],
+            "elapsedMs": 107
+          },
+          {
+            "pass": 2,
+            "operations": [
+              "open actions",
+              "select risk"
+            ],
+            "elapsedMs": 100
+          }
+        ],
+        "full": {
+          "height": 5977,
+          "over": 0,
+          "mode": "all",
+          "heights": {
+            "summary": 557,
+            "decision": 1357,
+            "contacts": 1422,
+            "steps": 1055,
+            "value": 671,
+            "forecast": 388
+          },
+          "roles": 6,
+          "actions": 3,
+          "checks": 3,
+          "sourceCount": 6,
+          "people": 6
+        },
+        "priorityVisible": false,
+        "priorityFocus": false
+      },
+      {
+        "engine": "webkit",
+        "width": 320,
+        "en": false,
+        "ok": true,
+        "writes": 0,
+        "shots": [
+          "reading/webkit-320-zh-start.png",
+          "reading/webkit-320-zh-network.png",
+          "reading/webkit-320-zh-roles.png",
+          "reading/webkit-320-zh-review.png",
+          "reading/webkit-320-zh-risk.png"
+        ],
+        "trials": [
+          {
+            "pass": 1,
+            "operations": [
+              "open actions",
+              "select risk"
+            ],
+            "elapsedMs": 108
+          },
+          {
+            "pass": 2,
+            "operations": [
+              "open actions",
+              "select risk"
+            ],
+            "elapsedMs": 83
+          }
+        ],
+        "full": {
+          "height": 6174,
+          "over": 0,
+          "mode": "all",
+          "heights": {
+            "summary": 606,
+            "decision": 1276,
+            "contacts": 1422,
+            "steps": 1174,
+            "value": 763,
+            "forecast": 409
+          },
+          "roles": 6,
+          "actions": 3,
+          "checks": 3,
+          "sourceCount": 6,
+          "people": 6
+        },
+        "priorityVisible": false,
+        "priorityFocus": false
+      },
+      {
+        "engine": "webkit",
+        "width": 320,
+        "en": true,
+        "ok": true,
+        "writes": 0,
+        "shots": [
+          "reading/webkit-320-en-start.png",
+          "reading/webkit-320-en-network.png",
+          "reading/webkit-320-en-roles.png",
+          "reading/webkit-320-en-review.png",
+          "reading/webkit-320-en-risk.png"
+        ],
+        "trials": [
+          {
+            "pass": 1,
+            "operations": [
+              "open actions",
+              "select risk"
+            ],
+            "elapsedMs": 88
+          },
+          {
+            "pass": 2,
+            "operations": [
+              "open actions",
+              "select risk"
+            ],
+            "elapsedMs": 83
+          }
+        ],
+        "full": {
+          "height": 6947,
+          "over": 0,
+          "mode": "all",
+          "heights": {
+            "summary": 666,
+            "decision": 1549,
+            "contacts": 1703,
+            "steps": 1224,
+            "value": 795,
+            "forecast": 437
+          },
+          "roles": 6,
+          "actions": 3,
+          "checks": 3,
+          "sourceCount": 6,
+          "people": 6
+        },
+        "priorityVisible": false,
+        "priorityFocus": false
+      },
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "en": false,
+        "ok": true,
+        "writes": 0,
+        "shots": [
+          "reading/webkit-1440-zh-start.png",
+          "reading/webkit-1440-zh-network.png",
+          "reading/webkit-1440-zh-roles.png",
+          "reading/webkit-1440-zh-review.png",
+          "reading/webkit-1440-zh-risk.png"
+        ],
+        "trials": [
+          {
+            "pass": 1,
+            "operations": [
+              "open actions",
+              "select risk"
+            ],
+            "elapsedMs": 135
+          },
+          {
+            "pass": 2,
+            "operations": [
+              "open actions",
+              "select risk"
+            ],
+            "elapsedMs": 149
+          }
+        ],
+        "full": {
+          "height": 3667,
+          "over": 0,
+          "mode": "all",
+          "heights": {
+            "summary": 327,
+            "decision": 847,
+            "contacts": 572,
+            "steps": 815,
+            "value": 593,
+            "forecast": 346
+          },
+          "roles": 6,
+          "actions": 3,
+          "checks": 3,
+          "sourceCount": 6,
+          "people": 6
+        },
+        "priorityVisible": false,
+        "priorityFocus": false
+      },
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "en": true,
+        "ok": true,
+        "writes": 0,
+        "shots": [
+          "reading/webkit-1440-en-start.png",
+          "reading/webkit-1440-en-network.png",
+          "reading/webkit-1440-en-roles.png",
+          "reading/webkit-1440-en-review.png",
+          "reading/webkit-1440-en-risk.png"
+        ],
+        "trials": [
+          {
+            "pass": 1,
+            "operations": [
+              "open actions",
+              "select risk"
+            ],
+            "elapsedMs": 99
+          },
+          {
+            "pass": 2,
+            "operations": [
+              "open actions",
+              "select risk"
+            ],
+            "elapsedMs": 114
+          }
+        ],
+        "full": {
+          "height": 3681,
+          "over": 0,
+          "mode": "all",
+          "heights": {
+            "summary": 327,
+            "decision": 861,
+            "contacts": 572,
+            "steps": 815,
+            "value": 593,
+            "forecast": 346
+          },
+          "roles": 6,
+          "actions": 3,
+          "checks": 3,
+          "sourceCount": 6,
+          "people": 6
+        },
+        "priorityVisible": false,
+        "priorityFocus": false
+      }
+    ],
+    "forms": [
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "height": 960,
+        "lang": "zh",
+        "touch": false,
+        "dark": false,
+        "writes": 0,
+        "intercepted": 1,
+        "trials": [
+          {
+            "key": "quote_ref",
+            "steps": [
+              "pricing"
+            ],
+            "elapsedMs": 31,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "payment",
+            "steps": [
+              "pricing",
+              "Tab",
+              "Tab"
+            ],
+            "elapsedMs": 40,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "quote",
+            "steps": [
+              "quote"
+            ],
+            "elapsedMs": 29,
+            "focused": true,
+            "onScreen": true
+          }
+        ],
+        "shots": [
+          "form-chromium-1440-zh-currency.png",
+          "form-chromium-1440-zh-payment.png",
+          "form-chromium-1440-zh-correction.png"
+        ],
+        "ok": true
+      },
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "height": 960,
+        "lang": "en",
+        "touch": false,
+        "dark": false,
+        "writes": 0,
+        "intercepted": 1,
+        "trials": [
+          {
+            "key": "quote_ref",
+            "steps": [
+              "pricing"
+            ],
+            "elapsedMs": 37,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "payment",
+            "steps": [
+              "pricing",
+              "Tab",
+              "Tab"
+            ],
+            "elapsedMs": 34,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "quote",
+            "steps": [
+              "quote"
+            ],
+            "elapsedMs": 35,
+            "focused": true,
+            "onScreen": true
+          }
+        ],
+        "shots": [
+          "form-chromium-1440-en-currency.png",
+          "form-chromium-1440-en-payment.png",
+          "form-chromium-1440-en-correction.png"
+        ],
+        "ok": true
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "height": 844,
+        "lang": "zh",
+        "touch": true,
+        "dark": true,
+        "writes": 0,
+        "intercepted": 1,
+        "trials": [
+          {
+            "key": "quote_ref",
+            "steps": [
+              "pricing"
+            ],
+            "elapsedMs": 39,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "payment",
+            "steps": [
+              "pricing",
+              "Tab",
+              "Tab"
+            ],
+            "elapsedMs": 39,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "quote",
+            "steps": [
+              "quote"
+            ],
+            "elapsedMs": 39,
+            "focused": true,
+            "onScreen": true
+          }
+        ],
+        "shots": [
+          "form-chromium-390-zh-currency.png",
+          "form-chromium-390-zh-payment.png",
+          "form-chromium-390-zh-correction.png"
+        ],
+        "ok": true
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "height": 844,
+        "lang": "en",
+        "touch": true,
+        "dark": true,
+        "writes": 0,
+        "intercepted": 1,
+        "trials": [
+          {
+            "key": "quote_ref",
+            "steps": [
+              "pricing"
+            ],
+            "elapsedMs": 39,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "payment",
+            "steps": [
+              "pricing",
+              "Tab",
+              "Tab"
+            ],
+            "elapsedMs": 48,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "quote",
+            "steps": [
+              "quote"
+            ],
+            "elapsedMs": 45,
+            "focused": true,
+            "onScreen": true
+          }
+        ],
+        "shots": [
+          "form-chromium-390-en-currency.png",
+          "form-chromium-390-en-payment.png",
+          "form-chromium-390-en-correction.png"
+        ],
+        "ok": true
+      },
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "height": 960,
+        "lang": "zh",
+        "touch": false,
+        "dark": false,
+        "writes": 0,
+        "intercepted": 1,
+        "trials": [
+          {
+            "key": "quote_ref",
+            "steps": [
+              "pricing"
+            ],
+            "elapsedMs": 62,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "payment",
+            "steps": [
+              "pricing",
+              "Tab",
+              "Tab"
+            ],
+            "elapsedMs": 59,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "quote",
+            "steps": [
+              "quote"
+            ],
+            "elapsedMs": 68,
+            "focused": true,
+            "onScreen": true
+          }
+        ],
+        "shots": [
+          "form-webkit-1440-zh-currency.png",
+          "form-webkit-1440-zh-payment.png",
+          "form-webkit-1440-zh-correction.png"
+        ],
+        "ok": true
+      },
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "height": 960,
+        "lang": "en",
+        "touch": false,
+        "dark": false,
+        "writes": 0,
+        "intercepted": 1,
+        "trials": [
+          {
+            "key": "quote_ref",
+            "steps": [
+              "pricing"
+            ],
+            "elapsedMs": 59,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "payment",
+            "steps": [
+              "pricing",
+              "Tab",
+              "Tab"
+            ],
+            "elapsedMs": 64,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "quote",
+            "steps": [
+              "quote"
+            ],
+            "elapsedMs": 61,
+            "focused": true,
+            "onScreen": true
+          }
+        ],
+        "shots": [
+          "form-webkit-1440-en-currency.png",
+          "form-webkit-1440-en-payment.png",
+          "form-webkit-1440-en-correction.png"
+        ],
+        "ok": true
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "height": 844,
+        "lang": "zh",
+        "touch": true,
+        "dark": true,
+        "writes": 0,
+        "intercepted": 1,
+        "trials": [
+          {
+            "key": "quote_ref",
+            "steps": [
+              "pricing"
+            ],
+            "elapsedMs": 63,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "payment",
+            "steps": [
+              "pricing",
+              "Tab",
+              "Tab"
+            ],
+            "elapsedMs": 64,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "quote",
+            "steps": [
+              "quote"
+            ],
+            "elapsedMs": 54,
+            "focused": true,
+            "onScreen": true
+          }
+        ],
+        "shots": [
+          "form-webkit-390-zh-currency.png",
+          "form-webkit-390-zh-payment.png",
+          "form-webkit-390-zh-correction.png"
+        ],
+        "ok": true
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "height": 844,
+        "lang": "en",
+        "touch": true,
+        "dark": true,
+        "writes": 0,
+        "intercepted": 1,
+        "trials": [
+          {
+            "key": "quote_ref",
+            "steps": [
+              "pricing"
+            ],
+            "elapsedMs": 70,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "payment",
+            "steps": [
+              "pricing",
+              "Tab",
+              "Tab"
+            ],
+            "elapsedMs": 58,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "quote",
+            "steps": [
+              "quote"
+            ],
+            "elapsedMs": 57,
+            "focused": true,
+            "onScreen": true
+          }
+        ],
+        "shots": [
+          "form-webkit-390-en-currency.png",
+          "form-webkit-390-en-payment.png",
+          "form-webkit-390-en-correction.png"
+        ],
+        "ok": true
+      }
+    ]
+  },
+  "R44": {
+    "reading": [
+      {
+        "engine": "chromium",
+        "width": 390,
+        "en": true,
+        "ok": true,
+        "writes": 0,
+        "shots": [
+          "reading/chromium-390-en-start.png",
+          "reading/chromium-390-en-network.png",
+          "reading/chromium-390-en-roles.png",
+          "reading/chromium-390-en-review.png",
+          "reading/chromium-390-en-risk.png"
+        ],
+        "trials": [
+          {
+            "pass": 1,
+            "operations": [
+              "review risk"
+            ],
+            "elapsedMs": 97
+          },
+          {
+            "pass": 2,
+            "operations": [
+              "review risk"
+            ],
+            "elapsedMs": 91
+          }
+        ],
+        "full": {
+          "height": 4979,
+          "over": 0,
+          "mode": "all",
+          "heights": {
+            "summary": 504,
+            "decision": 977,
+            "contacts": 1126,
+            "steps": 1058,
+            "value": 485,
+            "forecast": 303
+          },
+          "roles": 6,
+          "actions": 3,
+          "checks": 3,
+          "sourceCount": 6,
+          "people": 6
+        },
+        "priorityVisible": true,
+        "priorityFocus": true
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "en": false,
+        "ok": true,
+        "writes": 0,
+        "shots": [
+          "reading/chromium-390-zh-start.png",
+          "reading/chromium-390-zh-network.png",
+          "reading/chromium-390-zh-roles.png",
+          "reading/chromium-390-zh-review.png",
+          "reading/chromium-390-zh-risk.png"
+        ],
+        "trials": [
+          {
+            "pass": 1,
+            "operations": [
+              "review risk"
+            ],
+            "elapsedMs": 92
+          },
+          {
+            "pass": 2,
+            "operations": [
+              "review risk"
+            ],
+            "elapsedMs": 91
+          }
+        ],
+        "full": {
+          "height": 4700,
+          "over": 0,
+          "mode": "all",
+          "heights": {
+            "summary": 504,
+            "decision": 869,
+            "contacts": 1110,
+            "steps": 904,
+            "value": 485,
+            "forecast": 303
+          },
+          "roles": 6,
+          "actions": 3,
+          "checks": 3,
+          "sourceCount": 6,
+          "people": 6
+        },
+        "priorityVisible": true,
+        "priorityFocus": true
+      },
+      {
+        "engine": "chromium",
+        "width": 320,
+        "en": false,
+        "ok": true,
+        "writes": 0,
+        "shots": [
+          "reading/chromium-320-zh-start.png",
+          "reading/chromium-320-zh-network.png",
+          "reading/chromium-320-zh-roles.png",
+          "reading/chromium-320-zh-review.png",
+          "reading/chromium-320-zh-risk.png"
+        ],
+        "trials": [
+          {
+            "pass": 1,
+            "operations": [
+              "review risk"
+            ],
+            "elapsedMs": 74
+          },
+          {
+            "pass": 2,
+            "operations": [
+              "review risk"
+            ],
+            "elapsedMs": 48
+          }
+        ],
+        "full": {
+          "height": 5524,
+          "over": 0,
+          "mode": "all",
+          "heights": {
+            "summary": 593,
+            "decision": 1208,
+            "contacts": 1126,
+            "steps": 1153,
+            "value": 577,
+            "forecast": 341
+          },
+          "roles": 6,
+          "actions": 3,
+          "checks": 3,
+          "sourceCount": 6,
+          "people": 6
+        },
+        "priorityVisible": true,
+        "priorityFocus": true
+      },
+      {
+        "engine": "chromium",
+        "width": 320,
+        "en": true,
+        "ok": true,
+        "writes": 0,
+        "shots": [
+          "reading/chromium-320-en-start.png",
+          "reading/chromium-320-en-network.png",
+          "reading/chromium-320-en-roles.png",
+          "reading/chromium-320-en-review.png",
+          "reading/chromium-320-en-risk.png"
+        ],
+        "trials": [
+          {
+            "pass": 1,
+            "operations": [
+              "review risk"
+            ],
+            "elapsedMs": 55
+          },
+          {
+            "pass": 2,
+            "operations": [
+              "review risk"
+            ],
+            "elapsedMs": 50
+          }
+        ],
+        "full": {
+          "height": 6149,
+          "over": 0,
+          "mode": "all",
+          "heights": {
+            "summary": 653,
+            "decision": 1241,
+            "contacts": 1406,
+            "steps": 1203,
+            "value": 681,
+            "forecast": 393
+          },
+          "roles": 6,
+          "actions": 3,
+          "checks": 3,
+          "sourceCount": 6,
+          "people": 6
+        },
+        "priorityVisible": true,
+        "priorityFocus": true
+      },
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "en": false,
+        "ok": true,
+        "writes": 0,
+        "shots": [
+          "reading/chromium-1440-zh-start.png",
+          "reading/chromium-1440-zh-network.png",
+          "reading/chromium-1440-zh-roles.png",
+          "reading/chromium-1440-zh-review.png",
+          "reading/chromium-1440-zh-risk.png"
+        ],
+        "trials": [
+          {
+            "pass": 1,
+            "operations": [
+              "review risk"
+            ],
+            "elapsedMs": 78
+          },
+          {
+            "pass": 2,
+            "operations": [
+              "review risk"
+            ],
+            "elapsedMs": 67
+          }
+        ],
+        "full": {
+          "height": 3410,
+          "over": 0,
+          "mode": "all",
+          "heights": {
+            "summary": 338,
+            "decision": 769,
+            "contacts": 566,
+            "steps": 744,
+            "value": 481,
+            "forecast": 291
+          },
+          "roles": 6,
+          "actions": 3,
+          "checks": 3,
+          "sourceCount": 6,
+          "people": 6
+        },
+        "priorityVisible": true,
+        "priorityFocus": true
+      },
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "en": true,
+        "ok": true,
+        "writes": 0,
+        "shots": [
+          "reading/chromium-1440-en-start.png",
+          "reading/chromium-1440-en-network.png",
+          "reading/chromium-1440-en-roles.png",
+          "reading/chromium-1440-en-review.png",
+          "reading/chromium-1440-en-risk.png"
+        ],
+        "trials": [
+          {
+            "pass": 1,
+            "operations": [
+              "review risk"
+            ],
+            "elapsedMs": 75
+          },
+          {
+            "pass": 2,
+            "operations": [
+              "review risk"
+            ],
+            "elapsedMs": 84
+          }
+        ],
+        "full": {
+          "height": 3409,
+          "over": 0,
+          "mode": "all",
+          "heights": {
+            "summary": 338,
+            "decision": 769,
+            "contacts": 566,
+            "steps": 744,
+            "value": 481,
+            "forecast": 291
+          },
+          "roles": 6,
+          "actions": 3,
+          "checks": 3,
+          "sourceCount": 6,
+          "people": 6
+        },
+        "priorityVisible": true,
+        "priorityFocus": true
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "en": true,
+        "ok": true,
+        "writes": 0,
+        "shots": [
+          "reading/webkit-390-en-start.png",
+          "reading/webkit-390-en-network.png",
+          "reading/webkit-390-en-roles.png",
+          "reading/webkit-390-en-review.png",
+          "reading/webkit-390-en-risk.png"
+        ],
+        "trials": [
+          {
+            "pass": 1,
+            "operations": [
+              "review risk"
+            ],
+            "elapsedMs": 83
+          },
+          {
+            "pass": 2,
+            "operations": [
+              "review risk"
+            ],
+            "elapsedMs": 102
+          }
+        ],
+        "full": {
+          "height": 4979,
+          "over": 0,
+          "mode": "all",
+          "heights": {
+            "summary": 504,
+            "decision": 977,
+            "contacts": 1127,
+            "steps": 1058,
+            "value": 485,
+            "forecast": 302
+          },
+          "roles": 6,
+          "actions": 3,
+          "checks": 3,
+          "sourceCount": 6,
+          "people": 6
+        },
+        "priorityVisible": true,
+        "priorityFocus": true
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "en": false,
+        "ok": true,
+        "writes": 0,
+        "shots": [
+          "reading/webkit-390-zh-start.png",
+          "reading/webkit-390-zh-network.png",
+          "reading/webkit-390-zh-roles.png",
+          "reading/webkit-390-zh-review.png",
+          "reading/webkit-390-zh-risk.png"
+        ],
+        "trials": [
+          {
+            "pass": 1,
+            "operations": [
+              "review risk"
+            ],
+            "elapsedMs": 84
+          },
+          {
+            "pass": 2,
+            "operations": [
+              "review risk"
+            ],
+            "elapsedMs": 102
+          }
+        ],
+        "full": {
+          "height": 4701,
+          "over": 0,
+          "mode": "all",
+          "heights": {
+            "summary": 504,
+            "decision": 869,
+            "contacts": 1111,
+            "steps": 904,
+            "value": 485,
+            "forecast": 302
+          },
+          "roles": 6,
+          "actions": 3,
+          "checks": 3,
+          "sourceCount": 6,
+          "people": 6
+        },
+        "priorityVisible": true,
+        "priorityFocus": true
+      },
+      {
+        "engine": "webkit",
+        "width": 320,
+        "en": false,
+        "ok": true,
+        "writes": 0,
+        "shots": [
+          "reading/webkit-320-zh-start.png",
+          "reading/webkit-320-zh-network.png",
+          "reading/webkit-320-zh-roles.png",
+          "reading/webkit-320-zh-review.png",
+          "reading/webkit-320-zh-risk.png"
+        ],
+        "trials": [
+          {
+            "pass": 1,
+            "operations": [
+              "review risk"
+            ],
+            "elapsedMs": 83
+          },
+          {
+            "pass": 2,
+            "operations": [
+              "review risk"
+            ],
+            "elapsedMs": 82
+          }
+        ],
+        "full": {
+          "height": 5525,
+          "over": 0,
+          "mode": "all",
+          "heights": {
+            "summary": 593,
+            "decision": 1208,
+            "contacts": 1127,
+            "steps": 1153,
+            "value": 577,
+            "forecast": 341
+          },
+          "roles": 6,
+          "actions": 3,
+          "checks": 3,
+          "sourceCount": 6,
+          "people": 6
+        },
+        "priorityVisible": true,
+        "priorityFocus": true
+      },
+      {
+        "engine": "webkit",
+        "width": 320,
+        "en": true,
+        "ok": true,
+        "writes": 0,
+        "shots": [
+          "reading/webkit-320-en-start.png",
+          "reading/webkit-320-en-network.png",
+          "reading/webkit-320-en-roles.png",
+          "reading/webkit-320-en-review.png",
+          "reading/webkit-320-en-risk.png"
+        ],
+        "trials": [
+          {
+            "pass": 1,
+            "operations": [
+              "review risk"
+            ],
+            "elapsedMs": 85
+          },
+          {
+            "pass": 2,
+            "operations": [
+              "review risk"
+            ],
+            "elapsedMs": 82
+          }
+        ],
+        "full": {
+          "height": 6150,
+          "over": 0,
+          "mode": "all",
+          "heights": {
+            "summary": 653,
+            "decision": 1241,
+            "contacts": 1407,
+            "steps": 1203,
+            "value": 681,
+            "forecast": 393
+          },
+          "roles": 6,
+          "actions": 3,
+          "checks": 3,
+          "sourceCount": 6,
+          "people": 6
+        },
+        "priorityVisible": true,
+        "priorityFocus": true
+      },
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "en": false,
+        "ok": true,
+        "writes": 0,
+        "shots": [
+          "reading/webkit-1440-zh-start.png",
+          "reading/webkit-1440-zh-network.png",
+          "reading/webkit-1440-zh-roles.png",
+          "reading/webkit-1440-zh-review.png",
+          "reading/webkit-1440-zh-risk.png"
+        ],
+        "trials": [
+          {
+            "pass": 1,
+            "operations": [
+              "review risk"
+            ],
+            "elapsedMs": 118
+          },
+          {
+            "pass": 2,
+            "operations": [
+              "review risk"
+            ],
+            "elapsedMs": 89
+          }
+        ],
+        "full": {
+          "height": 3412,
+          "over": 0,
+          "mode": "all",
+          "heights": {
+            "summary": 338,
+            "decision": 769,
+            "contacts": 566,
+            "steps": 745,
+            "value": 481,
+            "forecast": 290
+          },
+          "roles": 6,
+          "actions": 3,
+          "checks": 3,
+          "sourceCount": 6,
+          "people": 6
+        },
+        "priorityVisible": true,
+        "priorityFocus": true
+      },
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "en": true,
+        "ok": true,
+        "writes": 0,
+        "shots": [
+          "reading/webkit-1440-en-start.png",
+          "reading/webkit-1440-en-network.png",
+          "reading/webkit-1440-en-roles.png",
+          "reading/webkit-1440-en-review.png",
+          "reading/webkit-1440-en-risk.png"
+        ],
+        "trials": [
+          {
+            "pass": 1,
+            "operations": [
+              "review risk"
+            ],
+            "elapsedMs": 82
+          },
+          {
+            "pass": 2,
+            "operations": [
+              "review risk"
+            ],
+            "elapsedMs": 80
+          }
+        ],
+        "full": {
+          "height": 3411,
+          "over": 0,
+          "mode": "all",
+          "heights": {
+            "summary": 338,
+            "decision": 769,
+            "contacts": 566,
+            "steps": 745,
+            "value": 481,
+            "forecast": 290
+          },
+          "roles": 6,
+          "actions": 3,
+          "checks": 3,
+          "sourceCount": 6,
+          "people": 6
+        },
+        "priorityVisible": true,
+        "priorityFocus": true
+      }
+    ],
+    "forms": [
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "height": 960,
+        "lang": "zh",
+        "touch": false,
+        "dark": false,
+        "writes": 0,
+        "intercepted": 1,
+        "trials": [
+          {
+            "key": "quote_ref",
+            "steps": [
+              "field shortcut"
+            ],
+            "elapsedMs": 45,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "payment",
+            "steps": [
+              "field shortcut"
+            ],
+            "elapsedMs": 37,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "quote",
+            "steps": [
+              "field shortcut"
+            ],
+            "elapsedMs": 32,
+            "focused": true,
+            "onScreen": true
+          }
+        ],
+        "shots": [
+          "form-chromium-1440-zh-currency.png",
+          "form-chromium-1440-zh-payment.png",
+          "form-chromium-1440-zh-correction.png"
+        ],
+        "ok": true
+      },
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "height": 960,
+        "lang": "en",
+        "touch": false,
+        "dark": false,
+        "writes": 0,
+        "intercepted": 1,
+        "trials": [
+          {
+            "key": "quote_ref",
+            "steps": [
+              "field shortcut"
+            ],
+            "elapsedMs": 36,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "payment",
+            "steps": [
+              "field shortcut"
+            ],
+            "elapsedMs": 39,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "quote",
+            "steps": [
+              "field shortcut"
+            ],
+            "elapsedMs": 34,
+            "focused": true,
+            "onScreen": true
+          }
+        ],
+        "shots": [
+          "form-chromium-1440-en-currency.png",
+          "form-chromium-1440-en-payment.png",
+          "form-chromium-1440-en-correction.png"
+        ],
+        "ok": true
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "height": 844,
+        "lang": "zh",
+        "touch": true,
+        "dark": true,
+        "writes": 0,
+        "intercepted": 1,
+        "trials": [
+          {
+            "key": "quote_ref",
+            "steps": [
+              "field shortcut"
+            ],
+            "elapsedMs": 54,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "payment",
+            "steps": [
+              "field shortcut"
+            ],
+            "elapsedMs": 45,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "quote",
+            "steps": [
+              "field shortcut"
+            ],
+            "elapsedMs": 48,
+            "focused": true,
+            "onScreen": true
+          }
+        ],
+        "shots": [
+          "form-chromium-390-zh-currency.png",
+          "form-chromium-390-zh-payment.png",
+          "form-chromium-390-zh-correction.png"
+        ],
+        "ok": true
+      },
+      {
+        "engine": "chromium",
+        "width": 390,
+        "height": 844,
+        "lang": "en",
+        "touch": true,
+        "dark": true,
+        "writes": 0,
+        "intercepted": 1,
+        "trials": [
+          {
+            "key": "quote_ref",
+            "steps": [
+              "field shortcut"
+            ],
+            "elapsedMs": 46,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "payment",
+            "steps": [
+              "field shortcut"
+            ],
+            "elapsedMs": 48,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "quote",
+            "steps": [
+              "field shortcut"
+            ],
+            "elapsedMs": 39,
+            "focused": true,
+            "onScreen": true
+          }
+        ],
+        "shots": [
+          "form-chromium-390-en-currency.png",
+          "form-chromium-390-en-payment.png",
+          "form-chromium-390-en-correction.png"
+        ],
+        "ok": true
+      },
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "height": 960,
+        "lang": "zh",
+        "touch": false,
+        "dark": false,
+        "writes": 0,
+        "intercepted": 1,
+        "trials": [
+          {
+            "key": "quote_ref",
+            "steps": [
+              "field shortcut"
+            ],
+            "elapsedMs": 88,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "payment",
+            "steps": [
+              "field shortcut"
+            ],
+            "elapsedMs": 88,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "quote",
+            "steps": [
+              "field shortcut"
+            ],
+            "elapsedMs": 78,
+            "focused": true,
+            "onScreen": true
+          }
+        ],
+        "shots": [
+          "form-webkit-1440-zh-currency.png",
+          "form-webkit-1440-zh-payment.png",
+          "form-webkit-1440-zh-correction.png"
+        ],
+        "ok": true
+      },
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "height": 960,
+        "lang": "en",
+        "touch": false,
+        "dark": false,
+        "writes": 0,
+        "intercepted": 1,
+        "trials": [
+          {
+            "key": "quote_ref",
+            "steps": [
+              "field shortcut"
+            ],
+            "elapsedMs": 75,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "payment",
+            "steps": [
+              "field shortcut"
+            ],
+            "elapsedMs": 73,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "quote",
+            "steps": [
+              "field shortcut"
+            ],
+            "elapsedMs": 89,
+            "focused": true,
+            "onScreen": true
+          }
+        ],
+        "shots": [
+          "form-webkit-1440-en-currency.png",
+          "form-webkit-1440-en-payment.png",
+          "form-webkit-1440-en-correction.png"
+        ],
+        "ok": true
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "height": 844,
+        "lang": "zh",
+        "touch": true,
+        "dark": true,
+        "writes": 0,
+        "intercepted": 1,
+        "trials": [
+          {
+            "key": "quote_ref",
+            "steps": [
+              "field shortcut"
+            ],
+            "elapsedMs": 69,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "payment",
+            "steps": [
+              "field shortcut"
+            ],
+            "elapsedMs": 61,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "quote",
+            "steps": [
+              "field shortcut"
+            ],
+            "elapsedMs": 60,
+            "focused": true,
+            "onScreen": true
+          }
+        ],
+        "shots": [
+          "form-webkit-390-zh-currency.png",
+          "form-webkit-390-zh-payment.png",
+          "form-webkit-390-zh-correction.png"
+        ],
+        "ok": true
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "height": 844,
+        "lang": "en",
+        "touch": true,
+        "dark": true,
+        "writes": 0,
+        "intercepted": 1,
+        "trials": [
+          {
+            "key": "quote_ref",
+            "steps": [
+              "field shortcut"
+            ],
+            "elapsedMs": 64,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "payment",
+            "steps": [
+              "field shortcut"
+            ],
+            "elapsedMs": 66,
+            "focused": true,
+            "onScreen": true
+          },
+          {
+            "key": "quote",
+            "steps": [
+              "field shortcut"
+            ],
+            "elapsedMs": 66,
+            "focused": true,
+            "onScreen": true
+          }
+        ],
+        "shots": [
+          "form-webkit-390-en-currency.png",
+          "form-webkit-390-en-payment.png",
+          "form-webkit-390-en-correction.png"
+        ],
+        "ok": true
+      }
+    ]
+  },
+  "viewport": [
+    {
+      "engine": "chromium",
+      "en": false,
+      "ok": true,
+      "writes": 0,
+      "states": [
+        {
+          "width": 390,
+          "height": 352,
+          "font": 16,
+          "focused": true,
+          "inView": true,
+          "overflow": 0
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "font": 16,
+          "focused": true,
+          "inView": true,
+          "overflow": 0
+        },
+        {
+          "width": 320,
+          "height": 640,
+          "font": 16,
+          "focused": true,
+          "inView": true,
+          "overflow": 0
+        }
+      ],
+      "accessibleSelection": true,
+      "scaled": {
+        "pageOver": 0,
+        "controls": 95,
+        "over": [],
+        "font": 48
+      }
+    },
+    {
+      "engine": "chromium",
+      "en": true,
+      "ok": true,
+      "writes": 0,
+      "states": [
+        {
+          "width": 390,
+          "height": 352,
+          "font": 16,
+          "focused": true,
+          "inView": true,
+          "overflow": 0
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "font": 16,
+          "focused": true,
+          "inView": true,
+          "overflow": 0
+        },
+        {
+          "width": 320,
+          "height": 640,
+          "font": 16,
+          "focused": true,
+          "inView": true,
+          "overflow": 0
+        }
+      ],
+      "accessibleSelection": true,
+      "scaled": {
+        "pageOver": 0,
+        "controls": 95,
+        "over": [],
+        "font": 48
+      }
+    },
+    {
+      "engine": "webkit",
+      "en": false,
+      "ok": true,
+      "writes": 0,
+      "states": [
+        {
+          "width": 390,
+          "height": 352,
+          "font": 16,
+          "focused": true,
+          "inView": true,
+          "overflow": 0
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "font": 16,
+          "focused": true,
+          "inView": true,
+          "overflow": 0
+        },
+        {
+          "width": 320,
+          "height": 640,
+          "font": 16,
+          "focused": true,
+          "inView": true,
+          "overflow": 0
+        }
+      ],
+      "accessibleSelection": true,
+      "scaled": {
+        "pageOver": 0,
+        "controls": 95,
+        "over": [],
+        "font": 48
+      }
+    },
+    {
+      "engine": "webkit",
+      "en": true,
+      "ok": true,
+      "writes": 0,
+      "states": [
+        {
+          "width": 390,
+          "height": 352,
+          "font": 16,
+          "focused": true,
+          "inView": true,
+          "overflow": 0
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "font": 16,
+          "focused": true,
+          "inView": true,
+          "overflow": 0
+        },
+        {
+          "width": 320,
+          "height": 640,
+          "font": 16,
+          "focused": true,
+          "inView": true,
+          "overflow": 0
+        }
+      ],
+      "accessibleSelection": true,
+      "scaled": {
+        "pageOver": 0,
+        "controls": 95,
+        "over": [],
+        "font": 48
+      }
+    }
+  ]
+}

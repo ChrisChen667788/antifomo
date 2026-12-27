@@ -56,6 +56,7 @@ type ContactTrace = {
 type ActionTrace = {
   id: string;
   origin?: string;
+  chapter?: Chapter;
 };
 
 export function DealsPanel(p: TeamPanelProps) {
@@ -77,6 +78,7 @@ function Workspace(p: TeamPanelProps) {
   const [error, fail] = useState<{ code: string; status: number }>();
   const [busy, pending] = useState(false);
   const [dirty, mark] = useState(false);
+  const [riskOrigin, setRiskOrigin] = useState<Chapter>();
   const [trace, setTrace] = useState<ContactTrace>();
   const [actionTrace, traceAction] = useState<ActionTrace>();
   const [counterpart, setCounterpart] = useState<Seat>();
@@ -99,62 +101,65 @@ function Workspace(p: TeamPanelProps) {
   }, []);
   const region = useRef<HTMLElement>(null);
   const from = useRef<string | null>(null);
-  const focusSection = useCallback((key?: string | null) => {
-    const section =
-      key &&
-      region.current?.querySelector<HTMLElement>(
-        '[data-section="' + key + '"]',
-      );
-    const sourceAction = originAction.current;
-    const actionTrigger =
-      key === "steps" &&
-      section &&
-      sourceAction &&
-      Array.from(
-        section.querySelectorAll<HTMLButtonElement>("button[data-step-id]"),
-      ).find(
-        (el) =>
-          el.dataset.stepId === sourceAction.id &&
-          el.dataset.stepAction === sourceAction.action &&
-          !el.disabled,
-      );
-    // A save can remove the edited seat from the follow-up filter.
-    const destination =
-      actionTrigger ||
-      section ||
-      (key?.startsWith("review-") &&
+  const focusSection = useCallback(
+    (key?: string | null) => {
+      const section =
+        key &&
         region.current?.querySelector<HTMLElement>(
-          '[data-section="committee-audit"]',
-        )) ||
-      ((key?.startsWith("seat-") ||
-        key?.startsWith("contact-") ||
-        key?.startsWith("route-")) &&
-        region.current?.querySelector<HTMLElement>(
-          '[data-section="contacts"]',
-        )) ||
-      region.current;
-    const outlook = destination?.closest<HTMLDetailsElement>(
-      "details[data-outlook]",
-    );
-    if (outlook && !outlook.open) {
-      outlook.open = true;
-      setOutlookOpen(true);
-    }
-    const focus = () => {
-      if (!destination?.isConnected) return;
-      destination.focus({ preventScroll: true });
-      destination.scrollIntoView?.({ block: "start" });
-    };
-    const current = region.current?.dataset.reading;
-    const sectionKey = destination?.closest<HTMLElement>(
-      '[data-section="steps"],[data-section="contacts"],[data-section="decision"]',
-    )?.dataset.section;
-    const target = outlook ? "outlook" : sectionKey;
-    if (current && current !== "all" && target && current !== target) {
-      choose(target as Chapter);
-      requestAnimationFrame(focus);
-    } else focus();
-  }, [choose]);
+          '[data-section="' + key + '"]',
+        );
+      const sourceAction = originAction.current;
+      const actionTrigger =
+        key === "steps" &&
+        section &&
+        sourceAction &&
+        Array.from(
+          section.querySelectorAll<HTMLButtonElement>("button[data-step-id]"),
+        ).find(
+          (el) =>
+            el.dataset.stepId === sourceAction.id &&
+            el.dataset.stepAction === sourceAction.action &&
+            !el.disabled,
+        );
+      // A save can remove the edited seat from the follow-up filter.
+      const destination =
+        actionTrigger ||
+        section ||
+        (key?.startsWith("review-") &&
+          region.current?.querySelector<HTMLElement>(
+            '[data-section="committee-audit"]',
+          )) ||
+        ((key?.startsWith("seat-") ||
+          key?.startsWith("contact-") ||
+          key?.startsWith("route-")) &&
+          region.current?.querySelector<HTMLElement>(
+            '[data-section="contacts"]',
+          )) ||
+        region.current;
+      const outlook = destination?.closest<HTMLDetailsElement>(
+        "details[data-outlook]",
+      );
+      if (outlook && !outlook.open) {
+        outlook.open = true;
+        setOutlookOpen(true);
+      }
+      const focus = () => {
+        if (!destination?.isConnected) return;
+        destination.focus({ preventScroll: true });
+        destination.scrollIntoView?.({ block: "start" });
+      };
+      const current = region.current?.dataset.reading;
+      const sectionKey = destination?.closest<HTMLElement>(
+        '[data-section="steps"],[data-section="contacts"],[data-section="decision"]',
+      )?.dataset.section;
+      const target = outlook ? "outlook" : sectionKey;
+      if (current && current !== "all" && target && current !== target) {
+        choose(target as Chapter);
+        requestAnimationFrame(focus);
+      } else focus();
+    },
+    [choose],
+  );
   const transact = useCallback(
     async (payload?: Record<string, unknown>, excluded?: string) => {
       const n = ++seq.current;
@@ -203,7 +208,16 @@ function Workspace(p: TeamPanelProps) {
         if (n === seq.current) pending(false);
       }
     },
-    [url, token, onExpired, onForbidden, release, focusSection, setStepQuery, setStepScope],
+    [
+      url,
+      token,
+      onExpired,
+      onForbidden,
+      release,
+      focusSection,
+      setStepQuery,
+      setStepScope,
+    ],
   );
   useEffect(() => {
     let live = true;
@@ -323,22 +337,47 @@ function Workspace(p: TeamPanelProps) {
       {actions[action][i]}
     </button>
   );
-  const source = (entry: {
-    note: string;
-    span_id?: string;
-    owner: string | null;
-    at: string;
-    valid: boolean;
-  }, passage?: number) => (
+  const source = (
+    entry: {
+      note: string;
+      span_id?: string;
+      owner: string | null;
+      at: string;
+      valid: boolean;
+    },
+    passage?: number,
+    sharedRole?: string,
+  ) => (
     <details>
-      <summary className={passage ? css.sourceLine : undefined}>
-        {passage ? (
+      <summary
+        className={passage ? css.sourceLine : undefined}
+        aria-label={
+          sharedRole
+            ? t("查看依据", "Evidence") + " · " + sharedRole
+            : undefined
+        }
+      >
+        {sharedRole ? (
+          <span>{t("查看依据", "Evidence")}</span>
+        ) : passage ? (
           <small>
-            {t("原文", "Source")} v{d.source_version} · {t("第 " + passage + " 段", "passage " + passage)}
+            {t("原文", "Source")} v{d.source_version} ·{" "}
+            {t("第 " + passage + " 段", "passage " + passage)}
           </small>
-        ) : t("依据和记录人", "Evidence and author")} · {entry.owner ?? "—"}
+        ) : (
+          t("依据", "Evidence")
+        )}
+        {!sharedRole && " · " + (entry.owner ?? "—")}
       </summary>
-      <p>{entry.note}</p>
+      {sharedRole && (
+        <small>
+          {sharedRole} · {t("原文", "Source")} v{d.source_version} ·{" "}
+          {t("第 " + passage + " 段", "passage " + passage)} · {entry.owner}
+        </small>
+      )}
+      <p>
+        <bdi lang={proseLanguage(entry.note)}>{entry.note}</bdi>
+      </p>
       {entry.span_id && (
         <blockquote className={css.quote} tabIndex={0}>
           {d.spans.find((s) => s.id === entry.span_id)?.text ??
@@ -358,7 +397,7 @@ function Workspace(p: TeamPanelProps) {
     entry: NonNullable<Room["ledger"]["trial" | "forecast" | "outcome"]>,
   ) => (
     <>
-      <div className={css.bar}>
+      <div className={css.evidenceActions}>
         <span className={entry.accepted ? css.label : css.warn}>
           {!entry.current
             ? t("依据已变，需重提", "Out of date · resubmit")
@@ -369,8 +408,8 @@ function Workspace(p: TeamPanelProps) {
                 : t("待他人复核", "Pending independent review")}
         </span>
         {entry.may_review && button("check_" + kind)}
+        {source(entry)}
       </div>
-      {source(entry)}
       {entry.review && (
         <p className={css.detail}>
           {entry.review.owner} · {entry.review.note}
@@ -387,6 +426,29 @@ function Workspace(p: TeamPanelProps) {
     attentionOnly &&
     attention.length > 0 &&
     attention.length < seats.length;
+  // Only deduplicate the attribution. Each seat retains its own note,
+  // original quote and timestamp, including when displaying just one seat.
+  const roleRows = filterContacts ? attention : seats;
+  const firstRole = roleRows[0];
+  const firstRecord = contacts[firstRole];
+  const paragraph = firstRecord && committee.source(firstRole);
+  const sharedSource = !!(
+    roleRows.length > 1 &&
+    firstRecord?.owner &&
+    paragraph &&
+    roleRows.every(
+      (k) =>
+        contacts[k]?.valid &&
+        contacts[k].owner === firstRecord.owner &&
+        contacts[k].span_id === firstRecord.span_id &&
+        committee.source(k) === paragraph,
+    )
+  );
+  const isRisk = (step: (typeof steps)[number]) =>
+    ["block", "late", "recheck", "waiting"].includes(step.state);
+  const riskCount = steps.filter(isRisk).length;
+  const reviewingRisk =
+    !!riskOrigin && !!riskCount && d.blockers.includes("plan") && !d.closed;
   const followPath = (
     origin: Seat,
     destination?: Seat,
@@ -415,18 +477,28 @@ function Workspace(p: TeamPanelProps) {
     } else focusSection("steps");
   };
   const inspectAction = (id: string, origin?: string) => {
-    traceAction({ id, origin: actionTrace ? actionTrace.origin : origin });
+    if (chapter !== "all" && chapter !== "steps") choose("steps");
+    traceAction(
+      origin
+        ? {
+            id,
+            origin: actionTrace ? actionTrace.origin : origin,
+            chapter: actionTrace?.chapter,
+          }
+        : { id, chapter },
+    );
     requestAnimationFrame(() => focusRow(id));
   };
   const returnFromAction = () => {
     traceAction(undefined);
+    if (actionTrace?.chapter) choose(actionTrace.chapter);
     requestAnimationFrame(() => {
       if (actionTrace?.origin) focusRow(actionTrace.origin);
       else focusSection("priority-action");
     });
   };
   const activeAction = steps.find((s) => s.id === actionTrace?.id);
-  const scoped = !!counterpart || !!activeAction;
+  const scoped = !!counterpart || !!activeAction || reviewingRisk;
   const filterSteps =
     !scoped &&
     openOnly &&
@@ -435,13 +507,10 @@ function Workspace(p: TeamPanelProps) {
   const terms = stepQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const visibleSteps = (filterSteps ? openSteps : steps).filter((step) => {
     if (activeAction) return step.id === activeAction.id;
+    if (reviewingRisk) return isRisk(step);
     if (counterpart) return step.seat === counterpart;
     if (stepScope === "mine" && !step.mine) return false;
-    if (
-      stepScope === "risk" &&
-      !["block", "late", "recheck", "waiting"].includes(step.state)
-    )
-      return false;
+    if (stepScope === "risk" && !isRisk(step)) return false;
     if (
       !["all", "mine", "risk"].includes(stepScope) &&
       step.state !== stepScope
@@ -509,7 +578,14 @@ function Workspace(p: TeamPanelProps) {
   return (
     <section
       className={css.room}
-      data-reading={d.changed || dirty || mode || (chapter === "decision" && (d.closed || !d.decision)) ? "all" : chapter}
+      data-reading={
+        d.changed ||
+        dirty ||
+        mode ||
+        (chapter === "decision" && (d.closed || !d.decision))
+          ? "all"
+          : chapter
+      }
       aria-label={t("客户推进", "Deal plan")}
       ref={region}
       tabIndex={-1}
@@ -820,17 +896,19 @@ function Workspace(p: TeamPanelProps) {
                 ) : (
                   <>
                     <strong>
-                      {next
-                        ? <bdi lang={proseLanguage(next.note)}>{next.note}</bdi>
-                        : !contacts.sponsor
-                          ? t(
-                              "先找到支持项目的业务发起人",
-                              "Identify a business sponsor",
-                            )
-                          : t(
-                              "核实下一步客户配合事项",
-                              "Check the next customer action",
-                            )}
+                      {next ? (
+                        <bdi lang={proseLanguage(next.note)}>{next.note}</bdi>
+                      ) : !contacts.sponsor ? (
+                        t(
+                          "先找到支持项目的业务发起人",
+                          "Identify a business sponsor",
+                        )
+                      ) : (
+                        t(
+                          "核实下一步客户配合事项",
+                          "Check the next customer action",
+                        )
+                      )}
                     </strong>
                     {next && (
                       <div className={css.next}>
@@ -849,7 +927,9 @@ function Workspace(p: TeamPanelProps) {
                         </div>
                         <p>
                           <small>{t("客户配合", "Customer action")}</small>{" "}
-                          <bdi lang={proseLanguage(next.customer_task)}>{next.customer_task}</bdi>
+                          <bdi lang={proseLanguage(next.customer_task)}>
+                            {next.customer_task}
+                          </bdi>
                         </p>
                         <button
                           type="button"
@@ -871,7 +951,29 @@ function Workspace(p: TeamPanelProps) {
                         </span>
                         <ul>
                           {d.blockers.map((k) => (
-                            <li key={k}>{obstacles[k]?.[i] ?? k}</li>
+                            <li key={k}>
+                              {k === "plan" && riskCount ? (
+                                <button
+                                  type="button"
+                                  data-section="risk-action"
+                                  className={css.riskLink}
+                                  onClick={() => {
+                                    originAction.current = null;
+                                    setRiskOrigin(
+                                      reviewingRisk ? riskOrigin : chapter,
+                                    );
+                                    traceAction(undefined);
+                                    focusSection("steps");
+                                  }}
+                                >
+                                  {t("核对风险行动", "Review at-risk actions")}{" "}
+                                  · {riskCount}
+                                  <CommercialIcon name="arrow" size={14} />
+                                </button>
+                              ) : (
+                                (obstacles[k]?.[i] ?? k)
+                              )}
+                            </li>
                           ))}
                         </ul>
                       </div>
@@ -929,6 +1031,7 @@ function Workspace(p: TeamPanelProps) {
                           );
                         }
                         if (key === "steps") {
+                          setRiskOrigin(undefined);
                           setStepQuery("");
                           setCounterpart(undefined);
                           traceAction(undefined);
@@ -970,7 +1073,7 @@ function Workspace(p: TeamPanelProps) {
                 <small>
                   {t(
                     "仅内部可见，不改变商机阶段或代替客户签字。",
-                    "Internal only. Does not change sales stage or replace a customer signature.",
+                    "Internal only. No stage change or customer sign-off.",
                   )}
                   <span className={css.versions}>
                     {t("原文", "Source")} v{d.source_version} ·{" "}
@@ -1009,7 +1112,11 @@ function Workspace(p: TeamPanelProps) {
                 <ReadingSwitch
                   en={!!i}
                   network={!d.closed && !!d.decision}
-                  value={chapter === "decision" && (d.closed || !d.decision) ? "all" : chapter}
+                  value={
+                    chapter === "decision" && (d.closed || !d.decision)
+                      ? "all"
+                      : chapter
+                  }
                   choose={(next) => {
                     if (next === "outlook") setOutlookOpen(true);
                     choose(next);
@@ -1176,7 +1283,17 @@ function Workspace(p: TeamPanelProps) {
                   </div>
                 )}
                 <div className={css.groups}>
-                  {(filterContacts ? attention : seats).map((k) => {
+                  {sharedSource && (
+                    <div className={css.sharedSource} data-shared-source="">
+                      <CommercialIcon name="source" size={15} />
+                      <span>
+                        {t("本组原文", "Shared source")} v{d.source_version} ·{" "}
+                        {t("第 " + paragraph + " 段", "passage " + paragraph)}
+                      </span>
+                      <span>{firstRecord.owner}</span>
+                    </div>
+                  )}
+                  {roleRows.map((k) => {
                     const entry = contacts[k];
                     const pos = committee.source(k);
                     const linked = steps.filter((s) => s.seat === k);
@@ -1240,41 +1357,43 @@ function Workspace(p: TeamPanelProps) {
                               <small className={css.warn}>
                                 {t("路径失效", "Path unavailable")}
                               </small>
-                            ) : paths[k].length > 1 && (
-                              <div className={css.path}>
-                                <span>{t("经由", "Via")}</span>
-                                {paths[k].slice(0, -1).map((id, index) => {
-                                  const seat = seats.find(
-                                    (value) => value === id,
-                                  );
-                                  if (!seat) return null;
-                                  const name =
-                                    contacts[seat]?.alias || label(seat);
-                                  return (
-                                    <span key={seat}>
-                                      {index > 0 && (
-                                        <CommercialIcon
-                                          name="chevron"
-                                          size={12}
-                                        />
-                                      )}
-                                      <button
-                                        type="button"
-                                        aria-label={
-                                          t("定位联系人", "Locate contact") +
-                                          " · " +
-                                          name +
-                                          " · " +
-                                          label(seat)
-                                        }
-                                        onClick={() => followPath(k, seat)}
-                                      >
-                                        {name}
-                                      </button>
-                                    </span>
-                                  );
-                                })}
-                              </div>
+                            ) : (
+                              paths[k].length > 1 && (
+                                <div className={css.path}>
+                                  <span>{t("经由", "Via")}</span>
+                                  {paths[k].slice(0, -1).map((id, index) => {
+                                    const seat = seats.find(
+                                      (value) => value === id,
+                                    );
+                                    if (!seat) return null;
+                                    const name =
+                                      contacts[seat]?.alias || label(seat);
+                                    return (
+                                      <span key={seat}>
+                                        {index > 0 && (
+                                          <CommercialIcon
+                                            name="chevron"
+                                            size={12}
+                                          />
+                                        )}
+                                        <button
+                                          type="button"
+                                          aria-label={
+                                            t("定位联系人", "Locate contact") +
+                                            " · " +
+                                            name +
+                                            " · " +
+                                            label(seat)
+                                          }
+                                          onClick={() => followPath(k, seat)}
+                                        >
+                                          {name}
+                                        </button>
+                                      </span>
+                                    );
+                                  })}
+                                </div>
+                              )
                             )}
                             {committee.unconfirmed(k).length > 0 && (
                               <small className={css.roleInfo}>
@@ -1301,7 +1420,10 @@ function Workspace(p: TeamPanelProps) {
                             )}
                             {!pos && (
                               <small className={css.warn}>
-                                {t("依据段落不可用，请核对", "Source passage unavailable")}
+                                {t(
+                                  "依据段落不可用，请核对",
+                                  "Source passage unavailable",
+                                )}
                               </small>
                             )}
                           </>
@@ -1309,13 +1431,27 @@ function Workspace(p: TeamPanelProps) {
                           <small>{t("尚未核实", "Unverified")}</small>
                         )}
                         <div className={css.roleFooter}>
-                          {entry && source(entry, pos || undefined)}
+                          {entry &&
+                            source(
+                              entry,
+                              pos || undefined,
+                              sharedSource ? label(k) : undefined,
+                            )}
                           {(linked.length > 0 || canPlan) && (
                             <div className={css.roleActions}>
                               {linked.length > 0 && (
                                 <button
                                   type="button"
+                                  aria-label={
+                                    t("关联行动", "Linked actions") +
+                                    " · " +
+                                    unresolved.length +
+                                    "/" +
+                                    linked.length +
+                                    t(" 未结", " open")
+                                  }
                                   onClick={() => {
+                                    setRiskOrigin(undefined);
                                     setCounterpart(k);
                                     traceAction(undefined);
                                     requestAnimationFrame(() =>
@@ -1323,7 +1459,7 @@ function Workspace(p: TeamPanelProps) {
                                     );
                                   }}
                                 >
-                                  {t("关联行动", "Linked actions")} ·{" "}
+                                  <CommercialIcon name="milestones" size={14} />
                                   {unresolved.length}/{linked.length}{" "}
                                   {t("未结", "open")}
                                 </button>
@@ -1424,6 +1560,24 @@ function Workspace(p: TeamPanelProps) {
                         : t("返回优先事项", "Return to priority")}
                     </button>
                   </div>
+                ) : reviewingRisk ? (
+                  <div className={css.scopePanel}>
+                    <span role="status">
+                      {t("风险行动", "At-risk actions")} · {riskCount}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (riskOrigin) choose(riskOrigin);
+                        setRiskOrigin(undefined);
+                        requestAnimationFrame(() =>
+                          focusSection("risk-action"),
+                        );
+                      }}
+                    >
+                      {t("返回承诺检查", "Back to checks")}
+                    </button>
+                  </div>
                 ) : (
                   counterpart && (
                     <div className={css.scopePanel}>
@@ -1455,7 +1609,8 @@ function Workspace(p: TeamPanelProps) {
                           ref={search}
                           value={stepQuery}
                           aria-label={t("搜索共同行动", "Search joint actions")}
-                          placeholder={t(
+                          placeholder={t("搜索行动", "Search plan")}
+                          title={t(
                             "行动、负责人或回执",
                             "Task, owner or receipt",
                           )}
@@ -1550,15 +1705,20 @@ function Workspace(p: TeamPanelProps) {
                       data-next={s.id === d.next_id}
                     >
                       <div className={css.bar}>
-                        <b>{s.note}</b>
+                        <b>
+                          <bdi lang={proseLanguage(s.note)}>{s.note}</bdi>
+                        </b>
                         <span className={css.label} data-stage={s.state}>
                           {label(s.state)}
                         </span>
                       </div>
                       <p>
-                        {label(s.seat)} · {s.customer_task}
+                        {label(s.seat)} ·{" "}
+                        <bdi lang={proseLanguage(s.customer_task)}>
+                          {s.customer_task}
+                        </bdi>
                       </p>
-                      <small>
+                      <small className={css.actionMeta}>
                         {s.owner} · {date(s.due)}
                         {s.depends &&
                           " · " +
@@ -1568,12 +1728,15 @@ function Workspace(p: TeamPanelProps) {
                               "—")}
                       </small>
                       {s.depends && (
-                        <StepChain
-                          steps={steps}
-                          item={s}
-                          en={!!i}
-                          locate={(id) => inspectAction(id, s.id)}
-                        />
+                        <div className={css.references}>
+                          <StepChain
+                            steps={steps}
+                            item={s}
+                            en={!!i}
+                            locate={(id) => inspectAction(id, s.id)}
+                          />
+                          {s.state !== "done" && source(s)}
+                        </div>
                       )}
                       {s.state === "waiting" && (
                         <small className={css.warn}>
@@ -1607,7 +1770,7 @@ function Workspace(p: TeamPanelProps) {
                         </details>
                       ) : (
                         <>
-                          {source(s)}
+                          {(!s.depends || s.state === "done") && source(s)}
                           {s.receipt && (
                             <div>
                               {s.state === s.receipt.action
@@ -1702,8 +1865,10 @@ function Workspace(p: TeamPanelProps) {
                           {target.sample}
                         </b>
                         <p>{target.note}</p>
-                        {source(target)}
-                        {!d.closed && target.valid && button("compare")}
+                        <div className={css.evidenceActions}>
+                          {source(target)}
+                          {!d.closed && target.valid && button("compare")}
+                        </div>
                       </>
                     ) : (
                       <p>

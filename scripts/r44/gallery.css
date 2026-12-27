@@ -1,0 +1,264 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f5f7fb, #111319);
+  --paper: light-dark(white, #1b1e25);
+  --line: light-dark(#dce3ed, #353b47);
+  --text: light-dark(#161d2e, #f1f4fa);
+  --muted: light-dark(#53647c, #acbad0);
+  --blue: light-dark(#1955ce, #9bbfff);
+  --tint: light-dark(#e8f0ff, #203858);
+  --green: light-dark(#096b55, #89e0c7);
+}
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font:
+    14px/1.6 -apple-system,
+    BlinkMacSystemFont,
+    "PingFang SC",
+    system-ui,
+    sans-serif;
+}
+.shell {
+  width: min(94%, 1380px);
+  margin: auto;
+}
+header {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+header div,
+nav,
+.settings,
+.page,
+.headline,
+figcaption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+header div {
+  min-height: 66px;
+  padding: 10px 0;
+}
+header b {
+  font-size: 1.24rem;
+  letter-spacing: -0.04em;
+}
+header div > span {
+  border-left: 1px solid var(--line);
+  padding-left: 16px;
+  margin-left: 8px;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+header a {
+  margin-left: auto;
+}
+a {
+  color: var(--blue);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+a:focus-visible,
+button:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.page {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+  justify-content: space-between;
+  gap: 12px;
+}
+nav {
+  gap: 3px;
+}
+button,
+select {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  min-height: 38px;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+}
+select {
+  border-color: var(--line);
+  background: var(--paper);
+  max-width: 100%;
+}
+select:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+button:hover {
+  background: var(--paper);
+}
+button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--blue);
+  font-weight: 600;
+}
+.headline {
+  justify-content: space-between;
+  align-items: flex-start;
+  margin: 24px 0;
+  gap: 16px;
+}
+h1 {
+  font-size: 1.65rem;
+  line-height: 1.32;
+  letter-spacing: -0.03em;
+  margin: 0 0 6px;
+}
+p,
+footer {
+  color: var(--muted);
+  margin: 0;
+  max-width: 47rem;
+  line-height: 1.75;
+}
+.measure {
+  text-align: right;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.measure strong {
+  display: block;
+  font-size: 1.125rem;
+  color: var(--green);
+  font-weight: 600;
+  white-space: pre-wrap;
+  font-variant-numeric: tabular-nums;
+}
+#stage {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  align-items: start;
+}
+figure {
+  margin: 0;
+  max-width: calc(50% - 12px);
+}
+figcaption {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+figcaption b {
+  font-size: 0.8125rem;
+  letter-spacing: 0.01em;
+  font-weight: 600;
+  color: var(--text);
+}
+figure:last-of-type b {
+  color: var(--blue);
+}
+figcaption a {
+  margin-left: auto;
+  font-size: 0.85rem;
+  color: var(--blue);
+}
+figure > a {
+  display: block;
+  border-radius: 12px;
+  overflow: hidden;
+  outline: 1px solid var(--line);
+  box-shadow: 0 4px 16px #18345e08;
+  cursor: zoom-in;
+}
+figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+footer {
+  margin: 26px 0 0;
+  max-width: none;
+  font-size: 0.85rem;
+  border-top: 1px solid var(--line);
+  padding: 16px 0 32px;
+}
+@media (max-width: 900px), (pointer: coarse) {
+  button,
+  select,
+  header a {
+    min-height: 44px;
+  }
+  header a {
+    display: flex;
+    align-items: center;
+  }
+  select {
+    font-size: 1rem;
+  }
+}
+@media (max-width: 760px) {
+  header div > span {
+    display: none;
+  }
+  .page {
+    padding: 10px 0;
+  }
+  nav {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow: auto;
+    max-width: 100%;
+    padding: 4px;
+  }
+  button {
+    white-space: nowrap;
+  }
+  .settings {
+    gap: 6px;
+    display: grid;
+    grid-template-columns: 1.15fr 0.82fr 1.07fr;
+    width: 100%;
+  }
+  select {
+    padding: 2px;
+    min-width: 0;
+  }
+  .headline {
+    margin: 15px 0;
+    gap: 6px;
+  }
+  .measure {
+    display: flex;
+    gap: 6px 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    text-align: left;
+  }
+  #stage {
+    flex-wrap: wrap;
+  }
+  figure {
+    max-width: 100%;
+  }
+  h1 {
+    font-size: 1.32rem;
+  }
+}
+@media (forced-colors: active) {
+  button[aria-pressed="true"] {
+    border-color: Highlight;
+  }
+  figure > a {
+    outline-color: CanvasText;
+  }
+}

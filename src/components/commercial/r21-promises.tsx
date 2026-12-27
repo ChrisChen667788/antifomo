@@ -1,7 +1,8 @@
 "use client";
 
 import { proseLanguage } from "./r39-content";
-import { useState, useRef, useEffect, type FormEvent } from "react";
+import { useState, useRef, useEffect, useId, type FormEvent } from "react";
+import { FormCompletion } from "./r41-form-completion";
 import { commercialRequest, CommercialApiError } from "@/lib/api/commercial";
 import { type TeamPanelProps, failureText } from "./r21-shared";
 import { useWorkspaceUnsaved } from "./workspace-navigation";
@@ -590,6 +591,7 @@ function BoardEditor({
     (left, right) => priority(left) - priority(right),
   );
   const [pendingOnly, setPendingOnly] = useState(false);
+  const reviewsId = useId();
   const outstanding = approved < sections.length;
   const narrowReviews = outstanding && approved > 0 && pendingOnly;
   const returned = sections.some((role) => priority(role) === 0);
@@ -734,19 +736,20 @@ function BoardEditor({
               <span>
                 {tr("已通过", "Approved")} {approved} / {sections.length}
               </span>
+              {outstanding && approved > 0 && (
+                <button
+                  type="button"
+                  className={styles.reviewScope}
+                  aria-controls={reviewsId}
+                  aria-pressed={narrowReviews}
+                  onClick={() => setPendingOnly(!narrowReviews)}
+                >
+                  <CommercialIcon name={narrowReviews ? "check" : "filter"} size={15} />
+                  {tr("只看未通过部门", "Outstanding reviews only")} · {sections.length - approved}
+                </button>
+              )}
             </div>
-            {outstanding && approved > 0 && (
-              <button
-                type="button"
-                className={styles.reviewScope}
-                aria-pressed={narrowReviews}
-                onClick={() => setPendingOnly(!narrowReviews)}
-              >
-                <CommercialIcon name={narrowReviews ? "check" : "filter"} size={15} />
-                {tr("只看未通过部门", "Outstanding reviews only")} · {sections.length - approved}
-              </button>
-            )}
-            <div className={styles.steps}>
+            <div className={styles.steps} id={reviewsId}>
               {reviewOrder.filter(role =>
                 !narrowReviews || b.reviews[role]?.decision !== "approve",
               ).map((role) => (
@@ -1282,6 +1285,15 @@ function BoardEditor({
   );
 }
 
+const priceKeys = ["quote_ref", "amount", "payment", "clause"] as const;
+const scopeKeys = [
+  "objective", "schedule", "exclusions", "acceptance",
+  "customer_tasks", "risk", "scope",
+] as const;
+const currencies = ["CNY", "GBP", "SGD", "USD", "EUR"];
+const amountPattern = "(?:[1-9][0-9]{0,11}(?:[.][0-9]{1,2})?|0[.](?:[1-9][0-9]?|0[1-9]))";
+const amountRule = new RegExp("^" + amountPattern + "$");
+
 function Proposal({
   b,
   en,
@@ -1304,6 +1316,8 @@ function Proposal({
       ? (p?.quote ?? "")
       : (selected?.text.slice(0, 600) ?? ""),
   );
+  const formId = useId();
+  const fieldId = (key: string) => formId + "-" + key;
   const pricing = useRef<HTMLInputElement>(null);
   const delivery = useRef<HTMLTextAreaElement>(null);
   const excerpt = useRef<HTMLTextAreaElement>(null);
@@ -1339,10 +1353,12 @@ function Proposal({
   const orphan =
     !!p?.contract &&
     !b.contracts.some((c) => valueOf(c) === valueOf(p.contract));
+  const needsContract = orphan && edits.contract === undefined;
+  const returnedField = p && reviewImpact(b, changed).required;
   const blocked =
     !!p &&
-    ((orphan && edits.contract === undefined) ||
-      !!reviewImpact(b, changed).required ||
+    (needsContract ||
+      !!returnedField ||
       (b.review_fields && changed.length === 0));
   function focus(key: string) {
     const target =
@@ -1351,11 +1367,42 @@ function Proposal({
         : key === "span_id"
           ? form.current?.querySelector("select")
           : form.current?.elements.namedItem(key);
-    if (target instanceof HTMLElement) target.focus();
+    if (target instanceof HTMLElement) {
+      target.focus({ preventScroll: true });
+      target.scrollIntoView?.({ block: "center" });
+    }
   }
+  // Only the 15 required controls count. A stale optional contract, a returned
+  // term or a mismatched quote still offers a correction, even at 15/15.
+  const requiredKeys = ["span_id", "quote", "currency", ...priceKeys, "expiry", ...scopeKeys] as const;
+  const labels: Record<string, string> = {
+    span_id: tr("依据段落", "Evidence passage"),
+    quote: tr("原文摘录", "Exact quotation"),
+    currency: tr("币种", "Currency"),
+    expiry: tr("有效期至（UTC）", "Valid until (UTC)"),
+    contract: tr("服务合同版本", "Service contract revision"),
+  };
+  const currentValue = (key: typeof requiredKeys[number]) => {
+    if (key === "span_id") return current?.id ?? "";
+    if (key === "quote") return quote;
+    if (key === "expiry") return edits.expiry ?? expiry;
+    const value = edits[key] ?? p?.[key] ?? "";
+    return key === "currency" && !currencies.includes(value) ? "" : value;
+  };
+  const missing = requiredKeys.filter((key) => !currentValue(key).trim());
+  const amount = currentValue("amount");
+  const badAmount = !!amount && !amountRule.test(amount);
+  const correction =
+    (!current && "span_id") || (!match && "quote") ||
+    (needsContract && "contract") || (badAmount && "amount") || returnedField;
+  const next = correction || missing[0];
   function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!match || blocked) return;
+    if (next) {
+      focus(next);
+      return;
+    }
     const fields = Object.fromEntries(new FormData(e.currentTarget));
     return submit({
       action: "submit",
@@ -1408,9 +1455,23 @@ function Proposal({
             </button>
           )}
         </nav>
+        <FormCompletion
+          en={en}
+          filled={requiredKeys.length - missing.length}
+          total={requiredKeys.length}
+          disabled={busy}
+          target={next ? {
+            id: fieldId(next),
+            label: labels[next] ?? status(en, next),
+            correction: !!correction,
+            jump: () => focus(next),
+          } : undefined}
+        />
         <label>
-          {tr("依据段落", "Evidence passage")}
+          {labels.span_id}
           <select
+            id={fieldId("span_id")}
+            aria-invalid={!current || undefined}
             value={span}
             required
             onChange={(e) => {
@@ -1437,8 +1498,11 @@ function Proposal({
           </select>
         </label>
         <label>
-          {tr("原文摘录", "Exact quotation")}
+          {labels.quote}
           <textarea
+            id={fieldId("quote")}
+            aria-invalid={!match || undefined}
+            aria-describedby={!match ? fieldId("quote-error") : undefined}
             ref={excerpt}
             value={quote}
             required
@@ -1447,7 +1511,7 @@ function Proposal({
           />
         </label>
         {!match && (
-          <p role="alert">
+          <p id={fieldId("quote-error")} role="alert">
             {tr(
               "请从所选段落摘录原文。",
               "Use an exact quotation from the selected passage.",
@@ -1457,21 +1521,24 @@ function Proposal({
         <h3>{tr("报价与付款", "Pricing and payment")}</h3>
         <div className={styles.inputs}>
           <label>
-            {tr("币种", "Currency")}
-            <select name="currency" defaultValue={p?.currency || ""} required>
+            {labels.currency}
+            <select id={fieldId("currency")} name="currency" defaultValue={p?.currency || ""} required>
               <option value="">
-                {tr("沿用原币", "Choose original currency")}
+                {tr("请选择原币种", "Choose original currency")}
               </option>
-              {["CNY", "GBP", "SGD", "USD", "EUR"].map((c) => (
+              {currencies.map((c) => (
                 <option key={c}>{c}</option>
               ))}
             </select>
           </label>
-          {(["quote_ref", "amount", "payment", "clause"] as const).map(
-            (key) => (
-              <label key={key}>
+          {priceKeys.map((key) => (
+            <div key={key}>
+              <label>
                 {status(en, key)}
                 <input
+                  id={fieldId(key)}
+                  aria-invalid={key === "amount" && badAmount || undefined}
+                  aria-describedby={key === "amount" && badAmount ? fieldId("amount-error") : undefined}
                   ref={key === "quote_ref" ? pricing : undefined}
                   required
                   name={key}
@@ -1479,18 +1546,23 @@ function Proposal({
                   maxLength={600}
                   defaultValue={p?.[key]}
                   inputMode={key === "amount" ? "decimal" : undefined}
-                  pattern={
-                    key === "amount"
-                      ? "(?:[1-9][0-9]{0,11}(?:[.][0-9]{1,2})?|0[.](?:[1-9][0-9]?|0[1-9]))"
-                      : undefined
-                  }
+                  pattern={key === "amount" ? amountPattern : undefined}
                 />
               </label>
-            ),
-          )}
+              {key === "amount" && badAmount && (
+                <small id={fieldId("amount-error")} className={styles.hint}>
+                    {tr(
+                      "请输入正金额，整数最多 12 位，小数最多 2 位，如 1200.50。",
+                      "Use a positive amount with up to 12 digits and 2 decimals, e.g. 1200.50.",
+                    )}
+                </small>
+              )}
+            </div>
+          ))}
           <label>
-            {tr("有效期至（UTC）", "Valid until (UTC)")}
+            {labels.expiry}
             <input
+              id={fieldId("expiry")}
               required
               name="expiry"
               type="datetime-local"
@@ -1500,20 +1572,11 @@ function Proposal({
         </div>
         <h3>{tr("交付边界与验收", "Delivery scope and acceptance")}</h3>
         <div className={styles.longFields}>
-          {(
-            [
-              "objective",
-              "schedule",
-              "exclusions",
-              "acceptance",
-              "customer_tasks",
-              "risk",
-              "scope",
-            ] as const
-          ).map((key) => (
+          {scopeKeys.map((key) => (
             <label key={key}>
               {status(en, key)}
               <textarea
+                id={fieldId(key)}
                 ref={key === "acceptance" ? delivery : undefined}
                 name={key}
                 required
@@ -1525,8 +1588,14 @@ function Proposal({
             </label>
           ))}
           <label>
-            {tr("服务合同版本", "Service contract revision")}
-            <select name="contract" defaultValue={valueOf(p?.contract ?? null)}>
+            {labels.contract}
+            <select
+              id={fieldId("contract")}
+              aria-invalid={needsContract || undefined}
+              aria-describedby={needsContract ? fieldId("contract-error") : undefined}
+              name="contract"
+              defaultValue={valueOf(p?.contract ?? null)}
+            >
               {orphan && (
                 <option disabled value={valueOf(p?.contract ?? null)}>
                   {tr(
@@ -1545,8 +1614,8 @@ function Proposal({
             </select>
           </label>
         </div>
-        {orphan && edits.contract === undefined && (
-          <p role="alert">
+        {needsContract && (
+          <p id={fieldId("contract-error")} role="alert">
             {tr(
               "合同版本已不可用，请明确选择新版或不含合同。",
               "Select a current revision or explicitly exclude the contract.",

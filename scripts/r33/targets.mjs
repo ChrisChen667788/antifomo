@@ -2,7 +2,7 @@
 // geometry. No screenshot, input value or account ID is written to the report.
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
-import { launch, open } from "../r26/session.mjs";
+import { api, launch, open } from "../r26/session.mjs";
 
 const cases = [
   [
@@ -100,6 +100,41 @@ async function scan(browser, engine, [page, role, selectors], width) {
     p.setDefaultTimeout(15000);
     const metrics = [];
     for (const [key, selector, count = 1] of selectors) {
+      // Empty organisations no longer justify a filter. Verify the empty
+      // state first, then populate the fixture via a read-only response so
+      // the original selector and its geometry are still exercised.
+      if (key === "organisation") {
+        await p.locator("[data-people] > li").first().waitFor();
+        assert.equal(
+          await p.locator(selector).count(),
+          0,
+          "empty organisation filter",
+        );
+        await p.route(
+          (url) => url.origin === api && url.pathname.endsWith("/dealroom"),
+          async (route) => {
+            if (route.request().method() !== "GET") return route.abort();
+            const response = await route.fetch({ maxRedirects: 0 });
+            const room = await response.json();
+            room.decision.people.forEach((person, i) => {
+              person.org = i % 2 ? "North" : "South";
+            });
+            await route.fulfill({ response, json: room });
+          },
+        );
+        await p
+          .locator("[data-section=summary]")
+          .getByRole("button", {
+            name: en ? "Reload" : "重新读取",
+            exact: true,
+          })
+          .click();
+        await p.locator(selector).first().waitFor();
+        assert.equal(
+          await p.locator(selector).first().locator("option").count(),
+          3,
+        );
+      }
       const control = p.locator(selector);
       await control.first().waitFor();
       assert.equal(await control.count(), count, key);

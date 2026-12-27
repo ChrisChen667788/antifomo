@@ -75,7 +75,20 @@ def main():
         "--r40-only", action="store_true",
         help="Run just the R35–R40 interaction probes on a fresh build",
     )
+    pair = parser.add_mutually_exclusive_group()
+    pair.add_argument(
+        "--r44", action="store_true",
+        help="Repeat the R41–44 workflow, viewport, forms, R40 interactions and 102-state audit",
+    )
+    pair.add_argument(
+        "--r44-baseline", action="store_true",
+        help="Build the R40 reference UI in a temporary directory for paired tasks",
+    )
     args = parser.parse_args()
+    if args.r44 or args.r44_baseline:
+        if any((args.r40, args.r40_only, args.r34_surfaces, args.r34, args.r33)):
+            parser.error("Choose one browser suite")
+        args.r33 = True
     if args.r40 or args.r40_only:
         if args.r34_surfaces or (args.r40 and args.r40_only):
             parser.error("Choose one browser suite")
@@ -102,6 +115,8 @@ def main():
         edition = "r34-surfaces"
     if args.r40 or args.r40_only:
         edition = "r40"
+    if args.r44 or args.r44_baseline:
+        edition = "r44-base" if args.r44_baseline else "r44"
     out = Path(tempfile.mkdtemp(prefix=f"{edition}-trial-", dir=destination))
     print("Local results", out, flush=True)
     env = {
@@ -164,7 +179,18 @@ def main():
         app = d / "app"
         app.mkdir()
         for f in ("src", "public"):
-            shutil.copytree(ROOT / f, app / f)
+            if args.r44_baseline and f == "src":
+                # Both arms use this checkout's isolated seed, backend and tools.
+                # Only extract the pinned source tree. Do not change the checkout.
+                ref = "c866556c31b003bdc258969da26446724130b3c5"
+                with (d / "reference.tar").open("wb") as archive:
+                    subprocess.run(
+                        ["git", "archive", "--format=tar", ref, "src"],
+                        cwd=ROOT, env=env, stdout=archive, check=True,
+                    )
+                run(["tar", "-xf", str(d / "reference.tar")], app)
+            else:
+                shutil.copytree(ROOT / f, app / f)
         for f in (
             "package.json",
             "package-lock.json",
@@ -220,6 +246,22 @@ def main():
             # Drive the text scaling probe first. A hidden detail pane will
             # not be found by the initial screenshot or static axe checks.
             chrome = env.pop("R26_CHROME")
+            if args.r44 or args.r44_baseline:
+                suite = HERE.parent / "r44"
+                flags = ["--baseline"] if args.r44_baseline else []
+                run(["node", suite / "reading.mjs", *flags], out)
+                if args.r44:
+                    run(["node", suite / "viewport.mjs"], out)
+                run(["node", suite / "form.mjs", *flags], out)
+                run(["node", suite / "roles.mjs"], out)
+                if args.r44:
+                    run(["node", HERE.parent / "r40" / "tasks.mjs"], out)
+                    run(["node", HERE.parent / "r40" / "verify.mjs", ".", "--tasks-only"], out)
+                    run(["node", HERE / "long-ui.mjs"], out)
+                    run(["node", HERE.parent / "r33" / "targets.mjs"], out)
+                    env["R26_CHROME"] = chrome
+                    run(["node", HERE / "audit.mjs", "launch", "full", "axe"], out)
+                return
             if args.r40_only:
                 run(["node", HERE.parent / "r40" / "tasks.mjs"], out)
                 run(["node", HERE.parent / "r40" / "verify.mjs", ".", "--tasks-only"], out)

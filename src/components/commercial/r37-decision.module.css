@@ -3,7 +3,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 3px 6px;
+  gap: 3px 5px;
   min-inline-size: 0;
 }
 .map button.toggle {
@@ -16,7 +16,10 @@
   box-shadow: none;
   color: var(--work-accent);
   font-size: 13px;
-  padding-inline: 5px;
+  min-inline-size: min(44px, 100%);
+  max-inline-size: 100%;
+  white-space: normal;
+  padding-inline: 4px;
 }
 .map button.toggle:is([aria-expanded="true"], :hover) {
   background: var(--work-selected);
@@ -28,7 +31,7 @@
   flex: 1 0 100%;
   min-inline-size: 0;
   box-sizing: border-box;
-  padding: 12px;
+  padding: 10px;
   margin-block-start: 4px;
   background: var(--work-inset);
   border-radius: var(--work-item-radius);
@@ -74,9 +77,9 @@
   display: grid;
   align-items: center;
   grid-template-columns: minmax(0, 1fr);
-  margin-block-start: 14px;
+  margin-block-start: 8px;
   --wire: var(--work-border-strong);
-  --offset: 18px;
+  --offset: 14px;
 }
 .map .branch ul,
 .map .branch li {
@@ -128,7 +131,7 @@
   text-align: start;
   line-height: 1.5;
   font-size: 13px;
-  padding: 6px 10px;
+  padding: 4px 8px;
   background: var(--work-page);
   color: var(--work-text);
   border: 1px solid var(--work-border);
@@ -199,8 +202,11 @@
     flex-direction: column;
     align-items: stretch;
   }
+}
+@container (min-width: 17rem) {
   .map .branch li button {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto;
+    column-gap: 5px;
   }
   .map .branch li button svg {
     grid-row: 1;
@@ -228,7 +234,7 @@
   font-size: 14px;
 }
 .forecast .ladder {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   padding: 0;
   display: grid;
   list-style: none;
@@ -241,7 +247,7 @@
   padding: 6px 0 0;
   margin: 0;
   border: none;
-  border-block-start: 3px dashed var(--control-edge);
+  border-block-start: 3px dashed var(--work-border-strong);
   color: var(--work-muted);
   min-inline-size: 0;
 }
@@ -266,17 +272,26 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .forecast .ladder > li {
-    border-block-start: none !important;
+    border-block-start: 0;
+    border-inline-start: 3px dashed var(--work-border-strong);
+    padding-inline-start: 7px;
     display: flex;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 4px;
-    padding: 0;
+    padding-block: 3px;
+  }
+  .forecast .ladder > li[data-eligible="true"] {
+    border-block-start: 0;
+    border-inline-start: 3px solid var(--work-teal);
+  }
+  .forecast .ladder > li[aria-current="true"] {
+    border-inline-start-color: var(--work-accent);
   }
 }
 .forecast button.checks {
-  margin-block-start: 6px;
-  padding: 5px 0;
+  margin-block-start: 3px;
+  padding: 4px 0;
   display: inline-flex;
   max-inline-size: 100%;
   align-items: center;

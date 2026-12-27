@@ -88,30 +88,42 @@ export function IntroductionMap({
         {expanded && (
           <>
             <div className={css.key}>
-              <label>
-                {t("关键引荐人", "Key introducer")}
-                <select
-                  value={source.id}
-                  onChange={(e) => {
-                    reset();
-                    select(e.target.value);
-                  }}
-                >
-                  {groups.map(({ source: parent, targets: dependents }) => (
-                    <option value={parent.id} key={parent.id}>
-                      {name(parent)} · {dependents.length}
-                      {t(
-                        " 人依赖",
-                        dependents.length === 1 ? " dependent" : " dependents",
-                      )}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              {groups.length === 1 ? (
+                <strong>
+                  {t("关键引荐人", "Key introducer")} · {targets.length}
+                  {t(
+                    " 人依赖",
+                    targets.length === 1 ? " dependent" : " dependents",
+                  )}
+                </strong>
+              ) : (
+                <label>
+                  {t("关键引荐人", "Key introducer")}
+                  <select
+                    value={source.id}
+                    onChange={(e) => {
+                      reset();
+                      select(e.target.value);
+                    }}
+                  >
+                    {groups.map(({ source: parent, targets: dependents }) => (
+                      <option value={parent.id} key={parent.id}>
+                        {name(parent)} · {dependents.length}
+                        {t(
+                          " 人依赖",
+                          dependents.length === 1
+                            ? " dependent"
+                            : " dependents",
+                        )}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <p>
                 {t(
-                  "下列联系人的全部已知路径都经过该引荐人，可能还有其他中间人。",
-                  "All known routes to these contacts pass through this person, possibly via others.",
+                  "已知路径都经过此人，也可能有其他引荐人。",
+                  "All known paths go through this person, sometimes via others.",
                 )}
               </p>
             </div>
@@ -123,7 +135,8 @@ export function IntroductionMap({
                     type="button"
                     onClick={(e) => locate(e.currentTarget, source.id)}
                   >
-                    {name(source)} <CommercialIcon name="arrow" size={14} />
+                    <bdi>{name(source)}</bdi>{" "}
+                    <CommercialIcon name="arrow" size={14} />
                   </button>
                 ) : (
                   <strong>
@@ -144,7 +157,9 @@ export function IntroductionMap({
                       data-dependency-target=""
                       onClick={(e) => locate(e.currentTarget, p.id)}
                     >
-                      <span>{name(p)}</span>
+                      <span>
+                        <bdi>{name(p)}</bdi>
+                      </span>
                       <span>{roles(p)}</span>
                       <CommercialIcon name="arrow" size={14} />
                     </button>

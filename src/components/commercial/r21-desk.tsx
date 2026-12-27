@@ -1,6 +1,7 @@
 "use client";
 
 import { proseLanguage } from "./r39-content";
+import { keepEditingFieldVisible } from "./r43-viewport";
 
 import { revealFocusedItem } from "./horizontal-focus";
 import Image from "next/image";
@@ -80,6 +81,7 @@ const symbols: Record<(typeof sections)[number][0], CommercialIconName> = {
 };
 
 export function TeamDesk(p: Props) {
+  useEffect(keepEditingFieldVisible, []);
   const { lang, space, me, token } = p,
     en = lang === "en";
   const { modern, route, go, canLeave } = useWorkspaceNavigation();

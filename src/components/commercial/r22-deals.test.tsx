@@ -839,7 +839,9 @@ it("opens the priority task and role actions even when a personal filter hides t
   await waitFor(() =>
     expect(screen.getByText("Inspect this action")).toHaveFocus(),
   );
-  fireEvent.click(screen.getByText(/Linked actions/));
+  fireEvent.click(
+    screen.getByRole("button", { name: /Linked actions · 2\/3 open/ }),
+  );
   expect(list.children).toHaveLength(3);
   fireEvent.click(screen.getByText("Back to contact"));
   await waitFor(() =>
@@ -1030,15 +1032,108 @@ it("does not mark a superseded filing as current or estimate win probability", a
 it("keeps the blockers available, follows a shortcut out of focus mode and leaves data unchanged", async () => {
   req.mockResolvedValueOnce(view);
   render(<DealsPanel {...props} />);
-  const choose = await screen.findByRole("group", {name: "Plan reading view"});
-  const roles = choose.querySelector('[data-chapter=contacts]')!;
+  const choose = await screen.findByRole("group", {
+    name: "Plan reading view",
+  });
+  const roles = choose.querySelector("[data-chapter=contacts]")!;
   fireEvent.click(roles);
   expect(roles).toHaveAttribute("aria-pressed", "true");
   expect(screen.getByText(/Before committing/)).toBeVisible();
-  fireEvent.click(screen.getByRole("button", {name:/Open actions/}));
-  await waitFor(() => expect(document.activeElement).toHaveAttribute("data-section","steps"));
-  expect(choose.querySelector('[data-chapter=steps]')).toHaveAttribute("aria-pressed","true");
-  fireEvent.click(choose.querySelector('[data-chapter=all]')!);
-  expect(choose.querySelector('[data-chapter=all]')).toHaveAttribute("aria-pressed","true");
+  fireEvent.click(screen.getByRole("button", { name: /Open actions/ }));
+  await waitFor(() =>
+    expect(document.activeElement).toHaveAttribute("data-section", "steps"),
+  );
+  expect(choose.querySelector("[data-chapter=steps]")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  fireEvent.click(choose.querySelector("[data-chapter=all]")!);
+  expect(choose.querySelector("[data-chapter=all]")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   expect(req).toHaveBeenCalledTimes(1);
 });
+
+it("shows the priority row from another chapter and restores the chapter on return", async () => {
+  req.mockResolvedValueOnce(actionPlan);
+  render(<DealsPanel {...props} />);
+  const open = await screen.findByText("Inspect this action");
+  const roles = screen.getByRole("button", { name: "Show Roles" });
+  fireEvent.click(roles);
+  fireEvent.click(open);
+  await waitFor(() =>
+    expect(document.activeElement).toHaveAttribute("data-plan-row", "current"),
+  );
+  expect(document.querySelector("[data-reading]")).toHaveAttribute(
+    "data-reading",
+    "steps",
+  );
+  fireEvent.click(screen.getByText("Return to priority"));
+  await waitFor(() => expect(open).toHaveFocus());
+  expect(roles).toHaveAttribute("aria-pressed", "true");
+});
+it("reviews only at-risk work from commitment checks, without losing a prior query", async () => {
+  req.mockResolvedValueOnce({ ...actionPlan, blockers: ["plan"] });
+  render(<DealsPanel {...props} />);
+  const jump = await screen.findByRole("button", {
+    name: /Review at-risk actions · 2/,
+  });
+  const list = screen.getByRole("list", { name: "Action details" });
+  input("Search joint actions", "Approve");
+  fireEvent.click(screen.getByRole("button", { name: "Show Outlook" }));
+  fireEvent.click(jump);
+  expect(list.children).toHaveLength(2);
+  expect(list.firstChild).toHaveAttribute("data-plan-row", "current");
+  await waitFor(() => expect(list.closest("article")).toHaveFocus());
+  fireEvent.click(screen.getByText("Back to checks"));
+  await waitFor(() => expect(jump).toHaveFocus());
+  expect(screen.getByLabelText("Search joint actions")).toHaveValue("Approve");
+  expect(document.querySelector("[data-reading]")).toHaveAttribute(
+    "data-reading",
+    "outlook",
+  );
+  expect(list.children).toHaveLength(1);
+  expect(req).toHaveBeenCalledTimes(1);
+});
+it.each([true, false])(
+  "shares only the same source AND author, preserving per-role notes (%s)",
+  async (same) => {
+    const names = [
+      "sponsor",
+      "economic",
+      "technical",
+      "procurement",
+      "security",
+      "legal",
+    ];
+    const seats = Object.fromEntries(
+      names.map((name, i) => [
+        name,
+        {
+          ...base,
+          alias: "Client " + i,
+          stance: "backing",
+          note: "Private context " + i,
+          owner: !same && i === 5 ? "Pat" : base.owner,
+        },
+      ]),
+    );
+    req.mockResolvedValueOnce({
+      ...view,
+      ledger: { seats },
+      paths: Object.fromEntries(names.map((k) => [k, [k]])),
+    });
+    render(<DealsPanel {...props} />);
+    await screen.findByText("Buying committee");
+    expect(!!document.querySelector("[data-shared-source]")).toBe(same);
+    for (let i = 0; i < 6; i++) {
+      const details = document.querySelector(
+        '[data-section="contact-' + names[i] + '"] details',
+      )!;
+      expect(details).toHaveTextContent("Private context " + i);
+      expect(details).toHaveTextContent(seats[names[i]].owner);
+      expect(details).toHaveTextContent("Clear acceptance criteria");
+    }
+  },
+);

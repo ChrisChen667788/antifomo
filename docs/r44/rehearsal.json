@@ -1,0 +1,582 @@
+{
+  "R40": {
+    "kind": "synthetic-ui-only",
+    "method": "Isolated signed-in Chromium desktop. Fresh context per task. Timer starts on task-ready screen, excludes seeding, sign-in, lot preparation and screenshot time. These are scripted durations, not productivity data. No repeated-learner inference.",
+    "viewport": [
+      1440,
+      960
+    ],
+    "runs": [
+      {
+        "key": "sales-A",
+        "role": "销售",
+        "user": "admin",
+        "ok": true,
+        "actions": [
+          {
+            "label": "进入决策链",
+            "atMs": 0,
+            "completed": true
+          },
+          {
+            "label": "打开引荐人",
+            "atMs": 2372,
+            "completed": true
+          },
+          {
+            "label": "返回引荐路径",
+            "atMs": 2438,
+            "completed": true
+          }
+        ],
+        "checks": [
+          "核对可见原文 · 平台架构师",
+          "核对可见原文 · 客服运营总监",
+          "焦点 · 引荐人获得焦点",
+          "核对可见原文 · 客服运营总监",
+          "焦点 · 原引荐路径控件",
+          "联系人仍在本分区",
+          "无页面异常",
+          "未尝试写入"
+        ],
+        "blockedWrites": 0,
+        "ms": 2475,
+        "start": "客户推进全览",
+        "capture": "sales-A.png"
+      },
+      {
+        "key": "sales-B",
+        "role": "销售",
+        "user": "admin",
+        "ok": true,
+        "actions": [
+          {
+            "label": "进入决策链",
+            "atMs": 0,
+            "completed": true
+          },
+          {
+            "label": "打开引荐人",
+            "atMs": 74,
+            "completed": true
+          },
+          {
+            "label": "返回引荐路径",
+            "atMs": 130,
+            "completed": true
+          }
+        ],
+        "checks": [
+          "核对可见原文 · 采购经理",
+          "核对可见原文 · 财务负责人",
+          "焦点 · 引荐人获得焦点",
+          "核对可见原文 · 财务负责人",
+          "焦点 · 原引荐路径控件",
+          "联系人仍在本分区",
+          "无页面异常",
+          "未尝试写入"
+        ],
+        "blockedWrites": 0,
+        "ms": 161,
+        "start": "客户推进全览",
+        "capture": "sales-B.png"
+      },
+      {
+        "key": "bid-A",
+        "role": "售前",
+        "user": "editor",
+        "ok": true,
+        "actions": [
+          {
+            "label": "预置专项长标",
+            "atMs": null,
+            "completed": true
+          },
+          {
+            "label": "搜索第 68 项",
+            "atMs": 0,
+            "completed": true
+          },
+          {
+            "label": "打开对应行",
+            "atMs": 16,
+            "completed": true
+          },
+          {
+            "label": "返回条款",
+            "atMs": 91,
+            "completed": true
+          }
+        ],
+        "checks": [
+          "条款共 80 行",
+          "焦点 · 当前条款标题",
+          "核对可见原文 · 批量导入进度可见",
+          "核对可见原文 · 第 68 组验证记录",
+          "焦点 · 原条款行",
+          "行选中且检索保留",
+          "无页面异常",
+          "未尝试写入"
+        ],
+        "blockedWrites": 0,
+        "ms": 123,
+        "start": "投标核对 · 专项长标",
+        "capture": "bid-A.png"
+      },
+      {
+        "key": "bid-B",
+        "role": "售前",
+        "user": "editor",
+        "ok": true,
+        "actions": [
+          {
+            "label": "预置专项长标",
+            "atMs": null,
+            "completed": true
+          },
+          {
+            "label": "搜索第 72 项",
+            "atMs": 0,
+            "completed": true
+          },
+          {
+            "label": "打开对应行",
+            "atMs": 15,
+            "completed": true
+          },
+          {
+            "label": "返回条款",
+            "atMs": 90,
+            "completed": true
+          }
+        ],
+        "checks": [
+          "条款共 80 行",
+          "焦点 · 当前条款标题",
+          "核对可见原文 · 内网部署适配",
+          "核对可见原文 · 第 72 组验证记录",
+          "焦点 · 原条款行",
+          "行选中且检索保留",
+          "无页面异常",
+          "未尝试写入"
+        ],
+        "blockedWrites": 0,
+        "ms": 121,
+        "start": "投标核对 · 专项长标",
+        "capture": "bid-B.png"
+      },
+      {
+        "key": "delivery-A",
+        "role": "交付",
+        "user": "delivery",
+        "ok": true,
+        "actions": [
+          {
+            "label": "定位财务核对项",
+            "atMs": 15,
+            "completed": true
+          },
+          {
+            "label": "返回财务会签",
+            "atMs": 66,
+            "completed": true
+          }
+        ],
+        "checks": [
+          "核对可见原文 · 财务",
+          "焦点 · 签发依据",
+          "核对可见原文 · 验收后 30 日内付款",
+          "焦点 · 原部门会签按钮",
+          "明细已收起",
+          "无页面异常",
+          "未尝试写入"
+        ],
+        "blockedWrites": 0,
+        "ms": 98,
+        "start": "会签与履约 · 部门会签",
+        "capture": "delivery-A.png"
+      },
+      {
+        "key": "delivery-B",
+        "role": "交付",
+        "user": "delivery",
+        "ok": true,
+        "actions": [
+          {
+            "label": "定位交付核对项",
+            "atMs": 21,
+            "completed": true
+          },
+          {
+            "label": "返回交付会签",
+            "atMs": 71,
+            "completed": true
+          }
+        ],
+        "checks": [
+          "核对可见原文 · 交付",
+          "焦点 · 签发依据",
+          "核对可见原文 · 50 路并发复测合格，客户服务中心签字",
+          "焦点 · 原部门会签按钮",
+          "明细已收起",
+          "无页面异常",
+          "未尝试写入"
+        ],
+        "blockedWrites": 0,
+        "ms": 97,
+        "start": "会签与履约 · 部门会签",
+        "capture": "delivery-B.png"
+      },
+      {
+        "key": "service-A",
+        "role": "服务",
+        "user": "service",
+        "ok": true,
+        "actions": [
+          {
+            "label": "查看付款条件、承诺及验收范围",
+            "atMs": 0,
+            "completed": true
+          },
+          {
+            "label": "收起并返回核对项",
+            "atMs": 231,
+            "completed": true
+          }
+        ],
+        "checks": [
+          "核对可见原文 · 客户责任",
+          "核对可见原文 · 提供脱敏问题集及测试环境",
+          "焦点 · 原明细摘要",
+          "明细已收起",
+          "无页面异常",
+          "未尝试写入"
+        ],
+        "blockedWrites": 0,
+        "ms": 257,
+        "start": "会签与履约 · 签发明细收起",
+        "capture": "service-A.png"
+      },
+      {
+        "key": "service-B",
+        "role": "服务",
+        "user": "service",
+        "ok": true,
+        "actions": [
+          {
+            "label": "查看付款条件、承诺及验收范围",
+            "atMs": 0,
+            "completed": true
+          },
+          {
+            "label": "收起并返回核对项",
+            "atMs": 94,
+            "completed": true
+          }
+        ],
+        "checks": [
+          "核对可见原文 · 不含范围",
+          "核对可见原文 · 未含二期门店与外部系统改造",
+          "焦点 · 原明细摘要",
+          "明细已收起",
+          "无页面异常",
+          "未尝试写入"
+        ],
+        "blockedWrites": 0,
+        "ms": 126,
+        "start": "会签与履约 · 签发明细收起",
+        "capture": "service-B.png"
+      }
+    ]
+  },
+  "R44": {
+    "kind": "synthetic-ui-only",
+    "method": "Isolated signed-in Chromium desktop. Fresh context per task. Timer starts on task-ready screen, excludes seeding, sign-in, lot preparation and screenshot time. These are scripted durations, not productivity data. No repeated-learner inference.",
+    "viewport": [
+      1440,
+      960
+    ],
+    "runs": [
+      {
+        "key": "sales-A",
+        "role": "销售",
+        "user": "admin",
+        "ok": true,
+        "actions": [
+          {
+            "label": "进入决策链",
+            "atMs": 0,
+            "completed": true
+          },
+          {
+            "label": "打开引荐人",
+            "atMs": 97,
+            "completed": true
+          },
+          {
+            "label": "返回引荐路径",
+            "atMs": 154,
+            "completed": true
+          }
+        ],
+        "checks": [
+          "核对可见原文 · 平台架构师",
+          "核对可见原文 · 客服运营总监",
+          "焦点 · 引荐人获得焦点",
+          "核对可见原文 · 客服运营总监",
+          "焦点 · 原引荐路径控件",
+          "联系人仍在本分区",
+          "无页面异常",
+          "未尝试写入"
+        ],
+        "blockedWrites": 0,
+        "ms": 191,
+        "start": "客户推进全览",
+        "capture": "sales-A.png"
+      },
+      {
+        "key": "sales-B",
+        "role": "销售",
+        "user": "admin",
+        "ok": true,
+        "actions": [
+          {
+            "label": "进入决策链",
+            "atMs": 0,
+            "completed": true
+          },
+          {
+            "label": "打开引荐人",
+            "atMs": 89,
+            "completed": true
+          },
+          {
+            "label": "返回引荐路径",
+            "atMs": 149,
+            "completed": true
+          }
+        ],
+        "checks": [
+          "核对可见原文 · 采购经理",
+          "核对可见原文 · 财务负责人",
+          "焦点 · 引荐人获得焦点",
+          "核对可见原文 · 财务负责人",
+          "焦点 · 原引荐路径控件",
+          "联系人仍在本分区",
+          "无页面异常",
+          "未尝试写入"
+        ],
+        "blockedWrites": 0,
+        "ms": 188,
+        "start": "客户推进全览",
+        "capture": "sales-B.png"
+      },
+      {
+        "key": "bid-A",
+        "role": "售前",
+        "user": "editor",
+        "ok": true,
+        "actions": [
+          {
+            "label": "预置专项长标",
+            "atMs": null,
+            "completed": true
+          },
+          {
+            "label": "搜索第 68 项",
+            "atMs": 0,
+            "completed": true
+          },
+          {
+            "label": "打开对应行",
+            "atMs": 19,
+            "completed": true
+          },
+          {
+            "label": "返回条款",
+            "atMs": 122,
+            "completed": true
+          }
+        ],
+        "checks": [
+          "条款共 80 行",
+          "焦点 · 当前条款标题",
+          "核对可见原文 · 批量导入进度可见",
+          "核对可见原文 · 第 68 组验证记录",
+          "焦点 · 原条款行",
+          "行选中且检索保留",
+          "无页面异常",
+          "未尝试写入"
+        ],
+        "blockedWrites": 0,
+        "ms": 161,
+        "start": "投标核对 · 专项长标",
+        "capture": "bid-A.png"
+      },
+      {
+        "key": "bid-B",
+        "role": "售前",
+        "user": "editor",
+        "ok": true,
+        "actions": [
+          {
+            "label": "预置专项长标",
+            "atMs": null,
+            "completed": true
+          },
+          {
+            "label": "搜索第 72 项",
+            "atMs": 0,
+            "completed": true
+          },
+          {
+            "label": "打开对应行",
+            "atMs": 16,
+            "completed": true
+          },
+          {
+            "label": "返回条款",
+            "atMs": 100,
+            "completed": true
+          }
+        ],
+        "checks": [
+          "条款共 80 行",
+          "焦点 · 当前条款标题",
+          "核对可见原文 · 内网部署适配",
+          "核对可见原文 · 第 72 组验证记录",
+          "焦点 · 原条款行",
+          "行选中且检索保留",
+          "无页面异常",
+          "未尝试写入"
+        ],
+        "blockedWrites": 0,
+        "ms": 134,
+        "start": "投标核对 · 专项长标",
+        "capture": "bid-B.png"
+      },
+      {
+        "key": "delivery-A",
+        "role": "交付",
+        "user": "delivery",
+        "ok": true,
+        "actions": [
+          {
+            "label": "定位财务核对项",
+            "atMs": 24,
+            "completed": true
+          },
+          {
+            "label": "返回财务会签",
+            "atMs": 84,
+            "completed": true
+          }
+        ],
+        "checks": [
+          "核对可见原文 · 财务",
+          "焦点 · 签发依据",
+          "核对可见原文 · 验收后 30 日内付款",
+          "焦点 · 原部门会签按钮",
+          "明细已收起",
+          "无页面异常",
+          "未尝试写入"
+        ],
+        "blockedWrites": 0,
+        "ms": 123,
+        "start": "会签与履约 · 部门会签",
+        "capture": "delivery-A.png"
+      },
+      {
+        "key": "delivery-B",
+        "role": "交付",
+        "user": "delivery",
+        "ok": true,
+        "actions": [
+          {
+            "label": "定位交付核对项",
+            "atMs": 39,
+            "completed": true
+          },
+          {
+            "label": "返回交付会签",
+            "atMs": 98,
+            "completed": true
+          }
+        ],
+        "checks": [
+          "核对可见原文 · 交付",
+          "焦点 · 签发依据",
+          "核对可见原文 · 50 路并发复测合格，客户服务中心签字",
+          "焦点 · 原部门会签按钮",
+          "明细已收起",
+          "无页面异常",
+          "未尝试写入"
+        ],
+        "blockedWrites": 0,
+        "ms": 137,
+        "start": "会签与履约 · 部门会签",
+        "capture": "delivery-B.png"
+      },
+      {
+        "key": "service-A",
+        "role": "服务",
+        "user": "service",
+        "ok": true,
+        "actions": [
+          {
+            "label": "查看付款条件、承诺及验收范围",
+            "atMs": 0,
+            "completed": true
+          },
+          {
+            "label": "收起并返回核对项",
+            "atMs": 57,
+            "completed": true
+          }
+        ],
+        "checks": [
+          "核对可见原文 · 客户责任",
+          "核对可见原文 · 提供脱敏问题集及测试环境",
+          "焦点 · 原明细摘要",
+          "明细已收起",
+          "无页面异常",
+          "未尝试写入"
+        ],
+        "blockedWrites": 0,
+        "ms": 94,
+        "start": "会签与履约 · 签发明细收起",
+        "capture": "service-A.png"
+      },
+      {
+        "key": "service-B",
+        "role": "服务",
+        "user": "service",
+        "ok": true,
+        "actions": [
+          {
+            "label": "查看付款条件、承诺及验收范围",
+            "atMs": 0,
+            "completed": true
+          },
+          {
+            "label": "收起并返回核对项",
+            "atMs": 66,
+            "completed": true
+          }
+        ],
+        "checks": [
+          "核对可见原文 · 不含范围",
+          "核对可见原文 · 未含二期门店与外部系统改造",
+          "焦点 · 原明细摘要",
+          "明细已收起",
+          "无页面异常",
+          "未尝试写入"
+        ],
+        "blockedWrites": 0,
+        "ms": 100,
+        "start": "会签与履约 · 签发明细收起",
+        "capture": "service-B.png"
+      }
+    ]
+  }
+}

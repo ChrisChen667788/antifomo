@@ -27,10 +27,32 @@
 }
 .board .nav button {
   flex: 1 1 auto;
+  min-inline-size: var(--work-touch);
+  overflow-wrap: anywhere;
+  white-space: normal;
   border-color: transparent;
   box-shadow: none;
   color: var(--work-muted);
   background: transparent;
+}
+/* A label and its own native selector move together at larger text sizes. */
+.board .filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  align-items: end;
+  gap: 8px;
+}
+.board .filters label {
+  grid-template-columns: minmax(0, 1fr);
+  overflow: clip;
+}
+.board .filters select {
+  min-block-size: var(--work-touch);
+  text-overflow: ellipsis;
+}
+.board .filters select:focus-visible {
+  outline: 2px solid var(--work-focus);
+  outline-offset: -2px;
 }
 .board .nav button[aria-pressed="true"],
 .board .row button[aria-pressed="true"] {
@@ -164,6 +186,7 @@
   }
   .board .nav button {
     flex-basis: 29%;
+    padding-inline: 4px;
   }
   .board .row label {
     width: 100%;
@@ -401,31 +424,27 @@
 @container (max-width: 540px) {
   .board .profile > .personToggle {
     gap: 3px 6px;
-    padding: 7px 2px;
+    padding: 3px 2px;
+    line-height: 1.45;
   }
   .board .identity {
     flex-direction: column;
   }
   .status {
-    max-inline-size: min(29cqi, 13ch);
-  }
-  .board .profile > .personToggle[data-long] {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-  .board .profile > .personToggle[data-long] .status {
-    grid-column: 2;
-    max-inline-size: 100%;
-    justify-self: start;
-  }
-  .profile > .personToggle[data-long] svg {
-    grid-column: 3;
-    grid-row: 1 / 3;
+    max-inline-size: min(35cqi, 16ch);
   }
   .board .route {
-    padding-inline: 2px;
+    padding: 0 2px;
+  }
+  .board .route button {
+    padding-inline: 6px;
   }
   .shortcuts {
     gap: 4px;
+  }
+  .board .shortcuts[data-language="zh"] button {
+    padding-inline: 2px;
+    gap: 3px;
   }
 }
 @media (pointer: coarse), (max-width: 600px) {
@@ -439,5 +458,70 @@
   .segments span,
   .shortcuts button::before {
     background: CanvasText;
+  }
+}
+
+/* Only short labels fit on a single strip. At large text sizes this
+   breakpoint grows with the font. Longer labels still get two rows. */
+@container (min-width: 22rem) and (max-width: 540px) {
+  .board .nav[data-language="zh"] button {
+    flex-basis: 0;
+    padding-inline: 1px;
+  }
+}
+.board .profile > .personToggle[data-via] {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.board .route button {
+  min-inline-size: min(44px, 100%);
+  max-inline-size: 100%;
+}
+.board .list[data-people] > li[data-via] > .route li {
+  width: 100%;
+}
+.board .list[data-people] > li[data-via] .route button {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 4px;
+  width: 100%;
+  line-height: 1.4;
+  min-block-size: var(--work-touch);
+  padding-block: 3px;
+}
+.board .list[data-people] > li[data-via] .route button span {
+  color: var(--work-body);
+  padding: 0;
+}
+.board .list[data-people] > li[data-via] .route button svg {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  color: currentColor;
+}
+@container (min-width: 21rem) {
+  .board .list[data-people] > li[data-via]:not(:has(> details[open])) {
+    grid-template-columns: minmax(0, 1fr) min(44%, 14rem);
+    align-items: center;
+    column-gap: 8px;
+  }
+  .board .list[data-people] > li[data-via] > .route {
+    padding: 0;
+  }
+  .board .backLink {
+    grid-column: 1 / -1;
+  }
+}
+@container (max-width: 21rem) {
+  .board .profile > .personToggle:not([data-via]) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .board .profile > .personToggle .status {
+    grid-column: 2;
+    max-inline-size: 100%;
+    justify-self: start;
+  }
+  .profile > .personToggle:not([data-via]) svg {
+    grid-column: 3;
+    grid-row: 1 / 3;
   }
 }

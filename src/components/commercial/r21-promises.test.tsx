@@ -601,3 +601,52 @@ it("filters approved cards without clearing an unsent review or hiding returned 
   expect(note).toHaveValue("Review draft");
   expect(request).toHaveBeenCalledTimes(1);
 });
+
+it("jumps to the first missing term in a new proposal and preserves the selected evidence", async () => {
+  request.mockResolvedValue({ ...base, state: "empty", proposal: null });
+  render(<PromisesPanel {...props} lang="zh" />);
+  const meter = await screen.findByRole("progressbar", { name: "已填写必填项" });
+  expect(meter).toHaveAttribute("max", "15");
+  expect(meter).toHaveAttribute("aria-valuetext", "已填写 2 项，共 15 项");
+  const jump = screen.getByRole("button", { name: "定位待填项 · 币种" });
+  const currency = screen.getByLabelText("币种");
+  expect(jump).toHaveAttribute("aria-controls", currency.id);
+  fireEvent.click(jump);
+  expect(currency).toHaveFocus();
+  fireEvent.change(currency, { target: { value: "SGD" } });
+  expect(meter).toHaveAttribute("value", "3");
+  fireEvent.change(screen.getByLabelText("报价编号 / 版本"), { target: { value: "   " } });
+  fireEvent.click(screen.getByRole("button", { name: "定位待填项 · 报价编号 / 版本" }));
+  expect(screen.getByLabelText("报价编号 / 版本")).toHaveFocus();
+  expect(screen.getByLabelText("原文摘录")).toHaveValue(proposal.quote);
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+it("separates a full meter from evidence and price corrections without losing a revised amount", async () => {
+  request.mockResolvedValue(revisionBoard);
+  render(<PromisesPanel {...props} />);
+  fireEvent.click(await screen.findByText("Revise terms"));
+  const amount = screen.getByLabelText("Amount");
+  const excerpt = screen.getByLabelText("Exact quotation");
+  fireEvent.change(amount, { target: { value: "11.234" } });
+  fireEvent.change(excerpt, { target: { value: "Unverified passage" } });
+  const meter = screen.getByRole("progressbar", { name: "Required fields filled" });
+  expect(meter).toHaveAttribute("value", "15");
+  expect(screen.queryByText("Required fields filled")).toBeNull();
+  const jump = screen.getByRole("button", { name: "Review field · Exact quotation" });
+  fireEvent.click(jump);
+  expect(excerpt).toHaveFocus();
+  expect(excerpt).toHaveAccessibleDescription(/Use an exact quotation/);
+  fireEvent.change(excerpt, { target: { value: proposal.quote } });
+  fireEvent.click(screen.getByRole("button", { name: "Review field · Amount" }));
+  expect(amount).toHaveFocus();
+  expect(amount).toHaveValue("11.234");
+  expect(amount).toHaveAccessibleDescription(/positive amount/);
+  expect(amount).toHaveAttribute("aria-invalid", "true");
+  fireEvent.submit(amount.closest("form")!);
+  expect(request).toHaveBeenCalledTimes(1);
+  fireEvent.change(amount, { target: { value: "0.01" } });
+  expect(amount).not.toHaveAttribute("aria-invalid");
+  expect(screen.queryByText("Required fields filled")).toBeVisible();
+  expect(request).toHaveBeenCalledTimes(1);
+});

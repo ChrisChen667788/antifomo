@@ -386,7 +386,7 @@ it("compares loss of independent routes while excluding the removed participant"
   ).toBeVisible();
   expect(screen.getByText(/Sam .* 2 → 1/)).toBeVisible();
   expect(
-    screen.getByText("Direct contact, no introduction needed"),
+    screen.getByText("Direct route"),
   ).toBeVisible();
   expect(request).toHaveBeenCalledTimes(1);
 });
@@ -413,7 +413,7 @@ it("keeps contact paths visible, with expired relationship evidence in one expan
   expect(summary).toHaveTextContent("Inactive 1");
   expect(summary.closest("details")).not.toHaveAttribute("open");
   expect(
-    screen.getByText("Direct contact, no introduction needed"),
+    screen.getByText("Direct route"),
   ).toBeVisible();
   fireEvent.click(summary);
   expect(screen.getByText(/HQ has subsidiary Branch/)).toBeVisible();
@@ -544,7 +544,7 @@ it("never presents tentative routes as direct or independent when a traversal wa
     screen.queryByRole("button", { name: /Locate introducer/ }),
   ).toBeNull();
   expect(
-    screen.queryByText(/Direct contact, no introduction needed/),
+    screen.queryByText(/Direct route/),
   ).toBeNull();
   expect(screen.queryByText(/Not reachable/)).toBeNull();
   expect(request).toHaveBeenCalledTimes(1);
@@ -664,4 +664,72 @@ it("drops dependency claims when the read-only preview has incomplete or exclude
   render(<DealsPanel {...props} />);
   await screen.findByRole("group", { name: "Contact coverage" });
   expect(screen.queryByRole("button", { name: "Referral map" })).toBeNull();
+});
+
+it("joins a single hop to its introducer without losing the ordered multi-hop trail", async () => {
+  const p = { ...view.people[0], org: undefined };
+  request.mockResolvedValueOnce({
+    ...room,
+    decision: {
+      ...view,
+      matters: [],
+      people: [
+        p,
+        { ...p, id: "q", alias: "Jo", direct: false },
+        { ...p, id: "r", alias: "Sam", direct: false },
+      ],
+      routes: {
+        p: { independent: 1, paths: [["p"]], shared: [] },
+        q: { independent: 1, paths: [["p", "q"]], shared: ["p"] },
+        r: { independent: 1, paths: [["p", "q", "r"]], shared: ["q", "p"] },
+      },
+    },
+  });
+  render(<DealsPanel {...props} />);
+  await screen.findByRole("group", { name: "Contact coverage" });
+  expect(screen.queryByLabelText("Filter by organisation")).toBeNull();
+  expect(screen.getByLabelText(/Simulate removal/)).toBeEnabled();
+  const single = document.querySelector('[data-review-item="q"]')!;
+  expect(single).toHaveAttribute("data-via", "true");
+  const route = single.querySelector("ol button")!;
+  expect(route).toHaveTextContent("Needs introduction");
+  expect(route).toHaveTextContent("Alex · #1");
+  expect(single.querySelector("summary")).not.toHaveTextContent(
+    "Needs introduction",
+  );
+  const two = document.querySelector('[data-review-item="r"]')!;
+  expect(two).not.toHaveAttribute("data-via");
+  expect(two.querySelector("summary")).toHaveTextContent("Needs introduction");
+  expect(two.querySelector("ol")).toHaveTextContent(/Alex · #1.*Jo · #2/);
+  fireEvent.click(route);
+  expect(document.querySelector('[data-review-item="p"]')).toHaveFocus();
+  await click("Back to introduction");
+  expect(route).toHaveFocus();
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+it("shows the single available introducer without a redundant selector", async () => {
+  const p = view.people[0];
+  request.mockResolvedValueOnce({
+    ...room,
+    decision: {
+      ...view,
+      people: [p, { ...p, id: "q", alias: "Jo", direct: false }],
+      routes: {
+        p: { independent: 1, paths: [["p"]], shared: [] },
+        q: { independent: 1, paths: [["p", "q"]], shared: ["p"] },
+      },
+    },
+  });
+  render(<DealsPanel {...props} />);
+  await click("Referral map");
+  expect(screen.queryByRole("combobox", { name: "Key introducer" })).toBeNull();
+  expect(screen.getByText("Key introducer · 1 dependent")).toBeVisible();
+  const target = document.querySelector("[data-dependency-target]")!;
+  expect(target).toHaveTextContent("Jo · #2");
+  fireEvent.click(target);
+  expect(document.querySelector('[data-review-item="q"]')).toHaveFocus();
+  await click("Back to coverage");
+  expect(target).toHaveFocus();
+  expect(request).toHaveBeenCalledTimes(1);
 });

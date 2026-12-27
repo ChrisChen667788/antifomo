@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Anti-FOMO · 商业工作台界面对照</title>
+    <link rel="stylesheet" href="gallery.css" />
+    <script id="metrics" type="application/json">
+      MEASUREMENTS
+    </script>
+    <script defer src="viewer.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="shell">
+        <img src="mark.svg" width="30" height="30" alt="" /><b>Anti-FOMO</b
+        ><span>商业工作台</span>
+        <a href="study/index.html"
+          >岗位试用观察台 <span aria-hidden="true">↗</span></a
+        >
+      </div>
+    </header>
+    <main class="shell">
+      <div class="page">
+        <nav aria-label="场景" id="scenes"></nav>
+        <div class="settings">
+          <select aria-label="页面宽度" id="width">
+            <option value="390">手机 · 390</option>
+            <option value="320">窄屏 · 320</option>
+            <option value="1440">桌面 · 1440</option>
+          </select>
+          <select aria-label="界面语言" id="lang">
+            <option value="zh">中文</option>
+            <option value="en">英文</option>
+          </select>
+          <select aria-label="浏览器引擎" id="engine">
+            <option value="chromium">Chromium</option>
+            <option value="webkit">WebKit</option>
+          </select>
+        </div>
+      </div>
+      <section class="headline">
+        <div aria-live="polite">
+          <h1 id="title"></h1>
+          <p id="description"></p>
+        </div>
+        <div class="measure">
+          <span id="measure"></span><strong id="delta"></strong>
+        </div>
+      </section>
+      <div id="stage" aria-label="浏览器原图"></div>
+      <footer>
+        本机隔离浏览器 ·
+        合成项目　/　点击图片查看原始尺寸。焦点位于场景按钮时可用左右方向键切换。手机尺寸为浏览器模拟。
+      </footer>
+    </main>
+  </body>
+</html>

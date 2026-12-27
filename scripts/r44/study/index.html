@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+  />
+  <title>Anti-FOMO · 岗位试用观察台</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <span class="logo" aria-hidden="true"
+      ><svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      >
+        <path
+          d="M20 12a8 8 0 1 1-8-8m4 8a4 4 0 1 1-4-4m0 4 8-8M17 4h3v3"
+        /></svg></span
+    ><strong>Anti-FOMO</strong><span>岗位试用</span><b id="badge">演练</b>
+  </header>
+  <main>
+    <nav>
+      <h1>同题观察台</h1>
+      <span>离线记录 · 仅保留在本页内存</span>
+    </nav>
+    <section id="setup">
+      <h2>准备试用</h2>
+      <p>
+        请在观察员的独立屏幕上操作。向参与者读题，核对时不展示答案。每人连续做两题，只使用一个版本。
+      </p>
+      <div class="row">
+        <label
+          >记录来源<select id="mode">
+            <option value="practice">演练 · 默认</option>
+            <option value="observed">真人 · 观察员登记</option>
+          </select></label
+        >
+        <label
+          >岗位<select id="role">
+            <option>销售</option>
+            <option>售前</option>
+            <option>交付</option>
+            <option>服务</option>
+          </select></label
+        >
+        <label
+          >岗位经验<select id="level">
+            <option>新人</option>
+            <option>熟手</option>
+          </select></label
+        >
+      </div>
+      <p>
+        仅纳入首次使用本产品的参与者。本岗经验不足 90 天归为新人，其余归为熟手。
+      </p>
+      <label class="check" id="consent" hidden
+        ><input
+          type="checkbox"
+          id="agreed"
+        />已获本人同意，由真人独立操作，同一人未参加本批其他场次。</label
+      >
+      <button id="enroll" class="primary">分配版本与题序</button>
+    </section>
+    <section id="trial" hidden>
+      <div class="split">
+        <h2 id="title" tabindex="-1"></h2>
+        <strong id="counter" role="timer">00:00</strong>
+      </div>
+      <p id="info"></p>
+      <div class="brief">
+        <strong id="hint"></strong>
+        <p id="task"></p>
+      </div>
+      <div id="ready">
+        <p>
+          请确认起点、设备、权限和材料一致。读题后按「开始计时」，参与者示意完成时立即停表，再核对结果。
+        </p>
+        <div class="actions">
+          <button class="primary" id="start">开始计时</button
+          ><button id="skip">参与者退出</button>
+        </div>
+      </div>
+      <div id="live" hidden>
+        <p>仅记录主动求助与错误操作。每次更正可撤销上一次计数。</p>
+        <div class="actions">
+          <button id="help">求助 +1</button><button id="wrong">误操作 +1</button
+          ><button id="undo">撤销上次</button>
+        </div>
+        <p id="events" role="status"></p>
+        <div class="actions">
+          <button id="stop" class="primary">完成并停表</button
+          ><button id="abandon">放弃本题</button>
+        </div>
+      </div>
+      <div id="review" hidden>
+        <p id="verdict"></p>
+        <div id="checks"></div>
+        <label class="check"
+          ><input
+            type="checkbox"
+            id="confirm"
+          />已据实核对观察结果和事件次数</label
+        >
+        <button class="primary" id="record">记录本题</button>
+      </div>
+    </section>
+    <section id="summary">
+      <div class="split">
+        <h2>分组结果</h2>
+        <span id="count" role="status"></span>
+      </div>
+      <div id="results"></div>
+      <p>
+        独立完成须经过核对且零求助。耗时只统计独立完成者，误操作按出现过误操作的尝试计。未做第二题者单列，学习变化仅在两题均独立完成者中配对。
+      </p>
+      <div class="actions">
+        <button id="save" class="primary" disabled>导出匿名 JSON</button
+        ><button id="reset" disabled>清空本批</button>
+      </div>
+    </section>
+    <footer>
+      R44 ·
+      无姓名、无录屏、无联网。刷新会丢失记录，请及时导出。演练与真人分批记录。
+    </footer>
+  </main>
+  <script src="main.js"></script>
+</html>

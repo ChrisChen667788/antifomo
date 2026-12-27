@@ -215,7 +215,7 @@ export function DecisionWorkbench(props: Props) {
           : !route
             ? t("暂不可达", "Not reachable")
             : direct
-              ? t("可直接联系", "Direct contact, no introduction needed")
+              ? t("可直接联系", "Direct route")
               : route.independent > 1
                 ? t("多路可达", "Multiple routes")
                 : t("依赖引荐", "Needs introduction");
@@ -357,6 +357,7 @@ export function DecisionWorkbench(props: Props) {
       <nav
         aria-label={t("决策链分区", "Decision sections")}
         className={css.nav}
+        data-language={english ? "en" : "zh"}
       >
         {sections.map((s) => (
           <button
@@ -407,24 +408,26 @@ export function DecisionWorkbench(props: Props) {
             </p>
           ) : (
             <>
-              <div className={css.row}>
-                <label>
-                  {t("按单位查看", "Filter by organisation")}
-                  <select
-                    value={org}
-                    onChange={(e) => {
-                      setTrail(undefined);
-                      setOrg(e.target.value);
-                    }}
-                  >
-                    <option value="">
-                      {t("全部单位", "All organisations")}
-                    </option>
-                    {orgs.map((o) => (
-                      <option key={o}>{o}</option>
-                    ))}
-                  </select>
-                </label>
+              <div className={css.filters}>
+                {(orgs.length > 0 || org) && (
+                  <label>
+                    {t("按单位查看", "Filter by organisation")}
+                    <select
+                      value={org}
+                      onChange={(e) => {
+                        setTrail(undefined);
+                        setOrg(e.target.value);
+                      }}
+                    >
+                      <option value="">
+                        {t("全部单位", "All organisations")}
+                      </option>
+                      {orgs.map((o) => (
+                        <option key={o}>{o}</option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 <label>
                   {t("试算移除，不写入项目", "Simulate removal · read only")}
                   <select
@@ -501,7 +504,10 @@ export function DecisionWorkbench(props: Props) {
                       inspectParticipant(source, target, true)
                     }
                   >
-                    <div className={css.shortcuts}>
+                    <div
+                      className={css.shortcuts}
+                      data-language={english ? "en" : "zh"}
+                    >
                       {groups.map((g) => (
                         <button
                           type="button"
@@ -544,9 +550,19 @@ export function DecisionWorkbench(props: Props) {
                   const index = v.people.indexOf(p) + 1;
                   const introductions =
                     route?.paths.filter((path) => path.length > 1) ?? [];
+                  // Only join the badge and the link for a verified single hop.
+                  // Longer routes keep every intermediate in its original order.
+                  const via =
+                    group === "dependent" &&
+                    introductions.length === 1 &&
+                    introductions[0].length === 2 &&
+                    introductions[0][1] === p.id &&
+                    introductions[0][0] !== p.id &&
+                    visiblePeople.has(introductions[0][0]);
                   return (
                     <li
                       key={p.id}
+                      data-via={via || undefined}
                       tabIndex={-1}
                       data-review-item={p.id}
                       data-route={group}
@@ -580,7 +596,7 @@ export function DecisionWorkbench(props: Props) {
                       >
                         <summary
                           className={css.personToggle}
-                          data-long={english ? "true" : undefined}
+                          data-via={via || undefined}
                           title={t(
                             "展开或收起任职和依据",
                             "Toggle seat and evidence",
@@ -595,7 +611,7 @@ export function DecisionWorkbench(props: Props) {
                                 .join(" · ")}
                             </small>
                           </strong>
-                          <span className={css.status}>{status}</span>
+                          {!via && <span className={css.status}>{status}</span>}
                           <CommercialIcon name="chevron" size={15} />
                         </summary>
                         <div className={css.meta}>
@@ -661,7 +677,7 @@ export function DecisionWorkbench(props: Props) {
                               <li key={j}>
                                 {j > 0 ? (
                                   <CommercialIcon name="arrow" size={14} />
-                                ) : (
+                                ) : via ? null : (
                                   <small>
                                     {t("经由", "Via")}
                                     {introductions.length > 1
@@ -675,7 +691,8 @@ export function DecisionWorkbench(props: Props) {
                                     aria-label={
                                       t("定位引荐人", "Locate introducer") +
                                       " · " +
-                                      name
+                                      name +
+                                      (via ? " · " + status : "")
                                     }
                                     onClick={(event) =>
                                       inspectParticipant(
@@ -684,7 +701,11 @@ export function DecisionWorkbench(props: Props) {
                                       )
                                     }
                                   >
-                                    {name}
+                                    {via && <span>{status}</span>}
+                                    <bdi>{name}</bdi>
+                                    {via && (
+                                      <CommercialIcon name="arrow" size={14} />
+                                    )}
                                   </button>
                                 ) : (
                                   <span>{name}</span>
@@ -713,14 +734,15 @@ export function DecisionWorkbench(props: Props) {
                   </summary>
                   <ul className={css.list}>
                     {links.map((r) => {
-                      const [a, b] = edges(r.relation);
+                      const [direction] = edges(r.relation);
                       const name =
                         r.relation === "introduces" ? person : (s: string) => s;
                       return (
                         <li key={r.id}>
                           <p>
-                            {name(r.origin)} {a} {name(r.target)} ·{" "}
-                            {name(r.target)} {b} {name(r.origin)}
+                            <bdi>
+                              {name(r.origin)} {direction} {name(r.target)}
+                            </bdi>
                           </p>
                           <small>
                             {r.active ? date(r.until) : t("已失效", "Inactive")}

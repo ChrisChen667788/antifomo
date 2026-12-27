@@ -1024,3 +1024,174 @@
 @media (pointer: coarse), (max-width: 760px) {
   .room .group .roleFooter .sourceLine {min-height:44px; padding-block:11px}
 }
+
+/* One provenance row per matching set. No evidence moves between people. */
+.room .sharedSource {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+  font-size: .8125rem;
+  color: var(--work-muted);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.room .sharedSource span:last-child { margin-inline-start: auto; }
+.room .roleFooter .sourceLine[aria-label] {
+  font-weight: 500;
+  color: var(--work-accent);
+  font-size: .8125rem;
+}
+.room .roleFooter .sourceLine:focus-visible,
+.room .checks button.riskLink:focus-visible {
+  outline: 2px solid var(--work-focus);
+  outline-offset: 2px;
+}
+.room .group :is(.contact,.path,.roleFooter,.roleActions) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+.room .group .roleFooter .roleActions { gap: 2px 4px; }
+.room .checks li:has(> button) { display: flex; align-items: center; }
+.room .checks button.riskLink {
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: start;
+  gap: 6px;
+  color: var(--work-warning);
+  padding: 2px 4px;
+  margin-inline-start: -4px;
+  font-weight: 550;
+  font-size: .8125rem;
+  min-height: 32px;
+  line-height: 1.4;
+  text-align: start;
+  text-indent: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border: none;
+  box-shadow: none;
+}
+.room .checks button.riskLink:is(:hover,:focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.room .checks button.riskLink svg {flex: none}
+.room .evidenceActions {
+  display: flex;
+  gap: 3px 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  min-inline-size: 0;
+}
+.room .evidenceActions > :is(details,button) {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+.room .evidenceActions > details[open] { flex: 1 0 100%; }
+.room .evidenceActions > details:not([open]) {
+  border: 0;
+  padding: 0;
+}
+.room .evidenceActions details summary {
+  font-size: .8125rem;
+  padding-block: 7px;
+  cursor: pointer;
+  color: var(--work-accent);
+}
+.room .list > li > .actionMeta { font-variant-numeric: tabular-nums; }
+.room .evidenceActions button { font-size: .8125rem; padding-inline: 9px; }
+@container (max-width: 650px) {
+  .room .summary .shortcuts button {
+    padding: 6px 10px;
+    gap: 1px 4px;
+  }
+  .room .summary .accountable { gap: 2px 9px; }
+  .room .summary .next {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+  }
+  .room .summary .next .accountable { flex: 1 0 100%; }
+  .room .summary .next p {
+    flex: 1 1 11em;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .room .summary .next .inlineAction {padding-inline: 8px}
+  .room .summary .checks li:has(> button) {padding-inline-start: 0; text-indent: 0}
+  .room .summary .checks ul {gap: 2px;}
+  .room .audit > summary > span { display: inline; }
+  .room .audit > summary { line-height: 1.6; }
+  .room .group {padding-block: 8px 0; gap: 2px 6px}
+  .room .group .contact {gap: 3px 6px}
+  .room .group .path {gap: 2px 5px}
+  .room .group .roleFooter {gap: 2px 4px;}
+  .room .roleFooter .roleActions button {padding-inline: 5px}
+  .room .findActions {
+    gap: 5px 8px;
+  }
+  .room .findActions > label {flex: 1 1 8rem}
+  .room .findActions .stepScope {flex: 1 1 7rem}
+  .room .outlook article:is([data-section=value], [data-section=forecast]) {
+    gap: 8px;
+    padding: 12px 14px;
+  }
+  .room .outlook .evidenceActions > details { min-width: 0; }
+  .room .outlook .evidenceActions {gap: 2px 8px}
+  .room .list > li {padding-block: 10px;}
+}
+@media (pointer:coarse), (max-width:760px) {
+  .room .checks button.riskLink,
+  .room .evidenceActions :is(button,summary),
+  .room .group .path button {
+    min-height: var(--work-touch, 44px);
+    min-width: var(--work-touch, 44px);
+  }
+  .room .evidenceActions summary {padding-block: 11px;}
+}
+@media (forced-colors:active) {
+  .room .checks button.riskLink {text-decoration: underline; color: LinkText;}
+}
+.room .roleFooter .roleActions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.room .roleFooter .roleActions svg {flex:none}
+.room .list > li > .references {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+}
+.room .references > details {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+.room .references > details[open] { flex-basis: 100%; }
+.room .references > details > summary {
+  display: list-item;
+  cursor: pointer;
+  font-size: .8125rem;
+  line-height: 1.5;
+  color: var(--work-muted);
+  padding-block: 7px;
+  overflow-wrap: anywhere;
+}
+.room .references > details > summary:is(:hover,:focus-visible) { color: var(--work-accent); }
+@media (pointer: coarse), (max-width:760px) {
+  .room .references > details > summary {
+    min-height: var(--work-touch, 44px);
+    padding-block: 11px;
+  }
+}

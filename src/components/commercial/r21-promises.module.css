@@ -725,3 +725,82 @@
 @media (max-width:760px), (pointer:coarse) {
   .panel .overview button.reviewScope { min-height:44px }
 }
+
+/* A narrowed review list must not leave an empty department column. */
+.panel .overview .steps:has(> :only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+@container promises (min-width: 871px) {
+  .panel .overview .steps:has(> :nth-child(2):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.panel .overview .approvals {
+  gap: 4px 12px;
+  font-variant-numeric: tabular-nums;
+}
+.panel .overview .approvals > span {
+  margin-inline-start: auto;
+}
+.panel .overview .approvals .reviewScope {
+  margin-block: 0;
+}
+.reviewScope svg {
+  flex: none;
+}
+
+.panel .proposal {
+  min-width: 0;
+}
+.panel .proposal fieldset {
+  margin-top: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.panel .proposal label {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  font-size: .8125rem;
+  line-height: 1.55;
+  font-weight: 500;
+  color: var(--work-body);
+}
+.panel .proposal label:focus-within {
+  color: var(--work-accent);
+}
+.panel .proposal :is(input, select, textarea) {
+  color: var(--work-text);
+  font-weight: 400;
+  font-size: .875rem;
+  scroll-margin-block: 6rem;
+  width: 100%;
+}
+.panel .proposal :is(input, textarea, select)[aria-invalid="true"] {
+  border-color: var(--work-danger);
+}
+.panel .proposal .hint {
+  margin-block-start: 4px;
+  color: var(--work-danger);
+  font-size: .8125rem;
+}
+.panel .proposal [name=amount],
+.panel .proposal [name=expiry] {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width:760px), (pointer:coarse) {
+  .panel .proposal :is(input, select, textarea) {
+    min-height: 44px;
+    font-size: max(16px, 1rem);
+  }
+  .panel .proposal textarea { min-height: 72px; }
+}
+@media (forced-colors:active) {
+  .panel .overview .steps > div[data-decision="return"] {
+    border-inline-start: 3px solid Highlight;
+  }
+  .panel .overview button.reviewScope[aria-pressed=true] {
+    border: 2px solid Highlight;
+  }
+  .panel .proposal [aria-invalid=true] {
+    border-style: dashed;
+  }
+}
