@@ -41,16 +41,19 @@ MARKER = re.compile(CURRENCY, re.IGNORECASE)
 CANDIDATE = re.compile(
     rf"(?<![A-Za-z0-9])(?={CURRENCY}|[0-9])" + MONEY.pattern, re.IGNORECASE
 )
+# The entire modal phrase must belong to the facet. Matching just 超过
+# inside 不得超过 reverses the limit and leaves a dangling negation on removal.
+NEGATIVE_MODAL = r"不(?:得|应当?|能|可以?|允许|准)?\s*"
 BOUND = re.compile(
-    r"不超过|不高于|至多|至少|不少于|不低于|少于|小于|低于|高于|大于|超过|"
+    rf"(?P<at_most>{NEGATIVE_MODAL}(?:超过|高于|大于))|"
+    rf"(?P<at_least>{NEGATIVE_MODAL}(?:低于|少于|小于))|"
+    r"至多|至少|少于|小于|低于|高于|大于|超过|"
     r"(?<![a-z])(?:no more than|no less than|not more than|not less than|at most|at least|less than|more than|under|below|above|over)(?![a-z])|"
     r"<=|>=|[<>≤≥]",
     re.IGNORECASE,
 )
 MONEY_KEYS = {
     "at_most": {
-        "不超过",
-        "不高于",
         "至多",
         "at most",
         "no more than",
@@ -60,8 +63,6 @@ MONEY_KEYS = {
     },
     "at_least": {
         "至少",
-        "不少于",
-        "不低于",
         "at least",
         "no less than",
         "not less than",
@@ -81,21 +82,30 @@ RELATIVE = re.compile(
     r"下月前|下个月前|(?<![a-z])before\s+next\s+month\b", re.IGNORECASE
 )
 WHEN = re.compile(
-    r"早于|晚于|不晚于|不早于|截止到|截至|(?<![a-z])(?:on or before|on or after|not after|not before|before|after)(?![a-z])",
+    rf"(?P<through>{NEGATIVE_MODAL}(?:晚于|迟于))|(?P<since>{NEGATIVE_MODAL}早于)|"
+    r"早于|晚于|迟于|截止到|截至|(?<![a-z])(?:on or before|on or after|not after|not before|before|after)(?![a-z])",
     re.IGNORECASE,
 )
 DAY_KEYS = {
-    "不晚于": "through",
     "截至": "through",
     "截止到": "through",
     "on or before": "through",
     "not after": "through",
-    "不早于": "since",
     "on or after": "since",
     "not before": "since",
     "晚于": "after",
+    "迟于": "after",
     "after": "after",
 }
+# An extra/unknown negation, including a soft recommendation, cannot
+# safely be discarded. Keep this check local to the comparator's clause.
+UNRESOLVED_NEGATION = re.compile(
+    r"(?:(?:不(?!含税|计税|含增值税)|未(?!税|含税|中标)|并非|请勿|勿|禁止|严禁|避免|拒绝|排除|无须|无需|切忌)"
+    r"(?:[\u3400-\u9fff]){0,8}|"
+    r"(?<![a-z])(?:no|not|never|without|avoid|except|excluding|cannot|can't|mustn't|shouldn't)"
+    r"(?:\s+[a-z]+){0,3})\s*$",
+    re.IGNORECASE,
+)
 LOWER = {"above", "at_least", "since", "after"}
 MONEY_LIMITS = {"above", "at_least", "at_most", "below"}
 TIME_LIMITS = {"before", "through", "since", "after"}
@@ -215,7 +225,7 @@ def parse(query, now, zone):
             or re.match(r"^[A-Za-z]", query[token.end() :])
             or SCALE.match(remainder)
             or APPROXIMATE.search(query[: op.start()])
-            or re.search(r"(?:\bnot|不)\s*$", query[: op.start()], re.IGNORECASE)
+            or UNRESOLVED_NEGATION.search(query[: op.start()])
             or MARKER.match(remainder)
             or re.match(r"^\d", remainder)
         ):
@@ -245,9 +255,13 @@ def parse(query, now, zone):
                 return problem("currency_needed", fixes)
             code = "CNY"
             assumed = True
-        kind = next((k for k, v in MONEY_KEYS.items() if op[0].lower() in v), "below")
+        kind = op.lastgroup or next(
+            (k for k, v in MONEY_KEYS.items() if op[0].lower() in v), "below"
+        )
         entries.append((op.start(), token.end(), kind, value, code, assumed))
     for rel in RELATIVE.finditer(query):
+        if UNRESOLVED_NEGATION.search(query[: rel.start()]):
+            return problem("ambiguous_range")
         today = now.astimezone(ZoneInfo(zone)).date()
         first = (today.replace(day=28) + timedelta(days=4)).replace(day=1)
         entries.append((rel.start(), rel.end(), "before", first, "", False))
@@ -256,6 +270,8 @@ def parse(query, now, zone):
         tail = query[start:].lstrip()
         if not tail[:1].isdigit():
             continue
+        if UNRESOLVED_NEGATION.search(query[: op.start()]):
+            return problem("ambiguous_range")
         m = DAY.match(query, len(query) - len(tail))
         if (
             not m
@@ -267,9 +283,8 @@ def parse(query, now, zone):
             day = _day(m)
         except ValueError:
             return problem("invalid_date")
-        entries.append(
-            (op.start(), m.end(), DAY_KEYS.get(op[0].lower(), "before"), day, "", False)
-        )
+        kind = op.lastgroup or DAY_KEYS.get(op[0].lower(), "before")
+        entries.append((op.start(), m.end(), kind, day, "", False))
     if not entries:
         return Parse({}, query, [])
     limits = {}
