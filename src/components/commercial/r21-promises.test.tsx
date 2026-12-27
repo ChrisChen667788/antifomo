@@ -578,3 +578,26 @@ it("preserves a checklist the reviewer already opened and returns to the end of 
   expect(note).toHaveValue("Check amendment");
   expect(request).toHaveBeenCalledTimes(1);
 });
+
+it("filters approved cards without clearing an unsent review or hiding returned departments", async () => {
+  request.mockResolvedValueOnce({
+    ...base, state:"blocked", roles:["delivery"],
+    reviews:{
+      finance:{ actor:"a", revision:1, decision:"approve", note:"Verified" },
+      legal:{ actor:"b", revision:2, decision:"return", note:"Clarify scope" },
+    },
+  });
+  render(<PromisesPanel {...props} />);
+  const toggle = await screen.findByRole("button", {name:/Outstanding reviews only/});
+  const note = screen.getByLabelText("Decision note or receipt reference");
+  fireEvent.change(note,{target:{value:"Review draft"}});
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute("aria-pressed","true");
+  expect(document.querySelector("[data-department=finance]")).toBeNull();
+  expect(document.querySelector("[data-department=legal]")).toBeVisible();
+  expect(document.querySelector("[data-department=delivery]")).toBeVisible();
+  fireEvent.click(toggle);
+  expect(document.querySelector("[data-department=finance]")).toBeVisible();
+  expect(note).toHaveValue("Review draft");
+  expect(request).toHaveBeenCalledTimes(1);
+});

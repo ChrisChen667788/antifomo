@@ -1,5 +1,7 @@
 "use client";
 
+import { SourcePassage } from "./r35-passage";
+
 import {
   useCallback,
   useEffect,
@@ -574,6 +576,7 @@ function ProofLinks({
 }
 
 function Detail({
+  search,
   board,
   en,
   userId,
@@ -585,6 +588,7 @@ function Detail({
   visit,
   sourceFilter,
 }: Actions & {
+  search: string;
   sourceFilter?: { selected: boolean; toggle: () => void };
   entry: Entry;
   book: Book;
@@ -992,7 +996,13 @@ function Detail({
           )}
         </div>
       )}
-      <blockquote className={styles.sourceText}>{entry.text}</blockquote>
+      <SourcePassage
+        key={search}
+        text={entry.text}
+        query={search}
+        className={styles.sourceText}
+        en={en}
+      />
       <div className={styles.sourceTools}>
         <ReadingContext {...{ en, book, entry, open }} />
         {!board.closed && (
@@ -1987,6 +1997,7 @@ function Matrix(
                   key={shown.line + "-" + board.revision}
                   {...props}
                   entry={shown}
+                  search={search}
                   sourceFilter={
                     currentFile
                       ? {

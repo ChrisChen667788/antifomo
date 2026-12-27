@@ -127,3 +127,141 @@ it("keeps the trigger focused and avoids duplicate requests while refreshing", a
   await waitFor(() => expect(button).toHaveTextContent("已刷新"));
   expect(screen.queryByText("刷新失败，请重试。")).toBeNull();
 });
+
+it("keeps read failures until recovery, with a single keyboard retry and intact criteria", async () => {
+  const { props, rerender } = setup();
+  const search = screen.getByLabelText("搜索队列");
+  fireEvent.change(search, { target: { value: "跟进26" } });
+  const trigger = screen.getByLabelText("刷新今日工作");
+  props.refresh.mockRejectedValueOnce(new Error("untrusted response"));
+  vi.useFakeTimers();
+  try {
+    await act(async () => {
+      fireEvent.click(trigger);
+    });
+    act(() => vi.advanceTimersByTime(4500));
+    expect(screen.getByRole("alert")).toHaveTextContent("上次读取的记录");
+    expect(screen.queryByText(/untrusted/)).toBeNull();
+    expect(search).toHaveValue("跟进26");
+    expect(screen.getByText("测试跟进26")).toBeVisible();
+    rerender(<CompactWorkQueue {...props} today={null} />);
+    expect(screen.getByRole("alert")).toHaveTextContent("队列尚未载入");
+    expect(screen.queryByText("0 项")).toBeNull();
+    expect(screen.getByText("数量待确认")).toBeVisible();
+    expect(screen.queryByText(/正在读取/)).toBeNull();
+    const retry = screen.getByRole("button", { name: "重新读取队列" });
+    retry.focus();
+    await act(async () => {
+      fireEvent.click(retry);
+    });
+    rerender(<CompactWorkQueue {...props} />);
+    expect(trigger).toHaveFocus();
+    expect(search).toHaveValue("跟进26");
+    expect(props.refresh).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByText("测试跟进26")).toBeVisible();
+    expect(props.onOpen).not.toHaveBeenCalled();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("offers the smallest reversible change when a search hides the selected owner's records", () => {
+  const { props } = setup();
+  const search = screen.getByLabelText("搜索队列");
+  const mine = screen.getByRole("button", { name: /我负责/ });
+  fireEvent.click(mine);
+  fireEvent.change(search, { target: { value: "不存在的匹配" } });
+  fireEvent.click(screen.getByRole("button", { name: "只清除关键词" }));
+  expect(search).toHaveValue("");
+  expect(search).toHaveFocus();
+  expect(mine).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(screen.getByRole("button", { name: "撤销清除搜索" }));
+  expect(search).toHaveValue("不存在的匹配");
+  expect(mine).toHaveAttribute("aria-pressed", "true");
+  expect(props.refresh).not.toHaveBeenCalled();
+  expect(props.onOpen).not.toHaveBeenCalled();
+});
+
+it("returns from an empty group to active work without discarding the query", () => {
+  const { props } = setup();
+  const search = screen.getByLabelText("搜索队列");
+  fireEvent.change(search, { target: { value: "跟进26" } });
+  fireEvent.click(screen.getByRole("button", { name: /待补证/ }));
+  fireEvent.click(screen.getByRole("button", { name: "查看全部在办" }));
+  expect(search).toHaveFocus();
+  expect(search).toHaveValue("跟进26");
+  expect(screen.getByText("测试跟进26")).toBeVisible();
+  expect(props.onOpen).not.toHaveBeenCalled();
+  expect(props.refresh).not.toHaveBeenCalled();
+});
+
+it("previews the exact result count and only relaxes the blocking date criterion", () => {
+  const { props } = setup();
+  const search = screen.getByLabelText("搜索队列");
+  const mine = screen.getByRole("button", { name: /我负责/ });
+  fireEvent.click(mine);
+  fireEvent.change(search, { target: { value: "测试跟进26" } });
+  fireEvent.change(screen.getByLabelText("跟进日期"), {
+    target: { value: "unknown" },
+  });
+  expect(screen.getByText("不限跟进日期可查看 1 条商机。")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "不限跟进日期" }));
+  expect(search).toHaveValue("测试跟进26");
+  expect(screen.getByText("测试跟进26")).toBeVisible();
+  expect(mine).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(screen.getByLabelText("撤销清除筛选"));
+  expect(screen.getByLabelText("跟进日期")).toHaveValue("unknown");
+  expect(search).toHaveFocus();
+  expect(search).toHaveValue("测试跟进26");
+  expect(props.refresh).not.toHaveBeenCalled();
+});
+
+it.each([
+  ["today", "不限主责", "today"],
+  ["unknown", "不限日期与主责", "all"],
+] as const)(
+  "widens only the necessary criteria for %s",
+  (date, action, expected) => {
+    const { props, rerender } = setup();
+    rerender(
+      <CompactWorkQueue
+        {...props}
+        members={[
+          ...props.members,
+          { user_id: "two", name: "成员乙", role: "editor" },
+        ]}
+      />,
+    );
+    const search = screen.getByLabelText("搜索队列");
+    const owner = screen.getByLabelText("商机主责");
+    const due = screen.getByLabelText("跟进日期");
+    fireEvent.change(search, { target: { value: "跟进26" } });
+    fireEvent.change(owner, { target: { value: "two" } });
+    fireEvent.change(due, { target: { value: date } });
+    fireEvent.click(screen.getByRole("button", { name: action }));
+    expect(search).toHaveValue("跟进26");
+    expect(owner).toHaveValue("");
+    expect(due).toHaveValue(expected);
+    expect(screen.getByText("测试跟进26")).toBeVisible();
+    fireEvent.click(screen.getByLabelText("撤销清除筛选"));
+    expect(owner).toHaveValue("two");
+    expect(due).toHaveValue(date);
+    expect(search).toHaveValue("跟进26");
+    expect(props.refresh).not.toHaveBeenCalled();
+  },
+);
+
+it("establishes the same return target for keyboard search and a pointer that does not focus", () => {
+  const { props } = setup();
+  const query = screen.getByLabelText("搜索队列");
+  fireEvent.change(query, { target: { value: "测试跟进26" } });
+  const record = screen.getByText("测试跟进26").closest("button");
+  query.focus();
+  fireEvent.keyDown(query, { key: "Enter" });
+  expect(record).toHaveFocus();
+  query.focus();
+  fireEvent.click(record!);
+  expect(record).toHaveFocus();
+  expect(props.onOpen).toHaveBeenCalledTimes(2);
+});

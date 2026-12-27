@@ -84,3 +84,60 @@
 @media (forced-colors: active) {
   .count progress { appearance: auto; }
 }
+
+button.submit[aria-busy=true] {
+  position: relative;
+  cursor: progress;
+}
+/* The progress accent occupies no extra layout space. The label never moves. */
+button.submit[aria-busy=true]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 7px;
+  inset-block-end: 2px;
+  height: 2px;
+  border-radius: 1px;
+  background-color: var(--work-accent);
+}
+.waiting, p.failure {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  color: var(--work-muted);
+  font-size: .8125rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.waiting svg, p.failure svg { flex: none; margin-top: 2px; }
+p.failure {
+  padding: 10px 12px;
+  color: var(--work-danger);
+  background: var(--work-danger-bg);
+  border-radius: var(--work-item-radius);
+  scroll-margin-block: 5rem;
+}
+p.failure:focus-visible {
+  outline: 2px solid var(--work-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button.submit[aria-busy=true]::after {
+    animation: travel 1.1s var(--work-ease) 4;
+  }
+  @keyframes travel {
+    0% { clip-path: inset(0 80% 0 0); }
+    55% { clip-path: inset(0 0 0 40%); }
+    100% { clip-path: inset(0 0 0 90%); }
+  }
+  .count progress::-webkit-progress-value {
+    transition: width var(--work-motion-enter) var(--work-ease);
+  }
+  .completion button {
+    transition: background-color var(--work-motion-response) var(--work-ease);
+  }
+}
+@media (forced-colors: active) {
+  button.submit[aria-busy=true]::after { background-color: Highlight; }
+  p.failure { border: 1px solid CanvasText; }
+}

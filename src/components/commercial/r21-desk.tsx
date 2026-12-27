@@ -1,5 +1,7 @@
 "use client";
 
+import { proseLanguage } from "./r39-content";
+
 import { revealFocusedItem } from "./horizontal-focus";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -304,6 +306,11 @@ export function TeamDesk(p: Props) {
       <a className="r21-jump" href="#collaboration-main">
         {en ? "Skip to project" : "跳到项目"}
       </a>
+      {current && !administrative && sections[sectionIndex] && (
+        <a className="r21-jump" href="#active-workflow">
+          {en ? "Skip to workflow" : "跳到当前流程"} · {sections[sectionIndex][en ? 2 : 1]}
+        </a>
+      )}
       <header className="r21-header">
         <button
           type="button"
@@ -362,6 +369,7 @@ export function TeamDesk(p: Props) {
         <button
           type="button"
           className="desk-language"
+          lang={en ? "zh-Hans" : "en"}
           onClick={() => p.onLanguage(en ? "zh" : "en")}
         >
           <CommercialIcon name="globe" size={16} />
@@ -708,7 +716,9 @@ export function TeamDesk(p: Props) {
                     ? en
                       ? "New opportunity"
                       : "新建商机"
-                    : (current?.title ?? (en ? "Project desk" : "项目协同"))}
+                    : current?.title
+                      ? <bdi lang={proseLanguage(current.title)}>{current.title}</bdi>
+                      : (en ? "Project desk" : "项目协同")}
             </h1>
             {current && !administrative && (
               <div className="r22-switch">
@@ -793,6 +803,10 @@ export function TeamDesk(p: Props) {
               </div>
             )}
             <div
+              id="active-workflow"
+              tabIndex={-1}
+              role={current && !administrative ? "region" : undefined}
+              aria-label={current && !administrative ? sections[sectionIndex]?.[en ? 2 : 1] + (en ? " workflow" : "流程") : undefined}
               data-workflow={tool}
               className="r21-page"
               key={[me.user_id, sid, id, tool].join("/")}

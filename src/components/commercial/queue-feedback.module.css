@@ -64,3 +64,117 @@ button.refresh[data-success] {
     }
   }
 }
+
+.feedback {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 12px;
+  margin-block: 12px;
+  padding: 12px 16px;
+  border-radius: var(--work-item-radius);
+  color: var(--work-body);
+  background: var(--work-inset);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.feedback > svg {
+  align-self: start;
+  margin-block-start: 0.15em;
+  color: var(--work-muted);
+}
+.feedback strong {
+  font-weight: 600;
+}
+.feedback p {
+  margin-top: 2px;
+  color: var(--work-muted);
+  font-size: 0.8125rem;
+}
+.feedback[data-tone="error"] {
+  background: var(--work-danger-bg);
+}
+.feedback[data-tone="error"] :is(strong, svg, p) {
+  color: var(--work-danger);
+}
+.feedback[data-tone="error"] button svg {
+  color: inherit;
+}
+.feedback .recovery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.feedback .recovery:empty {
+  display: none;
+}
+.feedback button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 10px;
+  border-radius: var(--work-control-radius);
+  color: var(--work-accent);
+  background: var(--work-surface);
+  font-size: 0.8125rem;
+  font-weight: 550;
+}
+.feedback button:focus-visible {
+  outline: 2px solid var(--work-focus);
+  outline-offset: 2px;
+}
+.feedback button[aria-disabled="true"] {
+  cursor: progress;
+  color: var(--work-muted);
+}
+@media (hover: hover) {
+  .feedback button:not([aria-disabled="true"]):hover {
+    background: var(--work-selected);
+  }
+}
+@media (max-width: 960px) {
+  .feedback {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+    padding: 12px;
+  }
+  .feedback > :last-child {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .feedback button {
+    min-height: var(--work-touch);
+  }
+}
+@media (forced-colors: active) {
+  .feedback {
+    border: 1px solid CanvasText;
+  }
+  .feedback button {
+    border: 1px solid ButtonText;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .feedback button {
+    transition: background-color var(--work-motion-response) var(--work-ease);
+  }
+  .feedback > svg,
+  button.refresh[data-success] svg {
+    animation: settle var(--work-motion-enter) var(--work-ease);
+  }
+  @keyframes settle {
+    from {
+      opacity: 0.4;
+      transform: scale(0.88);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}

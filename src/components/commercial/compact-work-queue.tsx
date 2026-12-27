@@ -17,7 +17,6 @@ import { UndoFilter, useFilterUndo } from "./filter-undo";
 import styles from "./queue-feedback.module.css";
 import { FollowupReasons } from "./followup-priority";
 import { stageLabels } from "./business-shared";
-import { Notice } from "./ui";
 import { isWorkQueueEmpty, WorkQueueEmpty } from "./work-queue-empty";
 import "./compact-work.css";
 import { CommercialIcon } from "./icons";
@@ -102,6 +101,35 @@ function compareDue(a: Opportunity, b: Opportunity) {
     a.id.localeCompare(b.id)
   );
 }
+// A recovery must reveal matches. Keep the owner if possible, then the
+// date range. Neither the search, group nor sort may change.
+function suggestRecovery(
+  filters: QueueFilters,
+  ownerCount: number,
+  dateCount: number,
+  total: number,
+): { label: string; count: number; next: QueueFilters } {
+  if (ownerCount) {
+    return {
+      label: "不限跟进日期",
+      count: ownerCount,
+      next: { ...filters, due: "all" },
+    };
+  }
+  if (dateCount) {
+    return {
+      label: "不限主责",
+      count: dateCount,
+      next: { ...filters, owner: "all" },
+    };
+  }
+  return {
+    label: "不限日期与主责",
+    count: total,
+    next: { ...filters, owner: "all", due: "all" },
+  };
+}
+
 type Props = AuthBoundary & {
   today: TodayWork | null;
   members: Assignee[];
@@ -129,25 +157,35 @@ export function CompactWorkQueue(props: Props) {
   const ledgerId = useId();
   const searchBox = useRef<HTMLInputElement>(null);
   const table = useRef<HTMLTableElement>(null);
+  const refreshTrigger = useRef<HTMLButtonElement>(null);
+  const refreshingNow = useRef(false);
   const [manualRefresh, setManualRefresh] = useState<
     "pending" | "done" | "failed"
   >();
   useEffect(() => {
-    if (!manualRefresh || manualRefresh === "pending") return;
+    // Only a successful confirmation is transient. Dismissing an error on a
+    // timer would return an empty queue to a permanently loading skeleton.
+    if (manualRefresh !== "done") return;
     const timer = window.setTimeout(() => setManualRefresh(undefined), 3500);
     return () => window.clearTimeout(timer);
   }, [manualRefresh]);
   const refreshing = busy || manualRefresh === "pending";
   const failed = !!error || manualRefresh === "failed";
   const refreshed = !!today && manualRefresh === "done" && !failed && !busy;
-  async function refreshQueue() {
-    if (refreshing || !canLeave()) return;
+  async function refreshQueue(fromRecovery = false) {
+    if (refreshingNow.current || refreshing || !canLeave()) return;
+    refreshingNow.current = true;
+    // The inline retry goes away on refresh. Keep the next keyboard action
+    // anchored to the stable trigger; never steal focus on completion.
+    if (fromRecovery) refreshTrigger.current?.focus();
     setManualRefresh("pending");
     try {
       await refresh();
       setManualRefresh("done");
     } catch {
       setManualRefresh("failed");
+    } finally {
+      refreshingNow.current = false;
     }
   }
   function find(value: string, clear = false) {
@@ -240,9 +278,8 @@ export function CompactWorkQueue(props: Props) {
   const ownerRows = owner
     ? matching.filter((i) => i.owner_id === owner)
     : matching;
-  const rows = useMemo(() => {
-    const matches = matching.filter((item) => {
-      if (owner && item.owner_id !== owner) return false;
+  const dateRows = useMemo(() => {
+    return matching.filter((item) => {
       if (due === "all") return true;
       const day = knownDay(item.deadline);
       if (due === "unknown") return !day;
@@ -252,9 +289,23 @@ export function CompactWorkQueue(props: Props) {
         (due === "past" ? day < todayKey : day >= todayKey && day <= lastDay),
       );
     });
+  }, [matching, due, todayKey, lastDay]);
+  const rows = useMemo(() => {
+    const matches = dateRows.filter(
+      (item) => !owner || item.owner_id === owner,
+    );
     // The API already orders each priority band. Date order spans both bands.
     return sort === "due" ? matches.sort(compareDue) : matches;
-  }, [matching, owner, due, todayKey, lastDay, sort]);
+  }, [dateRows, owner, sort]);
+  const recovery =
+    !rows.length && matching.length
+      ? suggestRecovery(
+          filters,
+          ownerRows.length,
+          dateRows.length,
+          matching.length,
+        )
+      : null;
   const pages = Math.max(1, Math.ceil(rows.length / pageSize));
   const currentPage = Math.min(page, pages);
   const first = (currentPage - 1) * pageSize;
@@ -266,7 +317,7 @@ export function CompactWorkQueue(props: Props) {
     search.trim() || owner || due !== "all" || sort !== "due",
   );
   const showEmptyQueue =
-    !error && !filtered && group === "all" && isWorkQueueEmpty(today);
+    !failed && !filtered && group === "all" && isWorkQueueEmpty(today);
   const signature = (q: string, f: QueueFilters, p: number) =>
     JSON.stringify([q, f.view, f.due, f.sort, f.owner, p]);
   const undo = useFilterUndo<{
@@ -295,14 +346,16 @@ export function CompactWorkQueue(props: Props) {
     searchBox.current?.focus();
   }
   function reset() {
+    clearCriteria("", { ...defaultQueueFilters, view: group });
+  }
+  function clearCriteria(query: string, cleared: QueueFilters) {
     if (!canLeave()) return;
-    const cleared = { ...defaultQueueFilters, view: group };
-    undo.remember("筛选", signature("", cleared, 1), {
+    undo.remember("筛选", signature(query, cleared, 1), {
       search,
       filters,
       page: currentPage,
     });
-    applyCriteria("", cleared, 1);
+    applyCriteria(query, cleared, 1);
   }
   function restore() {
     if (!undo.step || !canLeave()) return;
@@ -374,6 +427,8 @@ export function CompactWorkQueue(props: Props) {
                 }
                 if (e.key === "Enter" && rows.length === 1) {
                   e.preventDefault();
+                  table.current?.querySelector<HTMLButtonElement>(".cu-record-link")
+                    ?.focus({ preventScroll: true });
                   onOpen(rows[0].id);
                 }
               }}
@@ -399,9 +454,9 @@ export function CompactWorkQueue(props: Props) {
             >
               <CommercialIcon name="people" size={16} />
               我负责
-              <span>
+              {today && <span>
                 {matching.filter((i) => i.owner_id === userId).length}
-              </span>
+              </span>}
             </button>
           )}
           {group !== "closed" && (
@@ -414,12 +469,12 @@ export function CompactWorkQueue(props: Props) {
               >
                 <CommercialIcon name="calendar" size={16} />
                 今天跟进
-                <span>
+                {today && <span>
                   {
                     ownerRows.filter((i) => knownDay(i.deadline) === todayKey)
                       .length
                   }
-                </span>
+                </span>}
               </button>
               <button
                 aria-pressed={due === "past"}
@@ -429,14 +484,14 @@ export function CompactWorkQueue(props: Props) {
               >
                 <CommercialIcon name="clock" size={16} />
                 已过期
-                <span>
+                {today && <span>
                   {
                     ownerRows.filter((i) => {
                       const d = knownDay(i.deadline);
                       return d && d < todayKey;
                     }).length
                   }
-                </span>
+                </span>}
               </button>
             </>
           )}
@@ -473,7 +528,8 @@ export function CompactWorkQueue(props: Props) {
           aria-disabled={refreshing}
           aria-busy={refreshing}
           data-success={refreshed || undefined}
-          onClick={refreshQueue}
+          ref={refreshTrigger}
+          onClick={() => void refreshQueue()}
         >
           <CommercialIcon name={refreshed ? "check" : "refresh"} size={18} />
           <span>
@@ -558,7 +614,7 @@ export function CompactWorkQueue(props: Props) {
               owner === userId && owner ? "我负责" : ownerNames.get(owner),
               due !== "all" && dateOptions[due],
               sort === "priority" && "团队优先级",
-              rows.length + " 项",
+              today ? rows.length + " 项" : (failed ? "数量待确认" : "正在读取"),
             ]
               .filter(Boolean)
               .join(" · ")}
@@ -583,11 +639,27 @@ export function CompactWorkQueue(props: Props) {
               ? "已清除" + undo.step.label + "，可撤销。"
               : ""}
       </span>
-      <Notice
-        error={
-          error || (manualRefresh === "failed" ? "刷新失败，请重试。" : "")
-        }
-      />
+      {failed && (
+        <div className={styles.feedback} data-tone="error">
+          <CommercialIcon name="warning" size={18} />
+          <div role="alert">
+            <strong>{error || "刷新失败，请重试。"}</strong>
+            <p>
+              {today
+                ? "下方仍是上次读取的记录，请刷新后再核对。"
+                : "队列尚未载入，无需重新设置筛选条件。"}
+            </p>
+          </div>
+          <button
+            type="button"
+            aria-disabled={refreshing}
+            onClick={() => void refreshQueue(true)}
+          >
+            <CommercialIcon name="refresh" size={16} />
+            重新读取队列
+          </button>
+        </div>
+      )}
       {!today && !failed && (
         <div className={styles.loading} role="status">
           正在读取当前空间的商机…
@@ -603,23 +675,62 @@ export function CompactWorkQueue(props: Props) {
           onOpenRadar={onNavigate && (() => onNavigate("intelligence"))}
         />
       )}
-      {today && !error && !showEmptyQueue && !rows.length && (
-        <p role="status">
-          {filtered ? "当前筛选没有匹配的商机。" : "当前视图没有可见商机。"}
-          {filtered && !expanded && (
-            <button type="button" className="af-clear-empty" onClick={reset}>
-              恢复全部条件
-            </button>
-          )}
-          {onNavigate && !filtered && (
-            <button
-              className="cu-text-action"
-              onClick={() => onNavigate("intelligence")}
-            >
-              查看情报雷达
-            </button>
-          )}
-        </p>
+      {today && !failed && !showEmptyQueue && !rows.length && (
+        <div className={styles.feedback}>
+          <CommercialIcon
+            name={search.trim() ? "search" : "filter"}
+            size={18}
+          />
+          <div role="status">
+            <strong>
+              {filtered ? "当前筛选没有匹配的商机。" : "当前视图没有可见商机。"}
+            </strong>
+            {!!source.length && (
+              <p>
+                {search.trim() && !matching.length
+                  ? "试试更短的客户名或事项关键词。"
+                  : recovery &&
+                    `${recovery.label}可查看 ${recovery.count} 条商机。`}
+              </p>
+            )}
+          </div>
+          <div className={styles.recovery}>
+            {search.trim() && !!source.length && !matching.length && (
+              <button type="button" onClick={() => find("", true)}>
+                只清除关键词
+              </button>
+            )}
+            {recovery && (
+              <button
+                type="button"
+                onClick={() => clearCriteria(search, recovery.next)}
+              >
+                {recovery.label}
+              </button>
+            )}
+            {!source.length && group !== "all" && !!ongoing.length ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (!canLeave()) return;
+                  applyCriteria(search, { ...filters, view: "all" }, 1);
+                }}
+              >
+                查看全部在办
+              </button>
+            ) : (
+              onNavigate &&
+              !filtered && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate("intelligence")}
+                >
+                  查看情报雷达
+                </button>
+              )
+            )}
+          </div>
+        </div>
       )}
       {rows.length > 0 && (
         <table
@@ -721,7 +832,11 @@ export function CompactWorkQueue(props: Props) {
                         .filter(Boolean)
                         .join(" ")}
                       data-return-focus={"open-" + item.id}
-                      onClick={() => onOpen(item.id)}
+                      onClick={(e) => {
+                        // WebKit does not always focus a clicked button before navigation.
+                        e.currentTarget.focus({ preventScroll: true });
+                        onOpen(item.id);
+                      }}
                     >
                       {item.title}
                       <small id={ledgerId + "-client-" + item.id}>
@@ -830,7 +945,11 @@ export function CompactWorkQueue(props: Props) {
                     ) : (
                       <button
                         className="cu-text-action"
-                        onClick={() => onOpen(item.id)}
+                        data-return-focus={"details-" + item.id}
+                        onClick={(e) => {
+                          e.currentTarget.focus({ preventScroll: true });
+                          onOpen(item.id);
+                        }}
                       >
                         查看档案
                       </button>

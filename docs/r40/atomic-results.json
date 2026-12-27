@@ -1,0 +1,157 @@
+{
+  "390": {
+    "attempts": 0,
+    "unique": 0,
+    "matched": 0,
+    "closed": 0,
+    "queryRetained": 0,
+    "focusReturned": 0
+  },
+  "1440": {
+    "attempts": 3,
+    "unique": 0,
+    "matched": 3,
+    "closed": 3,
+    "queryRetained": 3,
+    "focusReturned": 0
+  },
+  "source": "https://marmelab.com/atomic-crm-demo/",
+  "started": "2026-12-27T14:45:53.372Z",
+  "fixture": "Public mock; one isolated session. Results may vary with mock data.",
+  "method": [
+    "Start at Deals. Chromium headless. Take visible data from the complete initial board in DOM order without scrolling filters.",
+    "Use first, middle (floor(n/2)), last. Exclude the company name span. In each deal title choose the longest complete alphanumeric token, length >=4, that occurs in only one initial title. If none, use the whole title. Never replace a failed trial.",
+    "Fill search once, press Enter once, observe after 2.3s. Count rendered matches and distinct target cards. Open the exact target even when other results are present, but only if the target itself is unambiguous.",
+    "Confirm the same normalized target in the detail heading (allow up to 6 seconds). Press Escape once. If still open, try a visible Close control. Check restored query, exact row and focus; reset search between tasks.",
+    "No timing inferences. The mock board may render only a subset. Mobile uses the same session resized after desktop. No automation of edit, save or delete."
+  ],
+  "network": {
+    "allowedGet": 175,
+    "blockedGet": 1,
+    "blockedNonGet": 0
+  },
+  "trials": [
+    {
+      "width": 1440,
+      "index": 0,
+      "kind": "full title",
+      "initialContains": 1,
+      "actions": [
+        "fill",
+        "Enter",
+        "open",
+        "Escape"
+      ],
+      "search": {
+        "count": 33,
+        "exact": 1,
+        "unique": false,
+        "query": true
+      },
+      "detail": {
+        "modal": true,
+        "changed": true,
+        "matched": true,
+        "titleInDetail": true
+      },
+      "return": {
+        "restored": true,
+        "query": true,
+        "count": 33,
+        "exact": 1,
+        "focused": false,
+        "urlRestored": true
+      },
+      "reset": true
+    },
+    {
+      "width": 1440,
+      "index": 25,
+      "kind": "full title",
+      "initialContains": 1,
+      "actions": [
+        "fill",
+        "Enter",
+        "open",
+        "Escape"
+      ],
+      "search": {
+        "count": 32,
+        "exact": 1,
+        "unique": false,
+        "query": true
+      },
+      "detail": {
+        "modal": true,
+        "changed": true,
+        "matched": true,
+        "titleInDetail": true
+      },
+      "return": {
+        "restored": true,
+        "query": true,
+        "count": 32,
+        "exact": 1,
+        "focused": false,
+        "urlRestored": true
+      },
+      "reset": true
+    },
+    {
+      "width": 1440,
+      "index": 49,
+      "kind": "unique token",
+      "initialContains": 1,
+      "actions": [
+        "fill",
+        "Enter",
+        "open",
+        "Escape"
+      ],
+      "search": {
+        "count": 13,
+        "exact": 1,
+        "unique": false,
+        "query": true
+      },
+      "detail": {
+        "modal": true,
+        "changed": true,
+        "matched": true,
+        "titleInDetail": true
+      },
+      "return": {
+        "restored": true,
+        "query": true,
+        "count": 13,
+        "exact": 1,
+        "focused": false,
+        "urlRestored": true
+      },
+      "reset": true
+    }
+  ],
+  "mobile": {
+    "width": 390,
+    "dealsLink": 0,
+    "dealsButton": 0,
+    "dealsHeading": 0,
+    "dealsText": 0,
+    "search": 0,
+    "rows": 0,
+    "dealsLinksByRoute": 0,
+    "hasMobileNotice": true,
+    "overflow": false,
+    "limitation": "Same Deals board and search controls unavailable under desktop selectors after resize. No assumption of feature absence."
+  },
+  "errors": [],
+  "chromium": "149.0.7827.55",
+  "board": {
+    "rows": 50,
+    "positions": [
+      0,
+      25,
+      49
+    ]
+  }
+}

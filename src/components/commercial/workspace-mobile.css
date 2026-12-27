@@ -140,3 +140,29 @@
     padding-inline: 0;
   }
 }
+
+/* The workflow bypass lands after the project chooser and process strip. */
+.r21-root [id="active-workflow"] {scroll-margin-block-start: 5rem}
+.r21-root [id="active-workflow"]:focus-visible {
+  outline: 2px solid var(--work-focus);
+  outline-offset: 3px;
+  border-radius: var(--work-panel-radius);
+}
+.r21-root :is(h1, .r21-page) bdi {
+  overflow-wrap: anywhere;
+  line-break: auto;
+}
+.r21-root:lang(en) .r21-page :is(p, dd, blockquote, small, h2, h3):lang(en) {
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+@media (pointer:coarse) and (orientation:landscape) {
+  :is(.r21-root[data-r21], .commercial-shell[data-workbench]) {
+    padding-inline-start: env(safe-area-inset-left, 0px);
+    padding-inline-end: env(safe-area-inset-right, 0px);
+    box-sizing:border-box;
+  }
+}
+@media (forced-colors: active) {
+  .r21-root [id="active-workflow"]:focus-visible {outline-color: Highlight}
+}

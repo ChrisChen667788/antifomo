@@ -54,7 +54,12 @@ for (const engine of ["chromium", "webkit"]) {
     }
     const title = p.locator("#title");
     await p.keyboard.press("ArrowRight");
-    assert.match(await title.textContent(), /行距/);
+    const r40 = (await p.locator(".identity").innerText()).includes("R40");
+    assert.match(await title.textContent(), r40 ? /跨流程返回/ : /行距/);
+    if (r40) {
+      await p.getByRole("button", {name:"流程实拍"}).click();
+      assert.match(await title.textContent(), /承诺与预测/);
+    }
     await p.getByRole("button", { name: "办理过程" }).click();
     assert.match(await title.textContent(), /联系路径/);
     await p.getByRole("button", { name: "管理细节" }).click();

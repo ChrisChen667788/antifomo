@@ -1,4 +1,6 @@
 "use client";
+
+import { proseLanguage } from "./r39-content";
 import {
   useState,
   useRef,
@@ -8,7 +10,8 @@ import {
 } from "react";
 import { commercialRequest, CommercialApiError } from "@/lib/api/commercial";
 import { projectPath, sendJSON } from "@/lib/api/commercial-project";
-import { useWorkspaceUnsaved } from "./workspace-navigation";
+import { ReadingSwitch, type Chapter } from "./r35-reading";
+import { useReturnState, useWorkspaceUnsaved } from "./workspace-navigation";
 import { useIdempotency } from "./use-commercial-action";
 import { failureText, type TeamPanelProps } from "./r21-shared";
 import {
@@ -24,6 +27,7 @@ import {
   type Room,
 } from "./r22-deals-data";
 import { DecisionWorkbench } from "./v3-deals";
+import { ForecastPath } from "./r37-decision";
 import { CommercialIcon } from "./icons";
 import { AppIcon } from "@/components/ui/app-icon";
 import css from "./r22-deals.module.css";
@@ -76,14 +80,15 @@ function Workspace(p: TeamPanelProps) {
   const [trace, setTrace] = useState<ContactTrace>();
   const [actionTrace, traceAction] = useState<ActionTrace>();
   const [counterpart, setCounterpart] = useState<Seat>();
-  const [stepScope, setStepScope] = useState("all");
+  const [stepScope, setStepScope] = useReturnState("deal-step-scope", "all");
   // Keep a manual disclosure choice through editor round trips. When a
   // review exists it starts visible, including on a phone.
   const [outlookOpen, setOutlookOpen] = useState<boolean>();
   const [showMap, toggleMap] = useState(false);
-  const [attentionOnly, setAttention] = useState(false);
-  const [openOnly, setOpenOnly] = useState(false);
-  const [stepQuery, setStepQuery] = useState("");
+  const [attentionOnly, setAttention] = useReturnState("deal-attention", false);
+  const [openOnly, setOpenOnly] = useReturnState("deal-open-only", false);
+  const [stepQuery, setStepQuery] = useReturnState("deal-step-query", "");
+  const [chapter, choose] = useReturnState<Chapter>("deal-reading", "all");
   const search = useRef<HTMLInputElement>(null);
   const originAction = useRef<{ id: string; action: string } | null>(null);
   const release = useWorkspaceUnsaved(dirty);
@@ -135,9 +140,21 @@ function Workspace(p: TeamPanelProps) {
       outlook.open = true;
       setOutlookOpen(true);
     }
-    destination?.focus({ preventScroll: true });
-    destination?.scrollIntoView?.({ block: "start" });
-  }, []);
+    const focus = () => {
+      if (!destination?.isConnected) return;
+      destination.focus({ preventScroll: true });
+      destination.scrollIntoView?.({ block: "start" });
+    };
+    const current = region.current?.dataset.reading;
+    const sectionKey = destination?.closest<HTMLElement>(
+      '[data-section="steps"],[data-section="contacts"],[data-section="decision"]',
+    )?.dataset.section;
+    const target = outlook ? "outlook" : sectionKey;
+    if (current && current !== "all" && target && current !== target) {
+      choose(target as Chapter);
+      requestAnimationFrame(focus);
+    } else focus();
+  }, [choose]);
   const transact = useCallback(
     async (payload?: Record<string, unknown>, excluded?: string) => {
       const n = ++seq.current;
@@ -186,7 +203,7 @@ function Workspace(p: TeamPanelProps) {
         if (n === seq.current) pending(false);
       }
     },
-    [url, token, onExpired, onForbidden, release, focusSection],
+    [url, token, onExpired, onForbidden, release, focusSection, setStepQuery, setStepScope],
   );
   useEffect(() => {
     let live = true;
@@ -214,7 +231,7 @@ function Workspace(p: TeamPanelProps) {
       invalidate();
       document.removeEventListener("visibilitychange", update);
     };
-  }, [transact, release, invalidate]);
+  }, [transact, release, invalidate, setStepQuery, setStepScope]);
   function open(next?: Mode, trigger?: HTMLButtonElement) {
     if (
       dirty &&
@@ -312,10 +329,14 @@ function Workspace(p: TeamPanelProps) {
     owner: string | null;
     at: string;
     valid: boolean;
-  }) => (
+  }, passage?: number) => (
     <details>
-      <summary>
-        {t("依据和记录人", "Evidence and author")} · {entry.owner ?? "—"}
+      <summary className={passage ? css.sourceLine : undefined}>
+        {passage ? (
+          <small>
+            {t("原文", "Source")} v{d.source_version} · {t("第 " + passage + " 段", "passage " + passage)}
+          </small>
+        ) : t("依据和记录人", "Evidence and author")} · {entry.owner ?? "—"}
       </summary>
       <p>{entry.note}</p>
       {entry.span_id && (
@@ -488,6 +509,7 @@ function Workspace(p: TeamPanelProps) {
   return (
     <section
       className={css.room}
+      data-reading={d.changed || dirty || mode || (chapter === "decision" && (d.closed || !d.decision)) ? "all" : chapter}
       aria-label={t("客户推进", "Deal plan")}
       ref={region}
       tabIndex={-1}
@@ -799,7 +821,7 @@ function Workspace(p: TeamPanelProps) {
                   <>
                     <strong>
                       {next
-                        ? next.note
+                        ? <bdi lang={proseLanguage(next.note)}>{next.note}</bdi>
                         : !contacts.sponsor
                           ? t(
                               "先找到支持项目的业务发起人",
@@ -827,7 +849,7 @@ function Workspace(p: TeamPanelProps) {
                         </div>
                         <p>
                           <small>{t("客户配合", "Customer action")}</small>{" "}
-                          {next.customer_task}
+                          <bdi lang={proseLanguage(next.customer_task)}>{next.customer_task}</bdi>
                         </p>
                         <button
                           type="button"
@@ -982,6 +1004,17 @@ function Workspace(p: TeamPanelProps) {
                     </p>
                   )}
                 </article>
+              )}
+              {!dirty && (
+                <ReadingSwitch
+                  en={!!i}
+                  network={!d.closed && !!d.decision}
+                  value={chapter === "decision" && (d.closed || !d.decision) ? "all" : chapter}
+                  choose={(next) => {
+                    if (next === "outlook") setOutlookOpen(true);
+                    choose(next);
+                  }}
+                />
               )}
               {!d.closed && d.decision && (
                 <DecisionWorkbench
@@ -1193,6 +1226,9 @@ function Workspace(p: TeamPanelProps) {
                               <span data-stance={entry.stance}>
                                 {label(entry.stance)}
                               </span>
+                              {paths[k]?.length === 1 && (
+                                <small>{t("直接联系", "Direct contact")}</small>
+                              )}
                             </div>
                             {same.length > 0 && (
                               <small className={css.roleInfo}>
@@ -1204,11 +1240,7 @@ function Workspace(p: TeamPanelProps) {
                               <small className={css.warn}>
                                 {t("路径失效", "Path unavailable")}
                               </small>
-                            ) : paths[k].length === 1 ? (
-                              <small className={css.roleInfo}>
-                                {t("直接联系", "Direct contact")}
-                              </small>
-                            ) : (
+                            ) : paths[k].length > 1 && (
                               <div className={css.path}>
                                 <span>{t("经由", "Via")}</span>
                                 {paths[k].slice(0, -1).map((id, index) => {
@@ -1267,56 +1299,51 @@ function Workspace(p: TeamPanelProps) {
                                 {t("岗位已失效", "Role expired")}
                               </span>
                             )}
-                            <small className={css.roleInfo}>
-                              {pos
-                                ? t("原文", "Source") +
-                                  " v" +
-                                  d.source_version +
-                                  " · " +
-                                  t("第 " + pos + " 段", "passage " + pos)
-                                : t(
-                                    "依据段落不可用，请核对",
-                                    "Source passage unavailable",
-                                  )}
-                            </small>
-                            {source(entry)}
+                            {!pos && (
+                              <small className={css.warn}>
+                                {t("依据段落不可用，请核对", "Source passage unavailable")}
+                              </small>
+                            )}
                           </>
                         ) : (
                           <small>{t("尚未核实", "Unverified")}</small>
                         )}
-                        {(linked.length > 0 || canPlan) && (
-                          <div className={css.roleActions}>
-                            {linked.length > 0 && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setCounterpart(k);
-                                  traceAction(undefined);
-                                  requestAnimationFrame(() =>
-                                    focusSection("steps"),
-                                  );
-                                }}
-                              >
-                                {t("关联行动", "Linked actions")} ·{" "}
-                                {unresolved.length}/{linked.length}{" "}
-                                {t("未结", "open")}
-                              </button>
-                            )}
-                            {canPlan && (
-                              <button
-                                type="button"
-                                onClick={(e) =>
-                                  open(
-                                    { action: "step", seat: k },
-                                    e.currentTarget,
-                                  )
-                                }
-                              >
-                                {t("约定下一步", "Plan next step")}
-                              </button>
-                            )}
-                          </div>
-                        )}
+                        <div className={css.roleFooter}>
+                          {entry && source(entry, pos || undefined)}
+                          {(linked.length > 0 || canPlan) && (
+                            <div className={css.roleActions}>
+                              {linked.length > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setCounterpart(k);
+                                    traceAction(undefined);
+                                    requestAnimationFrame(() =>
+                                      focusSection("steps"),
+                                    );
+                                  }}
+                                >
+                                  {t("关联行动", "Linked actions")} ·{" "}
+                                  {unresolved.length}/{linked.length}{" "}
+                                  {t("未结", "open")}
+                                </button>
+                              )}
+                              {canPlan && (
+                                <button
+                                  type="button"
+                                  onClick={(e) =>
+                                    open(
+                                      { action: "step", seat: k },
+                                      e.currentTarget,
+                                    )
+                                  }
+                                >
+                                  {t("约定下一步", "Plan next step")}
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </div>
                         {trace?.destination === k && (
                           <button
                             type="button"
@@ -1750,9 +1777,12 @@ function Workspace(p: TeamPanelProps) {
                     </div>
                     {forecast ? (
                       <>
-                        <p>
-                          {label(forecast.category)} · {date(forecast.closes)}
-                        </p>
+                        <ForecastPath
+                          room={d}
+                          english={!!i}
+                          date={date}
+                          checks={() => focusSection("summary")}
+                        />
                         {status("forecast", forecast)}
                       </>
                     ) : (

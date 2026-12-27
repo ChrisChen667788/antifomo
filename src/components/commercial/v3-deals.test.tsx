@@ -571,3 +571,97 @@ it("separates a preview exclusion from an expired seat and a lost route", async 
   ).toBeVisible();
   expect(request).toHaveBeenCalledTimes(1);
 });
+
+it("maps common dependencies across all routes, never counting duplicate examples, and returns focus", async () => {
+  const person = view.people[0];
+  const direct = (id: string) => ({
+    independent: 1,
+    paths: [[id]],
+    shared: [],
+  });
+  request.mockResolvedValueOnce({
+    ...room,
+    decision: {
+      ...view,
+      people: [
+        person,
+        { ...person, id: "q", org: "South", alias: "Lin", direct: false },
+        { ...person, id: "r", org: "South", alias: "Wu", direct: false },
+        { ...person, id: "s", org: "South", alias: "Li", direct: false },
+        { ...person, id: "t", alias: "Ty", active: false },
+        { ...person, id: "u", alias: "Pat" },
+      ],
+      routes: {
+        p: direct("p"),
+        q: { independent: 1, paths: [["p", "q"]], shared: ["p"] },
+        r: {
+          independent: 1,
+          paths: [["p", "q", "r"]],
+          shared: ["q", "p", "p"],
+        },
+        // The two displayed paths share p, but the full traversal does not.
+        s: {
+          independent: 1,
+          paths: [
+            ["p", "s"],
+            ["p", "q", "s"],
+          ],
+          shared: [],
+        },
+        t: { independent: 1, paths: [["p", "t"]], shared: ["p"] },
+        u: direct("u"),
+      },
+    },
+  });
+  render(<DealsPanel {...props} />);
+  const toggle = await screen.findByRole("button", { name: "Referral map" });
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  fireEvent.click(toggle);
+  const choose = screen.getByRole("combobox", { name: "Key introducer" });
+  expect(choose).toHaveValue("p");
+  expect(choose).toHaveTextContent("Alex · #1 · 2 dependents");
+  const nodes = () =>
+    Array.from(document.querySelectorAll("[data-dependency-target]"));
+  expect(nodes()).toHaveLength(2);
+  expect(nodes()[0]).toHaveTextContent("Lin");
+  expect(nodes()[1]).toHaveTextContent("Wu");
+  fireEvent.change(choose, { target: { value: "q" } });
+  expect(nodes()).toHaveLength(1);
+  const target = nodes()[0];
+  fireEvent.click(target);
+  expect(document.querySelector('[data-review-item="r"]')).toHaveFocus();
+  await click("Back to coverage");
+  expect(target).toHaveFocus();
+  expect(choose).toHaveValue("q");
+  change("Filter by organisation", "South");
+  expect(nodes()).toHaveLength(0);
+  await click("Referral map");
+  expect(nodes()).toHaveLength(2);
+  expect(screen.getByText(/Alex · #1 · Other organisation/)).toBeVisible();
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+it("drops dependency claims when the read-only preview has incomplete or excluded sources", async () => {
+  request.mockResolvedValueOnce({
+    ...room,
+    decision: {
+      ...view,
+      people: [
+        ...view.people,
+        { ...view.people[0], id: "r" },
+        { ...view.people[0], id: "s" },
+      ],
+      simulation: {
+        excluded: "p",
+        limited: false,
+        routes: {
+          r: { independent: 1, paths: [["p", "r"]], shared: ["p"] },
+          s: { independent: 1, paths: [["s"]], shared: [] },
+        },
+      },
+    },
+  });
+  render(<DealsPanel {...props} />);
+  await screen.findByRole("group", { name: "Contact coverage" });
+  expect(screen.queryByRole("button", { name: "Referral map" })).toBeNull();
+});

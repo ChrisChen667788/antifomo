@@ -950,3 +950,95 @@ it("opens an empty mobile outlook at the requested section and keeps populated r
     vi.unstubAllGlobals();
   }
 });
+
+it("keeps reported forecast, eligibility and close-date slippage separate from approval", async () => {
+  req.mockResolvedValueOnce({
+    ...view,
+    categories: ["pipeline", "best_case"],
+    ledger: {
+      forecast: {
+        ...base,
+        category: "pipeline",
+        closes: "2030-03-16T02:00:00Z",
+        current: true,
+        accepted: false,
+        may_review: false,
+      },
+      history: [
+        {
+          at: "2028-11-05T00:00:00Z",
+          category: "pipeline",
+          closes: "2030-03-05T00:00:00Z",
+          slipped: false,
+        },
+        {
+          at: "2028-11-21T00:00:00Z",
+          category: "best_case",
+          closes: "2030-03-05T00:00:00Z",
+          slipped: true,
+        },
+      ],
+    },
+  });
+  render(<DealsPanel {...props} />);
+  const path = await screen.findByRole("list", {
+    name: "Internal forecast categories and eligibility",
+  });
+  const rows = path.querySelectorAll("li");
+  expect(rows).toHaveLength(3);
+  expect(rows[0]).toHaveAttribute("aria-current", "true");
+  expect(rows[0]).toHaveTextContent(/Pipeline.*Submitted/);
+  expect(rows[1]).toHaveTextContent(/Best case.*Eligible/);
+  expect(rows[2]).toHaveTextContent(/Commit.*Unavailable/);
+  expect(screen.getByText("Pending independent review")).toBeVisible();
+  expect(screen.getByText("Later than previous")).toBeVisible();
+  expect(screen.getByText("Last 2 revisions · delayed 1 time")).toBeVisible();
+  fireEvent.click(
+    screen.getByRole("button", {
+      name: "Review outstanding commit checks · 3",
+    }),
+  );
+  expect(document.querySelector('[data-section="summary"]')).toHaveFocus();
+  expect(req).toHaveBeenCalledTimes(1);
+});
+
+it("does not mark a superseded filing as current or estimate win probability", async () => {
+  req.mockResolvedValueOnce({
+    ...view,
+    ledger: {
+      forecast: {
+        ...base,
+        category: "commit",
+        closes: "2030-03-16T02:00:00Z",
+        current: false,
+        accepted: false,
+        may_review: false,
+      },
+    },
+  });
+  render(<DealsPanel {...props} lang="zh" />);
+  const path = await screen.findByRole("list", {
+    name: "内部预测档位与申报条件",
+  });
+  expect(path.querySelector("[aria-current]")).toBeNull();
+  expect(path).not.toHaveTextContent("%");
+  expect(path).toHaveTextContent("内部承诺条件未齐");
+  expect(screen.getByText("依据已变，需重提")).toBeVisible();
+  expect(screen.queryByText("较上期推迟")).toBeNull();
+});
+
+it("keeps the blockers available, follows a shortcut out of focus mode and leaves data unchanged", async () => {
+  req.mockResolvedValueOnce(view);
+  render(<DealsPanel {...props} />);
+  const choose = await screen.findByRole("group", {name: "Plan reading view"});
+  const roles = choose.querySelector('[data-chapter=contacts]')!;
+  fireEvent.click(roles);
+  expect(roles).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByText(/Before committing/)).toBeVisible();
+  fireEvent.click(screen.getByRole("button", {name:/Open actions/}));
+  await waitFor(() => expect(document.activeElement).toHaveAttribute("data-section","steps"));
+  expect(choose.querySelector('[data-chapter=steps]')).toHaveAttribute("aria-pressed","true");
+  fireEvent.click(choose.querySelector('[data-chapter=all]')!);
+  expect(choose.querySelector('[data-chapter=all]')).toHaveAttribute("aria-pressed","true");
+  expect(req).toHaveBeenCalledTimes(1);
+});

@@ -1,0 +1,82 @@
+/* Keep both reading modes in one DOM. Browser selections, source disclosures
+   and drafts survive a switch. Print always includes all of the chapters. */
+.index {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 3px;
+  border: 1px solid var(--work-border);
+  border-radius: 11px;
+  background: var(--work-inset);
+  padding: 3px;
+}
+.index[data-reading-switch] button[data-chapter] {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-height: 34px;
+  min-width: 44px;
+  max-width: 100%;
+  padding: 4px 9px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--work-body);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--work-control-radius);
+  box-shadow: none;
+  transition:
+    color 120ms ease-out,
+    background-color 120ms ease-out;
+}
+.index[data-reading-switch] button[aria-pressed="true"] {
+  color: var(--work-accent);
+  font-weight: 630;
+  background: var(--work-page);
+  border-color: var(--work-border);
+  box-shadow: 0 1px 3px rgb(18 46 85 / 0.08);
+}
+.index[data-reading-switch] button:focus-visible {
+  outline: 2px solid var(--work-focus);
+  outline-offset: 1px;
+}
+@media (hover: hover) {
+  .index[data-reading-switch] button[aria-pressed="false"]:hover {
+    background: var(--work-selected);
+    color: var(--work-accent);
+  }
+}
+@container (max-width: 550px) {
+  .index[data-reading-switch] button[data-chapter] {
+    min-height: 44px;
+    padding-inline: 5px;
+    font-size: 0.8125rem;
+  }
+  .index svg {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .index[data-reading-switch] button[data-chapter] {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .index[data-reading-switch] button[data-chapter] {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .index[data-reading-switch] button[aria-pressed="true"] {
+    border: 2px solid Highlight;
+  }
+}
+@media print {
+  .index {
+    display: none;
+  }
+}

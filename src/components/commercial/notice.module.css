@@ -1,0 +1,45 @@
+/* A compact inline notice. Both outcomes occupy the same line box, keeping
+   nearby controls steady when a correction replaces an error. */
+p.notice[role] {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  min-inline-size: 0;
+  margin-block: 0.75rem;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--work-item-radius, 8px);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  color: var(--work-success, light-dark(#08634d, #86dec0));
+  background-color: var(--work-success-bg, light-dark(#e4f6ef, #15392f));
+}
+p.notice[role="alert"] {
+  color: var(--work-danger, light-dark(#aa3035, #ffb0b4));
+  background-color: var(--work-danger-bg, light-dark(#fff0ef, #42252e));
+}
+p.notice[role] > svg {
+  flex: none;
+  margin-block-start: calc((1.55em - 16px) / 2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .notice > svg {
+    animation: reveal var(--work-motion-enter, 165ms) var(--work-ease, ease-out);
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0.45;
+      transform: scale(0.88);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}
+@media (forced-colors: active) {
+  p.notice[role] {
+    border-color: CanvasText;
+  }
+}

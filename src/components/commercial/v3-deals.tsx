@@ -14,6 +14,7 @@ import {
   type DecisionView,
 } from "./v3-deals-data";
 import { CommercialIcon } from "./icons";
+import { IntroductionMap } from "./r37-decision";
 import css from "./v3-deals.module.css";
 
 type Props = {
@@ -484,41 +485,58 @@ export function DecisionWorkbench(props: Props) {
                       />
                     ))}
                   </div>
-                  <div className={css.shortcuts}>
-                    {groups.map((g) => (
-                      <button
-                        type="button"
-                        key={g.id}
-                        data-route={g.id}
-                        aria-label={
-                          g.name +
-                          " · " +
-                          g.rows.length +
-                          t(
-                            " 人，定位首人",
-                            g.rows.length === 1
-                              ? " person, locate"
-                              : " people, locate first",
-                          )
-                        }
-                        onClick={(e) =>
-                          inspectParticipant(
-                            e.currentTarget,
-                            g.rows[0].p.id,
-                            true,
-                          )
-                        }
-                      >
-                        <span>{g.name}</span>
-                        <strong>{g.rows.length}</strong>
-                        <CommercialIcon
-                          name="arrow"
-                          size={14}
-                          style={{ transform: "rotate(90deg)" }}
-                        />
-                      </button>
-                    ))}
-                  </div>
+                  <IntroductionMap
+                    key={JSON.stringify([
+                      room.revision,
+                      org,
+                      v.simulation?.excluded,
+                    ])}
+                    people={v.people}
+                    visible={visiblePeople}
+                    access={access}
+                    excluded={v.simulation?.excluded}
+                    english={english}
+                    reset={() => setTrail(undefined)}
+                    locate={(source, target) =>
+                      inspectParticipant(source, target, true)
+                    }
+                  >
+                    <div className={css.shortcuts}>
+                      {groups.map((g) => (
+                        <button
+                          type="button"
+                          key={g.id}
+                          data-route={g.id}
+                          aria-label={
+                            g.name +
+                            " · " +
+                            g.rows.length +
+                            t(
+                              " 人，定位首人",
+                              g.rows.length === 1
+                                ? " person, locate"
+                                : " people, locate first",
+                            )
+                          }
+                          onClick={(e) =>
+                            inspectParticipant(
+                              e.currentTarget,
+                              g.rows[0].p.id,
+                              true,
+                            )
+                          }
+                        >
+                          <span>{g.name}</span>
+                          <strong>{g.rows.length}</strong>
+                          <CommercialIcon
+                            name="arrow"
+                            size={14}
+                            style={{ transform: "rotate(90deg)" }}
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </IntroductionMap>
                 </div>
               )}
               <ul className={css.list} data-people="">

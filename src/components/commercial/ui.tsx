@@ -1,4 +1,5 @@
 import { CommercialIcon } from "./icons";
+import feedback from "./notice.module.css";
 import { ReactNode } from "react";
 import { SpaceRole } from "@/lib/api/commercial";
 
@@ -62,7 +63,8 @@ export function Notice({
       {error && (
         <p
           role="alert"
-          className="cu-notice cu-notice-error my-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800"
+          aria-atomic="true"
+          className={"cu-notice cu-notice-error " + feedback.notice}
         >
           <CommercialIcon name="warning" size={16} />
           {error}
@@ -71,7 +73,8 @@ export function Notice({
       {message && (
         <p
           role="status"
-          className="cu-notice cu-notice-success my-3 rounded-lg bg-teal-50 p-3 text-sm text-teal-800"
+          aria-atomic="true"
+          className={"cu-notice cu-notice-success " + feedback.notice}
         >
           <CommercialIcon name="check" size={16} />
           {message}

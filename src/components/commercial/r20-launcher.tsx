@@ -1,6 +1,11 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { CommercialIcon, type CommercialIconName } from "./icons";
+import {
+  useNavigationTrail,
+  type WorkspaceRoute,
+} from "./workspace-navigation";
+import styles from "./r36-launcher.module.css";
 
 type Entry<T extends string> = {
   key: T;
@@ -75,6 +80,33 @@ export function rankedDestinations<T extends string>(
   return ranked.flat();
 }
 
+// Only hydrate recent labels from the destinations visible right now.
+// A filtered or revoked project must not come back as a navigation shortcut.
+function destinationKey(
+  route: WorkspaceRoute,
+  project: boolean,
+  selectedProject?: string,
+) {
+  if (!project) {
+    if (
+      route.opportunityId ||
+      route.signalId ||
+      route.radarWorkId ||
+      route.tool ||
+      route.section
+    )
+      return;
+    return route.tab;
+  }
+  if (route.tab !== "collaboration") return;
+  if (route.opportunityId !== selectedProject) {
+    if (route.opportunityId && (!route.tool || route.tool === "work"))
+      return "open/" + route.opportunityId;
+    if (route.opportunityId) return;
+  }
+  return route.tool ?? (route.opportunityId ? "work" : undefined);
+}
+
 export function Launcher<T extends string>({
   entries,
   go,
@@ -92,12 +124,39 @@ export function Launcher<T extends string>({
     trigger = useRef<HTMLButtonElement>(null);
   const [query, update] = useState(""),
     [pos, setPos] = useState(0);
-  const [scope, chooseScope] = useState<"all" | "tools" | "projects">("all");
-  const scoped = entries.filter(
-    (entry) =>
-      scope === "all" ||
-      (scope === "projects") === entry.key.startsWith("open/"),
+  const [scope, chooseScope] = useState<
+    "all" | "tools" | "projects" | "recent"
+  >("all");
+  const trail = useNavigationTrail();
+  const selected = trail.route?.opportunityId;
+  const currentKey =
+    trail.route && destinationKey(trail.route, project, selected);
+  const live = new Map<string, Entry<T>>(
+    entries.map((item) => [item.key, item]),
   );
+  const current = currentKey ? live.get(currentKey) : undefined;
+  const here = project && selected ? live.get("open/" + selected) : undefined;
+  const recent = new Map<T, () => void>();
+  for (const { route, resume } of trail.recent) {
+    const key = destinationKey(route, project, selected);
+    const item = key && live.get(key);
+    if (item && key !== currentKey && !recent.has(item.key))
+      recent.set(item.key, resume);
+    if (recent.size === 6) break;
+  }
+  const recentItems = [...recent.keys()].map((key) => live.get(key)!);
+  const previous = recentItems[0];
+  const byProject =
+    project && entries.some((entry) => entry.key.startsWith("open/"));
+  const showRecent = !!previous || scope === "recent";
+  const scoped =
+    scope === "recent"
+      ? recentItems
+      : entries.filter(
+          (entry) =>
+            scope === "all" ||
+            (scope === "projects") === entry.key.startsWith("open/"),
+        );
   const visible = rankedDestinations(scoped, query);
   const scopeMiss =
     !visible.length && scope !== "all"
@@ -149,9 +208,10 @@ export function Launcher<T extends string>({
     document.addEventListener("keydown", toggle);
     return () => document.removeEventListener("keydown", toggle);
   }, []);
-  function select(key: T) {
+  function select(key: T, resume = scope === "recent") {
     box.current?.close();
-    go(key);
+    if (resume) recent.get(key)?.();
+    else go(key);
   }
   function move(index: number) {
     if (!visible.length) return;
@@ -216,6 +276,20 @@ export function Launcher<T extends string>({
               }}
               onKeyDown={(e) => {
                 if (e.nativeEvent.isComposing) return;
+                if (e.key === "Enter" && e.shiftKey) {
+                  e.preventDefault();
+                  if (
+                    previous &&
+                    scope === "all" &&
+                    !query &&
+                    !e.repeat &&
+                    !e.ctrlKey &&
+                    !e.metaKey &&
+                    !e.altKey
+                  )
+                    select(previous.key, true);
+                  return;
+                }
                 if (e.key === "Home" || e.key === "End") {
                   if (e.ctrlKey || e.metaKey) {
                     e.preventDefault();
@@ -238,20 +312,24 @@ export function Launcher<T extends string>({
               Esc
             </button>
           </header>
-          {project &&
-            entries.some((entry) => entry.key.startsWith("open/")) && (
-              <div
-                className="r24-scope"
-                role="group"
-                aria-label={en ? "Search scope" : "查找范围"}
-              >
-                {(
-                  [
-                    ["all", "全部", "All"],
-                    ["tools", "工作流程", "Workflows"],
-                    ["projects", "商机", "Projects"],
-                  ] as const
-                ).map(([key, zh, us]) => (
+          {(byProject || showRecent) && (
+            <div
+              className={"r24-scope " + styles.scopes}
+              role="group"
+              aria-label={en ? "Search scope" : "查找范围"}
+            >
+              {(
+                [
+                  ["all", "全部", "All"],
+                  ["recent", "最近", "Recent"],
+                  ["tools", "工作流程", "Workflows"],
+                  ["projects", "商机", "Projects"],
+                ] as const
+              )
+                .filter(([key]) =>
+                  key === "recent" ? showRecent : key === "all" || byProject,
+                )
+                .map(([key, zh, us]) => (
                   <button
                     type="button"
                     key={key}
@@ -267,11 +345,21 @@ export function Launcher<T extends string>({
                     {en ? us : zh}
                   </button>
                 ))}
-                <span aria-live="polite">
-                  {visible.length} {en ? "results" : "项"}
-                </span>
-              </div>
-            )}
+              <span aria-live="polite">
+                {visible.length} {en ? "results" : "项"}
+              </span>
+            </div>
+          )}
+          {scope === "recent" && (here || current) && (
+            <div className={styles.context}>
+              <CommercialIcon
+                name={here?.icon ?? current?.icon ?? "clock"}
+                size={15}
+              />
+              <span>{en ? "Now" : "当前"}</span>
+              <b>{[here?.label, current?.label].filter(Boolean).join(" · ")}</b>
+            </div>
+          )}
           <div
             role="listbox"
             id={id}
@@ -288,7 +376,13 @@ export function Launcher<T extends string>({
               >
                 <CommercialIcon name={item.icon} />
                 <strong>{item.label}</strong>
-                <small>{item.group}</small>
+                <small>
+                  {item.key === currentKey
+                    ? en
+                      ? "Current"
+                      : "当前"
+                    : item.group}
+                </small>
                 {index === active && <CommercialIcon name="return" size={15} />}
               </div>
             ))}
@@ -318,10 +412,25 @@ export function Launcher<T extends string>({
               )}
             </div>
           )}
-          <footer>
-            {en
-              ? "↑ ↓ Select　↵ Open　Esc Cancel"
-              : "↑ ↓ 选择　↵ 打开　Esc 返回"}
+          <footer className={styles.shortcuts}>
+            {previous && scope === "all" && !query && (
+              <button
+                type="button"
+                aria-keyshortcuts="Shift+Enter"
+                title={(en ? "Return to " : "返回") + previous.label}
+                aria-label={(en ? "Return to " : "返回") + previous.label}
+                onClick={() => select(previous.key, true)}
+              >
+                <CommercialIcon name="clock" size={14} />
+                <span>{previous.label}</span>
+                <kbd>Shift ↵</kbd>
+              </button>
+            )}
+            <span>
+              {en
+                ? "↑ ↓ Select　↵ Open　Esc Cancel"
+                : "↑ ↓ 选择　↵ 打开　Esc 返回"}
+            </span>
           </footer>
         </div>
       </dialog>

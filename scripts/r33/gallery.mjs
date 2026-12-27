@@ -1,4 +1,4 @@
-// Build a local review album from a verified, synthetic R33 or R34 trial.
+// Build a local review album from a verified, synthetic R33, R34 or R40 trial.
 // Only paired browser PNGs are copied. Never include a fixture or account log.
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -66,7 +66,7 @@ const titles = {
 const heights = [];
 const scenes = [];
 const save = (dir, path, prefix) => {
-  assert.match(path, /^[a-z0-9-]+\/[a-z0-9-]+\.png$/);
+  assert.match(path, /^(?:[a-z0-9-]+\/|long-ui-)[a-z0-9-]+\.png$/);
   const file = readFileSync(join(dir, path));
   assert.equal(file.readUInt32BE(0), 0x89504e47);
   const name = "assets/" + prefix + "-" + path.replace("/", "-");
@@ -209,6 +209,14 @@ if (isR34 && summary.interaction.libraryAccess) {
     });
   }
 }
+const isR40 = !!summary.review?.taskGroups;
+if (isR40) {
+  for (const scene of scenes) {
+    if (scene.g === "本轮重点") scene.g = "队列与行距";
+  }
+  const { reviewScenes } = await import("../r40/gallery-scenes.mjs");
+  scenes.unshift(...reviewScenes(scenes, file => save(run, file, "current"), summary));
+}
 const template = readFileSync(
   new URL("./gallery.html", import.meta.url),
   "utf8",
@@ -216,7 +224,7 @@ const template = readFileSync(
 writeFileSync(
   join(out, "index.html"),
   template
-    .replaceAll("CURRENT_EDITION", isR34 ? "R34" : "R33")
+    .replaceAll("CURRENT_EDITION", isR40 ? "R40" : isR34 ? "R34" : "R33")
     .replace("DEFAULT_PAIR", JSON.stringify(isR34 && !!previous))
     .replace("DATASET", () =>
       JSON.stringify(scenes).replaceAll("<", "\\u003c"),

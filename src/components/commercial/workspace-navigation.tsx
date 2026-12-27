@@ -156,6 +156,35 @@ class Navigation {
   private epoch = "";
   private index = 0;
   private entries: Entry[] = [];
+  // Indices only. History already owns the view state; never copy its
+  // fields, project labels or queries into browser storage or the URL.
+  private trail: number[] = [];
+  private pendingRestore?: AbortController;
+  recent() {
+    if (!this.modern || !this.space) return [];
+    const origin = this.entry;
+    return this.trail.map((index) => {
+      const target = this.entries[index];
+      return {
+        route: target.route,
+        resume: () => {
+          const marker = window.history.state?.commercialEntry;
+          if (
+            this.entry !== origin || this.entries[index] !== target ||
+            this.repairPop || marker?.epoch !== this.epoch ||
+            marker.index !== this.index || index === this.index
+          ) return;
+          // The popstate path owns the unsaved-work guard and focus recovery.
+          window.history.go(index - this.index);
+        },
+      };
+    });
+  }
+  private remember(from: number) {
+    this.trail = [from, ...this.trail.filter((i) =>
+      i !== from && i !== this.index && i < this.entries.length
+    )].slice(0, 24);
+  }
   private listMemory = new Map<string, unknown>();
   private listeners = new Set<() => void>();
   readonly dirty = new Set<symbol>();
@@ -210,6 +239,8 @@ class Navigation {
     }
     this.space = space;
     this.modern = modern;
+    this.pendingRestore?.abort();
+    this.trail = [];
     this.dirty.clear();
     this.listMemory.clear();
     this.epoch = crypto.randomUUID();
@@ -233,25 +264,40 @@ class Navigation {
   }
   private restore(entry: Entry) {
     if (typeof requestAnimationFrame === "undefined") return;
+    this.pendingRestore?.abort();
+    const pending = new AbortController();
+    this.pendingRestore = pending;
+    // Stop deferred restoration the moment the user takes control.
+    const cancel = () => pending.abort();
+    for (const action of ["keydown", "pointerdown", "wheel", "touchstart"]) {
+      window.addEventListener(action, cancel, {
+        capture: true, passive: true, signal: pending.signal,
+      });
+    }
     let frames = 0;
     const apply = () => {
-      if (this.entry !== entry) return;
+      if (pending.signal.aborted || this.entry !== entry) return;
       const target =
         entry.focus &&
         [...document.querySelectorAll<HTMLElement>("[data-return-focus]")].find(
           (node) => node.dataset.returnFocus === entry.focus,
         );
-      if (!target && entry.focus && ++frames < 90) {
+      const loading = entry.scroll > 0 &&
+        document.documentElement.scrollHeight < entry.scroll + window.innerHeight;
+      if (((!target && entry.focus) || loading) && ++frames < 90) {
         requestAnimationFrame(apply);
         return;
       }
-      (target || document.getElementById("commercial-content"))?.focus({
+      cancel();
+      (target || document.getElementById("commercial-content") ||
+        document.getElementById("collaboration-main"))?.focus({
         preventScroll: true,
       });
       if (window.scrollY !== entry.scroll) window.scrollTo(0, entry.scroll);
     };
     requestAnimationFrame(apply);
   }
+  stopRestoring = () => this.pendingRestore?.abort();
   go = (patch: Patch, mode: "push" | "replace" = "push") => {
     if (!this.modern || !this.space) return;
     const prev = this.entry.route;
@@ -268,6 +314,7 @@ class Navigation {
     this.dirty.clear();
     if (mode === "push") {
       this.entries.splice(++this.index);
+      this.remember(this.index - 1);
     }
     const entry = fresh(next);
     // The radar shows its list beside the selected notice. Keep those controls
@@ -327,7 +374,9 @@ class Navigation {
     }
     this.capture();
     this.dirty.clear();
+    const from = this.index;
     this.index = marker.index;
+    this.remember(from);
     const entry = this.entries[this.index];
     this.publish(entry);
     this.restore(entry);
@@ -350,6 +399,7 @@ export function WorkspaceNavigationProvider({
     window.addEventListener("popstate", store.onPop);
     window.addEventListener("beforeunload", unload);
     return () => {
+      store.stopRestoring();
       window.removeEventListener("popstate", store.onPop);
       window.removeEventListener("beforeunload", unload);
     };
@@ -374,6 +424,18 @@ export function useWorkspaceNavigation() {
     go: store?.go ?? noop,
     back: store?.back ?? noop,
     canBack: store?.canBack ?? false,
+  };
+}
+export function useNavigationTrail() {
+  const store = useContext(Context);
+  const entry = useSyncExternalStore(
+    store?.subscribe ?? emptySubscribe,
+    store?.snapshot ?? emptySnapshot,
+    emptySnapshot,
+  );
+  return {
+    route: store?.modern ? entry.route : undefined,
+    recent: store?.recent() ?? [],
   };
 }
 export function useNavigationSession() {
@@ -417,7 +479,7 @@ export function useReturnState<T>(
     },
     [entry, local, name, store],
   );
-  return [value, set];
+  return [value, store?.modern ? set : setLocal];
 }
 export function useWorkspaceUnsaved(dirty: boolean) {
   const store = useContext(Context),

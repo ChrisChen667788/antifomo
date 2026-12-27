@@ -1,0 +1,558 @@
+[
+  {
+    "engine": "chromium",
+    "width": 390,
+    "task": "queue",
+    "language": "zh",
+    "checks": [
+      "empty reflow",
+      "undo restores phrase",
+      "error persists",
+      "retry reflow",
+      "one retry and preserved filter"
+    ],
+    "shots": [
+      "chromium-390-queue-empty.png",
+      "chromium-390-queue-retry.png"
+    ],
+    "writes": 0,
+    "ok": true,
+    "unknownCount": true,
+    "reads": 2
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "task": "queue",
+    "language": "zh",
+    "checks": [
+      "empty reflow",
+      "undo restores phrase",
+      "error persists",
+      "retry reflow",
+      "one retry and preserved filter"
+    ],
+    "shots": [
+      "chromium-1440-queue-empty.png",
+      "chromium-1440-queue-retry.png"
+    ],
+    "writes": 0,
+    "ok": true,
+    "unknownCount": false,
+    "reads": 2
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "task": "lookup",
+    "language": "zh",
+    "checks": [
+      "3 distinct items",
+      "target unique",
+      "target in detail",
+      "search restored",
+      "same item",
+      "target unique",
+      "target in detail",
+      "search restored",
+      "same item",
+      "target unique",
+      "target in detail",
+      "search restored",
+      "same item"
+    ],
+    "shots": [],
+    "writes": 0,
+    "ok": true,
+    "initial": 6,
+    "trials": [
+      {
+        "width": 390,
+        "id": 0,
+        "count": 1,
+        "exact": true,
+        "returned": true,
+        "focused": true
+      },
+      {
+        "width": 390,
+        "id": 3,
+        "count": 1,
+        "exact": true,
+        "returned": true,
+        "focused": true
+      },
+      {
+        "width": 390,
+        "id": 5,
+        "count": 1,
+        "exact": true,
+        "returned": true,
+        "focused": true
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "task": "lookup",
+    "language": "zh",
+    "checks": [
+      "3 distinct items",
+      "target unique",
+      "target in detail",
+      "search restored",
+      "same item",
+      "target unique",
+      "target in detail",
+      "search restored",
+      "same item",
+      "target unique",
+      "target in detail",
+      "search restored",
+      "same item"
+    ],
+    "shots": [],
+    "writes": 0,
+    "ok": true,
+    "initial": 6,
+    "trials": [
+      {
+        "width": 1440,
+        "id": 0,
+        "count": 1,
+        "exact": true,
+        "returned": true,
+        "focused": true
+      },
+      {
+        "width": 1440,
+        "id": 3,
+        "count": 1,
+        "exact": true,
+        "returned": true,
+        "focused": true
+      },
+      {
+        "width": 1440,
+        "id": 5,
+        "count": 1,
+        "exact": true,
+        "returned": true,
+        "focused": true
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "task": "plan",
+    "language": "zh",
+    "checks": [
+      "routes reflow",
+      "graph return",
+      "filtered to roles",
+      "cross-section focus",
+      "forecast eligibility",
+      "forecast reflow",
+      "filter preserved",
+      "focus reduces reading",
+      "actions reflow",
+      "recent reflow",
+      "history restores context",
+      "all available"
+    ],
+    "shots": [
+      "chromium-390-plan-routes.png",
+      "chromium-390-plan-forecast.png",
+      "chromium-390-plan-actions.png",
+      "chromium-390-plan-recent.png"
+    ],
+    "writes": 0,
+    "ok": true,
+    "all": 5579,
+    "actions": 1712
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "task": "plan",
+    "language": "zh",
+    "checks": [
+      "routes reflow",
+      "graph return",
+      "filtered to roles",
+      "cross-section focus",
+      "forecast eligibility",
+      "forecast reflow",
+      "filter preserved",
+      "focus reduces reading",
+      "actions reflow",
+      "recent reflow",
+      "history restores context",
+      "all available"
+    ],
+    "shots": [
+      "chromium-1440-plan-routes.png",
+      "chromium-1440-plan-forecast.png",
+      "chromium-1440-plan-actions.png",
+      "chromium-1440-plan-recent.png"
+    ],
+    "writes": 0,
+    "ok": true,
+    "all": 3666,
+    "actions": 1333
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "task": "tender",
+    "language": "zh",
+    "checks": [
+      "80 to one",
+      "marks found",
+      "next mark",
+      "hits reflow",
+      "original intact",
+      "clause return"
+    ],
+    "shots": [
+      "chromium-390-tender-hits.png"
+    ],
+    "writes": 0,
+    "ok": true
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "task": "tender",
+    "language": "zh",
+    "checks": [
+      "80 to one",
+      "marks found",
+      "next mark",
+      "hits reflow",
+      "original intact",
+      "clause return"
+    ],
+    "shots": [
+      "chromium-1440-tender-hits.png"
+    ],
+    "writes": 0,
+    "ok": true
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "task": "language",
+    "language": "en",
+    "checks": [
+      "keyboard bypass",
+      "language boundary",
+      "large text and touch",
+      "bilingual reflow"
+    ],
+    "shots": [
+      "chromium-320-language-bilingual.png"
+    ],
+    "writes": 0,
+    "ok": true,
+    "targets": 5
+  },
+  {
+    "engine": "chromium",
+    "width": 844,
+    "task": "language",
+    "language": "en",
+    "checks": [
+      "keyboard bypass",
+      "language boundary",
+      "large text and touch",
+      "bilingual reflow"
+    ],
+    "shots": [
+      "chromium-844-language-bilingual.png"
+    ],
+    "writes": 0,
+    "ok": true,
+    "targets": 5
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "task": "queue",
+    "language": "zh",
+    "checks": [
+      "empty reflow",
+      "undo restores phrase",
+      "error persists",
+      "retry reflow",
+      "one retry and preserved filter"
+    ],
+    "shots": [
+      "webkit-390-queue-empty.png",
+      "webkit-390-queue-retry.png"
+    ],
+    "writes": 0,
+    "ok": true,
+    "unknownCount": true,
+    "reads": 2
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "task": "queue",
+    "language": "zh",
+    "checks": [
+      "empty reflow",
+      "undo restores phrase",
+      "error persists",
+      "retry reflow",
+      "one retry and preserved filter"
+    ],
+    "shots": [
+      "webkit-1440-queue-empty.png",
+      "webkit-1440-queue-retry.png"
+    ],
+    "writes": 0,
+    "ok": true,
+    "unknownCount": false,
+    "reads": 2
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "task": "lookup",
+    "language": "zh",
+    "checks": [
+      "3 distinct items",
+      "target unique",
+      "target in detail",
+      "search restored",
+      "same item",
+      "target unique",
+      "target in detail",
+      "search restored",
+      "same item",
+      "target unique",
+      "target in detail",
+      "search restored",
+      "same item"
+    ],
+    "shots": [],
+    "writes": 0,
+    "ok": true,
+    "initial": 6,
+    "trials": [
+      {
+        "width": 390,
+        "id": 0,
+        "count": 1,
+        "exact": true,
+        "returned": true,
+        "focused": true
+      },
+      {
+        "width": 390,
+        "id": 3,
+        "count": 1,
+        "exact": true,
+        "returned": true,
+        "focused": true
+      },
+      {
+        "width": 390,
+        "id": 5,
+        "count": 1,
+        "exact": true,
+        "returned": true,
+        "focused": true
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "task": "lookup",
+    "language": "zh",
+    "checks": [
+      "3 distinct items",
+      "target unique",
+      "target in detail",
+      "search restored",
+      "same item",
+      "target unique",
+      "target in detail",
+      "search restored",
+      "same item",
+      "target unique",
+      "target in detail",
+      "search restored",
+      "same item"
+    ],
+    "shots": [],
+    "writes": 0,
+    "ok": true,
+    "initial": 6,
+    "trials": [
+      {
+        "width": 1440,
+        "id": 0,
+        "count": 1,
+        "exact": true,
+        "returned": true,
+        "focused": true
+      },
+      {
+        "width": 1440,
+        "id": 3,
+        "count": 1,
+        "exact": true,
+        "returned": true,
+        "focused": true
+      },
+      {
+        "width": 1440,
+        "id": 5,
+        "count": 1,
+        "exact": true,
+        "returned": true,
+        "focused": true
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "task": "plan",
+    "language": "zh",
+    "checks": [
+      "routes reflow",
+      "graph return",
+      "filtered to roles",
+      "cross-section focus",
+      "forecast eligibility",
+      "forecast reflow",
+      "filter preserved",
+      "focus reduces reading",
+      "actions reflow",
+      "recent reflow",
+      "history restores context",
+      "all available"
+    ],
+    "shots": [
+      "webkit-390-plan-routes.png",
+      "webkit-390-plan-forecast.png",
+      "webkit-390-plan-actions.png",
+      "webkit-390-plan-recent.png"
+    ],
+    "writes": 0,
+    "ok": true,
+    "all": 5579,
+    "actions": 1712
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "task": "plan",
+    "language": "zh",
+    "checks": [
+      "routes reflow",
+      "graph return",
+      "filtered to roles",
+      "cross-section focus",
+      "forecast eligibility",
+      "forecast reflow",
+      "filter preserved",
+      "focus reduces reading",
+      "actions reflow",
+      "recent reflow",
+      "history restores context",
+      "all available"
+    ],
+    "shots": [
+      "webkit-1440-plan-routes.png",
+      "webkit-1440-plan-forecast.png",
+      "webkit-1440-plan-actions.png",
+      "webkit-1440-plan-recent.png"
+    ],
+    "writes": 0,
+    "ok": true,
+    "all": 3667,
+    "actions": 1334
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "task": "tender",
+    "language": "zh",
+    "checks": [
+      "80 to one",
+      "marks found",
+      "next mark",
+      "hits reflow",
+      "original intact",
+      "clause return"
+    ],
+    "shots": [
+      "webkit-390-tender-hits.png"
+    ],
+    "writes": 0,
+    "ok": true
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "task": "tender",
+    "language": "zh",
+    "checks": [
+      "80 to one",
+      "marks found",
+      "next mark",
+      "hits reflow",
+      "original intact",
+      "clause return"
+    ],
+    "shots": [
+      "webkit-1440-tender-hits.png"
+    ],
+    "writes": 0,
+    "ok": true
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "task": "language",
+    "language": "en",
+    "checks": [
+      "keyboard bypass",
+      "language boundary",
+      "large text and touch",
+      "bilingual reflow"
+    ],
+    "shots": [
+      "webkit-320-language-bilingual.png"
+    ],
+    "writes": 0,
+    "ok": true,
+    "targets": 5
+  },
+  {
+    "engine": "webkit",
+    "width": 844,
+    "task": "language",
+    "language": "en",
+    "checks": [
+      "keyboard bypass",
+      "language boundary",
+      "large text and touch",
+      "bilingual reflow"
+    ],
+    "shots": [
+      "webkit-844-language-bilingual.png"
+    ],
+    "writes": 0,
+    "ok": true,
+    "targets": 5
+  }
+]

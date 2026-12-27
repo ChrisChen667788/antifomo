@@ -1,4 +1,6 @@
 "use client";
+
+import { proseLanguage } from "./r39-content";
 import { useState, useRef, useEffect, type FormEvent } from "react";
 import { commercialRequest, CommercialApiError } from "@/lib/api/commercial";
 import { type TeamPanelProps, failureText } from "./r21-shared";
@@ -587,7 +589,9 @@ function BoardEditor({
   const reviewOrder = [...sections].sort(
     (left, right) => priority(left) - priority(right),
   );
+  const [pendingOnly, setPendingOnly] = useState(false);
   const outstanding = approved < sections.length;
+  const narrowReviews = outstanding && approved > 0 && pendingOnly;
   const returned = sections.some((role) => priority(role) === 0);
   // Short, completed reviews fit in the receipt. Prioritise pending/returned
   // departments and keep verbose notes out of the path to the next action.
@@ -731,8 +735,21 @@ function BoardEditor({
                 {tr("已通过", "Approved")} {approved} / {sections.length}
               </span>
             </div>
+            {outstanding && approved > 0 && (
+              <button
+                type="button"
+                className={styles.reviewScope}
+                aria-pressed={narrowReviews}
+                onClick={() => setPendingOnly(!narrowReviews)}
+              >
+                <CommercialIcon name={narrowReviews ? "check" : "filter"} size={15} />
+                {tr("只看未通过部门", "Outstanding reviews only")} · {sections.length - approved}
+              </button>
+            )}
             <div className={styles.steps}>
-              {reviewOrder.map((role) => (
+              {reviewOrder.filter(role =>
+                !narrowReviews || b.reviews[role]?.decision !== "approve",
+              ).map((role) => (
                 <div
                   key={role}
                   data-department={role}
@@ -837,7 +854,7 @@ function BoardEditor({
         </p>
         {p && (
           <>
-            <blockquote tabIndex={0}>{p.quote}</blockquote>
+            <blockquote tabIndex={0} lang={proseLanguage(p.quote)} dir="auto">{p.quote}</blockquote>
             {!editing && reader}
             <details
               ref={evidence}

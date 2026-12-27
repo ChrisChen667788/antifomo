@@ -987,3 +987,40 @@
 @media (forced-colors: active) {
   .room .comparison dl > div .scale { display: none; }
 }
+
+/* Attention filters never remove the project status, blockers or controls. */
+@media screen {
+  .room[data-reading]:not([data-reading="all"], [data-reading="decision"]) > [data-section="decision"],
+  .room[data-reading]:not([data-reading="all"], [data-reading="contacts"]) > [data-section="contacts"],
+  .room[data-reading]:not([data-reading="all"], [data-reading="steps"]) > [data-section="steps"],
+  .room[data-reading]:not([data-reading="all"], [data-reading="outlook"]) > [data-outlook],
+  .room[data-reading]:not([data-reading="all"]) > .outcomes {display: none}
+}
+.room .group .sourceLine {font-variant-numeric: tabular-nums; overflow-wrap:anywhere}
+.room .group .sourceLine small {font-size: inherit; color:inherit}
+
+.room .roleFooter {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 10px;
+  min-inline-size: 0;
+}
+.room .roleFooter:empty {display:none}
+.room .group .roleFooter > details {
+  max-width: 100%;
+  min-width: 0;
+  padding-block: 0;
+}
+.room .group .roleFooter > details[open] {flex-basis:100%}
+.room .group .roleFooter .roleActions {margin-inline-start:0}
+.room .group .roleFooter .sourceLine {
+  cursor: pointer;
+  padding-block: 7px;
+  line-height: 1.55;
+}
+@media (pointer: coarse), (max-width: 760px) {
+  .room .group .roleFooter .sourceLine {min-height:44px; padding-block:11px}
+}

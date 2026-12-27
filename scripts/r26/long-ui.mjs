@@ -297,6 +297,18 @@ async function run(b, tool, mode, engine) {
         head = overview.getByRole("heading", { name: "部门会签" });
       await press(pending);
       await focus(head, "returned and pending jump");
+      const narrowReviews = btn(/只看未通过部门/);
+      if (await narrowReviews.count()) {
+        await press(narrowReviews);
+        assert.equal(await overview.locator("[data-department]").count(), 2);
+        assert.equal(await overview.locator("[data-decision=approve]").count(), 0);
+        assert.equal(await overview.locator("[data-department=legal]").count(), 1);
+        assert.equal(await overview.locator("[data-department=delivery]").count(), 1);
+        await capture(head, "outstanding", 136);
+        await widthOK("outstanding reviews only");
+        await press(narrowReviews);
+        assert.equal(await overview.locator("[data-department]").count(), 3);
+      }
       const legal = overview.locator(
         "[data-department=legal][data-decision=return]",
       );

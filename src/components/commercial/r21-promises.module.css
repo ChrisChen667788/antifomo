@@ -701,3 +701,27 @@
     margin-block-end: 6px;
   }
 }
+
+.panel .overview button.reviewScope {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 10px;
+  margin-block: 3px 6px;
+  color: var(--work-body);
+  font-size: .875rem;
+  border-radius: var(--work-control-radius);
+  font-variant-numeric: tabular-nums;
+  white-space: normal;
+  text-align: start;
+}
+.panel .overview button.reviewScope[aria-pressed=true] {
+  color: var(--work-accent);
+  background: var(--work-selected);
+  border-color: var(--work-accent);
+}
+@media (max-width:760px), (pointer:coarse) {
+  .panel .overview button.reviewScope { min-height:44px }
+}

@@ -31,6 +31,20 @@ export interface ProjectField {
   placeholder?: string;
   recovery?: { label: string; run: () => void };
 }
+function PendingWrite({ id }: { id: string }) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSlow(true), 5000);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return (
+    <span id={id} role="status" className={slow ? styles.waiting : "sr-only"}>
+      {slow && <CommercialIcon name="clock" size={16} />}
+      {slow ? "仍在等待办理结果，请勿重复提交。" : "正在提交…"}
+    </span>
+  );
+}
+
 export function ProjectForm({
   fields,
   submit,
@@ -60,15 +74,19 @@ export function ProjectForm({
   const [fieldError, setFieldError] = useState<ProjectFieldError | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<"declined" | "unknown" | null>(null);
   const failureRef = useRef<HTMLParagraphElement>(null);
+  const focusOnReply = useRef(false);
   useEffect(() => {
-    if (failed) failureRef.current?.focus();
-  }, [failed]);
-  useEffect(() => {
-    if (!fieldError || busy || saving) return;
-    focusField(fieldError.field);
-  }, [fieldError, busy, saving]);
+    if (saving || busy || !focusOnReply.current || (!failure && !fieldError)) return;
+    // A later background refresh must not re-focus an already handled reply.
+    focusOnReply.current = false;
+    // A slow reply must not pull someone out of another editor or toolbar.
+    const active = document.activeElement;
+    if (active && active !== document.body && !formRef.current?.contains(active)) return;
+    if (fieldError) focusField(fieldError.field);
+    else failureRef.current?.focus();
+  }, [failure, fieldError, busy, saving]);
   const formId = useId();
   const submitting = useRef(false);
   const { modern } = useWorkspaceNavigation();
@@ -104,23 +122,31 @@ export function ProjectForm({
     const data = Object.fromEntries(
       fields.map((f) => [f.key, valueFor(f).trim()]),
     );
-    setFailed(false);
+    setFailure(null);
     setFieldError(null);
     submitting.current = true;
+    focusOnReply.current = true;
     setSaving(true);
     try {
       const saved = adoption.pin ? await send(data,adoption.pin) : await send(data);
       if (saved) {
+        focusOnReply.current = false;
         if(skill)adoption.reset();
         setEdits({});
         setProblem("");
       } else {
         if(adoption.pin)adoption.hide();
-        setFailed(true);
+        setFailure("declined");
       }
     } catch (error) {
-      if (!(error instanceof ProjectFieldError)) throw error;
-      setFieldError(error);
+      if (error instanceof ProjectFieldError && fields.some((f) => f.key === error.field)) {
+        setFieldError(error);
+      } else {
+        // The server may have applied the write. Do not expose a raw exception,
+        // replay the request or discard a potentially recoverable local draft.
+        if (adoption.pin) adoption.hide();
+        setFailure("unknown");
+      }
     } finally {
       submitting.current = false;
       setSaving(false);
@@ -253,30 +279,49 @@ export function ProjectForm({
           );
         })}
       </fieldset>
-      {modern && failed && (
+      {failure && (modern || failure === "unknown") && (
         <p
-          className="cu-field-error"
+          className={"cu-field-error " + styles.failure}
+          id={formId + "-failure"}
           tabIndex={-1}
           ref={failureRef}
           role="status"
         >
-          办理未完成，已保留填写内容。请核对本页的办理提示。
+          <CommercialIcon name="warning" size={16} />
+          <span>
+            {failure === "unknown"
+              ? "暂时无法确认办理结果。请先核对记录，避免重复提交。"
+              : "办理未完成，已保留填写内容。请核对本页的办理提示。"}
+          </span>
         </p>
       )}
       <button
-        className={buttonClass}
+        className={buttonClass + " " + styles.submit}
+        aria-busy={saving || undefined}
+        aria-describedby={
+          saving ? formId + "-pending" :
+            failure && (modern || failure === "unknown") ? formId + "-failure" : undefined
+        }
         disabled={busy || saving || adoption.blocked || (!modern && !!firstMissing)}
       >
         {submit}
       </button>
     </form>
   );
+  // A live status inside an aria-busy form may be deferred until after
+  // completion. Keep it adjacent and link it to the original action.
+  const controls = (
+    <>
+      {editor}
+      {saving && <PendingWrite id={formId + "-pending"} />}
+    </>
+  );
   return modern && disclosure ? (
     <details className="cu-form-disclosure">
       <summary>{disclosure}</summary>
-      {editor}
+      {controls}
     </details>
   ) : (
-    editor
+    controls
   );
 }

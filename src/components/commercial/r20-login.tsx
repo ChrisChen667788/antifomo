@@ -66,6 +66,7 @@ export function TeamLogin({
           {switchLanguage && (
             <button
               className="r21-language"
+              lang={en ? "zh-Hans" : "en"}
               type="button"
               disabled={!ready || busy}
               onClick={switchLanguage}

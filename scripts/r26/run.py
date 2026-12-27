@@ -67,7 +67,19 @@ def main():
         "--r34-surfaces", action="store_true",
         help="Rebuild and repeat the full R34 page audit, scroll checks and form interactions only",
     )
+    parser.add_argument(
+        "--r40", action="store_true",
+        help="Run R35–R40 focus, accessibility and task probes plus the R34 baseline",
+    )
+    parser.add_argument(
+        "--r40-only", action="store_true",
+        help="Run just the R35–R40 interaction probes on a fresh build",
+    )
     args = parser.parse_args()
+    if args.r40 or args.r40_only:
+        if args.r34_surfaces or (args.r40 and args.r40_only):
+            parser.error("Choose one browser suite")
+        args.r34 = True
     if args.r34_surfaces:
         args.r34 = True
     if args.r34:
@@ -88,6 +100,8 @@ def main():
         edition = "r34" if args.r34 else "r33"
     if args.r34_surfaces:
         edition = "r34-surfaces"
+    if args.r40 or args.r40_only:
+        edition = "r40"
     out = Path(tempfile.mkdtemp(prefix=f"{edition}-trial-", dir=destination))
     print("Local results", out, flush=True)
     env = {
@@ -206,6 +220,10 @@ def main():
             # Drive the text scaling probe first. A hidden detail pane will
             # not be found by the initial screenshot or static axe checks.
             chrome = env.pop("R26_CHROME")
+            if args.r40_only:
+                run(["node", HERE.parent / "r40" / "tasks.mjs"], out)
+                run(["node", HERE.parent / "r40" / "verify.mjs", ".", "--tasks-only"], out)
+                return
             if not args.r34_surfaces:
                 run(["node", HERE / "tender-large.mjs"], out)
             # Puppeteer uses system Chrome. Other probes run on Playwright.
@@ -233,6 +251,9 @@ def main():
             run(["node", HERE.parent / "r33" / "verify.mjs"], out)
             if args.r34:
                 run(["node", HERE.parent / "r34" / "verify.mjs"], out)
+            if args.r40:
+                run(["node", HERE.parent / "r40" / "tasks.mjs"], out)
+                run(["node", HERE.parent / "r40" / "verify.mjs"], out)
             return
         if args.next:
             run(["node", HERE.parent / "next" / "scenarios.mjs"], out)
