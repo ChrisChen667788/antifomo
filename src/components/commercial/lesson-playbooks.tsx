@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { SkillFields } from "@/lib/api/commercial-memory";
 import type { readCard } from "./skill-field";
 import ui from "./r21-learning.module.css";
@@ -100,7 +100,7 @@ export function LessonPlaybooks({
   const first = useRef<HTMLButtonElement>(null);
   const finder = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     (finder.current ?? heading.current)?.focus();
   }, []);
   const hasFilter = !!query || same || filter !== "all";
