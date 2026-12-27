@@ -25,17 +25,42 @@ CONCURRENCY = BoundedSemaphore(3)
 def catalogue():
     from hub_commercial import tasks as commercial
     from hub_delivery import tasks as delivery
+    from hub_evidence import tasks as evidence
+    from hub_finance import tasks as finance
+    from hub_governance import tasks as governance
+    from hub_history import tasks as history
+    from hub_learning import tasks as learning
+    from hub_radar import tasks as radar
     from hub_sales import tasks as sales
+    from hub_tender import tasks as tender
 
     result = {}
     for area, builder in (
         ("销售跟进", sales),
+        ("商机雷达", radar),
+        ("商机雷达", history),
+        ("投标复核", tender),
         ("售前与商务", commercial),
         ("交付与服务", delivery),
+        ("财务与经营", finance),
+        ("证据与检索", evidence),
+        ("岗位成长", learning),
+        ("运营与地区", governance),
     ):
         for key, item in builder().items():
             ensure(key not in result and key.isascii() and key.isidentifier())
             ensure(callable(item["execute"]) and type(item["sample"]) is dict)
+            options = item.get("options", {})
+            ensure(
+                type(options) is dict
+                and all(
+                    type(k) is str
+                    and type(v) is list
+                    and v
+                    and all(type(n) is str for n in v)
+                    for k, v in options.items()
+                )
+            )
             result[key] = {**item, "group": area}
     return result
 
@@ -94,15 +119,30 @@ def execute(tasks, body):
 
 
 def server(tasks, port=0):
+    from hub_exercises import exercise
+
     catalog = encode(
         [
-            {"key": k, **{f: t[f] for f in ("title", "group", "summary", "sample")}}
+            {
+                "key": k,
+                "exercise": exercise(k),
+                "options": t.get("options", {}),
+                **{f: t[f] for f in ("title", "group", "summary", "sample")},
+            }
             for k, t in tasks.items()
         ]
     )
     pages = {
         url: ((ROOT / file).read_bytes(), mime) for url, (file, mime) in PAGES.items()
     }
+
+    from progress_board import DOC, TRIALS, parse, render
+
+    if set(tasks) == set(TRIALS):
+        version_page = render(
+            parse((DOC / "README.md").read_text()), available=tasks.keys()
+        )
+        pages["/roadmap"] = (version_page.encode("utf-8"), "text/html")
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -122,7 +162,7 @@ def server(tasks, port=0):
             self.send_header(
                 "Content-Security-Policy",
                 "default-src 'none'; connect-src 'self'; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
-                if self.path != "/desk"
+                if self.path not in ("/desk", "/roadmap")
                 else "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
             )
             self.end_headers()
@@ -194,6 +234,11 @@ def server(tasks, port=0):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=0)
+    parser.add_argument(
+        "--open-browser",
+        action="store_true",
+        help="Open the local URL in your default browser on explicit launch",
+    )
     args = parser.parse_args()
     if args.port and not 1024 <= args.port <= 65535:
         parser.error("Choose a free user port or omit the option.")
@@ -209,7 +254,12 @@ def main():
         LANGCHAIN_TRACING_V2="false",
     )
     with server(catalogue(), args.port) as http:
-        print(f"http://127.0.0.1:{http.server_port}/", flush=True)
+        url = f"http://127.0.0.1:{http.server_port}/"
+        print(url, flush=True)
+        if args.open_browser:
+            import webbrowser
+
+            webbrowser.open(url, new=2)
         try:
             http.serve_forever()
         except KeyboardInterrupt:

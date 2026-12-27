@@ -675,3 +675,175 @@ input[readonly] {
     justify-self: start;
   }
 }
+
+.filter {
+  position: relative;
+  margin: 0.28rem 0.25rem 0.15rem;
+  flex: none;
+}
+.filter input {
+  padding-right: 2.2rem;
+  font-size: 0.9rem;
+  min-height: 2.35rem;
+}
+.hint {
+  color: var(--dim);
+  position: absolute;
+  right: 0.65rem;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  font-size: 0.76rem;
+  padding: 0.02rem 0.33rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.3rem;
+}
+.filter input:not(:placeholder-shown) + .hint {
+  display: none;
+}
+.hits:not(:empty) {
+  color: var(--dim);
+  font-size: 0.82rem;
+  padding: 0.4rem 0.5rem 0.2rem;
+}
+#menu,
+#options {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-inline: 0.25rem;
+}
+#menu {
+  min-height: 5rem;
+}
+.brand,
+#desk {
+  flex-shrink: 0;
+}
+#picker[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#picker .bar,
+#picker > a {
+  flex: none;
+}
+#picker .filter {
+  margin-block: 0.8rem 0.25rem;
+}
+#picker .filter input {
+  min-height: 2.75rem;
+  font-size: 1rem;
+}
+#picker > a {
+  padding: 0.8rem 0.25rem 0;
+  border-top: 1px solid var(--line);
+}
+#picker .hint {
+  display: none;
+}
+@media (max-height: 26rem) {
+  aside {
+    overflow: auto;
+  }
+  #menu {
+    flex: none;
+    overflow: visible;
+  }
+  #picker[open] {
+    display: block;
+    overflow-y: auto;
+  }
+  #options {
+    overflow: visible;
+  }
+  #picker .bar {
+    z-index: 2;
+  }
+}
+
+.board {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 0.68rem 0.78rem;
+  min-height: 2.75rem;
+  font-size: 0.9rem;
+  flex: none;
+}
+#desk {
+  margin-top: 0;
+  padding: 0.65rem 0.78rem;
+  min-height: 2.75rem;
+  border-top: none;
+}
+#picker > a {
+  min-height: 2.75rem;
+}
+
+#practice {
+  margin: 0;
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 0 1.15rem;
+}
+#practice > summary {
+  font-size: 0.88rem;
+  color: var(--accent);
+}
+#practice > div {
+  font-size: 0.9rem;
+  padding-left: 0.8rem;
+  margin-bottom: 1rem;
+}
+#change {
+  margin: 0.5rem 0;
+  color: var(--strong);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+#practice-note {
+  display: block;
+  margin-top: 0.5rem;
+}
+#compare {
+  margin: 0 1.2rem 1rem;
+  color: var(--dim);
+  font-size: 0.89rem;
+  line-height: 1.55;
+}
+#compare summary {
+  color: var(--accent);
+  padding: 0.42rem 0;
+}
+#compare details {
+  border: none;
+  margin: 0;
+}
+#compare p {
+  margin: 0.32rem 0;
+}
+#compare ul {
+  list-style: none;
+  padding: 0;
+  margin: 0.55rem 0;
+}
+#compare li {
+  border-left: 2px solid var(--edge);
+  padding-left: 0.6rem;
+  overflow-wrap: anywhere;
+}
+#compare strong {
+  color: var(--text);
+  font-weight: 550;
+}
+@media (max-width: 35rem) {
+  #practice {
+    padding-inline: 0.85rem;
+  }
+  #compare {
+    margin-inline: 0.85rem;
+  }
+}

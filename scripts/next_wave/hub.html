@@ -24,7 +24,23 @@
             /></svg
           >Anti-FOMO
         </div>
+        <div class="filter">
+          <input
+            type="search"
+            id="sidebar-search"
+            autocomplete="off"
+            spellcheck="false"
+            aria-controls="menu"
+            aria-label="搜索复核任务"
+            placeholder="搜索任务或岗位"
+            maxlength="70"
+          /><span class="hint" aria-hidden="true">/</span>
+        </div>
+        <p id="sidebar-status" role="status" class="hits"></p>
         <nav aria-label="复核任务" id="menu"></nav>
+        <a href="/roadmap" class="board" target="_blank" rel="noopener"
+          >版本与验收 <span aria-hidden="true">↗</span></a
+        >
         <a href="/desk" id="desk" target="_blank" rel="noopener"
           >双语标书复核台 <span aria-hidden="true">↗</span></a
         >
@@ -62,6 +78,20 @@
                   ><button id="reset" type="button">还原示例</button>
                 </div>
               </div>
+              <details id="practice">
+                <summary>对照练习</summary>
+                <div>
+                  <p id="question"></p>
+                  <p id="change"></p>
+                  <div class="group">
+                    <button type="button" id="locate">定位字段</button
+                    ><button type="button" id="apply">试算修改</button>
+                  </div>
+                  <small id="practice-note"
+                    >试算只改变示例中这一项，支持撤销。</small
+                  >
+                </div>
+              </details>
               <form id="details">
                 <div class="body" id="fields"></div>
                 <footer>
@@ -83,6 +113,7 @@
                 role="status"
                 aria-live="polite"
               ></p>
+              <div id="compare" hidden></div>
               <div id="output"></div>
               <button class="mobile" id="return" type="button">
                 返回演练数据 ↑
@@ -90,7 +121,7 @@
             </section>
           </div>
           <p class="legal">
-            只使用合成数据。当前页面不会保存输入、授予权限或提交业务操作。下载内容会保留在本机。
+            手动输入限合成数据。历史对照使用已脱敏的公开公告回执。页面不会保存输入、授予权限或提交业务操作。下载内容会保留在本机。
           </p>
         </main>
       </div>
@@ -100,7 +131,21 @@
         <h2 id="picker-title">切换任务</h2>
         <form method="dialog"><button>关闭</button></form>
       </div>
+      <div class="filter">
+        <input
+          type="search"
+          id="modal-search"
+          autocomplete="off"
+          spellcheck="false"
+          aria-controls="options"
+          aria-label="搜索复核任务"
+          placeholder="搜索任务或岗位"
+          maxlength="70"
+        /><span class="hint" aria-hidden="true">/</span>
+      </div>
+      <p id="modal-status" role="status" class="hits"></p>
       <nav id="options" aria-label="选择场景"></nav>
+      <a href="/roadmap" target="_blank" rel="noopener">版本与验收 ↗</a>
       <a href="/desk" target="_blank" rel="noopener">双语标书复核台 ↗</a>
     </dialog>
   </body>

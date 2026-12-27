@@ -23,6 +23,25 @@ KEYS = (
     "kickoff",
     "service",
     "capacity",
+    "procurement",
+    "qualification",
+    "funnel",
+    "clauses",
+    "amendment",
+    "seals",
+    "pipeline",
+    "settlement",
+    "benefit",
+    "historical",
+    "ops",
+    "guarded",
+    "locale",
+    "reading",
+    "retrieval",
+    "context",
+    "mentor",
+    "training",
+    "cohorts",
 )
 MARKER = "private-fixture-marker"
 
@@ -92,6 +111,7 @@ def request(port, path="/review", body=None, *, replace=None, extra=()):
         ("/hub.js", "text/javascript"),
         ("/hub.css", "text/css"),
         ("/desk", "text/html"),
+        ("/roadmap", "text/html"),
         ("/catalog", "application/json"),
     ],
 )
@@ -100,7 +120,7 @@ def test_public_pages_only(live, page, kind):
     assert status == 200 and raw and headers.get_content_type() == kind
     policy = headers["Content-Security-Policy"]
     assert "default-src 'none'" in policy and "frame-ancestors 'none'" in policy
-    if page != "/desk":
+    if page not in ("/desk", "/roadmap"):
         assert "connect-src 'self'" in policy and "unsafe-inline" not in policy
     else:
         assert "connect-src" not in policy or "connect-src 'none'" in policy
@@ -110,9 +130,21 @@ def test_catalog_has_only_public_fields(live):
     catalog = json.loads(request(live, "/catalog")[2])
     assert len(catalog) == len(KEYS)
     assert {job["key"] for job in catalog} == set(KEYS)
-    assert {job["group"] for job in catalog} == {"销售跟进", "售前与商务", "交付与服务"}
+    assert {job["group"] for job in catalog} == {
+        "销售跟进",
+        "售前与商务",
+        "交付与服务",
+        "财务与经营",
+        "商机雷达",
+        "投标复核",
+        "证据与检索",
+        "岗位成长",
+        "运营与地区",
+    }
     assert all(
-        set(job) == {"key", "group", "title", "summary", "sample"} for job in catalog
+        set(job)
+        == {"key", "group", "title", "summary", "sample", "options", "exercise"}
+        for job in catalog
     )
 
 
@@ -364,3 +396,18 @@ def test_json_boundary_and_nonfinite_result():
         hub.execute(review, max_size + b" ")
     with pytest.raises(ValueError):
         hub.execute(review, b"")
+
+
+def test_roadmap_links_only_valid_scenarios(live):
+    import re
+
+    from progress_board import DOC, parse, render
+
+    status, _, page = request(live, "/roadmap")
+    assert status == 200
+    links = re.findall('href="/#task-([a-z]+)"', page.decode())
+    assert set(links) == set(KEYS)
+    assert page.count(b'href="/desk"') == 10
+    assert page.count(b"<article ") == 200
+    portable = render(parse((DOC / "README.md").read_text()))
+    assert 'href="/' not in portable

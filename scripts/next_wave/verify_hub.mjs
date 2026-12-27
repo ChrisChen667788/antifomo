@@ -73,7 +73,31 @@ async function trial(browser, name, width, url) {
   const keys = await $("#menu button").evaluateAll((buttons) =>
     buttons.map((b) => b.dataset.key),
   );
-  assert.equal(keys.length, 11);
+  assert.equal(keys.length, 30);
+  // All scene URLs include the task key only. Draft data never enters history.
+  await p.keyboard.press("/");
+  const find = $(mobile ? "#modal-search" : "#sidebar-search");
+  assert.ok(await find.evaluate((n) => n === document.activeElement));
+  await find.fill("不存在的任务");
+  await p.getByText(/没有匹配项/).waitFor();
+  await find.press("Escape");
+  assert.equal(await find.inputValue(), "");
+  await find.fill("ＲＯＩ");
+  await find.press("Enter");
+  await done();
+  assert.ok(p.url().endsWith("#task-benefit"));
+  await p.goBack();
+  await p.waitForFunction(
+    () =>
+      document.querySelector("#menu [aria-current]").dataset.key === "handoff",
+  );
+  await done();
+  await p.goForward();
+  await p.waitForFunction(
+    () =>
+      document.querySelector("#menu [aria-current]").dataset.key === "benefit",
+  );
+  await done();
   for (const key of keys) {
     await open(key);
     await done();
@@ -87,7 +111,67 @@ async function trial(browser, name, width, url) {
     }
     await shot(key);
     if (mobile) await $("#return").tap();
+    await $("#practice > summary").click();
+    await $("#locate").click();
+    assert.equal(
+      await p.evaluate(() => document.activeElement.id),
+      "exercise-input",
+      key,
+    );
+    const before = await $("#exercise-input").evaluate((n) =>
+      n.type === "checkbox" ? n.checked : n.value,
+    );
+    await $("#apply").click();
+    await done();
+    const after = await $("#exercise-input").evaluate((n) =>
+      n.type === "checkbox" ? n.checked : n.value,
+    );
+    assert.notEqual(after, before, key);
+    await $("#compare summary").click();
+    await fit(key);
+    assert.ok(await $("#apply").isDisabled());
+    if (
+      [
+        "historical",
+        "quote",
+        "context",
+        "qualification",
+        "benefit",
+        "seals",
+        "training",
+        "settlement",
+      ].includes(key)
+    ) {
+      if (!mobile) await p.evaluate(() => window.scrollTo(0, 0));
+      await shot("trial-" + key);
+    }
+    await $("#back").click();
+    await done();
+    assert.ok(await $("#compare").isHidden(), key);
+    assert.equal(
+      await $("#exercise-input").evaluate((n) =>
+        n.type === "checkbox" ? n.checked : n.value,
+      ),
+      before,
+      key,
+    );
   }
+  await open("historical");
+  await done();
+  assert.match(await $("#message").innerText(), /4\.5/);
+  await p.getByLabel("每条复核秒数").fill("60");
+  await $("#run").click();
+  await done();
+  assert.match(await $("#message").innerText(), /3\.0/);
+  const historyFile = p.waitForEvent("download");
+  await $("#save").click();
+  const saved = JSON.parse(
+    await readFile(await (await historyFile).path(), "utf8"),
+  );
+  assert.equal(saved.synthetic, false);
+  assert.equal(saved.costsEstimated, true);
+  assert.equal(saved.source, "redacted_notice_receipts");
+  assert.equal(saved.approval, false);
   // Recalculation and partial edits can never share stale results.
   await open("quote");
   await done();
@@ -186,11 +270,92 @@ async function trial(browser, name, width, url) {
   await $("#run").click();
   await done();
   await fit("forecast");
+  // Clearing a numeric field must not silently turn it into a string on navigation.
+  await open("historical");
+  await done();
+  const seconds = p.getByLabel("每条复核秒数");
+  await seconds.fill("");
+  await open("quote");
+  await open("historical");
+  assert.equal(await seconds.getAttribute("type"), "number");
+  await seconds.fill("120");
+  await $("#run").click();
+  await done();
+  assert.match(await $("#message").innerText(), /6\.0/);
+  await open("reading");
+  await done();
+  const amount = p.getByLabel("报价单总额（元）");
+  await amount.fill("11000");
+  await open("quote");
+  await open("reading");
+  assert.equal(await amount.getAttribute("step"), "any");
+  await amount.fill("11000.30");
+  await $("#run").click();
+  await done();
+  await open("handoff");
+  await done();
+  const ticket = p.getByLabel("工单", { exact: true }).first();
+  await ticket.fill("A09");
+  await $("#run").click();
+  await done();
+  assert.match(
+    await $("#fields summary")
+      .allTextContents()
+      .then((v) => v.join(" ")),
+    /A09/,
+  );
+  assert.match(await $("#output").innerText(), /A09/);
+  // Interrupt undo/reset with a navigation while its calculation is pending.
+  for (const action of ["back", "reset"]) {
+    await open("quote");
+    await done();
+    await $("#reset").click();
+    await done();
+    await subtotal.fill("30.01");
+    await $("#run").click();
+    await done();
+    let finish, notifySent;
+    const defer = new Promise((r) => {
+        finish = r;
+      }),
+      sent = new Promise((r) => {
+        notifySent = r;
+      });
+    await p.route(
+      "**/review",
+      async (r) => {
+        notifySent();
+        await defer;
+        await r.abort();
+      },
+      { times: 1 },
+    );
+    await $("#" + action).click();
+    await sent;
+    await open("partner");
+    await done();
+    finish();
+    await open("quote");
+    await done();
+    await $("#reset").click();
+    await done();
+    assert.equal(await subtotal.inputValue(), "30.00");
+    assert.match(await $("#message").innerText(), /暂不汇总/);
+  }
   await p.reload();
   await done();
   await open("quote");
   await done();
   assert.equal(await subtotal.inputValue(), "30.00");
+  await p.goto(url + "roadmap");
+  assert.equal(await $("article").count(), 200);
+  await $("input").fill("3.25.0");
+  const jump = $("article:visible a.trial");
+  assert.equal(await jump.getAttribute("href"), "/#task-quote");
+  const [linked] = await Promise.all([p.waitForEvent("popup"), jump.click()]);
+  await linked.locator("#save:enabled").waitFor();
+  assert.equal(await linked.locator("#title").innerText(), "报价逐行核对");
+  await linked.close();
   assert.deepEqual(issues, []);
   console.log(
     name,
