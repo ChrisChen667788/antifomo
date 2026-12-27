@@ -175,6 +175,10 @@
       #stage[data-count="2"] {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+      #stage.handset[data-count="2"]:not(.zoom) {
+        max-width: 824px;
+        margin-inline: auto;
+      }
       #stage.zoom {
         justify-items: start;
         grid-template-columns: max-content;
@@ -252,7 +256,7 @@
       <header>
         <div class="identity">
           <img src="mark.svg" width="28" height="28" alt="" />Anti-FOMO<span
-            >界面复核　/　R33</span
+            >界面复核　/　CURRENT_EDITION</span
           >
         </div>
         <div class="actions">
@@ -279,7 +283,7 @@
         <span>本机隔离环境 · 合成项目与账号 · 仅供界面复核</span
         ><label
           ><input id="shortcuts" type="checkbox" checked /> 启用快捷键　← →
-          切图　B 改前　A 改后　D 对照</label
+          切图　B 左图　A 右图　D 对照</label
         >
       </footer>
     </main>
@@ -292,29 +296,33 @@
         buttons = [...document.querySelectorAll("[data-v]")];
       let items = [],
         i = 0,
-        mode = 1;
+        mode = DEFAULT_PAIR && window.innerWidth > 760 ? 2 : 1;
       function render() {
         const s = items[i];
         jump.value = i;
         el("count").textContent = i + 1 + " / " + items.length;
         el("title").textContent = s.title;
         el("caption").textContent = s.desc;
-        if (!s.before) mode = 1;
+        const selected = s.before ? mode : 1;
         buttons.forEach((b, k) => {
           b.disabled = !s.before && k !== 1;
-          b.setAttribute("aria-pressed", String(k === mode));
+          b.textContent = s.labels?.[k] || ["改前","改后","并排对照"][k];
+          b.setAttribute("aria-pressed", String(k === selected));
         });
-        const indices = mode === 2 ? [0, 1] : [mode];
+        const indices = selected === 2 ? [0, 1] : [selected];
         stage.replaceChildren();
         stage.dataset.count = indices.length;
         stage.scrollLeft = 0;
+        stage.scrollTop = 0;
+        stage.classList.toggle("handset", !stage.classList.contains("zoom") &&
+          (s.g.includes("手机") || s.title.startsWith("手机")));
         for (const k of indices) {
           const src = k ? s.after : s.before;
           const f = document.createElement("figure"),
             img = document.createElement("img"),
             cap = document.createElement("figcaption"),
             a = document.createElement("a");
-          const name = k ? "改后 · R33" : "改前 · 基准";
+          const name = s.labels?.[k] || (k ? "改后 · CURRENT_EDITION" : "改前 · 基准");
           cap.textContent = name;
           a.href = src;
           a.target = "_blank";

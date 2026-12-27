@@ -4,6 +4,8 @@ import {
   useCallback,
   useEffect,
   useId,
+  useImperativeHandle,
+  type Ref,
   useMemo,
   useLayoutEffect,
   useRef,
@@ -581,7 +583,9 @@ function Detail({
   open,
   references,
   visit,
+  sourceFilter,
 }: Actions & {
+  sourceFilter?: { selected: boolean; toggle: () => void };
   entry: Entry;
   book: Book;
   open: (entry: Entry) => void;
@@ -963,12 +967,38 @@ function Detail({
           {say(phase)}
         </span>
       </div>
-      {entry.location && <p className={styles.location}>{entry.location}</p>}
-      <blockquote className={styles.sourceText}>{entry.text}</blockquote>
-      <ReadingContext {...{ en, book, entry, open }} />
-      {!board.closed && (
-        <Citations {...{ book, entry, en, visit }} index={references} />
+      {entry.location && (
+        <div className={styles.origin}>
+          <p className={styles.location}>
+            <CommercialIcon name="source" size={16} />
+            {entry.location}
+          </p>
+          {sourceFilter && (
+            <button
+              type="button"
+              aria-pressed={sourceFilter.selected}
+              onClick={sourceFilter.toggle}
+              title={t(
+                "保留其他条件，仅核对当前原件。再次点击取消。",
+                "Keep other filters and review this file only. Press again to clear.",
+              )}
+            >
+              <CommercialIcon
+                name={sourceFilter.selected ? "check" : "filter"}
+                size={15}
+              />
+              {t("仅此原件", "This file only")}
+            </button>
+          )}
+        </div>
       )}
+      <blockquote className={styles.sourceText}>{entry.text}</blockquote>
+      <div className={styles.sourceTools}>
+        <ReadingContext {...{ en, book, entry, open }} />
+        {!board.closed && (
+          <Citations {...{ book, entry, en, visit }} index={references} />
+        )}
+      </div>
       <RuleFacts entry={entry} en={en} />
       {(row.owner || !has("manager", "sa", "sales")) && (
         <p className={styles.owner}>
@@ -1245,14 +1275,28 @@ function EvidenceMap({
 
 // On long touch lists browser smooth scrolling can stop several screens
 // short after the reader is hidden. Restore focus and visibility together.
-function focusClauseTarget(target: HTMLElement | null | undefined) {
+function focusClauseTarget(
+  target: HTMLElement | null | undefined,
+  block: ScrollLogicalPosition = "nearest",
+) {
   if (!target) return;
   target.focus({ preventScroll: true });
   target.scrollIntoView?.({
-    block: "nearest",
+    block,
     inline: "nearest",
     behavior: "instant",
   });
+}
+
+// Remove a repeated display ordinal only in the list preview. The source
+// quotation, evidence locators, search text and handoff remain verbatim.
+function previewText(row: Entry) {
+  if (!row.location) return row.text;
+  const prefix = "第 " + row.line + " 项 · ";
+  const preview = row.text.startsWith(prefix)
+    ? row.text.slice(prefix.length)
+    : "";
+  return preview.trim() ? preview : row.text;
 }
 
 function Matrix(
@@ -1263,6 +1307,7 @@ function Matrix(
     remember: (view: ReviewView) => void;
     resume?: Entry;
     onPosition: (line: number | undefined) => void;
+    findRef: Ref<() => void>;
   },
 ) {
   const { board, book, userId, en, submit, canSwitch, view, remember } = props;
@@ -1285,12 +1330,27 @@ function Matrix(
   const currentRow = useRef<HTMLButtonElement>(null);
   const detail = useRef<HTMLDivElement>(null);
   const directFocus = useRef<"detail" | "row" | "search" | null>(null);
+  // Reveal the existing controls instead of mounting a second search form.
+  // The editor stays mounted when the narrow layout returns to list mode.
+  useImperativeHandle(
+    props.findRef,
+    () => () => {
+      if (reading) {
+        directFocus.current = "search";
+        setReading(false);
+      } else {
+        focusClauseTarget(searchBox.current, "start");
+      }
+    },
+    [reading],
+  );
+  const alignReader = showNavigator ? "start" : "nearest";
   useLayoutEffect(() => {
     const to = directFocus.current;
     if (to === "detail") {
-      focusClauseTarget(detail.current?.querySelector("h3"));
+      focusClauseTarget(detail.current?.querySelector("h3"), alignReader);
     } else if (to === "row") focusClauseTarget(currentRow.current);
-    else if (to === "search") focusClauseTarget(searchBox.current);
+    else if (to === "search") focusClauseTarget(searchBox.current, alignReader);
     directFocus.current = null;
   });
 
@@ -1327,6 +1387,8 @@ function Matrix(
   const rows = matching(view);
   const shown = rows.find((r) => r.line === line) ?? rows[0];
   const index = rows.indexOf(shown);
+  const currentFile =
+    shown && files.length > 1 ? sourceOf(shown, files) : undefined;
   const { onPosition } = props;
   useEffect(() => {
     onPosition(shown?.line);
@@ -1357,7 +1419,7 @@ function Matrix(
   function openEntry(row: Entry) {
     if (row !== shown && !canSwitch()) return;
     if (reading && row === shown) {
-      focusClauseTarget(detail.current?.querySelector("h3"));
+      focusClauseTarget(detail.current?.querySelector("h3"), alignReader);
       return;
     }
     directFocus.current = "detail";
@@ -1775,7 +1837,7 @@ function Matrix(
                           ? t("第 " + r.line + " 项", "Item " + r.line)
                           : r.page + "." + r.number}
                       </span>
-                      <span className={styles.preview}>{r.text}</span>
+                      <span className={styles.preview}>{previewText(r)}</span>
                       <small>
                         <span className={styles.rowMeta}>
                           {r.location && (
@@ -1854,11 +1916,24 @@ function Matrix(
                     />
                     {t("返回条款", "Back to list")}
                   </button>
-                  <span aria-live="polite" aria-atomic="true">
+                  <span
+                    className={styles.position}
+                    aria-live="polite"
+                    aria-atomic="true"
+                  >
+                    <span className="sr-only">
+                      {activeFilter
+                        ? t("筛选结果", "Filtered result")
+                        : t("条款位置", "Reading position")}{" "}
+                    </span>
                     {index + 1} / {rows.length}
-                    {activeFilter && (
-                      <span className="sr-only">
-                        {t(" 筛选结果", " filtered results")}
+                    {showNavigator && rows.length > 1 && (
+                      <span aria-hidden="true" className={styles.track}>
+                        <span
+                          style={{
+                            width: ((index + 1) / rows.length) * 100 + "%",
+                          }}
+                        />
                       </span>
                     )}
                   </span>
@@ -1912,6 +1987,17 @@ function Matrix(
                   key={shown.line + "-" + board.revision}
                   {...props}
                   entry={shown}
+                  sourceFilter={
+                    currentFile
+                      ? {
+                          selected: currentFile === file,
+                          toggle: () =>
+                            updateFilters({
+                              file: currentFile === file ? "" : currentFile,
+                            }),
+                        }
+                      : undefined
+                  }
                   open={openContext}
                   references={references}
                   visit={(row) => openContext(row, true)}
@@ -2298,6 +2384,7 @@ function Room({
   const author = board?.roles.some((r) =>
     ["sales", "manager", "sa"].includes(r),
   );
+  const findRef = useRef<(() => void) | null>(null);
   const showEditor = author && !board?.closed && (editing || !book);
   const feed = board?.feed,
     probe = board?.probe;
@@ -2317,6 +2404,19 @@ function Room({
             )}
           </p>
         </div>
+        {!showEditor && book && book.rows.length >= 10 && (
+          <button
+            type="button"
+            className={styles.findAction}
+            aria-label={t("直达条款搜索", "Go to requirement search")}
+            title={t("直达条款搜索", "Go to requirement search")}
+            disabled={busy}
+            onClick={() => findRef.current?.()}
+          >
+            <CommercialIcon name="search" size={16} />
+            <span>{t("直达条款搜索", "Go to requirement search")}</span>
+          </button>
+        )}
         <button
           aria-label={t("刷新", "Refresh")}
           title={t("刷新", "Refresh")}
@@ -2449,6 +2549,7 @@ function Room({
           ) : book ? (
             <Matrix
               key={viewKey(board, book)}
+              findRef={findRef}
               view={views.get(viewKey(board, book)) ?? initialView}
               onPosition={(line) => {
                 latest.current =

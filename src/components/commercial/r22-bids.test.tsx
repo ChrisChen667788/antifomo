@@ -1368,3 +1368,61 @@ it("uses the normal unsaved guard and return route for an out-of-scope bid shift
     ask.mockRestore();
   }
 });
+
+it("can scope the active item to its own original and jump back to search without losing an unsaved response", async () => {
+  const ask = vi.spyOn(window, "confirm").mockReturnValue(false);
+  try {
+    send.mockResolvedValueOnce(longState);
+    render(<BidsPanel {...p} />);
+    await screen.findByLabelText(jump);
+    change(byStatus, "unassigned");
+    change(jump, "74");
+    change("Response owner", "b");
+    const fileScope = screen.getByRole("button", { name: "This file only" });
+    fireEvent.click(fileScope);
+    expect(fileScope).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("Requirements · 20 / 80")).toBeVisible();
+    expect(screen.getByLabelText(byFile)).toHaveValue("b.docx");
+    expect(screen.getByLabelText(byStatus)).toHaveValue("unassigned");
+    expect(
+      screen.getByRole("group", { name: "Review requirements" }),
+    ).toHaveTextContent("17 / 20");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Go to requirement search" }),
+    );
+    expect(screen.getByLabelText("Search requirements")).toHaveFocus();
+    expect(screen.getByLabelText("Response owner")).toHaveValue("b");
+    expect(ask).not.toHaveBeenCalled();
+    fireEvent.keyDown(screen.getByLabelText("Search requirements"), {
+      key: "Enter",
+    });
+    expect(screen.getByRole("heading", { name: "Item 74" })).toHaveFocus();
+    fireEvent.click(fileScope);
+    expect(fileScope).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByText("Requirements · 40 / 80")).toBeVisible();
+    expect(screen.getByLabelText("Response owner")).toHaveValue("b");
+    change("Search requirements", "#42");
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText("Response owner")).toHaveValue("b");
+    expect(send).toHaveBeenCalledTimes(1);
+  } finally {
+    ask.mockRestore();
+  }
+});
+
+it("only shortens an identical ordinal in list previews and never derives an original from an unknown filename", async () => {
+  const raw = "第 74 项 · 仅限园区内部使用";
+  const rows = longLot.rows.map((row) =>
+    row.line === 74
+      ? { ...row, location: "unknown.pdf · Page 1", text: raw }
+      : row,
+  );
+  send.mockResolvedValueOnce({ ...state, books: [{ ...longLot, rows }] });
+  render(<BidsPanel {...p} lang="zh" />);
+  await screen.findByLabelText("跳至条款");
+  change("跳至条款", "74");
+  expect(screen.getByText("仅限园区内部使用")).toBeVisible();
+  expect(screen.getByText(raw, { selector: "blockquote" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "仅此原件" })).toBeNull();
+  expect(send).toHaveBeenCalledTimes(1);
+});

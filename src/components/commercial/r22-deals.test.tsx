@@ -916,3 +916,37 @@ it("keeps a closed project read-only while allowing Chinese evidence review", as
   expect(screen.queryByText("更新")).toBeNull();
   expect(req).toHaveBeenCalledTimes(1);
 });
+
+it("opens an empty mobile outlook at the requested section and keeps populated reviews visible", async () => {
+  vi.stubGlobal("matchMedia", () => ({ matches: true }));
+  try {
+    req.mockResolvedValue(view);
+    const first = render(<DealsPanel {...props} />);
+    const jump = await screen.findByRole("button", { name: /Comparison/ });
+    const details = first.container.querySelector<HTMLDetailsElement>(
+      "details[data-outlook]",
+    )!;
+    expect(details.open).toBe(false);
+    fireEvent.click(jump);
+    expect(details.open).toBe(true);
+    expect(document.activeElement).toBe(
+      details.querySelector('[data-section="value"]'),
+    );
+    first.unmount();
+    req.mockResolvedValue({
+      ...view,
+      ledger: {
+        target: { ...base, current: 25, goal: 18, unit: "hours", sample: 20 },
+      },
+    });
+    const second = render(<DealsPanel {...props} />);
+    await screen.findByRole("button", { name: /Comparison/ });
+    expect(
+      second.container.querySelector<HTMLDetailsElement>(
+        "details[data-outlook]",
+      )?.open,
+    ).toBe(true);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

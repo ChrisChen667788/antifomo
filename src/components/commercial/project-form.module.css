@@ -1,0 +1,86 @@
+.completion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+  padding: 4px 8px 4px 14px;
+  border-radius: var(--work-control-radius, 7px);
+  background: var(--work-inset);
+  color: var(--work-body);
+  font-variant-numeric: tabular-nums;
+  font-size: .8125rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.count {
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  gap: 12px;
+  flex: 1 1 164px;
+  min-width: 0;
+  font-weight: 550;
+}
+.count progress {
+  --track: var(--work-border-strong);
+  --fill: var(--work-accent);
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  max-width: 12rem;
+  height: 6px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--track);
+  overflow: hidden;
+}
+.count progress::-webkit-progress-bar { background: var(--track); }
+.count progress::-webkit-progress-value { background: var(--fill); border-radius: 3px; }
+.count progress::-moz-progress-bar { background: var(--fill); border-radius: 3px; }
+
+.completion button, .filled {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  min-width: 0;
+  text-align: start;
+  padding: 5px 8px;
+  border-radius: var(--work-label-radius, 5px);
+  color: var(--work-accent);
+  font-weight: 550;
+}
+.completion svg { flex: none; }
+.completion button:enabled:hover { background: var(--work-surface); }
+.completion button:focus-visible { outline: 2px solid var(--work-focus); outline-offset: 1px; }
+.completion button:disabled { color: var(--work-muted); }
+.filled { color: var(--work-success); }
+
+.fields { min-width: 0; row-gap: 16px; }
+.fields > div { min-width: 0; }
+.fields :global(.cu-label) {
+  font-size: .8125rem;
+  line-height: 1.55;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.fields :global(.cu-label)[data-required] > span:first-child::after {
+  font-size: .75rem;
+}
+.fields [data-pending] :global(.cu-label) > span:first-child::after,
+.fields :global(.cu-label):focus-within > span {
+  color: var(--work-accent);
+  font-weight: 600;
+}
+.fields :global(.cu-label):has([aria-invalid=true]) > span:first-child::after {
+  color: var(--work-danger);
+}
+.fields :global(.cu-field) { scroll-margin-block: 5rem; }
+@media (max-width: 640px), (pointer: coarse) {
+  .completion { padding-inline: 12px; }
+  .completion button, .filled { min-height: 44px; padding-inline: 0; }
+}
+@media (forced-colors: active) {
+  .count progress { appearance: auto; }
+}

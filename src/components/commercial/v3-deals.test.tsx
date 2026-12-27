@@ -454,3 +454,120 @@ it("follows an introduction by participant ID and restores focus without writing
   ).toHaveTextContent("Alex");
   expect(request).toHaveBeenCalledTimes(1);
 });
+
+it("uses authorised independent paths, scopes the coverage counts and restores the exact summary button", async () => {
+  const alex = view.people[0];
+  request.mockResolvedValueOnce({
+    ...room,
+    decision: {
+      ...view,
+      people: [
+        alex,
+        {
+          ...alex,
+          id: "q",
+          alias: "Sam",
+          direct: false,
+          org: "South",
+          span_id: "quote",
+          valid: true,
+        },
+        { ...alex, id: "r", alias: "Jo", direct: false, org: "South" },
+        { ...alex, id: "s", alias: "Max", direct: false, org: "South" },
+      ],
+      routes: {
+        p: { independent: 1, paths: [["p"]], shared: [] },
+        q: {
+          independent: 1,
+          paths: [
+            ["p", "q"],
+            ["p", "s", "q"],
+          ],
+          shared: ["p"],
+        },
+        s: {
+          independent: 2,
+          paths: [
+            ["p", "s"],
+            ["q", "s"],
+          ],
+          shared: [],
+        },
+      },
+    },
+  });
+  render(<DealsPanel {...props} />);
+  const entry = await screen.findByRole("button", {
+    name: /Dependent · 1 person/,
+  });
+  expect(
+    screen.getByRole("button", { name: /Direct or multiple · 2/ }),
+  ).toBeVisible();
+  expect(
+    screen.getByRole("button", { name: /Review · 1 person/ }),
+  ).toBeVisible();
+  fireEvent.click(entry);
+  const row = document.querySelector('[data-review-item="q"]')!;
+  expect(row).toHaveFocus();
+  expect(row.querySelector("details")).not.toHaveAttribute("open");
+  fireEvent.click(row.querySelector("summary")!);
+  expect(row.querySelector("blockquote")).toHaveTextContent("Pilot approved.");
+  expect(row.querySelector("blockquote")).toBeVisible();
+  expect(row).toHaveTextContent("Shared introducer · Alex");
+  await click("Back to coverage");
+  expect(entry).toHaveFocus();
+  change("Filter by organisation", "South");
+  expect(
+    screen.getByRole("button", { name: /Direct or multiple · 1/ }),
+  ).toBeVisible();
+  expect(row.querySelector("details")).not.toHaveAttribute("open");
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+it("never presents tentative routes as direct or independent when a traversal was truncated", async () => {
+  request.mockResolvedValueOnce({
+    ...room,
+    decision: {
+      ...view,
+      limited: true,
+      people: [...view.people, { ...view.people[0], id: "q", direct: false }],
+      routes: {
+        p: { independent: 1, paths: [["p"]], shared: [] },
+        q: { independent: 1, paths: [["p", "q"]], shared: ["p"] },
+      },
+    },
+  });
+  render(<DealsPanel {...props} />);
+  expect(await screen.findByText("Path limit reached")).toBeVisible();
+  expect(screen.queryByRole("group", { name: "Contact coverage" })).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: /Locate introducer/ }),
+  ).toBeNull();
+  expect(
+    screen.queryByText(/Direct contact, no introduction needed/),
+  ).toBeNull();
+  expect(screen.queryByText(/Not reachable/)).toBeNull();
+  expect(request).toHaveBeenCalledTimes(1);
+});
+it("separates a preview exclusion from an expired seat and a lost route", async () => {
+  request.mockResolvedValueOnce({
+    ...room,
+    decision: {
+      ...view,
+      people: [
+        ...view.people,
+        { ...view.people[0], id: "q", alias: "Sam", active: false },
+        { ...view.people[0], id: "r", alias: "Chris", direct: false },
+      ],
+      simulation: { excluded: "p", limited: false, routes: {} },
+    },
+  });
+  render(<DealsPanel {...props} />);
+  expect(await screen.findByText("Excluded in preview")).toBeVisible();
+  expect(screen.getByText("Verify seat")).toBeVisible();
+  expect(screen.getByText("Not reachable")).toBeVisible();
+  expect(
+    screen.getByRole("button", { name: /Review · 2 people/ }),
+  ).toBeVisible();
+  expect(request).toHaveBeenCalledTimes(1);
+});

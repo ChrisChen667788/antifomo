@@ -158,6 +158,17 @@ async function run(b, tool, mode, engine) {
       row.blockedWrites++;
       return r.abort();
     });
+    // The signed baseline must finish loading before a reload can be
+    // intercepted. A network idle gap alone can precede the first GET.
+    stage = "original project";
+    await w
+      .locator(
+        termsPage
+          ? "[data-department=legal]"
+          : '[data-section="contacts"] button[data-section^="seat-"]',
+      )
+      .first()
+      .waitFor({ timeout: 15000 });
     const end = termsPage ? "/promises" : "/dealroom";
     await p.route(
       (url) => url.origin === api && url.pathname.endsWith(end),

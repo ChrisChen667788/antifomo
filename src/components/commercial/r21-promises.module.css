@@ -60,23 +60,11 @@
 .panel dd {
   margin: 2px 0;
 }
-.steps,
 .facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
-  gap: 14px;
-  margin: 14px 0 8px;
-}
-.steps > div {
-  display: grid;
-  grid-template-columns: 1fr auto;
   gap: 6px;
-  align-items: center;
-  align-content: start;
-  background: var(--work-page);
-  border: 1px solid var(--work-border);
-  padding: 12px 14px;
-  border-radius: var(--work-item-radius);
+  margin: 14px 0 8px;
 }
 .steps > div > :not(strong, p) {
   grid-column: 1/-1;
@@ -105,7 +93,7 @@
   color: var(--work-warning);
 }
 .panel .facts {
-  padding: 14px;
+  padding: 6px;
   background: var(--work-inset);
   border-radius: var(--work-item-radius, 8px);
   font-variant-numeric: tabular-nums;
@@ -136,9 +124,6 @@
 .panel .overview .steps,
 .panel .actionArea label {
   margin: 0;
-}
-.panel .overview .steps {
-  gap: 8px;
 }
 .phase {
   display: inline-flex;
@@ -327,8 +312,7 @@
 }
 @container promises (max-width:640px) {
   .inputs,
-  .longFields,
-  .panel .overview .steps {
+  .longFields {
     grid-template-columns: minmax(0, 1fr);
   }
   .panel .mark {
@@ -337,10 +321,6 @@
   }
   .panel .jump {
     min-height: 44px;
-  }
-  .panel .overview .steps > div {
-    gap: 4px;
-    padding: 8px 10px;
   }
   .panel .snapshot {
     padding-block: 10px;
@@ -413,13 +393,6 @@
 .panel .comments > div {
   padding-block: 6px;
 }
-.panel .overview .steps > div[data-decision="return"] {
-  border-inline-start: 3px solid var(--work-warning);
-}
-.panel .steps > div {
-  grid-template-columns: minmax(0, 1fr) auto;
-  min-width: 0;
-}
 .panel .steps > div small {
   overflow-wrap: anywhere;
   font-size: 13px;
@@ -460,30 +433,6 @@
   align-items: center;
 }
 @container promises (max-width:640px) {
-  .panel .overview .steps {
-    gap: 0;
-    border: 1px solid var(--work-border);
-    border-radius: var(--work-item-radius);
-    overflow: hidden;
-  }
-  .panel .overview .steps > div {
-    border: 0;
-    border-radius: 0;
-    background: var(--work-page);
-    gap: 4px 10px;
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .panel .overview .steps > div + div {
-    border-top: 1px solid var(--work-border);
-  }
-  .panel .overview .steps > div > p {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .panel .overview .steps > div[data-decision="approve"] small {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
   .panel :is(.actions, .sections, .heading) :is(button, select),
   .panel .outstanding,
   .panel .noteJump,
@@ -502,9 +451,6 @@
   .panel .actions,
   .panel .actions > div {
     gap: 8px;
-  }
-  .panel .overview .steps > div > p {
-    white-space: normal;
   }
 }
 
@@ -564,8 +510,8 @@
 }
 
 .continuity {
-  margin-block: 12px;
-  padding: 12px 14px;
+  margin-block: 0;
+  padding: 9px 12px;
   background: var(--work-inset);
   border-radius: var(--work-item-radius);
   font-size: 14px;
@@ -586,4 +532,172 @@
 }
 .continuity time {
   font-variant-numeric: tabular-nums;
+}
+
+/* R34. Keep department, outcome and linked evidence together, even when
+   the review and delivery columns reflow into a single reading column. */
+.panel .overview .outstanding[data-priority="pending"] {
+  color: var(--work-accent);
+  background: var(--work-selected);
+}
+.panel .overview .outstanding[data-priority="pending"]:hover {
+  border-color: var(--work-accent);
+}
+.panel .overview .steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border: 1px solid var(--work-border);
+  border-radius: var(--work-item-radius);
+}
+.panel .overview .steps > div {
+  display: grid;
+  align-content: start;
+  align-items: center;
+  min-width: 0;
+  padding: 4px 12px 10px;
+  border: none;
+  gap: 2px 6px;
+  border-radius: 0;
+  grid-template-columns: minmax(0, 1fr) fit-content(42%);
+  background: transparent;
+}
+.panel .overview .steps > div + div {
+  border-inline-start: 1px solid var(--work-border);
+}
+.panel .overview .steps > div[data-decision="return"] {
+  box-shadow: inset 3px 0 var(--work-warning);
+}
+.panel .overview .steps > div > strong {
+  min-width: 0;
+}
+.panel .overview .steps > div > p {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  justify-self: end;
+  min-width: 0;
+}
+.panel .steps > div[data-decision="return"] small {
+  color: var(--work-body);
+}
+.panel .overview .fieldLink,
+.panel .overview .serviceLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--work-accent);
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+  font-size: 13px;
+  padding: 4px 2px;
+  scroll-margin-block: 6rem;
+}
+.panel .overview .fieldLink {
+  justify-content: start;
+  flex-wrap: wrap;
+  row-gap: 0;
+  color: var(--work-text);
+  font-weight: 600;
+}
+.panel .fieldLink :is(span,svg) {
+  color: var(--work-accent);
+  font-weight: 500;
+}
+.panel .overview dd .fieldLink {
+  display: flex;
+  margin-block-start: 4px;
+  color: var(--work-accent);
+}
+.panel .fieldLink:hover:enabled {
+  background: var(--work-hover);
+}
+.panel .overview .serviceLink {
+  width: 100%;
+  padding-inline: 10px;
+  min-height: 44px;
+  color: var(--work-accent);
+  background: var(--work-selected);
+}
+.panel .serviceLink > span {
+  flex: 1;
+  min-width: 0;
+}
+.panel .serviceLink:hover:enabled {
+  border-color: currentColor;
+}
+.panel .overview .serviceLink[data-overdue="true"] {
+  color: var(--work-danger);
+  background: var(--work-danger-bg);
+}
+.panel .facts > div {
+  padding: 8px;
+  border-radius: var(--work-control-radius);
+  scroll-margin-block: 6rem;
+}
+.panel .ticket h3,
+.panel .noteStatus,
+.panel .actionArea textarea,
+.panel .comments button {
+  scroll-margin-block: 6rem;
+}
+.panel .facts > div[data-inspecting="true"] {
+  background: var(--work-page);
+  outline: 2px solid var(--work-focus);
+}
+.panel :is(.ticket h3, .approvals h3, .actionArea):focus-visible {
+  outline: 2px solid var(--work-focus);
+  outline-offset: 3px;
+}
+@container promises (max-width: 870px) {
+  .panel .overview .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel .overview .steps > div {
+    padding: 4px 10px;
+  }
+  .panel .overview .steps > div + div {
+    border-inline-start: none;
+    border-block-start: 1px solid var(--work-border);
+  }
+  .panel .overview .steps > div small {
+    padding-block-end: 5px;
+  }
+}
+@container promises (max-width: 640px) {
+  .panel .overview .fieldLink {
+    min-height: 44px;
+  }
+  .panel .overview .steps > div {
+    padding-block: 0;
+    gap: 0 6px;
+  }
+  .panel .overview .steps > div small {
+    padding-block-end: 8px;
+  }
+  .panel .overview .commitments {
+    row-gap: 4px;
+    padding-block: 5px;
+  }
+  .panel .overview .commitments li {
+    gap: 0 5px;
+    font-size: 12px;
+  }
+}
+@container promises (max-width: 19em) {
+  .panel .overview .steps > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel .overview .steps > div > p {
+    grid-column: auto;
+    grid-row: auto;
+    justify-self: start;
+    margin-block-end: 6px;
+  }
 }

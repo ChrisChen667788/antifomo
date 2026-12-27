@@ -1454,3 +1454,158 @@
     grid-column: 1/-1;
   }
 }
+
+/* Keep an explicit jump close to the lot selector. Long lists scroll only on
+   user navigation, never when the server refreshes the current requirement. */
+.panel .heading .findAction {
+  margin-inline-start: auto;
+  gap: 6px;
+  color: var(--work-accent);
+  border-color: var(--work-border);
+  background: var(--work-page);
+}
+.panel .tools .search input {
+  scroll-margin-block-start: min(20vh, 120px);
+}
+.panel .reader .detail h3 {
+  scroll-margin-block-start: min(27vh, 165px);
+}
+.panel .step .position {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  min-inline-size: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--work-body);
+}
+.panel .position .track {
+  display: block;
+  inline-size: min(54px, 100%);
+  block-size: 3px;
+  border-radius: var(--work-label-radius);
+  background: var(--work-border);
+  overflow: hidden;
+}
+.panel .track > span {
+  display: block;
+  block-size: 100%;
+  background: var(--work-accent);
+  border-radius: inherit;
+}
+.panel .origin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.panel .origin .location {
+  flex: 1 1 12rem;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--work-body);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.panel .origin svg {
+  flex: none;
+}
+.panel .origin button,
+.panel .sourceTools button[aria-expanded] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 5px 9px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--work-accent);
+  background: var(--work-page);
+  box-shadow: none;
+  border: 1px solid var(--work-border);
+  border-radius: var(--work-control-radius);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.panel .sourceTools {
+  display: flex;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.panel .sourceTools:empty {
+  display: none;
+}
+.panel .sourceTools > div {
+  max-width: 100%;
+}
+.panel .sourceTools > div:not(:has(> button[aria-expanded="false"])) {
+  flex-basis: 100%;
+}
+.panel .origin button[aria-pressed="true"],
+.panel .sourceTools button[aria-expanded="true"] {
+  background: var(--work-selected);
+  border-color: color-mix(in srgb, var(--work-accent) 50%, var(--work-border));
+}
+.panel .sourceTools button[aria-expanded]::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-block-end: 1.5px solid currentColor;
+  border-inline-end: 1.5px solid currentColor;
+  transform: translateY(-1px) rotate(45deg);
+  margin-inline: 3px;
+  flex: none;
+}
+.panel .sourceTools button[aria-expanded="true"]::after {
+  transform: translateY(1px) rotate(225deg);
+}
+@media (hover: hover) {
+  .panel .sourceTools button[aria-expanded]:hover,
+  .panel .heading .findAction:hover,
+  .panel .origin button:hover {
+    color: var(--work-accent-hover);
+    background: var(--work-hover);
+    border-color: var(--work-accent);
+  }
+}
+@media (pointer: coarse), (max-width: 800px) {
+  .panel .origin button,
+  .panel .heading .findAction,
+  .panel .sourceTools button[aria-expanded] {
+    min-height: var(--work-touch, 44px);
+  }
+}
+@container (max-width: 650px) {
+  .panel .reader .detail h3 {
+    scroll-margin-block-start: min(26vh, 128px);
+  }
+  .panel .heading > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .panel .sourceTools button[aria-expanded],
+  .panel .origin button {
+    min-height: var(--work-touch, 44px);
+  }
+  .panel .origin .location {
+    flex-basis: 10rem;
+  }
+}
+@media (forced-colors: active) {
+  .panel .position .track {
+    background: Canvas;
+    outline: 1px solid CanvasText;
+  }
+  .panel .track > span {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+  .panel .origin button[aria-pressed="true"] {
+    border: 2px solid Highlight;
+  }
+}

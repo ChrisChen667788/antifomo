@@ -1,4 +1,11 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, it, expect, vi } from "vitest";
 import { ProjectLibrary } from "./project-library";
 import { libraryApi, LibraryEntry } from "@/lib/api/commercial-library";
@@ -134,8 +141,12 @@ it("opens the next page of the maintenance queue and permits editing the expired
   fireEvent.click(await screen.findByRole("button", { name: /伙伴接口/ }));
   expect(queue).toHaveBeenLastCalledWith("token", "s", "o", 1);
   fireEvent.click(await screen.findByRole("button", { name: "修订条目" }));
-  expect((screen.getByLabelText("主体类别") as HTMLSelectElement).value).toBe("partner");
-  expect((screen.getByLabelText("依据类型") as HTMLSelectElement).value).toBe("credential");
+  expect((screen.getByLabelText("主体类别") as HTMLSelectElement).value).toBe(
+    "partner",
+  );
+  expect((screen.getByLabelText("依据类型") as HTMLSelectElement).value).toBe(
+    "credential",
+  );
 });
 
 it("revises a missing project field in place using the loaded revision", async () => {
@@ -195,25 +206,26 @@ it("revises a missing project field in place using the loaded revision", async (
   );
 });
 
+const permissionRow: LibraryEntry = {
+  id: "test",
+  revision: 2,
+  created_at: "",
+  usable: true,
+  review_state: "approved",
+  data: {
+    title: "授权摘要",
+    body: "仅当前许可可见的答复",
+    expires_at: "2099-12-31",
+    scenario: "交流",
+    product_version: "1",
+    owner_id: "owner",
+    approval: "approved",
+    usage_scope: "space",
+    sources: [],
+  },
+};
 it("revalidates the selected text when returning to the workspace", async () => {
-  const row: LibraryEntry = {
-    id: "test",
-    revision: 2,
-    created_at: "",
-    usable: true,
-    review_state: "approved",
-    data: {
-      title: "授权摘要",
-      body: "仅当前许可可见的答复",
-      expires_at: "2099-12-31",
-      scenario: "交流",
-      product_version: "1",
-      owner_id: "owner",
-      approval: "approved",
-      usage_scope: "space",
-      sources: [],
-    },
-  };
+  const row = permissionRow;
   vi.spyOn(libraryApi, "list")
     .mockResolvedValueOnce({ items: [row], total: 1 })
     .mockResolvedValue({ items: [], total: 0 });
@@ -239,4 +251,47 @@ it("revalidates the selected text when returning to the workspace", async () => 
   fireEvent(document, new Event("visibilitychange"));
   await waitFor(() => expect(screen.queryByText(row.data.body)).toBeNull());
   expect(read).toHaveBeenCalledTimes(2);
+});
+
+it("covers the selected body while access is pending and ignores an older positive reply", async () => {
+  const row = permissionRow;
+  let allow!: (entry: LibraryEntry) => void;
+  let deny!: (error: Error) => void;
+  const slow = new Promise<LibraryEntry>((resolve) => {
+    allow = resolve;
+  });
+  const fresh = new Promise<LibraryEntry>((_, reject) => {
+    deny = reject;
+  });
+  vi.spyOn(libraryApi, "list").mockResolvedValue({ items: [row], total: 1 });
+  const read = vi
+    .spyOn(libraryApi, "read")
+    .mockResolvedValueOnce(row)
+    .mockReturnValueOnce(slow)
+    .mockReturnValueOnce(fresh);
+  vi.spyOn(libraryApi, "citations").mockResolvedValue({ items: [] });
+  vi.spyOn(libraryApi, "gaps").mockResolvedValue({ items: [] });
+  render(
+    <ProjectLibrary
+      token="token"
+      space={{ space_id: "s", name: "甲", role: "viewer" }}
+      opportunity={{ id: "o" } as Opportunity}
+      assignees={[]}
+      onExpired={vi.fn()}
+      onForbidden={vi.fn()}
+    />,
+  );
+  fireEvent.click(await screen.findByRole("button", { name: /授权摘要/ }));
+  expect(await screen.findByText(row.data.body)).toBeVisible();
+  vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+  fireEvent(document, new Event("visibilitychange"));
+  expect(screen.queryByText(row.data.body)).toBeNull();
+  expect(screen.getByText("正在核对条目访问权限…")).toBeVisible();
+  fireEvent(document, new Event("visibilitychange"));
+  expect(read).toHaveBeenCalledTimes(3);
+  await act(async () => allow({ ...row }));
+  expect(screen.queryByText(row.data.body)).toBeNull();
+  await act(async () => deny(new Error("源已撤回")));
+  expect(screen.queryByText("正在核对条目访问权限…")).toBeNull();
+  expect(screen.queryByText(row.data.body)).toBeNull();
 });

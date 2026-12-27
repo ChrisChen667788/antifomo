@@ -27,6 +27,12 @@ const fields = {
   scope: ["签发适用范围", "Authorisation scope"],
 };
 const sections = ["finance", "legal", "delivery"] as const;
+type Department = (typeof sections)[number];
+const reviewField = {
+  finance: "payment",
+  legal: "clause",
+  delivery: "acceptance",
+} as const satisfies Record<Department, keyof typeof fields>;
 const names: Record<string, string[]> = {
   legal: ["法务", "Legal"],
   finance: ["财务", "Finance"],
@@ -537,6 +543,34 @@ function BoardEditor({
   const evidence = useRef<HTMLDetailsElement>(null);
   const noteField = useRef<HTMLTextAreaElement>(null);
   const reviewHeading = useRef<HTMLHeadingElement>(null);
+  const reviewOrigin = useRef<HTMLButtonElement | null>(null);
+  const ticketHeading = useRef<HTMLHeadingElement>(null);
+  const [inspection, inspect] = useState<{
+    role: Department;
+    origin: HTMLButtonElement;
+    wasOpen: boolean;
+  }>();
+  // Open the actual submitted term, not an editable copy. Restore both
+  // the originating control and the user's disclosure state on return.
+  function inspectField(role: Department, origin: HTMLButtonElement) {
+    const details = evidence.current;
+    if (!details) return;
+    inspect({ role, origin, wasOpen: inspection?.wasOpen ?? details.open });
+    details.open = true;
+    focusArea(
+      details.querySelector<HTMLElement>(
+        '[data-term-field="' + reviewField[role] + '"]',
+      ),
+    );
+  }
+  function backToReview() {
+    if (!inspection) return;
+    if (evidence.current) evidence.current.open = inspection.wasOpen;
+    focusArea(
+      inspection.origin.isConnected ? inspection.origin : reviewHeading.current,
+    );
+    inspect(undefined);
+  }
   function focusArea(element: HTMLElement | null) {
     element?.focus({ preventScroll: true });
     element?.scrollIntoView?.({ block: "start" });
@@ -544,6 +578,17 @@ function BoardEditor({
   const approved = sections.filter(
     (role) => b.reviews[role]?.decision === "approve",
   ).length;
+  const priority = (role: Department) =>
+    b.reviews[role]?.decision === "return"
+      ? 0
+      : b.reviews[role]?.decision === "approve"
+        ? 2
+        : 1;
+  const reviewOrder = [...sections].sort(
+    (left, right) => priority(left) - priority(right),
+  );
+  const outstanding = approved < sections.length;
+  const returned = sections.some((role) => priority(role) === 0);
   // Short, completed reviews fit in the receipt. Prioritise pending/returned
   // departments and keep verbose notes out of the path to the next action.
   const inlineNotes =
@@ -552,6 +597,31 @@ function BoardEditor({
       const text = b.reviews[role]?.note ?? "";
       return text.length <= 48 && !/[\r\n]/.test(text);
     });
+  const snapshot = p && (
+    <dl className={styles.snapshot}>
+      <div>
+        <dt>{label("amount")}</dt>
+        <dd className={styles.price}>
+          <span>{p.currency}</span> <b>{p.amount}</b>
+        </dd>
+      </div>
+      <div>
+        <dt>{label("quote_ref")}</dt>
+        <dd>{p.quote_ref}</dd>
+      </div>
+      <div>
+        <dt>{tr("有效期至", "Valid until")}</dt>
+        <dd>
+          <time dateTime={p.expiry}>{date(p.expiry)}</time>
+        </dd>
+      </div>
+      <div>
+        <dt>{label("scope")}</dt>
+        <dd>{p.scope}</dd>
+      </div>
+    </dl>
+  );
+  const continuity = <PromiseContinuity b={b} en={en} member={member} />;
   return (
     <>
       <article className={styles.overview}>
@@ -579,7 +649,10 @@ function BoardEditor({
               className={styles.jump}
               type="button"
               ref={jump}
-              onClick={() => focusArea(actionArea.current)}
+              onClick={() => {
+                reviewOrigin.current = null;
+                focusArea(actionArea.current);
+              }}
             >
               {tr("前往办理", "Go to actions")}{" "}
               <CommercialIcon name="arrow" size={16} />
@@ -587,15 +660,16 @@ function BoardEditor({
           )}
         </div>
         {b.reason && <p role="status">{label(b.reason)}</p>}
-        {p && approved < sections.length && (
+        {p && outstanding && (
           <button
             type="button"
             className={styles.outstanding}
+            data-priority={returned ? "returned" : "pending"}
             onClick={() => focusArea(reviewHeading.current)}
           >
-            <CommercialIcon name="clock" size={16} />
+            <CommercialIcon name={returned ? "return" : "clock"} size={16} />
             <span>
-              {sections
+              {reviewOrder
                 .filter((role) => b.reviews[role]?.decision !== "approve")
                 .map(
                   (role) =>
@@ -617,33 +691,38 @@ function BoardEditor({
           )}
         </span>
         {p && (
-          <dl className={styles.snapshot}>
-            <div>
-              <dt>{label("amount")}</dt>
-              <dd className={styles.price}>
-                <span>{p.currency}</span> <b>{p.amount}</b>
-              </dd>
-            </div>
-            <div>
-              <dt>{label("quote_ref")}</dt>
-              <dd>{p.quote_ref}</dd>
-            </div>
-            <div>
-              <dt>{tr("有效期至", "Valid until")}</dt>
-              <dd>
-                <time dateTime={p.expiry}>{date(p.expiry)}</time>
-              </dd>
-            </div>
-            <div>
-              <dt>{label("scope")}</dt>
-              <dd>{p.scope}</dd>
-            </div>
-          </dl>
-        )}
-        {p && (
           <>
-            <PromiseContinuity b={b} en={en} member={member} />
-            <Commitments b={b} en={en} />
+            {canAct && t && t.state !== "closed" && (
+              <button
+                type="button"
+                className={styles.serviceLink}
+                data-overdue={t.clocks.overdue}
+                onClick={(event) => {
+                  reviewOrigin.current = event.currentTarget;
+                  focusArea(ticketHeading.current);
+                }}
+              >
+                <CommercialIcon
+                  name={t.clocks.overdue ? "warning" : "ticket"}
+                  size={17}
+                />
+                <span>
+                  {t.clocks.overdue
+                    ? tr("工单超时", "Overdue ticket")
+                    : tr("服务工单", "Service ticket")}
+                  {t.clocks.remaining_minutes != null &&
+                    !t.clocks.overdue &&
+                    tr(" · 剩余 ", " · Remaining ") +
+                      t.clocks.remaining_minutes +
+                      " min"}
+                  {t.pending && tr(" · 待接班", " · Shift pending")}
+                </span>
+                <CommercialIcon name="chevron" size={15} />
+              </button>
+            )}
+            {!outstanding && snapshot}
+            {continuity}
+            {!outstanding && <Commitments b={b} en={en} />}
             <div className={styles.approvals}>
               <h3 tabIndex={-1} ref={reviewHeading}>
                 {tr("部门会签", "Department reviews")}
@@ -653,13 +732,35 @@ function BoardEditor({
               </span>
             </div>
             <div className={styles.steps}>
-              {sections.map((role) => (
+              {reviewOrder.map((role) => (
                 <div
                   key={role}
                   data-department={role}
                   data-decision={b.reviews[role]?.decision ?? "pending"}
                 >
-                  <strong>{label(role)}</strong>
+                  <strong>
+                    {canAct ? (
+                      <button
+                        type="button"
+                        className={styles.fieldLink}
+                        onClick={(event) =>
+                          inspectField(role, event.currentTarget)
+                        }
+                      >
+                        {label(role)}{" "}
+                        <span>
+                          {role === "legal"
+                            ? tr("非标条款", "Clause")
+                            : role === "finance"
+                              ? tr("付款条件", "Payment")
+                              : tr("验收标准", "Acceptance")}
+                        </span>
+                        <CommercialIcon name="chevron" size={14} />
+                      </button>
+                    ) : (
+                      label(role)
+                    )}
+                  </strong>
                   {b.reviews[role] ? (
                     <>
                       <p>
@@ -708,8 +809,24 @@ function BoardEditor({
                       </div>
                     ),
                 )}
+                {canAct && (
+                  <button
+                    type="button"
+                    className={styles.jump}
+                    disabled={busy}
+                    onClick={(event) => {
+                      reviewOrigin.current = event.currentTarget;
+                      focusArea(noteField.current);
+                    }}
+                  >
+                    {tr("跳到办理意见", "Continue to decision note")}
+                    <CommercialIcon name="arrow" size={15} />
+                  </button>
+                )}
               </details>
             )}
+            {outstanding && snapshot}
+            {outstanding && <Commitments b={b} en={en} />}
           </>
         )}
         <p className={styles.source}>
@@ -722,7 +839,12 @@ function BoardEditor({
           <>
             <blockquote tabIndex={0}>{p.quote}</blockquote>
             {!editing && reader}
-            <details ref={evidence}>
+            <details
+              ref={evidence}
+              onToggle={(event) => {
+                if (!event.currentTarget.open) inspect(undefined);
+              }}
+            >
               <summary>
                 {tr(
                   "查看付款条件、承诺及验收范围",
@@ -731,9 +853,34 @@ function BoardEditor({
               </summary>
               <dl className={styles.facts}>
                 {Object.keys(fields).map((k) => (
-                  <div key={k}>
+                  <div
+                    key={k}
+                    data-term-field={k}
+                    tabIndex={-1}
+                    data-inspecting={
+                      inspection && reviewField[inspection.role] === k
+                    }
+                  >
                     <dt>{label(k)}</dt>
-                    <dd>{p[k as keyof typeof fields]}</dd>
+                    <dd>
+                      {p[k as keyof typeof fields]}
+                      {inspection && reviewField[inspection.role] === k && (
+                        <button
+                          type="button"
+                          className={styles.fieldLink}
+                          onClick={backToReview}
+                        >
+                          <CommercialIcon
+                            name="arrow"
+                            size={14}
+                            style={{ transform: "rotate(180deg)" }}
+                          />
+                          {tr("返回", "Back to ") +
+                            label(inspection.role) +
+                            tr("会签", " review")}
+                        </button>
+                      )}
+                    </dd>
                   </div>
                 ))}
               </dl>
@@ -822,7 +969,15 @@ function BoardEditor({
             <button
               type="button"
               className={styles.jump}
-              onClick={() => focusArea(jump.current)}
+              onClick={() => {
+                const origin = reviewOrigin.current;
+                focusArea(
+                  origin?.isConnected && !origin.closest("details:not([open])")
+                    ? origin
+                    : jump.current,
+                );
+                reviewOrigin.current = null;
+              }}
             >
               <CommercialIcon
                 name="arrow"
@@ -865,8 +1020,8 @@ function BoardEditor({
             </>
           )}
           {t && (
-            <div className={styles.ticket}>
-              <h3>
+            <div className={styles.ticket} data-overdue={t.clocks.overdue}>
+              <h3 ref={ticketHeading} tabIndex={-1}>
                 {t.title} ·{" "}
                 {t.state === "open" ? tr("处理中", "Open") : label(t.state)}
               </h3>

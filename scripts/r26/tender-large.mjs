@@ -84,11 +84,19 @@ for (const engine of ["chromium", "webkit"]) {
         check(metrics.pageWidth === metrics.width, name + " fits");
         return metrics;
       };
+      stage = "lot options";
+      await lot
+        .locator("option")
+        .filter({ hasText: "专项长标" })
+        .first()
+        .waitFor({ state: "attached" });
       const labels = await lot.locator("option").allTextContents();
       await lot.selectOption({
         label: labels.find((x) => x.includes("专项长标")),
       });
+      stage = "select long lot";
       await jump.waitFor();
+      stage = "filter row 74";
       await q.fill("#74");
       await active.waitFor();
       await p.addStyleTag({

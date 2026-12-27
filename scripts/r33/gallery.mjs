@@ -1,4 +1,4 @@
-// Build a local review album from a verified, synthetic R33 trial.
+// Build a local review album from a verified, synthetic R33 or R34 trial.
 // Only paired browser PNGs are copied. Never include a fixture or account log.
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -10,6 +10,7 @@ if (!process.argv[2])
 const run = resolve(process.argv[2]);
 const baseline = process.argv[3] ? resolve(process.argv[3]) : undefined;
 const load = (dir, file) => JSON.parse(readFileSync(join(dir, file), "utf8"));
+
 const current = load(run, "launch/index.json");
 const summary = load(run, "verification.json");
 assert.equal(current.length, summary.audit.states);
@@ -62,6 +63,7 @@ const titles = {
   collaboration: "项目协同",
   project: "商机档案详情",
 };
+const heights = [];
 const scenes = [];
 const save = (dir, path, prefix) => {
   assert.match(path, /^[a-z0-9-]+\/[a-z0-9-]+\.png$/);
@@ -92,9 +94,40 @@ for (const page of current) {
     pair.width === page.width &&
     !pair.errors.length &&
     !pair.axe?.length
-  )
+  ) {
     item.before = save(baseline, filename, "reference");
+    const delta = page.height - pair.height;
+    if (Number.isFinite(delta)) {
+      heights.push({
+        scene: page.name,
+        width: page.width,
+        before: pair.height,
+        after: page.height,
+        delta,
+      });
+      if (delta)
+        item.desc += " · 页面总高 " + pair.height + " → " + page.height + " px";
+    }
+  }
   scenes.push(item);
+}
+if (heights.length) {
+  heights.sort((a, b) => a.scene.localeCompare(b.scene, "en"));
+  writeFileSync(
+    join(run, "page-heights.json"),
+    JSON.stringify(
+      {
+        units: "document scrollHeight in CSS pixels at the same viewport width",
+        states: heights.length,
+        shorter: heights.filter((h) => h.delta < 0).length,
+        unchanged: heights.filter((h) => h.delta === 0).length,
+        taller: heights.filter((h) => h.delta > 0).length,
+        heights,
+      },
+      null,
+      2,
+    ) + "\n",
+  );
 }
 for (const [file, title, desc] of [
   [
@@ -121,15 +154,73 @@ for (const [file, title, desc] of [
   ["glyphs/glyphs.png", "图标全览", "按实际渲染尺寸检查图标。"],
 ])
   scenes.push({ g: "专项", title, desc, after: save(run, file, "current") });
+const isR34 = !!summary.interaction.queueDensity;
+if (isR34) {
+  const { reviewScenes } = await import("../r34/gallery-scenes.mjs");
+  scenes.unshift(
+    ...reviewScenes(scenes, (file) => save(run, file, "current"), summary),
+  );
+  const admin = load(run, "admin/results.json");
+  assert.equal(admin.length, 12);
+  assert.ok(admin.every((row) => row.ok && !row.writes));
+  for (const width of [390, 1440]) {
+    for (const [tab, title, labels, names, desc] of [
+      [
+        "members",
+        "成员权限",
+        ["复制被拒绝", "撤销前核对"],
+        ["fallback", "keep"],
+        "复制失败时可手动选择编号。在确认区核对姓名、权限和完整编号，按 Esc 取消。",
+      ],
+      [
+        "quality",
+        "必填进度",
+        ["待填写", "已填齐"],
+        ["progress", "complete"],
+        "从进度栏跳至缺项，输入后计数同步变化。演练不保存。",
+      ],
+    ]) {
+      const [before, after] = names.map((name) =>
+        save(
+          run,
+          "admin/chromium-" + width + "-" + tab + "-" + name + ".png",
+          "current",
+        ),
+      );
+      scenes.push({
+        g: "管理细节",
+        title: (width === 390 ? "手机" : "桌面") + title,
+        labels,
+        desc,
+        before,
+        after,
+      });
+    }
+  }
+}
+if (isR34 && summary.interaction.libraryAccess) {
+  for (const width of [390, 1440]) {
+    scenes.push({
+      g: "管理细节",
+      title: (width === 390 ? "手机" : "桌面") + "资料权限",
+      desc: "切回项目时先隐藏正文。浏览器按受控顺序返回两次权限响应，未保存任何项目数据。",
+      after: save(run, "library/chromium-" + width + "-pending.png", "current"),
+      labels: ["", "复核访问权限"],
+    });
+  }
+}
 const template = readFileSync(
   new URL("./gallery.html", import.meta.url),
   "utf8",
 );
 writeFileSync(
   join(out, "index.html"),
-  template.replace("DATASET", () =>
-    JSON.stringify(scenes).replaceAll("<", "\\u003c"),
-  ),
+  template
+    .replaceAll("CURRENT_EDITION", isR34 ? "R34" : "R33")
+    .replace("DEFAULT_PAIR", JSON.stringify(isR34 && !!previous))
+    .replace("DATASET", () =>
+      JSON.stringify(scenes).replaceAll("<", "\\u003c"),
+    ),
 );
 writeFileSync(
   join(out, "mark.svg"),

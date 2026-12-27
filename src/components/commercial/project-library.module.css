@@ -1,0 +1,46 @@
+.search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  margin-block: 12px 6px;
+}
+.search input { min-width: 0; }
+.search > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  min-inline-size: 72px;
+}
+button.result {
+  padding: 10px 12px;
+  border-radius: var(--work-control-radius);
+  margin-block: 4px 8px;
+  overflow-wrap: anywhere;
+}
+button.result[aria-current] {
+  background: var(--work-selected);
+  box-shadow: inset 3px 0 var(--work-accent);
+}
+button.result strong { font-size: 14px; line-height: 1.55; }
+button.result small { font-size: 13px; line-height: 1.5; }
+.rechecking {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block-start: 12px;
+  padding: 10px 12px;
+  background: var(--work-inset);
+  color: var(--work-body);
+  border-radius: var(--work-item-radius);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.rechecking svg { color: var(--work-accent); flex: none; }
+@media (pointer: coarse), (max-width: 760px) {
+  .search > :is(button, input) { min-height: var(--work-touch); }
+}
+@media (forced-colors: active) {
+  button.result[aria-current] { outline: 2px solid Highlight; outline-offset: -3px; }
+}

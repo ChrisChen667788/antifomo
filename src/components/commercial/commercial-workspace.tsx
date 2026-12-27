@@ -236,7 +236,8 @@ function WorkspaceBody({ api = commercialApi, intelligenceApi = defaultIntellige
   };
   const personaLabel = ({ sales: "销售", sa: "方案架构师", product: "商业化产品", delivery: "交付", service: "服务" } as Record<string, string>)[session?.me.persona ?? ""] ?? "团队成员";
   const workbenchLabels: Partial<Record<Tab,string>> = { today: "工作队列", business: "商机档案", service: "交付与服务" };
-  const title = (candidate && workbenchLabels[tab]) || tabs.find(item => item.key === tab)?.label || "今日工作";
+  const activeTab = tabs.find(item => item.key === tab);
+  const title = (candidate && workbenchLabels[tab]) || activeTab?.label || "今日工作";
   function navigate(next: Tab) {
     if (blocked || (!nav.modern && !history.canLeave())) return;
     setClassicRadar(undefined);
@@ -302,7 +303,7 @@ function WorkspaceBody({ api = commercialApi, intelligenceApi = defaultIntellige
       <div className="cu-main" inert={drawerOpen}><header className="cu-topbar"><div className="cu-breadcrumb"><RailToggle narrow={narrow} onChange={()=>toggleRail(v=>!v)}/><button ref={navigationToggleRef} aria-label={menuOpen ? "收起工作台导航" : "展开工作台导航"} aria-expanded={menuOpen} aria-controls="commercial-navigation" className="cu-mobile-toggle" onClick={toggleNavigation}><CommercialIcon name="menu" /></button><span>{nav.modern ? space?.name : "工作空间"}</span><CommercialIcon name="chevron" size={12} /><strong>{title}</strong></div><div className="cu-topbar-meta">
       {space && !blocked && nav.modern && !previewMode && <Launcher<Tab> key={spaceId} entries={destinations} go={key=>{navigate(key);if(navigation[2].items.some(item=>item.key===key))setManageOpen(true);}}/>}
       {!nav.modern && <span>AI 行业 / 企业数字化</span>}{space && <span className="cu-pill">当前权限：{roleLabel[space.role]}</span>}</div></header>
-      <main id="commercial-content" tabIndex={-1} className="cu-content" data-page={tab}>{!(nav.modern && tab==="business" && projectTarget?.opportunityId) && <div className="cu-page-heading"><div><h1>{title}</h1>{!nav.modern && <p>{descriptions[tab]}</p>}</div></div>}<Notice error={error} message={blocked ? "" : sourceNotice} />
+      <main id="commercial-content" tabIndex={-1} className="cu-content" data-page={tab}>{!(nav.modern && tab==="business" && projectTarget?.opportunityId) && <div className="cu-page-heading"><div><h1>{nav.modern && activeTab && <span className="cu-heading-mark" aria-hidden="true"><CommercialIcon name={activeTab.icon} size={21} /></span>}{title}</h1>{!nav.modern && <p>{descriptions[tab]}</p>}</div></div>}<Notice error={error} message={blocked ? "" : sourceNotice} />
         {!space && <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-800">当前账号尚无可访问空间，请联系空间负责人分配权限。</p>}
         {space && !blocked && <div key={spaceId + ":" + generation + ":" + tab}>
           {props && tab === "today" && !previewMode && canReview(props.space.role) &&

@@ -148,6 +148,15 @@ it("keeps the current service owner and charged minutes visible until shift acce
     .mockResolvedValueOnce({ ...board, revision: 5 });
   render(<PromisesPanel {...props} />);
   const button = await screen.findByText("Take over shift");
+  const ticketLink = screen.getByRole("button", {
+    name: /Service ticket · Remaining 33 min · Shift pending/,
+  });
+  fireEvent.click(ticketLink);
+  expect(
+    screen.getByRole("heading", { name: "Pilot issue · Open" }),
+  ).toHaveFocus();
+  fireEvent.click(screen.getByText("Back to review"));
+  expect(ticketLink).toHaveFocus();
   expect(screen.getByText(/Charged 27 min/)).toBeInTheDocument();
   expect(screen.getByText(/First shift.*→/)).toBeInTheDocument();
   expect(screen.queryByText("Record first response")).toBeNull();
@@ -477,4 +486,95 @@ it("does not silently substitute the first available passage after a source revi
     "Different basis",
   );
   expect(screen.getByText("Submit for review")).toBeEnabled();
+});
+
+it("moves returned and pending reviews ahead of the quote and binds each shortcut to submitted fields", async () => {
+  request.mockResolvedValueOnce({
+    ...base,
+    state: "blocked",
+    roles: ["delivery"],
+    reviews: {
+      finance: {
+        actor: "a",
+        revision: 1,
+        decision: "approve",
+        note: "Pricing established",
+      },
+      legal: {
+        actor: "b",
+        revision: 2,
+        decision: "return",
+        note: "Clarify scope",
+      },
+    },
+  });
+  render(<PromisesPanel {...props} />);
+  await screen.findByText("Department reviews");
+  const cards = Array.from(document.querySelectorAll("[data-department]"));
+  expect(cards.map((el) => el.getAttribute("data-department"))).toEqual([
+    "legal",
+    "delivery",
+    "finance",
+  ]);
+  expect(
+    cards[0].compareDocumentPosition(screen.getByText("SGD")) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  const note = screen.getByLabelText("Decision note or receipt reference");
+  fireEvent.change(note, { target: { value: "Local draft" } });
+  const details = screen
+    .getByText("Review payment, scope and acceptance")
+    .closest("details");
+  for (const [role, target] of [
+    ["Legal", "clause"],
+    ["Finance", "payment"],
+    ["Delivery", "acceptance"],
+  ]) {
+    const origin = screen.getByRole("button", {
+      name: new RegExp("^" + role + " (Clause|Payment|Acceptance)$"),
+    });
+    fireEvent.click(origin);
+    expect(details).toHaveAttribute("open");
+    expect(
+      document.querySelector('[data-term-field="' + target + '"]'),
+    ).toHaveFocus();
+    fireEvent.click(screen.getByText("Back to " + role + " review"));
+    expect(details).not.toHaveAttribute("open");
+    expect(origin).toHaveFocus();
+  }
+  expect(note).toHaveValue("Local draft");
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+it("preserves a checklist the reviewer already opened and returns to the end of long comments", async () => {
+  request.mockResolvedValueOnce({
+    ...base,
+    roles: ["legal"],
+    reviews: {
+      finance: {
+        actor: "a",
+        revision: 1,
+        decision: "approve",
+        note: "Pricing confirmed. ".repeat(25),
+      },
+    },
+  });
+  render(<PromisesPanel {...props} />);
+  const summary = await screen.findByText(
+    "Review payment, scope and acceptance",
+  );
+  fireEvent.click(summary);
+  fireEvent.click(screen.getByRole("button", { name: "Legal Clause" }));
+  fireEvent.click(screen.getByText("Back to Legal review"));
+  expect(summary.closest("details")).toHaveAttribute("open");
+  fireEvent.click(screen.getByText("Approval notes · 1"));
+  const end = screen.getByText("Continue to decision note");
+  fireEvent.click(end);
+  const note = screen.getByLabelText("Decision note or receipt reference");
+  expect(note).toHaveFocus();
+  fireEvent.change(note, { target: { value: "Check amendment" } });
+  fireEvent.click(screen.getByText("Back to review"));
+  expect(end).toHaveFocus();
+  expect(note).toHaveValue("Check amendment");
+  expect(request).toHaveBeenCalledTimes(1);
 });

@@ -75,11 +75,16 @@ export function DecisionWorkbench(props: Props) {
   // A jump never changes the organisation filter, simulation or open form.
   const [trail, setTrail] = useState<{
     source: HTMLButtonElement;
+    overview: boolean;
     target: string;
     revision: number;
     simulation: string | undefined;
   }>();
-  function inspectIntroducer(source: HTMLButtonElement, target: string) {
+  function inspectParticipant(
+    source: HTMLButtonElement,
+    target: string,
+    overview = false,
+  ) {
     const row = [
       ...(board.current?.querySelectorAll<HTMLElement>(
         "li[data-review-item]",
@@ -88,6 +93,7 @@ export function DecisionWorkbench(props: Props) {
     if (!row) return;
     setTrail({
       source,
+      overview,
       target,
       revision: room.revision,
       simulation: v.simulation?.excluded,
@@ -185,6 +191,47 @@ export function DecisionWorkbench(props: Props) {
       : [];
   const filtered = v.people.filter((p) => !org || p.org === org);
   const visiblePeople = new Set(filtered.map((row) => row.id));
+  // Only the server can establish independence. A partial graph, a removed
+  // participant and a genuinely missing route must stay distinguishable.
+  const connections = filtered.map((p) => {
+    const removed = p.id === v.simulation?.excluded;
+    const route =
+      removed || !p.active || access.limited ? undefined : access.routes[p.id];
+    const direct = route?.paths.some((path) => path.length === 1);
+    const group = removed
+      ? "excluded"
+      : !route
+        ? "unknown"
+        : direct || route.independent > 1
+          ? "reachable"
+          : "dependent";
+    const status = removed
+      ? t("试算已移除", "Excluded in preview")
+      : !p.active
+        ? t("任职待核", "Verify seat")
+        : access.limited
+          ? t("待核", "Review")
+          : !route
+            ? t("暂不可达", "Not reachable")
+            : direct
+              ? t("可直接联系", "Direct contact, no introduction needed")
+              : route.independent > 1
+                ? t("多路可达", "Multiple routes")
+                : t("依赖引荐", "Needs introduction");
+    return { p, route, group, status };
+  });
+  const groups = [
+    ["unknown", t("待核实", "Review")],
+    ["dependent", t("依赖引荐", "Dependent")],
+    ["reachable", t("直联或多路", "Direct or multiple")],
+  ]
+    .map(([id, name]) => ({
+      id,
+      name,
+      rows: connections.filter((r) => r.group === id),
+    }))
+    .filter((g) => g.rows.length);
+  const total = groups.reduce((n, g) => n + g.rows.length, 0);
   const links = v.links.filter(
     (r) =>
       !org ||
@@ -422,28 +469,70 @@ export function DecisionWorkbench(props: Props) {
                   )}
                 </p>
               )}
+              {!access.limited && total > 1 && (
+                <div
+                  className={css.reach}
+                  role="group"
+                  aria-label={t("联系路径概览", "Contact coverage")}
+                >
+                  <div aria-hidden="true" className={css.segments}>
+                    {groups.map((g) => (
+                      <span
+                        key={g.id}
+                        data-route={g.id}
+                        style={{ flexGrow: g.rows.length }}
+                      />
+                    ))}
+                  </div>
+                  <div className={css.shortcuts}>
+                    {groups.map((g) => (
+                      <button
+                        type="button"
+                        key={g.id}
+                        data-route={g.id}
+                        aria-label={
+                          g.name +
+                          " · " +
+                          g.rows.length +
+                          t(
+                            " 人，定位首人",
+                            g.rows.length === 1
+                              ? " person, locate"
+                              : " people, locate first",
+                          )
+                        }
+                        onClick={(e) =>
+                          inspectParticipant(
+                            e.currentTarget,
+                            g.rows[0].p.id,
+                            true,
+                          )
+                        }
+                      >
+                        <span>{g.name}</span>
+                        <strong>{g.rows.length}</strong>
+                        <CommercialIcon
+                          name="arrow"
+                          size={14}
+                          style={{ transform: "rotate(90deg)" }}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               <ul className={css.list} data-people="">
-                {filtered.map((p) => {
-                  const route = access.routes[p.id];
+                {connections.map(({ p, route, group, status }) => {
+                  const index = v.people.indexOf(p) + 1;
+                  const introductions =
+                    route?.paths.filter((path) => path.length > 1) ?? [];
                   return (
-                    <li key={p.id} tabIndex={-1} data-review-item={p.id}>
-                      <div className={css.line}>
-                        <strong className={css.identity}>
-                          <CommercialIcon name="members" size={17} />
-                          {person(p.id)}
-                        </strong>
-                        <small>
-                          {p.legacy
-                            ? t("原角色映射 · ", "Original seat · ")
-                            : ""}
-                          {access.limited
-                            ? t("待核", "Review")
-                            : route
-                              ? t("独立途径 ", "Independent paths ") +
-                                route.independent
-                              : t("暂不可达", "Not reachable")}
-                        </small>
-                      </div>
+                    <li
+                      key={p.id}
+                      tabIndex={-1}
+                      data-review-item={p.id}
+                      data-route={group}
+                    >
                       {trail?.target === p.id &&
                         trail.revision === room.revision &&
                         trail.simulation === v.simulation?.excluded && (
@@ -460,65 +549,133 @@ export function DecisionWorkbench(props: Props) {
                             }}
                           >
                             <CommercialIcon name="return" size={15} />
-                            {t("返回引荐路径", "Back to introduction")}
+                            {trail.overview
+                              ? t("返回联系概览", "Back to coverage")
+                              : t("返回引荐路径", "Back to introduction")}
                           </button>
                         )}
-                      {route?.paths.map((path) =>
-                        path.length === 1 ? (
-                          <p key={path.join()} className={css.direct}>
-                            <CommercialIcon name="check" size={15} />
-                            {t(
-                              "可直接联系，无需引荐",
-                              "Direct contact, no introduction needed",
-                            )}
-                          </p>
-                        ) : (
-                          <ol
-                            key={path.join()}
-                            className={css.route}
-                            aria-label={t("引荐顺序", "Introduction sequence")}
-                          >
-                            {path.map((node, index) => {
-                              const canJump =
-                                node !== p.id && visiblePeople.has(node);
-                              return (
-                                <li key={index}>
-                                  {index > 0 && (
-                                    <CommercialIcon name="arrow" size={15} />
+                      <details
+                        key={[room.revision, v.simulation?.excluded, org].join(
+                          ":",
+                        )}
+                        className={css.profile}
+                      >
+                        <summary
+                          className={css.personToggle}
+                          data-long={english ? "true" : undefined}
+                          title={t(
+                            "展开或收起任职和依据",
+                            "Toggle seat and evidence",
+                          )}
+                        >
+                          <span className={css.number}>#{index}</span>
+                          <strong className={css.identity}>
+                            <span>{p.alias}</span>
+                            <small>
+                              {[p.org, ...p.seats.map(label)]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </small>
+                          </strong>
+                          <span className={css.status}>{status}</span>
+                          <CommercialIcon name="chevron" size={15} />
+                        </summary>
+                        <div className={css.meta}>
+                          {p.legacy && (
+                            <span>{t("原角色映射", "Original seat")}</span>
+                          )}
+                          {route && (
+                            <span>
+                              {t("独立途径 ", "Independent paths ")}
+                              {route.independent}
+                            </span>
+                          )}
+                          {!!route?.shared.length && (
+                            <p>
+                              {t("共同引荐人", "Shared introducer")} ·{" "}
+                              {route.shared.map(person).join(" / ")}
+                            </p>
+                          )}
+                          {p.span_id ? (
+                            <>
+                              <small>
+                                {[
+                                  p.owner,
+                                  date(p.at),
+                                  p.valid
+                                    ? t("依据", "Source")
+                                    : t("岗位已失效", "Role expired"),
+                                ]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </small>
+                              <blockquote>
+                                {room.spans.find((s) => s.id === p.span_id)
+                                  ?.text ??
+                                  t(
+                                    "当前版本无对应原文",
+                                    "Source unavailable in this version",
                                   )}
-                                  {canJump ? (
-                                    <button
-                                      type="button"
-                                      aria-label={
-                                        t("定位引荐人", "Locate introducer") +
-                                        " · " +
-                                        person(node)
-                                      }
-                                      onClick={(event) =>
-                                        inspectIntroducer(
-                                          event.currentTarget,
-                                          node,
-                                        )
-                                      }
-                                    >
-                                      {person(node)}
-                                    </button>
-                                  ) : (
-                                    <span>{person(node)}</span>
-                                  )}
-                                </li>
-                              );
-                            })}
-                          </ol>
-                        ),
-                      )}
-                      {!!route?.shared.length && (
-                        <small>
-                          {t("共同引荐人", "Shared introducer")} ·{" "}
-                          {route.shared.map(person).join(" / ")}
-                        </small>
-                      )}
-                      {source(p)}
+                              </blockquote>
+                              {p.note && <p>{p.note}</p>}
+                            </>
+                          ) : (
+                            <small>
+                              {t("暂无关联依据", "No source attached")}
+                            </small>
+                          )}
+                        </div>
+                      </details>
+                      {introductions.map((path, i) => (
+                        <ol
+                          key={path.join()}
+                          className={css.route}
+                          aria-label={t("引荐顺序", "Introduction sequence")}
+                        >
+                          {path.slice(0, -1).map((node, j) => {
+                            const origin = v.people.find((p) => p.id === node);
+                            const name = origin
+                              ? origin.alias +
+                                " · #" +
+                                (v.people.indexOf(origin) + 1)
+                              : person(node);
+                            return (
+                              <li key={j}>
+                                {j > 0 ? (
+                                  <CommercialIcon name="arrow" size={14} />
+                                ) : (
+                                  <small>
+                                    {t("经由", "Via")}
+                                    {introductions.length > 1
+                                      ? " " + (i + 1)
+                                      : ""}
+                                  </small>
+                                )}
+                                {node !== p.id && visiblePeople.has(node) ? (
+                                  <button
+                                    type="button"
+                                    aria-label={
+                                      t("定位引荐人", "Locate introducer") +
+                                      " · " +
+                                      name
+                                    }
+                                    onClick={(event) =>
+                                      inspectParticipant(
+                                        event.currentTarget,
+                                        node,
+                                      )
+                                    }
+                                  >
+                                    {name}
+                                  </button>
+                                ) : (
+                                  <span>{name}</span>
+                                )}
+                              </li>
+                            );
+                          })}
+                        </ol>
+                      ))}
                     </li>
                   );
                 })}

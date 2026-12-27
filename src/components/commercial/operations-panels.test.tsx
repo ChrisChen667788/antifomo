@@ -121,3 +121,58 @@ it("does not offer permission changes until membership loads and keeps keyboard 
   expect(q).toHaveFocus();
   expect(members).toHaveBeenCalledTimes(2);
 });
+it("keeps namesakes distinct after filtering and lets members copy their full ID or select it manually", async () => {
+  const id = "eeeeaaaa-0000-4030-8000-111111111111";
+  const writeText = vi
+    .fn()
+    .mockRejectedValueOnce(new Error("Denied"))
+    .mockResolvedValue(undefined);
+  const original = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: { writeText },
+  });
+  try {
+    const members = vi.fn().mockResolvedValue({
+      members: [
+        {
+          role: "owner",
+          user_id: "eeeeaaaa-0000-4030-8000-222222222222",
+          name: "Lin",
+        },
+        { role: "editor", user_id: id, name: "Lin" },
+      ],
+    });
+    render(
+      <MembersPanel
+        api={{ members } as unknown as CommercialApi}
+        token="test"
+        space={{ space_id: "s", role: "owner", name: "测试" }}
+        onExpired={vi.fn()}
+        onForbidden={vi.fn()}
+      />,
+    );
+    await screen.findByRole("button", { name: "查看完整编号 · Lin · 1" });
+    fireEvent.change(screen.getByLabelText("搜索成员"), {
+      target: { value: "111111111111" },
+    });
+    const open = screen.getByRole("button", { name: "查看完整编号 · Lin · 2" });
+    fireEvent.click(open);
+    const copy = screen.getByRole("button", { name: "复制编号" });
+    fireEvent.click(copy);
+    expect(await screen.findByText(/无法自动复制/)).toBeVisible();
+    expect(screen.getByText(id)).toHaveAttribute("tabindex", "0");
+    fireEvent.click(copy);
+    expect(await screen.findByText("编号已复制")).toBeVisible();
+    expect(writeText).toHaveBeenCalledWith(id);
+    fireEvent.keyDown(copy, { key: "Escape" });
+    expect(open).toHaveFocus();
+    fireEvent.click(screen.getByRole("button", { name: "撤销权限" }));
+    expect(screen.getByRole("alertdialog")).toHaveTextContent(id);
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("编辑成员");
+    expect(members).toHaveBeenCalledTimes(1);
+  } finally {
+    if (original) Object.defineProperty(navigator, "clipboard", original);
+    else Reflect.deleteProperty(navigator, "clipboard");
+  }
+});

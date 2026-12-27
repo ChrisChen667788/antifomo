@@ -80,6 +80,8 @@ export async function open(b, role, params = {}, existing) {
     space: fixture.space,
     tab,
     ...(tab === "collaboration" ? { tool } : {}),
+    ...(tab === "business" && tool === "library"
+      ? { section: "history", tool } : {}),
     ...(project && { opportunityId: fixture.projects[project] }),
   };
   await p.goto(home + "/commercial?" + new URLSearchParams(q), {

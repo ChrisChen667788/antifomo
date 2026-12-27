@@ -124,7 +124,9 @@ export function CompactWorkQueue(props: Props) {
   );
   const [page, setPage] = useReturnState("work-queue-page", 1);
   const [search, setSearch] = useReturnState("queue-phrase", "");
+  const [compact, setCompact] = useReturnState("queue-density", false);
   const searchId = useId();
+  const ledgerId = useId();
   const searchBox = useRef<HTMLInputElement>(null);
   const table = useRef<HTMLTableElement>(null);
   const [manualRefresh, setManualRefresh] = useState<
@@ -309,7 +311,11 @@ export function CompactWorkQueue(props: Props) {
     applyCriteria(previous.search, previous.filters, previous.page);
   }
   return (
-    <section className="cu-desk" aria-label="今日行动队列">
+    <section
+      className="cu-desk"
+      aria-label="今日行动队列"
+      data-density={compact ? "compact" : "standard"}
+    >
       <nav className="cu-desk-views cu-list-tabs" aria-label="选择工作队列">
         {(Object.keys(groupLabels) as Group[]).map((k) => (
           <button
@@ -447,6 +453,18 @@ export function CompactWorkQueue(props: Props) {
             ? " · " +
               [!!owner, due !== "all", sort !== "due"].filter(Boolean).length
             : ""}
+        </button>
+        <button
+          type="button"
+          className="af-density"
+          aria-label="紧凑行"
+          aria-pressed={compact}
+          aria-controls={rows.length ? ledgerId : undefined}
+          title={compact ? "恢复标准行距" : "缩小行距，保留所有字段"}
+          onClick={() => setCompact((v) => !v)}
+        >
+          <CommercialIcon name={compact ? "rows" : "density"} size={17} />
+          <span>紧凑</span>
         </button>
         <button
           className={"af-update " + styles.refresh}
@@ -606,6 +624,7 @@ export function CompactWorkQueue(props: Props) {
       {rows.length > 0 && (
         <table
           ref={table}
+          id={ledgerId}
           className="cu-ledger"
           aria-busy={refreshing}
           aria-label="商机工作队列"
@@ -692,6 +711,8 @@ export function CompactWorkQueue(props: Props) {
                   <th scope="row">
                     <button
                       className="cu-record-link"
+                      aria-label={item.title}
+                      aria-describedby={ledgerId + "-client-" + item.id}
                       aria-keyshortcuts={[
                         "ArrowUp ArrowDown Home End",
                         item.followup_priority && "ArrowRight ArrowLeft",
@@ -703,12 +724,15 @@ export function CompactWorkQueue(props: Props) {
                       onClick={() => onOpen(item.id)}
                     >
                       {item.title}
+                      <small id={ledgerId + "-client-" + item.id}>
+                        {item.queue_context?.account_name || "客户主体待核"}
+                      </small>
                     </button>
-                    <small>
-                      {item.queue_context?.account_name || "客户主体待核"}
-                    </small>
                   </th>
-                  <td data-label={showLots ? "来源包号" : "阶段"}>
+                  <td
+                    className="af-stage-cell"
+                    data-label={showLots ? "来源包号" : "阶段"}
+                  >
                     {showLots ? (
                       item.queue_context?.package_number || "范围待核"
                     ) : (
@@ -749,8 +773,10 @@ export function CompactWorkQueue(props: Props) {
                         item.owner_id === userId,
                       )}
                     </span>
-                    {ownerNames.get(item.owner_id) ||
-                      (item.owner_id === userId ? "本人" : "空间成员")}
+                    <span className="af-responsible">
+                      {ownerNames.get(item.owner_id) ||
+                        (item.owner_id === userId ? "本人" : "空间成员")}
+                    </span>
                   </td>
                   <td data-label="跟进日期">
                     <time
@@ -767,6 +793,7 @@ export function CompactWorkQueue(props: Props) {
                                 : "future"
                       }
                     >
+                      <CommercialIcon name="calendar" size={15} />
                       {businessTime(item.deadline)}
                       {group !== "closed" &&
                         knownDay(item.deadline) &&

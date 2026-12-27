@@ -212,3 +212,23 @@ it("shows the actionable and evidence groups from the API and uses the person's 
   expect(queueInitial("mia · delivery", false)).toBe("M");
   expect(queueInitial(undefined, true)).toBe("我");
 });
+it("行距变更不改搜索、选中视图和记录，也不写入共用筛选", () => {
+  const open = queue();
+  const field = screen.getByRole("searchbox", { name: "搜索队列" });
+  fireEvent.change(field, { target: { value: "初次" } });
+  const toggle = screen.getByRole("button", { name: "紧凑行" });
+  const title = screen.getByRole("button", { name: "初次访谈" });
+  const table = screen.getByRole("table", { name: "商机工作队列" });
+  const saved = JSON.stringify(localStorage);
+  expect(toggle).toHaveAttribute("aria-controls", table.id);
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute("aria-pressed", "true");
+  expect(title).toHaveAccessibleDescription("东区团队");
+  expect(title).toHaveTextContent("东区团队");
+  expect(field).toHaveValue("初次");
+  expect(within(table).getAllByRole("row")).toHaveLength(2);
+  expect(open).not.toHaveBeenCalled();
+  expect(JSON.stringify(localStorage)).toEqual(saved);
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute("aria-pressed", "false");
+});

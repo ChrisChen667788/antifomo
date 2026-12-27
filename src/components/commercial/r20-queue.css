@@ -148,11 +148,17 @@
   font-weight: 580;
   color: var(--work-text);
 }
-.cu-desk .cu-ledger tbody tr:hover:not([data-selected="true"]) {
-  background: var(--work-inset);
+@media (hover: hover) {
+  .cu-desk .cu-ledger tbody tr:hover:not([data-selected="true"]) {
+    background: var(--work-inset);
+  }
+  .cu-desk .cu-ledger .cu-record-link:hover {
+    color: var(--work-accent);
+  }
 }
-.cu-desk .cu-ledger .cu-record-link:hover {
-  color: var(--work-accent);
+@media (hover: none) {
+  .cu-desk .cu-ledger .cu-record-link:hover { text-decoration: none; }
+  .cu-desk .cu-ledger .cu-record-link:active { color: var(--work-accent); }
 }
 .cu-desk .af-stage {
   display: inline-flex;
@@ -545,4 +551,135 @@
   .cu-ledger [data-reason] svg {
     transition: transform var(--work-motion-enter) var(--work-ease);
   }
+}
+
+/* Keep the whole opportunity identity a single focusable target. */
+.cu-desk[data-density] .cu-ledger .cu-record-link {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  min-width: 0;
+  max-width: 100%;
+  row-gap: 2px;
+  border-radius: var(--work-label-radius);
+}
+.cu-desk .cu-record-link small {
+  font-size: 12px;
+  line-height: 1.55;
+  font-weight: 400;
+  color: var(--work-muted);
+}
+.cu-desk[data-density] .af-density {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  min-height: 35px;
+  margin-inline-start: auto;
+  padding: 4px 10px;
+  border: 1px solid var(--work-border);
+  border-radius: var(--work-control-radius);
+  color: var(--work-body);
+  font-size: 13px;
+  font-weight: 500;
+}
+.cu-desk[data-density] .af-update { margin-inline-start: 0; }
+.cu-desk[data-density] :is(.af-update,.af-density):hover {
+  background: var(--work-hover);
+  border-color: var(--control-edge);
+}
+.cu-desk[data-density] .af-density[aria-pressed="true"] {
+  background: var(--work-selected);
+  color: var(--work-accent);
+  border-color: color-mix(in srgb, currentColor 34%, transparent);
+}
+.cu-desk[data-density] .cu-ledger time svg {
+  display: inline-block;
+  vertical-align: -0.2em;
+  margin-inline-end: 6px;
+  color: var(--work-muted);
+}
+.cu-desk[data-density] time[data-timing="past"] svg { color: var(--work-danger); }
+.cu-desk[data-density] time[data-timing="today"] svg { color: var(--work-accent); }
+.cu-desk[data-density] .cu-ledger .cu-text-action {
+  border-radius: var(--work-control-radius);
+  font-weight: 550;
+  padding-inline: 7px;
+}
+.cu-desk[data-density] .cu-ledger .cu-text-action:is(:hover, [aria-expanded="true"]) {
+  color: var(--work-accent);
+  background: var(--work-selected);
+}
+@media (min-width: 761px) {
+  .cu-desk[data-density] .cu-ledger thead th:first-child { border-start-start-radius: var(--work-item-radius); }
+  .cu-desk[data-density] .cu-ledger thead th:last-child { border-start-end-radius: var(--work-item-radius); }
+  .cu-desk[data-density] .cu-ledger tbody tr:not(.cu-queue-basis) > * { padding-block: 10px; }
+  .cu-desk[data-density="compact"] .cu-ledger tbody tr:not(.cu-queue-basis) > * { padding-block: 4px; }
+  .cu-desk[data-density="compact"] .cu-ledger .cu-record-link { row-gap: 0; }
+  .cu-desk[data-density="compact"] .cu-ledger .af-action-state { display: inline-flex; }
+}
+@media (max-width: 1240px) {
+  .cu-desk[data-density] .af-density span { display: none; }
+  .cu-desk[data-density] .af-density { width: 36px; padding-inline: 0; }
+  .cu-desk[data-density] .cu-ledger .cu-text-action { padding-inline: 1px; }
+}
+@media (min-width:761px) and (max-width:1190px) {
+  .cu-desk[data-density] .cu-ledger time svg { display: none; }
+}
+@media (pointer: coarse), (max-width: 900px) {
+  .cu-desk[data-density] .af-density,
+  .cu-desk[data-density] :is(.af-update,.af-shortcuts button,.cu-text-action,.cu-record-link) {
+    min-height: var(--work-touch);
+    min-width: var(--work-touch);
+  }
+}
+@media (max-width:760px) {
+  .cu-desk[data-density] .af-queue-strip { margin-block: 12px 8px; gap: 6px; }
+  .cu-desk[data-density] .af-shortcuts { gap: 5px; flex: 1 1 auto; order: 3; }
+  .cu-desk[data-density] .af-density { order: 4; background-color: var(--work-page); }
+  .cu-desk[data-density] .af-queue-search { flex: 1 1 calc(100% - 154px); }
+  .cu-desk[data-density] .af-filter { min-width: var(--work-touch); }
+  .cu-desk[data-density] .af-update { flex-shrink: 0; }
+  .cu-desk[data-density] .cu-ledger tbody tr:not(.cu-queue-basis) {
+    grid-template-columns: minmax(0, 1fr) minmax(5.6rem,32%);
+    gap: 3px 8px;
+    align-items: center;
+    padding-block: 13px 6px;
+  }
+  .cu-desk[data-density] .cu-ledger tbody tr:not(.cu-queue-basis) > th {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+  .cu-desk[data-density] .cu-ledger th .cu-record-link {
+    width: 100%;
+    font-size: 15px;
+    padding: 0;
+    line-height: 1.5;
+    align-items: start;
+    white-space: normal;
+  }
+  .cu-desk[data-density] .cu-ledger th .cu-record-link small {
+    padding: 0;
+    margin: 0;
+  }
+  .cu-desk[data-density] .cu-ledger tbody :is(.af-stage-cell,td[data-label="商机主责"]) {
+    grid-column: 2;
+    justify-self: end;
+    text-align: end;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    color: var(--work-muted);
+  }
+  .cu-desk[data-density] .cu-ledger .af-stage-cell { grid-row: 1; }
+  .cu-desk[data-density] .cu-ledger tbody tr :is(td[data-label="阶段"],td[data-label="商机主责"])::before { content: none; }
+  .cu-desk[data-density] .cu-ledger .cu-queue-action { padding-top: 5px; line-height: 1.65; }
+  .cu-desk[data-density] .cu-ledger td[data-label="跟进日期"] time { display: block; color: var(--work-muted); }
+  .cu-desk[data-density] .cu-ledger td[data-label="跟进日期"] time svg { margin-inline-end: 4px; }
+  .cu-desk[data-density] .cu-ledger .cu-text-action { min-height: 44px; }
+  .cu-desk[data-density="compact"] .cu-ledger tbody tr:not(.cu-queue-basis) { row-gap: 0; padding-block: 8px 2px; }
+  .cu-desk[data-density="compact"] .cu-ledger .cu-queue-action { padding-top: 2px; }
+}
+@media (max-width:365px) {
+  .cu-desk[data-density] .af-shortcuts { gap: 3px; }
+  .cu-desk[data-density] .af-shortcuts button { padding-inline: 5px; gap: 3px; }
 }

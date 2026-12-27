@@ -1,6 +1,6 @@
 "use client";
 import { ResearchBrief } from "./r8-project-research";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Citation, LibraryEntry, LibraryKind, libraryApi, ProductGap } from "@/lib/api/commercial-library";
 import { intelligenceApi, IntelligenceSignal } from "@/lib/api/intelligence";
 import { ProjectProps } from "./project-tools";
@@ -8,6 +8,8 @@ import { ProjectField, ProjectForm } from "./project-form";
 import { useCommercialAction, useIdempotency } from "./use-commercial-action";
 import { canEdit, canReview, Field, fieldClass, Notice, Panel, secondaryClass } from "./ui";
 import { formatTime } from "./source-panels";
+import { CommercialIcon } from "./icons";
+import styles from "./project-library.module.css";
 
 const reviewStates: Record<string, string> = {
   draft: "待审",
@@ -297,31 +299,37 @@ function ProjectLibraryView(props: ProjectProps) {
       current = false;
     };
   }, [token, o.id, space.space_id, query, queue, kind, perform, refresh]);
+  const [checkingAccess, setCheckingAccess] = useState(false);
+  // Read the latest committed selection even if the tab becomes visible
+  // immediately after the detail panel painted. Every return supersedes
+  // pending reads (including history), even for the same revision.
+  const revalidate = useEffectEvent(async (lifetime: AbortSignal) => {
+    if (document.visibilityState !== "visible") return;
+    const selected = ++selection.current;
+    setVersions([]);
+    setRefresh((n) => n + 1);
+    if (!entry) return;
+    setCheckingAccess(true);
+    const current = await perform(() =>
+      libraryApi.read(token, entry.id, entry.revision, space.space_id, o.id),
+    );
+    if (lifetime.aborted || selected !== selection.current) return;
+    setEntry(current?.value ?? null);
+    if (!current) setEditing(false);
+    setCheckingAccess(false);
+  });
   useEffect(() => {
-    let active = true;
-    async function revalidate() {
-      if (document.visibilityState !== "visible") return;
-      setVersions([]);
-      setRefresh((n) => n + 1);
-      if (entry) {
-        const selected = selection.current;
-        const current = await perform(() =>
-          libraryApi.read(token, entry.id, entry.revision, space.space_id, o.id),
-        );
-        if (active && selected === selection.current) {
-          setEntry(current?.value ?? null);
-          if (!current) setEditing(false);
-        }
-      }
-    }
-    document.addEventListener("visibilitychange", revalidate);
+    const lifetime = new AbortController();
+    const onVisibility = () => void revalidate(lifetime.signal);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
-      active = false;
-      document.removeEventListener("visibilitychange", revalidate);
+      lifetime.abort();
+      document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [entry, token, space.space_id, o.id, perform]);
+  }, []);
   function clearSelection() {
     selection.current++;
+    setCheckingAccess(false);
     setEntry(null);
     setVersions([]);
   }
@@ -336,6 +344,7 @@ function ProjectLibraryView(props: ProjectProps) {
   }
   function update(row: LibraryEntry) {
     selection.current++;
+    setCheckingAccess(false);
     setEntry(row);
     setVersions([]);
     setEntries((prev) => [row, ...prev.filter((x) => x.id !== row.id)]);
@@ -409,7 +418,9 @@ function ProjectLibraryView(props: ProjectProps) {
         </div>
         {!queue && (
           <form
-            className="mt-3 flex gap-2"
+            className={styles.search}
+            role="search"
+            aria-label="方案资料检索"
             onSubmit={(e) => {
               e.preventDefault();
               setQuery(q.trim());
@@ -419,15 +430,20 @@ function ProjectLibraryView(props: ProjectProps) {
             <input
               className={fieldClass}
               aria-label="检索场景或关键词"
+              placeholder="场景或关键词"
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
-            <button className={secondaryClass}>检索</button>
+            <button type="submit" className={secondaryClass}>
+              <CommercialIcon name="search" size={16} />
+              检索
+            </button>
           </form>
         )}
         {entries.map((x) => (
           <button
-            className="cu-exploration"
+            className={"cu-exploration " + styles.result}
+            aria-current={entry?.id === x.id ? "true" : undefined}
             key={x.id}
             onClick={() => {
               void selectRow(x);
@@ -455,10 +471,16 @@ function ProjectLibraryView(props: ProjectProps) {
             新增{kind === "knowledge-entries" ? "答案" : "能力声明"}
           </button>
         )}
+        {checkingAccess && (
+          <p role="status" className={styles.rechecking}>
+            <CommercialIcon name="clock" size={16} />
+            正在核对条目访问权限…
+          </p>
+        )}
         {entry && (
-          <article className="mt-3 space-y-2">
+          <article className="mt-3 space-y-2" hidden={checkingAccess}>
             <h3 className="font-semibold">{entry.data.title}</h3>
-            <p className="whitespace-pre-wrap">{entry.data.body}</p>
+            {!checkingAccess && <p className="whitespace-pre-wrap">{entry.data.body}</p>}
             <p>
               适用版本 · {entry.data.product_version} · 有效至 {formatTime(entry.data.expires_at)} · 维护人{" "}
               {members.find(([id]) => id === entry.data.owner_id)?.[1] ?? "已登记"}
@@ -532,16 +554,18 @@ function ProjectLibraryView(props: ProjectProps) {
           </article>
         )}
         {editing && (
-          <EntryEditor
-            {...props}
-            key={entry?.id ?? "new"}
-            entry={entry ?? undefined}
-            kind={entry ? (entry.data.claim_type ? "capability-claims" : "knowledge-entries") : kind}
-            onSave={(row) => {
-              update(row);
-              setRefresh((n) => n + 1);
-            }}
-          />
+          <div hidden={checkingAccess}>
+            <EntryEditor
+              {...props}
+              key={entry?.id ?? "new"}
+              entry={entry ?? undefined}
+              kind={entry ? (entry.data.claim_type ? "capability-claims" : "knowledge-entries") : kind}
+              onSave={(row) => {
+                update(row);
+                setRefresh((n) => n + 1);
+              }}
+            />
+          </div>
         )}
       </Panel>
       <Panel title="方案字段引用">

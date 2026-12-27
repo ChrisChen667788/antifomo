@@ -77,6 +77,9 @@ function Workspace(p: TeamPanelProps) {
   const [actionTrace, traceAction] = useState<ActionTrace>();
   const [counterpart, setCounterpart] = useState<Seat>();
   const [stepScope, setStepScope] = useState("all");
+  // Keep a manual disclosure choice through editor round trips. When a
+  // review exists it starts visible, including on a phone.
+  const [outlookOpen, setOutlookOpen] = useState<boolean>();
   const [showMap, toggleMap] = useState(false);
   const [attentionOnly, setAttention] = useState(false);
   const [openOnly, setOpenOnly] = useState(false);
@@ -125,6 +128,13 @@ function Workspace(p: TeamPanelProps) {
           '[data-section="contacts"]',
         )) ||
       region.current;
+    const outlook = destination?.closest<HTMLDetailsElement>(
+      "details[data-outlook]",
+    );
+    if (outlook && !outlook.open) {
+      outlook.open = true;
+      setOutlookOpen(true);
+    }
     destination?.focus({ preventScroll: true });
     destination?.scrollIntoView?.({ block: "start" });
   }, []);
@@ -909,7 +919,21 @@ function Workspace(p: TeamPanelProps) {
                         focusSection(String(key));
                       }}
                     >
-                      <span>{title}</span>
+                      <span className={css.metricLabel}>
+                        <CommercialIcon
+                          name={
+                            key === "contacts"
+                              ? "network"
+                              : key === "steps"
+                                ? "milestones"
+                                : key === "value"
+                                  ? "compare"
+                                  : "portfolio"
+                          }
+                          size={16}
+                        />
+                        {title}
+                      </span>
                       <b>{number}</b>
                       <span aria-hidden="true">
                         <CommercialIcon
@@ -927,7 +951,8 @@ function Workspace(p: TeamPanelProps) {
                     "Internal only. Does not change sales stage or replace a customer signature.",
                   )}
                   <span className={css.versions}>
-                    {t("原文", "Source")} v{d.source_version} · {t("计划", "Plan")} v{d.revision}
+                    {t("原文", "Source")} v{d.source_version} ·{" "}
+                    {t("计划", "Plan")} v{d.revision}
                   </span>
                 </small>
               </>
@@ -1621,102 +1646,142 @@ function Workspace(p: TeamPanelProps) {
                   </button>
                 )}
               </article>
-              <article data-section="value" tabIndex={-1}>
-                <div className={css.bar}>
-                  <h2>{t("价值与替代方案", "Value and alternatives")}</h2>
-                  {!d.closed && button("target")}
-                </div>
-                {target ? (
-                  <>
-                    <b>
-                      {target.current} → {target.goal} {label(target.unit)} · n=
-                      {target.sample}
-                    </b>
-                    <p>{target.note}</p>
-                    {source(target)}
-                    {!d.closed && target.valid && button("compare")}
-                  </>
-                ) : (
-                  <p>
-                    {t(
-                      "先明确客户希望改善的指标及样本范围。",
-                      "Set a customer metric and sample scope before comparing.",
-                    )}
-                  </p>
-                )}
-                {trial && (
-                  <>
-                    <div className={css.comparison}>
-                      <small>
-                        {t("当次对照", "Comparison")} · {label(trial.unit)} · n=
-                        {trial.sample}
-                      </small>
-                      <dl>
-                        <div>
-                          <dt>{t("我方", "Ours")}</dt>
-                          <dd>{trial.ours}</dd>
-                        </div>
-                        <div>
-                          <dt>{label(trial.alternative)}</dt>
-                          <dd>{trial.theirs}</dd>
-                        </div>
-                        <div>
-                          <dt>{t("当次目标", "Target at test")}</dt>
-                          <dd>{trial.goal}</dd>
-                        </div>
-                      </dl>
+              <details
+                data-outlook=""
+                className={css.outlook}
+                open={
+                  outlookOpen ??
+                  (!!target ||
+                    !!trial ||
+                    !!forecast ||
+                    history.length > 0 ||
+                    typeof window === "undefined" ||
+                    !window.matchMedia?.("(max-width: 760px)").matches)
+                }
+                onToggle={(event) => setOutlookOpen(event.currentTarget.open)}
+              >
+                <summary>{t("价值对照与预测", "Value and forecast")}</summary>
+                <div className={css.outlookColumns}>
+                  <article data-section="value" tabIndex={-1}>
+                    <div className={css.bar}>
+                      <h2>{t("价值与替代方案", "Value and alternatives")}</h2>
+                      {!d.closed && button("target")}
                     </div>
-                    <b>
-                      {trial.met
-                        ? t("达到目标", "Target met")
-                        : t("未达目标", "Target missed")}{" "}
-                      ·{" "}
-                      {trial.delta === 0
-                        ? t("持平", "Equal")
-                        : trial.delta > 0
-                          ? t("领先 ", "Ahead by ") + trial.delta
-                          : t("落后 ", "Behind by ") + Math.abs(trial.delta)}
-                    </b>
-                    <p>{trial.limitation}</p>
-                    {status("trial", trial)}
-                  </>
-                )}
-              </article>
-              <article data-section="forecast" tabIndex={-1}>
-                <div className={css.bar}>
-                  <h2>{t("本单预测", "Deal forecast")}</h2>
-                  {sales && !d.closed && button("forecast")}
-                </div>
-                {forecast ? (
-                  <>
-                    <p>
-                      {label(forecast.category)} · {date(forecast.closes)}
-                    </p>
-                    {status("forecast", forecast)}
-                  </>
-                ) : (
-                  <p>
-                    {t(
-                      "由销售选择当前可申报的档位，经理独立复核。",
-                      "Sales chooses an eligible category for separate manager review.",
-                    )}
-                  </p>
-                )}
-                {!!history.length && (
-                  <details>
-                    <summary>
-                      {t("历史预测", "Previous forecasts")} · {history.length}
-                    </summary>
-                    {history.map((h) => (
-                      <p key={h.at}>
-                        {date(h.at)} · {label(h.category)} → {date(h.closes)} ·{" "}
-                        {h.decision ? label(h.decision) : "—"}{" "}
-                        {h.slipped && t("后续延期", "Slipped later")}
+                    {target ? (
+                      <>
+                        <b>
+                          {target.current} → {target.goal} {label(target.unit)}{" "}
+                          · n=
+                          {target.sample}
+                        </b>
+                        <p>{target.note}</p>
+                        {source(target)}
+                        {!d.closed && target.valid && button("compare")}
+                      </>
+                    ) : (
+                      <p>
+                        {t(
+                          "先明确客户希望改善的指标及样本范围。",
+                          "Set a customer metric and sample scope before comparing.",
+                        )}
                       </p>
-                    ))}
-                  </details>
-                )}
-              </article>
+                    )}
+                    {trial && (
+                      <>
+                        <div className={css.comparison}>
+                          <small>
+                            {t("当次对照", "Comparison")} · {label(trial.unit)}{" "}
+                            · n=
+                            {trial.sample}
+                          </small>
+                          <dl>
+                            {[
+                              { label: t("我方", "Ours"), value: trial.ours },
+                              {
+                                label: label(trial.alternative),
+                                value: trial.theirs,
+                              },
+                              {
+                                label: t("当次目标", "Target at test"),
+                                value: trial.goal,
+                              },
+                            ].map((row, index) => (
+                              <div key={index}>
+                                <dt>{row.label}</dt>
+                                <dd>{row.value}</dd>
+                                {Math.min(
+                                  trial.ours,
+                                  trial.theirs,
+                                  trial.goal,
+                                ) >= 0 && (
+                                  <dd className={css.scale} aria-hidden="true">
+                                    <span
+                                      style={{
+                                        width: `${(100 * row.value) / (Math.max(trial.ours, trial.theirs, trial.goal) || 1)}%`,
+                                      }}
+                                    />
+                                  </dd>
+                                )}
+                              </div>
+                            ))}
+                          </dl>
+                        </div>
+                        <b>
+                          {trial.met
+                            ? t("达到目标", "Target met")
+                            : t("未达目标", "Target missed")}{" "}
+                          ·{" "}
+                          {trial.delta === 0
+                            ? t("持平", "Equal")
+                            : trial.delta > 0
+                              ? t("领先 ", "Ahead by ") + trial.delta
+                              : t("落后 ", "Behind by ") +
+                                Math.abs(trial.delta)}
+                        </b>
+                        <p>{trial.limitation}</p>
+                        {status("trial", trial)}
+                      </>
+                    )}
+                  </article>
+                  <article data-section="forecast" tabIndex={-1}>
+                    <div className={css.bar}>
+                      <h2>{t("本单预测", "Deal forecast")}</h2>
+                      {sales && !d.closed && button("forecast")}
+                    </div>
+                    {forecast ? (
+                      <>
+                        <p>
+                          {label(forecast.category)} · {date(forecast.closes)}
+                        </p>
+                        {status("forecast", forecast)}
+                      </>
+                    ) : (
+                      <p>
+                        {t(
+                          "由销售选择当前可申报的档位，经理独立复核。",
+                          "Sales chooses an eligible category for separate manager review.",
+                        )}
+                      </p>
+                    )}
+                    {!!history.length && (
+                      <details>
+                        <summary>
+                          {t("历史预测", "Previous forecasts")} ·{" "}
+                          {history.length}
+                        </summary>
+                        {history.map((h) => (
+                          <p key={h.at}>
+                            {date(h.at)} · {label(h.category)} →{" "}
+                            {date(h.closes)} ·{" "}
+                            {h.decision ? label(h.decision) : "—"}{" "}
+                            {h.slipped && t("后续延期", "Slipped later")}
+                          </p>
+                        ))}
+                      </details>
+                    )}
+                  </article>
+                </div>
+              </details>
             </>
           )}
           <details className={css.outcomes} open={d.patterns.length > 0}>

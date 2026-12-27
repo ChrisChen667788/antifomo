@@ -1,5 +1,6 @@
 "use client";
-import styles from "./r20-project.module.css";
+import styles from "./project-form.module.css";
+import { CommercialIcon } from "./icons";
 import { useSkillField, type SkillRef, type SkillTarget } from "./skill-field";
 import { type ReactNode, type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { buttonClass, Field, fieldClass } from "./ui";
@@ -66,8 +67,7 @@ export function ProjectForm({
   }, [failed]);
   useEffect(() => {
     if (!fieldError || busy || saving) return;
-    const field = formRef.current?.elements.namedItem(fieldError.field);
-    if (field instanceof HTMLElement) field.focus();
+    focusField(fieldError.field);
   }, [fieldError, busy, saving]);
   const formId = useId();
   const submitting = useRef(false);
@@ -78,8 +78,12 @@ export function ProjectForm({
   const required = fields.filter(f=>f.required);
   const missing = required.filter(f=>!valueFor(f).trim());
   const firstMissing = missing[0];
-  function focusNext() {
-    const field = formRef.current?.elements.namedItem(firstMissing.key);
+  const filled = required.length - missing.length;
+  const correction = fields.find(f => f.key === fieldError?.field);
+  const target = correction ?? firstMissing;
+  const controlId = (key: string) => formId + "-control-" + key;
+  function focusField(key: string) {
+    const field = formRef.current?.elements.namedItem(key);
     if(field instanceof HTMLElement) {
       field.focus({preventScroll:true});
       field.scrollIntoView?.({block:"center"});
@@ -93,7 +97,7 @@ export function ProjectForm({
     const form = e.currentTarget;
     if (firstMissing) {
       setProblem(firstMissing.key);
-      focusNext();
+      focusField(firstMissing.key);
       return;
     }
     if (!form.reportValidity()) return;
@@ -131,14 +135,36 @@ export function ProjectForm({
       noValidate={modern}
       aria-busy={busy || saving}
     >
-      {modern && required.length >= 3 && <div className={styles.completion}>
-        <span>必填项 {required.length - missing.length} / {required.length}</span>
-        <progress aria-label="已填写必填项" value={required.length-missing.length} max={required.length} />
-        {firstMissing && <button type="button" disabled={busy || saving || adoption.blocked} onClick={focusNext}>
-          定位待填项 · {firstMissing.label}
-        </button>}
-      </div>}
-      <fieldset disabled={busy || saving} className="grid gap-3 sm:grid-cols-2">
+      {modern && required.length >= 3 && (
+        <div className={styles.completion}>
+          <div className={styles.count}>
+            <span>必填项 {filled} / {required.length}</span>
+            <progress
+              aria-label="已填写必填项"
+              aria-valuetext={`已填写 ${filled} 项，共 ${required.length} 项`}
+              value={filled}
+              max={required.length}
+            />
+          </div>
+          {target ? (
+            <button
+              type="button"
+              aria-controls={controlId(target.key)}
+              disabled={busy || saving || adoption.blocked}
+              onClick={() => focusField(target.key)}
+            >
+              <CommercialIcon name="focus" size={16} />
+              <span>{correction ? "定位待修改项" : "定位待填项"} · {target.label}</span>
+            </button>
+          ) : (
+            <span className={styles.filled} role="status">
+              <CommercialIcon name="check" size={16} />
+              必填项已填齐
+            </span>
+          )}
+        </div>
+      )}
+      <fieldset disabled={busy || saving} className={`grid gap-3 sm:grid-cols-2 ${modern ? styles.fields : ""}`}>
         {beforeFields}
         {fields.map((f) => {
           const value = valueFor(f);
@@ -147,6 +173,7 @@ export function ProjectForm({
             fieldError?.field === f.key ? fieldError.message : "";
           const invalid = !!serverError || (problem === f.key && !value.trim());
           const attrs = {
+            id: controlId(f.key),
             "aria-label": f.label,
             name: f.key,
             required: f.required,
@@ -163,6 +190,7 @@ export function ProjectForm({
           return (
             <div
               key={f.key}
+              data-pending={modern && f.required && !value.trim() || undefined}
               className={f.kind === "textarea" ? "sm:col-span-2" : ""}
             >
               <Field label={f.label} requiredMark={modern && f.required}>

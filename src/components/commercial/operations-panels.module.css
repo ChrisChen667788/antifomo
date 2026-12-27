@@ -61,7 +61,7 @@
 .members .actions button {
   border-color: transparent;
   background: transparent;
-  color: var(--work-accent);
+  color: var(--work-body);
 }
 .members .actions .danger {
   color: var(--work-body);
@@ -247,7 +247,7 @@
   align-items: center;
   overflow-wrap: anywhere;
 }
-.person svg {
+.person > svg {
   grid-row: 1/3;
   box-sizing: content-box;
   padding: 8px;
@@ -255,11 +255,11 @@
   border-radius: var(--work-item-radius);
   background: var(--work-inset);
 }
-.members [data-role="owner"] svg {
+.members [data-role="owner"] .person > svg {
   color: var(--work-accent);
   background: var(--work-selected);
 }
-.members [data-role="editor"] svg {
+.members [data-role="editor"] .person > svg {
   color: var(--work-success);
   background: var(--work-success-bg);
 }
@@ -317,10 +317,107 @@
   .person {
     gap: 2px 7px;
   }
-  .person svg {
+  .person > svg {
     padding: 5px;
   }
   .members strong small {
     margin-inline-start: 4px;
+  }
+}
+
+.members .actions button:hover:not(:disabled):not(.danger) {
+  background: var(--work-hover);
+  color: var(--work-accent);
+}
+.members .actions .danger:hover:not(:disabled) {
+  background: var(--work-danger-bg);
+  color: var(--work-danger);
+}
+.members .person {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 4px 12px;
+}
+.members .person > svg {
+  grid-row: 1;
+}
+.identifier {
+  display: flex;
+  align-items: center;
+  gap: 4px 8px;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+}
+.identifier[data-open="true"] {
+  grid-column: 2 / -1;
+}
+.identifier .toggle,
+.identifier .copy {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--work-control-radius);
+  padding-inline: 6px;
+  color: var(--work-muted);
+  font-size: 13px;
+  min-height: 34px;
+  box-shadow: none;
+}
+.identifier .toggle:hover,
+.identifier .copy:hover {
+  background: var(--work-hover);
+  color: var(--work-accent);
+}
+.identifier .toggle code {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 9ch;
+  margin: 0;
+  user-select: none;
+}
+.identifier[data-open="true"] .toggle svg {
+  transform: rotate(90deg);
+}
+.identifier > code,
+.confirm code {
+  display: block;
+  min-width: 0;
+  font-size: 13px;
+  margin: 0;
+  padding: 5px 7px;
+  background: var(--work-inset);
+  border-radius: var(--work-label-radius);
+  color: var(--work-text);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.confirm code {
+  margin-top: 8px;
+}
+.identifier span {
+  color: var(--work-muted);
+  font-size: 13px;
+}
+@container (max-width: 650px) {
+  .members .person {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 8px;
+  }
+  .members .person > svg {
+    grid-row: 1/3;
+  }
+  .identifier {
+    grid-column: 2;
+  }
+  .identifier .toggle {
+    padding-inline: 0 5px;
+  }
+}
+@media (max-width: 800px), (pointer: coarse) {
+  .identifier .toggle,
+  .identifier .copy {
+    min-height: 44px;
   }
 }

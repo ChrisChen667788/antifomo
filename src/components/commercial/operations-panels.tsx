@@ -42,6 +42,75 @@ const accessNames: Record<SpaceRole, string> = {
   reviewer: "审阅成员",
   viewer: "查看成员",
 };
+function MemberNumber({ id, name }: { id: string; name: string }) {
+  const [open, expand] = useState(false);
+  const [feedback, announce] = useState("");
+  const toggle = useRef<HTMLButtonElement>(null);
+  const code = useRef<HTMLElement>(null);
+  const attempt = useRef(0);
+  function change(next: boolean) {
+    attempt.current++;
+    expand(next);
+    announce("");
+    if (!next) toggle.current?.focus();
+  }
+  async function copy() {
+    const request = ++attempt.current;
+    try {
+      await navigator.clipboard.writeText(id);
+      if (request === attempt.current) announce("编号已复制");
+    } catch {
+      if (request !== attempt.current || !code.current) return;
+      if (document.activeElement === code.current.nextElementSibling) {
+        const selection = window.getSelection();
+        selection?.selectAllChildren?.(code.current);
+      }
+      announce("无法自动复制，请选取完整编号后复制。");
+    }
+  }
+  return (
+    <div
+      className={styles.identifier}
+      data-open={open}
+      onKeyDown={(event) => {
+        if (open && event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          change(false);
+        }
+      }}
+    >
+      <button
+        type="button"
+        ref={toggle}
+        className={styles.toggle}
+        aria-expanded={open}
+        aria-label={(open ? "收起编号" : "查看完整编号") + " · " + name}
+        onClick={() => change(!open)}
+      >
+        {open ? "收起编号" : "编号"}
+        {!open && <code>{id}</code>}
+        <CommercialIcon name="chevron" size={13} />
+      </button>
+      {open && (
+        <>
+          <code ref={code} tabIndex={0}>
+            {id}
+          </code>
+          <button
+            type="button"
+            className={styles.copy}
+            onClick={() => void copy()}
+          >
+            <CommercialIcon name="copy" size={14} />
+            复制编号
+          </button>
+          <span role="status">{feedback}</span>
+        </>
+      )}
+    </div>
+  );
+}
 function MemberAccess({ api, token, space, onExpired, onForbidden }: Props) {
   const query = useRef<HTMLInputElement>(null);
   const roster = useRef<HTMLUListElement>(null);
@@ -130,6 +199,23 @@ function MemberAccess({ api, token, space, onExpired, onForbidden }: Props) {
         m.name?.toLowerCase().includes(term) ||
         accessNames[m.role].includes(term)),
   );
+  // Count within the full roster so filtering never renumbers namesakes.
+  const counts = new Map<string, number>();
+  const identities = new Map(
+    members.map((m) => {
+      const key = (m.name?.trim() || accessNames[m.role]).toLowerCase();
+      const ordinal = (counts.get(key) ?? 0) + 1;
+      counts.set(key, ordinal);
+      return [m.user_id, { key, ordinal }] as const;
+    }),
+  );
+  function displayName(member: Membership) {
+    const base = member.name?.trim() || accessNames[member.role];
+    const identity = identities.get(member.user_id);
+    return identity && (counts.get(identity.key) ?? 0) > 1
+      ? base + " · " + identity.ordinal
+      : base;
+  }
   const pending = members.find((m) => m.user_id === confirmRemove);
   const back = () => {
     setConfirmRemove(null);
@@ -176,7 +262,9 @@ function MemberAccess({ api, token, space, onExpired, onForbidden }: Props) {
                 } else if (e.key === "ArrowDown") {
                   e.preventDefault();
                   roster.current
-                    ?.querySelector<HTMLButtonElement>("button:enabled")
+                    ?.querySelector<HTMLButtonElement>(
+                      "[data-permissions] button:enabled",
+                    )
                     ?.focus();
                 }
               }}
@@ -214,7 +302,7 @@ function MemberAccess({ api, token, space, onExpired, onForbidden }: Props) {
             </button>
             <button
               type="button"
-              className={buttonClass}
+              className={secondaryClass}
               disabled={!loaded || action.busy || !!pending}
               onClick={(event) => {
                 entry.current = event.currentTarget;
@@ -277,7 +365,7 @@ function MemberAccess({ api, token, space, onExpired, onForbidden }: Props) {
                 if (!dir) return;
                 const buttons = Array.from(
                   e.currentTarget.querySelectorAll<HTMLButtonElement>(
-                    "button:enabled",
+                    "[data-permissions] button:enabled",
                   ),
                 );
                 const position = buttons.indexOf(e.target);
@@ -294,10 +382,7 @@ function MemberAccess({ api, token, space, onExpired, onForbidden }: Props) {
                   data-role={member.role}
                   data-active={member === active || member === pending}
                 >
-                  <div
-                    id={`member-${member.user_id}`}
-                    className={styles.person}
-                  >
+                  <div className={styles.person}>
                     <CommercialIcon
                       name={
                         (
@@ -311,14 +396,17 @@ function MemberAccess({ api, token, space, onExpired, onForbidden }: Props) {
                       }
                       size={17}
                     />
-                    <strong>
-                      {member.name || accessNames[member.role]}
+                    <strong id={`member-${member.user_id}`}>
+                      {displayName(member)}
                       {member.name && <small>{accessNames[member.role]}</small>}
                     </strong>
-                    <code>{member.user_id}</code>
+                    <MemberNumber
+                      id={member.user_id}
+                      name={displayName(member)}
+                    />
                   </div>
                   {member.role !== "owner" && (
-                    <div className={styles.actions}>
+                    <div className={styles.actions} data-permissions="">
                       <button
                         type="button"
                         className={secondaryClass}
@@ -365,7 +453,7 @@ function MemberAccess({ api, token, space, onExpired, onForbidden }: Props) {
               }}
             >
               <strong id="member-revoke-target">
-                {space.name} · {pending.name && pending.name + " · "}
+                {space.name} · {pending.name && displayName(pending) + " · "}
                 {accessNames[pending.role]} <code>{pending.user_id}</code>
               </strong>
               <p>

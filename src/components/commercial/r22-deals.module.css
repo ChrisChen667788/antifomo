@@ -945,3 +945,45 @@
   .room .summary .checks ul { display: grid; }
   .room .summary .checks li { padding-inline-start: 12px; text-indent: -12px; }
 }
+
+.room .summary .shortcuts button .metricLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.45;
+}
+.room .metricLabel svg { flex-shrink: 0; }
+.room .outlook { min-width: 0; }
+.room .outlook > summary {
+  cursor: pointer;
+  padding: 10px 4px;
+  border-block: 1px solid var(--work-line);
+  line-height: 1.55;
+  font-weight: 600;
+  color: var(--work-text);
+}
+.room .outlook > summary::marker { color: var(--work-muted); }
+.room .outlook > summary:is(:hover,:focus-visible) { color: var(--work-accent); }
+.room .outlookColumns {
+  display: grid;
+  gap: 14px;
+  margin-top: 12px;
+  align-items: start;
+  grid-template-columns: minmax(0,1fr);
+}
+@container (min-width: 860px) {
+  .room .outlookColumns { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}
+.room .comparison dl > div .scale {
+  margin: 6px 0 0;
+  width: 100%;
+  background: var(--work-line);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.room .scale > span { display: block; height: 4px; background: var(--work-accent-fill); }
+.room .comparison dl > div:nth-child(2) .scale > span { background: var(--work-muted); }
+.room .comparison dl > div:nth-child(3) .scale > span { background: var(--work-teal); }
+@media (forced-colors: active) {
+  .room .comparison dl > div .scale { display: none; }
+}
