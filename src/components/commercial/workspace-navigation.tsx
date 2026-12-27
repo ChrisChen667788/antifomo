@@ -274,25 +274,45 @@ class Navigation {
         capture: true, passive: true, signal: pending.signal,
       });
     }
-    let frames = 0;
+    // History can be restored before the queue has mounted, or while a
+    // cached list is being replaced. Do not make keyboard focus wait for
+    // a scroll height that may never be reached after a viewport change.
+    const deadline = performance.now() + 1800;
+    let focused: HTMLElement | null = null;
+    let stable = 0;
     const apply = () => {
       if (pending.signal.aborted || this.entry !== entry) return;
-      const target =
-        entry.focus &&
-        [...document.querySelectorAll<HTMLElement>("[data-return-focus]")].find(
-          (node) => node.dataset.returnFocus === entry.focus,
-        );
-      const loading = entry.scroll > 0 &&
+      const target = entry.focus
+        ? [...document.querySelectorAll<HTMLElement>("[data-return-focus]")].find(
+            (node) =>
+              node.dataset.returnFocus === entry.focus &&
+              !node.closest("[hidden], [inert]") &&
+              !node.matches(":disabled"),
+          )
+        : undefined;
+      const active = document.activeElement;
+      if (focused && active !== focused && active !== document.body) {
+        // A dialog or assistive technology has taken control.
+        cancel();
+        return;
+      }
+      if (target && target !== focused) {
+        target.focus({ preventScroll: true });
+        if (document.activeElement === target) focused = target;
+        stable = 0;
+      }
+      const waitingForLayout = entry.scroll > 0 &&
         document.documentElement.scrollHeight < entry.scroll + window.innerHeight;
-      if (((!target && entry.focus) || loading) && ++frames < 90) {
+      const settled = !entry.focus || (target && focused === target && ++stable >= 3);
+      if ((!settled || waitingForLayout) && performance.now() < deadline) {
         requestAnimationFrame(apply);
         return;
       }
       cancel();
-      (target || document.getElementById("commercial-content") ||
-        document.getElementById("collaboration-main"))?.focus({
-        preventScroll: true,
-      });
+      if (!target || focused !== target) {
+        (document.getElementById("commercial-content") ||
+          document.getElementById("collaboration-main"))?.focus({ preventScroll: true });
+      }
       if (window.scrollY !== entry.scroll) window.scrollTo(0, entry.scroll);
     };
     requestAnimationFrame(apply);

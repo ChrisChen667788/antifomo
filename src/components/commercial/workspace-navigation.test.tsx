@@ -215,3 +215,32 @@ it("does not silently filter out a directly opened notice", () => {
   for (const name of ["雷达","搜公告","协同","直达"]) fireEvent.click(screen.getByText(name));
   expect(screen.getByText("intelligence|||")).toBeVisible();
 });
+
+it("returns to a remounted queue item before the old scroll height is available", async () => {
+  const callbacks: FrameRequestCallback[] = [];
+  vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => callbacks.push(cb));
+  vi.spyOn(window, "scrollY", "get").mockReturnValue(600);
+  open();
+  const origin = screen.getByText("商机");
+  origin.focus();
+  fireEvent.click(origin);
+  screen.getByText("过滤").focus();
+  window.history.back();
+  await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("today||all"));
+  const tick = () => callbacks.splice(0).forEach((cb) => cb(performance.now()));
+  tick();
+  expect(origin).toHaveFocus();
+  const replacement = origin.cloneNode(true) as HTMLElement;
+  origin.replaceWith(replacement);
+  try {
+    tick();
+    expect(replacement).toHaveFocus();
+    const filter = screen.getByText("过滤");
+    fireEvent.keyDown(filter, { key: "Tab" });
+    filter.focus();
+    tick();
+    expect(filter).toHaveFocus();
+  } finally {
+    replacement.replaceWith(origin);
+  }
+});
