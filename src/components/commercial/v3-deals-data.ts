@@ -112,6 +112,7 @@ export type DecisionView = Access & {
     historical?: boolean;
     offset?: number;
     person?: string;
+    matter?: string;
   })[];
   trials: Trial[];
   users: { id: string; name: string; roles: string[]; self: boolean }[];

@@ -32,6 +32,7 @@ const receipt = {
   quote: "Hold",
   offset: 1,
   person: "signer",
+  matter: "m",
   withdrawn: false,
 };
 const room = { spans: [{ id: "s", text: "💡Hold" }] } as Room;
@@ -60,6 +61,9 @@ it.each([
   { withdrawn: true },
   { span_id: "other" },
   { person: "other" },
+  { person: undefined },
+  { matter: "other" },
+  { matter: undefined },
   { opinion: "yes" },
   { quote: "Bad" },
 ])("fails closed for %j", (patch) => {
@@ -135,3 +139,36 @@ it("separates an affirmative answer from an approved commitment and filters clos
   expect(screen.queryByText("Hold")).toBeNull();
   expect(screen.getByRole("status")).toHaveTextContent("0 / 1 actions");
 });
+
+it("keeps a completed action open for review when its receipt has no matching scope", () => {
+  for (const scope of [
+    { person: undefined },
+    { matter: undefined },
+    { matter: "different" },
+  ]) {
+    const incomplete = {
+      ...view,
+      tasks: [{ ...task, state: "done" }],
+      receipts: [{ ...receipt, opinion: "yes", ...scope }],
+    };
+    expect(agenda(incomplete, room, true)).toMatchObject([
+      { quote: undefined },
+    ]);
+    expect(answerChanges(incomplete, room)).toMatchObject([
+      { status: "recheck", quote: undefined },
+    ]);
+  }
+});
+
+it.each([{ matter: "  " }, { person: "" }])(
+  "rejects a blank scope even when both records agree on %j",
+  (blank) => {
+    expect(
+      verifiedQuote(
+        { ...task, ...blank },
+        { ...receipt, ...blank },
+        room.spans,
+      ),
+    ).toBeUndefined();
+  },
+);

@@ -20,7 +20,12 @@ export function verifiedQuote(
     !task.supported ||
     task.legacy ||
     receipt.item !== task.id ||
-    (receipt.person && receipt.person !== task.person) ||
+    typeof receipt.person !== "string" ||
+    !receipt.person.trim() ||
+    receipt.person !== task.person ||
+    typeof receipt.matter !== "string" ||
+    !receipt.matter.trim() ||
+    receipt.matter !== task.matter ||
     !receipt.span_id ||
     !receipt.quote ||
     !Number.isSafeInteger(receipt.offset) ||

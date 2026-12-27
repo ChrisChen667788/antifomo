@@ -57,6 +57,9 @@ export function DailyViews({
     diff?: ScopeDelta;
     failed?: boolean;
   }>();
+  // Invalidate the preview permanently on a scope change. An earlier fetch
+  // can finish after abort, and returning to the same filters reuses the basis.
+  if (target && target.basis !== basis) setTarget(undefined);
   const active = target?.basis === basis ? target : undefined;
   function cancel() {
     request.current?.abort();

@@ -1,5 +1,11 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { commercialRequest } from "@/lib/api/commercial";
 import { DailyQueue } from "./r22-daily";
 import { scopeDelta, decodeViews, viewKey } from "./daily-views";
@@ -215,3 +221,49 @@ it("uses Escape to cancel a pending reorder and ignores the late response", asyn
     "priority",
   );
 });
+
+it.each(["resolved", "failed", "pending"])(
+  "does not resurrect a %s preview when the user returns to a filter",
+  async (state) => {
+    const many = Array.from({ length: 13 }, (_, n) => ({
+      ...projects[0],
+      id: "secret-id" + n,
+    }));
+    sessionStorage.setItem(
+      key,
+      JSON.stringify([{ order: "deadline", category: 0, alert: "" }]),
+    );
+    let respond!: (data: unknown) => void;
+    req.mockResolvedValueOnce(page);
+    if (state === "pending") {
+      req.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            respond = resolve;
+          }),
+      );
+    } else if (state === "failed") {
+      req.mockRejectedValueOnce(new Error("offline"));
+    } else {
+      req.mockResolvedValueOnce(page);
+    }
+    req.mockResolvedValueOnce({ ...page, rows: [rows[0]] });
+    render(<DailyQueue {...props} projects={many} />);
+    fireEvent.click(await screen.findByText(/Personal views/));
+    click(/Use Earliest/);
+    await screen.findByText(
+      state === "resolved"
+        ? /Added 0 · Removed 0/
+        : state === "failed"
+          ? /Preview unavailable/
+          : /Checking view/,
+    );
+    click("Urgent");
+    expect(req.mock.calls[1][2]?.signal?.aborted).toBe(true);
+    click("All");
+    if (state === "pending") await act(async () => respond(page));
+    expect(screen.queryByRole("group", { name: "View preview" })).toBeNull();
+    click(/Use Earliest/);
+    expect(await screen.findByText(/Added 0 · Removed 2/)).toBeVisible();
+  },
+);
