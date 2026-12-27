@@ -1,0 +1,39 @@
+.wrap {
+  border: 1px solid var(--work-border);
+  background: var(--work-page);
+  border-radius: 10px;
+  padding: 4px 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wrap > button,
+.wrap label {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 550;
+}
+.wrap article {
+  padding: 12px 0;
+  display: grid;
+  gap: 5px;
+  border-top: 1px solid var(--work-border);
+}
+.wrap article > p:first-of-type,
+.wrap small {
+  color: var(--work-muted);
+  font-size: 0.875rem;
+}
+.wrap blockquote {
+  border-inline-start: 3px solid currentColor;
+  padding-inline: 10px;
+}
+.wrap label input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.wrap > div {
+  padding-block-end: 8px;
+}

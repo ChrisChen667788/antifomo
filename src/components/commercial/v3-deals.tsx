@@ -14,6 +14,7 @@ import {
   type DecisionView,
 } from "./v3-deals-data";
 import { CommercialIcon } from "./icons";
+import { MeetingBrief } from "./meeting-brief";
 import { IntroductionMap } from "./r37-decision";
 import css from "./v3-deals.module.css";
 
@@ -861,6 +862,7 @@ export function DecisionWorkbench(props: Props) {
       )}
       {area === "action" && (
         <>
+          <MeetingBrief key={v.fingerprint} room={room} view={v} english={english} />
           {!v.tasks.length && (
             <p>
               {t(
