@@ -6,6 +6,7 @@ import {
   useState,
   type FormEvent,
 } from "react";
+import { OrganizationLedger } from "./v5-org";
 import { CommercialIcon } from "./icons";
 import { CommercialApiError, commercialRequest } from "@/lib/api/commercial";
 import { useIdempotency } from "./use-commercial-action";
@@ -134,11 +135,14 @@ export function OrganizationPanel(props: Props) {
 }
 export function PeoplePanel(props: TeamPanelProps) {
   return (
-    <DirectoryView
-      key={props.token + props.opportunity.id}
-      {...props}
-      oid={props.opportunity.id}
-    />
+    <>
+      <DirectoryView
+        key={props.token + props.opportunity.id}
+        {...props}
+        oid={props.opportunity.id}
+      />
+      <OrganizationLedger key={props.token + props.opportunity.id + "-org"} {...props} />
+    </>
   );
 }
 

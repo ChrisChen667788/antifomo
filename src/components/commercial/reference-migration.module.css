@@ -1,0 +1,245 @@
+.panel {
+  margin-top: 1rem;
+  padding-inline: clamp(0.75rem, 2vw, 1.25rem);
+  border: 1px solid var(--work-border);
+  border-radius: 0.625rem;
+  background: var(--work-surface);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  color: var(--work-body);
+  container: migration / inline-size;
+}
+.panel > summary {
+  color: var(--work-text);
+  font-weight: 600;
+  cursor: pointer;
+  padding-block: 0.8rem;
+  min-height: 44px;
+}
+.panel[open] > summary {
+  border-block-end: 1px solid var(--work-border);
+}
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.875rem;
+  padding-block: 1rem;
+}
+.totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(5.5rem, 100%), 1fr));
+  gap: 0.5rem;
+  color: var(--work-muted);
+}
+.totals dd {
+  font-size: 1.25rem;
+  color: var(--work-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.toolbar,
+.actions,
+.actions label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.panel .toolbar button {
+  background: transparent;
+  color: var(--work-muted);
+  border: 1px solid transparent;
+}
+.panel .toolbar button[aria-pressed="true"] {
+  color: var(--work-accent);
+  border-color: currentColor;
+  background: var(--work-selected);
+  font-weight: 600;
+}
+.entries {
+  list-style: none;
+  padding: 0;
+  overflow: auto;
+  max-height: 17rem;
+  border: 1px solid var(--work-border);
+  border-radius: 0.5rem;
+}
+.entries li {
+  display: grid;
+  grid-template-columns: minmax(5rem, 1fr) minmax(0, 3fr) minmax(7rem, 1.75fr);
+  gap: 0.75rem;
+  align-items: baseline;
+  padding: 0.625rem 0.75rem;
+}
+.entries li + li {
+  border-top: 1px solid var(--work-border);
+}
+.entries li[data-state="check"] span:last-child {
+  color: var(--work-warning);
+  font-weight: 600;
+}
+.actions label {
+  flex-wrap: nowrap;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.panel .actions input[type="checkbox"] {
+  width: 1.075rem;
+  height: 1.075rem;
+  flex: none;
+  accent-color: var(--work-accent-fill);
+}
+.actions p,
+.checklist {
+  color: var(--work-muted);
+  font-size: 0.8125rem;
+}
+.checklist {
+  border-top: 1px solid var(--work-border);
+  padding-block-start: 0.875rem;
+}
+.checklist ol {
+  list-style: decimal;
+  padding-inline-start: 1.25rem;
+  margin-top: 0.375rem;
+}
+.panel :is(button, summary, input, ul):focus-visible {
+  outline: 2px solid var(--work-focus);
+  outline-offset: 2px;
+}
+@container migration (max-width:34rem) {
+  .entries li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+  .toolbar button,
+  .actions button,
+  .actions label {
+    min-height: 44px;
+  }
+}
+@media (pointer: coarse) {
+  .panel button,
+  .actions label {
+    min-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .panel .toolbar button[aria-pressed="true"] {
+    border: 2px solid Highlight;
+  }
+}
+.control {
+  display: grid;
+  gap: 0.6rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--work-border);
+}
+.control .actions strong {
+  margin-inline-end: auto;
+  color: var(--work-text);
+}
+.control [role="status"]:empty {
+  display: none;
+}
+.control button {
+  min-block-size: 44px;
+  white-space: normal;
+}
+.files,
+.reader {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+}
+.reader {
+  grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr);
+}
+.results,
+.extract {
+  max-height: 23rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  white-space: pre-wrap;
+}
+.results button {
+  display: grid;
+  text-align: start;
+  gap: 0.25rem;
+  width: 100%;
+  border: 1px solid transparent;
+  color: var(--work-body);
+  background: transparent;
+}
+.results button[aria-pressed="true"] {
+  background: var(--work-selected);
+  border-color: var(--work-accent);
+  color: var(--work-text);
+}
+.body input:not([type="checkbox"]) {
+  display: block;
+  min-height: 44px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0.4rem 0.6rem;
+  color: var(--work-text);
+  border-radius: 0.5rem;
+  border: 1px solid var(--work-border);
+  background: var(--work-surface);
+}
+.body input[type="number"] {
+  width: 7rem;
+}
+@container migration (max-width:40rem) {
+  .reader {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .results {
+    max-height: 11rem;
+  }
+}
+.panel .reader .results button {
+  display: grid;
+  justify-content: stretch;
+  text-align: start;
+  padding: 0.65rem 0.8rem;
+  line-height: 1.55;
+}
+.extract {
+  border-inline-start: 3px solid var(--work-accent);
+  padding: 0.65rem 0.9rem;
+  background: var(--work-selected);
+  border-radius: 0 0.5rem 0.5rem 0;
+  line-height: 1.9;
+}
+.extract mark {
+  color: var(--work-text);
+  background: color-mix(in srgb, var(--work-accent) 14%, transparent);
+  box-shadow: inset 0 -2px var(--work-accent);
+}
+.related {
+  max-height: 12.5rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.15rem;
+  color: var(--work-muted);
+  list-style: none;
+}
+.panel .related button {
+  padding-inline: 0.25rem;
+  min-height: 34px;
+  text-align: start;
+  background: transparent;
+  border: 0;
+  color: var(--work-accent);
+}
+.panel .related button[aria-current] {
+  color: var(--work-text);
+  font-weight: 600;
+}
+@media (pointer: coarse) {
+  .panel .related button {
+    min-height: 44px;
+  }
+}

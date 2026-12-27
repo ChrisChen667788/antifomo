@@ -95,3 +95,9 @@ class Shift(Command):
 Action = Annotated[
     Submit | Review | Decision | Transfer | Return | Open | Shift, Field(discriminator="action")
 ]
+
+
+class ClauseCheck(StrictModel):
+    expected_revision: int = Field(strict=True, ge=1)
+    signal_revision: UUID
+    mode: Literal["rules", "local"]

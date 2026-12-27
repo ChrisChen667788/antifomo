@@ -168,11 +168,11 @@ def valid(row, opp, s, auth):
     )
 
 
-def inspect(db, actor, opp, s, auth):
+def inspect(db, actor, opp, s, auth, *, as_of=None):
     rev, book = get(db, actor, opp, KIND, str(opp.id))
     who = str(actor.user_id)
     manager = "manager" in auth.roles
-    now = clock()
+    now = as_of or clock()
     items = []
     for row in reversed(book.get("attempts", [])):
         mine = row["author"] == who
@@ -471,13 +471,13 @@ def other_tasks(db, actor, opp, auth):
     return list(dict.fromkeys(defects)), list(dict.fromkeys(todo))
 
 
-def priority(db, actor, oid, sid):
+def priority(db, actor, oid, sid, *, as_of=None):
     opp, s, auth, basis = context(db, actor, oid)
     check(opp.space_id == sid, "space", 404)
-    now = clock()
+    now = as_of or clock()
     who = str(actor.user_id)
     focus_rev, personal = get(db, actor, opp, FOCUS, f"{oid}/{who}")
-    _, items = inspect(db, actor, opp, s, auth)
+    _, items = inspect(db, actor, opp, s, auth, as_of=now)
     flags = critical(opp, s, now)
     defects, other = other_tasks(db, actor, opp, auth)
     flags.extend(defects)
@@ -541,30 +541,28 @@ def priority(db, actor, oid, sid):
         if flags
         else 4
     )
-    tool = (
-        {
-            "sla": "fulfilment"
-            if any(c["overdue"] and c["state"] != "closed" for c in s["linked_cases"])
-            else "terms",
-            "lot_risk": "bidroom",
-            "lot_check": "bidroom",
-            "lot_decide": "bidroom",
-            "lot_fill": "bidroom",
-            "customer_source": "dealroom",
-            "single": "dealroom",
-            "customer_delay": "dealroom",
-            "customer_review": "dealroom",
-            "escalation": "fulfilment",
-            "renew": "fulfilment",
-            "overdue": "work",
-            "approve": "practice",
-            "rewrite": "practice",
-            "revisit": "practice",
-            "today": "work",
-        }.get(flags[0], "terms")
-        if flags
-        else "work"
-    )
+    routes = {
+        "sla": "fulfilment"
+        if any(c["overdue"] and c["state"] != "closed" for c in s["linked_cases"])
+        else "terms",
+        "lot_risk": "bidroom",
+        "lot_check": "bidroom",
+        "lot_decide": "bidroom",
+        "lot_fill": "bidroom",
+        "customer_source": "dealroom",
+        "single": "dealroom",
+        "customer_delay": "dealroom",
+        "customer_review": "dealroom",
+        "escalation": "fulfilment",
+        "renew": "fulfilment",
+        "overdue": "work",
+        "approve": "practice",
+        "rewrite": "practice",
+        "revisit": "practice",
+        "today": "work",
+    }
+    # The alert filter can point to a different workflow from the top risk.
+    alert_tools = {code: routes.get(code, "terms") for code in flags}
     personal_rows = [e for e in items if e["mine"]]
     check(basis == context(db, actor, oid)[3], "refresh")
     return {
@@ -575,7 +573,8 @@ def priority(db, actor, oid, sid):
         "flags": flags,
         "until": personal.get("until") if mode == "later" else None,
         "can_delay": not urgent and not any(attention.values()),
-        "tool": tool,
+        "tool": alert_tools[flags[0]] if flags else "work",
+        "alert_tools": alert_tools,
         "revision": focus_rev,
         "basis": basis,
         "deadline": business._utc(opp.deadline).isoformat() if opp.deadline else None,
@@ -594,7 +593,10 @@ def priority(db, actor, oid, sid):
 
 
 def priorities(db, actor, sid, cmd):
+    from app.services import commercial_worklist as worklist
+
     require_role(db, sid, actor, "reviewer")
+    pins = worklist._page_pins(db, actor, sid, set(cmd.projects))
     rows = []
     for oid in dict.fromkeys(cmd.projects):
         try:
@@ -602,6 +604,6 @@ def priorities(db, actor, sid, cmd):
         except HTTPException as exc:
             if exc.status_code not in (403, 404, 409, 410, 422):
                 raise
-    require_role(db, sid, actor, "reviewer")
+    worklist.verify_page(db, actor, sid, pins, rows)
     rows.sort(key=lambda r: (r["rank"], r["deadline"] or "z", r["id"]))
     return {"rows": rows, "server_time": clock().isoformat()}

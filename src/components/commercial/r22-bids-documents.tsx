@@ -1,6 +1,10 @@
 import { useState, useRef } from "react";
 import { AppIcon } from "@/components/ui/app-icon";
 import type { Coverage, DocumentPreview } from "./r22-bids-data";
+import { SearchGuide } from "./bid-review-citations";
+import { matchesTerms, searchTerms } from "./bid-review-evidence";
+import { sourceOf } from "./bid-review-data";
+import tools from "./bid-review-tools.module.css";
 import styles from "./r22-bids.module.css";
 
 export type Originals = { files: File[]; manifest: string };
@@ -190,6 +194,13 @@ export function OriginalInputs({
 }) {
   const t = (zh: string, eng: string) => (en ? eng : zh);
   const { files, manifest } = draft;
+  const names = expected(manifest);
+  const selected = files.map((f) => f.name);
+  const key = (name: string) => name.normalize("NFKC").toLowerCase();
+  const wanted = new Set(names.map(key)),
+    provided = new Set(selected.map(key));
+  const missing = names.filter((n) => !provided.has(key(n)));
+  const extra = selected.filter((n) => !wanted.has(key(n)));
   return (
     <section
       className={styles.documents}
@@ -272,6 +283,38 @@ export function OriginalInputs({
           ))}
         </ul>
       )}
+      {!preview &&
+        names.length > 0 &&
+        files.length > 0 &&
+        (missing.length > 0 ||
+          extra.length > 0 ||
+          duplicates(names) ||
+          duplicates(selected)) && (
+          <div className={tools.caution} aria-live="polite">
+            <strong>
+              {t(
+                "文件名预检，最终以原件预览为准",
+                "Filename check only. Verify the preview.",
+              )}
+            </strong>
+            {missing.length > 0 && (
+              <div>
+                {t("尚未选择", "Not selected")} · {missing.join("、")}
+              </div>
+            )}
+            {extra.length > 0 && (
+              <div>
+                {t("清单外文件", "Not on manifest")} · {extra.join("、")}
+              </div>
+            )}
+            {duplicates(names) && (
+              <div>{t("清单有重复文件名", "Duplicate manifest names")}</div>
+            )}
+            {duplicates(selected) && (
+              <div>{t("已选原件重名", "Duplicate selected filenames")}</div>
+            )}
+          </div>
+        )}
       <div className={styles.docBar}>
         <button
           type="button"
@@ -334,17 +377,13 @@ function PreviewRows({
   }
   const list = useRef<HTMLOListElement>(null);
   const hint = en ? "Find text, sheet or page" : "查找原文、工作表或页码";
-  const terms = query
-    .normalize("NFKC")
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean);
+  const terms = searchTerms(query);
+  const names = files
+    .map((f) => f.filename)
+    .sort((a, b) => b.length - a.length);
   const matches = rows.flatMap((row, index) => {
-    const text = (row.location + " " + row.text)
-      .normalize("NFKC")
-      .toLowerCase();
-    return (!file || row.location.startsWith(file + " · ")) &&
-      terms.every((term) => text.includes(term))
+    return (!file || sourceOf(row, names) === file) &&
+      matchesTerms(terms, row, index + 1)
       ? [{ ...row, index }]
       : [];
   });
@@ -377,7 +416,7 @@ function PreviewRows({
           <input
             ref={finder}
             aria-label={hint}
-            placeholder={hint}
+            placeholder={hint + (en ? " · #item" : " · #序号")}
             value={query}
             type="search"
             onChange={(e) => {
@@ -405,6 +444,7 @@ function PreviewRows({
           {matches.length} / {rows.length}
         </span>
       </div>
+      <SearchGuide en={en} preview />
       {(terms.length > 0 || !!file) && (
         <small>
           {en

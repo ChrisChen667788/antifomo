@@ -1,0 +1,64 @@
+{
+  "server": "postgres (PostgreSQL) 16.15",
+  "status": "passed",
+  "started": "2026-12-27T10:14:58.892783+00:00",
+  "pages": 600,
+  "restricted_lots": true,
+  "setup_revisions": 7,
+  "engine": "PostgreSQL",
+  "scope": "Synthetic PDF, isolated migrated database, two authenticated users, one serial TestClient writer, independent read-only connection",
+  "server_version": "16.15",
+  "fsync": "on",
+  "synchronous_commit": "on",
+  "full_page_writes": "on",
+  "verified_commits": 1200,
+  "elapsed_s": 817.211,
+  "size_bytes": 91339799,
+  "request": {
+    "p50_ms": 432.249,
+    "p95_ms": 1986.351,
+    "p99_ms": 4999.813,
+    "p100_ms": 8692.591,
+    "count": 1200,
+    "mean_ms": 672.075
+  },
+  "respond": {
+    "p50_ms": 426.995,
+    "p95_ms": 1818.707,
+    "p99_ms": 4135.97,
+    "p100_ms": 7498.676,
+    "count": 600,
+    "mean_ms": 660.633
+  },
+  "review": {
+    "p50_ms": 438.743,
+    "p95_ms": 2047.607,
+    "p99_ms": 5163.011,
+    "p100_ms": 8692.591,
+    "count": 600,
+    "mean_ms": 683.517
+  },
+  "failed_writes": 0,
+  "distinct_transaction_ids": 1200,
+  "revision_summary": [
+    1212,
+    1212,
+    1212,
+    378872225
+  ],
+  "integrity": "distinct xmin for every stored revision",
+  "checkpoints": [
+    599,
+    600,
+    599,
+    600
+  ],
+  "replay": "no extra revision",
+  "changed_input_same_key": 409,
+  "forged_checksum": 409,
+  "stale_checksum": 409,
+  "final_revision": 1212,
+  "finished": "2026-12-27T10:28:38.558204+00:00",
+  "cold_restore_s": 1.784,
+  "restored_approved": 600
+}

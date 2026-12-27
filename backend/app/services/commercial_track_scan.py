@@ -79,7 +79,9 @@ def previous_cursor(db, source, track_id):
         .order_by(CommercialRun.created_at.desc(), CommercialRun.id.desc())
         .limit(1)
     )
-    previous = db.scalar(query)
+    from app.services.commercial_v3_radar_rules import restore_boundary
+    boundary = restore_boundary(db, source.space_id, track_id, str(source.id))
+    previous = db.scalar(query.where(boundary) if boundary is not None else query)
     return granted_cursor(previous.output_payload["intelligence_fetch"].get("cursor"), source.config) if previous else None
 
 

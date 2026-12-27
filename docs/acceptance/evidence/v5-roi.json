@@ -1,0 +1,13 @@
+{
+  "automatic_rollout": false,
+  "cash_roi": null,
+  "currency": "SGD",
+  "incremental_cost_minor": 1800,
+  "modelled_roi_percent": "35.00",
+  "net_modelled_value_minor": 630,
+  "paired": 24,
+  "population": "synthetic",
+  "projects": 2,
+  "seconds_saved": 1080,
+  "time_value_minor": 2430
+}

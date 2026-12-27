@@ -1,0 +1,274 @@
+{
+  "manifest": "b90a7017dc67ff2774a9c4614e0a4e3485e4aaa0b9e532cf7dedd4745302adc7",
+  "synthetic": true,
+  "configuration": {
+    "runtime": "ollama",
+    "name": "qwen3.5:0.8b",
+    "digest": "de63045f29755d4721c09d54c9b45c2dadb644f4fd7d604d4cac90d96049971c",
+    "key": "9ad340e8bd53a656c4567d357520612bc4bf6f7e7cdd8d8d812b5dd164cdbb7e",
+    "params": {
+      "context": 4096,
+      "output": 384,
+      "temperature": 0,
+      "tools": [],
+      "schema": "clause-topics/1",
+      "prompt": "499e0f2537556a723bbf6f8116e6f04ac919ff644207c287f3ae11394a8f6c73",
+      "topics": "6bbe2cfcda9cc6a6b0e27d536f0294f63dc66e612b6da06730cb7487b71b336b",
+      "tokenizer": "utf8-upper-bound/1"
+    }
+  },
+  "identity": null,
+  "rules": {
+    "samples": 8,
+    "unavailable": 0,
+    "elapsed_ms": 2,
+    "missed": 0,
+    "false_positive": 1,
+    "hard_missed": 0,
+    "rows": [
+      {
+        "case": "S01",
+        "stage": "sales",
+        "actual": [
+          "payment"
+        ],
+        "expected": [
+          "payment"
+        ],
+        "error": "",
+        "missed": [],
+        "extra": [],
+        "critical": []
+      },
+      {
+        "case": "S02",
+        "stage": "sales",
+        "actual": [
+          "payment"
+        ],
+        "expected": [],
+        "error": "",
+        "missed": [],
+        "extra": [
+          "payment"
+        ],
+        "critical": []
+      },
+      {
+        "case": "P01",
+        "stage": "presales",
+        "actual": [
+          "scope"
+        ],
+        "expected": [
+          "scope"
+        ],
+        "error": "",
+        "missed": [],
+        "extra": [],
+        "critical": []
+      },
+      {
+        "case": "P02",
+        "stage": "presales",
+        "actual": [
+          "schedule"
+        ],
+        "expected": [
+          "schedule"
+        ],
+        "error": "",
+        "missed": [],
+        "extra": [],
+        "critical": []
+      },
+      {
+        "case": "D01",
+        "stage": "delivery",
+        "actual": [
+          "acceptance",
+          "payment"
+        ],
+        "expected": [
+          "acceptance",
+          "payment"
+        ],
+        "error": "",
+        "missed": [],
+        "extra": [],
+        "critical": []
+      },
+      {
+        "case": "D02",
+        "stage": "delivery",
+        "actual": [
+          "liability",
+          "schedule"
+        ],
+        "expected": [
+          "liability",
+          "schedule"
+        ],
+        "error": "",
+        "missed": [],
+        "extra": [],
+        "critical": []
+      },
+      {
+        "case": "H01",
+        "stage": "service",
+        "actual": [
+          "service"
+        ],
+        "expected": [
+          "service"
+        ],
+        "error": "",
+        "missed": [],
+        "extra": [],
+        "critical": []
+      },
+      {
+        "case": "H02",
+        "stage": "service",
+        "actual": [],
+        "expected": [],
+        "error": "",
+        "missed": [],
+        "extra": [],
+        "critical": []
+      }
+    ]
+  },
+  "ollama": {
+    "samples": 8,
+    "unavailable": 8,
+    "elapsed_ms": 46435,
+    "missed": 8,
+    "false_positive": 0,
+    "hard_missed": 7,
+    "rows": [
+      {
+        "case": "S01",
+        "stage": "sales",
+        "actual": [],
+        "expected": [
+          "payment"
+        ],
+        "error": "timeout",
+        "missed": [
+          "payment"
+        ],
+        "extra": [],
+        "critical": [
+          "payment"
+        ]
+      },
+      {
+        "case": "S02",
+        "stage": "sales",
+        "actual": [],
+        "expected": [],
+        "error": "timeout",
+        "missed": [],
+        "extra": [],
+        "critical": []
+      },
+      {
+        "case": "P01",
+        "stage": "presales",
+        "actual": [],
+        "expected": [
+          "scope"
+        ],
+        "error": "timeout",
+        "missed": [
+          "scope"
+        ],
+        "extra": [],
+        "critical": [
+          "scope"
+        ]
+      },
+      {
+        "case": "P02",
+        "stage": "presales",
+        "actual": [],
+        "expected": [
+          "schedule"
+        ],
+        "error": "timeout",
+        "missed": [
+          "schedule"
+        ],
+        "extra": [],
+        "critical": [
+          "schedule"
+        ]
+      },
+      {
+        "case": "D01",
+        "stage": "delivery",
+        "actual": [],
+        "expected": [
+          "acceptance",
+          "payment"
+        ],
+        "error": "timeout",
+        "missed": [
+          "acceptance",
+          "payment"
+        ],
+        "extra": [],
+        "critical": [
+          "acceptance",
+          "payment"
+        ]
+      },
+      {
+        "case": "D02",
+        "stage": "delivery",
+        "actual": [],
+        "expected": [
+          "liability",
+          "schedule"
+        ],
+        "error": "timeout",
+        "missed": [
+          "liability",
+          "schedule"
+        ],
+        "extra": [],
+        "critical": [
+          "liability"
+        ]
+      },
+      {
+        "case": "H01",
+        "stage": "service",
+        "actual": [],
+        "expected": [
+          "service"
+        ],
+        "error": "timeout",
+        "missed": [
+          "service"
+        ],
+        "extra": [],
+        "critical": [
+          "service"
+        ]
+      },
+      {
+        "case": "H02",
+        "stage": "service",
+        "actual": [],
+        "expected": [],
+        "error": "timeout",
+        "missed": [],
+        "extra": [],
+        "critical": []
+      }
+    ]
+  }
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { activeWait, pausedForCustomer, serviceState } from "./r22-service-wait";
 import { useState } from "react";
 import { commercialRequest } from "@/lib/api/commercial";
 import { projectPath } from "@/lib/api/commercial-project";
@@ -69,7 +70,11 @@ function ShiftDetail(props: CaseDetailProps) {
     if (result) setSources({ contracts: result.value[0].items, board: result.value[1] });
   }
   const pending = h.state !== "accepted";
-  const visit = prior ? local(prior.next_visit_at) : d.r7_followup?.due_on;
+  const wait = activeWait(d);
+  const clocks = row.clocks;
+  const previousVisit = prior?.next_visit_at;
+  const elapsed = previousVisit && clocks?.as_of && Date.parse(previousVisit) < Date.parse(clocks.as_of);
+  const visit = d.r7_followup?.status === "pending" ? d.r7_followup.due_on : undefined;
   const clock = d.contract_terms;
   return (
     <section className="space-y-2 rounded-md border p-3" aria-label="交接核对">
@@ -89,10 +94,27 @@ function ShiftDetail(props: CaseDetailProps) {
       {baseline.open_issues?.length ? (
         <p>冻结时未签收 · {baseline.open_issues.map((item) => item.title).join("、")}</p>
       ) : null}
-      <p>
-        当前等待 · {prior?.waiting_for ?? (d.state === "waiting" ? "客户反馈" : "请核对")} · 下次回访{" "}
-        {visit ?? "待安排"}
-      </p>
+      {pending && h.on_duty !== d.owner_id && (
+        <p>待接班 · {member(d.owner_id)}。正式接管前仍由 {member(h.on_duty)} 值守。</p>
+      )}
+      {d.state === "waiting" && (
+        <p>
+          当前等待 · {serviceState(d)} ·{" "}
+          {!clocks || clocks.pending_review || clocks.remaining_minutes == null
+            ? "计时待核"
+            : pausedForCustomer(d, clocks)
+              ? "处理已暂停"
+              : "按合同日历继续计时"}
+          {wait?.note && " · " + wait.note}
+        </p>
+      )}
+      {prior && <p>接班时登记的等待事项 · {prior.waiting_for}</p>}
+      {previousVisit && (
+        <p>接班约定回访 · {local(previousVisit)}{elapsed && " · 约定时间已过，请核实回访记录"}</p>
+      )}
+      {(visit || !previousVisit) && (
+        <p>下次回访 · {visit ?? "待安排"}{visit && row.next_visit_status === "overdue" && " · 回访逾期"}</p>
+      )}
       {prior && (
         <>
           <p>

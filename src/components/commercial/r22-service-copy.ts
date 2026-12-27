@@ -53,7 +53,7 @@ export const urgency = {
   check: ["计时待复核", "Check SLA"],
   late: ["已超时", "Overdue"],
   paused: ["获准暂停", "Paused"],
-  due: ["处理剩余不足 31 分钟", "30 min or less"],
+  due: ["处理余量不超过 30 分钟", "30 min or less"],
   working: ["计时中", "Running"],
 };
 export const changes = {
@@ -163,6 +163,8 @@ export const hints: Partial<Record<Action, string[]>> = {
 };
 export type History = {
   action: Action;
+  cycle?: number;
+  closure?: string;
   valid: boolean;
   by?: string;
   note: string;

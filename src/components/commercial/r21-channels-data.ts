@@ -64,6 +64,7 @@ export type Board = {
   signal_revision: string;
   referrals: Referral[];
   checked_at: string | null;
+  quota?: { reason: "running" | "limited"; owner: "self" | "other"; until: string } | null;
   uk: Process | null;
   events: {
     revision: number;

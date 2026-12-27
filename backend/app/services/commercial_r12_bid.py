@@ -574,6 +574,15 @@ def checked_state(ctx, data, now, *, won_handoff=False):
             fresh = False
         if not q.get("superseded") and not fresh:
             block("question", "需要采购方澄清 · " + q["question"], q["id"])
+    if data.get("collab"):
+        from app.services.commercial_response_collaboration import stops
+        for code in stops(data):
+            block("collaboration_" + code, {
+                "unresolved":"响应簿有未处理的异议",
+                "chain":"分工接力尚未完成或原文已修改",
+                "blind":"暗标卷含禁用信息",
+                "terms":"请先核对不一致的商业承诺",
+            }[code])
     uses = Counter(cid for s in data["sections"] for cid in s["criteria"])
     for c in checks:
         if c["ready"] and not uses[c["id"]]:
@@ -733,10 +742,25 @@ def current_revision(db, actor, oid, bid_id):
     return stored(db, actor, opp, bid_id)[0]
 
 
-def read(db, actor, oid, bid_id):
+def read(db, actor, oid, bid_id, *, check_references=True):
     opp = business._opportunity(db, actor, oid)
     ctx = load_sources(db, actor, opp, bid_id)
-    return present(ctx, *stored(db, actor, opp, bid_id))
+    from app.services.commercial_reference_control import current
+    result = present(ctx, *stored(db, actor, opp, bid_id))
+    if check_references and any(r["valid"] for r in result["receipts"]):
+        from app.services.commercial_reference_control import check_release
+        try:
+            check_release(db,actor,opp,bid_id)
+        except HTTPException as exc:
+            if exc.status_code not in (403,404,409):
+                raise
+            for item in result["receipts"]:
+                item["valid"]=False
+            result["reference_recheck_required"]=True
+    epoch, mode = current(db, opp.space_id, oid)
+    if epoch:
+        result.update(reference_mode=mode, reference_epoch=epoch)
+    return result
 
 
 def requires_restart(ctx, data):
@@ -1071,6 +1095,13 @@ def apply(ctx, old, cmd, who):
             data["sections"].append(row)
     elif kind == "remove_paragraph":
         row = by_id(data["sections"], cmd.target)
+        if str(cmd.target) in data.get("collab", {}).get("chains", {}) or any(
+            c["section"] == str(cmd.target) and not c["closed"]
+            for c in data.get("collab", {}).get("comments", [])
+        ):
+            fail("请先处理段落接力或批注")
+        if data.get("collab",{}).get("imports"):
+            data["collab"]["imports"] = {k:v for k,v in data["collab"]["imports"].items() if v["section"]!=row["id"]}
         data["sections"].remove(row)
         data["order_by"] = who
     elif kind == "order":
@@ -1082,6 +1113,11 @@ def apply(ctx, old, cmd, who):
         data["sections"] = [by_id(data["sections"], i) for i in order]
         data["order_by"] = who
     elif kind == "sign":
+        extra = data.get("collab", {})
+        if who in {entry["author"] for entry in extra.get("imports", {}).values()} or any(
+            who == step["actor"] for chain in extra.get("chains", {}).values() for step in chain["steps"][:3]
+        ):
+            fail("参与原稿撰写的人员不能签发",403)
         if state["blockers"] or state["sha256"] != cmd.expected_sha256:
             fail("请先处理截标前检查，核对当前正文指纹")
         if who in {s["author"] for s in data["sections"]} or who == data["order_by"]:
@@ -1126,6 +1162,17 @@ def act(db, actor, oid, bid_id, cmd):
     require_open_space(db, opp.space_id)
     opp = business._opportunity(db, actor, oid, role)
     ctx = load_sources(db, actor, opp, bid_id, lock=True)
+    from app.services.commercial_reference_control import guard
+    binding = guard(db, actor, opp, bid_id, cmd)
+
+    def save(_, old):
+        result = (new_edition if cmd.action == "restart" else apply)(
+            ctx, old, cmd, str(actor.user_id)
+        )
+        if binding:
+            result["last_bound_review"] = {**binding, "revision": cmd.expected_revision + 1}
+        return result
+
     records.write(
         db,
         actor,
@@ -1136,9 +1183,7 @@ def act(db, actor, oid, bid_id, cmd):
         command=cmd,
         expected=cmd.expected_revision,
         role=role,
-        create_data=lambda _, old: (new_edition if cmd.action == "restart" else apply)(
-            ctx, old, cmd, str(actor.user_id)
-        ),
+        create_data=save,
     )
     return read(db, actor, oid, bid_id)
 
@@ -1151,6 +1196,8 @@ def receipt_state(db, actor, oid, bid_id, rid, role):
     opp = business._opportunity(db, actor, oid, role)
     ctx = load_sources(db, actor, opp, bid_id)
     _, data = stored(db, actor, opp, bid_id)
+    from app.services.commercial_reference_control import check_release
+    check_release(db,actor,opp,bid_id)
     receipt = by_id(data["receipts"], rid)
     state = current_signed_state(ctx, data)
     return receipt, state, valid_receipt(data, state, receipt)

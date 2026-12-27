@@ -340,3 +340,111 @@ def test_22242_authorized_collection_through_actual_queue(team, monkeypatch):
     assert item["terms"] == ["知识库"] and not item["gap"], item
     file = item["timeline"][0]["files"][0]
     assert "2 行" in file["locator"] and "reader_ids" not in file and "url" not in file
+
+
+def test_submission_windows_cover_gaps_and_are_independent_of_reading_state():
+    for when, expected in (
+        ("04-02 10:00", "stopped"),
+        ("04-02 10:01", "h4"),
+        ("04-02 14:00", "h4"),
+        ("04-02 14:01", "h24"),
+        ("04-03 10:00", "h24"),
+        ("04-03 10:01", "h48"),
+        ("04-04 10:00", "h48"),
+        ("04-04 10:01", "later"),
+        ("04-03", "unknown"),
+    ):
+        item = signal(due="2028-" + when)
+        item["attachments"] = [{"url": "private"}]
+        row = build(item)[0]
+        assert row["submission"]["window"] == expected
+        if expected != "stopped":
+            assert row["queue"] == "附件待补"
+        assert not row["can_finish"]
+    assert build(signal("采购意向", due=None))[0]["submission"] == {"window": "watch"}
+
+
+def test_submission_compares_only_consecutive_corrections_in_the_right_lot():
+    first = signal("更正公告", suffix="b", date=2, due="2028-04-05 10:30")
+    last = signal("更正公告", suffix="c", date=3, due="2028-04-02 13:30")
+    rows = build(signal(), first, last, signal(lot="2", suffix="d"))
+    assert rows[0]["queue"] == "变更待核"
+    assert rows[0]["submission"] == {
+        "window": "h4",
+        "revision_id": "cv",
+        "previous": "2028-04-05T10:30:00+08:00",
+        "shift_minutes": -4140,
+    }
+    assert rows[1]["submission"] == {"window": "later", "revision_id": "dv"}
+    first["spans"] = first["spans"][:1]
+    timing = build(signal(), first, last)[0]["submission"]
+    assert timing["comparison_missing"] and "previous" not in timing
+    assert "shift_minutes" not in timing
+
+
+def test_submission_withdraws_old_clock_on_ambiguous_superseded_and_stopped_lots():
+    for amendment in (
+        signal("更正公告", date=1, suffix="b"),
+        signal("更正公告", date=2, suffix="b", due=None),
+        signal("更正公告", date=2, suffix="b", lot=None),
+    ):
+        row = build(signal(due="2028-04-02 11:00"), amendment)[0]
+        assert row["submission"] == {"window": "unknown"} and not row["deadline"]
+    stop = signal("终止公告", date=3, suffix="c")
+    assert build(signal(), stop)[0]["submission"] == {"window": "stopped"}
+
+
+def test_submission_http_clock_source_and_visibility(team):
+    req, _ = team
+    src, path = seed(team)
+    response = req("editor", "GET", path)
+    assert "no-store" in response.headers["cache-control"]
+    data = ok(response)
+    assert datetime.fromisoformat(data["as_of"]).utcoffset() == timedelta(hours=8)
+    corrected = next(r for r in data["items"] if r["queue"] == "变更待核")
+    assert corrected["submission"]["window"] == "h48"
+    assert corrected["submission"]["shift_minutes"] == -14 * 60
+    version = corrected["submission"]["revision_id"]
+    assert version == corrected["timeline"][-1]["revision_id"]
+    restrict(req, src)
+    after = ok(req("editor", "GET", path))
+    assert version not in str(after) and not after["items"]
+
+
+def test_shift_separates_beijing_calendar_day_from_reading_deadline():
+    def row(due):
+        return dict(
+            build(signal(due=due))[0],
+            ownership="none",
+            status="open",
+            due=(NOW + timedelta(minutes=30)).isoformat(),
+        )
+
+    today = row("2028-04-02 23:59")
+    tomorrow = row("2028-04-03 00:00")
+    assert queue._shift(today, NOW, truncated=False) == "claim"
+    assert queue._shift(tomorrow, NOW, truncated=False) == "later"
+    assert queue._shift({**today, "ownership": "other", "status": "claimed"}, NOW, truncated=False) == "follow"
+    assert queue._shift({**today, "status": "stale"}, NOW, truncated=False) == "recheck"
+    assert queue._shift(today, NOW, truncated=True) == "recheck"
+    assert queue._shift(row("2028-04-02 10:00"), NOW, truncated=True) == "stopped"
+
+
+def test_shift_unreviewed_correction_with_attachment_gap_requires_time_check():
+    correction = signal("更正公告", suffix="b", date=2, due="2028-04-02 18:00")
+    correction["attachments"] = [{"url": "private"}]
+    row = build(signal(), correction)[0]
+    assert row["queue"] == "附件待补" and row["submission"]["window"] == "h24"
+    row.update(status="open", ownership="none")
+    assert queue._shift(row, NOW, truncated=False) == "recheck"
+    assert queue._shift(build(signal(due="2028-04-02"))[0], NOW, truncated=False) == "recheck"
+
+
+def test_shift_http_uses_same_authorised_snapshot(team):
+    req, _ = team
+    _, path = seed(team)
+    data = ok(req("editor", "GET", path))
+    assert {r["shift"] for r in data["items"]} == {"stopped", "recheck", "later"}
+    assert all(
+        r["shift"] == "recheck" for r in data["items"] if r["queue"] == "变更待核"
+    )

@@ -18,12 +18,15 @@ def preview(db, actor, sid, tid, record, config, sources):
     rows = []
     for key, source in sources.items():
         job = CommercialRun
+        from app.services.commercial_v3_radar_rules import restore_boundary
+        boundary = restore_boundary(db, sid, tid, key)
         last = db.execute(select(
             job.id, job.input_payload["source_revision"].as_integer(),
             job.output_payload["intelligence_fetch"]["cursor"],
             job.output_payload["intelligence_fetch"]["review"], job.updated_at,
         ).where(
             job.workflow_key == "intelligence.source", job.space_id == sid,
+            boundary if boundary is not None else True,
             job.input_payload["track_id"].as_string() == str(tid),
             job.input_payload["source_id"].as_string() == key, job.status == "succeeded",
         ).order_by(job.created_at.desc(), job.id.desc()).limit(1)).first()

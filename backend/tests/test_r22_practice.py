@@ -292,3 +292,229 @@ def test_291_independence_respected_by_inbox(practice_desk):
     assert "release" not in queue(w)[0]["flags"]
     assert "release" not in queue(w, "legal")[0]["flags"]
     assert "release" in queue(w, "manager")[0]["flags"]
+
+
+def _ranked(w, ids, order="priority", who="admin", status=200, **kwargs):
+    path = "/api/commercial/spaces/" + w["ids"]["space"] + "/priorities"
+    response = w["request"](
+        who, "POST", path, {"candidates": ids, "order": order, **kwargs}
+    )
+    assert response.status_code == status, response.text
+    assert status != 200 or "no-store" in response.headers["cache-control"]
+    return response.json()
+
+
+def _roster(w, size):
+    from uuid import UUID
+
+    from app.models.commercial_business import CommercialAccount, CommercialOpportunity
+    from sqlalchemy.orm import Session
+
+    with Session(w["engine"]) as db:
+        first = db.get(CommercialOpportunity, UUID(w["opp"]["id"]))
+        ids = []
+        for n in range(size):
+            account = CommercialAccount(
+                space_id=first.space_id,
+                name=f"synthetic-{n}",
+                signal_ids=[str(first.signal_id)],
+                owner_id=first.owner_id,
+                idempotency_key=f"account-{n}",
+                request_digest="b" * 64,
+            )
+            db.add(account)
+            db.flush()
+            row = CommercialOpportunity(
+                space_id=first.space_id,
+                title=f"Test project {n}",
+                stage="lead",
+                account_id=account.id,
+                signal_id=first.signal_id,
+                owner_id=first.owner_id,
+                next_action="Call customer",
+                deadline=None,
+                idempotency_key=f"deal-{n}",
+                request_digest="a" * 64,
+            )
+            db.add(row)
+            db.flush()
+            ids.append(str(row.id))
+        db.commit()
+    return ids
+
+
+def test_ranked_priority_finds_late_page_risk_and_deadlines(practice_desk, monkeypatch):
+    from uuid import UUID
+
+    from app.models.commercial_business import CommercialOpportunity
+    from sqlalchemy.orm import Session
+
+    w = practice_desk
+    ids = _roster(w, 28)
+    ids.append(w["opp"]["id"])
+    now = practice.clock()
+    monkeypatch.setattr(practice, "clock", lambda: now)
+    with Session(w["engine"]) as db:
+        for key, hours in zip(ids[-5:-1], [-1, -2, 24, -3], strict=True):
+            row = db.get(CommercialOpportunity, UUID(key))
+            row.deadline = now + timedelta(hours=hours)
+            if hours == -3:
+                row.stage = "lost"
+        db.commit()
+    w["send"]("submit")
+    w["send"]("review", "legal", department="legal", decision="return")
+    calls = []
+    evaluate = practice.priority
+
+    def spy(db, actor, oid, sid, **kwargs):
+        calls.append(oid)
+        return evaluate(db, actor, oid, sid, **kwargs)
+
+    monkeypatch.setattr(practice, "priority", spy)
+    results = _ranked(w, ids + [ids[-1], str(uuid4())])
+    page = results["rows"]
+    assert [row["id"] for row in page[:4]] == [ids[-4], ids[-5], ids[-1], ids[-3]]
+    assert len(page) == len(calls) == 12
+    assert page[2]["flags"] == ["blocked"]
+    assert page[2]["alert_tools"] == {"blocked": "terms"}
+    assert not results["partial"] and results["more"]
+    seen = {row["id"] for row in page}
+    while results["more"]:
+        results = _ranked(w, [oid for oid in ids if oid not in seen])
+        assert results["rows"]
+        for row in results["rows"]:
+            assert row["id"] not in seen
+            seen.add(row["id"])
+    assert seen == set(ids)
+    due = _ranked(w, ids, order="due")
+    assert [r["id"] for r in due["rows"]] == [ids[-4], ids[-5], ids[-3]]
+    assert not due["more"]
+    assert not _ranked(w, ids, mine=True)["rows"]
+    assert _ranked(w, ids, order="deadline", mine=True, who="editor")["rows"][0][
+        "id"
+    ] == ids[-4]
+
+
+def test_ranked_rechecks_access_and_rejects_unbounded_inputs(practice_desk):
+    w = practice_desk
+    key = w["opp"]["id"]
+    _ranked(w, [], status=422)
+    _ranked(w, [key] * 769, status=422)
+    _ranked(w, [key], order="fake", status=422)
+    _ranked(w, [key], projects=[key], status=422)
+    _ranked(w, [key], mine="false", status=422)
+    assert _ranked(w, [key, key], who="editor")["rows"][0]["id"] == key
+    restrict(w["req"], w["src"])
+    blocked = _ranked(w, [key], who="editor")
+    assert blocked["rows"] == [] and not blocked["more"]
+    assert key not in str(blocked)
+
+
+def test_ranked_coaching_pin_and_personal_snooze_cross_pages(practice_desk):
+    w = practice_desk
+    ids = _roster(w, 13) + [w["opp"]["id"]]
+    send(w, "pin", expected_revision=0)
+    assert _ranked(w, ids)["rows"][0]["focus"] == "pin"
+    send(w, "later", expected_revision=1)
+    assert ids[-1] not in [row["id"] for row in _ranked(w, ids)["rows"]]
+    assert _ranked(w, [ids[-1]], who="manager")["rows"][0]["focus"] == "resume"
+    send(w, "attempt")
+    lead = _ranked(w, ids, who="manager")["rows"][0]
+    assert lead["flags"] == ["approve"] and lead["tool"] == "practice"
+
+
+def test_ranked_budget_reports_incomplete_when_unseen_risk_can_outrank(
+    practice_desk, monkeypatch
+):
+    from uuid import UUID
+
+    from app.services import commercial_worklist as queue_service
+    from sqlalchemy import event
+
+    # Use real projects so the final access check runs even when ranking is stubbed.
+    calls, costs = [], []
+    original_pins = queue_service._page_pins
+
+    def measure(db, actor, sid, keys):
+        statements = []
+        connection = db.connection()
+
+        def counted(conn, cursor, statement, parameters, context, multiple):
+            statements.append(statement)
+
+        event.listen(connection, "before_cursor_execute", counted)
+        try:
+            return original_pins(db, actor, sid, keys)
+        finally:
+            event.remove(connection, "before_cursor_execute", counted)
+            costs.append((len(keys), len(statements)))
+
+    monkeypatch.setattr(queue_service, "_page_pins", measure)
+    ids = sorted(_roster(practice_desk, 50))
+    reads = [(UUID(oid), 0, None, 1) for oid in ids[:25]]
+    monkeypatch.setattr(queue_service, "_shortlist", lambda *_: reads)
+
+    def evaluate(db, actor, oid, sid, **kwargs):
+        calls.append(oid)
+        return {"id": str(oid), "rank": 4, "deadline": None}
+
+    monkeypatch.setattr(practice, "priority", evaluate)
+    page = _ranked(practice_desk, ids)
+    assert len(calls) == 24 and len(page["rows"]) == 12
+    assert page["partial"] and page["more"]
+    # The fixture fits one directory and one source batch. A future optimisation
+    # can reduce query count, but must not regress into per-row reads.
+    assert [size for size, _ in costs] == [24, 12]
+    assert all(0 < count <= 8 for _, count in costs), costs
+    print("worklist permission checks (projects, SQL statements):", costs)
+
+
+def test_ranked_drift_is_a_conflict_not_a_mixed_page(practice_desk, monkeypatch):
+    from app.services import commercial_worklist as queue_service
+
+    w = practice_desk
+    shortlist = queue_service._shortlist
+    reads = []
+
+    def racing(*args):
+        result = shortlist(*args)
+        reads.append(1)
+        return result if len(reads) == 1 else []
+
+    monkeypatch.setattr(queue_service, "_shortlist", racing)
+    failed = _ranked(w, [w["opp"]["id"]], status=409)
+    assert "practice_refresh" in str(failed)
+    assert "rows" not in failed
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+@pytest.mark.parametrize("change", ["source", "project"])
+def test_queue_rechecks_earlier_row_when_access_changes_during_next(
+    practice_desk, monkeypatch, legacy, change
+):
+    """A second, authorised writer changes ACLs after the first project's last read."""
+    w = practice_desk
+    w["send"]("submit")
+    first = w["opp"]["id"]
+    ids = [first, *_roster(w, 1)]
+    original = practice.priority
+    checked = []
+
+    def race(db, actor, oid, sid, **kwargs):
+        if checked == [first]:
+            if change == "source":
+                restrict(w["req"], w["src"])
+            else:
+                w["grant"]("manager", "manager", "deny")
+        checked.append(str(oid))
+        return original(db, actor, oid, sid, **kwargs)
+
+    monkeypatch.setattr(practice, "priority", race)
+    who = "editor" if change == "source" else "manager"
+    cmd = {"projects": ids} if legacy else {"candidates": ids, "order": "priority"}
+    path = "/api/commercial/spaces/" + w["ids"]["space"] + "/priorities"
+    response = w["request"](who, "POST", path, cmd)
+    assert checked == ids
+    assert response.status_code == 409, response.text
+    assert "practice_refresh" in response.text
+    assert first not in response.text and "rows" not in response.json()

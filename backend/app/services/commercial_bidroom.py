@@ -10,7 +10,8 @@ from uuid import uuid4
 
 from fastapi import HTTPException
 
-from app.services import commercial_bidroom_fts as fts
+from app.core.config import get_settings
+from app.services import commercial_v3_radar_lease as quota
 from app.services import commercial_bid_documents as documents
 from app.services import commercial_bid_rules as rules
 from app.services import commercial_channels as channels
@@ -453,6 +454,7 @@ def read(db, actor, oid):
             "as_of": now.isoformat(),
             "roles": sorted(auth.roles),
             "market": linked.get("market"),
+            "reference_rehearsal": get_settings().commercial_reference_rehearsal,
             "spans": excerpts(window) if auth.roles & AUTHORS else [],
             "feed": current,
             "probe": probe,
@@ -678,7 +680,7 @@ def write(db, actor, oid, cmd):
                 ensure(not last or deadline(last["retry"]) <= clock(), "cooldown", 429)
         if not replay:
             db.rollback()
-            probe = fts.inspect(linked["uk"], clock())
+            probe = quota.probe(db, actor, linked["uk"], clock())
             probe.update(
                 against=linked["uk"]["fingerprint"],
                 at=clock().isoformat(),

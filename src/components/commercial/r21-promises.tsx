@@ -4,6 +4,13 @@ import { commercialRequest, CommercialApiError } from "@/lib/api/commercial";
 import { type TeamPanelProps, failureText } from "./r21-shared";
 import { useWorkspaceUnsaved } from "./workspace-navigation";
 import styles from "./r21-promises.module.css";
+import {
+  PromiseContinuity,
+  formatInstant,
+  type ReviewPlan,
+} from "./promise-continuity";
+import { RevisionReview, reviewImpact, type Policy } from "./revision-review";
+import { ClauseReader } from "./clause-reader";
 import { CommercialIcon } from "./icons";
 
 const fields = {
@@ -104,7 +111,11 @@ type Ticket = {
     due_at: string | null;
   };
 };
-type Board = {
+export type Board = {
+  review_plan?: ReviewPlan | null;
+  local_check_enabled?: boolean;
+  local_runner_migrated?: boolean;
+  review_fields?: Policy;
   revision: number;
   roles: string[];
   state: string;
@@ -172,6 +183,8 @@ function Workspace(p: TeamPanelProps) {
     [dirty, touch] = useState(false);
   const [hidden, hide] = useState(false);
   const lock = useRef(false);
+  const recheckWrite = useRef(false);
+  const [verifyNotice, notify] = useState(false);
   const request = useRef<{ text: string; key: string } | null>(null);
   const release = useWorkspaceUnsaved(dirty);
   function fail(e: unknown) {
@@ -179,10 +192,12 @@ function Workspace(p: TeamPanelProps) {
     const code = e instanceof CommercialApiError ? e.code : "";
     if (status === 401) onExpired();
     if (
+      status === 401 ||
       (status === 403 && !code.startsWith("promise_")) ||
       status === 404 ||
       code === "promise_role"
     ) {
+      request.current = null;
       show(undefined);
       touch(false);
       if (code === "source_access_denied") onForbidden("source");
@@ -201,6 +216,15 @@ function Workspace(p: TeamPanelProps) {
       controller?.abort();
       if (document.hidden) {
         hide(true);
+        // A successful write is not proof of current read access. Only an
+        // authenticated read after the write may reveal the next revision.
+        if (lock.current) {
+          ++seq.current;
+          recheckWrite.current = true;
+          show(undefined);
+          touch(false);
+          notify(true);
+        }
         return;
       }
       if (lock.current) return;
@@ -242,7 +266,8 @@ function Workspace(p: TeamPanelProps) {
     refresh((x) => x + 1);
   }
   async function submit(fields: Payload, contract = false) {
-    if (lock.current || !b) return;
+    if (lock.current || !b || hidden || document.hidden) return;
+    notify(false);
     const stamp = ++seq.current;
     lock.current = true;
     pending(true);
@@ -285,6 +310,10 @@ function Workspace(p: TeamPanelProps) {
     } finally {
       lock.current = false;
       pending(false);
+      if (recheckWrite.current) {
+        recheckWrite.current = false;
+        if (!document.hidden) refresh((v) => v + 1);
+      }
     }
   }
   return (
@@ -315,13 +344,21 @@ function Workspace(p: TeamPanelProps) {
                 : failureText(lang, error.status)}
         </p>
       )}
+      {verifyNotice && b && !hidden && !error && (
+        <p role="status">
+          {tr(
+            "已重新读取，重试前请核对最新办理记录。",
+            "Reloaded. Check the latest activity before retrying.",
+          )}
+        </p>
+      )}
       {!b && !error && (
         <p role="status">{tr("读取当前版本…", "Loading current revision…")}</p>
       )}
       {b && (
         <div hidden={hidden} onChange={() => touch(true)}>
           <BoardEditor
-            key={b.revision}
+            key={JSON.stringify([b.revision, b.signal.revision_id, b.roles])}
             {...{
               b,
               submit,
@@ -343,6 +380,22 @@ function Workspace(p: TeamPanelProps) {
               },
               en,
               user: p.userId,
+              reader:
+                hidden || busy ? null : (
+                  <ClauseReader
+                    key={[
+                      b.revision,
+                      b.signal.revision_id,
+                      b.state,
+                      b.roles.join(),
+                    ].join("/")}
+                    board={b}
+                    en={en}
+                    token={token}
+                    endpoint={path + "/promises/clause-check"}
+                    onAccessError={fail}
+                  />
+                ),
               canCreate: p.space.role === "editor" || p.space.role === "owner",
             }}
           />
@@ -354,6 +407,7 @@ function Workspace(p: TeamPanelProps) {
 
 type Props = {
   b: Board;
+  reader: React.ReactNode;
   submit: (fields: Payload, contract?: boolean) => Promise<void>;
   busy: boolean;
   en: boolean;
@@ -424,7 +478,16 @@ function Commitments({ b, en }: Pick<Props, "b" | "en">) {
   );
 }
 
-function BoardEditor({ b, submit, busy, en, user, canCreate, discard }: Props) {
+function BoardEditor({
+  b,
+  reader,
+  submit,
+  busy,
+  en,
+  user,
+  canCreate,
+  discard,
+}: Props) {
   const tr = translate(en),
     label = (key: string) => status(en, key);
   const is = (role: string) => b.roles.includes(role);
@@ -465,8 +528,7 @@ function BoardEditor({ b, submit, busy, en, user, canCreate, discard }: Props) {
   const service =
     is("service") && h?.status === "accepted" && b.stage === "won";
   const current = t?.owner_id === user;
-  const date = (s: string) =>
-    new Date(s).toISOString().replace("T", " ").slice(0, 16) + " UTC";
+  const date = (s: string) => formatInstant(s, en);
   const canAct = !!p && !editing;
   const actionArea = useRef<HTMLElement>(null);
   const jump = useRef<HTMLButtonElement>(null);
@@ -580,6 +642,7 @@ function BoardEditor({ b, submit, busy, en, user, canCreate, discard }: Props) {
         )}
         {p && (
           <>
+            <PromiseContinuity b={b} en={en} member={member} />
             <Commitments b={b} en={en} />
             <div className={styles.approvals}>
               <h3 tabIndex={-1} ref={reviewHeading}>
@@ -658,6 +721,7 @@ function BoardEditor({ b, submit, busy, en, user, canCreate, discard }: Props) {
         {p && (
           <>
             <blockquote tabIndex={0}>{p.quote}</blockquote>
+            {!editing && reader}
             <details ref={evidence}>
               <summary>
                 {tr(
@@ -738,7 +802,7 @@ function BoardEditor({ b, submit, busy, en, user, canCreate, discard }: Props) {
         )}
         {edit && editing && (
           <Proposal
-            {...{ b, submit, en, busy, options }}
+            {...{ b, submit, en, busy, options, user }}
             cancel={
               p
                 ? () => {
@@ -1052,15 +1116,16 @@ function Proposal({
   busy,
   submit,
   options,
+  user,
   cancel,
-}: Pick<Props, "b" | "en" | "busy" | "submit"> & {
+}: Pick<Props, "b" | "en" | "busy" | "submit" | "user"> & {
   options: React.ReactNode;
   cancel?: () => void;
 }) {
   const tr = translate(en),
     p = b.proposal,
     spans = b.signal.spans;
-  const selected = spans.find((s) => s.id === p?.span_id) ?? spans[0];
+  const selected = p ? spans.find((s) => s.id === p.span_id) : spans[0];
   const [span, setSpan] = useState(selected?.id ?? "");
   const [quote, setQuote] = useState(
     p?.span_id === selected?.id
@@ -1075,10 +1140,50 @@ function Proposal({
     !!current &&
     quote.trim().length >= 2 &&
     current.text.includes(quote.trim());
-  const expiry = p ? new Date(p.expiry).toISOString().slice(0, 16) : "";
+  const expiry =
+    p && Number.isFinite(Date.parse(p.expiry))
+      ? new Date(p.expiry).toISOString().slice(0, 16)
+      : "";
+  const form = useRef<HTMLFormElement>(null);
+  const [edits, setEdits] = useState<Record<string, string>>({});
+  const changed: string[] = [];
+  if (p) {
+    if (user !== p.author) changed.push("author");
+    if (b.reason === "evidence") changed.push("signal_revision");
+    if (b.reason === "project" && b.stage !== "lost")
+      changed.push("account_id");
+    if (p.span_id !== span) changed.push("span_id");
+    if (p.quote !== quote.trim()) changed.push("quote");
+    for (const [key, value] of Object.entries(edits)) {
+      const previous =
+        key === "contract"
+          ? valueOf(p.contract)
+          : key === "expiry"
+            ? expiry
+            : p[key as keyof Terms];
+      if (value.trim() !== previous) changed.push(key);
+    }
+  }
+  const orphan =
+    !!p?.contract &&
+    !b.contracts.some((c) => valueOf(c) === valueOf(p.contract));
+  const blocked =
+    !!p &&
+    ((orphan && edits.contract === undefined) ||
+      !!reviewImpact(b, changed).required ||
+      (b.review_fields && changed.length === 0));
+  function focus(key: string) {
+    const target =
+      key === "quote"
+        ? excerpt.current
+        : key === "span_id"
+          ? form.current?.querySelector("select")
+          : form.current?.elements.namedItem(key);
+    if (target instanceof HTMLElement) target.focus();
+  }
   function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!match) return;
+    if (!match || blocked) return;
     const fields = Object.fromEntries(new FormData(e.currentTarget));
     return submit({
       action: "submit",
@@ -1095,7 +1200,22 @@ function Proposal({
     });
   }
   return (
-    <form onSubmit={save} className={styles.proposal}>
+    <form
+      ref={form}
+      onSubmit={save}
+      className={styles.proposal}
+      onChange={(event) => {
+        const target = event.target;
+        if (
+          target instanceof HTMLInputElement ||
+          target instanceof HTMLTextAreaElement ||
+          target instanceof HTMLSelectElement
+        ) {
+          const { name, value } = target;
+          if (name) setEdits((old) => ({ ...old, [name]: value }));
+        }
+      }}
+    >
       <fieldset disabled={busy}>
         <legend>
           {tr("核对原文与非标条件", "Verify source and exception terms")}
@@ -1129,6 +1249,14 @@ function Proposal({
               );
             }}
           >
+            {!!p && !selected && (
+              <option value="" disabled>
+                {tr(
+                  "原段落已失效，请重新选择依据",
+                  "Original passage unavailable. Select a replacement.",
+                )}
+              </option>
+            )}
             {spans.map((s, i) => (
               <option key={s.id} value={s.id}>
                 {i + 1} · {s.text.slice(0, 75)}
@@ -1227,6 +1355,14 @@ function Proposal({
           <label>
             {tr("服务合同版本", "Service contract revision")}
             <select name="contract" defaultValue={valueOf(p?.contract ?? null)}>
+              {orphan && (
+                <option disabled value={valueOf(p?.contract ?? null)}>
+                  {tr(
+                    "旧版本不可用，请重新选择",
+                    "Previous revision unavailable. Choose again.",
+                  )}
+                </option>
+              )}
               <option value="">
                 {tr(
                   "签发范围不含合同",
@@ -1237,8 +1373,27 @@ function Proposal({
             </select>
           </label>
         </div>
+        {orphan && edits.contract === undefined && (
+          <p role="alert">
+            {tr(
+              "合同版本已不可用，请明确选择新版或不含合同。",
+              "Select a current revision or explicitly exclude the contract.",
+            )}
+          </p>
+        )}
+        <RevisionReview
+          b={b}
+          en={en}
+          changes={changed}
+          label={(key) => status(en, key)}
+          focus={focus}
+        />
         <div className={styles.actions}>
-          <button className="primary" type="submit" disabled={!match}>
+          <button
+            className="primary"
+            type="submit"
+            disabled={!match || blocked}
+          >
             {tr("提交会签", "Submit for review")}
           </button>
           <button

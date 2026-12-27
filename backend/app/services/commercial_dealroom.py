@@ -18,6 +18,7 @@ from app.services import commercial_intelligence as intel
 from app.services import commercial_playbook as tasks
 from app.services import commercial_promises as promises
 from app.services import commercial_r7_sales as sales
+from app.services import commercial_v3_deals as decisions
 from app.services import commercial_work_record as records
 from app.services.commercial_list_scope import project_list
 from app.services.commercial_runtime import digest
@@ -27,7 +28,9 @@ Seat = Literal["sponsor", "economic", "technical", "security", "procurement", "l
 SEATS = ("sponsor", "economic", "technical", "security", "procurement", "legal")
 Text = Annotated[str, Field(min_length=2, max_length=300)]
 Metric = Annotated[int, Field(ge=0, le=10**9, strict=True)]
-Reason = Literal["budget", "timing", "value", "fit", "sponsor", "competition", "terms", "other"]
+Reason = Literal[
+    "budget", "timing", "value", "fit", "sponsor", "competition", "terms", "other"
+]
 
 
 class Base(StrictModel):
@@ -40,6 +43,11 @@ class Base(StrictModel):
 
 class Evidence(Base):
     span_id: UUID
+
+
+class Decision(Evidence):
+    action: Literal["decision"]
+    change: decisions.Change
 
 
 class Contact(Evidence):
@@ -109,7 +117,17 @@ class Rebase(Base):
 
 
 Command = Annotated[
-    Contact | Target | Plan | Receipt | Reschedule | Compare | Review | Forecast | Outcome | Rebase,
+    Decision
+    | Contact
+    | Target
+    | Plan
+    | Receipt
+    | Reschedule
+    | Compare
+    | Review
+    | Forecast
+    | Outcome
+    | Rebase,
     Field(discriminator="action"),
 ]
 
@@ -128,7 +146,9 @@ def stamp(when):
 
 
 def load(db, actor, opp):
-    entries = records.documents(db, actor, opp.space_id, KIND, opp.id, object_key=str(opp.id))
+    entries = records.documents(
+        db, actor, opp.space_id, KIND, opp.id, object_key=str(opp.id)
+    )
     return entries[0] if entries else {"revision": 0, "data": {}}
 
 
@@ -155,7 +175,10 @@ def patterns(db, actor, opp):
     counts = Counter()
     rows = db.scalars(
         select(WorkRecord.opportunity_id)
-        .join(Rev, (Rev.record_id == WorkRecord.id) & (Rev.revision == WorkRecord.revision))
+        .join(
+            Rev,
+            (Rev.record_id == WorkRecord.id) & (Rev.revision == WorkRecord.revision),
+        )
         .where(
             WorkRecord.space_id == opp.space_id,
             WorkRecord.kind == KIND,
@@ -179,7 +202,9 @@ def patterns(db, actor, opp):
                 window.watch(row["id"], row["revision"])
                 result = row["data"].get("outcome")
                 signal = intel.get_signal(db, actor, other.signal_id)["revision_id"]
-                if not accepted(result, auth) or result["basis"] != outcome_basis(other, signal):
+                if not accepted(result, auth) or result["basis"] != outcome_basis(
+                    other, signal
+                ):
                     continue
                 fresh = promises.Authority(db, actor, other)
                 if fresh.roles != auth.roles or not accepted(result, fresh):
@@ -189,7 +214,10 @@ def patterns(db, actor, opp):
         except HTTPException as exc:
             if exc.status_code not in (403, 404, 409, 410, 422):
                 raise
-    return [{"stage": stage, "reason": reason, "count": n} for (stage, reason), n in sorted(counts.items())]
+    return [
+        {"stage": stage, "reason": reason, "count": n}
+        for (stage, reason), n in sorted(counts.items())
+    ]
 
 
 def trace(seats, key, auth):
@@ -207,7 +235,9 @@ def trace(seats, key, auth):
 
 def receipt_basis(data, step, paths):
     customer = [data["seats"][k] for k in paths[step["seat"]]]
-    parent = next((s.get("receipt") for s in data["steps"] if s["id"] == step["depends"]), None)
+    parent = next(
+        (s.get("receipt") for s in data["steps"] if s["id"] == step["depends"]), None
+    )
     return digest([customer, parent])
 
 
@@ -237,7 +267,8 @@ def confidence(data, auth, summary, at, stage):
         ):
             state = "waiting"
         elif receipt and (
-            not signed(receipt, auth) or receipt["basis"] != receipt_basis(data, step, paths)
+            not signed(receipt, auth)
+            or receipt["basis"] != receipt_basis(data, step, paths)
         ):
             state = "recheck"
         elif receipt:
@@ -247,10 +278,14 @@ def confidence(data, auth, summary, at, stage):
         else:
             state = "open"
         states[step["id"]] = state
-    if not steps or any(s in ("late", "block", "waiting", "recheck") for s in states.values()):
+    if not steps or any(
+        s in ("late", "block", "waiting", "recheck") for s in states.values()
+    ):
         blockers.append("plan")
     trial = data.get("trial")
-    if trial and (not accepted(trial, auth) or trial["basis"] != digest(data.get("target"))):
+    if trial and (
+        not accepted(trial, auth) or trial["basis"] != digest(data.get("target"))
+    ):
         blockers.append("trial")
     elif trial and not trial["met"]:
         blockers.append("shortfall")
@@ -262,10 +297,17 @@ def confidence(data, auth, summary, at, stage):
 
 
 def frozen_basis(data, summary, opp):
-    return digest(
-        [data.get(key) for key in ("seats", "target", "steps", "trial")]
-        + [summary["revision"], summary["usable"], opp.revision]
-    )
+    basis = [data.get(key) for key in ("seats", "target", "steps", "trial")] + [
+        summary["revision"],
+        summary["usable"],
+        opp.revision,
+    ]
+    evidence = [
+        r for r in data.get("decisions", []) if r["kind"] not in ("transfer", "ack")
+    ]
+    if evidence:
+        basis.append(evidence)
+    return digest(basis)
 
 
 def permits(category, blockers):
@@ -276,13 +318,18 @@ def permits(category, blockers):
     return not blockers
 
 
-def active(row, data, summary, opp, auth, blockers, at):
+def active(row, data, summary, opp, auth, blockers, at, projection):
     return (
         signed(row, auth)
         and opp.stage not in ("won", "lost")
         and row["basis"] == frozen_basis(data, summary, opp)
         and datetime.fromisoformat(row["closes"]) > at
         and permits(row["category"], blockers)
+        and (
+            row["category"] != "commit"
+            or not data.get("decisions")
+            or row.get("snapshot") == projection["snapshot"]
+        )
     )
 
 
@@ -297,7 +344,8 @@ def write(db, actor, oid, cmd):
         auth = promises.Authority(db, actor, opp)
         signal = summary["signal"]
         check(
-            str(cmd.source_revision) == signal["revision_id"] and cmd.opportunity_revision == opp.revision,
+            str(cmd.source_revision) == signal["revision_id"]
+            and cmd.opportunity_revision == opp.revision,
             "version",
         )
         binding = digest([str(opp.account_id), signal["id"], signal["revision_id"]])
@@ -309,25 +357,49 @@ def write(db, actor, oid, cmd):
             else {"binding": binding, "seats": {}, "steps": [], "history": []}
         )
         closed = opp.stage in ("won", "lost")
-        check(cmd.action == "rebase" or closed == (cmd.action in ("outcome", "check_outcome")), "stage")
+        check(
+            cmd.action == "rebase"
+            or closed == (cmd.action in ("outcome", "check_outcome")),
+            "stage",
+        )
         at = now()
 
         def mark(*jobs):
             job = next((j for j in jobs if j in auth.roles), None)
             check(job, "role", 403)
-            return {"by": who, "job": job, "pin": auth.pin(who, job), "at": stamp(at), "note": cmd.note}
+            return {
+                "by": who,
+                "job": job,
+                "pin": auth.pin(who, job),
+                "at": stamp(at),
+                "note": cmd.note,
+            }
 
         base = mark("sales", "sa", "manager")
         if isinstance(cmd, Evidence):
-            check(any(str(span["id"]) == str(cmd.span_id) for span in signal["spans"]), "evidence", 422)
+            check(
+                any(str(span["id"]) == str(cmd.span_id) for span in signal["spans"]),
+                "evidence",
+                422,
+            )
             base.update(span_id=str(cmd.span_id))
         seats, steps = data["seats"], data["steps"]
         paths, states, blockers = confidence(data, auth, summary, at, opp.stage)
-        if isinstance(cmd, Rebase):
+        projection = decisions.project(data, auth, at, states, who)
+        if projection["blockers"]:
+            blockers.append("decision")
+        if isinstance(cmd, Decision):
+            decisions.update(data, auth, at, states, base, signal, cmd.change)
+        elif isinstance(cmd, Rebase):
             data["reset"] = mark("manager")
         elif isinstance(cmd, Contact):
             check(not cmd.via or paths[cmd.via], "unreachable", 422)
-            seats[cmd.seat] = {**base, "alias": cmd.alias, "via": cmd.via, "stance": cmd.stance}
+            seats[cmd.seat] = {
+                **base,
+                "alias": cmd.alias,
+                "via": cmd.via,
+                "stance": cmd.stance,
+            }
             # Validate cycles even if the new stance is veto.
             prev = cmd.via
             while prev:
@@ -349,7 +421,11 @@ def write(db, actor, oid, cmd):
             parent = next((s for s in steps if s["id"] == str(cmd.depends)), None)
             check(
                 cmd.due > at
-                and (not cmd.depends or parent and datetime.fromisoformat(parent["due"]) < cmd.due),
+                and (
+                    not cmd.depends
+                    or parent
+                    and datetime.fromisoformat(parent["due"]) < cmd.due
+                ),
                 "due",
                 422,
             )
@@ -367,12 +443,20 @@ def write(db, actor, oid, cmd):
         elif isinstance(cmd, (Receipt, Reschedule)):
             item = next((s for s in steps if s["id"] == str(cmd.item)), None)
             check(item and states[item["id"]] != "done", "item")
-            check((item["by"] == who and signed(item, auth)) or "manager" in auth.roles, "owner", 403)
+            check(
+                (item["by"] == who and signed(item, auth)) or "manager" in auth.roles,
+                "owner",
+                403,
+            )
             if isinstance(cmd, Receipt):
                 check(states[item["id"]] != "waiting", "dependency")
                 if item["by"] != who:
                     base.update(mark("manager"))
-                item["receipt"] = {**base, "action": cmd.action, "basis": receipt_basis(data, item, paths)}
+                item["receipt"] = {
+                    **base,
+                    "action": cmd.action,
+                    "basis": receipt_basis(data, item, paths),
+                }
             else:
                 check(
                     cmd.due > at
@@ -389,7 +473,9 @@ def write(db, actor, oid, cmd):
                         check(cmd.due > due, "move_parent", 422)
                 if item["by"] != who or not signed(item, auth):
                     base = mark("manager")
-                item["moves"].append({**base, "previous": item["due"], "reason": cmd.reason})
+                item["moves"].append(
+                    {**base, "previous": item["due"], "reason": cmd.reason}
+                )
                 item["due"] = stamp(cmd.due)
                 if not signed(item, auth):
                     item.update({k: base[k] for k in ("by", "job", "pin")})
@@ -414,7 +500,8 @@ def write(db, actor, oid, cmd):
         elif isinstance(cmd, Forecast):
             check("sales" in auth.roles, "sales", 403)
             check(
-                summary["revision"] == cmd.promise_revision and permits(cmd.category, blockers),
+                summary["revision"] == cmd.promise_revision
+                and permits(cmd.category, blockers),
                 "confidence",
             )
             check(
@@ -422,7 +509,8 @@ def write(db, actor, oid, cmd):
                 and (
                     cmd.category == "pipeline"
                     or all(
-                        states[s["id"]] == "done" or datetime.fromisoformat(s["due"]) <= cmd.closes
+                        states[s["id"]] == "done"
+                        or datetime.fromisoformat(s["due"]) <= cmd.closes
                         for s in steps
                     )
                 ),
@@ -430,7 +518,11 @@ def write(db, actor, oid, cmd):
                 422,
             )
             if cmd.category == "commit":
-                check(cmd.closes <= datetime.fromisoformat(summary["proposal"]["expiry"]), "expiry", 422)
+                check(
+                    cmd.closes <= datetime.fromisoformat(summary["proposal"]["expiry"]),
+                    "expiry",
+                    422,
+                )
             prior = data.get("forecast")
             if prior:
                 data["history"] = (
@@ -441,7 +533,8 @@ def write(db, actor, oid, cmd):
                             "closes": prior["closes"],
                             "at": prior["at"],
                             "decision": prior.get("review", {}).get("decision"),
-                            "slipped": cmd.closes > datetime.fromisoformat(prior["closes"]),
+                            "slipped": cmd.closes
+                            > datetime.fromisoformat(prior["closes"]),
                         }
                     ]
                 )[-20:]
@@ -450,6 +543,7 @@ def write(db, actor, oid, cmd):
                 "category": cmd.category,
                 "closes": stamp(cmd.closes),
                 "basis": frozen_basis(data, summary, opp),
+                "snapshot": projection["snapshot"],
             }
         elif isinstance(cmd, Outcome):
             check("sales" in auth.roles, "sales", 403)
@@ -467,14 +561,24 @@ def write(db, actor, oid, cmd):
             check(signed(item, auth) and "review" not in item, "superseded")
             if name == "trial":
                 check(
-                    signed(data.get("target"), auth) and item["basis"] == digest(data["target"]), "metric"
+                    signed(data.get("target"), auth)
+                    and item["basis"] == digest(data["target"]),
+                    "metric",
                 )
                 item["review"] = {**mark("sa", "manager"), "decision": cmd.decision}
             else:
                 if name == "forecast":
-                    check(active(item, data, summary, opp, auth, blockers, at), "projection")
+                    check(
+                        active(
+                            item, data, summary, opp, auth, blockers, at, projection
+                        ),
+                        "projection",
+                    )
                 else:
-                    check(item["basis"] == outcome_basis(opp, signal["revision_id"]), "outcome")
+                    check(
+                        item["basis"] == outcome_basis(opp, signal["revision_id"]),
+                        "outcome",
+                    )
                 item["review"] = {**mark("manager"), "decision": cmd.decision}
         return data
 
@@ -492,7 +596,7 @@ def write(db, actor, oid, cmd):
     return read(db, actor, oid)
 
 
-def read(db, actor, oid):
+def read(db, actor, oid, excluded=None):
     with project_list(db, actor, oid) as window:
         opp = window.opp
         auth = promises.Authority(db, actor, opp)
@@ -507,18 +611,45 @@ def read(db, actor, oid):
         original = row["data"]
         changed = bool(
             original
-            and original["binding"] != digest([str(opp.account_id), signal["id"], signal["revision_id"]])
+            and original["binding"]
+            != digest([str(opp.account_id), signal["id"], signal["revision_id"]])
         )
         data = {} if changed else original
         paths, states, blockers = confidence(data, auth, summary, at, opp.stage)
         closed = opp.stage in ("won", "lost")
+
+        projection = decisions.project(data, auth, at, states, who)
+        if projection["blockers"]:
+            blockers.append("decision")
+        if excluded:
+            check(any(r["id"] == excluded for r in projection["people"]), "person", 422)
+            routes, limited = decisions.route_summary(
+                projection["people"], projection["links"], excluded
+            )
+            projection["simulation"] = {
+                "routes": routes,
+                "limited": limited,
+                "excluded": excluded,
+            }
 
         def clean(entry):
             if isinstance(entry, list):
                 return [clean(m) for m in entry]
             if isinstance(entry, dict):
                 filtered = {
-                    k: clean(v) for k, v in entry.items() if k not in ("binding", "pin", "basis", "by")
+                    k: clean(v)
+                    for k, v in entry.items()
+                    if k
+                    not in (
+                        "binding",
+                        "pin",
+                        "basis",
+                        "by",
+                        "snapshot",
+                        "assignment",
+                        "parents",
+                        "decisions",
+                    )
                 }
                 if "by" in entry:
                     filtered.update(
@@ -533,8 +664,17 @@ def read(db, actor, oid):
         steps = result.get("steps", [])
         for item in steps:
             item["state"] = states[item["id"]]
-            item["can_move"] = (item["mine"] and item["valid"]) or "manager" in auth.roles
-        weights = {"block": 0, "late": 1, "open": 2, "recheck": 1, "waiting": 3, "done": 4}
+            item["can_move"] = (
+                item["mine"] and item["valid"]
+            ) or "manager" in auth.roles
+        weights = {
+            "block": 0,
+            "late": 1,
+            "open": 2,
+            "recheck": 1,
+            "waiting": 3,
+            "done": 4,
+        }
         steps.sort(key=lambda s: (weights[s["state"]], s["due"]))
         plan_open = next((s for s in steps if s["state"] != "done"), None)
         for name in ("trial", "forecast", "outcome"):
@@ -542,7 +682,9 @@ def read(db, actor, oid):
             if not entry:
                 continue
             if name == "forecast":
-                current = active(entry, data, summary, opp, auth, blockers, at)
+                current = active(
+                    entry, data, summary, opp, auth, blockers, at, projection
+                )
             elif name == "trial":
                 current = (
                     signed(data.get("target"), auth)
@@ -557,7 +699,9 @@ def read(db, actor, oid):
                 )
             review = entry.get("review")
             current = bool(current and (not review or signed(review, auth)))
-            role_ok = "manager" in auth.roles or (name == "trial" and "sa" in auth.roles)
+            role_ok = "manager" in auth.roles or (
+                name == "trial" and "sa" in auth.roles
+            )
             result[name].update(
                 current=current,
                 accepted=bool(current and accepted(entry, auth)),
@@ -592,6 +736,7 @@ def read(db, actor, oid):
             "expiry": summary["proposal"]["expiry"] if summary["usable"] else None,
             "changed": changed,
             "ledger": result,
+            "decision": clean(projection) if not changed and not closed else None,
             "paths": paths,
             "blockers": blockers,
             "categories": [

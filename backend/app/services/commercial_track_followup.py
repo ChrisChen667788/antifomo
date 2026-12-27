@@ -80,6 +80,43 @@ NON_PURCHASE = re.compile(
 )
 
 
+def _submission(chain, label, due, now):
+    """Independent of the reading assignment. Never revive a superseded deadline."""
+    if label == "停办核对":
+        return {"window": "stopped"}
+    if label == "意向观察":
+        return {"window": "watch"}
+    if not due or due <= now:
+        return {"window": "unknown"}
+
+    notices = [
+        entry for entry, _ in chain if entry["stage"] in {"invitation", "correction"}
+    ]
+    if not notices or notices[-1]["due"] != due:
+        return {"window": "unknown"}
+    latest = notices[-1]
+    minutes_left = (due - now).total_seconds() / 60
+    window = next(
+        (f"h{hours}" for hours in (4, 24, 48) if minutes_left <= hours * 60),
+        "later",
+    )
+    timing = {
+        "window": window,
+        "revision_id": latest["signal"]["revision_id"],
+    }
+    if latest["stage"] == "correction":
+        previous = notices[-2]["due"] if len(notices) > 1 else None
+        if previous:
+            timing.update(
+                previous=previous.isoformat(),
+                shift_minutes=int((due - previous).total_seconds() / 60),
+            )
+        else:
+            # A missing preceding time is not evidence of a postponement.
+            timing["comparison_missing"] = True
+    return timing
+
+
 def build(signals, attachments, now):
     entries = []
     for signal in signals:
@@ -138,6 +175,7 @@ def build(signals, attachments, now):
                 "queue": label,
                 "next_step": step,
                 "deadline": due.isoformat() if due else None,
+                "submission": _submission(chain, label, due, now),
                 "gap": gap,
                 "terms": terms,
                 "can_finish": not gap
@@ -165,6 +203,36 @@ def _state(row, previous, actor, now):
     return row
 
 
+def _shift(row, now, *, truncated):
+    """One handoff bucket per authorised lot, based on submission, never reading due."""
+    timing = row["submission"]
+    if timing["window"] == "stopped":
+        return "stopped"
+    if truncated:
+        return "recheck"
+    if timing["window"] == "watch":
+        return "later"
+    if timing["window"] == "unknown" or not row["deadline"]:
+        return "recheck"
+    if (
+        row["status"] == "stale"
+        or timing.get("comparison_missing")
+        or (
+            row["status"] != "verified"
+            and ("shift_minutes" in timing or row["queue"] == "变更待核")
+        )
+    ):
+        return "recheck"
+    submission = datetime.fromisoformat(row["deadline"]).astimezone(BEIJING)
+    if submission <= now:
+        return "recheck"
+    if submission.date() != now.astimezone(BEIJING).date():
+        return "later"
+    if row["ownership"] != "none":
+        return "follow"
+    return "claim" if row["status"] == "open" else "recheck"
+
+
 def review(db, actor, space_id):
     now = datetime.now(BEIJING)
     signals = intel.list_signals(
@@ -182,6 +250,7 @@ def review(db, actor, space_id):
             row["can_finish"] = False
             row["basis"] = digest(["truncated", row["basis"]])
         _state(row, prior.get(row["ref"], {}), actor, now)
+        row["shift"] = _shift(row, now, truncated=len(signals) > CAP)
     rows.sort(
         key=lambda r: (
             r["status"] == "verified",
@@ -195,6 +264,7 @@ def review(db, actor, space_id):
     return {
         "items": rows,
         "count": min(len(signals), CAP),
+        "as_of": now.isoformat(),
         "truncated": len(signals) > CAP,
     }
 

@@ -11,6 +11,8 @@ from sqlalchemy.orm import Session
 from app.api.commercial_channels import private
 from app.db.session import get_db
 from app.schemas.commercial_bidroom import Command, DocumentPreview
+from app.schemas.commercial_v3_volumes import VolumeCommand
+from app.schemas.commercial_v4_documents import InspectionCommand
 from app.services.commercial_identity import Principal, current_principal
 
 
@@ -71,3 +73,31 @@ def preview_documents(oid: UUID, cmd: DocumentPreview, db: DB, actor: Actor):
     from app.services.commercial_bidroom import preview
 
     return preview(db, actor, oid, cmd)
+
+
+@router.get("/volumes")
+def long_volumes(oid: UUID, db: DB, actor: Actor):
+    from app.services.commercial_v3_volumes import read
+
+    return read(db, actor, oid)
+
+
+@router.post("/volumes")
+def record_volume(oid: UUID, cmd: VolumeCommand, db: DB, actor: Actor):
+    from app.services.commercial_v3_volumes import write
+
+    return write(db, actor, oid, cmd)
+
+
+@router.get("/inspection")
+def inspect_sources(oid: UUID, db: DB, actor: Actor):
+    from app.services.commercial_v4_documents import read
+
+    return read(db, actor, oid)
+
+
+@router.post("/inspection")
+def inspect_source(oid: UUID, cmd: InspectionCommand, db: DB, actor: Actor):
+    from app.services.commercial_v4_documents import write
+
+    return write(db, actor, oid, cmd)

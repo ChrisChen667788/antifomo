@@ -17,7 +17,7 @@ def serve(cmd, cwd, env, url, log):
             cmd, env=env, cwd=cwd, stdout=stream, stderr=subprocess.STDOUT
         )
         try:
-            for _ in range(100):
+            for _ in range(300):
                 if proc.poll() is not None:
                     raise RuntimeError("Local server exited before becoming ready")
                 try:
@@ -54,7 +54,10 @@ def main():
         "--r32", action="store_true",
         help="Include R27 and the admin, evidence, continuity, mobile and overflow probes",
     )
+    parser.add_argument("--next", action="store_true", help="Run the candidate view, bid handoff, mapping rehearsal and clause checks on disposable data")
     args = parser.parse_args()
+    if args.next and (args.r32 or args.r27 or args.smoke):
+        parser.error("--next uses its own isolated fixture")
     if args.r32:
         args.r27 = True
     if args.r27 and args.smoke:
@@ -62,7 +65,7 @@ def main():
     os.umask(0o077)
     destination = ROOT / "output"
     destination.mkdir(exist_ok=True)
-    edition = "r32" if args.r32 else "r27" if args.r27 else "r26"
+    edition = "next" if args.next else "r32" if args.r32 else "r27" if args.r27 else "r26"
     out = Path(tempfile.mkdtemp(prefix=f"{edition}-trial-", dir=destination))
     print("Local results", out, flush=True)
     env = {
@@ -75,6 +78,8 @@ def main():
             "TMPDIR",
             "LANG",
             "R26_PLAYWRIGHT",
+            "AF_LIVE_TED",
+            "AF_LOT_DEMO",
             "R26_CHROME",
             "PLAYWRIGHT_BROWSERS_PATH",
             "NODE_PATH",
@@ -98,6 +103,9 @@ def main():
             R26_PORTS=f"webport={web}\napiport={api}",
             PYTHONDONTWRITEBYTECODE="1",
             COMMERCIAL_TEAM_MODE="true",
+            COMMERCIAL_REFERENCE_REHEARSAL="true" if args.next else "false",
+            COMMERCIAL_LOCAL_MODEL="",
+            COMMERCIAL_LOCAL_DIGEST="",
             COMMERCIAL_MEMORY_CONFIG_PATH="",
             WECHAT_AGENT_AUTO_START="false",
             PENDING_ITEM_RECOVERY_ENABLED="false",
@@ -169,6 +177,9 @@ def main():
                 d / "web.log",
             )
         )
+        if args.next:
+            run(["node", HERE.parent / "next" / "scenarios.mjs"], out)
+            return
         stages = ["long", "filter", "continuity", "lifecycle"]
         if not args.smoke:
             stages += [

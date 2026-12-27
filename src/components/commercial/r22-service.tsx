@@ -3,12 +3,14 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type FormEvent,
 } from "react";
 import { commercialRequest, CommercialApiError } from "@/lib/api/commercial";
 import { projectPath, sendJSON } from "@/lib/api/commercial-project";
+import { ContractPortfolio } from "./contract-portfolio";
 import { failureText, type TeamPanelProps } from "./r21-shared";
 
 import {
@@ -32,16 +34,22 @@ import { CommercialIcon } from "./icons";
 import { AppIcon } from "@/components/ui/app-icon";
 import styles from "./r22-service.module.css";
 
-function stamp(when?: string | null) {
-  return when
-    ? new Date(when).toISOString().slice(0, 19).replace("T", " ") + " UTC"
-    : "—";
-}
+import { CaseFinder, Monitor } from "./r22-service-desk";
+import {
+  dateIssue,
+  eventLabel,
+  evidenceScopes,
+  inScope,
+  previousRound,
+  stamp,
+  type EvidenceScope,
+} from "./r22-service-policy";
+
 function local(i: number) {
   return (cn: string, en: string) => (i ? en : cn);
 }
 
-function Details({ e, i }: { e: History; i: number }) {
+function Details({ e, i, item }: { e: History; i: number; item: Case }) {
   const t = local(i);
   return (
     <li>
@@ -50,6 +58,23 @@ function Details({ e, i }: { e: History; i: number }) {
       {e.by || t("原成员", "Former member")}
       <small>
         {stamp(e.at)}
+        {previousRound(e, item) &&
+          " · " +
+            t(
+              "往轮记录，请勿作为本轮凭据",
+              "Prior round. Do not use for current acceptance",
+            )}
+        {e.action === "receipt" &&
+          (!item.accepted ||
+            item.history.find(
+              (x) => x.action === "receipt" || x.action === "dispute",
+            ) !== e) &&
+          " · " + t("历史凭据", "Historical receipt")}
+        {e.action === "value" &&
+          (!item.accepted ||
+            item.risk.includes("value") ||
+            item.history.find((x) => x.action === "value") !== e) &&
+          " · " + t("历史测量", "Historical measurement")}
         {!e.valid && " · " + t("岗位授权已失效", "Role no longer valid")}
       </small>
       <p>{e.note}</p>
@@ -245,13 +270,26 @@ function Extra({
   return null;
 }
 
-function Row({ item, i }: { item: Case; i: number }) {
+function Row({
+  item,
+  i,
+  observed,
+}: {
+  item: Case;
+  i: number;
+  observed: string;
+}) {
   const t = local(i),
     c = item.clocks;
   return (
     <>
       <div className={styles.line}>
-        <h3 aria-live="polite" aria-atomic="true">
+        <h3
+          tabIndex={-1}
+          data-selected-case=""
+          aria-live="polite"
+          aria-atomic="true"
+        >
           {item.title}
         </h3>
         <span data-attention={item.attention} className={styles.badge}>
@@ -298,6 +336,7 @@ function Row({ item, i }: { item: Case; i: number }) {
           <dd>{c.reopen_count}</dd>
         </div>
       </dl>
+      <Monitor item={item} observed={observed} i={i} />
       <p>
         {changes[item.change][i]}
         {item.escalation !== "none" &&
@@ -369,32 +408,48 @@ function Row({ item, i }: { item: Case; i: number }) {
 function CaseHistory({ item, i }: { item: Case; i: number }) {
   const t = local(i);
   const [query, setQuery] = useState("");
-  const term = query.trim().toLowerCase();
+  const [scope, pick] = useState<EvidenceScope>("all");
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const records = item.history.filter(
     (e) =>
-      !term ||
-      [
-        actions[e.action][i],
-        e.by,
-        e.note,
-        stamp(e.at),
-        e.reference,
-        e.metric,
-        e.test,
-        e.countermeasure,
-        e.rollback_plan,
-      ].some((s) => s?.toLowerCase().includes(term)),
+      inScope(e, item, scope) &&
+      terms.every((term) =>
+        [
+          actions[e.action][i],
+          e.by,
+          e.note,
+          stamp(e.at),
+          e.reference,
+          e.metric,
+          e.test,
+          e.countermeasure,
+          e.rollback_plan,
+          e.unit,
+          e.before,
+          e.after,
+          e.improvement,
+          stamp(e.received_at),
+          stamp(e.start),
+          stamp(e.end),
+          stamp(e.due),
+        ].some((s) => s?.toLowerCase().includes(term)),
+      ),
   );
   const search = useRef<HTMLInputElement>(null);
   const historyList = useRef<HTMLOListElement>(null);
   const evidence = [
-    item.history.some((e) => e.risk && e.rollback_plan) && t("回退方法", "Rollback plan"),
-    item.history.some((e) => e.action === "receipt") && t("验收凭据", "Acceptance receipt"),
-    item.history.some((e) => e.action === "value") && t("业务指标", "Outcome measures"),
+    item.history.some((e) => e.risk && e.rollback_plan) &&
+      t("回退方法", "Rollback plan"),
+    item.history.some((e) => e.action === "receipt") &&
+      t("验收凭据", "Acceptance receipt"),
+    item.history.some((e) => e.action === "value") &&
+      t("业务指标", "Outcome measures"),
   ].filter(Boolean);
   const timeline = [
-    item.events.some((e) => e.action === "respond") && t("首响", "First response"),
-    item.events.some((e) => e.action === "resolve") && t("复验", "Verification"),
+    item.events.some((e) => e.action === "respond") &&
+      t("首响", "First response"),
+    item.events.some((e) => e.action === "resolve") &&
+      t("复验", "Verification"),
     item.events.some((e) => e.action === "verify") && t("关单", "Closure"),
     item.events.some((e) => e.action === "reopen") && t("复开", "Reopening"),
   ].filter(Boolean);
@@ -456,6 +511,34 @@ function CaseHistory({ item, i }: { item: Case; i: number }) {
               </button>
             )}
           </div>
+          <div
+            role="group"
+            aria-label={t("记录范围", "History scope")}
+            className={styles.segments}
+          >
+            {(Object.keys(evidenceScopes) as EvidenceScope[]).map((k) => {
+              const count = item.history.filter((e) =>
+                inScope(e, item, k),
+              ).length;
+              if (k !== "all" && !count && scope !== k) return null;
+              return (
+                <button
+                  type="button"
+                  key={k}
+                  aria-pressed={scope === k}
+                  onClick={() => pick(k)}
+                >
+                  {evidenceScopes[k][i]} · {count}
+                </button>
+              );
+            })}
+          </div>
+          <small>
+            {t(
+              "仅检索最近 24 条记录，当前验收和续约以本轮核查结果为准。",
+              "Search covers the last 24 entries. Use the current checks for acceptance and renewal.",
+            )}
+          </small>
           {!records.length && (
             <p>
               {t(
@@ -470,8 +553,8 @@ function CaseHistory({ item, i }: { item: Case; i: number }) {
             tabIndex={records.length ? 0 : undefined}
             aria-label={t("验收记录", "Acceptance records")}
           >
-            {records.map((e) => (
-              <Details key={e.at + e.action} e={e} i={i} />
+            {records.map((e, idx) => (
+              <Details key={e.at + e.action + idx} e={e} i={i} item={item} />
             ))}
           </ol>
         </details>
@@ -483,6 +566,14 @@ function CaseHistory({ item, i }: { item: Case; i: number }) {
             <small className={styles.indexHint}>{timeline.join(" · ")}</small>
           )}
         </summary>
+        {item.events.length > 0 && (
+          <small>
+            {t(
+              "仅列最近 5 条。等待对象及暂停批复请查工单详情。",
+              "Latest 5 only. Check the full case for the waiting party and pause approval.",
+            )}
+          </small>
+        )}
         {!item.events.length && (
           <p>{t("暂无状态记录。", "No recent case events.")}</p>
         )}
@@ -493,8 +584,10 @@ function CaseHistory({ item, i }: { item: Case; i: number }) {
         >
           {item.events.map((e, k) => (
             <li key={k}>
-              {actions[e.action as Action]?.[i] ?? states[e.state][i]} ·{" "}
-              {stamp(e.at)}
+              {eventLabel(e.action, i) ??
+                actions[e.action as Action]?.[i] ??
+                states[e.state][i]}{" "}
+              · {stamp(e.at)}
             </li>
           ))}
         </ol>
@@ -514,6 +607,11 @@ function Panel(p: TeamPanelProps) {
   const [action, choose] = useState<Action>();
   const [saved, done] = useState<Action>();
   const [error, warn] = useState(0);
+  const [dateError, setDateError] = useState<ReturnType<typeof dateIssue>>();
+  const [stale, flagStale] = useState(false);
+  const current = useRef<HTMLElement>(null);
+  const queueOrigin = useRef<HTMLButtonElement | null>(null);
+  const [fromFinder, setFromFinder] = useState(false);
   const [busy, lock] = useState(false);
   const [dirty, change] = useState(false);
   const release = useWorkspaceUnsaved(dirty);
@@ -527,7 +625,36 @@ function Panel(p: TeamPanelProps) {
   const actionBar = useRef<HTMLDivElement>(null);
   const opening = useRef<HTMLButtonElement>(null);
   const confirmation = useRef<HTMLParagraphElement>(null);
-  useEffect(() => {
+  // Move focus in the same React commit as the user's navigation. A delayed
+  // title callback could steal focus from the first field or validation error.
+  const [focus, requestFocus] = useState<
+    | { to: "editor" }
+    | { to: "current" }
+    | { to: "refresh" }
+    | { to: "trigger"; prior: Action }
+  >();
+  useLayoutEffect(() => {
+    if (!focus) return;
+    if (focus.to === "editor") formTitle.current?.focus();
+    else if (focus.to === "current")
+      current.current
+        ?.querySelector<HTMLElement>("[data-selected-case]")
+        ?.focus();
+    else if (focus.to === "refresh")
+      current.current
+        ?.querySelector<HTMLButtonElement>("[data-refresh-service]")
+        ?.focus();
+    else {
+      const trigger =
+        focus.prior === "open"
+          ? opening.current
+          : actionBar.current?.querySelector<HTMLButtonElement>(
+              '[data-command="' + focus.prior + '"]',
+            );
+      trigger?.focus();
+    }
+  }, [focus]);
+  useLayoutEffect(() => {
     if (saved) confirmation.current?.focus();
   }, [saved]);
   const request = useCallback(
@@ -535,6 +662,7 @@ function Panel(p: TeamPanelProps) {
       if (document.hidden) return;
       const rev = ++version.current;
       lock(true);
+      setDateError(undefined);
       warn(0);
       done(undefined);
       try {
@@ -545,7 +673,9 @@ function Panel(p: TeamPanelProps) {
         );
         if (rev !== version.current || document.hidden) return;
         set(board);
-        if (board.selected) select(board.selected);
+        flagStale(false);
+        select((prior) => board.selected || prior || board.cases[0]?.id || "");
+        if (decision === "open") setFromFinder(false);
         choose(undefined);
         change(false);
         release();
@@ -555,6 +685,7 @@ function Panel(p: TeamPanelProps) {
         if (rev !== version.current) return;
         const code = err instanceof CommercialApiError ? err.status : 500;
         warn(code);
+        if (code === 409 || !body) flagStale(true);
         if (code === 401) auth.current.onExpired();
         if (
           code === 403 &&
@@ -562,7 +693,11 @@ function Panel(p: TeamPanelProps) {
           err.code === "source_access_denied"
         )
           auth.current.onForbidden("source");
-        if (code === 401 || code === 403 || code === 404) {
+        if ([401, 403, 404, 410].includes(code)) {
+          previous.current = null;
+          queueOrigin.current = null;
+          setFromFinder(false);
+          select("");
           set(undefined);
           change(false);
           choose(undefined);
@@ -579,6 +714,9 @@ function Panel(p: TeamPanelProps) {
     function visibility() {
       if (document.hidden) {
         ++version.current;
+        queueOrigin.current = null;
+        setFromFinder(false);
+        setDateError(undefined);
         set(undefined);
         previous.current = null;
         done(undefined);
@@ -598,17 +736,28 @@ function Panel(p: TeamPanelProps) {
       document.removeEventListener("visibilitychange", visibility);
     };
   }, [request, release]);
-  const row = data?.cases.find((x) => x.id === selection) ?? data?.cases[0];
+  // A withdrawn case must not silently transfer the operator to another customer issue.
+  const row = data?.cases.find((x) => x.id === selection);
   const caseIndex = data && row ? data.cases.indexOf(row) : -1;
-  function switchCase(id: string) {
+  function switchCase(id: string, origin?: HTMLButtonElement) {
     if (busy || action) return;
+    queueOrigin.current = origin ?? null;
+    setFromFinder(!!origin);
+    if (origin) requestFocus({ to: "current" });
     select(id);
     done(undefined);
     warn(0);
   }
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!data || !action || busy || (!row && action !== "open")) return;
+    if (
+      !data ||
+      !action ||
+      busy ||
+      stale ||
+      (action === "open" ? !data.may_open : !row?.actions.includes(action))
+    )
+      return;
     const form = new FormData(e.currentTarget);
     const fields: Record<string, unknown> = {
       action,
@@ -627,13 +776,14 @@ function Panel(p: TeamPanelProps) {
         ? s + "Z"
         : s;
     }
-    if (
-      (fields.start &&
-        fields.end &&
-        Date.parse(String(fields.start)) >= Date.parse(String(fields.end))) ||
-      Object.values(fields).includes("")
-    ) {
+    const issue = dateIssue(fields, action, data, row);
+    setDateError(issue);
+    if (issue || Object.values(fields).includes("")) {
       warn(422);
+      if (issue)
+        e.currentTarget
+          .querySelector<HTMLInputElement>('[name="' + issue.name + '"]')
+          ?.focus();
       return;
     }
     const value = JSON.stringify(fields);
@@ -642,10 +792,30 @@ function Panel(p: TeamPanelProps) {
     void request({ ...fields, idempotency_key: previous.current.key }, action);
   }
   function edit(a: Action) {
+    if (stale || busy) return;
     choose(a);
     done(undefined);
     warn(0);
-    requestAnimationFrame(() => formTitle.current?.focus());
+    requestFocus({ to: "editor" });
+  }
+  function dismiss() {
+    if (
+      !action ||
+      busy ||
+      (dirty &&
+        !window.confirm(t("放弃尚未登记的修改？", "Discard unsaved edits?")))
+    )
+      return;
+    const prior = action;
+    choose(undefined);
+    change(false);
+    release();
+    warn(0);
+    setDateError(undefined);
+    if (stale) {
+      previous.current = null;
+      requestFocus({ to: "refresh" });
+    } else requestFocus({ to: "trigger", prior });
   }
   const link = (name: "terms" | "delivery" | "service") =>
     nav.go({
@@ -657,7 +827,7 @@ function Panel(p: TeamPanelProps) {
     });
   const locked = busy || !!action;
   return (
-    <article className={styles.panel} aria-busy={busy}>
+    <article ref={current} className={styles.panel} aria-busy={busy}>
       <div className={styles.line}>
         <h2>{t("验收与服务", "Acceptance & service")}</h2>
         {data && (
@@ -666,11 +836,24 @@ function Panel(p: TeamPanelProps) {
             {t("服务端快照", "Server snapshot")} · {stamp(data.observed_at)}
           </small>
         )}
-        <button type="button" disabled={locked} onClick={() => void request()}>
+        <button
+          type="button"
+          data-refresh-service=""
+          disabled={locked}
+          onClick={() => void request()}
+        >
           <AppIcon name="refresh" width={15} height={15} aria-hidden="true" />
           {busy ? t("正在核对…", "Checking…") : t("刷新", "Refresh")}
         </button>
       </div>
+      {data && stale && !action && (
+        <p role="status" className={styles.alert}>
+          {t(
+            "快照未更新。请先刷新，再登记操作。",
+            "Snapshot out of date. Refresh before recording an action.",
+          )}
+        </p>
+      )}
       {data && (
         <>
           <div className={styles.references}>
@@ -740,7 +923,7 @@ function Panel(p: TeamPanelProps) {
                 type="button"
                 className="primary"
                 ref={opening}
-                disabled={locked}
+                disabled={locked || stale}
                 onClick={() => edit("open")}
               >
                 {actions.open[i]}
@@ -749,6 +932,15 @@ function Panel(p: TeamPanelProps) {
           </div>
           {row && (
             <>
+              {data.cases.length > 1 && (
+                <CaseFinder
+                  board={data}
+                  item={row}
+                  i={i}
+                  locked={locked}
+                  select={switchCase}
+                />
+              )}
               <div className={styles.switcher}>
                 {data.cases.length === 1 ? (
                   <small className={styles.caseRef}>
@@ -800,7 +992,34 @@ function Panel(p: TeamPanelProps) {
               </div>
               {action !== "open" && (
                 <>
-                  <Row key={row.id} item={row} i={i} />
+                  {fromFinder && data.cases.length > 1 && !action && (
+                    <button
+                      type="button"
+                      className={styles.returnToQueue}
+                      onClick={() => {
+                        const origin = queueOrigin.current;
+                        if (
+                          origin?.isConnected &&
+                          origin.closest("details")?.open
+                        )
+                          origin.focus();
+                        else
+                          current.current
+                            ?.querySelector<HTMLElement>(
+                              "[data-review-summary]",
+                            )
+                            ?.focus();
+                      }}
+                    >
+                      {t("返回交班核查", "Return to shift review")}
+                    </button>
+                  )}
+                  <Row
+                    key={row.id}
+                    item={row}
+                    i={i}
+                    observed={data.observed_at}
+                  />
                   {!action && row.actions.length > 0 && (
                     <div
                       className={styles.tools}
@@ -812,7 +1031,7 @@ function Panel(p: TeamPanelProps) {
                         <button
                           key={a}
                           data-command={a}
-                          disabled={busy}
+                          disabled={busy || stale}
                           type="button"
                           onClick={() => edit(a)}
                         >
@@ -825,7 +1044,29 @@ function Panel(p: TeamPanelProps) {
               )}
             </>
           )}
-          {!row && !action && !data.missing.length && (
+          {!row && !action && data.cases.length > 0 && (
+            <label>
+              {t(
+                "原工单当前不可用，请重新选择",
+                "Previous case unavailable. Select another case",
+              )}
+              <select
+                disabled={locked}
+                value=""
+                onChange={(e) => switchCase(e.target.value)}
+              >
+                <option value="" disabled>
+                  {t("选择工单", "Select a case")}
+                </option>
+                {data.cases.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.title} · {c.id.slice(0, 8)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {!row && !action && !data.cases.length && !data.missing.length && (
             <p>
               {t(
                 "未见本合同版本的正式工单。由项目服务岗核对冻结条目并开单。",
@@ -837,18 +1078,54 @@ function Panel(p: TeamPanelProps) {
             <form
               key={action}
               onSubmit={submit}
-              onChange={() => change(true)}
+              onChange={() => {
+                change(true);
+                if (dateError) {
+                  setDateError(undefined);
+                  warn(0);
+                }
+              }}
+              onKeyDown={(e) => {
+                if (
+                  e.key === "Escape" &&
+                  !e.nativeEvent.isComposing &&
+                  !(e.target instanceof HTMLSelectElement) &&
+                  !e.defaultPrevented
+                ) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  dismiss();
+                }
+              }}
               className={styles.form}
             >
               <h3 tabIndex={-1} ref={formTitle}>
                 {actions[action][i]}
               </h3>
               {hints[action] && <small>{hints[action][i]}</small>}
-              <Extra action={action} i={i} board={data} />
-              <label>
-                {t("说明与依据", "Notes and evidence")}
-                <textarea name="note" maxLength={600} required />
-              </label>
+              {row && ["receipt", "dispute", "value"].includes(action) && (
+                <small>
+                  {t("本轮核实关单时间", "Current verified closure")} ·{" "}
+                  {stamp(row.clocks.last_verified_at)}
+                </small>
+              )}
+              {row &&
+                (row.reviewed || row.received) &&
+                !["open", "receive"].includes(action) && (
+                  <p className={styles.alert}>
+                    {t(
+                      "本次登记可能使已复核或接收的续约依据失效，请先核实。",
+                      "This entry can invalidate the reviewed or accepted renewal evidence. Check before saving.",
+                    )}
+                  </p>
+                )}
+              <fieldset disabled={busy}>
+                <Extra action={action} i={i} board={data} />
+                <label>
+                  {t("说明与依据", "Notes and evidence")}
+                  <textarea name="note" maxLength={600} required />
+                </label>
+              </fieldset>
               <small>
                 {t(
                   "切到后台会清除未保存内容。",
@@ -859,37 +1136,11 @@ function Panel(p: TeamPanelProps) {
                 <button
                   type="submit"
                   className="primary"
-                  disabled={busy || error === 409}
+                  disabled={busy || stale}
                 >
                   {t("确认登记", "Confirm record")}
                 </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => {
-                    if (
-                      dirty &&
-                      !window.confirm(
-                        t("放弃尚未登记的修改？", "Discard unsaved edits?"),
-                      )
-                    )
-                      return;
-                    const previousAction = action;
-                    choose(undefined);
-                    change(false);
-                    requestAnimationFrame(() => {
-                      const trigger =
-                        previousAction === "open"
-                          ? opening.current
-                          : actionBar.current?.querySelector<HTMLButtonElement>(
-                              '[data-command="' + previousAction + '"]',
-                            );
-                      trigger?.focus();
-                    });
-                    release();
-                    warn(0);
-                  }}
-                >
+                <button type="button" disabled={busy} onClick={dismiss}>
                   {t("取消", "Cancel")}
                 </button>
               </div>
@@ -899,7 +1150,7 @@ function Panel(p: TeamPanelProps) {
       )}
       {error !== 0 && (
         <p role="alert" className={styles.alert}>
-          {failureText(lang, error)}{" "}
+          {dateError?.text[i] ?? failureText(lang, error)}{" "}
           {error === 409 && action
             ? t("请取消后刷新。", "Cancel and refresh.")
             : ""}
@@ -919,9 +1170,9 @@ function Panel(p: TeamPanelProps) {
 
 export function ServicePanel(p: TeamPanelProps) {
   return (
-    <Panel
-      key={[p.space.space_id, p.opportunity.id, p.userId].join("/")}
-      {...p}
-    />
+    <>
+      <Panel key={[p.space.space_id, p.opportunity.id, p.userId].join("/")} {...p} />
+      <ContractPortfolio key={JSON.stringify([p.space.space_id,p.opportunity.id,p.userId,p.token,p.space.role])} {...p}/>
+    </>
   );
 }

@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 from app.services import commercial_practice as service
+from app.services import commercial_worklist as worklist
 from app.services.commercial_identity import Principal, current_principal
 
 router = APIRouter(prefix="/api/commercial", tags=["commercial-coaching"])
@@ -29,7 +30,13 @@ def record(oid: UUID, cmd: service.Command, db: DB, actor: Actor, response: Resp
 
 @router.post("/spaces/{sid}/priorities")
 def priorities(
-    sid: UUID, cmd: service.Selection, db: DB, actor: Actor, response: Response
+    sid: UUID,
+    cmd: service.Selection | worklist.RankedSelection,
+    db: DB,
+    actor: Actor,
+    response: Response,
 ):
     response.headers["Cache-Control"] = "private, no-store"
+    if isinstance(cmd, worklist.RankedSelection):
+        return worklist.ranked(db, actor, sid, cmd)
     return service.priorities(db, actor, sid, cmd)

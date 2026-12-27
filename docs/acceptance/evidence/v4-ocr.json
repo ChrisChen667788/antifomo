@@ -1,0 +1,56 @@
+{
+  "synthetic": true,
+  "pages": [
+    {
+      "engine": "Vision-zh-Hans+en-US-r3/Version 27.2.1 (Build 26B131)",
+      "elapsed_ms": 53345,
+      "reference": [
+        "验收通过后支付尾款",
+        "合同金额为 120000 元",
+        "故障响应时间为两小时"
+      ],
+      "recognized": [
+        "验收通过后支付尾款",
+        "合同金额为120000元",
+        "故障响应时间为两小时"
+      ],
+      "characters": 31,
+      "edits": 0,
+      "geometry": true
+    },
+    {
+      "engine": "Vision-zh-Hans+en-US-r3/Version 27.2.1 (Build 26B131)",
+      "elapsed_ms": 1783,
+      "reference": [
+        "招标文件补充说明",
+        "投标截止日期为 2027 年 3 月 15 日",
+        "未经书面确认不得变更项目范围"
+      ],
+      "recognized": [
+        "招标文件补充说明",
+        "投标截止日期为2027年3月15日",
+        "未经书面确认不得变更项目范围"
+      ],
+      "characters": 39,
+      "edits": 0,
+      "geometry": true
+    },
+    {
+      "engine": "Vision-zh-Hans+en-US-r3/Version 27.2.1 (Build 26B131)",
+      "elapsed_ms": 1476,
+      "reference": [
+        "服务期间发生故障须及时响应",
+        "复验不合格不得支付尾款",
+        "质保期为 36 个月"
+      ],
+      "recognized": [
+        "服务期间发生故障须及时响应",
+        "复验不合格不得支付尾款",
+        "质保期为36个月"
+      ],
+      "characters": 32,
+      "edits": 0,
+      "geometry": true
+    }
+  ]
+}

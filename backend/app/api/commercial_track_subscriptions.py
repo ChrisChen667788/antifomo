@@ -1,3 +1,5 @@
+from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Query, Response
@@ -5,9 +7,13 @@ from sqlalchemy.orm import sessionmaker
 
 from app.api.commercial_intelligence import wrap
 from app.api.commercial_r8_radar import DB, Actor
+from app.services import commercial_ted_search as eu
 from app.services import commercial_track_followup as followup
 from app.services import commercial_track_screening as screening
 from app.services import commercial_track_subscriptions as tracks
+from app.services import commercial_v3_radar as radar
+from app.services import commercial_v3_radar_imports as imports
+from app.services import commercial_v3_radar_rules as rules
 
 router = APIRouter(prefix="/api/commercial/spaces/{space_id}/tracks", tags=["track-subscriptions"])
 
@@ -64,3 +70,38 @@ def launch(
 @router.get("/{track_id}/health")
 def health(space_id: UUID, track_id: UUID, db: DB, actor: Actor):
     return tracks.health(db, actor, space_id, track_id)
+
+
+@router.get("/followup/processes")
+def procurement_processes(
+    space_id: UUID,
+    db: DB,
+    actor: Actor,
+    response: Response,
+    cursor: str | None = Query(None, pattern=r"^\d{1,5}\.[a-f0-9]{64}$"),
+    at: datetime | None = None,
+    q: str = Query("", max_length=100),
+    team: Literal[
+        "Asia/Shanghai", "Asia/Singapore", "Europe/London", "America/New_York", "UTC"
+    ] = "Asia/Shanghai",
+):
+    response.headers["Cache-Control"] = "private, no-store"
+    return radar.read(db, actor, space_id, cursor, at, q, team)
+
+
+@router.post("/followup/processes")
+def procurement_decision(
+    space_id: UUID,
+    db: DB,
+    actor: Actor,
+    response: Response,
+    payload: radar.Decision | imports.SAM | imports.TED | rules.Trial | eu.Search,
+):
+    response.headers["Cache-Control"] = "private, no-store"
+    if isinstance(payload, eu.Search):
+        return eu.search(db, actor, space_id, payload)
+    if isinstance(payload, rules.Trial):
+        return rules.experiment(db, actor, space_id, payload)
+    if isinstance(payload, (imports.TED, imports.SAM)):
+        return imports.imports(db, actor, space_id, payload)
+    return radar.save(db, actor, space_id, payload)

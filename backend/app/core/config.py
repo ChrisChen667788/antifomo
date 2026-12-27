@@ -31,11 +31,15 @@ class Settings(BaseSettings):
     app_env: str = "dev"
     database_url: str = "sqlite:///./anti_fomo_demo.db"
     commercial_team_mode: bool = False
+    commercial_reference_rehearsal: bool = False
+    commercial_reference_backup_dir: str = ""
     commercial_cors_origins: str = "http://localhost:3010,http://127.0.0.1:3010"
     commercial_memory_config_path: str = ""
     commercial_session_ttl_seconds: int = 28_800
     single_user_id: UUID = UUID("00000000-0000-0000-0000-000000000001")
     llm_provider: str = "mock"
+    commercial_local_model: str = ""
+    commercial_local_digest: str = ""
     llm_fallback_to_mock: bool = True
     research_llm_fallback_to_mock: bool = False
     llm_max_retries: int = 1

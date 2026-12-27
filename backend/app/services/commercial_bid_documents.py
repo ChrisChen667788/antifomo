@@ -38,6 +38,7 @@ class _Limit(_Stop):
 class _Report:
     def __init__(self):
         self.rows = []
+        self.pages = []
         self.warnings = []
         self.chars = 0
         self.limited = False
@@ -85,7 +86,7 @@ def _xml(archive, path):
         return parser.root
 
 
-def _office(content, fmt, out):
+def _office(content, fmt, out, *, indexer=None):
     if content.startswith(b"\xd0\xcf\x11\xe0"):
         raise _Stop("加密或旧版 Office 文件无法读取")
     if not content.startswith(b"PK\x03\x04"):
@@ -109,6 +110,8 @@ def _office(content, fmt, out):
                 out.warn("含嵌入文件或宏，未展开")
             if "/media/" in name:
                 out.warn("含图片或媒体，未识别其中内容")
+        if indexer:
+            return indexer(archive, out)
         if fmt == "docx":
             _word(archive, out)
         else:
@@ -299,35 +302,56 @@ def _pdf_pages(data, out):
     root = source.trailer["/Root"]
     if "/AcroForm" in root or ("/Names" in root and "/EmbeddedFiles" in root["/Names"]):
         out.warn("PDF 包含表单或嵌入附件，未读取这些内容")
+    labels = source.page_labels if "/PageLabels" in root else []
+    # Unknown labels stay null. A physical PDF index is not a printed folio.
+    out.pages = [
+        {"physical": n, "label": CONTROLS.sub("", str(labels[n-1]))[:80] if n <= len(labels) else None,
+         "status": "pending", "rotation": None}
+        for n in range(1, len(source.pages) + 1)
+    ]
     for index, page in enumerate(source.pages, 1):
         label = f"第 {index} 页"
         try:
+            meta = out.pages[index-1]
+            meta["rotation"] = int(page.rotation) % 360
+            image = False
+            if "/Resources" in page:
+                resources = page["/Resources"]
+                image = "/XObject" in resources and any(
+                    obj.get_object().get("/Subtype") in ("/Image", "/Form")
+                    for obj in resources["/XObject"].values()
+                )
             text = page.extract_text() or ""
             if not text.strip():
+                meta["status"] = "image" if image else "blank"
                 out.warn(label + " 未读，可能是扫描页或空白页")
                 continue
             if len(text) > 500_000:
                 out.limited = True
+                meta["status"] = "limit"
                 out.warn(label + " 文本层超限，已跳过")
                 continue
+            meta["status"] = "read"
             if sum(c.isalnum() for c in text[:2000]) < 4:
+                meta["status"] = "uncertain"
                 out.warn(label + " 有效文字过少，识别置信度低")
-            if "/Resources" in page:
-                resources = page["/Resources"]
-                if "/XObject" in resources and any(
-                    obj.get_object().get("/Subtype") in ("/Image", "/Form")
-                    for obj in resources["/XObject"].values()
-                ):
-                    out.warn(label + " 含图形或扫描区域，仅读取文本层")
+            if image:
+                meta["status"] = "mixed"
+                out.warn(label + " 含图形或扫描区域，仅读取文本层")
             for line, value in enumerate(text.splitlines(), 1):
+                before = len(out.rows)
                 out.add(value, f"{label} · 第 {line} 行", index)
+                if value.strip() and (len(out.rows) == before or "\ufffd" in value):
+                    meta["status"] = "limit" if out.limited else "uncertain"
         except (_Stop, MemoryError):
+            meta["status"] = "limit"
             raise
         except Exception:
+            meta["status"] = "error"
             out.warn(label + " 文本层不可读")
 
 
-def _pdf_worker():
+def _pdf_worker(*, details=False):
     # The PDF interpreter may expand compressed streams before the first text
     # callback. Keep it outside the web process and bound its lifetime and RSS.
     if os.name == "posix":
@@ -362,15 +386,21 @@ def _pdf_worker():
         out.warn("PDF 结构损坏或资源超限，无法完整读取")
     if sys.platform == "darwin":
         signal.setitimer(signal.ITIMER_REAL, 0)
-    sys.stdout.buffer.write(json.dumps([out.rows, out.warnings, out.limited], ensure_ascii=True).encode("ascii"))
+    # Older long-lived API processes invoke this same file for every read.
+    # Keep the original protocol at exactly three fields through rolling upgrades.
+    fields = [out.rows, out.warnings, out.limited]
+    if details:
+        fields.append(out.pages)
+    sys.stdout.buffer.write(json.dumps(fields, ensure_ascii=True).encode("ascii"))
 
 
-def _pdf(data, out):
+def _pdf(data, out, *, details=False):
     if not data.startswith(b"%PDF-"):
         raise _Stop("文件内容与 PDF 格式不符")
     try:
+        mode = "--inspect-pdf-details" if details else "--inspect-pdf"
         result = subprocess.run(
-            [sys.executable, "-I", "-B", os.path.abspath(__file__), "--inspect-pdf"],
+            [sys.executable, "-I", "-B", os.path.abspath(__file__), mode],
             input=data,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
@@ -378,12 +408,16 @@ def _pdf(data, out):
             timeout=6,
             env={},
         )
-        out.rows, out.warnings, out.limited = json.loads(result.stdout)
+        fields = json.loads(result.stdout)
+        if details:
+            out.rows, out.warnings, out.limited, out.pages = fields
+        else:
+            out.rows, out.warnings, out.limited = fields
     except (OSError, subprocess.SubprocessError, ValueError):
         raise _Limit("PDF 解析超时、资源超限或解析器不可用") from None
 
 
-def inspect_document(filename: str, content: bytes) -> dict:
+def inspect_document(filename: str, content: bytes, *, details=False) -> dict:
     """Inspect a supplied byte string, without fetching or opening the given name."""
     extension = PurePath(filename).suffix.lower().removeprefix(".")
     fmt = extension if extension in {"docx", "xlsx", "pdf"} else "unknown"
@@ -394,7 +428,7 @@ def inspect_document(filename: str, content: bytes) -> dict:
         if not content or len(content) > MAX_BYTES:
             raise _Limit("原件为空或超过 5 MiB 上限")
         if fmt == "pdf":
-            _pdf(content, out)
+            _pdf(content, out, details=details)
         else:
             _office(content, fmt, out)
     except _Stop as exc:
@@ -408,6 +442,7 @@ def inspect_document(filename: str, content: bytes) -> dict:
     return {
         "digest": sha256(content).hexdigest(),
         "format": fmt,
+        **({"pages": out.pages} if details else {}),
         "version": VERSION,
         "rows": out.rows,
         "warnings": out.warnings,
@@ -416,5 +451,5 @@ def inspect_document(filename: str, content: bytes) -> dict:
     }
 
 
-if __name__ == "__main__" and sys.argv[1:] == ["--inspect-pdf"]:
-    _pdf_worker()
+if __name__ == "__main__" and sys.argv[1:] in (["--inspect-pdf"], ["--inspect-pdf-details"]):
+    _pdf_worker(details=sys.argv[1] == "--inspect-pdf-details")

@@ -97,6 +97,7 @@ export type Book = {
   };
 };
 export type Board = {
+  reference_rehearsal?: boolean;
   as_of: string;
   spans: { id: string; text: string; page: number }[];
   basis: string;

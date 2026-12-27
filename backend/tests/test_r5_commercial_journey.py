@@ -1,21 +1,20 @@
 """R5 acceptance through the team HTTP interface, backed by a migrated scratch database."""
 
 import os
-from pathlib import Path
 import secrets
 import subprocess
 import sys
+from pathlib import Path
 
-from fastapi.testclient import TestClient
 import pytest
-from sqlalchemy import create_engine, event
-from sqlalchemy.orm import Session
-
 from app.core.config import get_settings
 from app.db.session import configure_sqlite_connection, get_db
 from app.main import app
 from app.models.entities import KnowledgeEntry
 from app.services.commercial_identity import bootstrap_identity
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, event
+from sqlalchemy.orm import Session
 
 
 @pytest.fixture
@@ -25,6 +24,36 @@ def team(tmp_path, monkeypatch):
 
 def migrated_team(database_url, monkeypatch):
     """Use a fresh database supplied by the fixture; no existing schema or actor is reused."""
+    if (
+        database_url.startswith("sqlite:////")
+        and os.environ.get("AF_TEST_CLONE_SCHEMA") == "1"
+    ):
+        import sqlite3
+
+        from sqlalchemy.engine import make_url
+
+        target = Path(make_url(database_url).database)
+        if target.exists():
+            raise ValueError("Only fresh databases may clone the empty test schema")
+        if not hasattr(migrated_team, "_template"):
+            # One process-local, empty Alembic schema. Never share accounts or application rows.
+            from tempfile import TemporaryDirectory
+
+            with TemporaryDirectory() as folder:
+                source = Path(folder) / "template.sqlite"
+                _upgrade("sqlite:///" + str(source))
+                with sqlite3.connect(source) as database:
+                    database.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+                database.close()
+                migrated_team._template = source.read_bytes()
+        with target.open("xb") as new:
+            new.write(migrated_team._template)
+    else:
+        _upgrade(database_url)
+    yield from _team_rows(database_url, monkeypatch)
+
+
+def _upgrade(database_url):
     backend = Path(__file__).resolve().parents[1]
     migration = subprocess.run(
         [sys.executable, "-m", "alembic", "upgrade", "head"],
@@ -35,6 +64,9 @@ def migrated_team(database_url, monkeypatch):
         timeout=120,
     )
     assert migration.returncode == 0, migration.stderr
+
+
+def _team_rows(database_url, monkeypatch):
     sqlite = database_url.startswith("sqlite:")
     engine = create_engine(database_url, connect_args={"check_same_thread": False} if sqlite else {})
     if sqlite:

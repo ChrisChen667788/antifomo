@@ -562,3 +562,28 @@
     grid-column: 2;
   }
 }
+
+.continuity {
+  margin-block: 12px;
+  padding: 12px 14px;
+  background: var(--work-inset);
+  border-radius: var(--work-item-radius);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.continuity[data-warning="true"] {
+  background: var(--work-warning-bg);
+}
+.continuity[data-warning="true"] strong {
+  color: var(--work-warning);
+}
+.continuity p {
+  margin: 4px 0 0;
+}
+.continuity summary {
+  min-height: 36px;
+  width: fit-content;
+}
+.continuity time {
+  font-variant-numeric: tabular-nums;
+}

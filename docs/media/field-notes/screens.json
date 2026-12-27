@@ -1,0 +1,162 @@
+[
+  {
+    "file": "chromium-ted.png",
+    "size": [
+      1440,
+      960
+    ],
+    "sha256": "8196a7d848284fbcaf84ab9ff16187e7d43f53cef56a4e36e6b4c89117c379e3"
+  },
+  {
+    "file": "webkit-ted.png",
+    "size": [
+      390,
+      844
+    ],
+    "sha256": "4b0727f78e6d544b14c3f0b67ceaa1beb75bab5b2c2a7e4606d2bf250ad5067d"
+  },
+  {
+    "file": "chromium-views.png",
+    "size": [
+      1440,
+      960
+    ],
+    "sha256": "71931c8576d8cf98f43e55711277cf07658e1f1fe23cd8efea48c68c9769a849"
+  },
+  {
+    "file": "webkit-views.png",
+    "size": [
+      390,
+      844
+    ],
+    "sha256": "fe76d3294515b4775295701c25f315f8e73867cc83b997f9a2394b2b68c4afa5"
+  },
+  {
+    "file": "chromium-decisions.png",
+    "size": [
+      1440,
+      960
+    ],
+    "sha256": "3b67e68fcfb9d05648f792684ade89d66d77e82f918a0d7df1e65254fab77551"
+  },
+  {
+    "file": "webkit-decisions.png",
+    "size": [
+      390,
+      844
+    ],
+    "sha256": "664e481568271aaa52bcfd90ff8fd6e152b3e69f2e99d19e5b55fe082dc9b0ee"
+  },
+  {
+    "file": "chromium-handoff.png",
+    "size": [
+      1440,
+      960
+    ],
+    "sha256": "f26d9ad90ed6bf932bf04a3a661c23bed9ab2dc22abd4c97a143fac30ad5d214"
+  },
+  {
+    "file": "webkit-handoff.png",
+    "size": [
+      390,
+      844
+    ],
+    "sha256": "1edf6a3e20e683bb57f8199c625431267781af20ddcce30b23690d5def3019e1"
+  },
+  {
+    "file": "chromium-volumes.png",
+    "size": [
+      1440,
+      960
+    ],
+    "sha256": "3f4e80683a69249c3cfec10a5079452d2aae2c061bf5121844385365a51432b2"
+  },
+  {
+    "file": "webkit-volumes.png",
+    "size": [
+      390,
+      844
+    ],
+    "sha256": "c6cc695b46cd7b501bafb5e51bf1d45fb0263bb3324fda3b2db5ce576adb2902"
+  },
+  {
+    "file": "chromium-lot-review.png",
+    "size": [
+      1440,
+      960
+    ],
+    "sha256": "57958a9a490516e4ceba632e140d9c8e00cb1b1e912a4c3d2551b9ee1e087f2d"
+  },
+  {
+    "file": "webkit-lot-review.png",
+    "size": [
+      390,
+      844
+    ],
+    "sha256": "2efa0f18a2e254cb8e33be53e05882d474339a0f639331e2fb27b7b32c75f72e"
+  },
+  {
+    "file": "chromium-lot-access.png",
+    "size": [
+      1440,
+      960
+    ],
+    "sha256": "4c37743fe448bfc6ed3c2d03b6247316d50a75ef816ae2964603a86dd52ee007"
+  },
+  {
+    "file": "webkit-lot-access.png",
+    "size": [
+      390,
+      844
+    ],
+    "sha256": "8b88d6ff2cc9af38b8c305cd8b0110c1fcc082e501f693e3f0d2a1ae7079a5b8"
+  },
+  {
+    "file": "chromium-mapping.png",
+    "size": [
+      1440,
+      960
+    ],
+    "sha256": "dd13569546343b0984ff781ba454ba3474753814afa2aa6a888dc7ffebe6a623"
+  },
+  {
+    "file": "webkit-mapping.png",
+    "size": [
+      390,
+      844
+    ],
+    "sha256": "13aed1a36cc9c0580b8f426121fe705f83b285d551c2673d9e378c0123fc17e5"
+  },
+  {
+    "file": "chromium-reader.png",
+    "size": [
+      1440,
+      960
+    ],
+    "sha256": "d2c75dd48d854e60fdfb1d978663c84116e57e6a4439d771be8686a77c7bc582"
+  },
+  {
+    "file": "webkit-reader.png",
+    "size": [
+      390,
+      844
+    ],
+    "sha256": "8d9f4a432da7b3071476acb8c8cc404a1e62719f7e94122c1186cb1c260410a7"
+  },
+  {
+    "file": "chromium-terms.png",
+    "size": [
+      1440,
+      960
+    ],
+    "sha256": "aea1c4f18654bc4ef6fbf48c0b20857598b2c4af3d2f917247b1f8c0fd184630"
+  },
+  {
+    "file": "webkit-terms.png",
+    "size": [
+      390,
+      844
+    ],
+    "sha256": "7c5d0aef4b8894f3045fbc557d78a30cf082bc49aa7869b1371917a88c6ef7da"
+  }
+]

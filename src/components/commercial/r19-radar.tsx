@@ -1,7 +1,18 @@
 "use client";
 
 import { CommercialIcon } from "./icons";
-import { useState } from "react";
+import { RadarProcesses } from "./v3-radar";
+import { useEffect, useRef, useState } from "react";
+import { ShiftSummary, countShift, type ShiftBucket } from "./r19-shift";
+import {
+  SubmissionFilters,
+  SubmissionLabel,
+  SubmissionDetail,
+  byWindow,
+  time,
+  type Submission,
+  type SubmissionWindow,
+} from "./r19-submission";
 import { post, useAuthorizedRead } from "./r8-radar-ui";
 import type { IntelligenceProps } from "./source-panels";
 import { useCommercialAction, useIdempotency } from "./use-commercial-action";
@@ -34,6 +45,8 @@ type EventRow = {
 };
 type Row = {
   ref: string;
+  submission?: Submission;
+  shift?: ShiftBucket;
   basis: string;
   revision: number;
   queue: string;
@@ -54,14 +67,67 @@ type Row = {
   timeline: EventRow[];
   suggestions: EventRow[];
 };
-type Queue = { items: Row[]; count: number; truncated: boolean };
+type Queue = {
+  items: Row[];
+  count: number;
+  truncated: boolean;
+  as_of?: string;
+};
 const status = {
   open: "待认领",
   claimed: "核读中",
   verified: "已核读",
   stale: "需重核",
 };
-const time = (v: string | null) => v?.slice(0, 16).replace("T", " ") ?? "待核";
+const normalize = (value: string) =>
+  value.normalize("NFKC").toLowerCase().trim();
+// Match the backend's normalised numeric package keys. A request for
+// "第 01 包" must not match package 11, even if an unrelated title mentions 01.
+function lotNumber(input: string) {
+  if (/^\d+$/.test(input)) return input.replace(/^0+(?=\d)/, "");
+  const digits = "零一二三四五六七八九";
+  if (input.length === 1 && digits.includes(input))
+    return String(digits.indexOf(input));
+  if (/^[一二三四五六七八九]?十[一二三四五六七八九]?$/.test(input)) {
+    const [tens, ones] = input.split("十");
+    return String(
+      (tens ? digits.indexOf(tens) : 1) * 10 +
+        (ones ? digits.indexOf(ones) : 0),
+    );
+  }
+  return input;
+}
+function matchesQuery(term: string) {
+  const words = normalize(term)
+    .replace(
+      /(?:标包|包号)\s*:?\s*([\d一二三四五六七八九十]+)(?=\s|$)/gu,
+      "$1包",
+    )
+    .replace(/(?:第\s*)?([\d一二三四五六七八九十]+)\s*包(?=\s|$)/gu, "$1包")
+    .split(/\s+/);
+  return (r: Row) => {
+    const text = normalize(
+      [r.title, r.buyer, r.number, r.lot && r.lot + "包", ...r.terms].join(" "),
+    );
+    return words.every((word) => {
+      const lot = word.match(/^([\d一二三四五六七八九十]+)包$/u);
+      return lot
+        ? lotNumber(lot[1]) === lotNumber(r.lot || "")
+        : text.includes(word);
+    });
+  };
+}
+function readingNote(row: Row, truncated: boolean) {
+  if (truncated) return "可见公告未全部核对，暂不能标记本版已核读。";
+  if (row.can_finish)
+    return row.deadline ? "核读期限最长至递交截止。" : "当前仅安排内部核读。";
+  if (row.submission?.window === "stopped")
+    return "本轮暂停递交，请核对结果、终止或延期公告。";
+  if (row.queue === "关联待核")
+    return "请先核实项目、包号和公告顺序，暂不能完成核读。";
+  if (row.gap) return "请先补齐同版附件并定位对应标包，暂不能完成核读。";
+  return "请先核对精确时点和对应公告，暂不能完成核读。";
+}
 const groups = {
   全部: () => true,
   排除非软件主项: (r: Row) => !r.scope_warning,
@@ -96,22 +162,66 @@ export function RadarFollowup(
   const [group, setGroup] = useState<keyof typeof groups>("全部");
   const [term, setTerm] = useState("");
   const [expanded, setExpanded] = useState("");
-  const [hours, setHours] = useState("24");
+  const [draft, setDraft] = useState<{ rowKey: string; hours: string }>();
+  const rowKey = (r: Row) => [path, r.ref, r.basis, r.revision].join("/");
+  const claimHours = (r: Row) =>
+    draft?.rowKey === rowKey(r) ? draft.hours : "24";
   const review = canReview(props.space.role);
-  const items = (list.data?.items ?? []).filter((r) =>
-    [r.title, r.buyer, r.number, ...r.terms]
-      .join(" ")
-      .toLowerCase()
-      .includes(term.trim().toLowerCase()),
-  );
-  const visible = items.filter(groups[group]);
+  const [window, selectWindow] = useState<SubmissionWindow>("全部时点");
+  const search = useRef<HTMLInputElement>(null);
+  const matches = (list.data?.items ?? []).filter(matchesQuery(term));
+  const items = list.data?.as_of ? byWindow(matches, window) : matches;
+  const matched = items.filter(groups[group]);
+  const filtered = group !== "全部" || window !== "全部时点" || !!term.trim();
+  const counts = countShift(matched);
+  const [handoff, setHandoff] = useState<{
+    stamp: string;
+    bucket?: ShiftBucket;
+  }>();
+  const stamp = path + "@" + list.data?.as_of;
+  const active = !!counts && handoff?.stamp === stamp;
+  const bucket = active ? handoff?.bucket : undefined;
+  const visible = bucket
+    ? matched.filter((row) => row.shift === bucket)
+    : matched;
+  const returnToSearch = useRef(false);
+  const firstTask = useRef<HTMLButtonElement>(null);
+  const jump = useRef(false);
+  useEffect(() => {
+    if (returnToSearch.current && !active) {
+      returnToSearch.current = false;
+      search.current?.focus();
+    }
+    if (jump.current) {
+      jump.current = false;
+      firstTask.current?.focus();
+    }
+  }, [active, bucket]);
+  function toggleShift() {
+    returnToSearch.current = active;
+    setHandoff(active ? undefined : { stamp });
+  }
+  function chooseBucket(next: ShiftBucket) {
+    if (bucket === next) {
+      firstTask.current?.focus();
+      return;
+    }
+    jump.current = true;
+    setHandoff({ stamp, bucket: next });
+  }
+  function clearFilters() {
+    setTerm("");
+    setGroup("全部");
+    selectWindow("全部时点");
+    search.current?.focus();
+  }
   const busy = write.busy || list.busy;
   async function act(r: Row, action: "claim" | "verify" | "release") {
     const body = {
       ref: r.ref,
       basis: r.basis,
       expected_revision: r.revision,
-      hours: Number(hours),
+      hours: Number(claimHours(r)),
       action,
     };
     const result = await write.perform(() =>
@@ -128,6 +238,7 @@ export function RadarFollowup(
             ? "已放回待认领。"
             : "已记录本版核读。",
       );
+    setHandoff(undefined);
     await list.reload();
   }
   return (
@@ -143,7 +254,10 @@ export function RadarFollowup(
         <div className="af-monitor-actions">
           <button
             className={secondaryClass}
-            onClick={() => void list.reload()}
+            onClick={() => {
+              setHandoff(undefined);
+              void list.reload();
+            }}
             disabled={busy}
           >
             刷新时点
@@ -154,6 +268,7 @@ export function RadarFollowup(
         </div>
       </header>
       <Notice error={list.error || write.error} message={write.message} />
+      <RadarProcesses {...props} path={path + "/processes"} />
       {list.data?.truncated && (
         <p className={styles.warning}>
           仅检查最近 150 份可见公告，关联可能缺失，本页暂不可标记核读完成。
@@ -161,44 +276,89 @@ export function RadarFollowup(
       )}
       {list.data && (
         <>
-          <div className={styles.filters}>
-            <input
-              className={fieldClass}
-              type="search"
-              aria-label="检索采购跟进"
-              placeholder="采购人、标题、编号或附件线索"
-              value={term}
-              onChange={(e) => setTerm(e.target.value)}
+          {!active && (
+            <>
+              <div className={styles.filters}>
+                <input
+                  className={fieldClass}
+                  type="search"
+                  ref={search}
+                  aria-label="检索采购跟进"
+                  placeholder="采购人、标题、编号、包号或附件线索"
+                  value={term}
+                  onChange={(e) => setTerm(e.target.value)}
+                />
+                <div className={styles.groups}>
+                  {(Object.keys(groups) as (keyof typeof groups)[]).map((g) => (
+                    <button
+                      key={g}
+                      aria-pressed={g === group}
+                      onClick={() => {
+                        setGroup(g);
+                        write.setMessage("");
+                        write.setError("");
+                      }}
+                    >
+                      {g} · {items.filter(groups[g]).length}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {list.data.as_of && (
+                <SubmissionFilters
+                  asOf={list.data.as_of}
+                  rows={matches.filter(groups[group])}
+                  selected={window}
+                  select={selectWindow}
+                />
+              )}
+            </>
+          )}
+          {list.data.as_of && counts && (
+            <ShiftSummary
+              key={stamp}
+              asOf={list.data.as_of}
+              counts={counts}
+              truncated={list.data.truncated}
+              filtered={filtered}
+              active={active}
+              selected={bucket}
+              toggle={toggleShift}
+              choose={chooseBucket}
             />
-            <div className={styles.groups}>
-              {(Object.keys(groups) as (keyof typeof groups)[]).map((g) => (
-                <button
-                  key={g}
-                  aria-pressed={g === group}
-                  onClick={() => {
-                    setGroup(g);
-                    write.setMessage("");
-                    write.setError("");
-                  }}
-                >
-                  {g} · {items.filter(groups[g]).length}
-                </button>
-              ))}
-            </div>
-          </div>
+          )}
           <div className={styles.grid}>
             <div className={styles.heading}>
               <span>项目与标包</span>
               <span>核对重点 / 递交时点</span>
               <span>跟进状态</span>
             </div>
-            {!visible.length && <p className="p-4">没有符合当前条件的跟进。</p>}
-            {visible.map((r) => {
+            {!visible.length && (
+              <div className="p-4">
+                <p role="status">没有符合当前条件的跟进。</p>
+                {(group !== "全部" || window !== "全部时点" || term) && (
+                  <button
+                    className={secondaryClass}
+                    type="button"
+                    onClick={clearFilters}
+                  >
+                    清除全部筛选
+                  </button>
+                )}
+              </div>
+            )}
+            {visible.map((r, index) => {
               const open = expanded === r.ref;
+              const hours = claimHours(r);
               const mine = r.ownership === "mine";
+              const mayClaim =
+                review &&
+                r.ownership !== "other" &&
+                (r.status === "open" || r.status === "stale" || r.overdue);
               return (
                 <article key={r.ref} className={styles.record}>
                   <button
+                    ref={index === 0 ? firstTask : undefined}
                     className={styles.line}
                     aria-expanded={open}
                     onClick={() => setExpanded(open ? "" : r.ref)}
@@ -230,6 +390,7 @@ export function RadarFollowup(
                       <small>
                         {r.deadline ? time(r.deadline) : "暂不排期"}
                       </small>
+                      <SubmissionLabel row={r} />
                     </span>
                     <span>
                       {mine
@@ -252,6 +413,11 @@ export function RadarFollowup(
                   {open && (
                     <div className={styles.detail}>
                       <strong>{r.next_step}</strong>
+                      <SubmissionDetail
+                        row={r}
+                        asOf={list.data?.as_of}
+                        hours={mayClaim ? Number(hours) : undefined}
+                      />
                       {r.scope_warning && (
                         <p className={styles.warning}>
                           建议次读 · {r.scope_warning}
@@ -269,6 +435,9 @@ export function RadarFollowup(
                                 {time(e.when)} {e.published ? "发布" : "采集"} ·
                                 版本 {e.revision_id.slice(0, 8)}
                               </small>
+                              {e.revision_id === r.submission?.revision_id && (
+                                <small>当前递交时点出处</small>
+                              )}
                               {e.deadline && (
                                 <div>递交截止 {time(e.deadline)}</div>
                               )}
@@ -331,16 +500,19 @@ export function RadarFollowup(
                           )}
                           {review && r.ownership !== "other" && (
                             <div className={styles.filters}>
-                              {(r.status === "open" ||
-                                r.status === "stale" ||
-                                r.overdue) && (
+                              {mayClaim && (
                                 <>
                                   <label>
                                     核读期限
                                     <select
                                       className={fieldClass}
                                       value={hours}
-                                      onChange={(e) => setHours(e.target.value)}
+                                      onChange={(e) =>
+                                        setDraft({
+                                          rowKey: rowKey(r),
+                                          hours: e.target.value,
+                                        })
+                                      }
                                     >
                                       {[4, 24, 48].map((h) => (
                                         <option key={h} value={h}>
@@ -379,9 +551,7 @@ export function RadarFollowup(
                             </div>
                           )}
                           <small>
-                            {r.can_finish
-                              ? "核读期限最长至递交截止。"
-                              : "需先排除上述问题。"}
+                            {readingNote(r, !!list.data?.truncated)}
                             核读不代表可投标，不会对外发送。
                           </small>
                         </div>

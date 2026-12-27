@@ -21,7 +21,7 @@ from app.services.commercial_list_scope import ListScope, current as active_scop
 from app.services.commercial_identity import require_role
 
 KIND = "bid_publication"
-TEMPLATES = {"bid_summary": ("业务响应摘要", 1), "bid_technical": ("逐条技术应答", 1)}
+TEMPLATES = {"bid_summary": ("业务响应摘要", 1), "bid_technical": ("逐条技术应答", 1), "bid_sources": ("采购依据与答疑索引", 1)}
 WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
 
@@ -49,6 +49,9 @@ def _authorized_project(db, actor, oid, download):
 
 def prepare(db, actor, oid, bid_id, template, revision, receipt_id=None, *, download=None):
     opp = _authorized_project(db, actor, oid, download)
+    if download is None:
+        from app.services.commercial_reference_control import check_release
+        check_release(db, actor, opp, bid_id)
     ctx = book.load_sources(db, actor, opp, bid_id)
     number, data = book.stored(db, actor, opp, bid_id, window=download.window if download else None)
     require(number == revision and data.get("active"), "响应簿或原签发已变化")
@@ -98,11 +101,21 @@ def prepare(db, actor, oid, bid_id, template, revision, receipt_id=None, *, down
         ]))
     if template == "bid_summary":
         blocks.append(("响应概览", [s["heading"]+"　"+s["wording"] for s in data["sections"]]))
+    if template == "bid_sources":
+        # Index only publicly cited procurement locations. Never include internal proof text.
+        index = {}
+        for i, row in enumerate(rows, 1):
+            index.setdefault(row["locator"], []).append(str(i))
+        blocks.append(("核查位置目录", [
+            f"{source}　对应条目 {'、'.join(numbers)}" for source, numbers in index.items()
+        ]))
     first_clause = len(blocks)
     for i, row in enumerate(rows, 1):
         lines = ["采购要求　"+row["pin"]["quote"]]
         if template == "bid_technical":
             lines.append("应答　"+row["wording"])
+        elif template == "bid_sources":
+            lines.append(f"引用答疑　{len(row['replies'])} 条")
         else:
             lines.append("对应答复　"+row["heading"])
         lines.append("核查位置　"+row["locator"])
@@ -190,6 +203,8 @@ def commit(db, actor, oid, bid_id, cmd):
 
 
 def file(db, actor, oid, bid_id, cmd, extension, internal):
+    from app.services.commercial_reference_control import check_release
+    check_release(db, actor, _opportunity(db, actor, oid, "editor"), bid_id)
     # Only this read gets a bounded current-revision scope. Approval, conversion
     # and writes keep their independent checks. Exit verifies live session,
     # project, package, response book, publication and source revisions before

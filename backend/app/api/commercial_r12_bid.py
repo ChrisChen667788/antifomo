@@ -6,13 +6,15 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Query, Response
 from pydantic import AwareDatetime, Field, model_validator
 
-from app.schemas.commercial_skill_use import Pin
 from app.api.commercial_r8_radar import DB, Actor
 from app.schemas.commercial_business import EvidenceRef
+from app.schemas.commercial_skill_use import Pin
 from app.schemas.commercial_workspace import StrictModel
+from app.services import commercial_bid_clarifications as clarifications
 from app.services import commercial_bid_meeting as meeting
 from app.services import commercial_r12_bid as book
-from app.services import commercial_bid_clarifications as clarifications
+from app.services import commercial_response_collaboration as collaboration
+from app.services import commercial_response_sheet as partner_sheet
 
 router = APIRouter(
     prefix="/api/commercial/opportunities/{oid}/response-book/{bid_id}",
@@ -295,7 +297,7 @@ def clarification_preview(
 
 class Edition(StrictModel):
     receipt_id: UUID
-    document: Literal["bid_summary", "bid_technical"]
+    document: Literal["bid_summary", "bid_technical", "bid_sources"]
     revision: int = Field(ge=1)
 
 
@@ -358,3 +360,61 @@ def read_format(oid: UUID, bid_id: UUID, purpose: Literal["proof","issued"], ext
                 payload: Edition, db: DB, actor: Actor):
     from app.services import commercial_bid_publication
     return commercial_bid_publication.file(db, actor, oid, bid_id, payload, extension, purpose == "proof")
+
+
+class ReferenceOptions(StrictModel):
+    expected_revision: int = Field(strict=True, ge=0)
+    targets: IDs
+
+
+class Binding(StrictModel):
+    epoch: int = Field(strict=True, ge=1)
+    reference_ids: list[Annotated[str, Field(pattern="^[a-f0-9]{64}$")]] = Field(
+        min_length=1, max_length=5000
+    )
+
+
+class BoundReview(Review, Binding):
+    decision: Literal["accept"]
+
+
+class BoundBatch(BatchReview, Binding):
+    decision: Literal["accept"]
+
+
+@router.post("/reference-options")
+def reference_options(oid: UUID, bid_id: UUID, cmd: ReferenceOptions, db: DB, actor: Actor, response: Response):
+    from app.services.commercial_reference_control import options
+    response.headers["Cache-Control"] = "private, no-store"
+    return options(db, actor, oid, bid_id, cmd.targets, cmd.expected_revision)
+
+
+@router.post("/bound-review")
+def bound_review(
+    oid: UUID, bid_id: UUID, db: DB, actor: Actor, response: Response,
+    command: Annotated[BoundReview | BoundBatch, Field(discriminator="action")],
+):
+    response.headers["Cache-Control"] = "private, no-store"
+    return act(oid, bid_id, command, db, actor)
+
+
+@router.get("/collaboration")
+def response_collaboration(oid: UUID, bid_id: UUID, db: DB, actor: Actor, response: Response):
+    response.headers["Cache-Control"] = "private, no-store"
+    return collaboration.read(db, actor, oid, bid_id)
+
+
+@router.post("/collaboration")
+def response_edit(oid: UUID, bid_id: UUID, command: collaboration.Action, db: DB, actor: Actor, response: Response):
+    response.headers["Cache-Control"] = "private, no-store"
+    return collaboration.write(db, actor, oid, bid_id, command)
+
+
+@router.post("/collaboration/package")
+def response_files(oid: UUID, bid_id: UUID, command: collaboration.Dispatch, db: DB, actor: Actor):
+    return collaboration.delivery.download(db, actor, oid, bid_id, command)
+
+@router.post("/collaboration/sheet")
+def response_sheet(oid: UUID, bid_id: UUID, command: partner_sheet.Request, db: DB, actor: Actor, response: Response):
+    response.headers["Cache-Control"] = "private, no-store"
+    return partner_sheet.handle(collaboration.read(db, actor, oid, bid_id), command)

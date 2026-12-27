@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Anti-FOMO · 商业工作台开发进度</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--base);color:var(--ink);font:15px/1.65 system-ui,"PingFang SC",sans-serif}
+:root{--base:#f4f6fa;--paper:white;--ink:#172439;--muted:#53657c;--rule:#dbe2eb;--accent:#115bd3;--light:#e6f0ff;--active:#087763;--activebg:#e1f6ee;--warn:#934f09;--warnbg:#fff2df}
+@media(prefers-color-scheme:dark){:root{--base:#10151d;--paper:#191f2a;--ink:#e3ecfa;--muted:#adbed3;--rule:#354154;--accent:#92bdff;--light:#203857;--active:#72dfb6;--activebg:#163a32;--warn:#f4bc77;--warnbg:#412d19}}
+main{width:min(1060px,94%);margin:32px auto 80px}
+header{display:flex;align-items:center;gap:10px;color:var(--muted);font-weight:600;font-size:14px}
+header svg{width:32px;height:32px}header strong{font:700 20px system-ui;color:var(--ink)}
+h1{font-size:clamp(25px,4vw,38px);margin:24px 0 6px;letter-spacing:-.03em}
+p{margin:0 0 18px;color:var(--muted)}
+section{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+button,input,select{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--rule);border-radius:9px;min-height:44px;min-width:0;padding:8px 12px}
+button,select,summary{cursor:pointer}
+button:hover,select:hover{border-color:var(--accent)}
+button[aria-pressed=true]{background:var(--light);color:var(--accent);border-color:var(--accent)}
+section button{text-align:left;padding:16px}
+section button b{display:block;font-size:17px}
+small{color:var(--muted);font-size:13px;display:block;margin-top:4px}
+nav{display:grid;grid-template-columns:minmax(180px,1fr) minmax(160px,250px) auto;gap:10px;background:var(--base);padding-block:20px 10px;position:sticky;top:0;z-index:1}
+aside{margin:3px 0 10px;color:var(--muted);font-size:14px}
+article{background:var(--paper);border-radius:12px;border:1px solid var(--rule);overflow:hidden}
+details+details{border-top:1px solid var(--rule)}
+details[hidden]+details{border-top-color:transparent}
+summary{display:grid;grid-template-columns:26px 108px 1fr 90px;align-items:center;padding:15px 20px;line-height:1.5;gap:8px}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"";width:7px;height:7px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+details[open] summary:before{transform:rotate(45deg)}
+summary:hover,details[open] summary{background:var(--light)}
+code{font:600 14px ui-monospace,Menlo,monospace;color:var(--accent)}
+summary b{font-weight:550}summary span{font-size:13px;justify-self:end;color:var(--muted);background:var(--base);padding:3px 10px;border-radius:6px}
+[data-stage=local] span{background:var(--activebg);color:var(--active)}
+[data-stage=partial] span{background:var(--warnbg);color:var(--warn)}
+dl{margin:0;padding:18px 62px 24px;display:grid;grid-template-columns:106px auto;gap:12px}
+dt{font-weight:550;color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+footer{margin-block:18px}
+@media(max-width:700px){main{margin-top:18px}nav{grid-template-columns:1fr auto;position:static}input{grid-column:1/-1}section{grid-template-columns:1fr 1fr;gap:8px}section button{padding:10px;font-size:14px}section button b{font-size:15px}summary{grid-template-columns:14px 1fr auto;padding:12px}summary b{grid-column:2/-1;grid-row:2}summary span{grid-column:3;grid-row:1}dl{padding:14px 21px;display:block}dd{margin:6px 0 12px}}
+</style>
+<main>
+<header><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1867d9"/><path d="m7 24 9-18 9 18m-13-6h8" fill="none" stroke="white" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/></svg><strong>Anti-FOMO</strong> / 商业工作台</header>
+<h1>逐版进度与验收条件</h1>
+<p><!--progress--></p>
+<section aria-label="主版本筛选">
+<button aria-pressed="false" data-filter="2"><b>2.x · 业务协同</b>20 项<small>商机、标书、会签与交班</small></button>
+<button aria-pressed="false" data-filter="3"><b>3.x · 项目证据</b>60 项<small>引用、公告更正与响应</small></button>
+<button aria-pressed="false" data-filter="4"><b>4.x · 本地推理</b>60 项<small>模型、权限与岗位经验</small></button>
+<button aria-pressed="false" data-filter="5"><b>5.x · 组织协作</b>60 项<small>伙伴、履约与成效核算</small></button>
+</section>
+<nav aria-label="查找版本">
+<input type="search" placeholder="查找版本号、岗位、场景、验收条件" aria-label="查找版本号、岗位、场景、验收条件" id="search">
+<select id="state" aria-label="进度"><option value="">全部进度</option><option value="local">本地实现</option><option value="partial">部分实现</option><option value="planned">待开发</option></select>
+<button id="reset">清除筛选</button>
+</nav>
+<aside id="count" role="status"></aside>
+<article><!--records--></article>
+<footer><small>离线查阅 · 选中主版本可缩小范围，再点一次取消。展开每项查看任务、依赖和验收条件。关键词以空格分隔，可组合查找。</small></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s),q=$('#search'),state=$('#state');
+const records=[...document.querySelectorAll('details')].map(el=>[el,el.textContent.toLowerCase()]);
+let group='';
+function update(){
+ const keys=q.value.trim().toLowerCase().split(/\s+/);let total=0;
+ for(const [el,body] of records){
+  const visible=(!group||group===el.dataset.major)&&(!state.value||state.value===el.dataset.stage)&&keys.every(k=>body.includes(k));
+  el.hidden=!visible;
+  if(visible) total++;
+ }
+ document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===group)));
+ $('#count').textContent=total?'显示 '+total+' / '+records.length+' 项':'没有符合条件的版本，请减少关键词或清除筛选。';
+}
+document.querySelectorAll('[data-filter]').forEach(el=>el.onclick=()=>{group=group===el.dataset.filter?'':el.dataset.filter;update()});
+q.oninput=state.onchange=update;
+$('#reset').onclick=()=>{group='';q.value=state.value='';update();q.focus()};
+update();
+</script></html>

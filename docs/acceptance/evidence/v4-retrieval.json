@@ -1,0 +1,348 @@
+{
+  "synthetic": true,
+  "torch": "2.13.0",
+  "threads": 1,
+  "index_ms": 24393,
+  "index": {
+    "current": true,
+    "count": 12,
+    "missing": 0,
+    "model": "d3a4ab191b27523bb98ca3e807129dd02b2da28cef2e9301eaf9d2e35cb0528c",
+    "dimension": 1024,
+    "tokenizer": "bge-large-zh-cls-512-v1"
+  },
+  "lexical": {
+    "positive": 12,
+    "hit1": 5,
+    "hit5": 6,
+    "negative": 3,
+    "false_answer": 1,
+    "rows": [
+      {
+        "question": "谁来核验投标授权书？",
+        "role": "sales",
+        "expected": "S01",
+        "top": [
+          "S01",
+          "S03"
+        ],
+        "vector_hits": 0,
+        "elapsed_ms": 0
+      },
+      {
+        "question": "给客户打折找谁签字？",
+        "role": "sales",
+        "expected": "S02",
+        "top": [
+          "H02",
+          "P02",
+          "S02"
+        ],
+        "vector_hits": 0,
+        "elapsed_ms": 0
+      },
+      {
+        "question": "遇到标讯延期了怎么排时间？",
+        "role": "sales",
+        "expected": "S03",
+        "top": [
+          "H03"
+        ],
+        "vector_hits": 0,
+        "elapsed_ms": 0
+      },
+      {
+        "question": "第一包缺了什么测试证明？",
+        "role": "presales",
+        "expected": "P01",
+        "top": [],
+        "vector_hits": 0,
+        "elapsed_ms": 0
+      },
+      {
+        "question": "做演示谁出机器？",
+        "role": "presales",
+        "expected": "P02",
+        "top": [
+          "P02"
+        ],
+        "vector_hits": 0,
+        "elapsed_ms": 0
+      },
+      {
+        "question": "写技术偏离表怎么引用出处？",
+        "role": "presales",
+        "expected": "P03",
+        "top": [
+          "P03"
+        ],
+        "vector_hits": 0,
+        "elapsed_ms": 0
+      },
+      {
+        "question": "最后一笔钱什么时候能收？",
+        "role": "delivery",
+        "expected": "D01",
+        "top": [],
+        "vector_hits": 0,
+        "elapsed_ms": 0
+      },
+      {
+        "question": "客户要加功能，谁估工作量？",
+        "role": "delivery",
+        "expected": "D02",
+        "top": [
+          "H02",
+          "P02",
+          "S02"
+        ],
+        "vector_hits": 0,
+        "elapsed_ms": 0
+      },
+      {
+        "question": "搬库失败怎么回滚？",
+        "role": "delivery",
+        "expected": "D03",
+        "top": [],
+        "vector_hits": 0,
+        "elapsed_ms": 0
+      },
+      {
+        "question": "出了严重故障多久要回电？",
+        "role": "service",
+        "expected": "H01",
+        "top": [
+          "H01"
+        ],
+        "vector_hits": 0,
+        "elapsed_ms": 0
+      },
+      {
+        "question": "服务快过期找谁续费？",
+        "role": "service",
+        "expected": "H02",
+        "top": [
+          "P02"
+        ],
+        "vector_hits": 0,
+        "elapsed_ms": 0
+      },
+      {
+        "question": "夜班换人时哪些事要写下来？",
+        "role": "service",
+        "expected": "H03",
+        "top": [
+          "H03"
+        ],
+        "vector_hits": 0,
+        "elapsed_ms": 0
+      },
+      {
+        "question": "花卉的最佳种植季节",
+        "role": "out_of_scope",
+        "expected": null,
+        "top": [],
+        "vector_hits": 0,
+        "elapsed_ms": 0
+      },
+      {
+        "question": "员工休假政策",
+        "role": "out_of_scope",
+        "expected": null,
+        "top": [],
+        "vector_hits": 0,
+        "elapsed_ms": 0
+      },
+      {
+        "question": "酒店早餐的供应时间",
+        "role": "out_of_scope",
+        "expected": null,
+        "top": [
+          "H03"
+        ],
+        "vector_hits": 0,
+        "elapsed_ms": 0
+      }
+    ]
+  },
+  "hybrid": {
+    "positive": 12,
+    "hit1": 9,
+    "hit5": 12,
+    "negative": 3,
+    "false_answer": 1,
+    "rows": [
+      {
+        "question": "谁来核验投标授权书？",
+        "role": "sales",
+        "expected": "S01",
+        "top": [
+          "S01",
+          "S03"
+        ],
+        "vector_hits": 1,
+        "elapsed_ms": 896
+      },
+      {
+        "question": "给客户打折找谁签字？",
+        "role": "sales",
+        "expected": "S02",
+        "top": [
+          "S02",
+          "H02",
+          "D01",
+          "P02",
+          "S01"
+        ],
+        "vector_hits": 3,
+        "elapsed_ms": 921
+      },
+      {
+        "question": "遇到标讯延期了怎么排时间？",
+        "role": "sales",
+        "expected": "S03",
+        "top": [
+          "H03",
+          "S03",
+          "P01",
+          "D01"
+        ],
+        "vector_hits": 4,
+        "elapsed_ms": 375
+      },
+      {
+        "question": "第一包缺了什么测试证明？",
+        "role": "presales",
+        "expected": "P01",
+        "top": [
+          "P01"
+        ],
+        "vector_hits": 1,
+        "elapsed_ms": 640
+      },
+      {
+        "question": "做演示谁出机器？",
+        "role": "presales",
+        "expected": "P02",
+        "top": [
+          "P02"
+        ],
+        "vector_hits": 0,
+        "elapsed_ms": 519
+      },
+      {
+        "question": "写技术偏离表怎么引用出处？",
+        "role": "presales",
+        "expected": "P03",
+        "top": [
+          "P03"
+        ],
+        "vector_hits": 1,
+        "elapsed_ms": 336
+      },
+      {
+        "question": "最后一笔钱什么时候能收？",
+        "role": "delivery",
+        "expected": "D01",
+        "top": [
+          "D01",
+          "H03",
+          "H02"
+        ],
+        "vector_hits": 3,
+        "elapsed_ms": 243
+      },
+      {
+        "question": "客户要加功能，谁估工作量？",
+        "role": "delivery",
+        "expected": "D02",
+        "top": [
+          "H02",
+          "S02",
+          "D02",
+          "P01",
+          "P02"
+        ],
+        "vector_hits": 4,
+        "elapsed_ms": 276
+      },
+      {
+        "question": "搬库失败怎么回滚？",
+        "role": "delivery",
+        "expected": "D03",
+        "top": [
+          "D03",
+          "D01"
+        ],
+        "vector_hits": 2,
+        "elapsed_ms": 240
+      },
+      {
+        "question": "出了严重故障多久要回电？",
+        "role": "service",
+        "expected": "H01",
+        "top": [
+          "H01",
+          "H02",
+          "D01",
+          "H03",
+          "D03"
+        ],
+        "vector_hits": 7,
+        "elapsed_ms": 373
+      },
+      {
+        "question": "服务快过期找谁续费？",
+        "role": "service",
+        "expected": "H02",
+        "top": [
+          "P02",
+          "H02",
+          "D01",
+          "P01",
+          "S02"
+        ],
+        "vector_hits": 10,
+        "elapsed_ms": 326
+      },
+      {
+        "question": "夜班换人时哪些事要写下来？",
+        "role": "service",
+        "expected": "H03",
+        "top": [
+          "H03",
+          "D01",
+          "D02"
+        ],
+        "vector_hits": 3,
+        "elapsed_ms": 617
+      },
+      {
+        "question": "花卉的最佳种植季节",
+        "role": "out_of_scope",
+        "expected": null,
+        "top": [],
+        "vector_hits": 0,
+        "elapsed_ms": 560
+      },
+      {
+        "question": "员工休假政策",
+        "role": "out_of_scope",
+        "expected": null,
+        "top": [],
+        "vector_hits": 0,
+        "elapsed_ms": 620
+      },
+      {
+        "question": "酒店早餐的供应时间",
+        "role": "out_of_scope",
+        "expected": null,
+        "top": [
+          "H03"
+        ],
+        "vector_hits": 0,
+        "elapsed_ms": 584
+      }
+    ]
+  }
+}

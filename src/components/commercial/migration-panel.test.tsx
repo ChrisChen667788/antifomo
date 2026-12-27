@@ -86,7 +86,9 @@ describe("商业空间旧资料迁移", () => {
       space_id: "space-a",
     };
     await screen.findByRole("heading", { name: "核对预演" });
-    expect(screen.getByRole("group", { name: "核对预演" })).toHaveFocus();
+    await waitFor(() =>
+      expect(screen.getByRole("group", { name: "核对预演" })).toHaveFocus(),
+    );
     expect(api.preview).toHaveBeenCalledWith("trusted", selection);
     fireEvent.click(screen.getByLabelText(second.title));
     expect(screen.queryByText("提交这一批次")).toBeNull();
@@ -96,7 +98,9 @@ describe("商业空间旧资料迁移", () => {
       await screen.findByRole("button", { name: "提交这一批次" }),
     );
     await screen.findByRole("heading", { name: "批次明细" });
-    expect(screen.getByRole("article", { name: "批次明细" })).toHaveFocus();
+    await waitFor(() =>
+      expect(screen.getByRole("article", { name: "批次明细" })).toHaveFocus(),
+    );
     expect(api.apply).toHaveBeenCalledWith("trusted", {
       ...selection,
       snapshot_digest: "frozen",

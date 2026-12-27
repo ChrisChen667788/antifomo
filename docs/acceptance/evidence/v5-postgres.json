@@ -1,0 +1,86 @@
+{
+  "server": "postgres (PostgreSQL) 16.15",
+  "fixture": "synthetic",
+  "isolation": "private Unix socket",
+  "baseline": 9,
+  "rounds": [
+    {
+      "label": "same_idempotency_key",
+      "requests": 8,
+      "status": {
+        "200": 8
+      },
+      "max_ms": 7418.2
+    },
+    {
+      "label": "same_key_different_amount",
+      "requests": 8,
+      "status": {
+        "409": 8
+      },
+      "max_ms": 3737.7
+    },
+    {
+      "label": "new_keys_same_receipt",
+      "requests": 8,
+      "status": {
+        "409": 8
+      },
+      "max_ms": 2936.2
+    },
+    {
+      "label": "concurrent_identical_reference",
+      "requests": 8,
+      "status": {
+        "409": 7,
+        "200": 1
+      },
+      "max_ms": 1789.8
+    },
+    {
+      "label": "wrong_organization",
+      "requests": 8,
+      "status": {
+        "403": 8
+      },
+      "max_ms": 270.1
+    },
+    {
+      "label": "after_revocation_stale_writer",
+      "requests": 8,
+      "status": {
+        "403": 8
+      },
+      "max_ms": 2582.8
+    },
+    {
+      "label": "independent_verifier",
+      "requests": 8,
+      "status": {
+        "409": 7,
+        "200": 1
+      },
+      "max_ms": 1776.6
+    },
+    {
+      "label": "same_bank_reference",
+      "requests": 8,
+      "status": {
+        "409": 8
+      },
+      "max_ms": 1989.0
+    }
+  ],
+  "status": "passed",
+  "overlapping_reads_during_revocation": {
+    "revoked": 1,
+    "visible": 7
+  },
+  "sql": {
+    "revisions": 13,
+    "receipts": 2,
+    "verified": 2,
+    "credited_minor": 150000
+  },
+  "cold_restore": true
+}

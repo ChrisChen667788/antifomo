@@ -1058,3 +1058,313 @@ it("opens the source breakdown without overriding an unsaved review or the activ
     ask.mockRestore();
   }
 });
+
+const queue = "Lot review queue";
+it("separates visible and lot progress, visits hidden work and restores the selected source and filters", async () => {
+  send.mockResolvedValue(longState);
+  render(<BidsPanel {...p} />);
+  await screen.findByLabelText(byFile);
+  change(byFile, "b.docx");
+  change(queue, "openHard");
+  expect(screen.getByText(/Open in view/)).toHaveTextContent(
+    "Open in view 20 · Open in lot 40",
+  );
+  fireEvent.click(screen.getByText("First open #42"));
+  expect(screen.getByRole("heading", { name: "Item 42" })).toHaveFocus();
+  fireEvent.click(screen.getByText("Next open #44"));
+  expect(screen.getByRole("heading", { name: "Item 44" })).toHaveFocus();
+  fireEvent.click(screen.getByText("Open outside filters · 20"));
+  expect(screen.getByRole("heading", { name: "Item 2" })).toHaveFocus();
+  expect(screen.getByLabelText(byFile)).toHaveValue("");
+  fireEvent.click(screen.getByText("Restore previous view"));
+  expect(screen.getByLabelText(queue)).toHaveValue("openHard");
+  expect(screen.getByLabelText(byFile)).toHaveValue("b.docx");
+  expect(screen.getByRole("heading", { name: "Item 44" })).toHaveFocus();
+  fireEvent.keyDown(screen.getByRole("heading", { name: "Item 44" }), {
+    key: "End",
+  });
+  expect(screen.getByRole("heading", { name: "Item 80" })).toHaveFocus();
+  fireEvent.keyDown(screen.getByRole("heading", { name: "Item 80" }), {
+    key: "Home",
+  });
+  expect(screen.getByRole("heading", { name: "Item 42" })).toHaveFocus();
+  expect(send).toHaveBeenCalledTimes(1);
+});
+it("applies the draft guard to source context, hidden work and restoration", async () => {
+  send.mockResolvedValue(longState);
+  const ask = vi.spyOn(window, "confirm").mockReturnValue(false);
+  try {
+    render(<BidsPanel {...p} />);
+    await screen.findByLabelText(byFile);
+    change("Search requirements", "#40");
+    fireEvent.click(screen.getByText("Show source context"));
+    expect(screen.queryByText("Following item #41")).toBeNull();
+    change("Response owner", "a");
+    fireEvent.click(screen.getByText("Prior item #39"));
+    fireEvent.click(screen.getByText("Open outside filters · 39"));
+    expect(ask).toHaveBeenCalledTimes(2);
+    expect(screen.getByLabelText("Response owner")).toHaveValue("a");
+    ask.mockReturnValue(true);
+    fireEvent.click(screen.getByText("Prior item #39"));
+    expect(screen.getByRole("heading", { name: "Item 39" })).toHaveFocus();
+    fireEvent.click(screen.getByText("Next"));
+    change("Response owner", "b");
+    ask.mockReturnValue(false);
+    // The same row remains selected. Restoring its filter does not discard the edit.
+    fireEvent.click(screen.getByText("Restore previous view"));
+    expect(screen.getByLabelText("Response owner")).toHaveValue("b");
+    expect(screen.getByLabelText("Search requirements")).toHaveValue("#40");
+    expect(send).toHaveBeenCalledTimes(1);
+  } finally {
+    ask.mockRestore();
+  }
+});
+it("offers a position after same-scope checks without keeping a search or an answer, then drops it on role change", async () => {
+  send
+    .mockResolvedValueOnce(longState)
+    .mockResolvedValueOnce(longState)
+    .mockResolvedValue({ ...longState, roles: ["sales"] });
+  render(<BidsPanel {...p} />);
+  await screen.findByLabelText(byFile);
+  change("Search requirements", "#66");
+  change("Response owner", "b");
+  const hidden = vi.spyOn(document, "hidden", "get");
+  const cycle = async () => {
+    hidden.mockReturnValue(true);
+    fireEvent(document, new Event("visibilitychange"));
+    expect(screen.queryByLabelText(queue)).toBeNull();
+    hidden.mockReturnValue(false);
+    fireEvent(document, new Event("visibilitychange"));
+    expect(await screen.findByLabelText("Search requirements")).toHaveValue("");
+  };
+  try {
+    await cycle();
+    fireEvent.click(screen.getByText("Resume item #66"));
+    expect(screen.getByRole("heading", { name: "Item 66" })).toHaveFocus();
+    expect(screen.getByLabelText("Response owner")).toHaveValue("");
+    await cycle();
+    expect(screen.queryByText(/Resume item/)).toBeNull();
+    expect(screen.getByRole("heading", { name: "Item 1" })).toBeVisible();
+    expect(send).toHaveBeenCalledTimes(3);
+  } finally {
+    hidden.mockRestore();
+  }
+});
+it("matches proof references, separates response ownership from independent review and surfaces expiry", async () => {
+  showRows([
+    sensitive,
+    { ...lot.rows[1], owner: { actor: "a" }, status: "respond" },
+  ]);
+  await screen.findByLabelText(queue);
+  fireEvent.click(screen.getByText("Mine"));
+  change(queue, "review");
+  expect(screen.getByRole("button", { name: "Mine" })).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  expect(screen.getByText("Record second review")).toBeVisible();
+  expect(screen.getByText(/Proof expires by closing/)).toBeVisible();
+  change("Search requirements", "Ａ３ P５");
+  expect(screen.getByText("Record second review")).toBeVisible();
+  change(queue, "expires");
+  expect(screen.getByText("Record second review")).toBeVisible();
+  change(queue, "missing");
+  expect(screen.queryByText("Record second review")).toBeNull();
+  fireEvent.click(screen.getByText(/Open outside filters/));
+  fireEvent.click(screen.getByText("Restore previous view"));
+  expect(screen.getByLabelText("Search requirements")).toHaveFocus();
+  expect(screen.getByLabelText(queue)).toHaveValue("missing");
+  expect(send).toHaveBeenCalledTimes(1);
+});
+it("preflights manifest differences before upload and requires a fresh confirmation after new files", async () => {
+  const old = {
+    ...longLot,
+    rows: [
+      {
+        ...sensitive,
+        text: "Supply a manual",
+        location: report.rows[0].location,
+      },
+    ],
+  };
+  const updated = {
+    ...report,
+    rows: [
+      ...report.rows,
+      { text: "Additional annex", location: "a.pdf · Page 3", page: 3 },
+    ],
+  };
+  send
+    .mockResolvedValueOnce({ ...state, books: [old] })
+    .mockResolvedValue(updated);
+  render(<BidsPanel {...p} />);
+  fireEvent.click(
+    await screen.findByRole("button", { name: "New or replacement edition" }),
+  );
+  fireEvent.click(screen.getByLabelText("Original files"));
+  lotInfo();
+  change("Required filenames · one per line", "a.pdf\nA.PDF\nc.xlsx");
+  fireEvent.change(screen.getByLabelText(/Choose originals/), {
+    target: { files: originals },
+  });
+  expect(screen.getByText("Not selected · c.xlsx")).toBeVisible();
+  expect(screen.getByText("Not on manifest · b.docx")).toBeVisible();
+  expect(screen.getByText("Duplicate manifest names")).toBeVisible();
+  expect(send).toHaveBeenCalledTimes(1);
+  change("Required filenames · one per line", "a.pdf\nb.docx\nc.xlsx");
+  const checkbox = /Replace this edition and remove/;
+  expect(screen.getByLabelText(checkbox)).toBeDisabled();
+  fireEvent.click(screen.getByText("Preview originals"));
+  expect(await screen.findByText("Edited at source · 1 / 2")).toBeVisible();
+  expect(screen.getByText(/All lot progress resets/)).toHaveTextContent(
+    "Responses 1 · Items with review 1",
+  );
+  expect(screen.getByText(/Incomplete coverage/)).toBeVisible();
+  fireEvent.click(screen.getByLabelText(checkbox));
+  fireEvent.click(screen.getByText("Next difference"));
+  expect(screen.getByText("New or unmatched · 2 / 2")).toBeVisible();
+  change("Difference type", "edited");
+  expect(screen.getByText("Edited at source · 1 / 1")).toBeVisible();
+  expect(screen.getByLabelText(checkbox)).toBeChecked();
+  change("Required filenames · one per line", "a.pdf\nb.docx");
+  expect(screen.getByLabelText(checkbox)).not.toBeChecked();
+  expect(screen.getByLabelText(checkbox)).toBeDisabled();
+  expect(screen.queryByLabelText("Difference type")).toBeNull();
+  expect(send).toHaveBeenCalledTimes(2);
+});
+
+it("checks shared main references across originals, retaining the referenced item as a return point", async () => {
+  const rows = longLot.rows.map((r, i) =>
+    i === 0 || i === 40
+      ? {
+          ...r,
+          response: {
+            ...reply,
+            proof_refs: undefined,
+            reference: i ? "A 5" : "Ａ５",
+            quote: i ? "No transfer" : "Transfer",
+            variance: i > 0,
+            valid_to: i ? "2030-02-02T00:00:00Z" : reply.valid_to,
+          },
+        }
+      : r,
+  );
+  send.mockResolvedValue({ ...state, books: [{ ...longLot, rows }] });
+  render(<BidsPanel {...p} />);
+  await screen.findByLabelText(queue);
+  change(queue, "differing");
+  expect(screen.getByText("Requirements · 2 / 80")).toBeVisible();
+  change("Search requirements", 'ref:"A 5" quote:"No transfer" #40-43 p:11');
+  expect(screen.getByText("Requirements · 1 / 80")).toBeVisible();
+  fireEvent.click(screen.getByText("Check shared references · 1"));
+  expect(screen.getByText(/Same main reference/)).toHaveTextContent(
+    "Expiry differs · Quote differs · Variance differs",
+  );
+  fireEvent.click(screen.getByText("Inspect related item #1"));
+  expect(screen.getByRole("heading", { name: "Item 1" })).toHaveFocus();
+  fireEvent.click(screen.getByText("Restore previous view"));
+  expect(screen.getByRole("heading", { name: "Item 41" })).toHaveFocus();
+  expect(screen.getByLabelText(queue)).toHaveValue("differing");
+  expect(send).toHaveBeenCalledTimes(1);
+});
+
+it("copies only a scoped locator on request and offers manual selection when denied", async () => {
+  const old = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+  const writeText = vi
+    .fn()
+    .mockRejectedValueOnce(new Error("denied"))
+    .mockResolvedValue(undefined);
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: { writeText },
+  });
+  try {
+    send
+      .mockResolvedValueOnce(longState)
+      .mockRejectedValueOnce(
+        new CommercialApiError(403, { code: "source_access_denied" }),
+      );
+    render(<BidsPanel {...p} />);
+    await screen.findByLabelText(jump);
+    change(jump, "79");
+    fireEvent.click(screen.getByText("Item locator"));
+    const field = screen.getByLabelText("Item locator") as HTMLTextAreaElement;
+    expect(writeText).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText("Copy locator"));
+    await screen.findByText(/Copy unavailable/);
+    expect(field).toHaveFocus();
+    expect(field.selectionEnd - field.selectionStart).toBe(field.value.length);
+    fireEvent.click(screen.getByText("Copy locator"));
+    await screen.findByText("Locator copied");
+    expect(writeText).toHaveBeenLastCalledWith(field.value);
+    expect(field.value).not.toMatch(/agency|docx|Bo|Anne/);
+    change("Search requirements", field.value);
+    expect(screen.getByText("Requirements · 1 / 80")).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Item 79" })).toBeVisible();
+    expect(send).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
+    await screen.findByRole("alert");
+    expect(screen.queryByLabelText("Item locator")).toBeNull();
+    expect(screen.queryByLabelText("Search requirements")).toBeNull();
+  } finally {
+    if (old) Object.defineProperty(navigator, "clipboard", old);
+    else Reflect.deleteProperty(navigator, "clipboard");
+  }
+});
+
+it("uses preview item numbers and phrases before capture without confusing filename prefixes", async () => {
+  const secondName = "a.pdf · more.pdf";
+  const preview = {
+    ...report,
+    coverage: {
+      ...report.coverage,
+      files: [
+        report.coverage.files[0],
+        { ...report.coverage.files[1], filename: secondName },
+      ],
+    },
+    rows: [
+      report.rows[0],
+      {
+        location: secondName + " · Page 2",
+        page: 2,
+        text: "Provide a user manual",
+      },
+    ],
+  };
+  send.mockResolvedValueOnce(state).mockResolvedValueOnce(preview);
+  fireEvent.click(await selectOriginals());
+  await screen.findByLabelText("Filter preview by file");
+  change("Filter preview by file", "a.pdf");
+  expect(screen.queryByText("Provide a user manual")).toBeNull();
+  change("Filter preview by file", "");
+  change("Find text, sheet or page", '＃２ p:2 "user manual"');
+  expect(screen.getByText("Provide a user manual")).toBeVisible();
+  expect(screen.queryByText("Provide a manual")).toBeNull();
+  expect(send).toHaveBeenCalledTimes(2);
+});
+
+it("uses the normal unsaved guard and return route for an out-of-scope bid shift item", async () => {
+  send.mockResolvedValue(longState);
+  const ask = vi.spyOn(window, "confirm").mockReturnValue(false);
+  try {
+    render(<BidsPanel {...p} />);
+    await screen.findByLabelText(byFile);
+    change("Search requirements", "#66");
+    change("Response owner", "b");
+    fireEvent.click(screen.getByText("Shift notes"));
+    const choose = "Sales and presales · Classify and assign an owner";
+    change(choose, "4");
+    expect(ask).toHaveBeenCalledOnce();
+    expect(screen.getByLabelText("Response owner")).toHaveValue("b");
+    ask.mockReturnValue(true);
+    change(choose, "4");
+    expect(screen.getByRole("heading", { name: "Item 4" })).toHaveFocus();
+    fireEvent.click(screen.getByText("Restore previous view"));
+    expect(screen.getByRole("heading", { name: "Item 66" })).toHaveFocus();
+    expect(screen.getByLabelText("Search requirements")).toHaveValue("#66");
+    expect(send).toHaveBeenCalledTimes(1);
+  } finally {
+    ask.mockRestore();
+  }
+});

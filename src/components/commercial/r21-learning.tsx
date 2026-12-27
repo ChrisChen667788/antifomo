@@ -4,7 +4,10 @@ import { commercialRequest } from "@/lib/api/commercial";
 import { scopedMemoryApi } from "@/lib/api/commercial-memory";
 import { projectPath, sendJSON } from "@/lib/api/commercial-project";
 import { CommercialIcon, type CommercialIconName } from "./icons";
+import { LocalMethods } from "./v4-methods";
 import ui from "./r21-learning.module.css";
+import { LessonPlaybooks, type ProcedurePool } from "./lesson-playbooks";
+import { displayClock } from "./skill-guidance";
 import { readCard } from "./skill-field";
 import { useTask } from "./r21-work";
 import { useIdempotency } from "./use-commercial-action";
@@ -100,82 +103,159 @@ type Summary = {
   }[];
   patterns: Partial<Record<Job, Record<keyof typeof impact, number>>>;
 };
-type Cards = ReturnType<typeof readCard>;
 export function LearningPanel(p: TeamPanelProps) {
+  return (
+    <LearningSession
+      key={JSON.stringify([
+        p.userId,
+        p.token,
+        p.space.space_id,
+        p.space.role,
+        p.opportunity.id,
+        p.opportunity.space_id,
+      ])}
+      {...p}
+    />
+  );
+}
+function LearningSession(p: TeamPanelProps) {
   const { lang, token, opportunity: o } = p,
     i = lang === "en" ? 1 : 0;
   const t = (zh: string, en: string) => (i ? en : zh);
   const url = projectPath(o.id) + "/lessons";
   const [data, set] = useState<Summary>(),
     [job, select] = useState<Job>();
-  const [pool, populate] = useState<{
-    cards: Cards;
-    next?: number | null;
-    index?: number;
-  }>();
+  const [pool, populate] = useState<ProcedurePool>();
+  const [expired, notice] = useState<"linked" | "view" | false>(false);
   const [selected, choose] = useState<keyof typeof impact>();
   const key = useIdempotency(),
     epoch = useRef(0);
   const { busy, run, error } = useTask(p);
+  const expire = useCallback(() => {
+    epoch.current++;
+    populate(undefined);
+    if (pool?.index !== undefined) choose(undefined);
+    notice(pool?.index !== undefined ? "linked" : "view");
+  }, [pool?.index]);
   const refresh = useCallback(async () => {
-    const result = await run(() => commercialRequest<Summary>(url, token));
-    if (result) set(result);
+    const mark = ++epoch.current;
+    set(undefined);
+    populate(undefined);
+    choose(undefined);
+    notice(false);
+    if (document.hidden) return;
+    const result = await run(() =>
+      commercialRequest<Summary>(url, token, { cache: "no-store" }),
+    );
+    if (result && !document.hidden && mark === epoch.current) set(result);
   }, [url, token, run]);
   useEffect(() => {
     let live = true;
+    const session = epoch;
+    function reset() {
+      epoch.current++;
+      set(undefined);
+      populate(undefined);
+      choose(undefined);
+      notice(false);
+    }
+    function visible() {
+      if (document.hidden) reset();
+      else void refresh();
+    }
+    function shown(event: PageTransitionEvent) {
+      if (event.persisted && !document.hidden) void refresh();
+    }
     void Promise.resolve().then(() => {
       if (live) void refresh();
     });
+    document.addEventListener("visibilitychange", visible);
+    window.addEventListener("pagehide", reset);
+    window.addEventListener("pageshow", shown);
     return () => {
       live = false;
+      session.current++;
+      document.removeEventListener("visibilitychange", visible);
+      window.removeEventListener("pagehide", reset);
+      window.removeEventListener("pageshow", shown);
     };
   }, [refresh]);
   useEffect(() => {
-    function clear() {
-      epoch.current++;
-      populate(undefined);
+    if (!pool) return;
+    const timer = window.setTimeout(expire, Math.max(0, pool.remaining()));
+    function check() {
+      if (pool && pool.remaining() <= 0) expire();
     }
-    document.addEventListener("visibilitychange", clear);
-    window.addEventListener("pagehide", clear);
-    const end = pool?.cards.length
-      ? Math.min(...pool.cards.map((x) => x.deadline))
-      : undefined;
-    const timer = end
-      ? window.setTimeout(clear, Math.max(0, end - performance.now()))
-      : undefined;
+    window.addEventListener("focus", check);
     return () => {
-      document.removeEventListener("visibilitychange", clear);
-      window.removeEventListener("pagehide", clear);
       clearTimeout(timer);
+      window.removeEventListener("focus", check);
     };
-  }, [pool]);
+  }, [pool, expire]);
   const target = data?.jobs.find((j) => j === job) ?? data?.jobs[0];
   const counts = target && data?.patterns[target];
   const card = pool?.index !== undefined ? pool.cards[pool.index] : undefined;
-  async function lookup(offset = 0) {
+  const canRecord =
+    !!data?.can_record &&
+    !data.entries.some(
+      (e) =>
+        e.job === target &&
+        e.status !== "withdrawn" &&
+        e.proposal_revision === data.proposal_revision,
+    );
+  async function lookup(pages = [0]) {
+    if (document.hidden || busy || card) return;
+    const offset = pages[pages.length - 1];
     const mark = ++epoch.current;
-    const start = performance.now();
+    const start = performance.now(),
+      clock = displayClock();
     populate(undefined);
+    notice(false);
     const page = await run(() =>
       scopedMemoryApi(o.id).list(token, o.space_id, offset),
     );
-    if (page && !document.hidden && mark === epoch.current)
-      populate({
-        cards: page.items
-          .filter((r) => r.destination === "local")
-          .flatMap((row) =>
-            readCard(row, { project: p, opportunity: o.id }, start),
-          ),
-        next: page.next_offset,
-      });
+    if (mark !== epoch.current || document.hidden) return;
+    if (!page) {
+      set(undefined);
+      choose(undefined);
+      return;
+    }
+    const cards = page.items
+      .filter((r) => r.destination === "local" && !r.review_hold)
+      .flatMap((row) =>
+        readCard(row, { project: p, opportunity: o.id }, start),
+      );
+    const ttl = Math.min(25000, ...cards.map((x) => x.deadline - start));
+    const remaining = () => clock([{ display_ttl_ms: ttl }]);
+    if (remaining() <= 0) {
+      expire();
+      return;
+    }
+    const next = page.next_offset;
+    populate({
+      cards,
+      next:
+        next != null && Number.isSafeInteger(next) && next > offset
+          ? next
+          : undefined,
+      pages,
+      remaining,
+      generation: mark,
+    });
   }
   async function save(body: Record<string, unknown>) {
-    if (!data || document.hidden) return;
-    if (card && card.deadline <= performance.now()) {
-      populate(undefined);
+    if (!data || document.hidden || busy) return;
+    if (body.action === "observe" && pool && pool.remaining() <= 0) {
+      expire();
       return;
     }
     const fields = { ...body, expected_revision: data.revision };
+    const mark = ++epoch.current;
+    // The outgoing command holds only a pin. Remove all borrowed material
+    // before awaiting a potentially slow or rejected write.
+    populate(undefined);
+    choose(undefined);
+    notice(false);
     const result = await run(() =>
       commercialRequest<Summary>(
         url,
@@ -183,11 +263,7 @@ export function LearningPanel(p: TeamPanelProps) {
         sendJSON({ ...fields, idempotency_key: key(fields) }),
       ),
     );
-    if (result) {
-      set(result);
-      choose(undefined);
-      populate(undefined);
-    }
+    if (mark === epoch.current && !document.hidden) set(result || undefined);
   }
   function trail(r: Outcome) {
     const facts: [CommercialIconName, string, boolean, boolean?][] = [
@@ -260,6 +336,7 @@ export function LearningPanel(p: TeamPanelProps) {
         {error}
         {data && trail(data.result)}
       </article>
+      {data && <LocalMethods {...p} path={url + "/methods"} />}
       {data && target && (
         <article>
           <div className={ui.role}>
@@ -269,6 +346,8 @@ export function LearningPanel(p: TeamPanelProps) {
                 value={target}
                 disabled={busy}
                 onChange={(e) => {
+                  epoch.current++;
+                  notice(false);
                   select(e.target.value as Job);
                   choose(undefined);
                   populate(undefined);
@@ -314,67 +393,49 @@ export function LearningPanel(p: TeamPanelProps) {
           </div>
           <button
             className={ui.lookup}
-            disabled={busy}
+            disabled={busy || !!card}
             onClick={() => void lookup()}
           >
             <CommercialIcon name="memory" size={16} />
             {t("查本项目本地操作卡", "Find local project playbooks")}
           </button>
-          {pool && (
-            <>
-              <p className="r21-muted">
-                {t(
-                  "只显示当前可读、已复核的项目操作卡，最多显示 25 秒。",
-                  "Reviewed project procedures are visible for up to 25 seconds.",
-                )}
-              </p>
-              {!pool.cards.length && (
-                <p>
-                  {t(
-                    "本页没有适用的本地操作卡。",
-                    "No eligible local procedures on this page.",
+          {expired && (
+            <p role="status" className={ui.hint}>
+              {expired === "view"
+                ? t(
+                    "本页展示已到期，请重新查卡。",
+                    "Playbooks expired. Look up the page again.",
+                  )
+                : t(
+                    "操作卡展示已到期，已清空关联与核查效果。请重新查卡或重新选择核查效果。",
+                    "Playbooks expired. The link and outcome were cleared. Look up the card again or select a new outcome.",
                   )}
-                </p>
-              )}
-              {pool.cards.map((x, n) => (
-                <label key={x.pin.memory_id}>
-                  <span>
-                    <input
-                      type="checkbox"
-                      checked={n === pool.index}
-                      onChange={(e) =>
-                        populate({
-                          ...pool,
-                          index: e.target.checked ? n : undefined,
-                        })
-                      }
-                    />{" "}
-                    {x.fields.role} · {x.fields.applies}
-                  </span>
-                  <span>{x.fields.steps}</span>
-                  <span>
-                    {t("停用条件", "Stop when")} · {x.fields.stop}
-                  </span>
-                </label>
-              ))}
-              {pool.next != null && (
-                <button disabled={busy} onClick={() => void lookup(pool.next!)}>
-                  {t("下一页", "Next page")}
-                </button>
-              )}
-            </>
+            </p>
           )}
-          {data.can_record &&
-          !data.entries.some(
-            (e) =>
-              e.job === target &&
-              e.status !== "withdrawn" &&
-              e.proposal_revision === data.proposal_revision,
-          ) ? (
+          {pool && (
+            <LessonPlaybooks
+              key={pool.generation}
+              {...{ pool, busy, expire }}
+              job={target}
+              en={!!i}
+              canLink={canRecord}
+              turn={(pages) => void lookup(pages)}
+              change={(index) => {
+                if (pool.remaining() <= 0 || document.hidden) {
+                  expire();
+                  return;
+                }
+                choose(undefined);
+                populate({ ...pool, index });
+              }}
+            />
+          )}
+          {canRecord ? (
             <>
               <label>
                 {t("本次核查效果", "Outcome of this check")}
                 <select
+                  disabled={busy}
                   value={selected ?? ""}
                   onChange={(e) =>
                     choose(e.target.value as keyof typeof impact)

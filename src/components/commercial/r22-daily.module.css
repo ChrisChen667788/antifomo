@@ -498,3 +498,52 @@
     gap: 0;
   }
 }
+
+.scope {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  color: var(--work-muted);
+  font-size: 13px;
+  padding-block-end: 10px;
+  border-block-end: 1px solid var(--work-border);
+}
+.scope label {
+  color: var(--work-text);
+  font-weight: 600;
+}
+.queue .scope select {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+  padding-block: 5px;
+  font-size: 14px;
+}
+.incomplete {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--risk-color);
+  background-color: var(--risk-bg);
+  border-inline-start: 3px solid currentColor;
+  border-radius: 5px;
+  padding: 8px 12px;
+}
+.queue .reasons span[data-selected="true"] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+@container tasks (max-width: 460px) {
+  .queue .scope select {
+    width: 100%;
+  }
+}
+@media (max-width: 800px), (pointer: coarse) {
+  .queue .scope select,
+  .queue .pager .reasonFilter {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}

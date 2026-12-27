@@ -11,6 +11,7 @@ from app.models.commercial_work_record import WorkRecord
 from app.services import commercial_business as business
 from app.services import commercial_intelligence as intel
 from app.services import commercial_knowledge as knowledge
+from app.services import commercial_local_inference as local
 from app.services import commercial_people as people
 from app.services import commercial_playbook as tasks
 from app.services import commercial_promises_delivery as delivery
@@ -18,6 +19,7 @@ from app.services import commercial_r7_sales as sales
 from app.services import commercial_work_record as records
 from app.services.commercial_identity import require_role
 from app.services.commercial_list_scope import project_list
+from app.services.commercial_review_plan import review_plan
 from app.services.commercial_runtime import digest
 
 KIND = "r21_promises"
@@ -173,19 +175,35 @@ def read(db, actor, oid):
         signal = intel.get_signal(db, actor, opp.signal_id)
         available = contracts(db, actor, opp)
         now = clock()
-        state, reviews, reason = evaluate(db, actor, opp, data, signal, available, now, grants)
+        state, reviews, reason = evaluate(
+            db, actor, opp, data, signal, available, now, grants
+        )
+        runtime_profile = records.documents(
+            db, actor, opp.space_id, "v4_clause_runtime", oid, object_key=str(oid)
+        )
         output = {
+            "local_runner_migrated": bool(
+                runtime_profile and runtime_profile[0]["data"].get("active")
+            ),
             "server_time": now.isoformat(),
+            "local_check_enabled": bool(local.configured()),
             "revision": rows[0]["revision"] if rows else 0,
             "roles": sorted(roles),
             "state": state,
             "reason": reason,
             "usable": state == "issued",
             "external_action_authorized": False,
-            "signal": {key: signal[key] for key in ("id", "title", "version", "revision_id", "spans")},
+            "signal": {
+                key: signal[key]
+                for key in ("id", "title", "version", "revision_id", "spans")
+            },
             "proposal": data.get("proposal"),
             "contracts": available,
             "reviews": reviews,
+            "review_fields": {job: list(COMMON + keys) for job, keys in IMPACT.items()},
+            "review_plan": review_plan(
+                grants.jobs, str(actor.user_id), data, state, reviews, IMPACT
+            ),
             "release": data.get("release") if state == "issued" else None,
             "events": data.get("events", []),
             **delivery.view(db, actor, opp, data, grants, now, available),

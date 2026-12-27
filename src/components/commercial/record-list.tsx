@@ -2,6 +2,12 @@
 
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { useFilterUndo, UndoFilter } from "./filter-undo";
+import {
+  RecordViews,
+  useFilterClock,
+  inWindow,
+  type WindowFilter,
+} from "./record-views";
 import { RecordPeek } from "./record-peek";
 import type {
   Assignee,
@@ -31,6 +37,7 @@ type Props = {
   opportunities: Opportunity[];
   members: Assignee[];
   userId: string;
+  spaceId?: string;
   openAccount: (id: string) => void;
   openRecord: (id: string) => void;
   collaborate?: (id: string) => void;
@@ -43,6 +50,7 @@ export function RecordList({
   opportunities,
   members,
   userId,
+  spaceId,
   openAccount,
   openRecord,
   collaborate,
@@ -56,7 +64,15 @@ export function RecordList({
   const dealStage = useReturnState("records-stage", "");
   const [q, find] = customers ? customerQuery : dealQuery;
   const [stage, filter] = customers ? customerType : dealStage;
-  const [compact, toggle] = useReturnState("records-view", false);
+  const dealsDensity = useReturnState("records-view", false);
+  const customersDensity = useReturnState("customers-view", false);
+  const [compact, toggle] = customers ? customersDensity : dealsDensity;
+  const dealOwner = useReturnState("records-mine", false);
+  const customerOwner = useReturnState("customers-mine", false);
+  const [mine, setMine] = customers ? customerOwner : dealOwner;
+  const [dealDue, setDue] = useReturnState<WindowFilter>("records-due", "all");
+  const due = customers ? "all" : dealDue;
+  const now = useFilterClock(due !== "all" && due !== "unset");
   const [order, sort] = useReturnState("records-sort", "");
   const names = new Map(accounts.map((r) => [r.id, r.name]));
   const owners = new Map(members.map((r) => [r.user_id, r.name]));
@@ -70,6 +86,7 @@ export function RecordList({
   const clients = customers
     ? accounts.filter(
         (a) =>
+          (!mine || a.owner_id === userId) &&
           (!stage ||
             (stage === "merged"
               ? !!a.merged_into_id
@@ -81,6 +98,8 @@ export function RecordList({
     ? []
     : opportunities.filter(
         (o) =>
+          (!mine || o.owner_id === userId) &&
+          inWindow(time(o.deadline), due, now) &&
           (!stage || stage === o.stage) &&
           workbenchMatch(
             [
@@ -109,16 +128,36 @@ export function RecordList({
   // obsolete modal if the same project later returns to the authorised list.
   if (peek && peekIndex < 0) preview(null);
   const count = customers ? clients.length : list.length;
-  const undo = useFilterUndo<{ q: string; stage: string }>(
-    JSON.stringify([userId, customers]),
-    JSON.stringify([q, stage]),
+  const undo = useFilterUndo<{
+    q: string;
+    stage: string;
+    mine: boolean;
+    due: WindowFilter;
+  }>(
+    JSON.stringify([spaceId, userId, customers]),
+    JSON.stringify([q, stage, mine, due]),
   );
   const reset = (searchOnly = false) => {
     const next = searchOnly ? stage : "";
-    undo.remember(searchOnly ? "搜索" : "筛选", JSON.stringify(["", next]), {
-      q,
-      stage,
-    });
+    undo.remember(
+      searchOnly ? "搜索" : "筛选",
+      JSON.stringify([
+        "",
+        next,
+        searchOnly ? mine : false,
+        searchOnly ? due : "all",
+      ]),
+      {
+        q,
+        stage,
+        mine,
+        due,
+      },
+    );
+    if (!searchOnly) {
+      setMine(false);
+      if (!customers) setDue("all");
+    }
     find("");
     filter(next);
     search.current?.focus();
@@ -127,6 +166,8 @@ export function RecordList({
     if (!undo.step) return;
     find(undo.step.previous.q);
     filter(undo.step.previous.stage);
+    setMine(undo.step.previous.mine);
+    if (!customers) setDue(undo.step.previous.due);
     undo.discard();
     search.current?.focus();
   };
@@ -267,7 +308,7 @@ export function RecordList({
             <option value="client">客户名称</option>
           </select>
         )}
-        {(stage || q) && (
+        {(stage || q || mine || due !== "all") && (
           <button
             type="button"
             onClick={() => reset()}
@@ -292,7 +333,7 @@ export function RecordList({
         <span
           role="status"
           aria-atomic="true"
-          data-filtered={!!(stage || q) || undefined}
+          data-filtered={!!(stage || q || mine || due !== "all") || undefined}
         >
           <span className="sr-only">
             {undo.step && "已清除" + undo.step.label + "，可撤销。"}
@@ -312,6 +353,30 @@ export function RecordList({
           紧凑
         </button>
       </div>
+      {spaceId && userId && (
+        <RecordViews
+          key={JSON.stringify([spaceId, userId, customers])}
+          space={spaceId}
+          user={userId}
+          customers={customers}
+          query={q}
+          filter={{ mine, due, stage, compact, order: customers ? "" : order }}
+          setMine={setMine}
+          setDue={setDue}
+          apply={(f) => {
+            undo.discard();
+            find("");
+            filter(f.stage);
+            setMine(f.mine);
+            toggle(f.compact);
+            if (!customers) {
+              sort(f.order);
+              setDue(f.due);
+            }
+            search.current?.focus();
+          }}
+        />
+      )}
       {count === 0 ? (
         <p className={styles.empty}>
           没有符合条件的{customers ? "客户" : "商机"}。

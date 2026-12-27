@@ -11,6 +11,7 @@ from sqlalchemy import and_, select
 from app.models.commercial_work_record import WorkRecord, WorkRecordRevision
 from app.services import commercial_channels_uk as uk
 from app.services import commercial_work_record as records
+from app.services import commercial_v3_radar_lease as quota
 from app.services.commercial_business import _opportunity
 from app.services.commercial_list_scope import project_list
 from app.services.commercial_people import project_roles, require_project_role
@@ -65,9 +66,9 @@ def _rev(window):
     return get_signal(window.db, window.actor, key)["revision_id"]
 
 
-def _remote(ocid):
+def _remote(db, actor, ocid):
     try:
-        return uk.read_process(ocid)
+        return quota.read(db, actor, ocid, clock())
     except (
         RemoteException,
         OSError,
@@ -96,7 +97,7 @@ def _check_fetch(db, actor, oid, revision=None):
 def preview(db, actor, oid, ocid):
     revision = _check_fetch(db, actor, oid)
     db.rollback()  # Never hold a DB transaction while waiting for the public network.
-    source = _remote(ocid)
+    source = _remote(db, actor, ocid)
     _check_fetch(db, actor, oid, revision)
     return uk.triage(source, clock())
 
@@ -178,6 +179,7 @@ def read(db, actor, oid):
             "events": state.get("events", []),
             "uk": uk.triage(state["uk"], now) if state.get("uk") else None,
             "checked_at": state.get("checked_at"),
+            "quota": quota.describe(db, actor, now) if state.get("market") == "GB" else None,
             "external_action": False,
         }
 
@@ -312,7 +314,7 @@ def write(db, actor, oid, cmd):
     if cmd.action == "link":
         _check_fetch(db, actor, oid)
         db.rollback()
-        process = _remote(cmd.ocid)
+        process = _remote(db, actor, cmd.ocid)
         ensure(process["fingerprint"] == cmd.fingerprint, "fts_changed")
     opp = _opportunity(db, actor, oid, "reviewer")
     require_open_space(db, opp.space_id)

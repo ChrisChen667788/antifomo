@@ -4,6 +4,7 @@ import type {
   Expansion,
   ServiceCase,
 } from "@/lib/api/commercial-service-cases";
+import { pausedForCustomer } from "./r22-service-wait";
 import { serviceDuration } from "@/lib/api/commercial-service-cases";
 import type { ProjectProps } from "./project-tools";
 import styles from "./fulfillment-record.module.css";
@@ -27,7 +28,7 @@ export function ContractClock({
   if (!data.contract) return <span>时限未知 · 缺适用合同</span>;
   if (clocks.remaining_minutes == null)
     return <span>时限待核 · 缺计时依据</span>;
-  const paused = clocks.paused ?? (data.state === "waiting" && data.pause_while_waiting);
+  const paused = pausedForCustomer(data, clocks);
   const label = paused
     ? "已暂停 · 暂停时"
     : data.state === "closed"

@@ -53,6 +53,8 @@ from app.api.commercial_r7_outcomes import router as commercial_outcomes_router
 from app.api.commercial_r7_radar import router as commercial_r7_radar_router
 from app.api.commercial_practice import router as commercial_practice_router
 from app.api.commercial_bidroom import router as commercial_bidroom_router
+from app.api.commercial_v5_org import router as commercial_org_router
+from app.api.commercial_reference_preview import router as commercial_reference_router, history_router
 from app.api.commercial_dealroom import router as commercial_dealroom_router
 from app.api.commercial_fulfilment import router as commercial_fulfilment_router
 from app.api.commercial_lessons import router as commercial_lessons_router
@@ -126,14 +128,21 @@ app.add_middleware(
 # Team deployments expose only migrated, identity-bound contracts. Legacy
 # single-user handlers are deliberately not made multi-tenant by adding a token.
 app.add_middleware(CommercialTeamModeMiddleware, allowed_routes=[
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/reference-history"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/reference-history"),
     ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/priorities"),
     ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/radar-cycles(?:/[0-9a-fA-F-]{36})?"),
     ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/radar-cycles(?:/[0-9a-fA-F-]{36}/(?:actions|advance))?"),
-    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/response-book/[0-9a-fA-F-]{36}(?:/download|/verify/[0-9a-fA-F-]{36}|/clarifications(?:/[0-9a-fA-F-]{36})?)?"),
-    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/response-book/[0-9a-fA-F-]{36}"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/response-book/[0-9a-fA-F-]{36}(?:/collaboration|/download|/verify/[0-9a-fA-F-]{36}|/clarifications(?:/[0-9a-fA-F-]{36})?)?"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/response-book/[0-9a-fA-F-]{36}(?:/collaboration(?:/(?:package|sheet))?|/reference-options|/bound-review)?"),
     ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/response-book/[0-9a-fA-F-]{36}/formats/jobs/[0-9a-fA-F-]{36}"),
     ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/response-book/[0-9a-fA-F-]{36}/formats(?:/inspect|/jobs(?:/[0-9a-fA-F-]{36}/cancel)?|/(?:proof|issued)/(?:docx|pdf)|/issued/zip)?"),
-    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/tracks/followup"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/organizations"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/organizations"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/promises/local-runner"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/promises/local-runner"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/tracks/followup(?:/processes)?"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/tracks/followup/processes"),
     ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/tracks/followup/decision"),
     ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/success-plans(?:/[0-9a-fA-F-]{36}/(?:periods|impact))?"),
     ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/success-plans(?:/[0-9a-fA-F-]{36}(?:/(?:periods|impact))?)?"),
@@ -174,8 +183,8 @@ app.add_middleware(CommercialTeamModeMiddleware, allowed_routes=[
     ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/pursuit-requests"),
     ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/people"),
     ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/people"),
-    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:staffing|staffing/matches|promises|channels|practice|bidroom|dealroom|fulfilment|lessons)"),
-    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:staffing|promises|channels|practice|bidroom|dealroom|fulfilment|lessons)"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:staffing|staffing/matches|promises|channels|practice|bidroom(?:/volumes|/inspection)?|reference-lot|reference-ledger|reference-control|reference-preview|reference-inventory|dealroom|fulfilment(?:/portfolio)?|lessons(?:/methods)?)"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:staffing|promises|promises/clause-check|channels|practice|bidroom(?:/volumes|/inspection)?|reference-lot|reference-ledger|reference-control|reference-preview|reference-inventory|reference-verify|reference-read|dealroom|fulfilment(?:/portfolio)?|lessons(?:/methods)?)"),
     ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/bidroom/documents/preview"),
     ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/channels/uk/ocds-[a-z0-9]{6}-[a-zA-Z0-9-]{1,65}"),
     ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/coverage-periods"),
@@ -379,6 +388,9 @@ app.include_router(commercial_duty_router)
 app.include_router(commercial_people_router)
 app.include_router(commercial_practice_router)
 app.include_router(commercial_bidroom_router)
+app.include_router(commercial_org_router)
+app.include_router(commercial_reference_router)
+app.include_router(history_router)
 app.include_router(commercial_dealroom_router)
 app.include_router(commercial_fulfilment_router)
 app.include_router(commercial_lessons_router)

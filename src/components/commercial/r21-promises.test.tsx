@@ -322,3 +322,159 @@ it("does not confuse an expired authorisation with a valid handoff or payment", 
   expect(facts).toHaveTextContent("Recheck");
   expect(facts).toHaveTextContent("Signature Not recorded");
 });
+
+const revisionBoard = {
+  ...base,
+  state: "issued",
+  usable: true,
+  proposal: { ...proposal, author: "analyst", contract: null },
+  review_fields: {
+    legal: ["clause", "acceptance", "contract", "scope", "author"],
+    finance: ["payment", "amount", "contract", "scope", "author"],
+    delivery: ["schedule", "acceptance", "contract", "scope", "author"],
+  },
+  reviews: Object.fromEntries(
+    ["legal", "finance", "delivery"].map((role) => [
+      role,
+      { actor: role, decision: "approve", note: "OK", revision: 3 },
+    ]),
+  ),
+};
+it("shows only approvals impacted by the edited field, clears the preview on undo", async () => {
+  request.mockResolvedValue(revisionBoard);
+  render(<PromisesPanel {...props} />);
+  fireEvent.click(await screen.findByText("Revise terms"));
+  const button = screen.getByText("Submit for review");
+  expect(button).toBeDisabled();
+  const field = screen.getByLabelText("Payment schedule and conditions");
+  fireEvent.change(field, { target: { value: "60 days" } });
+  expect(button).not.toBeDisabled();
+  expect(screen.getByText("Review required · Finance")).toBeTruthy();
+  expect(
+    screen.getByText(/Expected to retain approval · Legal, Delivery/),
+  ).toBeTruthy();
+  expect(screen.getByText(/Submitting invalidates/)).toBeTruthy();
+  fireEvent.change(field, { target: { value: "30 days " } });
+  expect(button).toBeDisabled();
+  expect(screen.queryByText(/Submitting invalidates/)).toBeNull();
+  expect(request).toHaveBeenCalledTimes(1);
+});
+it("requires an explicit choice when a pinned contract went missing", async () => {
+  request.mockResolvedValue({
+    ...revisionBoard,
+    proposal: {
+      ...revisionBoard.proposal,
+      contract: { id: "old", revision: 1 },
+    },
+  });
+  render(<PromisesPanel {...props} />);
+  fireEvent.click(await screen.findByText("Revise terms"));
+  expect(screen.getByText(/Select a current revision/)).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Payment schedule and conditions"), {
+    target: { value: "90 days" },
+  });
+  expect(screen.getByText("Submit for review")).toBeDisabled();
+  fireEvent.change(screen.getByLabelText("Service contract revision"), {
+    target: { value: "" },
+  });
+  expect(screen.getByText("Submit for review")).toBeEnabled();
+  expect(
+    screen.getByText(/Review required · Legal, Finance, Delivery/),
+  ).toBeTruthy();
+});
+it("targets the field rejected by delivery even when other terms changed", async () => {
+  request.mockResolvedValue({
+    ...revisionBoard,
+    state: "blocked",
+    usable: false,
+    handoff: { status: "returned", field: "schedule", owner: "u" },
+  });
+  render(<PromisesPanel {...props} />);
+  fireEvent.click(await screen.findByText("Revise terms"));
+  fireEvent.change(screen.getByLabelText("Payment schedule and conditions"), {
+    target: { value: "60 days" },
+  });
+  fireEvent.click(screen.getByText("Find returned field"));
+  const input = screen.getByLabelText("Delivery schedule");
+  expect(input).toHaveFocus();
+  expect(screen.getByText("Submit for review")).toBeDisabled();
+  fireEvent.change(input, { target: { value: "4 weeks" } });
+  expect(screen.getByText("Submit for review")).toBeEnabled();
+});
+
+it.each([true, false])(
+  "revalidates a write across a hidden tab before rendering, return early=%s",
+  async (early) => {
+    const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+    try {
+      let resolve!: (x: unknown) => void;
+      const board = { ...base, roles: ["finance"] };
+      request
+        .mockResolvedValueOnce(board)
+        .mockImplementationOnce(
+          () =>
+            new Promise((done) => {
+              resolve = done;
+            }),
+        )
+        .mockRejectedValueOnce(
+          new CommercialApiError(403, { code: "source_access_denied" }),
+        );
+      const onForbidden = vi.fn();
+      render(<PromisesPanel {...props} onForbidden={onForbidden} />);
+      fireEvent.change(
+        await screen.findByLabelText("Decision note or receipt reference"),
+        { target: { value: "Review" } },
+      );
+      fireEvent.click(screen.getByText("Finance · Approve"));
+      hidden.mockReturnValue(true);
+      fireEvent(document, new Event("visibilitychange"));
+      expect(screen.queryByText(proposal.quote)).toBeNull();
+      if (early) {
+        hidden.mockReturnValue(false);
+        fireEvent(document, new Event("visibilitychange"));
+      }
+      resolve({
+        ...board,
+        revision: 5,
+        proposal: { ...proposal, quote: "late secret" },
+      });
+      await waitFor(() =>
+        expect(screen.getByText("Reload")).not.toBeDisabled(),
+      );
+      expect(screen.queryByText("late secret")).toBeNull();
+      if (!early) {
+        expect(request).toHaveBeenCalledTimes(2);
+        hidden.mockReturnValue(false);
+        fireEvent(document, new Event("visibilitychange"));
+      }
+      await waitFor(() => expect(onForbidden).toHaveBeenCalledWith("source"));
+      expect(request).toHaveBeenCalledTimes(3);
+      expect(request.mock.calls[2][2]?.method).toBeUndefined();
+      expect(screen.queryByText(proposal.quote)).toBeNull();
+    } finally {
+      hidden.mockRestore();
+    }
+  },
+);
+
+it("does not silently substitute the first available passage after a source revision", async () => {
+  request.mockResolvedValue({
+    ...revisionBoard,
+    state: "stale",
+    reason: "evidence",
+    usable: false,
+    signal: { ...base.signal, spans: [{ id: "new", text: "Different basis" }] },
+  });
+  render(<PromisesPanel {...props} />);
+  fireEvent.click(await screen.findByText("Revise terms"));
+  expect(screen.getByLabelText("Exact quotation")).toHaveValue("");
+  expect(screen.getByText("Submit for review")).toBeDisabled();
+  fireEvent.change(screen.getByLabelText("Evidence passage"), {
+    target: { value: "new" },
+  });
+  expect(screen.getByLabelText("Exact quotation")).toHaveValue(
+    "Different basis",
+  );
+  expect(screen.getByText("Submit for review")).toBeEnabled();
+});

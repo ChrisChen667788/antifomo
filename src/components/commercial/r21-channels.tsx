@@ -324,6 +324,20 @@ function ProjectChannels({
                 Find a Tender ·{" "}
                 {en ? "Read-only procurement history" : "只读采购沿革"}
               </h3>
+              {board.quota && (
+                <p className="r21-muted" role="status">
+                  {board.quota.reason === "limited"
+                    ? en ? "Provider paused requests" : "来源限流"
+                    : en ? "Query in progress" : "共享查询进行中"}
+                  {" · "}
+                  {board.quota.owner === "self"
+                    ? en ? "You" : "本人"
+                    : en ? "Another operator" : "其他操作人"}
+                  {" · "}
+                  {en ? "Retry after " : "可重试时间 "}
+                  {timeAt(board.quota.until, zone, lang)}
+                </p>
+              )}
               {operational && (
                 <form
                   className={styles.ocid}

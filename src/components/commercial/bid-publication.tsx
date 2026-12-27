@@ -52,6 +52,7 @@ export function BidPublication(input: Input) {
             <select className={fieldClass} value={kind} onChange={(e) => change(e.target.value)}>
               <option value="bid_summary">业务响应摘要</option>
               <option value="bid_technical">逐条技术应答</option>
+              <option value="bid_sources">采购依据与答疑索引</option>
             </select>
           </Field>
           <Template

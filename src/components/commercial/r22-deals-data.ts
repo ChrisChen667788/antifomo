@@ -56,6 +56,7 @@ export const labels: Record<string, [string, string]> = {
   lost: ["丢单", "Lost"],
 };
 export const obstacles: Record<string, [string, string]> = {
+  decision: ["核对项目决策链", "Check decision network"],
   sponsor: ["确认发起人支持", "Confirm sponsor support"],
   economic: ["确认预算方支持", "Confirm budget support"],
   single: ["建立第二条独立联系", "Establish an independent second contact"],
@@ -86,6 +87,20 @@ export const actions: Record<string, [string, string]> = {
   rebase: ["按新版重建", "Start a new plan"],
 };
 export const errors: Record<string, [string, string]> = {
+  deal_person: ["请检查参与人及任职。", "Check the participant and seats."],
+  deal_scope: ["请核实主体、标包和事项是否重复或失效。", "Check for an invalid or duplicate scope."],
+  deal_relation: ["关系重复、过期或主体不正确。", "Duplicate, expired or invalid relationship."],
+  deal_authority: ["请核对授权、期限和可转授范围。", "Verify the authority, dates and delegation limits."],
+  deal_quorum: ["认可人数不能超过成员数。", "Minimum votes cannot exceed membership."],
+  deal_dependency: ["请核对行动依赖和原回执。", "Check dependencies and previous receipts."],
+  deal_receipt: ["请检查回执和逐项原句。", "Check receipt lines and quotations."],
+  deal_metric: ["核对目标版本、指标及误差口径。", "Check target version, metrics and tolerances."],
+  deal_limit: ["已达到项目记录上限。", "Project record limit reached."],
+  deal_unreachable: [
+    "原引荐路径不可用，请重新读取计划并核实关系。",
+    "That introduction is unavailable. Reload the plan and check the route.",
+  ],
+  deal_evidence: ["请重新核实项目原文。", "Check the project source again."],
   deal_direction: [
     "处理量需提高，耗时和缺陷数需降低。",
     "Increase throughput or reduce time or defects.",
@@ -136,6 +151,7 @@ type Reviewed = Base & {
 };
 export type Mode = { action: string; item?: string; seat?: string };
 export type Room = {
+  decision?: import("./v3-deals-data").DecisionView | null;
   revision: number;
   opportunity_revision: number;
   source_revision: string;
@@ -208,6 +224,10 @@ export function fields(form: HTMLFormElement, mode: Mode, data: Room) {
   if (mode.action === "forecast") body.promise_revision = data.promise_revision;
   for (const [name, input] of new FormData(form)) {
     const value = String(input).trim();
+    if (name === "via" && value === "direct") {
+      body.via = null;
+      continue;
+    }
     body[name] = ["current", "goal", "sample", "ours", "theirs"].includes(name)
       ? Number(value)
       : ["due", "closes"].includes(name)

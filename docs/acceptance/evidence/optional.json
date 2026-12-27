@@ -1,0 +1,9 @@
+{
+  "server": "postgres (PostgreSQL) 16.15",
+  "passed": [
+    "tests/test_commercial_migrations.py::test_fresh_postgres_migration_when_explicitly_configured",
+    "tests/test_pg_task_envelope_frozen_migration.py::test_upgrading_postgres_enforces_frozen_json",
+    "tests/test_commercial_v4_documents.py::test_417_421_native_rotation_and_header",
+    "tests/test_commercial_v4_documents.py::test_419_420_native_ocr_overlay_separate_reviewer_and_expiry"
+  ]
+}

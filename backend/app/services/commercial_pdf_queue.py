@@ -19,7 +19,7 @@ WORKERS = 2
 LEASE = timedelta(minutes=4)
 TTL = timedelta(minutes=15)
 TEMPLATE = "service-pack-word-v1"
-BID_DOCUMENTS = {"bid_summary", "bid_technical"}
+BID_DOCUMENTS = {"bid_summary", "bid_technical", "bid_sources"}
 _pool = ThreadPoolExecutor(max_workers=WORKERS, thread_name_prefix="af-pdf")
 _running = BoundedSemaphore(WORKERS)
 

@@ -11,6 +11,7 @@ import {
   CommercialApiError,
   commercialErrorMessage,
 } from "@/lib/api/commercial";
+import { ResponseCollaboration } from "./response-collaboration";
 import { projectPath, sendJSON } from "@/lib/api/commercial-project";
 import { libraryApi, type LibraryEntry } from "@/lib/api/commercial-library";
 import type { ProjectProps } from "./project-tools";
@@ -269,6 +270,12 @@ function Editor({
   const send: Send = async (fields) => {
     const current = book ?? recovery;
     if (!current) return false;
+    if (book?.reference_mode === "frozen") {
+      setError(
+        "本项目正在核对迁移备份，暂时只读。请保留草稿，待管理员恢复写入后刷新标包。",
+      );
+      return false;
+    }
     const data = {
       ...fields,
       bid_revision: current.bid_revision,
@@ -277,10 +284,29 @@ function Editor({
     let invalidField: ProjectFieldError | null = null;
     const result = await perform(async () => {
       try {
+        const bind =
+          book?.reference_mode === "bound" &&
+          fields.decision === "accept" &&
+          (fields.action === "review" || fields.action === "review_many");
+        const selection = bind
+          ? await commercialRequest<{ reference_ids: string[]; epoch: number }>(
+              url + "/reference-options",
+              props.token,
+              sendJSON({
+                targets:
+                  fields.action === "review" ? [fields.target] : fields.targets,
+                expected_revision: current.revision,
+              }),
+            )
+          : null;
+        if (selection && selection.epoch !== book?.reference_epoch) {
+          throw new Error("项目引用模式已切换，请刷新标包后重新核对。");
+        }
+        const request = { ...data, ...selection };
         return await commercialRequest<Book>(
-          url,
+          bind ? url + "/bound-review" : url,
           props.token,
-          sendJSON({ ...data, idempotency_key: idem(data) }),
+          sendJSON({ ...request, idempotency_key: idem(request) }),
         );
       } catch (e) {
         if (
@@ -416,6 +442,22 @@ function Editor({
   return (
     <div className="space-y-3">
       <Notice error={error} message={message} />
+      {book?.reference_recheck_required && (
+        <p role="alert">
+          原件、交接或岗位授权有变动。原回执已停用，请重新核对依据。
+        </p>
+      )}
+      {book?.reference_mode === "frozen" && (
+        <p role="status">
+          引用迁移中 · 正式响应暂停写入，请保留草稿。恢复后可刷新标包。
+        </p>
+      )}
+      {book?.reference_mode === "bound" && (
+        <p>
+          独立复核 ·
+          通过时将重新核对原文与证明。若缺少映射，请先联系项目管理员。
+        </p>
+      )}
       {conflict && (
         <button
           type="button"
@@ -493,6 +535,20 @@ function Editor({
               kind="r12_bid_book"
               id={bid.id}
               revision={book.revision}
+            />
+          )}
+          {editor && (
+            <ResponseCollaboration
+              key={JSON.stringify([url, props.token, props.space.role])}
+              url={url}
+              token={props.token}
+              revision={book.revision}
+              admin={props.space.role === "owner"}
+              disabled={busy || book.reference_mode === "frozen"}
+              update={(value) => {
+                setBook(value);
+                setVerified("");
+              }}
             />
           )}
           <nav aria-label="标包响应流程" className="flex flex-wrap gap-2">

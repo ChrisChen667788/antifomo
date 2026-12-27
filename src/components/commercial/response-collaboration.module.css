@@ -1,0 +1,176 @@
+.shell {
+  container: collab / inline-size;
+  color: var(--work-body);
+  border: 1px solid var(--work-border);
+  background: var(--work-surface);
+  border-radius: 0.625rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  padding-inline: clamp(0.75rem, 2.5cqi, 1.25rem);
+}
+.shell summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--work-text);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.shell summary::before {
+  content: "";
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  inline-size: 7px;
+  block-size: 7px;
+  transform: rotate(-45deg);
+}
+.shell[open] > summary::before,
+.shell details[open] > summary::before {
+  transform: rotate(45deg);
+}
+.shell fieldset,
+.shell form {
+  min-width: 0;
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 0.875rem;
+}
+.shell form,
+.row {
+  border-top: 1px solid var(--work-border);
+}
+.shell label {
+  min-width: 0;
+  display: grid;
+  gap: 0.25rem;
+  color: var(--work-muted);
+}
+.shell label:has(input[type="checkbox"]) {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 44px;
+}
+.shell :is(button, input:not([type="checkbox"]), select, textarea) {
+  font: inherit;
+  min-height: 40px;
+  padding: 0.45rem 0.7rem;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--work-border);
+  border-radius: 0.45rem;
+  background: var(--work-surface);
+  color: var(--work-text);
+}
+.shell button {
+  cursor: pointer;
+  justify-self: start;
+  font-weight: 500;
+}
+.shell button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.shell button:hover:enabled,
+.shell button[aria-pressed="true"] {
+  color: var(--work-accent);
+  background: var(--work-selected);
+}
+.shell button[aria-pressed="true"] {
+  border-color: currentColor;
+  font-weight: 600;
+}
+.shell :is(button, summary, input, select, textarea):focus-visible {
+  outline: 2px solid var(--work-accent);
+  outline-offset: 2px;
+}
+.shell textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+.shell h5 {
+  font-weight: 600;
+  color: var(--work-text);
+}
+.shell [role="status"]:not(:empty) {
+  padding-block: 0.5rem;
+}
+.bar,
+.row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.row {
+  justify-content: space-between;
+  padding-top: 0.65rem;
+  font-variant-numeric: tabular-nums;
+}
+.row code {
+  white-space: normal;
+  word-break: break-all;
+}
+.caption {
+  font-variant-numeric: tabular-nums;
+  color: var(--work-muted);
+}
+.compare {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+.compare div {
+  border-inline-start: 2px solid var(--work-border);
+  padding-inline-start: 0.6rem;
+}
+@container collab (max-width:37rem) {
+  .shell :is(input, textarea, select, button) {
+    font-size: 1rem;
+    min-height: 44px;
+  }
+  .shell input[type="checkbox"] {
+    min-height: 20px;
+  }
+  .bar > * {
+    flex: 1 1 42%;
+  }
+}
+.allow {
+  margin-block: 0.625rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--work-border);
+  border-radius: 0.5rem;
+  max-block-size: 17rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.allow label {
+  padding-block: 0.45rem;
+  border-block-start: 1px solid var(--work-border);
+}
+.conflict {
+  padding: 1rem;
+  border: 1px solid var(--work-border);
+  border-inline-start: 3px solid var(--work-accent);
+  border-radius: 0.5rem;
+}
+.conflict p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.conflict del {
+  opacity: 0.8;
+  text-decoration: line-through;
+}
+.conflict ins {
+  background: var(--work-selected);
+  color: var(--work-accent);
+  text-decoration: underline;
+}
+.conflict h5:focus {
+  outline: 2px solid var(--work-accent);
+  outline-offset: 3px;
+}

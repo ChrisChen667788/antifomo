@@ -344,17 +344,263 @@ it("identifies a lone case without a redundant case picker", async () => {
 it("previews the types of evidence and case events that actually exist", async () => {
   request.mockResolvedValueOnce({
     ...board,
-    cases: [{
-      ...item,
-      history: [{ action: "plan", risk: "high", rollback_plan: "Use snapshot", at: board.observed_at, note: "Schedule", valid: true }],
-      events: [{ action: "respond", at: board.observed_at, state: "open" }],
-    }],
+    cases: [
+      {
+        ...item,
+        history: [
+          {
+            action: "plan",
+            risk: "high",
+            rollback_plan: "Use snapshot",
+            at: board.observed_at,
+            note: "Schedule",
+            valid: true,
+          },
+        ],
+        events: [{ action: "respond", at: board.observed_at, state: "open" }],
+      },
+    ],
   });
   render(<ServicePanel {...props} />);
-  const history = (await screen.findByText(/Change, acceptance and renewal records/)).closest("summary");
+  const history = (
+    await screen.findByText(/Change, acceptance and renewal records/)
+  ).closest("summary");
   expect(history).toHaveTextContent("Rollback plan");
   expect(history).not.toHaveTextContent("Outcome measures");
-  const timeline = screen.getByText(/Recent formal case events/).closest("summary");
+  const timeline = screen
+    .getByText(/Recent formal case events/)
+    .closest("summary");
   expect(timeline).toHaveTextContent("First response");
   expect(timeline).not.toHaveTextContent("Closure");
+});
+
+const second: Case = {
+  ...item,
+  id: "active-two",
+  title: "Billing callback",
+  owner: "Lina",
+  state: "waiting",
+  attention: "paused",
+  escalation: "none",
+  actions: ["resume"],
+  clocks: { ...item.clocks, first_response_minutes: 0 },
+  events: [{ action: "wait", state: "waiting", at: board.observed_at }],
+};
+const finished: Case = {
+  ...item,
+  id: "closed",
+  title: "Interface check",
+  state: "closed",
+  attention: "closed",
+  escalation: "none",
+  actions: ["receipt"],
+  clocks: { ...item.clocks, last_verified_at: "2027-01-04T12:00:00Z" },
+};
+
+it("searches handoff cases, drills into the chosen issue and returns without writes", async () => {
+  request.mockResolvedValueOnce({ ...board, cases: [item, second, finished] });
+  render(<ServicePanel {...props} />);
+  fireEvent.click(await screen.findByText(/Shift review/));
+  const box = await screen.findByRole("searchbox", {
+    name: "Search contract cases",
+  });
+  expect(
+    screen.getByRole("button", { name: "Response due or late · 1" }),
+  ).toBeVisible();
+  expect(
+    screen.getByRole("button", { name: "Closed without acceptance · 1" }),
+  ).toBeVisible();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Waiting or paused · 1" }),
+  );
+  fill("Search contract cases", "lina CALL");
+  const button = screen.getByRole("button", { name: /Billing callback/ });
+  box.focus();
+  fireEvent.keyDown(box, { key: "Enter", isComposing: true });
+  expect(box).toHaveFocus();
+  fireEvent.keyDown(box, { key: "Enter" });
+  expect(button).toHaveFocus();
+  fireEvent.click(button);
+  await waitFor(() =>
+    expect(
+      screen.getByRole("heading", { name: "Billing callback" }),
+    ).toHaveFocus(),
+  );
+  expect(screen.getByText(/Resolution clock paused/)).toBeVisible();
+  fireEvent.click(screen.getByText("Return to shift review"));
+  expect(button).toHaveFocus();
+  expect(box).toHaveValue("lina CALL");
+  fireEvent.keyDown(box, { key: "Escape" });
+  expect(box).toHaveValue("");
+  fill("Search contract cases", "empty");
+  fireEvent.click(screen.getByText("Reset filters"));
+  expect(box).toHaveFocus();
+  expect(
+    screen.getByRole("heading", { name: "Billing callback" }),
+  ).toBeVisible();
+  expect(request).toHaveBeenCalledTimes(1);
+});
+it("never invents an internal waiting party from abbreviated native events", async () => {
+  request.mockResolvedValueOnce({
+    ...board,
+    cases: [
+      {
+        ...second,
+        attention: "working",
+        events: [
+          { action: "accept_shift", at: board.observed_at, state: "waiting" },
+          ...second.events,
+        ],
+      },
+    ],
+  });
+  render(<ServicePanel {...props} lang="zh" />);
+  fireEvent.click(await screen.findByText(/最近的正式工单状态/));
+  expect(screen.getByText(/开始等待，类型请查工单/)).toBeVisible();
+  expect(screen.getByText(/确认接班/)).toBeVisible();
+  expect(screen.queryByText(/等待内部处理/)).toBeNull();
+  expect(screen.getByText(/等待不代表停表/)).toBeVisible();
+});
+it("blocks a second stale write after cancelling a revision conflict", async () => {
+  request
+    .mockResolvedValueOnce(board)
+    .mockRejectedValueOnce(new CommercialApiError(409, {}))
+    .mockResolvedValueOnce(board);
+  render(<ServicePanel {...props} />);
+  fireEvent.click(await screen.findByText("Record first response"));
+  fill("Notes and evidence", "Actual reply");
+  confirm();
+  await screen.findByRole("alert");
+  vi.spyOn(window, "confirm").mockReturnValue(true);
+  fireEvent.click(screen.getByText("Cancel"));
+  expect(screen.getByText("Open formal case")).toBeDisabled();
+  expect(screen.getByText("Record first response")).toBeDisabled();
+  await waitFor(() => expect(screen.getByText("Refresh")).toHaveFocus());
+  fireEvent.click(screen.getByText("Refresh"));
+  await waitFor(() =>
+    expect(screen.getByText("Record first response")).toBeEnabled(),
+  );
+  expect(request).toHaveBeenCalledTimes(3);
+});
+it("will not switch to another visible case after a withdrawn selection", async () => {
+  request
+    .mockResolvedValueOnce({ ...board, cases: [item, second] })
+    .mockResolvedValueOnce({ ...board, cases: [second] });
+  render(<ServicePanel {...props} />);
+  await screen.findByText("Report delay");
+  fireEvent.click(screen.getByText("Refresh"));
+  const choose = await screen.findByRole("combobox", {
+    name: /Previous case unavailable/,
+  });
+  expect(choose).toHaveValue("");
+  expect(screen.queryByText("Resume")).toBeNull();
+  fireEvent.change(choose, { target: { value: second.id } });
+  expect(screen.getByText("Resume")).toBeVisible();
+  expect(request).toHaveBeenCalledTimes(2);
+});
+it("erases access-controlled data if the server returns a gone response", async () => {
+  request
+    .mockResolvedValueOnce(board)
+    .mockRejectedValueOnce(new CommercialApiError(410, {}));
+  render(<ServicePanel {...props} />);
+  await screen.findByText("Report delay");
+  fireEvent.click(screen.getByText("Refresh"));
+  await screen.findByRole("alert");
+  expect(screen.queryByText("Report delay")).toBeNull();
+  expect(screen.queryByText(/Q-101/)).toBeNull();
+});
+it("corrects a pre-closure receipt in place and submits at the exact UTC boundary", async () => {
+  request
+    .mockResolvedValueOnce({ ...board, cases: [finished] })
+    .mockResolvedValueOnce({
+      ...board,
+      cases: [{ ...finished, accepted: true, risk: ["value"] }],
+    });
+  render(<ServicePanel {...props} />);
+  const frames: FrameRequestCallback[] = [];
+  vi.spyOn(window, "requestAnimationFrame").mockImplementation((run) =>
+    frames.push(run),
+  );
+  fireEvent.click(await screen.findByText("Record customer acceptance"));
+  expect(
+    screen.getByRole("heading", { name: "Record customer acceptance" }),
+  ).toHaveFocus();
+  fill("Customer reference", "AC-5");
+  fill("Received (UTC)", "2027-01-04T11:59");
+  fill("Notes and evidence", "Customer signed");
+  confirm();
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "at or after this verified closure",
+  );
+  // Flush any old navigation frame only after the user has corrected focus.
+  for (const run of frames.splice(0)) run(performance.now());
+  expect(screen.getByLabelText("Received (UTC)")).toHaveFocus();
+  expect(request).toHaveBeenCalledTimes(1);
+  fill("Received (UTC)", "2027-01-04T12:00");
+  confirm();
+  await screen.findByText(/Customer acceptance · Valid this closure/);
+  expect(fields()).toMatchObject({
+    received_at: "2027-01-04T12:00Z",
+    case_id: "closed",
+    reference: "AC-5",
+    basis: "fixture",
+  });
+  expect(fields()).not.toHaveProperty("accepted");
+});
+it("filters obsolete evidence by cycle, author and reference without restoring acceptance", async () => {
+  request.mockResolvedValueOnce({
+    ...board,
+    cases: [
+      {
+        ...finished,
+        history: [
+          {
+            action: "dispute",
+            at: board.observed_at,
+            note: "Incorrect volume",
+            cycle: 1,
+            by: "Kim",
+            valid: true,
+          },
+          {
+            action: "receipt",
+            at: "2026-10-01T12:00:00Z",
+            note: "Previous edition",
+            reference: "OLD-92",
+            cycle: 0,
+            by: "Pat",
+            valid: true,
+          },
+        ],
+      },
+    ],
+  });
+  render(<ServicePanel {...props} />);
+  fireEvent.click(
+    await screen.findByText(/Change, acceptance and renewal records/),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Prior or expired · 1" }));
+  fill("Search case history", "pat OLD-92");
+  expect(screen.getByText("Previous edition")).toBeVisible();
+  expect(screen.queryByText("Incorrect volume")).toBeNull();
+  expect(screen.getByText(/Prior round/)).toHaveTextContent(
+    "Historical receipt",
+  );
+  expect(
+    screen.getByText(/Customer acceptance · Current receipt needed/),
+  ).toBeVisible();
+  expect(screen.queryByText("Accept sales handoff")).toBeNull();
+});
+it("ignores IME Escape and restores the original action on a clean cancel", async () => {
+  request.mockResolvedValueOnce(board);
+  render(<ServicePanel {...props} />);
+  fireEvent.click(await screen.findByText("Record first response"));
+  const note = screen.getByLabelText("Notes and evidence");
+  fireEvent.keyDown(note, { key: "Escape", isComposing: true });
+  expect(note).toBeVisible();
+  fireEvent.keyDown(note, { key: "Escape" });
+  await waitFor(() =>
+    expect(screen.getByText("Record first response")).toHaveFocus(),
+  );
+  expect(request).toHaveBeenCalledTimes(1);
 });

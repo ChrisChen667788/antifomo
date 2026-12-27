@@ -1,0 +1,274 @@
+{
+  "synthetic": true,
+  "embeddings": "BGE-large-zh",
+  "storage": "isolated SQLite checkpoint",
+  "build": {
+    "model": "2324483480abe6fec5280576b19bad8c45fe7eb0c2414a2e3303374960f106fb",
+    "dimension": 1024,
+    "count": 1200,
+    "distinct": 1200,
+    "elapsed_ms": 154165,
+    "checkpoint": {
+      "bytes": 12942884,
+      "sha256": "94ac6fb8fcdcefdc6fae994555ed4a2b969015ff39137145deec2cb521216f67"
+    },
+    "serial": {
+      "ms": 1853,
+      "path": "hybrid",
+      "semantic": 1200,
+      "top": [
+        "1112",
+        "112",
+        "1080",
+        "1064",
+        "152"
+      ]
+    },
+    "concurrency": {
+      "clients": 4,
+      "rounds": 4,
+      "paths": {
+        "fallback": 12,
+        "hybrid": 4
+      },
+      "p50_ms": 1415,
+      "p95_ms": 3550,
+      "all_nonempty": true,
+      "rows": [
+        {
+          "ms": 1420,
+          "path": "fallback",
+          "semantic": 0,
+          "top": [
+            "0",
+            "1000",
+            "1008",
+            "1016",
+            "1024"
+          ]
+        },
+        {
+          "ms": 1288,
+          "path": "fallback",
+          "semantic": 0,
+          "top": [
+            "1",
+            "1001",
+            "1009",
+            "1017",
+            "1025"
+          ]
+        },
+        {
+          "ms": 1286,
+          "path": "fallback",
+          "semantic": 0,
+          "top": [
+            "10",
+            "1002",
+            "1010",
+            "1018",
+            "1026"
+          ]
+        },
+        {
+          "ms": 2148,
+          "path": "hybrid",
+          "semantic": 585,
+          "top": [
+            "1003",
+            "11",
+            "123",
+            "115",
+            "203"
+          ]
+        },
+        {
+          "ms": 3381,
+          "path": "hybrid",
+          "semantic": 166,
+          "top": [
+            "1116",
+            "1052",
+            "156",
+            "332",
+            "116"
+          ]
+        },
+        {
+          "ms": 1139,
+          "path": "fallback",
+          "semantic": 0,
+          "top": [
+            "1005",
+            "101",
+            "1013",
+            "1021",
+            "1029"
+          ]
+        },
+        {
+          "ms": 1090,
+          "path": "fallback",
+          "semantic": 0,
+          "top": [
+            "1006",
+            "1014",
+            "102",
+            "1022",
+            "1030"
+          ]
+        },
+        {
+          "ms": 1415,
+          "path": "fallback",
+          "semantic": 0,
+          "top": [
+            "1007",
+            "1015",
+            "1023",
+            "103",
+            "1031"
+          ]
+        },
+        {
+          "ms": 3283,
+          "path": "hybrid",
+          "semantic": 1175,
+          "top": [
+            "104",
+            "152",
+            "136",
+            "192",
+            "256"
+          ]
+        },
+        {
+          "ms": 1321,
+          "path": "fallback",
+          "semantic": 0,
+          "top": [
+            "1",
+            "1001",
+            "1009",
+            "1017",
+            "1025"
+          ]
+        },
+        {
+          "ms": 1224,
+          "path": "fallback",
+          "semantic": 0,
+          "top": [
+            "10",
+            "1002",
+            "1010",
+            "1018",
+            "1026"
+          ]
+        },
+        {
+          "ms": 1296,
+          "path": "fallback",
+          "semantic": 0,
+          "top": [
+            "1003",
+            "1011",
+            "1019",
+            "1027",
+            "1035"
+          ]
+        },
+        {
+          "ms": 3550,
+          "path": "hybrid",
+          "semantic": 166,
+          "top": [
+            "1116",
+            "1052",
+            "156",
+            "332",
+            "116"
+          ]
+        },
+        {
+          "ms": 1503,
+          "path": "fallback",
+          "semantic": 0,
+          "top": [
+            "1005",
+            "101",
+            "1013",
+            "1021",
+            "1029"
+          ]
+        },
+        {
+          "ms": 1450,
+          "path": "fallback",
+          "semantic": 0,
+          "top": [
+            "1006",
+            "1014",
+            "102",
+            "1022",
+            "1030"
+          ]
+        },
+        {
+          "ms": 1614,
+          "path": "fallback",
+          "semantic": 0,
+          "top": [
+            "1007",
+            "1015",
+            "1023",
+            "103",
+            "1031"
+          ]
+        }
+      ]
+    },
+    "revoked": {
+      "ms": 23,
+      "path": "fallback",
+      "semantic": 0,
+      "top": []
+    },
+    "revoked_checkpoint": {
+      "bytes": 12942885,
+      "sha256": "1c5567fba522b75464b6bef4d6a7b7195636342b4f6026db5b161490b3708b23"
+    }
+  },
+  "remove": {
+    "after_restart": {
+      "ms": 2462,
+      "path": "fallback",
+      "semantic": 0,
+      "top": []
+    },
+    "purged_checkpoint": {
+      "bytes": 131059,
+      "sha256": "108caa784a05bf4e7b6b34eacb09d27174ebd47f854460daaeba8d51a94818fc"
+    }
+  },
+  "verify": {
+    "after_second_restart": {
+      "ms": 5572,
+      "path": "fallback",
+      "semantic": 0,
+      "top": []
+    },
+    "survivor": {
+      "ms": 10,
+      "path": "fallback",
+      "semantic": 0,
+      "top": [
+        "1"
+      ]
+    },
+    "remaining": 1199,
+    "active_indices": 0,
+    "integrity": "ok"
+  }
+}

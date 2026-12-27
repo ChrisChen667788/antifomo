@@ -102,7 +102,21 @@ for (const engine of ["chromium", "webkit"]) {
       const filter = element("contacts").locator("button[aria-pressed]");
       await filter.click();
       const count = () => p.locator('[data-section^="contact-"]').count();
-      await is("2 contacts to follow up", (await count()) === 2);
+      const expectedFollowUps = async () =>
+        JSON.stringify(
+          await p
+            .locator('[data-section^="contact-"]')
+            .evaluateAll((nodes) => nodes.map((n) => n.dataset.section).sort()),
+        ) ===
+        JSON.stringify([
+          "contact-legal",
+          "contact-procurement",
+          "contact-security",
+        ]);
+      await is(
+        "2 direct risks and legal relying on procurement",
+        expectedFollowUps(),
+      );
       await element("contact-security")
         .locator("button[aria-label]")
         .last()
@@ -129,7 +143,7 @@ for (const engine of ["chromium", "webkit"]) {
       await p.waitForSelector('[data-section="contact-security"]:focus');
       await is(
         "multi-hop back to filter",
-        (await count()) === 2 &&
+        (await expectedFollowUps()) &&
           (await filter.getAttribute("aria-pressed")) === "true",
       );
       await p.locator(".desk-return").click();

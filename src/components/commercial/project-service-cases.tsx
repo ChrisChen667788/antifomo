@@ -5,7 +5,6 @@ import { TeamWork } from "./r8-team-work";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CommercialApiError, commercialRequest } from "@/lib/api/commercial";
 import {
-  caseStates,
   serviceDuration,
   casesApi,
   ServiceCase,
@@ -19,6 +18,7 @@ import { useReturnState, useWorkspaceNavigation } from "./workspace-navigation";
 import { CaseClock } from "./service-queue";
 import { Coordination } from "./r18-coordination";
 import { EscalationBrief } from "./r17-dispatch";
+import { serviceState } from "./r22-service-wait";
 import { CaseShift } from "./service-shift";
 import { CaseEvents } from "./service-case-events";
 import { CaseCrm, CaseExpansions, CaseReviews } from "./service-case-followup";
@@ -377,7 +377,7 @@ function ServiceWorkspace(props: ProjectProps & { initialCaseId?: string }) {
             {rows.map((r) => (
               <option key={r.id} value={r.id}>
                 {r.opportunity_title} · {r.data.title} ·{" "}
-                {caseStates[r.data.state]}
+                {serviceState(r.data)}
               </option>
             ))}
           </select>
@@ -391,7 +391,7 @@ function ServiceWorkspace(props: ProjectProps & { initialCaseId?: string }) {
           {!locked&&<>
           <header>
             <h3 className="font-semibold">
-              {row.data.title} · {caseStates[row.data.state]}
+              {row.data.title} · {serviceState(row.data)}
             </h3>
             <p>{row.data.impact}</p>
             <p>
@@ -408,7 +408,7 @@ function ServiceWorkspace(props: ProjectProps & { initialCaseId?: string }) {
               <p>
                 适用合同 · {row.data.contract_ref} 第{" "}
                 {row.data.contract.revision} 版 ·{" "}
-                {row.data.pause_while_waiting ? "等待暂停计时" : "等待计入时限"}
+                {row.data.pause_while_waiting ? "客户等待按条款核对暂停，内部等待继续计时" : "等待计入时限"}
               </p>
             )}
             {navigation.modern && (
@@ -426,7 +426,7 @@ function ServiceWorkspace(props: ProjectProps & { initialCaseId?: string }) {
                       : serviceDuration(row.clocks.remaining_minutes)}
                 </>
               )}
-              　工作 {serviceDuration(row.clocks.work_minutes)}　等待客户{" "}
+              　工作 {serviceDuration(row.clocks.work_minutes)}　累计等待{" "}
               {serviceDuration(row.clocks.waiting_minutes)}　重开{" "}
               {row.clocks.reopen_count} 次
             </p>

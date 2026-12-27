@@ -69,6 +69,9 @@ type Paragraph = {
   }[];
 };
 export type Book = {
+  reference_mode?: "bound" | "legacy" | "frozen";
+  reference_epoch?: number;
+  reference_recheck_required?: boolean;
   package_key?: string;
   order_by?: string;
   impact?: ImpactMatrix;

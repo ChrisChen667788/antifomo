@@ -213,7 +213,7 @@ export function BusinessPanel(props: Props) {
       <button type="button" className={secondaryClass} onClick={() => { if (setSelected(null)) setCreating(false); }}>返回商机列表</button>
     </div> : loaded && (section === "accounts" ? accounts : opportunities).length > 0 && <RecordList
       customers={section === "accounts"} accounts={accounts} opportunities={opportunities} members={assignees}
-      userId={userId} activeAccount={selectedAccount}
+      spaceId={space.space_id} userId={userId} activeAccount={selectedAccount}
       openAccount={id=>{ if ((id !== selectedAccount || creating) && canLeave()) { setSelectedAccount(id); setCreating(false); } }}
       openRecord={id=>{ if(setSelected(id)) setCreating(false); }}
       collaborate={modern && props.teamProjects ? id=>go({tab:"collaboration",opportunityId:id,tool:"work"}) : undefined}

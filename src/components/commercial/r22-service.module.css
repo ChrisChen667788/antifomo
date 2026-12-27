@@ -343,3 +343,136 @@
     max-width: calc(100% - 1.25em);
   }
 }
+
+.panel .form fieldset {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+.panel .finder,
+.panel .proof {
+  font-size: 13px;
+  min-width: 0;
+  background: var(--work-inset);
+  border-radius: var(--work-item-radius);
+  padding: 6px 12px;
+  line-height: 1.55;
+}
+.panel .finder summary {
+  padding-block: 7px;
+  color: var(--work-body);
+}
+.panel .find {
+  flex-wrap: wrap;
+}
+.panel .find input {
+  flex: 1 1 13rem;
+  min-width: 0;
+}
+.panel .segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-block: 4px 8px;
+}
+.panel .segments button,
+.panel .queue li button,
+.panel .returnToQueue {
+  border: 1px solid transparent;
+  border-radius: var(--work-control-radius);
+  min-height: 34px;
+  color: var(--work-body);
+  background: transparent;
+  white-space: normal;
+  text-align: start;
+  font-size: 13px;
+  padding: 5px 8px;
+  overflow-wrap: anywhere;
+}
+.panel .segments button[aria-pressed="true"],
+.panel .queue button[aria-current="true"] {
+  background: var(--work-selected);
+  color: var(--work-accent);
+  border-color: currentColor;
+}
+.panel .queue {
+  display: grid;
+  max-height: 19rem;
+  overflow: auto;
+  list-style: none;
+  padding: 4px;
+  margin-bottom: 6px;
+}
+.panel .queue li + li {
+  border-block-start: 1px solid var(--work-border);
+}
+.panel .queue li button {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-block: 3px;
+}
+.panel :is(.queue, .segments) button:hover,
+.panel .returnToQueue:hover {
+  background: var(--work-hover);
+  text-decoration: underline;
+  text-underline-offset: 0.14em;
+}
+.panel .returnToQueue {
+  color: var(--work-accent);
+  justify-self: start;
+}
+.panel .guidance {
+  color: var(--work-body);
+  padding: 8px 10px 8px 28px;
+  font-size: 13px;
+  border-inline-start: 2px solid var(--work-warning);
+  background: var(--work-warning-bg);
+  border-radius: var(--work-control-radius);
+}
+.panel .proof ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 4px 14px;
+  padding-inline-start: 1.4rem;
+  margin-block: 6px;
+}
+.panel [data-selected-case] {
+  scroll-margin-block: 86px;
+}
+.panel :is(button, summary, [data-selected-case]):focus-visible {
+  outline: 2px solid var(--work-focus);
+  outline-offset: 2px;
+}
+@container (max-width: 540px) {
+  .panel :is(.segments, .queue li) button,
+  .panel .returnToQueue,
+  .panel .find input,
+  .panel summary {
+    min-height: 44px;
+  }
+  .panel .find input,
+  .panel .form :is(select, input, textarea),
+  .panel .switcher select {
+    font-size: 16px;
+  }
+}
+@media (pointer: coarse) {
+  .panel :is(.segments, .queue li, .tools) button,
+  .panel .returnToQueue,
+  .panel summary {
+    min-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .panel :is(button[aria-pressed="true"], button[aria-current="true"]) {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+}

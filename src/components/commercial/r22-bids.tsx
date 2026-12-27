@@ -4,6 +4,8 @@ import {
   useCallback,
   useEffect,
   useId,
+  useMemo,
+  useLayoutEffect,
   useRef,
   useState,
   type FormEvent,
@@ -23,6 +25,26 @@ import {
   proofName,
   stamp,
 } from "./r22-bids-data";
+import {
+  eligibleReviewer,
+  originalNames,
+  sourceOf,
+  inQueue,
+  type Queue,
+  queueLabels,
+} from "./bid-review-data";
+import { ReadingContext, ReviewQueue } from "./bid-review-queue";
+import { Citations, SearchGuide } from "./bid-review-citations";
+import {
+  evidenceIndex,
+  matchesTerms,
+  searchTerms,
+  type EvidenceIndex,
+} from "./bid-review-evidence";
+import { EditionComparison } from "./bid-review-edition";
+import { ReferenceDesk } from "./reference-desk";
+import { VolumeReader } from "./v3-volumes";
+import { ReferenceMigration } from "./reference-migration";
 import { CommercialIcon } from "./icons";
 import { AppIcon } from "@/components/ui/app-icon";
 import styles from "./r22-bids.module.css";
@@ -396,9 +418,30 @@ function Editor({
             <p role="status">{t("正在核对原件…", "Checking originals…")}</p>
           )}
           {error && <p role="alert">{error}</p>}
+          {found && preview && (
+            <EditionComparison
+              key={JSON.stringify([
+                "difference",
+                found.id,
+                preview.coverage.checksum,
+              ])}
+              previous={found}
+              preview={preview}
+              en={en}
+            />
+          )}
           {found && (
-            <label key={found.id}>
-              <input type="checkbox" required />
+            <label
+              key={JSON.stringify([
+                found.id,
+                draft ? preview?.coverage.checksum : "excerpt",
+              ])}
+            >
+              <input
+                type="checkbox"
+                required
+                disabled={!!draft && !preview?.coverage.can_import}
+              />
               {t(
                 "我确认换版。该包原响应、复核与决策将退出当前工作区。",
                 "Replace this edition and remove its responses, reviews and decision from the active workspace.",
@@ -535,7 +578,16 @@ function Detail({
   submit,
   entry,
   book,
-}: Actions & { entry: Entry; book: Book }) {
+  open,
+  references,
+  visit,
+}: Actions & {
+  entry: Entry;
+  book: Book;
+  open: (entry: Entry) => void;
+  references: EvidenceIndex;
+  visit: (entry: Entry) => void;
+}) {
   const t = copy(en),
     say = caption(en),
     row = entry;
@@ -551,13 +603,7 @@ function Detail({
     submit({ ...data, edition: book.id, line: entry.line });
   const exception = phase === "exception";
   const second = phase === "second_review";
-  const canReview =
-    !owner &&
-    ((exception && has("legal")) ||
-      (has("manager", "sa") &&
-        row.exception?.actor !== userId &&
-        (phase === "review" ||
-          (second && row.review?.allow && row.review.actor !== userId))));
+  const canReview = eligibleReviewer(entry, board.roles, userId);
   const info = row.interpretation;
   const [category, classify] = useState(
     info?.locked
@@ -901,7 +947,10 @@ function Detail({
   return (
     <article className={styles.detail}>
       <div className={"r21-line " + styles.readingTitle}>
-        <h3 tabIndex={-1} aria-keyshortcuts="ArrowLeft ArrowRight Escape">
+        <h3
+          tabIndex={-1}
+          aria-keyshortcuts="ArrowLeft ArrowRight Home End Escape"
+        >
           {entry.location ? (
             t("第 " + entry.line + " 项", "Item " + entry.line)
           ) : (
@@ -916,6 +965,10 @@ function Detail({
       </div>
       {entry.location && <p className={styles.location}>{entry.location}</p>}
       <blockquote className={styles.sourceText}>{entry.text}</blockquote>
+      <ReadingContext {...{ en, book, entry, open }} />
+      {!board.closed && (
+        <Citations {...{ book, entry, en, visit }} index={references} />
+      )}
       <RuleFacts entry={entry} en={en} />
       {(row.owner || !has("manager", "sa", "sales")) && (
         <p className={styles.owner}>
@@ -1070,6 +1123,7 @@ type ReviewView = {
   pending: boolean;
   file: string;
   status: string;
+  queue: Queue | "";
 };
 const initialView: ReviewView = {
   line: 1,
@@ -1078,10 +1132,8 @@ const initialView: ReviewView = {
   pending: false,
   file: "",
   status: "",
+  queue: "",
 };
-const normal = (s: string) => s.normalize("NFKC").toLowerCase();
-const sourceOf = (row: Entry, files: string[]) =>
-  files.find((name) => row.location?.startsWith(name + " · "));
 
 function EvidenceMap({
   files,
@@ -1174,7 +1226,8 @@ function EvidenceMap({
                 {t("条款", "Items")} {total}
               </span>
               <span>
-                {t("已核对", "Reviewed")} {accepted}
+                {t("已核对", "Reviewed")} {accepted} · {t("待核", "Open")}{" "}
+                {total - accepted}
               </span>
             </button>
           ))}
@@ -1208,19 +1261,20 @@ function Matrix(
     canSwitch: () => boolean;
     view: ReviewView;
     remember: (view: ReviewView) => void;
+    resume?: Entry;
+    onPosition: (line: number | undefined) => void;
   },
 ) {
   const { board, book, userId, en, submit, canSwitch, view, remember } = props;
   const t = copy(en),
     say = caption(en);
-  const { line, search, pending, onlyMine, status, file } = view;
-  // Longest prefix first: a file name may itself contain the location separator.
-  const files =
-    book.coverage?.mode === "originals"
-      ? book.coverage.files
-          .map((f) => f.filename)
-          .sort((a, b) => b.length - a.length)
-      : [];
+  const { line, search, pending, onlyMine, status, file, queue } = view;
+  const files = originalNames(book.coverage);
+  const references = useMemo<EvidenceIndex>(
+    () => (board.closed ? new Map() : evidenceIndex(book)),
+    [book, board.closed],
+  );
+  const [previous, store] = useState<{ view: ReviewView; revision: number }>();
   const statuses = [...new Set(book.rows.map((r) => r.status))];
   if (status && !statuses.includes(status)) statuses.push(status);
   const showNavigator = book.rows.length >= 10 || files.length > 1;
@@ -1230,12 +1284,13 @@ function Matrix(
   const [reading, setReading] = useState(false);
   const currentRow = useRef<HTMLButtonElement>(null);
   const detail = useRef<HTMLDivElement>(null);
-  const directFocus = useRef<"detail" | "row" | null>(null);
-  useEffect(() => {
+  const directFocus = useRef<"detail" | "row" | "search" | null>(null);
+  useLayoutEffect(() => {
     const to = directFocus.current;
     if (to === "detail") {
       focusClauseTarget(detail.current?.querySelector("h3"));
     } else if (to === "row") focusClauseTarget(currentRow.current);
+    else if (to === "search") focusClauseTarget(searchBox.current);
     directFocus.current = null;
   });
 
@@ -1243,31 +1298,39 @@ function Matrix(
     board.team.find((m) => m.id === id)?.name ??
     t("授权已变", "Access changed");
   function matching(filters: ReviewView) {
-    const terms = normal(filters.search).trim().split(/\s+/).filter(Boolean);
+    const terms = searchTerms(filters.search);
     return book.rows.filter((row) => {
       if (filters.onlyMine && row.owner?.actor !== userId) return false;
       if (filters.pending && row.status === "accepted") return false;
       if (filters.status && row.status !== filters.status) return false;
       if (filters.file && filters.file !== sourceOf(row, files)) return false;
+      if (
+        filters.queue &&
+        !inQueue(filters.queue, row, book, board, userId, files, references)
+      )
+        return false;
       if (!terms.length) return true;
-      const fields = [
-        row.text,
-        row.location,
-        say(row.category ?? row.hint),
-        say(row.status),
-        row.owner && name(row.owner.actor),
-        !row.location ? row.page + "." + row.number : undefined,
-      ].map((v) => normal(v ?? ""));
-      return terms.every((term) =>
-        /^#\d+$/.test(term)
-          ? Number(term.slice(1)) === row.line
-          : fields.some((field) => field.includes(term)),
+      return matchesTerms(
+        terms,
+        row,
+        row.line,
+        [
+          say(row.category ?? row.hint),
+          say(row.status),
+          row.owner ? name(row.owner.actor) : "",
+          !row.location ? row.page + "." + row.number : "",
+        ],
+        book,
       );
     });
   }
   const rows = matching(view);
   const shown = rows.find((r) => r.line === line) ?? rows[0];
   const index = rows.indexOf(shown);
+  const { onPosition } = props;
+  useEffect(() => {
+    onPosition(shown?.line);
+  }, [shown?.line, onPosition]);
   // Keep the selected item inside a desktop scrolling list, without pulling
   // the document away from a focused filter or jumping on a narrow screen.
   useEffect(() => {
@@ -1316,18 +1379,46 @@ function Matrix(
     if (shown && !results.includes(shown) && !canSwitch()) return false;
     if (shown && results.includes(shown)) next.line = shown.line;
     else setReading(false);
+    store(undefined);
     remember(next);
     return true;
+  }
+  function openContext(row: Entry, trace = false) {
+    const inView = rows.includes(row);
+    if (inView && !trace) return openEntry(row);
+    if (!canSwitch()) return;
+    if (previous?.revision !== board.revision)
+      store({
+        view: { ...view, line: shown?.line ?? line },
+        revision: board.revision,
+      });
+    directFocus.current = "detail";
+    remember({ ...(inView ? view : initialView), line: row.line });
+    setReading(true);
+  }
+  function restoreView() {
+    if (!previous || previous.revision !== board.revision) return;
+    const matches = matching(previous.view);
+    const destination =
+      matches.find((r) => r.line === previous.view.line) ?? matches[0];
+    if (shown && shown !== destination && !canSwitch()) return;
+    remember(previous.view);
+    setReading(!!destination);
+    store(undefined);
+    directFocus.current = destination ? "detail" : "search";
   }
   const count = book.counts.accepted ?? 0;
   const exceeded = book.limits?.some((limit) => limit.exceeded) ?? false;
   const originals = book.coverage?.mode === "originals";
   const incomplete = originals && !book.coverage?.complete;
   const canProceed = book.ready && !exceeded && !incomplete;
-  const activeFilter = !!search || pending || onlyMine || !!status || !!file;
+  const activeFilter =
+    !!search || pending || onlyMine || !!status || !!file || !!queue;
   function resetFilters() {
-    if (updateFilters({ ...initialView, line }))
-      focusClauseTarget(searchBox.current);
+    if (updateFilters({ ...initialView, line })) {
+      setReading(false);
+      directFocus.current = "search";
+    }
   }
   return (
     <>
@@ -1402,11 +1493,36 @@ function Matrix(
               en={en}
               choose={(name) => {
                 if (!updateFilters({ file: name })) return false;
-                focusClauseTarget(searchBox.current);
+                setReading(false);
+                directFocus.current = "search";
                 return true;
               }}
             />
           )}
+          <ReviewQueue
+            {...{
+              en,
+              book,
+              board,
+              userId,
+              rows,
+              shown,
+              queue,
+              references,
+              activeFilter,
+            }}
+            open={openContext}
+            resume={props.resume !== shown ? props.resume : undefined}
+            choose={(next) =>
+              updateFilters({
+                queue: next,
+                onlyMine: next === "review" ? false : onlyMine,
+              })
+            }
+            back={
+              previous?.revision === board.revision ? restoreView : undefined
+            }
+          />
           <div
             className={styles.split}
             data-view={reading && shown ? "detail" : "list"}
@@ -1416,8 +1532,8 @@ function Matrix(
                 <div className={styles.search}>
                   <span id={searchHelp} className="sr-only">
                     {t(
-                      "多词空格分隔，输入 # 加序号精确查找。按回车查看，向下键移至列表。",
-                      "Separate words with spaces. Use # followed by the item number for an exact match. Enter opens a result, down arrow moves to the list.",
+                      "可查证明编号。多词空格分隔，输入 # 加序号精确查找。按回车查看，向下键移至列表。",
+                      "Search references too. Separate words with spaces. Use # followed by the item number for an exact match. Enter opens a result, down arrow moves to the list.",
                     )}
                   </span>
                   <AppIcon
@@ -1468,7 +1584,10 @@ function Matrix(
                   type="button"
                   aria-pressed={onlyMine}
                   onClick={() => {
-                    updateFilters({ onlyMine: !onlyMine });
+                    updateFilters({
+                      onlyMine: !onlyMine,
+                      queue: queue === "review" ? "" : queue,
+                    });
                   }}
                 >
                   {t("我的", "Mine")}
@@ -1486,6 +1605,7 @@ function Matrix(
                   {t("待完成", "Open")}
                 </button>
               </div>
+              <SearchGuide en={en} />
               {showNavigator && (
                 <div
                   className={styles.locators}
@@ -1590,8 +1710,8 @@ function Matrix(
               </div>
               <span id={rowHelp} className="sr-only">
                 {t(
-                  "上下键移动，翻页键跳十条。回车查看，详情标题上按左右键逐条核对。Esc 返回。",
-                  "Move with the arrows, jump ten items with Page Up or Page Down. Enter opens a requirement. Use left or right on its heading to review adjacent items. Escape returns.",
+                  "上下键移动，翻页键跳十条。回车查看，详情标题上按左右键逐条核对，Home / End 跳至首尾。Esc 返回。",
+                  "Move with the arrows, jump ten items with Page Up or Page Down. Enter opens a requirement. Use left or right on its heading to review adjacent items. Home and End jump to the first and last match. Escape returns.",
                 )}
               </span>
               <div
@@ -1699,12 +1819,18 @@ function Matrix(
                     return;
                   if (
                     e.target.matches("h3[tabindex]") &&
-                    (e.key === "ArrowLeft" || e.key === "ArrowRight")
+                    ["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)
                   ) {
                     e.preventDefault();
                     e.stopPropagation();
                     const adjacent =
-                      rows[index + (e.key === "ArrowLeft" ? -1 : 1)];
+                      rows[
+                        e.key === "Home"
+                          ? 0
+                          : e.key === "End"
+                            ? rows.length - 1
+                            : index + (e.key === "ArrowLeft" ? -1 : 1)
+                      ];
                     if (adjacent && !e.repeat) openEntry(adjacent);
                     return;
                   }
@@ -1773,6 +1899,7 @@ function Matrix(
                         onlyMine && t("我的", "Mine"),
                         pending && t("待完成", "Open"),
                         status && say(status),
+                        queue && queueLabels[queue][en ? 1 : 0],
                         file,
                         search.trim(),
                       ]
@@ -1785,6 +1912,9 @@ function Matrix(
                   key={shown.line + "-" + board.revision}
                   {...props}
                   entry={shown}
+                  open={openContext}
+                  references={references}
+                  visit={(row) => openContext(row, true)}
                 />
               </div>
             )}
@@ -1988,10 +2118,12 @@ function viewKey(board: Board, book: Book) {
     book.sha256,
     board.roles,
     book.block,
+    board.closed,
   ]);
 }
 function Room({
   opportunity,
+  space,
   lang,
   token,
   userId,
@@ -2009,6 +2141,11 @@ function Room({
     [dirty, mark] = useState(false);
   // In-memory navigation only. Never retain an answer, file or draft across edits.
   const [views, setViews] = useState(() => new Map<string, ReviewView>());
+  // No query, file or content survives a tab change. Offer just one item
+  // number after the same edition and access scope have been revalidated.
+  type Position = { key: string; line: number };
+  const latest = useRef<Position | undefined>(undefined);
+  const [parked, park] = useState<Position>();
   const session = useRef<AbortController | null>(null);
   const path = projectPath(opportunity.id) + "/bidroom";
   const release = useWorkspaceUnsaved(dirty);
@@ -2030,6 +2167,17 @@ function Room({
           const allowed = new Set(data.books.map((b) => viewKey(data, b)));
           return new Map([...previous].filter(([id]) => allowed.has(id)));
         });
+        park((previous) =>
+          previous &&
+          data.books.some(
+            (b) =>
+              !b.block &&
+              viewKey(data, b) === previous.key &&
+              b.rows.some((r) => r.line === previous.line),
+          )
+            ? previous
+            : undefined,
+        );
         if (body?.action === "edition") {
           edit(false);
           pick(data.books.find((b) => b.lot === body.lot)?.id ?? "");
@@ -2044,6 +2192,8 @@ function Room({
         if ([401, 403, 404, 409].includes(status) || !body) {
           set(undefined);
           setViews(new Map());
+          latest.current = undefined;
+          park(undefined);
           mark(false);
           release();
         }
@@ -2058,6 +2208,10 @@ function Room({
   );
   useEffect(() => {
     function reset() {
+      if (document.hidden) {
+        park(latest.current);
+        latest.current = undefined;
+      }
       session.current?.abort();
       set(undefined);
       setViews(new Map());
@@ -2086,6 +2240,18 @@ function Room({
     release();
     return true;
   };
+  function invalidate(status: number, code?: string) {
+    set(undefined);
+    setViews(new Map());
+    latest.current = undefined;
+    park(undefined);
+    mark(false);
+    release();
+    fail({ status, code });
+    if (status === 401) onExpired();
+    else if (status === 403)
+      onForbidden(code === "source_access_denied" ? "source" : undefined);
+  }
   async function requestPreview(payload: DocumentPayload, signal: AbortSignal) {
     if (!board || busy || signal.aborted || document.hidden) throw new Error();
     try {
@@ -2109,14 +2275,7 @@ function Room({
         e instanceof CommercialApiError &&
         [401, 403, 404, 409].includes(e.status)
       ) {
-        set(undefined);
-        setViews(new Map());
-        mark(false);
-        release();
-        fail({ status: e.status, code: e.code });
-        if (e.status === 401) onExpired();
-        else if (e.status === 403)
-          onForbidden(e.code === "source_access_denied" ? "source" : undefined);
+        invalidate(e.status, e.code);
       }
       throw e;
     }
@@ -2291,6 +2450,17 @@ function Room({
             <Matrix
               key={viewKey(board, book)}
               view={views.get(viewKey(board, book)) ?? initialView}
+              onPosition={(line) => {
+                latest.current =
+                  line && !book.block && book.sha256
+                    ? { key: viewKey(board, book), line }
+                    : undefined;
+              }}
+              resume={
+                parked?.key === viewKey(board, book)
+                  ? book.rows.find((r) => r.line === parked.line)
+                  : undefined
+              }
               remember={(view) =>
                 setViews((prev) =>
                   new Map(prev).set(viewKey(board, book), view),
@@ -2321,6 +2491,23 @@ function Room({
             </details>
           )}
         </fieldset>
+      )}
+      {board?.reference_rehearsal === true && !busy && ["editor","owner"].includes(space.role) && (
+        <ReferenceDesk key={JSON.stringify([space.space_id, userId, opportunity.id, board.basis, board.revision, token, dirty])}
+          {...{ token, en, userId, dirty, invalidate }} admin={space.role === "owner"} oid={opportunity.id} />
+      )}
+      {board && !busy && (
+        <VolumeReader
+          {...{ board, token, userId, lang, dirty, invalidate }}
+          oid={opportunity.id}
+          key={board.basis + board.revision}
+        />
+      )}
+      {board?.reference_rehearsal === true && !busy && space.role === "owner" && (
+        <ReferenceMigration
+          {...{ board, token, space, userId, lang, dirty, invalidate }}
+          oid={opportunity.id}
+        />
       )}
     </section>
   );

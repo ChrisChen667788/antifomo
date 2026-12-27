@@ -1,24 +1,43 @@
 # Anti-FOMO
 
-[Workbench 2.304](./README.md) · [Classic 2.46.2](https://github.com/ChrisChen667788/antifomo/blob/main/docs/r5/team-quickstart.md) · [简体中文](./README.md)
+**V3–V5 development preview** · [Stable 2.304](https://github.com/ChrisChen667788/antifomo/tree/commercial-workbench) · [Classic 2.46.2](https://github.com/ChrisChen667788/antifomo/tree/main) · [简体中文](./README.md)
+
+**Open-source workspace for commercial teams**　From a public tender to a commitment your team can deliver.
+
+Sales finds an opportunity. Presales checks the lot. Commercial owners review the wording. Delivery and service can trace each promise to a source, a person and an acceptance test.
+
+[Run locally](#quick-start) · [Live TED example](#ted) · [Screens](./docs/media/field-notes/README.md) · [Deliverables](#outputs) · [Evidence and limits](./docs/acceptance/README.md)
 
 [![Anti-FOMO · From first lead to final sign-off](./docs/media/workbench-2.304/cover-en.png)](./docs/media/workbench-2.304/cover-en.png)
 
-**An open-source AI workspace for sales, presales, delivery and service teams.** A rep finds a tender. A bid engineer checks whether the vendor letter covers this lot. Delivery needs the exact terms the customer signed. At renewal, service needs the retest record. Anti-FOMO keeps those decisions, sources and owners with the project.
+[Watch the 76-second film](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4)　·　[Find leads](#radar) · [Plan a deal](#sales) · [Review a bid](#bids) · [Deliver](#delivery) · [Renew](#service) · [Coach](#coaching) · [Architecture](#architecture)
 
-[Watch the 76-second film](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@commercial-workbench/docs/media/frontline/film.mp4) · [Current gallery](./docs/media/workbench-2.304/README.md) · [Sample deliverables](#outputs) · [Benchmarks](#performance) · [Run locally](#quick-start)
+> These examples span the preview and prior releases. TED notices are public. People, internal projects and payments are synthetic. Local knowledge works without a model or MemOS. People retain sign-off authority.
 
-[Find leads](#radar) · [Plan a deal](#sales) · [Review a bid](#bids) · [Deliver](#delivery) · [Renew](#service) · [Coach](#coaching) · [Architecture](#architecture)
+<a id="ted"></a>
 
-## A new bid engineer opens a tender. Which four requirements are easy to miss?
+## Field example · Which French procurement merits a presales review?
 
-The Word document contains 76 technical requirements. The spreadsheet adds **three acceptance tests** and the PDF adds **one vendor authorization requirement**. Keeping the source attached to each item makes it easier to ask the right person for evidence.
+We queried TED for `FRA`, CPV `72000000`, published 21–24 December 2026. The API reported **47 matches**. We read the first three. One concerned websites, one a secure collaboration environment, and one mixed software and services.
 
-[![Workbench 2.304 filters three files, finds clause 74 and restores its context](./docs/media/workbench-2.304/bid-review.gif)](./docs/media/workbench-2.304/bid-review.gif)
+[![Live TED results for France with source links](./docs/media/field-notes/chromium-ted.png)](./docs/media/field-notes/chromium-ted.png)
 
-Search for `#74`. Clear the filter and the same clause stays in view. Check its neighbors for conditions or exceptions before assigning a follow-up. [Source files](./docs/media/workbench-2.304/tender.png) · [Acceptance sheet](./docs/media/workbench-2.304/schedule.png) · [Find the clause](./docs/media/workbench-2.304/clause.png) · [Restore context](./docs/media/workbench-2.304/context.png)
+**For an enterprise collaboration team, start with [885249-2026](https://ted.europa.eu/en/notice/-/detail/885249-2026).** A separate TED lookup by notice number gave a lot estimate of **€2,233,000** and an original tender deadline of **21 January 2027 at 11:30 UTC+1**. Sales checks amendments and eligibility first. Presales verifies hosting, security evidence and local delivery. Keep the estimate out of the revenue forecast.
 
-> Screenshots show the running product with fictional records from separate scenarios. Open an image for the original. The current workspace is 2.304. Earlier examples are labeled. Public procurement tests and engineering benchmarks have separate sources.
+[See the handoff](./docs/acceptance/ted.md) · [Check the fields](./docs/acceptance/evidence/ted-public.json) · [Repeat the public query](./scripts/acceptance/ted_case.py)
+
+## One project record across four handoffs
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="./docs/media/field-notes/chromium-decisions.png"><img src="./docs/media/field-notes/chromium-decisions.png" width="100%" alt="Map the decision path"></a><br><b>Map the decision path</b><br>Separate users, sponsors and decision makers before scheduling the next meeting.</td>
+<td width="50%" valign="top"><a href="./docs/media/field-notes/chromium-reader.png"><img src="./docs/media/field-notes/chromium-reader.png" width="100%" alt="Check the exact wording"></a><br><b>Check the exact wording</b><br>Return to a source excerpt and review other items that depend on it.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="./docs/media/field-notes/chromium-lot-access.png"><img src="./docs/media/field-notes/chromium-lot-access.png" width="100%" alt="Limit lot access"></a><br><b>Limit lot access</b><br>Choose who can see each lot and when the assignment expires.</td>
+<td width="50%" valign="top"><a href="./docs/media/field-notes/chromium-terms.png"><img src="./docs/media/field-notes/chromium-terms.png" width="100%" alt="Check a commitment"></a><br><b>Check a commitment</b><br>Compare a quote with submitted terms before a commitment moves to delivery.</td>
+</tr>
+</table>
 
 | Role | Starts with | Hands over |
 | --- | --- | --- |
@@ -27,6 +46,16 @@ Search for `#74`. Clear the filter and the same clause stays in view. Check its 
 | Delivery | Signed scope, exclusions and acceptance tests | Receipt or return reasons, corrections and retests |
 | Service | Contract terms, ticket history and shift coverage | Service evidence, outstanding risks and a renewal recommendation |
 | Managers and product leads | Rework, repeated needs and pilot results | Coaching notes, validation tasks and a review date |
+
+[Full-size desktop and dark mobile views](./docs/media/field-notes/README.md)
+
+## A new bid engineer opens a tender. Which four requirements are easy to miss?
+
+The Word document contains 76 technical requirements. The spreadsheet adds **three acceptance tests** and the PDF adds **one vendor authorization requirement**. Keeping the source attached to each item makes it easier to ask the right person for evidence.
+
+[![Workbench 2.304 filters three files, finds clause 74 and restores its context](./docs/media/workbench-2.304/bid-review.gif)](./docs/media/workbench-2.304/bid-review.gif)
+
+Search for `#74`. Clear the filter and the same clause stays in view. Check its neighbors for conditions or exceptions before assigning a follow-up. [Source files](./docs/media/workbench-2.304/tender.png) · [Acceptance sheet](./docs/media/workbench-2.304/schedule.png) · [Find the clause](./docs/media/workbench-2.304/clause.png) · [Restore context](./docs/media/workbench-2.304/context.png)
 
 <a id="radar"></a>
 
@@ -38,12 +67,17 @@ Subscribe to permitted public sources by industry, region, synonyms and exclusio
 
 **Eleven matches become eight unique notices. Two need priority review.** One software opportunity also requires a server supplier. Sales checks channel coverage before asking an engineer to prepare a bid. [Review queue](./docs/r17/radar/README.md) · [Current inbox](./docs/media/workbench-2.304/radar.png) · [Opportunity filters](./docs/media/workbench-2.304/opportunities.png)
 
+<details>
+<summary>Chinese procurement replay and limits</summary>
+
 ### How useful were the leads from public sources?
 
 [![Two independent counts, 21 shortlisted from a 249-notice replay and three from 40 new notices](./docs/media/product-tour/radar-en.png)](./docs/media/product-tour/radar-en.png)
 
 - [Historical replay](./docs/r16/2.163.3-radar/README.md) · Two subscriptions shortlisted 21 of 249 distinct notices. Eighteen merited follow-up, two were false positives and one required an attachment. Previously missed cases informed the second keyword set.
 - [Fresh sample with rules frozen](./docs/r19/radar/next.md) · Of 40 unseen notices from the China Government Procurement Network, **two software projects and one server-only false positive** made the priority list. Another 33 were unrelated and four needed attachments. One AI reviewer labeled this sample. Long-term precision and sales conversion remain unmeasured.
+
+</details>
 
 <a id="sales"></a>
 
@@ -56,6 +90,9 @@ Subscribe to permitted public sources by industry, region, synonyms and exclusio
 **Business sponsorship and budget approval are separate decisions.** Open the two referral paths and distinguish direct contacts, introductions and unresolved objections. Use them to plan a technical discussion and substantiate the forecast.
 
 [![2.304 deal plan showing referral paths, positions and six stakeholder roles](./docs/media/workbench-2.304/contacts.png)](./docs/media/workbench-2.304/contacts.png)
+
+<details>
+<summary>Discovery, objections and presales staffing</summary>
 
 **Prepare a first meeting.** A new rep chooses topics from six action cards. Who can issue the authorization letter? When can we confirm that? Leave the customer's words, an owner and a date for presales. The agenda below is from 2.126.
 
@@ -77,6 +114,8 @@ Sales checks skills, language, time zone and availability. A scheduling conflict
 
 [![2.251 Singapore exercise with project members, roles and presales booking](./docs/r21/global/staffing.png)](./docs/r21/global/staffing.png)
 
+</details>
+
 <a id="bids"></a>
 
 ## Presales · Does the authorization letter cover this lot?
@@ -89,6 +128,9 @@ Sales checks skills, language, time zone and availability. A scheduling conflict
 
 [![Checking the authorization scope and drafting a written clarification](./docs/media/frontline/proof.gif)](./docs/media/frontline/proof.gif)
 
+<details>
+<summary>Amendments and response changes</summary>
+
 **Same-task comparison.** Recording a missing authorization page and assigning the follow-up took **5 control actions, down from 10**, with one business write instead of two. Both paths saved the owner, deadline and gap, and blocked issuance. Login, scrolling and individual keystrokes were excluded. [Assignment screen](./docs/r16/2.163.3-presales/candidate/dispatch.png) · [Comparison](./docs/r16/2.163.3-presales/README.md)
 
 ### An amendment arrives. Which sentence changes?
@@ -99,6 +141,8 @@ In this [issued response](./docs/reviews/2026-12-11/field/outputs/signed-respons
 
 [Bid review](./docs/r22/bids/README.md) supports preparation and internal decisions. The [formal response workbook](./docs/r17/presales/README.md) handles evidence, issuance and receipts separately. Attachments and approvals do not sync automatically. Registration and external submission stay with the team.
 
+</details>
+
 <a id="delivery"></a>
 
 ## Commercial review · How many stores does CNY 360,000 cover?
@@ -108,6 +152,9 @@ In this [issued response](./docs/reviews/2026-12-11/field/outputs/signed-respons
 [![2.304 quote revision 9, three departmental reviews and separate receipts](./docs/media/workbench-2.304/review.png)](./docs/media/workbench-2.304/review.png)
 
 Payment changes go back to finance and schedule changes to delivery. Other valid opinions can stand. [Review rules](./docs/r21/promises/README.md) · [Full terms](./docs/media/workbench-2.302.2/06-terms.png) · [Handover manifest](./docs/r8/acceptance/screens/delivery-manifest.png) · [Trace a receipt back to the promise](./docs/media/frontline/review.gif)
+
+<details>
+<summary>Pilot scope, acceptance gaps and retesting</summary>
 
 **Is a faster pilot enough to roll out?** In a separate 200-case simulation, the team averaged 12 minutes against 19 for the comparison group. Night shifts were underrepresented. The owner requests another test before changing the forecast. These 2.302.2 readings are illustrative.
 
@@ -122,6 +169,8 @@ Payment changes go back to finance and schedule changes to delivery. Other valid
 [![2.156.2 delivery log showing the defect, two retests and pending closure](./docs/media/handoff-film/screens/delivery-pass.png)](./docs/media/handoff-film/screens/delivery-pass.png)
 
 [Scope change estimate](./docs/r17/delivery/change.png) · [Handover checks](./docs/r17/delivery/README.md)
+
+</details>
 
 <a id="outputs"></a>
 
@@ -146,11 +195,16 @@ Open the ticket to recover the original acceptance test. The sample contract set
 
 [![2.304 service ticket with contract criteria, deadlines and reopening controls](./docs/media/workbench-2.304/service.png)](./docs/media/workbench-2.304/service.png)
 
+<details>
+<summary>Retesting and renewal handoff</summary>
+
 **Follow one renewal handoff.** A reviewer checks the measurement method and sales confirms receipt. Reopening the ticket invalidates the old evidence until the new result is checked. The latency values in this 2.302.2 screenshot belong to a fictional customer system.
 
 [![The retest, independent review and receipt by sales on a single timeline](./docs/media/workbench-2.302.2/08-renewal.png)](./docs/media/workbench-2.302.2/08-renewal.png)
 
 [Acceptance and reopening rules](./docs/r22/service/README.md) · [Shift handover and customer health](./docs/media/frontline/service.gif)
+
+</details>
 
 <a id="coaching"></a>
 
@@ -159,6 +213,9 @@ Open the ticket to recover the original acceptance test. The sample contract set
 **Ask the new hire to make a judgment first.** Cite the customer's exact words and name the next step, owner and date. A manager can return the exercise with specific feedback. Practice leaves quotes, bids and tickets untouched.
 
 [![2.304 coaching workspace with project sources beside the trainee's recommendation](./docs/media/workbench-2.304/discovery.png)](./docs/media/workbench-2.304/discovery.png)
+
+<details>
+<summary>Coaching, feedback and task adoption</summary>
 
 **Replace “contact the customer” with a plan.** The first draft only involved operations. The reviewer flags the IT team's signature. In the second draft, sales confirms both signatories and presales checks permission to use logs. The team later records whether the advice was used. Shown in 2.302.2.
 
@@ -182,9 +239,25 @@ In Classic, a local tool reads the opportunity revision and another finds clause
 
 [![Classic role-specific suggestion, tools, evidence and follow-up after acceptance](./docs/r8/acceptance/screens/advice-adopted.png)](./docs/r8/acceptance/screens/advice-adopted.png)
 
+</details>
+
 <a id="performance"></a>
 
 ## Performance and reliability · What has been measured?
+
+| Team question | Local result | Scope |
+|---|---|---|
+| Can we save 600 responses and 600 independent reviews? | [1,200 consecutive SQLite commits](./docs/acceptance/evidence/volume.json), zero failures, P95 1.086 s | Serial writer, two accounts. Reassigning page 301 preserved 599 reviews |
+| Do reviews survive a restart with lot permissions enabled? | [PostgreSQL 16.15](./docs/acceptance/evidence/volume-pg-restricted.json) recorded 1,200 commits without failure. All 1,212 revisions and 600 page approvals survived a cold restore | Single local writer. P95 was 1.986 s and P99 about 5 s. Slow requests and multi-user capacity need further work |
+| Can another process resume a migration? | [PostgreSQL](./docs/acceptance/evidence/history-pg.json) verified all 256 revisions across seven families after cold restore | Two spaces of 256 revisions each, two processes on one Mac |
+| Can a page limit prevent an incorrect release? | [LibreOffice](./docs/acceptance/evidence/office.json) rendered three volumes in five pages. A four-page cap failed, five passed, revocation blocked download | Synthetic long text. Other office suites still need independent review |
+| Does retrieval help new hires find a precedent? | [Top-five hits](./docs/acceptance/evidence/v4-retrieval.json) rose from 6 to 12 on 12 positive queries. One of three unrelated queries still returned an answer | Small synthetic benchmark. MemOS remains optional pending evidence of an incremental benefit |
+| Could simultaneous checks credit a receipt twice? | [Eight rounds of eight requests](./docs/acceptance/evidence/v5-postgres.json) left two verified receipts totalling SGD 1,500.00 after a cold restore | Synthetic payments, no bank connection. Stale writes failed after revocation. Reads already under way could still see the earlier state |
+
+[Read the protocols, results and production gaps](./docs/acceptance/README.md)
+
+<details>
+<summary>Previous download metrics, regressions and device views</summary>
 
 **Issued ZIP downloads.** In 2.166.1, four overlapping accounts downloaded an existing ~64 KB file on local PostgreSQL 16.15. Across three rounds of 20 requests, P95 fell from **642–1,278 ms to 89–93 ms**. The test excludes document generation, issuance and internet transit.
 
@@ -203,6 +276,8 @@ Within one request, the service reuses reads for the same project revision and r
 **Earlier collection record.** In 2.126 the workspace and a separate worker resumed the same public procurement feed across two runs. They added four notices and one lead for review. The regression counts in this image belong to that build. [Original receipts](./docs/media/commercial-team-r12/evidence.md)
 
 [![2.126 procurement feed capture and historical engineering test report](./docs/media/commercial-team-r12/evidence.png)](./docs/media/commercial-team-r12/evidence.png)
+
+</details>
 
 <a id="architecture"></a>
 
@@ -225,18 +300,23 @@ The local library works independently. Thank you to the [MemOS](https://github.c
 
 The 2.193.2 film combines two Seedance dramatizations with product captures using fictional records. Short clips are downloadable. Explore [12 screens from 2.302.2](./docs/media/workbench-2.302.2/README.md), the [2.156.2 handover film](./docs/media/handoff-film/README.md) and the [2.126 role gallery](./docs/media/commercial-team-r12/gallery.md).
 
+<details>
+<summary>Classic workflow</summary>
+
 **Classic 2.46.2** covers lead triage, first-visit actions, competitive objections, tender changes and delivery receipts. [Amendment example](./docs/r8/acceptance/screens/lot-impact.png) · [Classic workflow guide](./docs/r7/README.md)
 
 [![Classic walkthrough of sales triage, meeting preparation, bid changes and delivery handover](./docs/media/commercial-team-workflow.gif)](./docs/media/commercial-team-workflow.gif)
+
+</details>
 
 <a id="quick-start"></a>
 
 ## Run locally
 
-For Workbench 2.304 use `commercial-workbench`, Node.js 22, npm and Python 3.11. Install in a fresh directory.
+**Development preview** uses `preview-v3-v5`. Install Node.js 22, npm and Python 3.11. Start in a new directory. Use disposable databases for migration rehearsals.
 
 ```sh
-git clone --single-branch --branch commercial-workbench https://github.com/ChrisChen667788/antifomo.git antifomo
+git clone --single-branch --branch preview-v3-v5 https://github.com/ChrisChen667788/antifomo.git antifomo
 cd antifomo
 python3.11 -m venv backend/.venv311
 backend/.venv311/bin/python -m pip install -r backend/requirements.txt

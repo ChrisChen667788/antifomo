@@ -1,0 +1,96 @@
+.line,
+.line summary,
+.line button,
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.line {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--work-muted);
+}
+.line button,
+.line summary,
+.line select {
+  min-height: 36px;
+  width: auto;
+  max-width: 100%;
+  cursor: pointer;
+  padding: 5px 10px;
+  border: 1px solid var(--work-border);
+  border-radius: var(--work-control-radius);
+  color: var(--work-body);
+  background: var(--work-inset);
+}
+.line button[aria-pressed="true"],
+.menu[open] summary,
+.line button:not(:disabled):hover {
+  color: var(--work-accent);
+  background: var(--work-selected);
+}
+.line button:disabled {
+  cursor: default;
+  color: var(--work-muted);
+}
+.line :is(summary, button, select):focus-visible {
+  outline: 2px solid var(--work-accent);
+  outline-offset: 2px;
+}
+.menu {
+  min-width: 0;
+  max-width: 100%;
+}
+.menu[open] {
+  flex-basis: 100%;
+}
+.line summary {
+  width: fit-content;
+  list-style: none;
+}
+.line summary::-webkit-details-marker {
+  display: none;
+}
+.panel {
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--work-border);
+  border-radius: var(--work-control-radius);
+  display: grid;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.line small {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.panel small:empty {
+  display: none;
+}
+.row {
+  justify-content: space-between;
+}
+.row + .row {
+  border-top: 1px solid var(--work-border);
+  padding-top: 8px;
+}
+.row button {
+  font-weight: 500;
+  text-align: start;
+  color: var(--work-accent);
+}
+@media (pointer: coarse), (max-width: 600px) {
+  .line button,
+  .line summary,
+  .line select {
+    min-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .line [aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}

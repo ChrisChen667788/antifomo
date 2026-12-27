@@ -1,0 +1,95 @@
+{
+  "api": "https://api.ted.europa.eu/v3/notices/search",
+  "search": {
+    "mode": "ted_search",
+    "items": [
+      {
+        "number": "885038-2026",
+        "original": "https://ted.europa.eu/en/notice/-/detail/885038-2026",
+        "published": "2026-12-21",
+        "codes": [
+          "72413000"
+        ],
+        "match": "category"
+      },
+      {
+        "number": "885249-2026",
+        "original": "https://ted.europa.eu/en/notice/-/detail/885249-2026",
+        "published": "2026-12-21",
+        "codes": [
+          "72000000"
+        ],
+        "match": "category"
+      },
+      {
+        "number": "885711-2026",
+        "original": "https://ted.europa.eu/en/notice/-/detail/885711-2026",
+        "published": "2026-12-21",
+        "codes": [
+          "48000000",
+          "48219300",
+          "48450000",
+          "48814200",
+          "72000000",
+          "72267000",
+          "72267100",
+          "72267200"
+        ],
+        "match": "mixed"
+      }
+    ],
+    "total": 47,
+    "retrieved": 3,
+    "excluded": 0,
+    "truncated": true,
+    "response_sha256": "6d3d552d3935a851186c6c5ab0953dbbc9c241d633a542436cab69424b924511",
+    "filters": {
+      "cpv": "72000000",
+      "country": "FRA",
+      "since": "2026-12-21",
+      "until": "2026-12-24",
+      "limit": 3
+    }
+  },
+  "sample_in_current_page": true,
+  "detail_query": {
+    "query": "publication-number = 885249-2026",
+    "scope": "ALL",
+    "fields": [
+      "publication-number",
+      "publication-date",
+      "buyer-name",
+      "procedure-type",
+      "estimated-value-lot",
+      "estimated-value-cur-lot",
+      "deadline-receipt-tender-date-lot",
+      "deadline-receipt-tender-time-lot"
+    ],
+    "limit": 1,
+    "page": 1
+  },
+  "detail_sha256": "068eb04361097ea61ae31a075b9e1cc212ee2785dccaeb843f475b9b44ec9f9c",
+  "detail": {
+    "publication-number": "885249-2026",
+    "publication-date": "2026-12-21+01:00",
+    "buyer-name": {
+      "fra": [
+        "CAISSE DES DEPOTS ET CONSIGNATION"
+      ]
+    },
+    "procedure-type": "open",
+    "estimated-value-lot": [
+      "2233000"
+    ],
+    "estimated-value-cur-lot": [
+      "EUR"
+    ],
+    "deadline-receipt-tender-date-lot": [
+      "2027-01-21+01:00"
+    ],
+    "deadline-receipt-tender-time-lot": [
+      "11:30:00+01:00"
+    ]
+  },
+  "link": "https://ted.europa.eu/en/notice/-/detail/885249-2026"
+}

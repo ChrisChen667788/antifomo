@@ -71,6 +71,10 @@ it("links the exact authorised source, actor-independent role and two revisions"
     await screen.findByRole("button", { name: "Map customer role · Sponsor" }),
   );
   input("Team or role alias, no personal contact details", "Unit A");
+  expect(
+    screen.getByRole("combobox", { name: "Introduction via" }),
+  ).toBeInvalid();
+  input("Introduction via", "direct");
   input("Position", "backing");
   input("Evidence or rationale", "Verify client");
   confirm();
@@ -124,7 +128,17 @@ it("submits a dependency, buyer seat and timezone-aware deadline", async () => {
     .mockResolvedValueOnce({
       ...view,
       paths: { sponsor: ["sponsor"] },
-      ledger: { steps: [step] },
+      ledger: {
+        seats: {
+          sponsor: {
+            ...base,
+            alias: "Client team",
+            stance: "backing",
+            via: null,
+          },
+        },
+        steps: [step],
+      },
     })
     .mockResolvedValueOnce(view);
   render(<DealsPanel {...props} />);
@@ -554,5 +568,351 @@ it("shows valid branches, excludes expired contacts and focuses the destination 
     "data-section",
     "contact-security",
   );
+  expect(req).toHaveBeenCalledTimes(1);
+});
+
+const sharedRoles = {
+  ...view,
+  paths: {
+    sponsor: ["sponsor"],
+    economic: ["economic"],
+    technical: ["sponsor", "technical"],
+    security: ["sponsor", "technical", "security"],
+  },
+  ledger: {
+    seats: {
+      sponsor: { ...base, alias: "Team A", stance: "backing", via: null },
+      economic: { ...base, alias: "team   a", stance: "backing", via: null },
+      technical: {
+        ...base,
+        alias: "Technical committee",
+        stance: "unknown",
+        via: "sponsor",
+      },
+      security: {
+        ...base,
+        alias: "InfoSec",
+        stance: "backing",
+        via: "technical",
+      },
+    },
+  },
+};
+it("distinguishes direct aliases, missing seats and unconfirmed upstream positions", async () => {
+  req.mockResolvedValueOnce(sharedRoles);
+  render(<DealsPanel {...props} />);
+  fireEvent.click(await screen.findByText("Contact review"));
+  expect(await screen.findByText(/Several roles share an alias/)).toBeVisible();
+  expect(
+    screen.getByText("Missing 2 · Unavailable 0 · Direct aliases 1"),
+  ).toBeVisible();
+  expect(
+    screen.getByText(
+      "Introduced by · Technical lead · Technical committee · Unknown",
+    ),
+  ).toBeVisible();
+  expect(
+    screen.getByText("Check introducer position · Technical lead · Unknown"),
+  ).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: /Introductions/ }));
+  expect(
+    screen.getByRole("button", {
+      name: /Team A → Technical committee → InfoSec → Security → Supports → Technical lead · Unknown/,
+    }),
+  ).toBeVisible();
+  fireEvent.click(
+    screen.getByRole("button", { name: /Legal Contact missing/ }),
+  );
+  await waitFor(() =>
+    expect(document.activeElement).toHaveAttribute(
+      "data-section",
+      "contact-legal",
+    ),
+  );
+  fireEvent.click(
+    screen.getByRole("button", { name: /Map customer role · Legal/ }),
+  );
+  expect(
+    screen.getByText(
+      "Who can confirm liability and which clauses still need edits?",
+    ),
+  ).toBeVisible();
+  input("Team or role alias, no personal contact details", "Ｔeam A");
+  expect(
+    screen.getByText(/Matching alias · Sponsor \/ Budget owner/),
+  ).toBeVisible();
+  expect(req).toHaveBeenCalledTimes(1);
+});
+it("returns to the exact review button from a contact outside the follow-up filter", async () => {
+  req.mockResolvedValueOnce(sharedRoles);
+  render(<DealsPanel {...props} />);
+  const filter = await screen.findByRole("button", { name: /Needs follow-up/ });
+  fireEvent.click(filter);
+  expect(document.querySelector('[data-section="contact-sponsor"]')).toBeNull();
+  fireEvent.click(screen.getByText("Contact review"));
+  const origin = await screen.findByRole("button", {
+    name: /Sponsor Support recorded/,
+  });
+  fireEvent.click(origin);
+  await waitFor(() =>
+    expect(document.activeElement).toHaveAccessibleName(
+      "Sponsor · Team A · Supports",
+    ),
+  );
+  fireEvent.click(screen.getByText("Return to contact review"));
+  await waitFor(() => expect(origin).toHaveFocus());
+  expect(filter).toHaveAttribute("aria-pressed", "true");
+  expect(document.querySelector('[data-section="contact-sponsor"]')).toBeNull();
+  expect(req).toHaveBeenCalledTimes(1);
+});
+it("never changes a revoked introduction to direct contact without explicit confirmation", async () => {
+  req
+    .mockResolvedValueOnce({
+      ...sharedRoles,
+      ledger: {
+        seats: {
+          ...sharedRoles.ledger.seats,
+          sponsor: { ...sharedRoles.ledger.seats.sponsor, valid: false },
+        },
+      },
+    })
+    .mockResolvedValueOnce(view);
+  render(<DealsPanel {...props} />);
+  fireEvent.click(
+    await screen.findByRole("button", {
+      name: "Map customer role · Technical lead",
+    }),
+  );
+  const via = screen.getByRole("combobox", { name: "Introduction via" });
+  expect(via).toHaveValue("");
+  expect(via).toBeInvalid();
+  expect(via).not.toHaveTextContent("InfoSec");
+  input("Evidence or rationale", "Verified direct access");
+  confirm();
+  expect(req).toHaveBeenCalledTimes(1);
+  fireEvent.change(via, { target: { value: "direct" } });
+  confirm();
+  await waitFor(() => expect(req).toHaveBeenCalledTimes(2));
+  expect(command()).toMatchObject({
+    via: null,
+    seat: "technical",
+    span_id: "passage",
+  });
+});
+it("rejects a stale route that references an absent role", async () => {
+  req.mockResolvedValueOnce({ ...view, paths: { sponsor: ["sponsor"] } });
+  render(<DealsPanel {...props} />);
+  await screen.findByText("Map an accessible customer role first.");
+  expect(screen.queryByText("Add joint action")).toBeNull();
+  expect(screen.queryByText("Plan next step")).toBeNull();
+});
+it("requires a new citation when the previously cited passage has disappeared", async () => {
+  req.mockResolvedValueOnce({
+    ...sharedRoles,
+    spans: [{ id: "new", text: "Different source" }],
+  });
+  render(<DealsPanel {...props} />);
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Map customer role · Security" }),
+  );
+  expect(
+    screen.getByText(/Prior check · Sam · Source unavailable/),
+  ).toBeVisible();
+  expect(
+    screen.getByRole("combobox", { name: /Project evidence/ }),
+  ).toHaveValue("");
+  input("Evidence or rationale", "Need to verify new edition");
+  confirm();
+  expect(req).toHaveBeenCalledTimes(1);
+});
+it("retains only the explicitly selected passage when a new search excludes it", async () => {
+  req
+    .mockResolvedValueOnce({
+      ...view,
+      spans: [
+        ...view.spans,
+        { id: "budget", text: "Review FUNDING next month" },
+      ],
+    })
+    .mockResolvedValueOnce(view);
+  render(<DealsPanel {...props} />);
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Map customer role · Sponsor" }),
+  );
+  const box = screen.getByRole("searchbox", {
+    name: /Search project evidence/,
+  });
+  const select = screen.getByRole("combobox", { name: /Project evidence/ });
+  input("Search project evidence", "month funding");
+  expect(select).toHaveTextContent("2 · Review FUNDING");
+  expect(select).not.toHaveTextContent("Clear acceptance");
+  box.focus();
+  fireEvent.keyDown(box, { key: "Enter", isComposing: true });
+  expect(box).toHaveFocus();
+  fireEvent.keyDown(box, { key: "Enter" });
+  expect(select).toHaveFocus();
+  fireEvent.change(select, { target: { value: "budget" } });
+  input("Search project evidence", "Missing");
+  expect(
+    screen.getByText(/0 \/ 2 passages · Prior selection retained/),
+  ).toBeVisible();
+  expect(select).toHaveValue("budget");
+  fireEvent.keyDown(box, { key: "Escape" });
+  expect(box).toHaveValue("");
+  input("Team or role alias, no personal contact details", "Team B");
+  input("Introduction via", "direct");
+  input("Evidence or rationale", "Funding confirmed");
+  confirm();
+  await waitFor(() => expect(req).toHaveBeenCalledTimes(2));
+  expect(command()).toMatchObject({ span_id: "budget" });
+  expect(command()).not.toHaveProperty("query");
+});
+it("preselects a reachable counterpart on creating a joint action from their card", async () => {
+  req.mockResolvedValueOnce(sharedRoles).mockResolvedValueOnce(view);
+  render(<DealsPanel {...props} />);
+  const role = await screen.findByRole("region", {
+    name: "Security · InfoSec · Supports",
+  });
+  fireEvent.click(
+    Array.from(role.querySelectorAll("button")).find(
+      (b) => b.textContent === "Plan next step",
+    )!,
+  );
+  expect(
+    screen.getByRole("combobox", { name: "Customer counterpart" }),
+  ).toHaveValue("security");
+  input("Customer action", "Check signoff");
+  fireEvent.change(screen.getByLabelText(/Agreed deadline/), {
+    target: { value: "2032-10-01T12:30" },
+  });
+  input("Our action, owned by me", "Send redacted sample");
+  confirm();
+  await waitFor(() => expect(req).toHaveBeenCalledTimes(2));
+  expect(command()).toMatchObject({
+    action: "step",
+    seat: "security",
+    customer_task: "Check signoff",
+    note: "Send redacted sample",
+  });
+});
+it("keeps query, risk scope and original task across prerequisite inspection", async () => {
+  req.mockResolvedValueOnce(actionPlan);
+  render(<DealsPanel {...props} />);
+  const list = await screen.findByRole("list", { name: "Action details" });
+  input("Action scope", "risk");
+  expect(list.children).toHaveLength(2);
+  input("Search joint actions", "sign OFF");
+  expect(list.children).toHaveLength(1);
+  fireEvent.click(screen.getByText(/Trace dependencies/));
+  fireEvent.click(
+    screen.getByRole("button", {
+      name: /Approve initial brief · Receipt recorded/,
+    }),
+  );
+  await waitFor(() => expect(list.children[0]).toHaveFocus());
+  expect(list.children[0]).toHaveAttribute("data-plan-row", "prior");
+  fireEvent.click(screen.getByText("Back to original action"));
+  await waitFor(() => expect(list.children[0]).toHaveFocus());
+  expect(list.children[0]).toHaveAttribute("data-plan-row", "current");
+  expect(screen.getByLabelText("Action scope")).toHaveValue("risk");
+  expect(screen.getByLabelText("Search joint actions")).toHaveValue("sign OFF");
+  expect(req).toHaveBeenCalledTimes(1);
+});
+it("opens the priority task and role actions even when a personal filter hides them", async () => {
+  req.mockResolvedValueOnce({
+    ...actionPlan,
+    ledger: {
+      ...actionPlan.ledger,
+      steps: actionPlan.ledger.steps.map((s) => ({
+        ...s,
+        mine: s.owner === "Pat",
+      })),
+    },
+  });
+  render(<DealsPanel {...props} />);
+  const list = await screen.findByRole("list", { name: "Action details" });
+  input("Action scope", "mine");
+  expect(list.children).toHaveLength(1);
+  fireEvent.click(screen.getByText("Inspect this action"));
+  expect(list.children[0]).toHaveAttribute("data-plan-row", "current");
+  fireEvent.click(screen.getByText("Return to priority"));
+  await waitFor(() =>
+    expect(screen.getByText("Inspect this action")).toHaveFocus(),
+  );
+  fireEvent.click(screen.getByText(/Linked actions/));
+  expect(list.children).toHaveLength(3);
+  fireEvent.click(screen.getByText("Back to contact"));
+  await waitFor(() =>
+    expect(document.activeElement).toHaveAttribute(
+      "data-section",
+      "contact-sponsor",
+    ),
+  );
+  expect(list.children).toHaveLength(1);
+  expect(screen.getByLabelText("Action scope")).toHaveValue("mine");
+});
+it("shows receipt impact and dependent actions before editing the originating role", async () => {
+  req.mockResolvedValueOnce(actionPlan);
+  render(<DealsPanel {...props} />);
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Map customer role · Sponsor" }),
+  );
+  fireEvent.click(
+    screen.getByText(/Receipts and dependent actions to recheck · 2/),
+  );
+  expect(screen.getByText(/Check go-live date · Sponsor · Sam/)).toBeVisible();
+  fireEvent.click(screen.getByText(/Prior check/));
+  expect(screen.getByText("Verify client")).toBeVisible();
+  expect(req).toHaveBeenCalledTimes(1);
+});
+it("shows a deadline window, the lost receipt warning and a hard reschedule limit", async () => {
+  const [prior, current, next] = actionPlan.ledger.steps;
+  req.mockResolvedValueOnce({
+    ...actionPlan,
+    ledger: {
+      ...actionPlan.ledger,
+      steps: [
+        prior,
+        { ...current, receipt: { ...base, action: "block" } },
+        {
+          ...next,
+          depends: "current",
+          moves: Array.from({ length: 20 }, (_, i) => ({
+            ...base,
+            at: String(i),
+            previous: prior.due,
+            reason: "terms",
+          })),
+        },
+      ],
+    },
+  });
+  render(<DealsPanel {...props} />);
+  expect(
+    await screen.findByText("Reschedule limit reached (20)"),
+  ).toBeVisible();
+  fireEvent.click(screen.getByText("Reschedule"));
+  expect(screen.getByText(/After prerequisite/)).toHaveTextContent(
+    "Approve initial brief",
+  );
+  expect(
+    screen.getByText(/Before earliest dependent action/),
+  ).toHaveTextContent("Update access list");
+  expect(screen.getByText(/Rescheduling removes this action/)).toBeVisible();
+  expect(req).toHaveBeenCalledTimes(1);
+});
+it("keeps a closed project read-only while allowing Chinese evidence review", async () => {
+  req.mockResolvedValueOnce({ ...actionPlan, closed: true, stage: "won" });
+  render(<DealsPanel {...props} lang="zh" />);
+  fireEvent.click(await screen.findByText("联系核查"));
+  expect(
+    await screen.findByText("待查人选", {
+      selector: "li:nth-child(2) button span",
+    }),
+  ).toBeVisible();
+  expect(screen.queryByText("约定下一步")).toBeNull();
+  expect(screen.queryByText("添加共同行动")).toBeNull();
+  expect(screen.queryByText("登记回执")).toBeNull();
+  expect(screen.queryByText("更新")).toBeNull();
   expect(req).toHaveBeenCalledTimes(1);
 });

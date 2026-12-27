@@ -3,10 +3,10 @@ import { useEffect, useState } from "react";
 import type { CommercialSpace } from "@/lib/api/commercial";
 import {
   casesApi,
-  caseStates,
   serviceDuration,
   type ServiceCase,
 } from "@/lib/api/commercial-service-cases";
+import { activeWait, pausedForCustomer, serviceState } from "./r22-service-wait";
 import { AuthBoundary, useCommercialAction } from "./use-commercial-action";
 import { CommercialIcon } from "./icons";
 import { AppIcon } from "@/components/ui/app-icon";
@@ -26,12 +26,8 @@ export function CaseClock({
   const candidate = useCommercialRedesign();
   if (candidate) return <ContractClock data={data} clocks={clocks} />;
   const remaining = clocks.remaining_minutes;
-  const paused =
-    clocks.paused ??
-    (data.contract && data.state === "waiting" && data.pause_while_waiting);
-  const waitNote =
-    paused &&
-    data.events?.filter((event) => event.action === "wait").at(-1)?.note;
+  const paused = pausedForCustomer(data, clocks);
+  const waitNote = paused && activeWait(data)?.note;
   const duration =
     remaining == null ? null : serviceDuration(Math.abs(remaining));
   const clockLabel = clocks.overdue ? "已超时 " : "剩余 ";
@@ -320,7 +316,7 @@ export function ServiceQueue({ token, space, userId, onOpen, ...auth }: Props) {
                   </small>
                 </td>
                 <td data-label="处理状态">
-                  {caseStates[row.data.state] ?? "状态待核"}
+                  {serviceState(row.data)}
                   <ReadStatus value={row.coordination} />
                 </td>
                 <td data-label="合同计时">
@@ -378,7 +374,7 @@ export function ServiceQueue({ token, space, userId, onOpen, ...auth }: Props) {
                   <WorkStatus
                     tone={data.state === "closed" ? "confirmed" : "neutral"}
                   >
-                    {caseStates[data.state] ?? "状态待核"}
+                    {serviceState(data)}
                   </WorkStatus>
                   <ReadStatus value={coordination} />
                   <p>

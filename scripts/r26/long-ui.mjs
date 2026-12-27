@@ -179,8 +179,14 @@ async function run(b, tool, mode, engine) {
       assert.equal(await roles.count(), 6);
       await press(nav.getByRole("button", { name: /待跟进角色/ }));
       await focus(contacts, "decision focus");
-      assert.equal(await roles.count(), 2);
-      row.checks.push("6 roles to 2 follow-ups");
+      // Legal is supportive but relies on a procurement contact with no confirmed stance.
+      assert.deepEqual(
+        await roles.evaluateAll((buttons) =>
+          buttons.map((b) => b.dataset.section).sort(),
+        ),
+        ["seat-legal", "seat-procurement", "seat-security"],
+      );
+      row.checks.push("6 roles to 2 direct risks plus 1 downstream dependency");
       await capture(
         touch ? contacts : w.locator("[data-section=summary]"),
         "roles",

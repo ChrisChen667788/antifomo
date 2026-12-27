@@ -130,3 +130,190 @@ it("filters only authorised rows by alert, preserves category counts and clears 
   expect(screen.getAllByRole("listitem")).toHaveLength(1);
   expect(req).toHaveBeenCalledTimes(1);
 });
+
+const stamp = "2026-12-22T15:01Z";
+const large = Array.from({ length: 15 }, (_, i) => ({
+  ...projects[0],
+  id: "opp-" + i,
+  title: "Project " + i,
+  revision: 1,
+}));
+const hits = large
+  .map((project, i) => ({
+    ...rows[i === 14 ? 0 : 1],
+    id: project.id,
+  }))
+  .reverse();
+const first = {
+  rows: hits.slice(0, 12),
+  server_time: stamp,
+  more: true,
+  partial: false,
+};
+const body = (n: number) => JSON.parse(String(req.mock.calls[n][2]?.body));
+const queue = (items = large) => (
+  <DailyQueue
+    {...props}
+    open={vi.fn()}
+    zone="Asia/Singapore"
+    projects={items}
+  />
+);
+
+it("uses the whole filtered roster for risk and excludes exactly delivered IDs on next, then restores the first page", async () => {
+  req
+    .mockResolvedValueOnce(first)
+    .mockResolvedValueOnce({
+      rows: [...hits.slice(12), hits[0]],
+      server_time: stamp,
+      more: false,
+    })
+    .mockResolvedValueOnce(first);
+  render(queue());
+  expect(await screen.findByText("Project 14")).toBeVisible();
+  expect(body(0)).toEqual({
+    candidates: large.map((p) => p.id),
+    order: "priority",
+    mine: false,
+  });
+  fireEvent.click(screen.getByText("Urgent"));
+  expect(screen.getAllByRole("listitem")).toHaveLength(1);
+  fireEvent.click(screen.getByText("Next"));
+  expect(await screen.findByText("Project 0")).toBeVisible();
+  expect(body(1).candidates).toEqual(["opp-0", "opp-1", "opp-2"]);
+  expect(screen.queryByText("Project 14")).toBeNull();
+  expect(screen.getAllByRole("listitem")).toHaveLength(3);
+  expect(screen.getAllByRole("button", { name: "Overview" })[0]).toHaveFocus();
+  expect(screen.getByText("Next")).toBeDisabled();
+  fireEvent.click(screen.getByText("Previous"));
+  await screen.findByText("Project 14");
+  expect(body(2)).toEqual(body(0));
+  expect(screen.getByText("Previous")).toBeDisabled();
+  expect(req).toHaveBeenCalledTimes(3);
+});
+
+it("invalidates the page boundary when the authorised opportunity scope changes", async () => {
+  req
+    .mockResolvedValueOnce(first)
+    .mockResolvedValueOnce({
+      rows: hits.slice(12),
+      server_time: stamp,
+      more: false,
+    })
+    .mockResolvedValueOnce({ ...first, rows: hits.slice(1, 13) });
+  const host = render(queue());
+  await screen.findByText("Project 14");
+  fireEvent.click(screen.getByText("Next"));
+  await screen.findByText("Project 0");
+  host.rerender(queue(large.slice(0, -1)));
+  expect(await screen.findByText("Project 13")).toBeVisible();
+  expect(body(2).candidates).toEqual(large.slice(0, -1).map((p) => p.id));
+  expect(screen.getByText("Previous")).toBeDisabled();
+  expect(screen.queryByText("Project 14")).toBeNull();
+});
+
+it("changes global scope even during a slow request without restoring stale alerts", async () => {
+  let finish!: (page: typeof first) => void;
+  req
+    .mockResolvedValueOnce(first)
+    .mockImplementationOnce(
+      () =>
+        new Promise<typeof first>((resolve) => {
+          finish = resolve;
+        }),
+    )
+    .mockResolvedValueOnce({
+      rows: [],
+      server_time: stamp,
+      more: false,
+      partial: true,
+    });
+  render(queue());
+  await screen.findByText("Project 14");
+  const select = screen.getByLabelText("Across matching projects");
+  fireEvent.change(select, { target: { value: "due" } });
+  await vi.waitFor(() => expect(req).toHaveBeenCalledTimes(2));
+  expect(body(1).order).toBe("due");
+  fireEvent.change(select, { target: { value: "mine" } });
+  await screen.findByText(/Some projects remain unchecked/);
+  expect(body(2)).toMatchObject({ order: "priority", mine: true });
+  finish(first);
+  await vi.waitFor(() => expect(screen.getByText("Next")).toBeDisabled());
+  expect(screen.queryByText("Project 14")).toBeNull();
+  expect(screen.getByText(/Some projects remain unchecked/)).toBeVisible();
+});
+
+it("bounds unusually large scopes and explains the loaded-deadline fallback without fetching each page", async () => {
+  const roster = Array.from({ length: 790 }, (_, i) => ({
+    ...large[0],
+    id: "p" + i,
+    title: "Project " + i,
+    deadline: i === 789 || i === 788 ? "2026-01-01T00:00Z" : null,
+    stage: i === 788 ? ("lost" as const) : large[0].stage,
+  }));
+  req.mockResolvedValueOnce({ ...first, rows: [{ ...hits[0], id: "p789" }] });
+  render(queue(roster));
+  expect(await screen.findByText("Project 789")).toBeVisible();
+  expect(screen.getByText(/Over 768 projects/)).toBeVisible();
+  expect(body(0).order).toBe("deadline");
+  expect(body(0).candidates[0]).toBe("p789");
+  expect(body(0).candidates).not.toContain("p788");
+  expect(body(0).candidates).toHaveLength(768);
+  expect(req).toHaveBeenCalledTimes(1);
+});
+
+it("opens the selected alert's authorised workflow even when the top alert belongs to another team", async () => {
+  const open = vi.fn();
+  req.mockResolvedValueOnce({
+    rows: [
+      {
+        ...rows[0],
+        flags: ["overdue", "lot_fill"],
+        alert_tools: { overdue: "work", lot_fill: "bidroom" },
+      },
+    ],
+    server_time: stamp,
+  });
+  render(
+    <DailyQueue
+      {...props}
+      zone="Asia/Singapore"
+      open={open}
+      projects={projects}
+    />,
+  );
+  expect(await screen.findByRole("button", { name: "Overview" })).toBeVisible();
+  fireEvent.change(screen.getByLabelText("Filter by alert on this page"), {
+    target: { value: "lot_fill" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Bid review" }));
+  expect(open).toHaveBeenCalledWith("One", "bidroom");
+  expect(req).toHaveBeenCalledTimes(1);
+});
+
+it("announces a personal change and returns focus to the moved project", async () => {
+  req
+    .mockResolvedValueOnce({ rows, server_time: stamp })
+    .mockResolvedValueOnce({ ...rows[2], focus: "pin" })
+    .mockResolvedValueOnce({
+      rows: [rows[0], { ...rows[2], focus: "pin" }, rows[1]],
+      server_time: stamp,
+    });
+  render(
+    <DailyQueue
+      {...props}
+      zone="Asia/Singapore"
+      open={vi.fn()}
+      projects={projects}
+    />,
+  );
+  const pin = (await screen.findAllByText("Pin"))[2];
+  pin.focus();
+  fireEvent.click(pin);
+  expect(await screen.findByText("Pinned for you only.")).toBeVisible();
+  expect(
+    within(screen.getByRole("group", { name: "Three" })).getByRole("button", {
+      name: "Overview",
+    }),
+  ).toHaveFocus();
+});

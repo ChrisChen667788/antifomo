@@ -142,7 +142,7 @@ function fresh(route: WorkspaceRoute): Entry {
 // document, an open drawer, a remote cursor or a form through this channel.
 const listFields: ReadonlyMap<string, string[]> = new Map([
   ["today", ["work-queue-filters", "work-queue-page", "queue-phrase", "queue-more-filters"]],
-  ["business", ["records-query", "records-stage", "records-view", "records-sort", "customers-query", "customers-type"]],
+  ["business", ["records-query", "records-stage", "records-mine", "records-due", "customers-mine", "customers-view", "records-view", "records-sort", "customers-query", "customers-type"]],
   ["collaboration", ["team-search", "team-mine"]],
   ["intelligence", ["radar-kind", "radar-filter"]],
   ["service", ["service-filter"]],

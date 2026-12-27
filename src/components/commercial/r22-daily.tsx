@@ -1,5 +1,12 @@
 "use client";
-import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { CommercialIcon } from "./icons";
 import { commercialRequest } from "@/lib/api/commercial";
 import { projectPath, sendJSON } from "@/lib/api/commercial-project";
@@ -59,6 +66,7 @@ type Row = {
   rank: number;
   flags: (keyof typeof flags)[];
   tool: keyof typeof targets;
+  alert_tools?: Partial<Record<keyof typeof flags, keyof typeof targets>>;
   focus: "pin" | "later" | "resume";
   can_delay: boolean;
   revision: number;
@@ -68,7 +76,35 @@ type Row = {
   owner: boolean;
   counts: Record<Count, number>;
 };
-type Page = { rows: Row[]; server_time: string };
+type Page = {
+  rows: Row[];
+  server_time: string;
+  partial?: boolean;
+  more?: boolean;
+};
+type Order = "priority" | "deadline" | "mine" | "due";
+const pageSize = 12;
+const maxSelection = 768;
+const orders: Record<Order, [string, string]> = {
+  priority: ["风险优先", "Risk first"],
+  due: ["已逾期和 24 小时内到期", "Overdue or due within 24h"],
+  mine: ["只看我负责的项目", "Only projects I own"],
+  deadline: ["行动期限从早到晚", "Earliest action deadline"],
+};
+
+// Only used for unusually large selections. The roster is already authorised
+// and loaded by the desk. No browser fan-out to reconstruct a global ranking.
+function deadlineOrder(
+  a: Props["projects"][number],
+  b: Props["projects"][number],
+) {
+  return (
+    Number(a.stage === "lost") - Number(b.stage === "lost") ||
+    (a.deadline ? Date.parse(a.deadline) : Infinity) -
+      (b.deadline ? Date.parse(b.deadline) : Infinity) ||
+    a.id.localeCompare(b.id)
+  );
+}
 const filters = [
   ["全部", "All"],
   ["紧急", "Urgent"],
@@ -118,13 +154,35 @@ export function DailyQueue(p: Props) {
   const { lang, token, space, projects, open, zone } = p,
     i = lang === "en" ? 1 : 0;
   const t = (cn: string, en: string) => (i ? en : cn);
-  const [index, jump] = useReturnState("r22-page", 0),
+  const [order, orderBy] = useReturnState<Order>("r22-order", "priority"),
+    [history, savePages] = useReturnState<{ scope: string; pages: string[][] }>(
+      "r22-seen",
+      { scope: "", pages: [] },
+    ),
     [selected, filter] = useReturnState("r22-filter", 0);
-  const page = Math.min(
-    index,
-    Math.max(0, Math.ceil(projects.length / 12) - 1),
+  const ranked = projects.length > pageSize;
+  const overflow = projects.length > maxSelection;
+  const mode = overflow ? "deadline" : ranked ? order : "priority";
+  const scope = useMemo(
+    () =>
+      JSON.stringify([
+        space.space_id,
+        p.userId,
+        mode,
+        projects.map((o) => [o.id, o.revision]),
+      ]),
+    [space.space_id, p.userId, mode, projects],
   );
-  const current = projects.slice(page * 12, (page + 1) * 12);
+  const pages = history.scope === scope ? history.pages : [];
+  const page = pages.length;
+  const current = useMemo(() => {
+    if (!ranked) return projects;
+    const seen = new Set(history.scope === scope ? history.pages.flat() : []);
+    const remaining = projects.filter((o) => !seen.has(o.id));
+    return overflow
+      ? remaining.sort(deadlineOrder).slice(0, maxSelection)
+      : remaining;
+  }, [history, scope, projects, ranked, overflow]);
   const ids = current.map((x) => x.id).join(",");
   const [result, set] = useState<Page & { key: string }>();
   const { run, busy, error } = useTask(p),
@@ -133,7 +191,12 @@ export function DailyQueue(p: Props) {
     "/api/commercial/spaces/" +
     encodeURIComponent(space.space_id) +
     "/priorities";
-  const stamp = JSON.stringify([url, p.userId, ids]);
+  const stamp = JSON.stringify([scope, ids]);
+  const list = useRef<HTMLUListElement>(null);
+  const pendingFocus = useRef<{ origin: Element | null; id?: string } | null>(
+    null,
+  );
+  const [feedback, announce] = useState<{ stamp: string; action: string }>();
   const filtersId = useId();
   const reasonFilter = useRef<HTMLSelectElement>(null);
   // Keep only the reason code when navigating back. The available reasons come from this authorised page.
@@ -144,23 +207,37 @@ export function DailyQueue(p: Props) {
   const read = () => refresh((n) => n + 1);
   useEffect(() => {
     let live = true,
-      serial = 0;
+      serial = 0,
+      reading = false;
     async function request() {
-      if (!live || !ids || document.hidden || saving.current) return;
+      if (!live || !ids || document.hidden || saving.current || reading) return;
+      reading = true;
       const n = ++serial;
       const data = await run(() =>
         commercialRequest<Page>(
           url,
           token,
-          sendJSON({ projects: ids.split(",") }),
+          sendJSON(
+            ranked
+              ? {
+                  candidates: ids.split(","),
+                  order: mode === "mine" ? "priority" : mode,
+                  mine: mode === "mine",
+                }
+              : { projects: ids.split(",") },
+          ),
         ),
       );
+      reading = false;
       if (live && n === serial && !document.hidden)
         set(data ? { ...data, key: stamp } : undefined);
     }
     function show() {
       if (document.hidden) {
         serial++;
+        reading = false;
+        pendingFocus.current = null;
+        announce(undefined);
         set(undefined);
       } else void request();
     }
@@ -172,10 +249,56 @@ export function DailyQueue(p: Props) {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", show);
     };
-  }, [ids, url, token, run, stamp, cycle]);
+  }, [ids, url, token, run, stamp, cycle, mode, ranked]);
   const data = result?.key === stamp ? result : undefined;
   const rows =
-    data?.rows.filter((r) => current.some((o) => o.id === r.id)) ?? [];
+    data?.rows
+      .filter((r) => current.some((o) => o.id === r.id))
+      .slice(0, pageSize) ?? [];
+  useEffect(() => {
+    const request = pendingFocus.current;
+    if (!request || busy) return;
+    if (error) pendingFocus.current = null;
+    if (!data) return;
+    pendingFocus.current = null;
+    // A slow refresh must not pull focus back from a different control.
+    if (
+      document.activeElement !== request.origin &&
+      document.activeElement !== document.body
+    )
+      return;
+    const actions =
+      list.current?.querySelectorAll<HTMLButtonElement>("[data-primary]");
+    const saved =
+      request.id &&
+      Array.from(actions ?? []).find(
+        (button) => button.dataset.returnFocus === "daily-" + request.id,
+      );
+    (
+      saved ||
+      actions?.[0] ||
+      filterBar.current?.querySelector<HTMLButtonElement>(
+        '[aria-pressed="true"]',
+      )
+    )?.focus();
+  }, [busy, data, error]);
+
+  function changePage(next: string[][]) {
+    pendingFocus.current = { origin: document.activeElement };
+    announce(undefined);
+    setReason("");
+    filter(0);
+    savePages({ scope, pages: next });
+  }
+  function changeOrder(next: Order) {
+    pendingFocus.current = null;
+    announce(undefined);
+    setReason("");
+    filter(0);
+    orderBy(next);
+    savePages({ scope: "", pages: [] });
+  }
+
   const fmt = (when: string) =>
     new Intl.DateTimeFormat(i ? "en-GB" : "zh-CN", {
       timeZone: zone,
@@ -187,7 +310,9 @@ export function DailyQueue(p: Props) {
     }).format(new Date(when));
   async function mark(row: Row, action: string) {
     if (saving.current) return;
+    const origin = document.activeElement;
     saving.current = true;
+    announce(undefined);
     const body = { basis: row.basis, expected_revision: row.revision, action };
     const saved = await run(() =>
       commercialRequest<Row>(
@@ -197,8 +322,12 @@ export function DailyQueue(p: Props) {
       ),
     );
     saving.current = false;
-    if (saved) read();
-    else set(undefined);
+    set(undefined);
+    if (saved) {
+      pendingFocus.current = { origin, id: row.id };
+      announce({ stamp, action });
+      read();
+    }
   }
   const subsets = matchesFilter.map((test) => rows.filter(test));
   const reasons = Array.from(new Set(rows.flatMap((row) => row.flags)));
@@ -220,6 +349,51 @@ export function DailyQueue(p: Props) {
       aria-busy={busy}
       aria-label={t("本页待办", "Tasks on this page")}
     >
+      {ranked && (
+        <div className={styles.scope}>
+          {overflow ? (
+            <p role="status">
+              {t(
+                "超过 768 个项目，按已加载的行动期限分批核对。缩小筛选范围后可跨页比较风险。",
+                "Over 768 projects. Batches use the loaded deadlines. Narrow the project list to compare risks across pages.",
+              )}
+            </p>
+          ) : (
+            <>
+              <label htmlFor={filtersId + "-order"}>
+                {t("跨页核对", "Across matching projects")}
+              </label>
+              <select
+                id={filtersId + "-order"}
+                value={mode}
+                onChange={(event) =>
+                  changeOrder(event.currentTarget.value as Order)
+                }
+              >
+                {Object.entries(orders).map(([code, label]) => (
+                  <option key={code} value={code}>
+                    {label[i]}
+                  </option>
+                ))}
+              </select>
+              <span>
+                {t(
+                  "下方分类和提醒只筛选本页",
+                  "Categories and alerts below filter this page only",
+                )}
+              </span>
+            </>
+          )}
+        </div>
+      )}
+      {data?.partial && (
+        <p className={styles.incomplete} role="status">
+          {t(
+            "部分项目尚未核实。当前仅展示已核实的待办，请缩小项目范围或继续翻页。",
+            "Some projects remain unchecked. Only verified tasks are shown. Narrow the project list or continue to the next page.",
+          )}
+        </p>
+      )}
       <div className={styles.controls}>
         <div
           className={styles.filters}
@@ -310,28 +484,32 @@ export function DailyQueue(p: Props) {
                 {shown.length} / {rows.length}
               </>
             )}
-            {projects.length > 12 && (
-              <>
-                {" "}
-                ·{t("按页排序", "Ranked per page")} ·{" "}
-                {page * 12 + (projects.length ? 1 : 0)}–
-                {page * 12 + current.length} / {projects.length}
-              </>
+            {ranked && data && (
+              <> · {i ? "Page " + (page + 1) : "第 " + (page + 1) + " 页"}</>
             )}
           </span>
-          {projects.length > 12 && (
+          {ranked && (
             <>
+              {page > 1 && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => changePage([])}
+                >
+                  {t("回到首页", "First page")}
+                </button>
+              )}
               <button
                 type="button"
                 disabled={busy || !page}
-                onClick={() => jump(page - 1)}
+                onClick={() => changePage(pages.slice(0, -1))}
               >
                 {t("上一页", "Previous")}
               </button>
               <button
                 type="button"
-                disabled={busy || (page + 1) * 12 >= projects.length}
-                onClick={() => jump(page + 1)}
+                disabled={busy || !data?.more || !rows.length}
+                onClick={() => changePage([...pages, rows.map((r) => r.id)])}
               >
                 {t("下一页", "Next")}
               </button>
@@ -340,6 +518,18 @@ export function DailyQueue(p: Props) {
         </div>
       </div>
       {error}
+      {feedback?.stamp === stamp && data && (
+        <span className={styles.muted} role="status">
+          {feedback.action === "pin"
+            ? t("已为你置顶，其他成员的顺序不变。", "Pinned for you only.")
+            : feedback.action === "later"
+              ? t(
+                  "已为你稍后提醒。紧急事项会提前恢复。",
+                  "Snoozed for you. Urgent tasks return sooner.",
+                )
+              : t("已恢复默认顺序。", "Personal priority reset.")}
+        </span>
+      )}
       {!data && !error && !!current.length && (
         <p className={styles.empty} role="status">
           {t("正在核对本页待办…", "Checking tasks on this page…")}
@@ -354,12 +544,16 @@ export function DailyQueue(p: Props) {
             <span>{t("操作", "Actions")}</span>
           </div>
           <ul
+            ref={list}
             onKeyDown={moveInList}
             aria-label={t("项目待办", "Project tasks")}
           >
             {shown.map((r) => {
               const o = current.find((x) => x.id === r.id)!;
               const label = filtersId + "-row-" + r.id;
+              const tool = activeReason
+                ? (r.alert_tools?.[activeReason] ?? r.tool)
+                : r.tool;
               return (
                 <li
                   key={r.id}
@@ -384,6 +578,7 @@ export function DailyQueue(p: Props) {
                       <span
                         key={f}
                         data-soon={f === "today" || f === "expires"}
+                        data-selected={f === activeReason}
                       >
                         {r.rank === 0 && n === 0 && (
                           <CommercialIcon name="warning" size={16} />
@@ -419,13 +614,13 @@ export function DailyQueue(p: Props) {
                       data-primary=""
                       data-return-focus={"daily-" + r.id}
                       aria-describedby={label}
-                      onClick={() => open(r.id, r.tool)}
+                      onClick={() => open(r.id, tool)}
                     >
-                      {targets[r.tool][i]}{" "}
+                      {targets[tool][i]}{" "}
                       <CommercialIcon name="arrow" size={15} />
                     </button>
                     <div>
-                      {r.tool !== "practice" && (
+                      {tool !== "practice" && (
                         <button
                           type="button"
                           data-return-focus={"daily-coach-" + r.id}

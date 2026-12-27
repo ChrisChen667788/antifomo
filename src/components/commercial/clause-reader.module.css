@@ -1,0 +1,48 @@
+.reader {
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.reader p {
+  margin: 6px 0;
+}
+.reader button {
+  border: 1px solid var(--work-border);
+  background: var(--work-page);
+  color: var(--work-accent);
+  padding: 6px 12px;
+  min-height: 36px;
+  line-height: 1.5;
+  border-radius: var(--work-item-radius);
+  white-space: normal;
+  height: auto;
+  font: inherit;
+  text-align: start;
+}
+.reader button:enabled:hover {
+  border-color: currentColor;
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 12px;
+}
+.matches {
+  display: grid;
+  padding: 0;
+  gap: 8px;
+  list-style: none;
+}
+.matches li {
+  padding: 12px;
+  background: var(--work-inset);
+  border-radius: var(--work-item-radius);
+  white-space: pre-wrap;
+}
+@media (pointer: coarse) {
+  .reader button,
+  .reader summary {
+    min-height: 44px;
+  }
+}
