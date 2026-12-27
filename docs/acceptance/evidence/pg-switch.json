@@ -1,0 +1,20 @@
+{
+  "postgresql": "16.15",
+  "captured_utc": "2026-12-27T18:25:00.756132+00:00",
+  "synthetic": true,
+  "single_host": true,
+  "private_unix_sockets": true,
+  "replication_interrupted": true,
+  "lagging_replica_refused": true,
+  "promoted_after_fence_and_catchup": true,
+  "lost_response_replayed": true,
+  "conflicting_retry_status": 409,
+  "confirmed_events": 4,
+  "replica_events": 4,
+  "primary_retired": true,
+  "rebuilt_standby_read_only": true,
+  "controlled_handoff_seconds": 0.609,
+  "automatic_failover": false,
+  "external_delivery_verified": false,
+  "production_approved": false
+}
