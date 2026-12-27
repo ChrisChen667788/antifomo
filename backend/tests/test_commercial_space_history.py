@@ -95,3 +95,58 @@ def test_space_rehearsal_resume_and_integrity(desk, team, monkeypatch):  # noqa:
 
     monkeypatch.setattr(history, "hashes", damaged)
     assert read().status_code == 409
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [
+        [("a", 2, 1), ("b", 1, 1)],
+        [("a", 3, 1), ("a", 3, 3)],
+        [("a", 1, None)],
+        [(("s", "url1"), None, 1), (("s", "url2"), None, 2)],
+        [("a", None, 1), ("a", None, 1)],
+        [("a", 1, 1), ("a", 1, 2)],
+    ],
+)
+def test_preexisting_holes_are_not_a_valid_baseline(rows):
+    with pytest.raises(history.HTTPException) as failure:
+        history._chain(rows)
+    assert failure.value.status_code == 409
+
+
+def test_signal_without_revision_and_independent_attachment_urls():
+    history._chain([("a", 0, None), ("b", 1, 1)], optional=True)
+    history._chain(
+        [(("s", "a"), None, 1), (("s", "a"), None, 2), (("s", "b"), None, 1)]
+    )
+
+
+def test_invalid_source_head_blocks_first_batch(desk, team, monkeypatch):  # noqa: F811
+    req, ids = team
+    url = "/api/commercial/spaces/" + ids["space"] + "/reference-history"
+    monkeypatch.setattr(
+        history.marking.get_settings(), "commercial_reference_rehearsal", True
+    )
+    before = ok(req("admin", "GET", url))
+    gen = app.dependency_overrides[get_db]()
+    db = next(gen)
+    try:
+        source = db.scalars(
+            select(history.SourceRegistration).where(
+                history.SourceRegistration.space_id == UUID(ids["space"])
+            )
+        ).first()
+        source.revision += 1
+        db.commit()
+    finally:
+        gen.close()
+    assert req("admin", "GET", url).status_code == 409
+    assert (
+        req(
+            "admin",
+            "POST",
+            url,
+            {"plan_id": before["plan_id"], "idempotency_key": str(uuid4())},
+        ).status_code
+        == 409
+    )

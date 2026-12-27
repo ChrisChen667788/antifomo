@@ -31,6 +31,7 @@ from app.models.commercial_work_record import (
 from app.models.commercial_workspace import (
     CommercialDraft,
     CommercialDraftRevision,
+    OrganizationProfile,
     OrganizationProfileRevision,
 )
 from app.services import commercial_reference_inventory as inventory
@@ -68,6 +69,11 @@ def hashes(db, sid):
         for row in db.execute(
             query.order_by(model.id).execution_options(yield_per=32)
         ).mappings():
+            if (
+                model is SignalAttachmentRevision
+                and sha256(row["content"]).hexdigest() != row["sha256"]
+            ):
+                marking.conflict()
             origin = model.__tablename__
             payload = json.dumps(
                 dict(row),
@@ -81,25 +87,106 @@ def hashes(db, sid):
             yield origin, identity, sha256(payload.encode()).hexdigest()
 
 
-def validate_sequence(db, sid):
-    query = (
-        select(Record.id, Record.revision, Revision.revision)
-        .outerjoin(Revision, Record.id == Revision.record_id)
-        .where(Record.space_id == sid, Record.kind != KIND)
-        .order_by(Record.id, Revision.revision)
-    )
-    last = None
-    seq = limit = 0
-    for rid, head, n in db.execute(query.execution_options(yield_per=500)):
-        if rid != last:
-            if seq != limit:
+def _chain(rows, *, optional=False):
+    """Rows ordered by parent (including attachment URL) and increasing revision."""
+    last, seq, expected = None, 0, None
+    for key, head, number in rows:
+        if last != key:
+            if expected is not None and seq != expected:
                 marking.conflict()
-            seq, limit, last = 0, head, rid
-        seq += 1
-        if n != seq:
+            last, seq, expected = key, 0, head
+        if number is None and optional and head in (None, 0):
+            continue
+        if number != seq + 1 or head != expected:
             marking.conflict()
-    if seq != limit:
+        seq += 1
+    if expected is not None and seq != expected:
         marking.conflict()
+
+
+def validate_sequence(db, sid):
+    """Check physical history before hashing it, including empty parent joins."""
+
+    def stream(query):
+        return db.execute(query.execution_options(yield_per=500))
+
+    for parent, key, head, child, fk in (
+        (Record, Record.id, Record.revision, Revision, Revision.record_id),
+        (
+            SourceRegistration,
+            SourceRegistration.id,
+            SourceRegistration.revision,
+            SourceConfigRevision,
+            SourceConfigRevision.source_id,
+        ),
+        (
+            CommercialDraft,
+            CommercialDraft.id,
+            CommercialDraft.revision,
+            CommercialDraftRevision,
+            CommercialDraftRevision.draft_id,
+        ),
+        (
+            OrganizationProfile,
+            OrganizationProfile.space_id,
+            OrganizationProfile.revision,
+            OrganizationProfileRevision,
+            OrganizationProfileRevision.space_id,
+        ),
+    ):
+        q = (
+            select(key, head, child.revision)
+            .select_from(parent)
+            .outerjoin(child, key == fk)
+            .where(parent.space_id == sid)
+        )
+        if parent is Record:
+            q = q.where(Record.kind != KIND)
+        _chain(stream(q.order_by(key, child.revision)))
+    if db.scalar(
+        select(OrganizationProfileRevision.id)
+        .where(
+            OrganizationProfileRevision.space_id == sid,
+            ~select(OrganizationProfile.space_id)
+            .where(OrganizationProfile.space_id == sid)
+            .exists(),
+        )
+        .limit(1)
+    ):
+        marking.conflict()
+    sig, rev = IntelligenceSignal, IntelligenceSignalRevision
+    q = (
+        select(
+            sig.id, sig.version, rev.version, sig.current_revision_id, rev.revision_id
+        )
+        .outerjoin(rev, sig.id == rev.signal_id)
+        .where(sig.space_id == sid)
+        .order_by(sig.id, rev.version)
+    )
+
+    def signals():
+        for key, head, n, target, actual in stream(q):
+            if (head == 0 and target is not None) or (head == n and target != actual):
+                marking.conflict()
+            yield key, head, n
+
+    _chain(signals(), optional=True)
+    att = SignalAttachmentRevision
+    attachments = (
+        select(att.signal_id, att.url_key, att.version)
+        .join(sig, att.signal_id == sig.id)
+        .where(sig.space_id == sid)
+        .order_by(att.signal_id, att.url_key, att.version)
+    )
+    _chain(((key, url), None, n) for key, url, n in stream(attachments))
+    book = PlaybookRevision
+    books = (
+        select(book.opportunity_id, book.revision)
+        .join(Opportunity, book.opportunity_id == Opportunity.id)
+        .where(Opportunity.space_id == sid)
+        .order_by(book.opportunity_id, book.revision)
+    )
+    _chain((key, None, n) for key, n in stream(books))
 
 
 def existing(db, sid):
@@ -116,8 +203,11 @@ def existing(db, sid):
         if (
             rev != 1
             or not isinstance(data, dict)
+            or data.get("space") != str(sid)
+            or set(data) != {"space", "links"}
             or key != digest(data)
             or not isinstance(data.get("links"), dict)
+            or not data["links"]
         ):
             marking.conflict()
         for identity, seal in data["links"].items():

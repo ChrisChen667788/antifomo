@@ -1,6 +1,6 @@
 # Anti-FOMO
 
-**3.0.0-rc.5 · Release candidate** · [Upgrade guide](./PUBLISHING.md) · [Version history](./CHANGELOG.md) · [简体中文](./README.md)
+**3.0.0-rc.6 · Release candidate** · [Upgrade guide](./PUBLISHING.md) · [Version history](./CHANGELOG.md) · [简体中文](./README.md)
 
 **Open-source workspace for commercial teams**　From a public tender to a commitment your team can deliver.
 
