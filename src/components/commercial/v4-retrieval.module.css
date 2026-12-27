@@ -1,0 +1,34 @@
+.filters {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: var(--work-page);
+  border: 1px solid var(--work-border);
+  border-radius: var(--work-item-radius);
+  color: var(--work-body);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.filters .actions button {
+  min-height: 2.75rem;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.filters .actions span {
+  color: var(--work-accent);
+  font-size: 1.125em;
+}
+@container volume (max-width: 25rem) {
+  .filters {
+    padding: 0.5rem;
+  }
+  .filters .actions button {
+    flex: 1 1 auto;
+  }
+}

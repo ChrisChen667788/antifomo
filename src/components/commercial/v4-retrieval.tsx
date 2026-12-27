@@ -1,4 +1,6 @@
 "use client";
+import { useRef, useState } from "react";
+import { SearchFilters, type FilterDetails } from "./v4-retrieval-filters";
 import { type Copy, type Desk, get } from "./v3-volumes-data";
 import styles from "./v3-volumes.module.css";
 type Index = {
@@ -51,7 +53,7 @@ export type Retrieval = {
     cases: number;
     indices: Record<string, Index | null>;
   };
-  search?: {
+  search?: FilterDetails & {
     groups: Group[];
     limits: Record<string, string>;
     zone: string;
@@ -95,9 +97,28 @@ export function SearchPanel({
   request,
   jump,
 }: Props) {
+  const form = useRef<HTMLFormElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const [stale, setStale] = useState<Retrieval["search"]>();
+  const [undo, setUndo] = useState("");
   const state = data.retrieval;
   if (!state) return null;
-  const search = data.search;
+  const search = data.search === stale ? undefined : data.search;
+  function focus(name: "query" | "volume" | "at") {
+    const control = form.current?.elements.namedItem(name);
+    if (control instanceof HTMLElement) control.focus();
+  }
+  function replace(query: string, restore = false) {
+    const input = field.current;
+    if (!input || !form.current) return;
+    setUndo(restore ? "" : input.value);
+    input.value = query;
+    setStale(data.search);
+    input.focus();
+    // Removing the only limit must never run an unbounded search.
+    if (query.trim()) form.current.requestSubmit();
+  }
+
   const rows = new Map(
     data.documents.flatMap((doc) =>
       doc.rows.map(
@@ -159,24 +180,58 @@ export function SearchPanel({
       <div className={styles.stack}>
         <form
           className={styles.stack}
-          onSubmit={send((d) => ({
-            action: "search",
-            query: get(d, "query"),
-            domain: get(d, "domain"),
-            volume: get(d, "volume") || null,
-            expand: d.has("expand"),
-            hybrid: d.has("hybrid"),
-            rerank: d.has("rerank"),
-            filters: d.has("filters"),
-            historical: get(d, "at")
-              ? new Date(get(d, "at")).toISOString()
-              : null,
-          }))}
+          ref={form}
+          onChange={() => {
+            setStale(data.search);
+            setUndo("");
+          }}
+          onSubmit={(event) => {
+            setStale(data.search);
+            send((d) => ({
+              action: "search",
+              query: get(d, "query"),
+              domain: get(d, "domain"),
+              volume: get(d, "volume") || null,
+              expand: d.has("expand"),
+              hybrid: d.has("hybrid"),
+              rerank: d.has("rerank"),
+              filters: d.has("filters"),
+              historical: get(d, "at")
+                ? new Date(get(d, "at")).toISOString()
+                : null,
+            }))(event);
+          }}
         >
           <label>
             {t("问法、条款或精确编号", "Question, clause or exact identifier")}
-            <input required name="query" maxLength={240} />
+            <input
+              ref={field}
+              required
+              name="query"
+              maxLength={240}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && e.nativeEvent.isComposing)
+                  e.preventDefault();
+              }}
+            />
           </label>
+          <details>
+            <summary>
+              {t("金额与日期怎么写", "Amount and date examples")}
+            </summary>
+            <p>
+              {t(
+                "例如「培训 不低于1000美元 且 低于2000美元 截至2027-06-30」。只核对同一段中唯一明确的金额或日期。",
+                "Try “Training at least USD 1,000 and under USD 2,000 on or before 2027-06-30”. Each filtered amount or date must be unambiguous within one passage.",
+              )}
+            </p>
+            <small>
+              {t(
+                "支持 CNY、USD、GBP、SGD、EUR。上海时区默认人民币。关闭解析可按原词查找。",
+                "Use CNY, USD, GBP, SGD or EUR. Shanghai defaults to CNY. Disable interpretation to match terms instead.",
+              )}
+            </small>
+          </details>
           <div className={styles.grid}>
             <label>
               {t("限定标包", "Limit to lot")}
@@ -224,33 +279,49 @@ export function SearchPanel({
             </button>
           </div>
         </form>
+        {undo && (
+          <button type="button" onClick={() => replace(undo, true)}>
+            {t("恢复上次问法", "Restore previous query")}
+          </button>
+        )}
         {search && (
+          <SearchFilters
+            t={t}
+            search={search}
+            replace={replace}
+            focus={focus}
+          />
+        )}
+        {search && !search.issue && (
           <>
             <p role="status">
               {labels[search.path]} · {search.zone} ·{" "}
-              {Object.entries(search.limits)
-                .map(
-                  ([key, value]) =>
-                    (({
-                      below: "< ",
-                      currency: "",
-                      before: t("早于 ", "Before "),
-                    })[key] ?? "") + value,
-                )
-                .join(" ")}{" "}
+              {!search.facets?.length &&
+                Object.entries(search.limits)
+                  .map(
+                    ([key, value]) =>
+                      (({
+                        below: "< ",
+                        currency: "",
+                        before: t("早于 ", "Before "),
+                      })[key] ?? "") + value,
+                  )
+                  .join(" ")}{" "}
               {search.historical && t("历史只读", "Historical only")}
             </p>
-            <strong>
-              {search.status === "review"
-                ? t(
-                    "仅提供候选证据，需人工判断",
-                    "Candidate evidence only. Review required.",
-                  )
-                : t(
-                    "证据有缺口、存在冲突或主体不一致，不能合并采信。",
-                    "Incomplete, conflicting or different subjects. Do not combine.",
-                  )}
-            </strong>
+            {search.groups.some((group) => group.count > 0) && (
+              <strong>
+                {search.status === "review"
+                  ? t(
+                      "仅提供候选证据，需人工判断",
+                      "Candidate evidence only. Review required.",
+                    )
+                  : t(
+                      "证据有缺口、存在冲突或主体不一致，不能合并采信。",
+                      "Incomplete, conflicting or different subjects. Do not combine.",
+                    )}
+              </strong>
+            )}
             {search.groups.map((group, n) => (
               <div key={n} className={styles.stack}>
                 <strong>

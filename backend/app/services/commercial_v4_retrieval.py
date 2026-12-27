@@ -9,16 +9,15 @@ import math
 import os
 import re
 from collections import defaultdict
-from datetime import date, datetime, timedelta
-from decimal import Decimal
+from datetime import datetime, timedelta
 from hashlib import sha256
 from time import perf_counter
 from uuid import uuid4
-from zoneinfo import ZoneInfo
 
 from app.services import commercial_v4_bge as bge
 from app.services.commercial_bidroom import ensure, valid
 from app.services.commercial_runtime import digest
+from app.services.commercial_v4_filters import allowed, parse
 
 ACTIONS = {
     "case",
@@ -57,15 +56,6 @@ STOP = {
     "can",
 }
 SPLIT = re.compile(r"\s+and\s+|并且|以及|同时满足|且|[；;]", re.IGNORECASE)
-AMOUNT = re.compile(
-    r"(?P<currency>USD|CNY|GBP|SGD|人民币|美元|元)?\s*(?P<number>\d{1,14}(?:\.\d{1,6})?)\s*(?P<scale>万)?\s*(?P<unit>人民币|美元|元|USD|CNY|GBP|SGD)?",
-    re.IGNORECASE,
-)
-LESS = re.compile(
-    r"(?:少于|小于|低于|less than|under|<)\s*" + AMOUNT.pattern, re.IGNORECASE
-)
-DATE = re.compile(r"(?<!\d)(\d{4}-\d\d-\d\d)(?!\d)")
-CURRENCIES = {"美元": "USD", "人民币": "CNY", "元": "CNY"}
 TOKENIZER = "ascii-han-2-v1"
 MAX_INDEX = 1200
 
@@ -82,50 +72,9 @@ def tokens(value):
     return terms
 
 
-def number(match):
-    currency = (match["currency"] or match["unit"] or "").upper()
-    return CURRENCIES.get(currency, currency), Decimal(match["number"]) * (
-        10000 if match["scale"] else 1
-    )
-
-
 def conditions(query, now, zone):
-    result = {}
-    less = LESS.search(query)
-    if less:
-        currency, amount = number(less)
-        result.update(currency=currency or "CNY", below=str(amount))
-        query = query.replace(less[0], " ")
-    if "下月前" in query:
-        today = now.astimezone(ZoneInfo(zone)).date()
-        result["before"] = (
-            (today.replace(day=28) + timedelta(days=4)).replace(day=1).isoformat()
-        )
-        query = query.replace("下月前", " ")
-    return result, query.strip(" ,，、")
-
-
-def allowed(text, limits):
-    if "below" in limits:
-        amounts = [
-            number(m) for m in AMOUNT.finditer(text) if m["unit"] or m["currency"]
-        ]
-        if (
-            len(amounts) != 1
-            or amounts[0][0] != limits["currency"]
-            or amounts[0][1] >= Decimal(limits["below"])
-        ):
-            return False
-    if "before" in limits:
-        dates = DATE.findall(text)
-        try:
-            if len(dates) != 1 or date.fromisoformat(dates[0]) >= date.fromisoformat(
-                limits["before"]
-            ):
-                return False
-        except ValueError:
-            return False
-    return True
+    parsed = parse(query, now, zone)
+    return parsed.limits, parsed.terms
 
 
 def _model():
@@ -635,7 +584,24 @@ def query(cmd, state, snapshot, auth, now):
     if cmd.volume:
         rows = {k: r for k, r in rows.items() if r["volume"] == str(cmd.volume)}
     zone = snapshot.get("timezone", "Asia/Shanghai")
-    limits, text = conditions(cmd.query, now, zone) if cmd.filters else ({}, cmd.query)
+    filters = parse(cmd.query, now, zone) if cmd.filters else None
+    limits, text = (filters.limits, filters.terms) if filters else ({}, cmd.query)
+    accessible = len(rows)
+    if filters and filters.issue:
+        return {
+            "groups": [],
+            "limits": {},
+            "zone": zone,
+            "historical": bool(cmd.historical),
+            "path": "clarify",
+            "status": "insufficient",
+            "issue": filters.issue,
+            "fixes": list(filters.fixes),
+            "facets": [],
+            "accessible": accessible,
+        }
+    if limits:
+        rows = {k: r for k, r in rows.items() if allowed(r["text"], limits)}
     model = _model() if cmd.hybrid else None
     index = state.get("active")
     if cmd.historical or not compatible(index, model, latest):
@@ -644,12 +610,15 @@ def query(cmd, state, snapshot, auth, now):
     parts = [part.strip() for part in SPLIT.split(text) if part.strip()] or [text]
     ensure(len(parts) <= 6, "inspection_parts", 422)
     groups = [
-        rank(rows, part, cmd.domain, approved, limits, index, model, cmd.rerank)
+        rank(rows, part, cmd.domain, approved, {}, index, model, cmd.rerank)
         for part in parts
     ]
     sources = [{rows[key]["volume"] for key in group["top"]} for group in groups]
     return {
         "groups": groups,
+        "facets": filters.facets if filters else [],
+        "accessible": accessible,
+        "eligible": len(rows),
         "limits": limits,
         "zone": zone,
         "historical": bool(cmd.historical),

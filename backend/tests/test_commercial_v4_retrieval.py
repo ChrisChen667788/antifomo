@@ -290,3 +290,25 @@ def test_436_crossing_windows_require_direct_overlap_not_transitive_similarity()
             ]
             == 0
         )
+
+
+def test_filter_http_attachment_repair_without_revision_change(desk):  # noqa: F811
+    panel = Panel(desk)
+    panel.source.new("General training")
+    raw = word(
+        paragraph("Training USD 80 due 2026-09-20")
+        + paragraph("Training GBP 60 due 2026-10-01")
+        + paragraph("Training USD 120 due 2027-01-01")
+    )
+    panel.send("index", **file("terms.docx", raw))
+    revision = panel.state["revision"]
+    conflict = panel.send("search", query="Training under USD 100 GBP")["search"]
+    assert conflict["issue"] == "mixed_currency" and not conflict["groups"]
+    result = panel.send(
+        "search", query="Training under USD 100 before 2027-01-01"
+    )["search"]
+    assert result["eligible"] == 1 and result["accessible"] == 3
+    assert result["groups"][0]["top"] == [panel.doc["rows"][0]["ref"]]
+    relaxed = panel.send("search", query=result["facets"][0]["without"])["search"]
+    assert relaxed["groups"][0]["count"] == 2
+    assert panel.state["revision"] == revision
