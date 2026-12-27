@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>设备现场核对 · Anti-FOMO</title>
+<style>
+:root{color-scheme:light dark;--paper:#fff;--line:#d7dfe9;--bg:#f2f5fa;--ink:#19273b;--muted:#485d77;--blue:#1454b8;--warning:#a1440b}
+@media(prefers-color-scheme:dark){:root{--paper:#192334;--line:#435168;--bg:#101825;--ink:#f4f8ff;--muted:#becce4;--blue:#90c0ff;--warning:#ffbf83}}
+*{box-sizing:border-box;min-width:0}
+html{font:100% system-ui,sans-serif}
+@supports(font:-apple-system-body){html{font:-apple-system-body}}
+body{margin:auto;max-width:47rem;padding:1rem max(.875rem,env(safe-area-inset-left)) 3rem;background:var(--bg);color:var(--ink);line-height:1.6;overflow-wrap:anywhere}
+h1,h2,p{margin:0 0 .6rem}h1{font-size:1.8rem;letter-spacing:-.035em} h2{font-size:1.17rem}
+header{padding:1rem .25rem .5rem}p,small{color:var(--muted)}strong{color:var(--blue)}
+section,footer{margin-block:.85rem;padding:clamp(.8rem,3vw,1.4rem);border:1px solid var(--line);border-radius:1rem;background:var(--paper)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr));gap:.55rem}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:.6rem;padding:.55rem .7rem;min-height:48px;background:var(--paper);max-width:100%;white-space:normal}
+button{cursor:pointer;color:var(--blue);font-weight:600;background:var(--bg)}
+button:disabled{opacity:.6;cursor:default}
+input,select{display:block;width:100%}
+label{display:block;font-weight:550;margin-top:.55rem}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+#route :focus{outline:3px solid var(--blue);outline-offset:3px}
+.actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-block:.7rem}
+#save,#begin{background:var(--blue);color:var(--paper)}
+output{display:block;padding:.65rem 0;color:var(--muted);font-variant-numeric:tabular-nums}
+output.warn{color:var(--warning)}
+summary{cursor:pointer;padding:.65rem 0;color:var(--blue)}
+#copy{font:inherit;line-height:1.65;color:inherit}
+footer{border-top:3px solid var(--blue)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><strong>Anti-FOMO　/　6.42</strong>
+<h1>设备现场核对</h1>
+<p>用一条合成标书要求检查设备。只在本页记录操作，不收集输入内容或设备标识。离开前导出，刷新会清空记录。</p></header>
+<noscript>请在允许 JavaScript 的浏览器中打开本页。</noscript>
+<section aria-labelledby="setup-title">
+<h2 id="setup-title">本次环境</h2>
+<div class="grid">
+<label>设备类型<select id="device"><option value="ios">iPhone / iPad</option><option value="android">Android</option><option value="mac">Mac</option></select></label>
+<label>执行方式<select id="mode"><option value="simulated">模拟演练</option><option value="declared">本人操作实体设备</option></select></label>
+<label>系统版本（数字与点）<input id="system" autocomplete="off" maxlength="20" placeholder="例如 18.2"></label>
+</div>
+<label>候选提交（可选）<input id="build" autocomplete="off" autocapitalize="off" maxlength="40" placeholder="40 位提交标识"></label>
+<div class="actions"><button id="begin">开始记录</button></div>
+<output id="notice" role="status">设备与版本由操作人填写。模拟记录不能充当实机证据。</output>
+</section>
+<main hidden id="tasks">
+<section id="large_text">
+<h2>字号与换行</h2>
+<p>保持屏幕方向，先记录默认字号，再调大系统文字并返回本页测量。不要用双指缩放代替系统设置。</p>
+<p id="copy"><span id="line">第二标包 · 第 68 条　设备交付后七个工作日内，双方应完成现场验收，签署测试报告并核对付款条件。Receipt AF-2027-ASSURANCE-068.</span></p>
+<div class="actions"><button id="before">记录默认字号</button><button id="after" disabled>记录放大结果</button></div>
+</section>
+<section id="touch">
+<h2>相邻触控目标</h2>
+<p>先点「查证据」，再点「回到条款」，最后点「标记复核」。请使用手指，留意是否误触相邻操作。</p>
+<div class="actions" id="targets"><button>查证据</button><button>回到条款</button><button>标记复核</button></div>
+</section>
+<section id="ime">
+<h2>中文选词与提交</h2>
+<p>用系统拼音输入法输入验收二字。选词时按回车不应触发搜索。选词完成后点核对，确认没有跳焦或遮挡。</p>
+<label>搜索验收条款<input id="phrase" lang="zh-CN" autocomplete="off" spellcheck="false" maxlength="32" enterkeyhint="search"></label>
+<div class="actions"><button id="submit">核对输入</button></div>
+</section>
+<section id="safari">
+<h2>Safari 详情往返</h2>
+<p>请在系统 Safari 中展开原件，阅读第 68 条并用详情里的按钮返回，确认焦点回到标题。</p>
+<details id="evidence"><summary id="heading">第二标包 · 原件</summary>
+<p>第 68 条　验收报告由甲乙双方签字。</p><button id="close">返回原件标题</button></details>
+</section>
+<section id="voiceover">
+<h2>VoiceOver 焦点与听读</h2>
+<p>开启读屏后点开始。依次聚焦客户推进、第二标包、第 68 条、返回证据。用 Tab 或读屏导航，亲耳核对朗读名称、顺序和遗漏。</p>
+<div class="actions"><button id="start">开始焦点记录</button></div>
+<div class="actions" id="route"><button>客户推进</button><button>第二标包</button><button>第 68 条</button><button>返回证据</button></div>
+</section>
+<footer>
+<h2>保存现场回执</h2>
+<p>人工听读与浏览器事件分开保存。出现异常或缺测也可导出。回执不授予验收结论，完成后请恢复设备设置。</p>
+<button id="save">导出 JSON 回执</button>
+<output id="saved" role="status"></output>
+<details><summary>无法下载时查看回执</summary><label>可手动复制<textarea id="json" readonly rows="7" style="width:100%;font:inherit"></textarea></label></details>
+</footer>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const prompts={
+ large_text:"放大后文字可读、换行完整且操作可达",
+ touch:"手指依次触发了预期操作",
+ ime:"选词、提交和软键盘位置正常",
+ safari:"已在真实 Safari 完成详情往返",
+ voiceover:"已亲耳确认四个名称与朗读顺序"
+};
+const state={}, mobile=["large_text","touch","ime"], mac=["safari","voiceover"];
+let setup, selected=[];
+const automated=navigator.webdriver===true;
+function invalidate(){
+ $("json").value="";
+ $("saved").textContent="";
+}
+function note(key,text,problem,changed=true){
+ const s=state[key];
+ if(!s) return;
+ if(problem && !s.issues.includes(problem))s.issues.push(problem);
+ const out=$(key+"-note");
+ out.textContent=text+(s.issues.length?"　需复核："+s.issues.join("、"):"");
+ out.className=s.issues.length?"warn":"";
+ if(changed)$(key+"-check").value="pending";
+ invalidate();
+}
+function prepare(key){
+ state[key]={events:{},issues:[]};
+ const out=document.createElement("output");
+ out.id=key+"-note";out.setAttribute("role","status");out.textContent="尚未记录";
+ const label=document.createElement("label");label.textContent=prompts[key];
+ const field=document.createElement("select");field.id=key+"-check";
+ for(const [text,value] of [["待观察","pending"],["本人确认","confirmed"],["存在异常","problem"],["条件不足","blocked"]])field.add(new Option(text,value));
+ field.onchange=invalidate;
+ label.append(field);$(key).append(out,label);
+}
+$("begin").onclick=()=>{
+ if(setup)return;
+ const version=$("system").value, candidate=$("build").value.toLowerCase();
+ if(!/^[0-9]{1,4}(\.[0-9]{1,4}){0,3}$/.test(version) || (candidate && !/^[a-f0-9]{40}$/.test(candidate))){
+   $("notice").textContent="请核对系统版本和候选提交。版本仅填点分数字，提交标识可留空。";return;
+ }
+ const device=$("device").value;
+ setup={device,system_version:version,candidate:candidate||null,started:new Date().toISOString(),origin:automated?"automation":$("mode").value};
+ for(const id of ["device","system","mode","build","begin"])$(id).disabled=true;
+ selected=device==="mac"?mac:mobile;
+ for(const key of Object.keys(prompts)){
+  $(key).hidden=!selected.includes(key);
+  if(selected.includes(key))prepare(key);
+ }
+ $("tasks").hidden=false;
+ $("notice").textContent=(setup.origin==="declared"?"实体设备自述，尚待独立核验。":"模拟环境，不能作为真机回执。")+" 换设备前请导出并刷新。";
+};
+function measure(){
+ const el=$("copy"),rects=Array.from($("line").getClientRects());
+ return {width:document.documentElement.clientWidth,font_px:parseFloat(getComputedStyle(el).fontSize),lines:new Set(rects.map(r=>Math.round(r.top))).size,
+ height:Math.round(el.getBoundingClientRect().height),overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1||el.scrollWidth>el.clientWidth+1};
+}
+const describe=m=>m.font_px+" px · "+m.lines+" 行 · 高 "+m.height+" px";
+$("before").onclick=()=>{
+ const events=state.large_text.events;
+ events.before=measure();delete events.after;$("after").disabled=false;
+ note("large_text","默认 "+describe(events.before),events.before.overflow?"默认字号溢出":null);
+};
+$("after").onclick=()=>{
+ const events=state.large_text.events,b=events.before,a=events.after=measure();
+ note("large_text","默认 "+describe(b)+"。放大后 "+describe(a),a.overflow?"文字或页面横向溢出":a.width!==b.width?"视口宽度变化，需同宽比较":a.font_px<=b.font_px?"未测得实际字号增加":null);
+};
+const targets=Array.from($("targets").children);
+$("targets").addEventListener("pointerup",e=>{
+ const key="touch",v=state[key].events;
+ const n=targets.indexOf(document.elementFromPoint(e.clientX,e.clientY));
+ const seq=v.hits??=[];
+ if(seq.length>=3)return;
+ const expected=seq.length;
+ seq.push(n+1);
+ v.smallest_target_px=Math.floor(Math.min(...targets.flatMap(t=>[t.offsetWidth,t.offsetHeight])));
+ if(!e.isTrusted||e.pointerType!=="touch")note(key,"待实触","未收到真实触控事件");
+ if(v.smallest_target_px<44)note(key,"请复核按钮尺寸","触控区域不足 44 px");
+ note(key,"命中 "+seq.map(i=>i||"间隙").join(" → ")+"，最短边 "+v.smallest_target_px+" px",n!==expected?"触控顺序或落点异常":null);
+});
+const phrase=$("phrase");
+let composing=false;
+for(const type of ["compositionstart","compositionupdate","compositionend"]){
+ phrase.addEventListener(type,e=>{
+   const v=state.ime.events;
+   v[type]=(v[type]||0)+1;
+   if(!e.isTrusted)note("ime","模拟事件","合成事件非系统触发");
+   const invalid=type==="compositionstart"?composing:!composing;
+   composing=type!=="compositionend";
+   v.composing=composing;
+   delete v.matches;
+   note("ime",composing?"正在选词，暂缓提交":"选词结束，请核对输入",invalid?"合成事件顺序异常":null);
+ });
+}
+phrase.oninput=()=>{
+ delete state.ime.events.matches;
+ if(!composing)note("ime","输入已变化，请核对");
+};
+phrase.onblur=()=>{if(composing)note("ime","仍有未完成的选词","合成期间失焦")};
+function confirmPhrase(){
+ const v=state.ime.events;
+ if(composing){note("ime","已阻止提前提交","合成未结束");return}
+ v.matches=phrase.value==="验收";
+ note("ime",v.matches?"找到第 68 条":"未找到指定条款",!v.compositionend||v.compositionend!==v.compositionstart?"缺少完整选词事件":!v.matches?"提交文字与题目不符":null);
+}
+phrase.onkeydown=e=>{
+ if(e.key!=="Enter")return;
+ if(composing||e.isComposing||e.keyCode===229){
+   const v=state.ime.events;v.deferred_enter=(v.deferred_enter||0)+1;
+   note("ime","正在选词，未触发搜索");return;
+ }
+ e.preventDefault();confirmPhrase();
+};
+$("submit").onclick=confirmPhrase;
+$("evidence").ontoggle=()=>{
+ if(!$("evidence").open)return;
+ state.safari.events.opened=true;delete state.safari.events.returned;
+ note("safari","详情已展开");
+};
+$("close").onclick=()=>{
+ const v=state.safari.events;
+ v.opened=$("evidence").open;
+ $("evidence").open=false;$("heading").focus();
+ v.returned=document.activeElement===$("heading");
+ note("safari",v.returned?"焦点已返回原件标题":"焦点未返回",v.returned?null:"返回焦点丢失");
+};
+const route=Array.from($("route").children);
+let recording=false;
+$("start").onclick=()=>{
+ recording=true;state.voiceover.events.order=[];route[0].focus();
+};
+document.addEventListener("focusin",e=>{
+ if(!recording)return;
+ const n=route.indexOf(e.target),order=state.voiceover.events.order;
+ const ok=n===order.length;
+ order.push(n+1);
+ if(!ok||order.length===route.length)recording=false;
+ note("voiceover","页面焦点 "+order.map(i=>i||"离开").join(" → "),ok?null:"顺序错位或提前离开");
+});
+function complete(k,v){
+ switch(k){
+  case "large_text":return !!v.after;
+  case "touch":return v.hits?.length===3;
+  case "ime":return v.matches===true&&!v.composing;
+  case "safari":return !!v.opened&&v.returned===true;
+  case "voiceover":return v.order?.join(",")==="1,2,3,4";
+ }
+}
+$("save").onclick=()=>{
+ const actions=selected.map(key=>{
+  const {events,issues}=state[key],observer=$(key+"-check").value;
+  const missing=!complete(key,events);
+  return {action:key,events,issues,missing,observer,requires_review:missing||issues.length>0||observer!=="confirmed"};
+ });
+ const report={schema:"af-device-trial/1",release:"6.42.0",...setup,finished:new Date().toISOString(),actions,
+ physical:false,passed:false,proof_authenticity_verified:false,production_approved:false};
+ const json=JSON.stringify(report,null,2);
+ $("json").value=json;
+ $("saved").textContent="已生成 "+actions.length+" 项记录，其中 "+actions.filter(a=>a.requires_review).length+" 项异常或缺测。全部记录仍需独立复核。";
+ const url=URL.createObjectURL(new Blob([json],{type:"application/json"}));
+ const a=document.createElement("a");a.href=url;a.download="af-device-"+setup.device+"-"+Date.now()+".json";
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000);
+};
+</script>
+</body>
+</html>
