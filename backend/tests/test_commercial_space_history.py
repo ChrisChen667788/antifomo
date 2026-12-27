@@ -150,3 +150,76 @@ def test_invalid_source_head_blocks_first_batch(desk, team, monkeypatch):  # noq
         ).status_code
         == 409
     )
+
+
+@pytest.mark.parametrize("fault", ["extra_revision", "project_binding"])
+def test_invalid_page_blocks_resume(desk, team, monkeypatch, fault):  # noqa: F811
+    req, ids = team
+    sid = UUID(ids["space"])
+    url = "/api/commercial/spaces/" + ids["space"] + "/reference-history"
+    monkeypatch.setattr(
+        history.marking.get_settings(), "commercial_reference_rehearsal", True
+    )
+
+    def apply(plan):
+        return req(
+            "admin",
+            "POST",
+            url,
+            {"plan_id": plan["plan_id"], "idempotency_key": str(uuid4())},
+        )
+
+    # A smaller batch size must still accept pages produced by an earlier run.
+    before = ok(req("admin", "GET", url))
+    after = ok(apply(before))
+    assert after["verified"] > 1
+    monkeypatch.setattr(history, "LIMIT", 1)
+    resumed = ok(req("admin", "GET", url))
+    assert resumed["verified"] == after["verified"]
+    gen = app.dependency_overrides[get_db]()
+    db = next(gen)
+    try:
+        page, rev = db.execute(
+            select(WorkRecord, WorkRecordRevision)
+            .join(WorkRecordRevision)
+            .where(WorkRecord.space_id == sid, WorkRecord.kind == history.KIND)
+        ).one()
+        if fault == "extra_revision":
+            db.add(
+                WorkRecordRevision(
+                    record_id=page.id,
+                    revision=2,
+                    actor_id=rev.actor_id,
+                    request_key=str(uuid4()),
+                    request_digest=rev.request_digest,
+                    data=rev.data,
+                )
+            )
+        else:
+            page.opportunity_id = db.scalar(
+                select(history.Opportunity.id).where(
+                    history.Opportunity.space_id == sid
+                )
+            )
+        db.commit()
+    finally:
+        gen.close()
+    assert req("admin", "GET", url).status_code == 409
+    assert apply(resumed).status_code == 409
+
+
+def test_legacy_page_capacity_is_independent_of_batch_size(monkeypatch):
+    sid = uuid4()
+    monkeypatch.setattr(history, "LIMIT", 1)
+
+    class PageRows:
+        def execute(self, query):
+            data = {"space": str(sid), "links": links}
+            yield history.digest(data), None, 1, 1, data
+
+    links = {history.digest(["key", i]): history.digest(["seal", i]) for i in range(80)}
+    assert history.existing(PageRows(), sid) == links
+    links[history.digest(["key", 80])] = history.digest(["seal", 80])
+    with pytest.raises(history.HTTPException) as failure:
+        history.existing(PageRows(), sid)
+    assert failure.value.status_code == 409

@@ -11,7 +11,7 @@ from hashlib import sha256
 from types import SimpleNamespace
 
 from fastapi import HTTPException
-from sqlalchemy import and_, select
+from sqlalchemy import select
 
 from app.models.commercial_business import CommercialOpportunity as Opportunity
 from app.models.commercial_intelligence import (
@@ -41,7 +41,10 @@ from app.services.commercial_identity import require_role
 from app.services.commercial_runtime import digest
 
 KIND = "v3_history_page"
-LIMIT = 80
+# Disk format v1 accepts the original page capacity even if a worker uses
+# smaller batches when resuming a migration.
+PAGE_CAPACITY = 80
+LIMIT = PAGE_CAPACITY
 
 
 def hashes(db, sid):
@@ -140,8 +143,6 @@ def validate_sequence(db, sid):
             .outerjoin(child, key == fk)
             .where(parent.space_id == sid)
         )
-        if parent is Record:
-            q = q.where(Record.kind != KIND)
         _chain(stream(q.order_by(key, child.revision)))
     if db.scalar(
         select(OrganizationProfileRevision.id)
@@ -192,22 +193,28 @@ def validate_sequence(db, sid):
 def existing(db, sid):
     found = {}
     query = (
-        select(Record.object_key, Record.revision, Revision.data)
-        .outerjoin(
-            Revision,
-            and_(Record.id == Revision.record_id, Record.revision == Revision.revision),
+        # Inspect every revision, including any hidden past the recorded head.
+        select(
+            Record.object_key,
+            Record.opportunity_id,
+            Record.revision,
+            Revision.revision,
+            Revision.data,
         )
+        .outerjoin(Revision, Record.id == Revision.record_id)
         .where(Record.space_id == sid, Record.kind == KIND)
     )
-    for key, rev, data in db.execute(query):
+    for key, project, head, rev, data in db.execute(query):
         if (
-            rev != 1
+            project is not None
+            or head != 1
+            or rev != 1
             or not isinstance(data, dict)
             or data.get("space") != str(sid)
             or set(data) != {"space", "links"}
-            or key != digest(data)
             or not isinstance(data.get("links"), dict)
-            or not data["links"]
+            or not 1 <= len(data["links"]) <= PAGE_CAPACITY
+            or key != digest(data)
         ):
             marking.conflict()
         for identity, seal in data["links"].items():
@@ -240,7 +247,7 @@ def inspect(db, actor, sid):
         if identity in known:
             if known.pop(identity) != seal:
                 marking.conflict()
-        elif len(pending) < LIMIT:
+        elif len(pending) < min(LIMIT, PAGE_CAPACITY):
             pending[identity] = seal
     if known:
         marking.conflict()
