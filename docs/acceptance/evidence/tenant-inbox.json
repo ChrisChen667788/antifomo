@@ -1,0 +1,43 @@
+{
+  "server": "postgres (PostgreSQL) 16.15",
+  "tenants": 8,
+  "rounds": 25,
+  "concurrent_clients": 24,
+  "elapsed_seconds": 24.345,
+  "migrations": true,
+  "physical_restore_verified": true,
+  "created_events": 200,
+  "logical_actions": 200,
+  "denied_cross_scope": 400,
+  "requests": 1200,
+  "operations": {
+    "assign": {
+      "count": 200,
+      "p95_ms": 568.903
+    },
+    "outside_write": {
+      "count": 200,
+      "p95_ms": 467.709
+    },
+    "outside_read": {
+      "count": 200,
+      "p95_ms": 402.963
+    },
+    "replay": {
+      "count": 200,
+      "p95_ms": 813.919
+    },
+    "queue": {
+      "count": 200,
+      "p95_ms": 870.668
+    },
+    "conflict": {
+      "count": 200,
+      "p95_ms": 819.349
+    }
+  },
+  "utc": "2026-12-27T18:19:31.827412+00:00",
+  "synthetic": true,
+  "production_approved": false,
+  "scope": "FastAPI TestClient, one process, one PG cluster on a private socket, identical public project numbers"
+}
