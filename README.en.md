@@ -2,6 +2,8 @@
 
 **3.0.0-rc.10 · Release candidate** · [Upgrade guide](./PUBLISHING.md) · [Version history](./CHANGELOG.md) · [简体中文](./README.md)
 
+Local engineering previews · [Roadmap & status](./docs/next-wave/README.md) · [What was tested](./docs/next-wave/verification.md) · [Tools](./docs/next-wave/tools.md)
+
 **Open-source workspace for commercial teams**　From a public tender to a commitment your team can deliver.
 
 Sales finds an opportunity. Presales checks the lot. Commercial owners review the wording. Delivery and service can trace each promise to a source, a person and an acceptance test.

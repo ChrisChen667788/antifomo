@@ -2,6 +2,8 @@
 
 **3.0.0-rc.10 · 统一候选版**　·　[版本与升级](./PUBLISHING.md)　·　[重要更新](./CHANGELOG.md)　·　[English](./README.en.md)
 
+本地研发预览　[版本规划与实际进度](./docs/next-wave/README.md) · [测试及限制](./docs/next-wave/verification.md) · [按场景选择工具](./docs/next-wave/tools.md)
+
 **开源 AI 商业工作台**　把一条采购公告，做成能交付的项目。
 
 销售找机会，售前核资格，商务确认承诺，交付和服务沿原文验收。每次交接，都能回到同一条依据，看到谁在跟进、哪份证明还缺、哪句话需要重审。
