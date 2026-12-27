@@ -465,7 +465,7 @@ def test_ranked_budget_reports_incomplete_when_unseen_risk_can_outrank(
     assert page["partial"] and page["more"]
     # The fixture fits one directory and one source batch. A future optimisation
     # can reduce query count, but must not regress into per-row reads.
-    assert [size for size, _ in costs] == [24, 12]
+    assert [size for size, _ in costs] == [24, 24]
     assert all(0 < count <= 8 for _, count in costs), costs
     print("worklist permission checks (projects, SQL statements):", costs)
 
@@ -601,3 +601,71 @@ def test_large_directory_checkpoint_is_bounded_and_binds_every_row():
     assert len(first["stamp"]) == 64
     pins[reviewed[0]] = (2, roles)
     assert first != make()
+
+
+def test_deadline_walk_expires_when_private_snooze_ends(practice_desk, monkeypatch):
+    from datetime import timedelta
+    from uuid import UUID
+
+    from app.models.commercial_business import CommercialOpportunity
+    from sqlalchemy.orm import Session
+
+    w = practice_desk
+    now = practice.clock()
+    monkeypatch.setattr(practice, "clock", lambda: now)
+    send(w, "later", expected_revision=0)
+    first_id = w["opp"]["id"]
+    ids = _roster(w, 13) + [first_id]
+    with Session(w["engine"]) as db:
+        for key in ids:
+            db.get(CommercialOpportunity, UUID(key)).deadline = now + timedelta(
+                days=2 if key == first_id else 3
+            )
+        db.commit()
+    monkeypatch.setattr(practice, "clock", lambda: now + timedelta(hours=3, minutes=59))
+    first = _ranked(w, ids, order="deadline")
+    reviewed = [r["id"] for r in first["rows"]]
+    assert first_id in reviewed
+    mark = {**first["checkpoint"], "reviewed": reviewed}
+    monkeypatch.setattr(practice, "clock", lambda: now + timedelta(hours=4))
+    _ranked(
+        w,
+        [r for r in ids if r not in reviewed],
+        order="deadline",
+        checkpoint=mark,
+        status=409,
+    )
+
+
+def test_changed_displaced_candidate_cannot_hide_new_urgency(
+    practice_desk, monkeypatch
+):
+    from uuid import UUID
+
+    from app.services import commercial_worklist as queue
+
+    w = practice_desk
+    ids = [UUID(key) for key in _roster(w, 13)]
+    monkeypatch.setattr(queue, "_shortlist", lambda *_: [(i, 0, None, 1) for i in ids])
+    monkeypatch.setattr(
+        practice,
+        "priority",
+        lambda db, actor, oid, sid, **kw: {
+            "id": str(oid),
+            "rank": 1 if oid == ids[-1] else 0,
+            "deadline": None,
+        },
+    )
+    original = queue._versions
+    attempts = []
+
+    def race(*args):
+        current = original(*args)
+        attempts.append(1)
+        if len(attempts) > 1 and ids[-1] in current:
+            current[ids[-1]]["records"]["bid"] = 2
+        return current
+
+    monkeypatch.setattr(queue, "_versions", race)
+    response = _ranked(w, [str(i) for i in ids], status=409)
+    assert "practice_refresh" in str(response)

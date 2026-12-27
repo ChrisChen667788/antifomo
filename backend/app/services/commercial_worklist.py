@@ -6,7 +6,7 @@ critical alert. Rows with one of those records must be checked by the native
 reader before even their alert codes become visible.
 """
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Literal
 from uuid import UUID
 
@@ -258,6 +258,27 @@ def _versions(db, actor, sid, ids, now):
     ):
         if key in result:
             result[key]["records"][str(record)] = version
+    # "Later" resumes on the clock without changing the focus row's revision.
+    # Fetch only the current actor's small focus documents.
+    focus = (
+        select(WorkRecord.opportunity_id, WorkRecordRevision.data)
+        .join(
+            WorkRecordRevision,
+            and_(
+                WorkRecordRevision.record_id == WorkRecord.id,
+                WorkRecordRevision.revision == WorkRecord.revision,
+            ),
+        )
+        .where(
+            WorkRecord.space_id == sid,
+            WorkRecord.opportunity_id.in_(ids),
+            WorkRecord.kind == practice.FOCUS,
+            WorkRecord.object_key.endswith("/" + str(actor.user_id)),
+        )
+    )
+    for key, choice in db.execute(focus):
+        if key in result and choice.get("action") == "later":
+            result[key]["resumed"] = now >= datetime.fromisoformat(choice["until"])
     return result
 
 
@@ -317,6 +338,7 @@ def ranked(db, actor, sid, cmd):
     candidates = _shortlist(db, actor, sid, cmd, now)
     pins = _page_pins(db, actor, sid, {r[0] for r in candidates[:CHECK_BUDGET]})
     versions = _versions(db, actor, sid, list(pins), now)
+    evaluated = []
     best = []
     more = False
     partial = False
@@ -343,6 +365,7 @@ def ranked(db, actor, sid, cmd):
             continue
         if row["deadline"] != candidate_time or (cmd.mine and not row["owner"]):
             raise HTTPException(409, {"code": "practice_refresh"})
+        evaluated.append(oid)
         best.append(row)
         if cmd.order == "priority":
             best.sort(key=_key)
@@ -355,10 +378,13 @@ def ranked(db, actor, sid, cmd):
         raise HTTPException(409, {"code": "practice_refresh"})
     keys = [UUID(str(row["id"])) for row in best]
     seen = reviewed + keys
-    expected = {**old_versions, **{key: versions.get(key) for key in keys}}
-    if expected != _versions(db, actor, sid, seen, practice.clock()):
+    # A project displaced to 13th place can gain an urgent alert while the
+    # remaining candidates are being read. Verify all evaluated ranks.
+    checked = reviewed + evaluated
+    expected = {**old_versions, **{key: versions.get(key) for key in evaluated}}
+    if expected != _versions(db, actor, sid, checked, practice.clock()):
         raise HTTPException(409, {"code": "practice_refresh"})
-    verify_page(db, actor, sid, {**old_pins, **pins}, [{"id": i} for i in seen])
+    verify_page(db, actor, sid, {**old_pins, **pins}, [{"id": i} for i in checked])
     result = {
         "rows": best,
         "server_time": now.isoformat(),
