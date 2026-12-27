@@ -1,0 +1,65 @@
+.scope,
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin-block: 0.75rem;
+  min-inline-size: 0;
+}
+.scope label {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  color: var(--work-muted);
+}
+.scope label:first-child {
+  flex: 1 1 12rem;
+}
+.scope label:first-child input {
+  flex: 1 1 8rem;
+}
+.scope :is(input, select),
+.actions button {
+  min-height: var(--work-touch, 44px);
+  max-inline-size: 100%;
+  min-width: 0;
+}
+.scope :is(input, select) {
+  width: auto;
+}
+.actions {
+  justify-content: space-between;
+  border-block-start: 1px solid var(--work-border);
+  padding-block-start: 0.75rem;
+}
+.actions small {
+  flex: 1 1 12rem;
+}
+.actions button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.header:focus-visible,
+.actions button:focus-visible {
+  outline: var(--work-focus-ring, 2px solid var(--work-focus));
+  outline-offset: 2px;
+}
+.header {
+  scroll-margin-block-start: 6rem;
+}
+@container (width < 38rem) {
+  .scope label,
+  .scope label:first-child {
+    flex: 1 1 100%;
+  }
+  .scope label :is(input, select) {
+    flex: 1 1 9rem;
+    font-size: max(1rem, 16px);
+  }
+  .actions button {
+    flex: 1;
+  }
+}

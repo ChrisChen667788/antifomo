@@ -1,4 +1,4 @@
-"""Explicit, single-page EU tender discovery. Public filters only, no document fetch."""
+"""Explicit, bounded EU tender discovery. One request per confirmed page. Public filters only, no document fetch."""
 
 import json
 import re
@@ -17,6 +17,9 @@ from app.services.commercial_identity import require_role
 
 API = "https://api.ted.europa.eu/v3/notices/search"
 PROVIDER = "eu-ted-notices"
+# Team budget, deliberately much smaller than TED's public paging limit.
+PAGE_CAP = 10
+COOLDOWN_SECONDS = 3
 FIELDS = (
     "publication-number",
     "publication-date",
@@ -36,6 +39,7 @@ class Search(BaseModel):
     since: date
     until: date
     limit: int = Field(strict=True, ge=1, le=20)
+    page: int = Field(default=1, strict=True, ge=1, le=PAGE_CAP)
     confirmed: StrictBool
 
     @model_validator(mode="after")
@@ -53,7 +57,8 @@ def payload(command):
     return {
         "query": f"classification-cpv = {command.cpv} AND buyer-country = {command.country} AND publication-date >= {command.since:%Y%m%d} AND publication-date <= {command.until:%Y%m%d} AND form-type = competition",
         "fields": list(FIELDS),
-        "page": 1,
+        "page": command.page,
+        "paginationMode": "PAGE_NUMBER",
         "limit": command.limit,
         "scope": "ALL",
     }
@@ -61,14 +66,19 @@ def payload(command):
 
 def fetch(criteria):
     started = monotonic()
-    with httpx.Client(
-        timeout=httpx.Timeout(10, connect=5), trust_env=False, follow_redirects=False
-    ) as client, client.stream(
-        "POST",
-        API,
-        json=criteria,
-        headers={"Accept": "application/json", "Accept-Encoding": "identity"},
-    ) as response:
+    with (
+        httpx.Client(
+            timeout=httpx.Timeout(10, connect=5),
+            trust_env=False,
+            follow_redirects=False,
+        ) as client,
+        client.stream(
+            "POST",
+            API,
+            json=criteria,
+            headers={"Accept": "application/json", "Accept-Encoding": "identity"},
+        ) as response,
+    ):
         response.raise_for_status()
         if response.headers.get("content-encoding", "identity") != "identity":
             raise ValueError("unsupported encoding")
@@ -141,6 +151,10 @@ def notice(item, command):
     }
 
 
+class PageChanged(ValueError):
+    """A continuation cannot be reconciled with the provider's current total."""
+
+
 def replay(command, raw):
     if len(raw) > 2_000_000:
         raise ValueError("oversized response")
@@ -153,24 +167,46 @@ def replay(command, raw):
         not isinstance(notices, list)
         or type(total) is not int
         or not 0 <= len(notices) <= command.limit
-        or total < len(notices)
-        or (total and not notices)
+        or not len(notices) <= total <= 2**53 - 1
     ):
         raise ValueError("no reliable total")
+    offset = (command.page - 1) * command.limit
+    end = offset + len(notices)
+    if command.page > 1 and (not notices or end > total):
+        raise PageChanged("reported range no longer exists")
+    if total and not notices:
+        raise ValueError("empty first page with positive total")
+    # Never advance past holes. The next page would skip unreturned notices.
+    short = end < total and len(notices) < command.limit
+    more = end < total and not short and command.page < PAGE_CAP
     items = {}
+    duplicates = 0
     for item in notices:
         row = notice(item, command)
         if row:
-            items.setdefault(row["number"], row)
+            if row["number"] in items:
+                duplicates += 1
+            else:
+                items[row["number"]] = row
     return {
         "mode": "ted_search",
         "items": list(items.values()),
         "total": total,
         "retrieved": len(notices),
         "excluded": len(notices) - len(items),
-        "truncated": total > len(notices),
+        "duplicates": duplicates,
+        "invalid": len(notices) - len(items) - duplicates,
+        "page": command.page,
+        "page_cap": PAGE_CAP,
+        "range_start": offset + 1 if notices else 0,
+        "range_end": end,
+        "short_page": short,
+        "next_page": command.page + 1 if more else None,
+        "truncated": end < total,
         "response_sha256": sha256(raw).hexdigest(),
-        "filters": command.model_dump(mode="json", exclude={"confirmed", "action"}),
+        "filters": command.model_dump(
+            mode="json", exclude={"confirmed", "action", "page"}
+        ),
     }
 
 
@@ -191,6 +227,8 @@ def search(db, actor, sid, command):
                 429, {"code": "ted_limited", "until": until.isoformat()}
             ) from None
         raise HTTPException(502, {"code": "ted_unavailable"}) from None
+    except PageChanged:
+        raise HTTPException(409, {"code": "ted_page_changed"}) from None
     except (httpx.HTTPError, ValueError, RecursionError):
         raise HTTPException(502, {"code": "ted_unavailable"}) from None
     finally:
@@ -199,8 +237,9 @@ def search(db, actor, sid, command):
             db,
             generation,
             finished,
-            until or finished + timedelta(seconds=3),
+            until or finished + timedelta(seconds=COOLDOWN_SECONDS),
             provider=PROVIDER,
         )
     require_role(db, sid, actor, "editor")
+    response["cooldown_seconds"] = COOLDOWN_SECONDS
     return response

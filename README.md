@@ -1,6 +1,6 @@
 # Anti-FOMO
 
-**3.0.0-rc.2 · 统一候选版**　·　[版本与升级](./PUBLISHING.md)　·　[重要更新](./CHANGELOG.md)　·　[English](./README.en.md)
+**3.0.0-rc.3 · 统一候选版**　·　[版本与升级](./PUBLISHING.md)　·　[重要更新](./CHANGELOG.md)　·　[English](./README.en.md)
 
 **开源 AI 商业工作台**　把一条采购公告，做成能交付的项目。
 

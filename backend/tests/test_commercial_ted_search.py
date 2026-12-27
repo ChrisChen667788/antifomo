@@ -136,3 +136,95 @@ def test_provider_budget_isolated_after_429(team, monkeypatch):  # noqa: F811
         datetime.fromisoformat(second.json()["detail"]["until"]) - datetime.now(UTC)
     ).total_seconds() > 200
     assert leases.PROVIDER != ted.PROVIDER
+
+
+@pytest.mark.parametrize("page", [0, -1, 11, True, 1.0, "2", None])
+def test_pages_are_strictly_bounded(page):
+    with pytest.raises(ValidationError):
+        ted.Search(**REQUEST, page=page)
+
+
+def test_page_contract_and_duplicate_accounting():
+    query = ted.Search(**REQUEST, page=2)
+    criteria = ted.payload(query)
+    assert criteria["paginationMode"] == "PAGE_NUMBER"
+    assert criteria == {**ted.payload(ted.Search(**REQUEST)), "page": 2}
+    result = ted.replay(query, sample(ROW, ROW, {**ROW, "form-type": "result"}))
+    assert (
+        result["page"],
+        result["range_start"],
+        result["range_end"],
+        result["next_page"],
+    ) == (2, 4, 6, 3)
+    assert (result["duplicates"], result["invalid"], result["excluded"]) == (1, 1, 2)
+    assert result["items"][0]["number"] == ROW["publication-number"]
+    assert result["filters"] == {
+        k: v for k, v in REQUEST.items() if k not in {"confirmed", "action"}
+    }
+
+
+def test_short_page_never_skips_missing_records():
+    result = ted.replay(ted.Search(**REQUEST), sample(ROW))
+    assert result["short_page"] and result["truncated"] and result["next_page"] is None
+    result = ted.replay(ted.Search(**REQUEST, page=10), sample(ROW, ROW, ROW))
+    assert result["page_cap"] == 10 and result["next_page"] is None
+    assert (
+        result["truncated"] and not result["short_page"] and result["range_end"] == 30
+    )
+
+
+@pytest.mark.parametrize(
+    "page,total,rows,start,end",
+    [(1, 0, [], 0, 0), (2, 4, [ROW], 4, 4), (2, 6, [ROW] * 3, 4, 6)],
+)
+def test_exact_last_page(page, total, rows, start, end):
+    raw = json.dumps(
+        {"totalNoticeCount": total, "timedOut": False, "notices": rows}
+    ).encode()
+    result = ted.replay(ted.Search(**REQUEST, page=page), raw)
+    assert not result["truncated"] and result["next_page"] is None
+    assert not result["short_page"] and (
+        result["range_start"],
+        result["range_end"],
+    ) == (start, end)
+
+
+@pytest.mark.parametrize("rows", [[], [ROW, ROW]])
+def test_outdated_page_rejects_invalid_offsets(rows):
+    raw = json.dumps(
+        {"totalNoticeCount": 4, "timedOut": False, "notices": rows}
+    ).encode()
+    with pytest.raises(ted.PageChanged):
+        ted.replay(ted.Search(**REQUEST, page=2), raw)
+
+
+@pytest.mark.parametrize(
+    "reason,status,code",
+    [
+        ("stale", 409, "ted_page_changed"),
+        ("partial", 502, "ted_unavailable"),
+        ("busy", 429, "ted_limited"),
+    ],
+)
+def test_page_error_is_not_empty_result(team, monkeypatch, reason, status, code):  # noqa: F811
+    req, ids = team
+    path = f"/api/commercial/spaces/{ids['space']}/tracks/followup/processes"
+
+    def fail(criteria):
+        assert criteria["page"] == 2
+        if reason == "busy":
+            httpx.Response(
+                503,
+                request=httpx.Request("POST", ted.API),
+                headers={"Retry-After": "240"},
+            ).raise_for_status()
+        return sample(timeout=reason == "partial")
+
+    monkeypatch.setattr(ted, "fetch", fail)
+    response = req("editor", "POST", path, dict(REQUEST, page=2))
+    assert response.status_code == status
+    assert response.json()["detail"]["code"] == code
+    if reason == "busy":
+        assert datetime.fromisoformat(
+            response.json()["detail"]["until"]
+        ) > datetime.now(UTC)
