@@ -1,0 +1,60 @@
+.views {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  color: var(--work-text);
+}
+.views summary {
+  cursor: pointer;
+  color: var(--work-accent);
+  font-weight: 550;
+  min-height: 2.75rem;
+  padding-block: 0.62rem;
+}
+.views[open] {
+  background: var(--work-inset);
+  border-radius: var(--work-item-radius, 0.5rem);
+  padding-inline: 0.8rem;
+  padding-block-end: 0.5rem;
+}
+.views small {
+  display: block;
+  color: var(--work-muted);
+  font-size: 0.8125rem;
+}
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  border-block-start: 1px solid var(--work-border);
+  margin-block-start: 0.5rem;
+  padding-block-start: 0.5rem;
+}
+.line span {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+}
+.views button {
+  background: var(--work-surface);
+  border: 1px solid var(--work-border);
+  border-radius: var(--work-control-radius, 0.4rem);
+  padding: 0.5rem 0.75rem;
+  min-height: 2.75rem;
+  color: var(--work-accent);
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.views button:disabled {
+  color: var(--work-muted);
+}
+.views :is(button, summary):focus-visible {
+  outline: 2px solid var(--work-focus);
+  outline-offset: 2px;
+}
+@container tasks (width < 26rem) {
+  .line span {
+    flex-basis: 100%;
+  }
+}

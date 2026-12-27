@@ -14,6 +14,8 @@ import { useTask } from "./r21-work";
 import { stageName, type TeamPanelProps } from "./r21-shared";
 import { useIdempotency } from "./use-commercial-action";
 import { useReturnState } from "./workspace-navigation";
+import { DailyViews } from "./daily-views-panel";
+import { viewKey, type DailyOrder as Order } from "./daily-views";
 import styles from "./r22-daily.module.css";
 
 type Props = Omit<TeamPanelProps, "opportunity"> & {
@@ -84,7 +86,7 @@ type Page = {
   partial?: boolean;
   more?: boolean;
 };
-type Order = "priority" | "deadline" | "mine" | "due";
+
 const pageSize = 12;
 const maxSelection = 768;
 const orders: Record<Order, [string, string]> = {
@@ -153,16 +155,29 @@ function moveInList(event: KeyboardEvent<HTMLUListElement>) {
 }
 
 export function DailyQueue(p: Props) {
+  const identity = viewKey(p.userId, p.space.space_id, p.space.role);
+  return (
+    <ScopedDailyQueue
+      key={JSON.stringify([identity, p.token])}
+      {...p}
+      identity={identity}
+    />
+  );
+}
+function ScopedDailyQueue(p: Props & { identity: string }) {
   const { lang, token, space, projects, open, zone } = p,
     i = lang === "en" ? 1 : 0;
   const t = (cn: string, en: string) => (i ? en : cn);
-  const [order, orderBy] = useReturnState<Order>("r22-order", "priority"),
+  const [order, orderBy] = useReturnState<Order>(
+      p.identity + "-r22-order",
+      "priority",
+    ),
     [history, savePages] = useReturnState<{
       scope: string;
       pages: string[][];
       checkpoints?: (Checkpoint | null)[];
-    }>("r22-seen", { scope: "", pages: [] }),
-    [selected, filter] = useReturnState("r22-filter", 0);
+    }>(p.identity + "-r22-seen", { scope: "", pages: [] }),
+    [selected, filter] = useReturnState(p.identity + "-r22-filter", 0);
   const ranked = projects.length > pageSize;
   const overflow = projects.length > maxSelection;
   const mode = overflow ? "deadline" : ranked ? order : "priority";
@@ -211,7 +226,7 @@ export function DailyQueue(p: Props) {
   const filtersId = useId();
   const reasonFilter = useRef<HTMLSelectElement>(null);
   // Keep only the reason code when navigating back. The available reasons come from this authorised page.
-  const [reason, setReason] = useReturnState("r22-reason", "");
+  const [reason, setReason] = useReturnState(p.identity + "-r22-reason", "");
   const filterBar = useRef<HTMLDivElement>(null);
   const saving = useRef(false);
   const [cycle, refresh] = useState(0);
@@ -363,7 +378,9 @@ export function DailyQueue(p: Props) {
   }
   const subsets = matchesFilter.map((test) => rows.filter(test));
   const reasons = Array.from(new Set(rows.flatMap((row) => row.flags)));
-  const activeReason = reasons.find((code) => code === reason);
+  const activeReason = Object.hasOwn(flags, reason)
+    ? (reason as keyof typeof flags)
+    : undefined;
   const shown = subsets[selected].filter(
     (row) => !activeReason || row.flags.includes(activeReason),
   );
@@ -492,7 +509,7 @@ export function DailyQueue(p: Props) {
           {t("刷新待办", "Refresh tasks")}
         </button>
         <div className={styles.pager}>
-          {reasons.length > 0 && (
+          {(reasons.length > 0 || activeReason) && (
             <select
               ref={reasonFilter}
               className={styles.reasonFilter}
@@ -501,6 +518,11 @@ export function DailyQueue(p: Props) {
               onChange={(e) => setReason(e.currentTarget.value)}
             >
               <option value="">{t("全部提醒类型", "All alert types")}</option>
+              {activeReason && !reasons.includes(activeReason) && (
+                <option value={activeReason}>
+                  {flags[activeReason][i]} · 0
+                </option>
+              )}
               {reasons.map((code) => (
                 <option key={code} value={code}>
                   {flags[code][i]} ·{" "}
@@ -549,6 +571,32 @@ export function DailyQueue(p: Props) {
           )}
         </div>
       </div>
+      {data && !error && p.userId && space.space_id && (
+        <DailyViews
+          lang={i ? "en" : "zh"}
+          storageKey={p.identity}
+          current={{
+            order: mode,
+            category: selected,
+            alert: activeReason ?? "",
+          }}
+          busy={busy}
+          adjustable={ranked && !overflow}
+          alerts={Object.keys(flags)}
+          describe={(v) =>
+            [
+              ...(ranked ? [orders[v.order][i]] : []),
+              filters[v.category][i],
+              ...(v.alert ? [flags[v.alert as keyof typeof flags][i]] : []),
+            ].join(" · ")
+          }
+          apply={(v) => {
+            if (v.order !== mode) changeOrder(v.order);
+            filter(v.category);
+            setReason(v.alert);
+          }}
+        />
+      )}
       {error}
       {conflict && (
         <div className={styles.empty} role="alert">
