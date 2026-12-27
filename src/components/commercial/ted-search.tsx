@@ -5,7 +5,7 @@ import { CommercialApiError } from "@/lib/api/commercial";
 import { post } from "./r8-radar-ui";
 import type { IntelligenceProps } from "./source-panels";
 import { useCommercialAction } from "./use-commercial-action";
-import { buttonClass, secondaryClass, fieldClass, Notice } from "./ui";
+import { canEdit, buttonClass, secondaryClass, fieldClass, Notice } from "./ui";
 import {
   matchesRequest,
   pageCap,
@@ -13,6 +13,8 @@ import {
   type TedFilters,
   type TedPage,
 } from "./ted-pages";
+import { TedReview } from "./ted-review-panel";
+import { comparable, type TedBatch as Batch } from "./ted-review";
 import css from "./v3-radar.module.css";
 import styles from "./ted-search.module.css";
 
@@ -21,13 +23,23 @@ const matches = {
   mixed: "包含其他分类，先核对具体标包",
   verify: "分类需核实",
 };
-type Batch = {
-  filters: TedFilters;
-  pages: TedPage[];
-  stale?: boolean;
-};
-
-export function TEDSearch(props: IntelligenceProps & { path: string }) {
+type Props = IntelligenceProps & { path: string };
+export function TEDSearch(props: Props) {
+  if (!canEdit(props.space.role)) return null;
+  return (
+    <SearchSession
+      key={JSON.stringify([
+        props.path,
+        props.token,
+        props.space.space_id,
+        props.space.role,
+      ])}
+      {...props}
+    />
+  );
+}
+function SearchSession(props: Props) {
+  const [baseline, setBaseline] = useState<Batch>();
   const [batch, show] = useState<Batch>();
   const [invalid, explain] = useState("");
   const [pause, setPause] = useState(0);
@@ -38,7 +50,7 @@ export function TEDSearch(props: IntelligenceProps & { path: string }) {
   const generation = useRef(0);
   const checked = useRef<HTMLInputElement>(null);
   const header = useRef<HTMLElement>(null);
-  const clear = useCallback(() => {
+  const resetQuery = useCallback(() => {
     generation.current++;
     show(undefined);
     filter("");
@@ -48,9 +60,17 @@ export function TEDSearch(props: IntelligenceProps & { path: string }) {
     setError("");
     if (checked.current) checked.current.checked = false;
   }, [setError]);
+  const clear = useCallback(() => {
+    setBaseline(undefined);
+    resetQuery();
+  }, [resetQuery]);
   useEffect(() => {
     document.addEventListener("visibilitychange", clear);
-    return () => document.removeEventListener("visibilitychange", clear);
+    window.addEventListener("pagehide", clear);
+    return () => {
+      document.removeEventListener("visibilitychange", clear);
+      window.removeEventListener("pagehide", clear);
+    };
   }, [clear]);
   useEffect(() => {
     if (!pause) return;
@@ -92,6 +112,8 @@ export function TEDSearch(props: IntelligenceProps & { path: string }) {
   }
   async function query(filters: TedFilters, prior?: Batch) {
     if (busy || pause || document.hidden) return;
+    if (baseline && !comparable(baseline.filters, filters))
+      setBaseline(undefined);
     const page = (prior?.pages.length ?? 0) + 1;
     const serial = ++generation.current;
     explain("");
@@ -139,7 +161,11 @@ export function TEDSearch(props: IntelligenceProps & { path: string }) {
     }
     if (response.cooldown_seconds && response.cooldown_seconds > 0)
       setPause(Date.now() + response.cooldown_seconds * 1000);
-    show({ filters, pages: [...(prior?.pages ?? []), response] });
+    show({
+      id: prior?.id ?? serial,
+      filters,
+      pages: [...(prior?.pages ?? []), { ...response, receivedAt: Date.now() }],
+    });
     selectPage(page === 1 ? 0 : page);
     if (prior) focusResults();
   }
@@ -161,7 +187,7 @@ export function TEDSearch(props: IntelligenceProps & { path: string }) {
           const since = String(data.get("since")),
             until = String(data.get("until"));
           if (!data.has("confirmed")) return;
-          clear();
+          resetQuery();
           const days = (Date.parse(until) - Date.parse(since)) / 86400000;
           if (!Number.isFinite(days) || days < 0 || days >= 31) {
             explain("请选择先后有序、含起止日在内不超过 31 天的时段。");
@@ -253,6 +279,12 @@ export function TEDSearch(props: IntelligenceProps & { path: string }) {
           可在 {new Date(pause).toLocaleString("zh-CN")} 后手动查询。
         </small>
       )}
+      <TedReview
+        baseline={baseline}
+        current={batch}
+        setBaseline={setBaseline}
+        busy={busy}
+      />
       {batch && latest && (
         <section
           className={css.tedResults}

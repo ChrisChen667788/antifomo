@@ -63,3 +63,38 @@
     flex: 1;
   }
 }
+.review {
+  min-inline-size: 0;
+  container-type: inline-size;
+  border-block-end: 1px solid var(--work-border);
+  padding-block-end: 1rem;
+  overflow-wrap: anywhere;
+}
+.review select {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+.review button[aria-pressed="true"] {
+  color: var(--work-accent);
+  border-color: currentColor;
+  background: var(--work-selected);
+}
+.review a {
+  color: var(--work-accent);
+  padding-block: 0.75rem;
+}
+.evidence {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0.75rem;
+}
+.evidence > div {
+  background: var(--work-inset);
+  padding: 0.75rem;
+  border-radius: var(--work-item-radius, 0.5rem);
+  min-inline-size: 0;
+}
+.evidence code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
