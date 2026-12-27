@@ -2,7 +2,13 @@ import { afterEach, expect, it } from "vitest";
 import { cleanup, render, screen, fireEvent } from "@testing-library/react";
 import { type DecisionView } from "./v3-deals-data";
 import type { Room } from "./r22-deals-data";
-import { MeetingBrief, agenda, verifiedQuote } from "./meeting-brief";
+import {
+  AnswerReview,
+  answerChanges,
+  MeetingBrief,
+  agenda,
+  verifiedQuote,
+} from "./meeting-brief";
 afterEach(cleanup);
 const task: DecisionView["tasks"][number] = {
   id: "t",
@@ -80,4 +86,52 @@ it("never trusts an unconfirmed handoff, missing source or ambiguous answer", ()
       true,
     ),
   ).toHaveLength(0);
+});
+
+it("distinguishes a changed position from a withdrawn reply and never resurrects old text", () => {
+  const past = {
+    ...receipt,
+    id: "past",
+    quote: "Not current",
+    opinion: "yes",
+    historical: true,
+  };
+  const updated = { ...view, receipts: [past, receipt] };
+  const { rerender } = render(
+    <AnswerReview room={room} view={updated} english />,
+  );
+  fireEvent.click(screen.getByText("Review reply changes"));
+  expect(screen.getByText("Declined")).toBeVisible();
+  expect(screen.queryByText("Not current")).toBeNull();
+  fireEvent.click(screen.getByText("Earlier reply status"));
+  expect(screen.getByText("Previously agreed")).toBeVisible();
+  rerender(
+    <AnswerReview
+      room={room}
+      view={{ ...view, receipts: [past, { ...receipt, withdrawn: true }] }}
+      english
+    />,
+  );
+  expect(screen.getByText("Withdrawn, ask again")).toBeVisible();
+  expect(screen.queryByText("Hold")).toBeNull();
+  expect(answerChanges({ ...view, receipts: [past] }, room)[0].status).toBe(
+    "recheck",
+  );
+  expect(
+    answerChanges({ ...view, receipts: [receipt, receipt] }, room)[0].status,
+  ).toBe("recheck");
+});
+it("separates an affirmative answer from an approved commitment and filters closed items", () => {
+  const resolved = {
+    ...view,
+    tasks: [{ ...task, state: "done" }],
+    receipts: [{ ...receipt, opinion: "yes" }],
+  };
+  render(<AnswerReview room={room} view={resolved} english />);
+  fireEvent.click(screen.getByText("Review reply changes"));
+  expect(screen.getByText("Affirmative response")).toBeVisible();
+  expect(screen.getByText(/separate approval/)).toBeVisible();
+  fireEvent.click(screen.getByText("Follow-up only"));
+  expect(screen.queryByText("Hold")).toBeNull();
+  expect(screen.getByRole("status")).toHaveTextContent("0 / 1 actions");
 });

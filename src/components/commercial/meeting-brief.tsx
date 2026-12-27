@@ -169,3 +169,114 @@ export function MeetingBrief({ view, room, english }: Props) {
     </section>
   );
 }
+
+// Compare the server's interpretation history. A withdrawn or superseded answer
+// never becomes active again, even when the later interpretation is missing.
+export function answerChanges(view: DecisionView, room: Room) {
+  return view.tasks.flatMap((task) => {
+    const all = view.receipts.filter((r) => r.item === task.id);
+    if (!all.length) return [];
+    const active = all.filter((r) => !r.historical);
+    const current = active.length === 1 ? active[0] : undefined;
+    const older = all.filter((r) => r.historical);
+    const quote =
+      current && !room.changed
+        ? verifiedQuote(task, current, room.spans)
+        : undefined;
+    const status = !current
+      ? "recheck"
+      : current.withdrawn
+        ? "withdrawn"
+        : !quote
+          ? "recheck"
+          : current.opinion === "unknown"
+            ? "pending"
+            : current.opinion === "no"
+              ? "declined"
+              : "acknowledged";
+    return [{ task, older, quote, status }];
+  });
+}
+
+export function AnswerReview({ view, room, english }: Props) {
+  const [expanded, toggle] = useState(false);
+  const [onlyOpen, filter] = useState(false);
+  const t = (cn: string, en: string) => (english ? en : cn);
+  if (!view.receipts.length || room.closed || view.simulation) return null;
+  const changes = expanded ? answerChanges(view, room) : [];
+  const visible = changes.filter(
+    (c) => !onlyOpen || c.status !== "acknowledged",
+  );
+  const labels: Record<string, string> = {
+    recheck: t("重新核对授权及原文", "Recheck authority and source"),
+    withdrawn: t("已撤回，需再次确认", "Withdrawn, ask again"),
+    pending: t("答复待确认", "Awaiting confirmation"),
+    declined: t("客户未同意", "Declined"),
+    acknowledged: t("已有肯定答复", "Affirmative response"),
+  };
+  return (
+    <section
+      aria-label={t("会后核对", "After the meeting")}
+      className={css.wrap}
+    >
+      <button
+        type="button"
+        aria-expanded={expanded}
+        onClick={() => toggle(!expanded)}
+      >
+        {t("会后答复变化", "Review reply changes")}
+      </button>
+      {expanded && (
+        <div>
+          <p>
+            {t(
+              "按行动比较历次回执。答复只供复核，承诺仍需走正式审批。",
+              "Compare recorded replies by action. Commitments still require separate approval.",
+            )}
+          </p>
+          <label>
+            <input
+              type="checkbox"
+              checked={onlyOpen}
+              onChange={(e) => filter(e.currentTarget.checked)}
+            />
+            {t("只看待跟进", "Follow-up only")}
+          </label>
+          <p role="status">
+            {visible.length} / {changes.length} {t("项行动", "actions")}
+          </p>
+          {visible.map(({ task, older, quote, status }) => (
+            <article key={task.id}>
+              <strong>{task.customer_task}</strong>
+              <p>
+                {t("历史回执", "Prior replies")} · {older.length}
+              </p>
+              {older.length > 0 && (
+                <details>
+                  <summary>
+                    {t("查看旧答复状态", "Earlier reply status")}
+                  </summary>
+                  {older.map((r) => (
+                    <p key={r.id}>
+                      {r.withdrawn
+                        ? labels.withdrawn
+                        : !r.valid
+                          ? t("旧授权已失效", "Past authority expired")
+                          : r.opinion === "yes"
+                            ? t("曾同意", "Previously agreed")
+                            : r.opinion === "no"
+                              ? t("曾拒绝", "Previously declined")
+                              : t("当时待定", "Previously undecided")}
+                    </p>
+                  ))}
+                </details>
+              )}
+              <strong>{labels[status]}</strong>
+              {quote && <blockquote>{quote}</blockquote>}
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
