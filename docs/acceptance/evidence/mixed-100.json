@@ -1,0 +1,1017 @@
+{
+  "synthetic": true,
+  "records": [
+    {
+      "n": 1,
+      "lines": 1,
+      "available_before_mib": 7705,
+      "elapsed_start_ms": 237,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 17832,
+      "available_after_mib": 6375
+    },
+    {
+      "n": 2,
+      "lines": 24,
+      "available_before_mib": 6376,
+      "elapsed_start_ms": 18081,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 975,
+      "available_after_mib": 6404
+    },
+    {
+      "n": 3,
+      "lines": 1,
+      "available_before_mib": 6402,
+      "elapsed_start_ms": 19070,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 1057,
+      "available_after_mib": 6636
+    },
+    {
+      "n": 4,
+      "lines": 24,
+      "available_before_mib": 6635,
+      "elapsed_start_ms": 20136,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 777,
+      "available_after_mib": 6636
+    },
+    {
+      "n": 5,
+      "lines": 1,
+      "available_before_mib": 6630,
+      "elapsed_start_ms": 20921,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 781,
+      "available_after_mib": 6608
+    },
+    {
+      "n": 6,
+      "lines": 24,
+      "available_before_mib": 6609,
+      "elapsed_start_ms": 21709,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 1154,
+      "available_after_mib": 6827
+    },
+    {
+      "n": 7,
+      "lines": 1,
+      "available_before_mib": 6826,
+      "elapsed_start_ms": 22869,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 2734,
+      "available_after_mib": 6003
+    },
+    {
+      "n": 8,
+      "lines": 24,
+      "available_before_mib": 6006,
+      "elapsed_start_ms": 25615,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 1441,
+      "available_after_mib": 6302
+    },
+    {
+      "n": 9,
+      "lines": 1,
+      "available_before_mib": 6298,
+      "elapsed_start_ms": 27069,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 1204,
+      "available_after_mib": 6328
+    },
+    {
+      "n": 10,
+      "lines": 24,
+      "available_before_mib": 6325,
+      "elapsed_start_ms": 28287,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 1700,
+      "available_after_mib": 6487
+    },
+    {
+      "n": 11,
+      "lines": 1,
+      "available_before_mib": 6483,
+      "elapsed_start_ms": 29996,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 1960,
+      "available_after_mib": 6499
+    },
+    {
+      "n": 12,
+      "lines": 24,
+      "available_before_mib": 6542,
+      "elapsed_start_ms": 31961,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 1737,
+      "available_after_mib": 6434
+    },
+    {
+      "n": 13,
+      "lines": 1,
+      "available_before_mib": 6438,
+      "elapsed_start_ms": 33704,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 1009,
+      "available_after_mib": 6730
+    },
+    {
+      "n": 14,
+      "lines": 24,
+      "available_before_mib": 6727,
+      "elapsed_start_ms": 34720,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 616,
+      "available_after_mib": 6726
+    },
+    {
+      "n": 15,
+      "lines": 1,
+      "available_before_mib": 6725,
+      "elapsed_start_ms": 35342,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 905,
+      "available_after_mib": 6686
+    },
+    {
+      "n": 16,
+      "lines": 24,
+      "available_before_mib": 6688,
+      "elapsed_start_ms": 36252,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 947,
+      "available_after_mib": 6642
+    },
+    {
+      "n": 17,
+      "lines": 1,
+      "available_before_mib": 6637,
+      "elapsed_start_ms": 37204,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 838,
+      "available_after_mib": 6686
+    },
+    {
+      "n": 18,
+      "lines": 24,
+      "available_before_mib": 6687,
+      "elapsed_start_ms": 38048,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 945,
+      "available_after_mib": 6601
+    },
+    {
+      "n": 19,
+      "lines": 1,
+      "available_before_mib": 6601,
+      "elapsed_start_ms": 39001,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 616,
+      "available_after_mib": 6525
+    },
+    {
+      "n": 20,
+      "lines": 24,
+      "available_before_mib": 6524,
+      "elapsed_start_ms": 39622,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 484,
+      "available_after_mib": 6632
+    },
+    {
+      "n": 21,
+      "lines": 1,
+      "available_before_mib": 6632,
+      "elapsed_start_ms": 40111,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 1083,
+      "available_after_mib": 6652
+    },
+    {
+      "n": 22,
+      "lines": 24,
+      "available_before_mib": 6646,
+      "elapsed_start_ms": 41198,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 740,
+      "available_after_mib": 6617
+    },
+    {
+      "n": 23,
+      "lines": 1,
+      "available_before_mib": 6617,
+      "elapsed_start_ms": 41945,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 735,
+      "available_after_mib": 6711
+    },
+    {
+      "n": 24,
+      "lines": 24,
+      "available_before_mib": 6712,
+      "elapsed_start_ms": 42686,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 733,
+      "available_after_mib": 6690
+    },
+    {
+      "n": 25,
+      "lines": 1,
+      "available_before_mib": 6690,
+      "elapsed_start_ms": 43426,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 941,
+      "available_after_mib": 6762
+    },
+    {
+      "n": 26,
+      "lines": 24,
+      "available_before_mib": 6764,
+      "elapsed_start_ms": 44373,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 862,
+      "available_after_mib": 6687
+    },
+    {
+      "n": 27,
+      "lines": 1,
+      "available_before_mib": 6721,
+      "elapsed_start_ms": 45241,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 772,
+      "available_after_mib": 6551
+    },
+    {
+      "n": 28,
+      "lines": 24,
+      "available_before_mib": 6547,
+      "elapsed_start_ms": 46034,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 667,
+      "available_after_mib": 6529
+    },
+    {
+      "n": 29,
+      "lines": 1,
+      "available_before_mib": 6530,
+      "elapsed_start_ms": 46707,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 507,
+      "available_after_mib": 6587
+    },
+    {
+      "n": 30,
+      "lines": 24,
+      "available_before_mib": 6586,
+      "elapsed_start_ms": 47220,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 529,
+      "available_after_mib": 6774
+    },
+    {
+      "n": 31,
+      "lines": 1,
+      "available_before_mib": 6776,
+      "elapsed_start_ms": 47755,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 832,
+      "available_after_mib": 6651
+    },
+    {
+      "n": 32,
+      "lines": 24,
+      "available_before_mib": 6646,
+      "elapsed_start_ms": 48595,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 581,
+      "available_after_mib": 6635
+    },
+    {
+      "n": 33,
+      "lines": 1,
+      "available_before_mib": 6636,
+      "elapsed_start_ms": 49182,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 401,
+      "available_after_mib": 6647
+    },
+    {
+      "n": 34,
+      "lines": 24,
+      "available_before_mib": 6648,
+      "elapsed_start_ms": 49588,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 477,
+      "available_after_mib": 6755
+    },
+    {
+      "n": 35,
+      "lines": 1,
+      "available_before_mib": 6755,
+      "elapsed_start_ms": 50069,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 654,
+      "available_after_mib": 6667
+    },
+    {
+      "n": 36,
+      "lines": 24,
+      "available_before_mib": 6668,
+      "elapsed_start_ms": 50730,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 625,
+      "available_after_mib": 6618
+    },
+    {
+      "n": 37,
+      "lines": 1,
+      "available_before_mib": 6617,
+      "elapsed_start_ms": 51361,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 657,
+      "available_after_mib": 6623
+    },
+    {
+      "n": 38,
+      "lines": 24,
+      "available_before_mib": 6643,
+      "elapsed_start_ms": 52026,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 709,
+      "available_after_mib": 6670
+    },
+    {
+      "n": 39,
+      "lines": 1,
+      "available_before_mib": 6670,
+      "elapsed_start_ms": 52742,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 546,
+      "available_after_mib": 6634
+    },
+    {
+      "n": 40,
+      "lines": 24,
+      "available_before_mib": 6633,
+      "elapsed_start_ms": 53294,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 943,
+      "available_after_mib": 6553
+    },
+    {
+      "n": 41,
+      "lines": 1,
+      "available_before_mib": 6550,
+      "elapsed_start_ms": 54249,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 900,
+      "available_after_mib": 6619
+    },
+    {
+      "n": 42,
+      "lines": 24,
+      "available_before_mib": 6621,
+      "elapsed_start_ms": 55155,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 610,
+      "available_after_mib": 6545
+    },
+    {
+      "n": 43,
+      "lines": 1,
+      "available_before_mib": 6548,
+      "elapsed_start_ms": 55770,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 498,
+      "available_after_mib": 6589
+    },
+    {
+      "n": 44,
+      "lines": 24,
+      "available_before_mib": 6585,
+      "elapsed_start_ms": 56273,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 544,
+      "available_after_mib": 6585
+    },
+    {
+      "n": 45,
+      "lines": 1,
+      "available_before_mib": 6576,
+      "elapsed_start_ms": 56822,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 525,
+      "available_after_mib": 6724
+    },
+    {
+      "n": 46,
+      "lines": 24,
+      "available_before_mib": 6723,
+      "elapsed_start_ms": 57351,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 473,
+      "available_after_mib": 6710
+    },
+    {
+      "n": 47,
+      "lines": 1,
+      "available_before_mib": 6709,
+      "elapsed_start_ms": 57829,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 518,
+      "available_after_mib": 6622
+    },
+    {
+      "n": 48,
+      "lines": 24,
+      "available_before_mib": 6626,
+      "elapsed_start_ms": 58352,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 482,
+      "available_after_mib": 6680
+    },
+    {
+      "n": 49,
+      "lines": 1,
+      "available_before_mib": 6676,
+      "elapsed_start_ms": 58839,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 409,
+      "available_after_mib": 6688
+    },
+    {
+      "n": 50,
+      "lines": 24,
+      "available_before_mib": 6687,
+      "elapsed_start_ms": 59252,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 464,
+      "available_after_mib": 6714
+    },
+    {
+      "n": 51,
+      "lines": 1,
+      "available_before_mib": 6714,
+      "elapsed_start_ms": 59724,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 463,
+      "available_after_mib": 6760
+    },
+    {
+      "n": 52,
+      "lines": 24,
+      "available_before_mib": 6760,
+      "elapsed_start_ms": 60191,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 511,
+      "available_after_mib": 6725
+    },
+    {
+      "n": 53,
+      "lines": 1,
+      "available_before_mib": 6725,
+      "elapsed_start_ms": 60706,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 469,
+      "available_after_mib": 6679
+    },
+    {
+      "n": 54,
+      "lines": 24,
+      "available_before_mib": 6677,
+      "elapsed_start_ms": 61179,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 494,
+      "available_after_mib": 6704
+    },
+    {
+      "n": 55,
+      "lines": 1,
+      "available_before_mib": 6703,
+      "elapsed_start_ms": 61678,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 499,
+      "available_after_mib": 6658
+    },
+    {
+      "n": 56,
+      "lines": 24,
+      "available_before_mib": 6645,
+      "elapsed_start_ms": 62182,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 486,
+      "available_after_mib": 6628
+    },
+    {
+      "n": 57,
+      "lines": 1,
+      "available_before_mib": 6627,
+      "elapsed_start_ms": 62673,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 709,
+      "available_after_mib": 6649
+    },
+    {
+      "n": 58,
+      "lines": 24,
+      "available_before_mib": 6650,
+      "elapsed_start_ms": 63388,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 530,
+      "available_after_mib": 6616
+    },
+    {
+      "n": 59,
+      "lines": 1,
+      "available_before_mib": 6615,
+      "elapsed_start_ms": 63924,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 581,
+      "available_after_mib": 6633
+    },
+    {
+      "n": 60,
+      "lines": 24,
+      "available_before_mib": 6635,
+      "elapsed_start_ms": 64511,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 583,
+      "available_after_mib": 6721
+    },
+    {
+      "n": 61,
+      "lines": 1,
+      "available_before_mib": 6712,
+      "elapsed_start_ms": 65097,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 475,
+      "available_after_mib": 6641
+    },
+    {
+      "n": 62,
+      "lines": 24,
+      "available_before_mib": 6641,
+      "elapsed_start_ms": 65577,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 499,
+      "available_after_mib": 6639
+    },
+    {
+      "n": 63,
+      "lines": 1,
+      "available_before_mib": 6641,
+      "elapsed_start_ms": 66081,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 540,
+      "available_after_mib": 6599
+    },
+    {
+      "n": 64,
+      "lines": 24,
+      "available_before_mib": 6598,
+      "elapsed_start_ms": 66628,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 488,
+      "available_after_mib": 6660
+    },
+    {
+      "n": 65,
+      "lines": 1,
+      "available_before_mib": 6660,
+      "elapsed_start_ms": 67121,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 421,
+      "available_after_mib": 6638
+    },
+    {
+      "n": 66,
+      "lines": 24,
+      "available_before_mib": 6639,
+      "elapsed_start_ms": 67548,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 478,
+      "available_after_mib": 6665
+    },
+    {
+      "n": 67,
+      "lines": 1,
+      "available_before_mib": 6663,
+      "elapsed_start_ms": 68031,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 636,
+      "available_after_mib": 6779
+    },
+    {
+      "n": 68,
+      "lines": 24,
+      "available_before_mib": 6773,
+      "elapsed_start_ms": 68674,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 1431,
+      "available_after_mib": 6460
+    },
+    {
+      "n": 69,
+      "lines": 1,
+      "available_before_mib": 6482,
+      "elapsed_start_ms": 70111,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 3104,
+      "available_after_mib": 6499
+    },
+    {
+      "n": 70,
+      "lines": 24,
+      "available_before_mib": 6587,
+      "elapsed_start_ms": 73231,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 1932,
+      "available_after_mib": 6525
+    },
+    {
+      "n": 71,
+      "lines": 1,
+      "available_before_mib": 6525,
+      "elapsed_start_ms": 75168,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 534,
+      "available_after_mib": 6499
+    },
+    {
+      "n": 72,
+      "lines": 24,
+      "available_before_mib": 6497,
+      "elapsed_start_ms": 75708,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 1022,
+      "available_after_mib": 6556
+    },
+    {
+      "n": 73,
+      "lines": 1,
+      "available_before_mib": 6561,
+      "elapsed_start_ms": 76734,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 3978,
+      "available_after_mib": 5625
+    },
+    {
+      "n": 74,
+      "lines": 24,
+      "available_before_mib": 5623,
+      "elapsed_start_ms": 80717,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 1161,
+      "available_after_mib": 5575
+    },
+    {
+      "n": 75,
+      "lines": 1,
+      "available_before_mib": 5572,
+      "elapsed_start_ms": 81887,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 17340,
+      "available_after_mib": 5639
+    },
+    {
+      "n": 76,
+      "lines": 24,
+      "available_before_mib": 5640,
+      "elapsed_start_ms": 99237,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 1965,
+      "available_after_mib": 5506
+    },
+    {
+      "n": 77,
+      "lines": 1,
+      "available_before_mib": 5507,
+      "elapsed_start_ms": 101213,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 765,
+      "available_after_mib": 5540
+    },
+    {
+      "n": 78,
+      "lines": 24,
+      "available_before_mib": 5537,
+      "elapsed_start_ms": 101987,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 3694,
+      "available_after_mib": 5117
+    },
+    {
+      "n": 79,
+      "lines": 1,
+      "available_before_mib": 5121,
+      "elapsed_start_ms": 105691,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 1141,
+      "available_after_mib": 5218
+    },
+    {
+      "n": 80,
+      "lines": 24,
+      "available_before_mib": 5210,
+      "elapsed_start_ms": 106838,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 3776,
+      "available_after_mib": 5195
+    },
+    {
+      "n": 81,
+      "lines": 1,
+      "available_before_mib": 5195,
+      "elapsed_start_ms": 110629,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 7601,
+      "available_after_mib": 5119
+    },
+    {
+      "n": 82,
+      "lines": 24,
+      "available_before_mib": 5117,
+      "elapsed_start_ms": 118390,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 2868,
+      "available_after_mib": 5687
+    },
+    {
+      "n": 83,
+      "lines": 1,
+      "available_before_mib": 5687,
+      "elapsed_start_ms": 121267,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 1082,
+      "available_after_mib": 5605
+    },
+    {
+      "n": 84,
+      "lines": 24,
+      "available_before_mib": 5611,
+      "elapsed_start_ms": 122363,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 1905,
+      "available_after_mib": 5469
+    },
+    {
+      "n": 85,
+      "lines": 1,
+      "available_before_mib": 5464,
+      "elapsed_start_ms": 124299,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 1227,
+      "available_after_mib": 6309
+    },
+    {
+      "n": 86,
+      "lines": 24,
+      "available_before_mib": 6306,
+      "elapsed_start_ms": 125532,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 1117,
+      "available_after_mib": 6125
+    },
+    {
+      "n": 87,
+      "lines": 1,
+      "available_before_mib": 6108,
+      "elapsed_start_ms": 126655,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 688,
+      "available_after_mib": 6002
+    },
+    {
+      "n": 88,
+      "lines": 24,
+      "available_before_mib": 6001,
+      "elapsed_start_ms": 127350,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 1135,
+      "available_after_mib": 5939
+    },
+    {
+      "n": 89,
+      "lines": 1,
+      "available_before_mib": 5943,
+      "elapsed_start_ms": 128494,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 635,
+      "available_after_mib": 6216
+    },
+    {
+      "n": 90,
+      "lines": 24,
+      "available_before_mib": 6216,
+      "elapsed_start_ms": 129134,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 522,
+      "available_after_mib": 5893
+    },
+    {
+      "n": 91,
+      "lines": 1,
+      "available_before_mib": 5892,
+      "elapsed_start_ms": 129661,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 496,
+      "available_after_mib": 5962
+    },
+    {
+      "n": 92,
+      "lines": 24,
+      "available_before_mib": 5964,
+      "elapsed_start_ms": 130162,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 590,
+      "available_after_mib": 6081
+    },
+    {
+      "n": 93,
+      "lines": 1,
+      "available_before_mib": 6139,
+      "elapsed_start_ms": 130758,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 607,
+      "available_after_mib": 6272
+    },
+    {
+      "n": 94,
+      "lines": 24,
+      "available_before_mib": 6270,
+      "elapsed_start_ms": 131370,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 730,
+      "available_after_mib": 6173
+    },
+    {
+      "n": 95,
+      "lines": 1,
+      "available_before_mib": 6174,
+      "elapsed_start_ms": 132106,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 521,
+      "available_after_mib": 6161
+    },
+    {
+      "n": 96,
+      "lines": 24,
+      "available_before_mib": 6161,
+      "elapsed_start_ms": 132634,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 785,
+      "available_after_mib": 6193
+    },
+    {
+      "n": 97,
+      "lines": 1,
+      "available_before_mib": 6183,
+      "elapsed_start_ms": 133425,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 567,
+      "available_after_mib": 6122
+    },
+    {
+      "n": 98,
+      "lines": 24,
+      "available_before_mib": 6121,
+      "elapsed_start_ms": 133998,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 934,
+      "available_after_mib": 6090
+    },
+    {
+      "n": 99,
+      "lines": 1,
+      "available_before_mib": 6093,
+      "elapsed_start_ms": 134940,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 1271,
+      "available_after_mib": 5990
+    },
+    {
+      "n": 100,
+      "lines": 24,
+      "available_before_mib": 6090,
+      "elapsed_start_ms": 136223,
+      "status": "invalid",
+      "native_fallback": true,
+      "elapsed_ms": 648,
+      "available_after_mib": 6004
+    }
+  ],
+  "complete": true,
+  "long_term_verified": false,
+  "model": {
+    "model": "qwen3.5:0.8b",
+    "pin": "de63045f29755d4721c09d54c9b45c2dadb644f4fd7d604d4cac90d96049971c",
+    "format": "gguf",
+    "max_context": 262144,
+    "requested": 4096,
+    "available_mib": 7700,
+    "required_mib": 2797
+  },
+  "schema_valid": 0
+}

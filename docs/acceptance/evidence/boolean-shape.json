@@ -1,0 +1,101 @@
+{
+  "schema": "boolean-topic-map/1",
+  "synthetic": true,
+  "model": "qwen3.5:0.8b",
+  "manifest": "b90a7017dc67ff2774a9c4614e0a4e3485e4aaa0b9e532cf7dedd4745302adc7",
+  "rows": [
+    {
+      "case": "S01",
+      "role": "sales",
+      "native_exact": true,
+      "schema_valid": true,
+      "model_exact": true,
+      "critical_misses": 0,
+      "extra": 0,
+      "differs_from_native": false,
+      "ms": 18365
+    },
+    {
+      "case": "S02",
+      "role": "sales",
+      "native_exact": false,
+      "schema_valid": true,
+      "model_exact": false,
+      "critical_misses": 0,
+      "extra": 1,
+      "differs_from_native": false,
+      "ms": 21590
+    },
+    {
+      "case": "P01",
+      "role": "presales",
+      "native_exact": true,
+      "schema_valid": true,
+      "model_exact": false,
+      "critical_misses": 0,
+      "extra": 4,
+      "differs_from_native": true,
+      "ms": 16622
+    },
+    {
+      "case": "P02",
+      "role": "presales",
+      "native_exact": true,
+      "schema_valid": true,
+      "model_exact": false,
+      "critical_misses": 0,
+      "extra": 4,
+      "differs_from_native": true,
+      "ms": 12062
+    },
+    {
+      "case": "D01",
+      "role": "delivery",
+      "native_exact": true,
+      "schema_valid": true,
+      "model_exact": false,
+      "critical_misses": 1,
+      "extra": 0,
+      "differs_from_native": true,
+      "ms": 16671
+    },
+    {
+      "case": "D02",
+      "role": "delivery",
+      "native_exact": true,
+      "schema_valid": true,
+      "model_exact": false,
+      "critical_misses": 0,
+      "extra": 1,
+      "differs_from_native": true,
+      "ms": 16555
+    },
+    {
+      "case": "H01",
+      "role": "service",
+      "native_exact": true,
+      "schema_valid": true,
+      "model_exact": false,
+      "critical_misses": 0,
+      "extra": 4,
+      "differs_from_native": true,
+      "ms": 9858
+    },
+    {
+      "case": "H02",
+      "role": "service",
+      "native_exact": true,
+      "schema_valid": true,
+      "model_exact": false,
+      "critical_misses": 0,
+      "extra": 5,
+      "differs_from_native": true,
+      "ms": 12718
+    }
+  ],
+  "schema_valid": 8,
+  "native_exact": 7,
+  "model_exact": 1,
+  "critical_misses_valid_only": 1,
+  "automatic_use": false
+}
