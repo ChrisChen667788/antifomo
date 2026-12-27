@@ -1,0 +1,750 @@
+{
+  "server": "postgres (PostgreSQL) 16.15",
+  "tenants": 8,
+  "rounds": 25,
+  "concurrent_clients": 24,
+  "elapsed_seconds": 26.812,
+  "migrations": true,
+  "physical_restore_verified": true,
+  "created_events": 200,
+  "logical_actions": 200,
+  "denied_cross_scope": 400,
+  "replays_matching_full_body": {
+    "admin": 104,
+    "editor": 96
+  },
+  "cross_scope_matrix": {
+    "admin": {
+      "all_directed_pairs_checked": true,
+      "directed_pairs_with_both_denials": 56,
+      "possible_pairs": 56,
+      "denied_reads": 104,
+      "denied_writes": 104,
+      "observations": [
+        {
+          "from": 1,
+          "to": 2,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 1,
+          "to": 3,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 1,
+          "to": 4,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 1,
+          "to": 5,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 1,
+          "to": 6,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 1,
+          "to": 7,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 1,
+          "to": 8,
+          "reads": 1,
+          "writes": 1
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "reads": 1,
+          "writes": 1
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 2,
+          "to": 4,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 2,
+          "to": 5,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 2,
+          "to": 6,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 2,
+          "to": 7,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 2,
+          "to": 8,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 3,
+          "to": 1,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "reads": 1,
+          "writes": 1
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 3,
+          "to": 5,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 3,
+          "to": 6,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 3,
+          "to": 7,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 3,
+          "to": 8,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 4,
+          "to": 1,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 4,
+          "to": 2,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "reads": 1,
+          "writes": 1
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 4,
+          "to": 6,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 4,
+          "to": 7,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 4,
+          "to": 8,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 5,
+          "to": 1,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 5,
+          "to": 2,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 5,
+          "to": 3,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "reads": 1,
+          "writes": 1
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 5,
+          "to": 7,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 5,
+          "to": 8,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 6,
+          "to": 1,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 6,
+          "to": 2,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 6,
+          "to": 3,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 6,
+          "to": 4,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "reads": 1,
+          "writes": 1
+        },
+        {
+          "from": 6,
+          "to": 7,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 6,
+          "to": 8,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 7,
+          "to": 1,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 7,
+          "to": 2,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 7,
+          "to": 3,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 7,
+          "to": 4,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 7,
+          "to": 5,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 7,
+          "to": 6,
+          "reads": 1,
+          "writes": 1
+        },
+        {
+          "from": 7,
+          "to": 8,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 8,
+          "to": 1,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 8,
+          "to": 2,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 8,
+          "to": 3,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 8,
+          "to": 4,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 8,
+          "to": 5,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 8,
+          "to": 6,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 8,
+          "to": 7,
+          "reads": 1,
+          "writes": 1
+        }
+      ]
+    },
+    "editor": {
+      "all_directed_pairs_checked": true,
+      "directed_pairs_with_both_denials": 56,
+      "possible_pairs": 56,
+      "denied_reads": 96,
+      "denied_writes": 96,
+      "observations": [
+        {
+          "from": 1,
+          "to": 2,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 1,
+          "to": 3,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 1,
+          "to": 4,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 1,
+          "to": 5,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 1,
+          "to": 6,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 1,
+          "to": 7,
+          "reads": 1,
+          "writes": 1
+        },
+        {
+          "from": 1,
+          "to": 8,
+          "reads": 1,
+          "writes": 1
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "reads": 1,
+          "writes": 1
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 2,
+          "to": 4,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 2,
+          "to": 5,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 2,
+          "to": 6,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 2,
+          "to": 7,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 2,
+          "to": 8,
+          "reads": 1,
+          "writes": 1
+        },
+        {
+          "from": 3,
+          "to": 1,
+          "reads": 1,
+          "writes": 1
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "reads": 1,
+          "writes": 1
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 3,
+          "to": 5,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 3,
+          "to": 6,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 3,
+          "to": 7,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 3,
+          "to": 8,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 4,
+          "to": 1,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 4,
+          "to": 2,
+          "reads": 1,
+          "writes": 1
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "reads": 1,
+          "writes": 1
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 4,
+          "to": 6,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 4,
+          "to": 7,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 4,
+          "to": 8,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 5,
+          "to": 1,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 5,
+          "to": 2,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 5,
+          "to": 3,
+          "reads": 1,
+          "writes": 1
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "reads": 1,
+          "writes": 1
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 5,
+          "to": 7,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 5,
+          "to": 8,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 6,
+          "to": 1,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 6,
+          "to": 2,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 6,
+          "to": 3,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 6,
+          "to": 4,
+          "reads": 1,
+          "writes": 1
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "reads": 1,
+          "writes": 1
+        },
+        {
+          "from": 6,
+          "to": 7,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 6,
+          "to": 8,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 7,
+          "to": 1,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 7,
+          "to": 2,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 7,
+          "to": 3,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 7,
+          "to": 4,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 7,
+          "to": 5,
+          "reads": 1,
+          "writes": 1
+        },
+        {
+          "from": 7,
+          "to": 6,
+          "reads": 1,
+          "writes": 1
+        },
+        {
+          "from": 7,
+          "to": 8,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 8,
+          "to": 1,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 8,
+          "to": 2,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 8,
+          "to": 3,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 8,
+          "to": 4,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 8,
+          "to": 5,
+          "reads": 2,
+          "writes": 2
+        },
+        {
+          "from": 8,
+          "to": 6,
+          "reads": 1,
+          "writes": 1
+        },
+        {
+          "from": 8,
+          "to": 7,
+          "reads": 1,
+          "writes": 1
+        }
+      ]
+    }
+  },
+  "denial_markers_checked": [
+    "account",
+    "admin",
+    "code",
+    "editor",
+    "opportunity",
+    "revision",
+    "signal",
+    "source",
+    "space"
+  ],
+  "requests": 1200,
+  "operations": {
+    "assign": {
+      "count": 200,
+      "p95_ms": 1221.741
+    },
+    "outside_write": {
+      "count": 200,
+      "p95_ms": 1099.518
+    },
+    "outside_read": {
+      "count": 200,
+      "p95_ms": 1062.427
+    },
+    "replay": {
+      "count": 200,
+      "p95_ms": 661.371
+    },
+    "queue": {
+      "count": 200,
+      "p95_ms": 674.144
+    },
+    "conflict": {
+      "count": 200,
+      "p95_ms": 669.042
+    }
+  },
+  "utc": "2026-12-27T18:33:51.061784+00:00",
+  "synthetic": true,
+  "production_approved": false,
+  "scope": "FastAPI TestClient, one process, one PG cluster on a private socket, identical public project numbers"
+}

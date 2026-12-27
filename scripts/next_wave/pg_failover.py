@@ -32,6 +32,25 @@ def may_promote(*, fenced, caught_up, in_recovery):
     )
 
 
+def verify_response(original, replay, revision):
+    require(
+        replay.status_code == 200
+        and replay.json()["revision"] == revision
+        and replay.content == original,
+        "replay_response_changed",
+    )
+
+
+def expect_refusal(standby, source, target):
+    try:
+        standby.promote(source, target)
+    except ValueError as exc:
+        if str(exc) != "unsafe_handoff":
+            raise
+    else:
+        raise RuntimeError("unsafe_promotion")
+
+
 def wait_for(check):
     start = time.monotonic()
     while not check():
@@ -187,6 +206,9 @@ def run_exercise(bins, folder):
         source.init()
         source.start()
         fixture._upgrade(str(source.url))
+        # Independent write marker for the pause test. Never modify the application's rows.
+        with source.engine.begin() as db:
+            db.execute(text("CREATE TABLE af_switch_probe (id integer PRIMARY KEY)"))
         source.stop()
         standby.copy_of(source)
         source.start()
@@ -256,8 +278,14 @@ def run_exercise(bins, folder):
                 and source.scalar("SELECT count(*) FROM pg_stat_replication") == 0
             )
         )
-        # Simulate application response loss. The second result will not be used for retries.
-        require(assign(2).status_code == 200, "write_unconfirmed")
+        # Only the observer keeps response bytes. The retry uses just the original request.
+        observed = assign(2)
+        require(
+            observed.status_code == 200 and observed.json()["revision"] == 2,
+            "write_unconfirmed",
+        )
+        observed_body = observed.content
+        del observed
         target = source.scalar("SELECT pg_current_wal_flush_lsn()::text")
         require(
             len(events(standby)) == 1
@@ -265,19 +293,51 @@ def run_exercise(bins, folder):
             and standby.reached(target) is not True,
             "lag_not_exercised",
         )
-        try:
-            standby.promote(source, target)
-        except ValueError as exc:
-            if str(exc) != "unsafe_handoff":
-                raise
-        else:
-            raise RuntimeError("promoted_while_partitioned")
+        expect_refusal(standby, source, target)
+        # Establish streaming before pausing replay. The startup process must
+        # be able to start its WAL receiver after the connection interruption.
         standby.follow(source.folder)
         wait_for(standby.streaming)
-        stream_sync()
-        require(events(standby) == events(source), "catchup_failed")
+        caught_up = stream_sync()
+        before = events(source)
+        require(events(standby) == before, "event_catchup_failed")
+        expect_refusal(standby, source, caught_up)
+        standby.scalar("SELECT pg_wal_replay_pause()")
+        wait_for(lambda: standby.scalar("SELECT pg_is_wal_replay_paused()"))
+        with source.engine.begin() as db:
+            db.execute(text("INSERT INTO af_switch_probe VALUES (1)"))
+        require(
+            source.scalar("SELECT count(*) FROM af_switch_probe") == 1, "missing_probe"
+        )
+        # The synthetic primary receives no further application writes.
+
+        target = source.scalar("SELECT pg_current_wal_flush_lsn()::text")
+        wait_for(
+            lambda: standby.scalar(
+                "SELECT pg_last_wal_receive_lsn() >= CAST(:target AS pg_lsn)",
+                target=target,
+            )
+        )
+        wait_for(
+            lambda: standby.scalar("SELECT pg_get_wal_replay_pause_state()") == "paused"
+        )
         start = time.monotonic()
         source.stop()
+        require(
+            source.stopped
+            and standby.scalar("SELECT pg_is_in_recovery()") is True
+            and standby.reached(target) is False
+            and standby.scalar("SELECT count(*) FROM af_switch_probe") == 0,
+            "fenced_lag_not_observed",
+        )
+        expect_refusal(standby, source, target)
+        standby.scalar("SELECT pg_wal_replay_resume()")
+        wait_for(lambda: standby.reached(target))
+        require(
+            events(standby) == before
+            and standby.scalar("SELECT count(*) FROM af_switch_probe") == 1,
+            "catchup_failed",
+        )
         standby.promote(source, target)
 
         def session():
@@ -285,13 +345,9 @@ def run_exercise(bins, folder):
                 yield db
 
         patch.setitem(fixture.app.dependency_overrides, fixture.get_db, session)
-        second = assign(2)
-        require(
-            second.status_code == 200 and second.json()["revision"] == 2,
-            "lost_reply_not_replayable",
-        )
+        verify_response(observed_body, assign(2), 2)
         require(assign(2, "变更").status_code == 409, "changed_replay_accepted")
-        require(assign(1).json() == first.json(), "first_ack_changed")
+        verify_response(first.content, assign(1), 1)
         require(assign(3).json()["revision"] == 3, "post_handoff_write_failed")
         duration = time.monotonic() - start
         expected = [
@@ -311,6 +367,7 @@ def run_exercise(bins, folder):
         require(
             source.stopped
             and rejoin.scalar("SELECT pg_is_in_recovery()") is True
+            and rejoin.scalar("SHOW transaction_read_only") == "on"
             and events(standby) == events(rejoin) == expected,
             "rejoin_failed",
         )
@@ -322,6 +379,10 @@ def run_exercise(bins, folder):
             "private_unix_sockets": True,
             "replication_interrupted": True,
             "lagging_replica_refused": True,
+            "fenced_primary_lagging_replica_refused": True,
+            "probe_received_before_fence_replayed_after": True,
+            "active_primary_caught_up_replica_refused": True,
+            "full_body_matches_after_handoff": 2,
             "promoted_after_fence_and_catchup": True,
             "lost_response_replayed": True,
             "conflicting_retry_status": 409,

@@ -6,6 +6,7 @@ import os
 import secrets
 import sys
 import tempfile
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from math import ceil
@@ -22,11 +23,17 @@ def require(ok, label):
         raise ValueError(label)
 
 
-def validate(code, data, own, other, revision, kind):
+def actor_for(step):
+    # Owner and editor both exceed the reviewer minimum of the triage endpoint.
+    return "admin" if step % 2 else "editor"
+
+
+def validate(code, data, own, peers, revision, kind):
     if kind in ("outside_read", "outside_write"):
         require(code in (403, 404), "expected_scope_denial")
         require(
-            not any(val in str(data) for val in other.values()), "denial_leaked_project"
+            not any(val in str(data) for peer in peers for val in peer.values()),
+            "denial_leaked_project",
         )
     elif kind == "conflict":
         require(code == 409, "accepted_stale_request")
@@ -48,7 +55,7 @@ def checked_history(rows, teams, rounds):
     expected = {
         (
             t["signal"],
-            t["admin"],
+            t[actor_for(i)],
             t["editor"],
             i,
             "move-" + str(i),
@@ -70,7 +77,8 @@ def percentile(samples):
 
 def commands(teams, step):
     for n, own in enumerate(teams):
-        other = teams[(n + 1) % len(teams)]
+        offset = 1 + ((step - 1) // 2) % (len(teams) - 1)
+        other = teams[(n + offset) % len(teams)]
         for kind, t in (
             ("assign", own),
             ("outside_write", other),
@@ -80,6 +88,56 @@ def commands(teams, step):
     for n, own in enumerate(teams):
         for kind in ("replay", "queue", "conflict"):
             yield n, kind, own, step
+
+
+def verify_receipt(original, replay):
+    # Compare the entire JSON response body including fields not used in validate().
+    require(bool(original) and original == replay, "replay_body_changed")
+
+
+def matrix(observed, count, rounds):
+    expected = Counter()
+    for step in range(1, rounds + 1):
+        for j in range(count):
+            target = (j + 1 + (step - 1) // 2 % (count - 1)) % count
+            for mode in ("outside_read", "outside_write"):
+                expected[actor_for(step), j, target, mode] += 1
+    require(expected == observed, "matrix_mismatch")
+    result = {}
+    pairs = count * (count - 1)
+    for role in ("admin", "editor"):
+        read = {(a, b) for r, a, b, k in observed if r == role and k == "outside_read"}
+        write = {
+            (a, b) for r, a, b, k in observed if r == role and k == "outside_write"
+        }
+        complete = len(read & write) == pairs
+        if rounds >= 2 * (count - 1):
+            require(complete, "incomplete_matrix")
+        result[role] = {
+            "all_directed_pairs_checked": complete,
+            "directed_pairs_with_both_denials": len(read & write),
+            "possible_pairs": pairs,
+            "denied_reads": sum(
+                q
+                for (r, _, _, k), q in observed.items()
+                if r == role and k == "outside_read"
+            ),
+            "denied_writes": sum(
+                q
+                for (r, _, _, k), q in observed.items()
+                if r == role and k == "outside_write"
+            ),
+            "observations": [
+                {
+                    "from": j + 1,
+                    "to": i + 1,
+                    "reads": observed[role, j, i, "outside_read"],
+                    "writes": observed[role, j, i, "outside_write"],
+                }
+                for j, i in sorted(read | write)
+            ],
+        }
+    return result
 
 
 def exercise(url, restore, count, rounds, fixture):
@@ -97,6 +155,9 @@ def exercise(url, restore, count, rounds, fixture):
     engine = create_engine(url, pool_size=count * 3, max_overflow=0)
     teams = []
     timings = {}
+    observed = Counter()
+    validated = Counter()
+    responses = {}
 
     def session():
         with Session(engine) as db:
@@ -179,8 +240,18 @@ def exercise(url, restore, count, rounds, fixture):
                             method, path, headers=auth[index, actor], json=body
                         )
 
-                    signal, _ = fixture.sample_opportunity((invoke, team))
-                    team["signal"] = signal["id"]
+                    signal, opportunity = fixture.sample_opportunity((invoke, team))
+                    team.update(
+                        signal=signal["id"],
+                        source=signal["source_id"],
+                        revision=signal["revision_id"],
+                        opportunity=opportunity["id"],
+                        account=opportunity["account_id"],
+                    )
+                    require(
+                        all(isinstance(v, str) and v for v in team.values()),
+                        "missing_marker",
+                    )
                     teams.append(team)
                 require(
                     len({t["signal"] for t in teams}) == count,
@@ -189,6 +260,7 @@ def exercise(url, restore, count, rounds, fixture):
 
                 def perform(job, gate):
                     n, kind, target, step = job
+                    actor = actor_for(step)
                     get = kind in ("queue", "outside_read")
                     path = INBOX + (
                         "?space_id=" + target["space"]
@@ -215,7 +287,7 @@ def exercise(url, restore, count, rounds, fixture):
                     response = client.request(
                         "GET" if get else "POST",
                         path,
-                        headers=auth[n, "admin"],
+                        headers=auth[n, actor],
                         json=body,
                     )
                     elapsed = (perf_counter() - start) * 1000
@@ -223,11 +295,18 @@ def exercise(url, restore, count, rounds, fixture):
                         response.status_code,
                         response.json(),
                         teams[n],
-                        target,
+                        [t for j, t in enumerate(teams) if j != n],
                         step,
                         kind,
                     )
-                    return kind, elapsed
+                    return (
+                        kind,
+                        elapsed,
+                        n,
+                        teams.index(target),
+                        actor,
+                        response.content,
+                    )
 
                 started = perf_counter()
                 width = count * 3
@@ -238,9 +317,23 @@ def exercise(url, restore, count, rounds, fixture):
                             gate = Barrier(width)
                             pending = [pool.submit(perform, job, gate) for job in batch]
                             for task in pending:
-                                k, elapsed = task.result()
+                                k, elapsed, n, dest, actor, body = task.result()
+                                if k.startswith("outside_"):
+                                    observed[actor, n, dest, k] += 1
+                                elif k == "assign":
+                                    responses[n, actor, step] = body
+                                elif k == "replay":
+                                    verify_receipt(
+                                        responses.pop((n, actor, step)), body
+                                    )
+                                    validated[actor] += 1
                                 timings.setdefault(k, []).append(elapsed)
                 total = perf_counter() - started
+                require(
+                    not responses and sum(validated.values()) == count * rounds,
+                    "missing_replay",
+                )
+                coverage = matrix(observed, count, rounds)
                 history()
         finally:
             engine.dispose()
@@ -259,7 +352,10 @@ def exercise(url, restore, count, rounds, fixture):
         "physical_restore_verified": True,
         "created_events": count * rounds,
         "logical_actions": count * rounds,
-        "denied_cross_scope": count * rounds * 2,
+        "denied_cross_scope": sum(observed.values()),
+        "replays_matching_full_body": dict(validated),
+        "cross_scope_matrix": coverage,
+        "denial_markers_checked": sorted(teams[0]),
         "requests": sum(len(v) for v in timings.values()),
         "operations": {
             k: {"count": len(v), "p95_ms": percentile(v)} for k, v in timings.items()
