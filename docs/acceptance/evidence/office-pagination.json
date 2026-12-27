@@ -1,0 +1,88 @@
+{
+  "synthetic": true,
+  "engine": "LibreOfficeDev 26.8.0.0.alpha0",
+  "results": [
+    {
+      "case": "missing-font",
+      "pages": 124,
+      "checked": 120,
+      "affected": 120,
+      "causes": {
+        "heading_count": 120,
+        "index_count": 120
+      },
+      "examples": [
+        {
+          "id": "H001",
+          "issues": [
+            "heading_count",
+            "index_count"
+          ],
+          "body": [],
+          "index": [],
+          "bookmark": [
+            5
+          ]
+        }
+      ],
+      "digests": {
+        "pdf": "efc7cc4e01b50c1c7016d62ca328d9867e606e72d008f73b2d1a87159a3dfdba",
+        "docx": "54808b0e49291a37bb5b60912a9e3d08c3a6cf2e127f959270078ab84f684b72"
+      },
+      "code": 1
+    },
+    {
+      "case": "shifted",
+      "pages": 128,
+      "checked": 120,
+      "affected": 120,
+      "causes": {
+        "printed_page": 120
+      },
+      "examples": [
+        {
+          "id": "H001",
+          "issues": [
+            "printed_page"
+          ],
+          "body": [
+            9
+          ],
+          "index": [
+            [
+              1,
+              5
+            ]
+          ],
+          "bookmark": [
+            9
+          ]
+        }
+      ],
+      "digests": {
+        "pdf": "5fe195a07578e5b934788b2ff22e2e6c83b715d8ab1be74606889c30e899424b",
+        "docx": "ca80b4e379bd56e0333d3d4a563d997e5295e41c379b7741ddf66dd1c522cf44"
+      },
+      "code": 1
+    },
+    {
+      "case": "tender",
+      "pages": 124,
+      "checked": 120,
+      "affected": 0,
+      "causes": {},
+      "examples": [],
+      "digests": {
+        "pdf": "0487724e2db8ee4ff8900777e4e0b5347fdcdfdadfb5448f74dd9ad3b7ebdf01",
+        "docx": "b4f8279da9f99f5b6c458be3ee2d1ae51976eaf66d56a9e0f434ad365fc6c639"
+      },
+      "code": 0
+    }
+  ],
+  "manual_page_sample": [
+    1,
+    5,
+    124
+  ],
+  "production_approved": false
+}
