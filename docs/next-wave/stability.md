@@ -35,3 +35,13 @@
 ```sh
 backend/.venv311/bin/python scripts/next_wave/readiness.py reopened-volume docs/acceptance/evidence/volume-reopened.json
 ```
+
+### 旧应用冷备恢复
+
+[四条实测路径](../acceptance/evidence/upgrade-rollback.json)均从旧程序建库，先取冷备，再升级 0055 并检查升级后副本。另写一条仅升级后才存在的探针，然后将升级前的备份恢复到新位置，以归档旧程序重读两份来源、复测无权身份，再升一次 0055。四次均保留 13 条合成业务记录及内容摘要，未授权账号均返回 403，探针不在恢复后的数据中。切换时仍须停写或另行对账，冷备无法恢复备份后的写入。
+
+```sh
+backend/.venv311/bin/python scripts/next_wave/readiness.py rollback docs/acceptance/evidence/upgrade-rollback.json
+```
+
+旧版的 `upgrade` 仅核查升级与升级后副本。以上回执仅证明两代 2.x 基线至统一候选库的本地恢复，未覆盖生产数据和未来大版本。

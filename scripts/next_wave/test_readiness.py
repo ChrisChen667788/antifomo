@@ -132,3 +132,25 @@ def test_gate_requires_reopened_database_evidence():
     ]:
         with pytest.raises(ValueError):
             check.reopened_volume({**report, k: v})
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("old_application", {}),
+        ("reupgraded_revision", "20261118_0048"),
+        ("restored", {}),
+        ("old_application_verified", False),
+        ("head_only_write_absent", 1),
+    ],
+)
+def test_rollback_requires_pre_upgrade_evidence_and_old_binary(field, value):
+    report = check.load(DOC / "upgrade-rollback.json")
+    assert check.rollback(report)["cold_restore_paths"] == 4
+    proof = report["cases"][2]["rollback"]
+    proof[field] = value
+    with pytest.raises(ValueError):
+        check.rollback(report)
+    del report["cases"][2]["rollback"]
+    with pytest.raises(ValueError):
+        check.rollback(report)

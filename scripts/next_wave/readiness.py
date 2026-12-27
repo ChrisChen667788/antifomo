@@ -156,6 +156,36 @@ def upgrade(data):
     }
 
 
+def rollback(data):
+    result = upgrade(data)
+    for row in data["cases"]:
+        proof = row.get("rollback")
+        ensure(isinstance(proof, dict))
+        ensure(
+            all(
+                proof.get(key) is True
+                for key in (
+                    "pre_upgrade_backup",
+                    "old_application_verified",
+                    "head_only_write_absent",
+                )
+            )
+        )
+        ensure(
+            proof.get("restored_revision") == row["start"]
+            and proof.get("reupgraded_revision") == row["head"]
+        )
+        ensure(proof.get("restored") == proof.get("reupgraded") == row["before"])
+        app = proof.get("old_application")
+        ensure(
+            isinstance(app, dict)
+            and app.get("versions") == [row["start"]]
+            and app.get("outsider_status") == 403
+            and app.get("source_digests") == row["before"]["source_digests"]
+        )
+    return dict(result, cold_restore_paths=4, post_backup_writes_retained=False)
+
+
 def volume(data):
     ensure(
         data["status"] == "passed"
@@ -275,6 +305,7 @@ def value(data):
 CHECKS = {
     "matrix": matrix,
     "upgrade": upgrade,
+    "rollback": rollback,
     "volume": volume,
     "reopened-volume": reopened_volume,
     "value": value,

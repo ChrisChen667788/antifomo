@@ -1,0 +1,301 @@
+{
+  "synthetic": true,
+  "scope": "Two original Git source trees each bootstrapped an isolated database with two imported sources, one authorized and one unrelated account. Pre-upgrade backup, migrated and verified HEAD copy, then independently restored each original baseline, reopened it with the archived application and upgraded again. Post-upgrade-only writes are deliberately absent on recovery.",
+  "started": "2026-12-27T18:07:31.855469+00:00",
+  "cases": [
+    {
+      "server": "SQLite 3.39.4",
+      "old_commit": "2d616a1224c027c01c6886fcb44ea9cf958a7553",
+      "engine": "sqlite",
+      "start": "20261118_0048",
+      "head": "20261227_0055",
+      "tables_before": 132,
+      "tables_after": 140,
+      "before": {
+        "nonempty_tables": 9,
+        "total_rows": 13,
+        "digest": "93b1ed28b3d108447442ba51db9d4f076999c4820499ac31c01ba6b1a08a5399",
+        "source_digests": [
+          "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+          "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+        ],
+        "outsider_status": 403
+      },
+      "after": {
+        "nonempty_tables": 9,
+        "total_rows": 13,
+        "digest": "93b1ed28b3d108447442ba51db9d4f076999c4820499ac31c01ba6b1a08a5399",
+        "source_digests": [
+          "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+          "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+        ],
+        "outsider_status": 403
+      },
+      "reapply_head_unchanged": true,
+      "restored_identical": true,
+      "queue_index_verified": true,
+      "rollback": {
+        "pre_upgrade_backup": true,
+        "restored_revision": "20261118_0048",
+        "restored": {
+          "nonempty_tables": 9,
+          "total_rows": 13,
+          "digest": "93b1ed28b3d108447442ba51db9d4f076999c4820499ac31c01ba6b1a08a5399",
+          "source_digests": [
+            "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+            "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+          ],
+          "outsider_status": 403
+        },
+        "old_application_verified": true,
+        "old_application": {
+          "versions": [
+            "20261118_0048"
+          ],
+          "source_digests": [
+            "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+            "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+          ],
+          "outsider_status": 403
+        },
+        "reupgraded_revision": "20261227_0055",
+        "reupgraded": {
+          "nonempty_tables": 9,
+          "total_rows": 13,
+          "digest": "93b1ed28b3d108447442ba51db9d4f076999c4820499ac31c01ba6b1a08a5399",
+          "source_digests": [
+            "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+            "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+          ],
+          "outsider_status": 403
+        },
+        "head_only_write_absent": true,
+        "restore_and_check_seconds": 3.846
+      },
+      "upgrade_seconds": 2.435,
+      "total_seconds": 28.453,
+      "result": "passed"
+    },
+    {
+      "server": "postgres (PostgreSQL) 16.15",
+      "old_commit": "2d616a1224c027c01c6886fcb44ea9cf958a7553",
+      "engine": "postgresql",
+      "start": "20261118_0048",
+      "head": "20261227_0055",
+      "tables_before": 132,
+      "tables_after": 140,
+      "before": {
+        "nonempty_tables": 9,
+        "total_rows": 13,
+        "digest": "77ca495c48a967a1149b1be79930b6fef14fedd0bfa730a62f679172877bcb3b",
+        "source_digests": [
+          "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+          "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+        ],
+        "outsider_status": 403
+      },
+      "after": {
+        "nonempty_tables": 9,
+        "total_rows": 13,
+        "digest": "77ca495c48a967a1149b1be79930b6fef14fedd0bfa730a62f679172877bcb3b",
+        "source_digests": [
+          "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+          "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+        ],
+        "outsider_status": 403
+      },
+      "reapply_head_unchanged": true,
+      "restored_identical": true,
+      "queue_index_verified": true,
+      "rollback": {
+        "pre_upgrade_backup": true,
+        "restored_revision": "20261118_0048",
+        "restored": {
+          "nonempty_tables": 9,
+          "total_rows": 13,
+          "digest": "77ca495c48a967a1149b1be79930b6fef14fedd0bfa730a62f679172877bcb3b",
+          "source_digests": [
+            "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+            "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+          ],
+          "outsider_status": 403
+        },
+        "old_application_verified": true,
+        "old_application": {
+          "versions": [
+            "20261118_0048"
+          ],
+          "source_digests": [
+            "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+            "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+          ],
+          "outsider_status": 403
+        },
+        "reupgraded_revision": "20261227_0055",
+        "reupgraded": {
+          "nonempty_tables": 9,
+          "total_rows": 13,
+          "digest": "77ca495c48a967a1149b1be79930b6fef14fedd0bfa730a62f679172877bcb3b",
+          "source_digests": [
+            "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+            "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+          ],
+          "outsider_status": 403
+        },
+        "head_only_write_absent": true,
+        "restore_and_check_seconds": 6.294
+      },
+      "upgrade_seconds": 2.873,
+      "total_seconds": 32.755,
+      "result": "passed"
+    },
+    {
+      "server": "SQLite 3.39.4",
+      "old_commit": "e44181eb18237bc7b569102e346e6c819caf9987",
+      "engine": "sqlite",
+      "start": "20261213_0052",
+      "head": "20261227_0055",
+      "tables_before": 136,
+      "tables_after": 140,
+      "before": {
+        "nonempty_tables": 9,
+        "total_rows": 13,
+        "digest": "5577e55bcffdb86cec6ea92e42e4787bdf4932f775c879e035a2d1eef5816c18",
+        "source_digests": [
+          "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+          "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+        ],
+        "outsider_status": 403
+      },
+      "after": {
+        "nonempty_tables": 9,
+        "total_rows": 13,
+        "digest": "5577e55bcffdb86cec6ea92e42e4787bdf4932f775c879e035a2d1eef5816c18",
+        "source_digests": [
+          "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+          "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+        ],
+        "outsider_status": 403
+      },
+      "reapply_head_unchanged": true,
+      "restored_identical": true,
+      "queue_index_verified": true,
+      "rollback": {
+        "pre_upgrade_backup": true,
+        "restored_revision": "20261213_0052",
+        "restored": {
+          "nonempty_tables": 9,
+          "total_rows": 13,
+          "digest": "5577e55bcffdb86cec6ea92e42e4787bdf4932f775c879e035a2d1eef5816c18",
+          "source_digests": [
+            "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+            "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+          ],
+          "outsider_status": 403
+        },
+        "old_application_verified": true,
+        "old_application": {
+          "versions": [
+            "20261213_0052"
+          ],
+          "source_digests": [
+            "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+            "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+          ],
+          "outsider_status": 403
+        },
+        "reupgraded_revision": "20261227_0055",
+        "reupgraded": {
+          "nonempty_tables": 9,
+          "total_rows": 13,
+          "digest": "5577e55bcffdb86cec6ea92e42e4787bdf4932f775c879e035a2d1eef5816c18",
+          "source_digests": [
+            "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+            "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+          ],
+          "outsider_status": 403
+        },
+        "head_only_write_absent": true,
+        "restore_and_check_seconds": 3.493
+      },
+      "upgrade_seconds": 1.496,
+      "total_seconds": 15.761,
+      "result": "passed"
+    },
+    {
+      "server": "postgres (PostgreSQL) 16.15",
+      "old_commit": "e44181eb18237bc7b569102e346e6c819caf9987",
+      "engine": "postgresql",
+      "start": "20261213_0052",
+      "head": "20261227_0055",
+      "tables_before": 136,
+      "tables_after": 140,
+      "before": {
+        "nonempty_tables": 9,
+        "total_rows": 13,
+        "digest": "125b123712ca814fc65d0b4b6ff68531b23e55185c7620d51ea4f3ffa3411718",
+        "source_digests": [
+          "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+          "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+        ],
+        "outsider_status": 403
+      },
+      "after": {
+        "nonempty_tables": 9,
+        "total_rows": 13,
+        "digest": "125b123712ca814fc65d0b4b6ff68531b23e55185c7620d51ea4f3ffa3411718",
+        "source_digests": [
+          "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+          "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+        ],
+        "outsider_status": 403
+      },
+      "reapply_head_unchanged": true,
+      "restored_identical": true,
+      "queue_index_verified": true,
+      "rollback": {
+        "pre_upgrade_backup": true,
+        "restored_revision": "20261213_0052",
+        "restored": {
+          "nonempty_tables": 9,
+          "total_rows": 13,
+          "digest": "125b123712ca814fc65d0b4b6ff68531b23e55185c7620d51ea4f3ffa3411718",
+          "source_digests": [
+            "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+            "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+          ],
+          "outsider_status": 403
+        },
+        "old_application_verified": true,
+        "old_application": {
+          "versions": [
+            "20261213_0052"
+          ],
+          "source_digests": [
+            "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+            "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+          ],
+          "outsider_status": 403
+        },
+        "reupgraded_revision": "20261227_0055",
+        "reupgraded": {
+          "nonempty_tables": 9,
+          "total_rows": 13,
+          "digest": "125b123712ca814fc65d0b4b6ff68531b23e55185c7620d51ea4f3ffa3411718",
+          "source_digests": [
+            "50df11d95c6cab7fc82afe85a966d9d456f9d23979a767f6c73e44def613669a",
+            "541246b80a1148a35b595b048e89d60299ea66ac24a06d98ffdeb32c0262daa5"
+          ],
+          "outsider_status": 403
+        },
+        "head_only_write_absent": true,
+        "restore_and_check_seconds": 3.412
+      },
+      "upgrade_seconds": 2.128,
+      "total_seconds": 22.48,
+      "result": "passed"
+    }
+  ],
+  "finished": "2026-12-27T18:09:14.172367+00:00",
+  "result": "passed"
+}
