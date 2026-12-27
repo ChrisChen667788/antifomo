@@ -286,6 +286,28 @@ def test_transactions(reader, tmp_path, cluster_url, restricted_lots):  # noqa: 
             assert verifier.execute("pragma quick_check").fetchall() == [("ok",)]
             assert not verifier.execute("pragma foreign_key_check").fetchall()
             data["integrity"] = "quick_check ok, foreign_key_check clean"
+    # Reopen after the verifier has closed, including the post-freeze change.
+    if not cluster_url:
+        with independent(path, None) as reopened:
+            current, payload_json = reopened.execute(
+                "select w.revision, r.data from commercial_work_records w "
+                "join commercial_work_record_revisions r "
+                "on r.record_id=w.id and r.revision=w.revision where w.id=?",
+                (rid,),
+            ).fetchone()
+            assert current == reader.data["revision"] == rev + 5
+            book = next(iter(json.loads(payload_json)["volumes"].values()))
+            approved = [
+                r["page"] for r in book["rows"] if r.get("review", {}).get("approve")
+            ]
+            assert approved == list(range(1, 601))
+            assert reopened.execute(
+                "select count(*), count(distinct request_key) "
+                "from commercial_work_record_revisions "
+                "where record_id=? and revision>? and revision<=?",
+                (rid, start_revision, rev),
+            ).fetchone() == (1200, 1200)
+            data.update(reopened_revision=current, reopened_approved=len(approved))
     data.update(
         status="pending_restore" if cluster_url else "passed",
         checkpoints=[599, 600, 599, 600],

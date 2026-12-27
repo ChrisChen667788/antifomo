@@ -9,6 +9,13 @@ DOC = Path(__file__).resolve().parents[2] / "docs/acceptance/evidence"
 def test_real_regression_receipt_and_rejected_partial_copy():
     report = check.load(DOC / "volume-restricted.json")
     assert check.volume(report)["restricted_lot_writes"] == 1200
+    assert not check.volume(report)["reopened_verified"]
+    receipt = dict(
+        report, reopened_approved=600, reopened_revision=report["final_revision"]
+    )
+    assert check.volume(receipt)["reopened_verified"]
+    with pytest.raises(ValueError):
+        check.volume(dict(receipt, reopened_approved=599))
     for field, value in [
         ("verified_commits", 1199),
         ("failed_writes", 1),

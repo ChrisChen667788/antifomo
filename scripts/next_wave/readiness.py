@@ -182,7 +182,16 @@ def volume(data):
         all(type(n) in (int, float) and isfinite(n) and n >= 0 for n in costs)
         and costs == sorted(costs)
     )
+    reopened = "reopened_revision" in data or "reopened_approved" in data
+    if reopened:
+        ensure(
+            data["reopened_revision"]
+            == data["final_revision"]
+            == data["setup_revisions"] + 1205
+        )
+        ensure(data["reopened_approved"] == 600)
     return {
+        "reopened_verified": reopened,
         "restricted_lot_writes": 1200,
         "p95_ms": costs[1],
         "concurrent_writers_tested": False,
