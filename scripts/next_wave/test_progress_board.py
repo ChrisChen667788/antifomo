@@ -34,6 +34,10 @@ def test_missing_evidence(tmp_path):
     with pytest.raises(FileNotFoundError):
         parse(RAW, tmp_path)
     with pytest.raises(ValueError):
-        parse(RAW.replace(" | 待验收 |", " | 本地候选 |"))
+        parse(
+            re.sub(r"\[待验收 [a-f0-9]{7}\]\([a-z-]+\.md\)", "本地候选", RAW, count=1)
+        )
+    with pytest.raises(ValueError):
+        parse(re.sub(r"\[待验收 [a-f0-9]{7}\]\([a-z-]+\.md\)", "待验收", RAW, count=1))
     with pytest.raises(ValueError):
         parse(RAW.replace("| 200 |", "| 199 |"))

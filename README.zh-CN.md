@@ -2,7 +2,7 @@
 
 **3.0.0-rc.10 · 统一候选版**　·　[版本与升级](./PUBLISHING.md)　·　[重要更新](./CHANGELOG.md)　·　[English](./README.en.md)
 
-本地研发预览　[版本规划与实际进度](./docs/next-wave/README.md) · [测试及限制](./docs/next-wave/verification.md) · [按场景选择工具](./docs/next-wave/tools.md)
+本地研发预览　[试用 30 个岗位场景](./docs/next-wave/hub.md) · [版本规划与实际进度](./docs/next-wave/README.md) · [测试及限制](./docs/next-wave/verification.md) · [按场景选择工具](./docs/next-wave/tools.md)
 
 **开源 AI 商业工作台**　把一条采购公告，做成能交付的项目。
 
@@ -315,7 +315,7 @@
 
 ## 快速开始
 
-从默认分支安装，使用 Node.js 22 和 Python 3.11。首次试用请使用空目录和独立数据库。已有部署先看[升级与回退步骤](./PUBLISHING.md)。
+本文对应本地候选源码。安装后先用 `npm run version:check` 核对版本。使用 Node.js 22 和 Python 3.11。首次试用请使用空目录和独立数据库。已有部署先看[升级与回退步骤](./PUBLISHING.md)。
 
 ```sh
 git clone --single-branch https://github.com/ChrisChen667788/antifomo.git antifomo

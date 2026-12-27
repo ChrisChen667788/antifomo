@@ -2,7 +2,7 @@
 
 **3.0.0-rc.10 · Release candidate** · [Upgrade guide](./PUBLISHING.md) · [Version history](./CHANGELOG.md) · [简体中文](./README.md)
 
-Local engineering previews · [Roadmap & status](./docs/next-wave/README.md) · [What was tested](./docs/next-wave/verification.md) · [Tools](./docs/next-wave/tools.md)
+Local engineering previews · [30 guided scenarios in Chinese](./docs/next-wave/hub.md) · [Roadmap & status](./docs/next-wave/README.md) · [What was tested](./docs/next-wave/verification.md) · [Tools](./docs/next-wave/tools.md)
 
 **Open-source workspace for commercial teams**　From a public tender to a commitment your team can deliver.
 
@@ -315,7 +315,7 @@ The 2.193.2 film combines two Seedance dramatizations with product captures usin
 
 ## Run locally
 
-Use the default branch with Node.js 22 and Python 3.11. Use a fresh directory and an isolated database. [Read the upgrade and rollback instructions](./PUBLISHING.md) before connecting an existing installation.
+This guide covers the local candidate. Use Node.js 22 and Python 3.11, then check the version with `npm run version:check`. Use a fresh directory and an isolated database. [Read the upgrade and rollback instructions](./PUBLISHING.md) before connecting an existing installation.
 
 ```sh
 git clone --single-branch https://github.com/ChrisChen667788/antifomo.git antifomo

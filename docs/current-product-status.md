@@ -1,8 +1,8 @@
 # Anti-FOMO · 当前能力 / Current product status
 
-**3.0.0-rc.10 · 统一候选版**　从[默认分支](../README.md)安装。经典流程、工作台和原来的预览功能都在同一套前后端运行。[升级和版本关系](../PUBLISHING.md) · [合并验证](releases/3.0.0-rc.1.md)
+**3.0.0-rc.10 · 统一候选版**　本地[候选源码](../README.md)与已同步的 3.0.0-rc.1 分开核验。经典流程、工作台和原来的预览功能都在同一套前后端运行。[升级和版本关系](../PUBLISHING.md) · [合并验证](releases/3.0.0-rc.1.md)
 
-本地研发预览　[版本规划与实际进度](next-wave/README.md) · [测试及限制](next-wave/verification.md) · [按场景选择工具](next-wave/tools.md)
+本地研发预览　[30 个岗位场景](next-wave/hub.md) · [版本规划与实际进度](next-wave/README.md) · [测试及限制](next-wave/verification.md) · [按场景选择工具](next-wave/tools.md)
 
 | 使用者 | 可以验证的工作 | 操作与限制 |
 | --- | --- | --- |

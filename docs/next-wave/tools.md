@@ -6,11 +6,11 @@
 
 | 团队 | 要回答的问题 | 入口 |
 |---|---|---|
-| 销售与伙伴 | 哪些客户已重复联系，哪些商机丢失了同步凭据 | [联系人](handoff.md)、[CRM](crm.md)、[伙伴范围](partner.md) |
-| 售前 | 哪个标包缺证，原文变动后还能复用哪些意见 | [复核台试样](desk.md)、[扫描](scan.md)、[检索](find.md)、[影响追溯](retention.md) |
+| 销售与伙伴 | 哪些客户已重复联系，哪些商机丢失了同步凭据 | [连接本机负责人视图](sales-bridge.md)、[联系人](handoff.md)、[CRM](crm.md)、[伙伴范围](partner.md) |
+| 售前 | 哪个标包缺证，原文变动后还能复用哪些意见 | [标书分页](pagination.md)、[复核台试样](desk.md)、[扫描](scan.md)、[检索](find.md)、[影响追溯](retention.md) |
 | 商务与交付 | 报价由谁会签，资源能否按时到位，到账后的差额还有多少 | [商务测算](commerce.md)、[资源与归因](capacity.md)、[三卷归档](archive.md) |
-| 培训与服务 | 新人能否独立判断，停用记忆增强是否影响岗位分类 | [首周练习](onboard.md)、[导师复核](mentor.md)、[跨班交接](service.md) |
-| 运维与研发 | 工具拥有什么权限，升级失败时能否回退 | [迁移索引](ref-store.md)、[推理资源](inference.md)、[工具权限](guarded.md)、[运维演练](ops.md)、[验收](stability.md) |
+| 培训与服务 | 新人能否独立判断，停用记忆增强是否影响岗位分类 | [两轮对照](learning-session.md)、[首周练习](onboard.md)、[导师复核](mentor.md)、[跨班交接](service.md) |
+| 运维与研发 | 工具拥有什么权限，升级失败时能否回退 | [连续升级预演](upgrade-chain.md)、[实机核对页](device-trial.md)、[迁移索引](ref-store.md)、[推理资源](inference.md)、[工具权限](guarded.md)、[运维演练](ops.md)、[验收](stability.md) |
 
 ## 首次使用
 
@@ -25,8 +25,8 @@ TOOLS=scripts/next_wave/run.py
 "$PY" -B "$TOOLS" quotes demo matched
 ```
 
-- `list` 列出全部 37 个入口，`search` 按业务场景、说明、关键词和工具名检索。多个词需要同时匹配。支持全角字符和英文大小写归一。附加 `--json` 可读取结构化目录。
-- `--offline` 筛除有联网模式的工具。另加 `--read-only` 筛除有写文件模式的工具。两者合用得到 23 项。过滤只作用于目录，执行时请仍核对具体动作。
+- `list` 列出全部 41 个入口，`search` 按业务场景、说明、关键词和工具名检索。多个词需要同时匹配。支持全角字符和英文大小写归一。附加 `--json` 可读取结构化目录。
+- `--offline` 筛除有联网模式的工具。另加 `--read-only` 筛除有写文件模式的工具。两者合用得到 24 项。过滤只作用于目录，执行时请仍核对具体动作。
 - `help 命令`、`命令 --help`、`命令 子命令 --help` 都展示本地参数表。单独输入工具名只显示说明。帮助不会打开文件、自动下载或进入执行模式。
 - 例如 `"$PY" -B "$TOOLS" forecast-review` 可查参数。工具名也接受原脚本名去掉扩展名后的 `forecast_review`。传入的原生参数、相对路径和终端输出规则保持不变。现有脚本仍可直接运行。
 
@@ -35,6 +35,10 @@ TOOLS=scripts/next_wave/run.py
 | 工作场景 | 命令与说明 |
 | --- | --- |
 | 销售想知道谁接手、近期谁联系过同一客户 | [handoff](handoff.md) 代岗交接、归还与对客接触核对 |
+| 本机负责人读取两期快照和台账 | [sales-bridge](sales-bridge.md) |
+| 对比多份 PDF 和同一 DOCX 原件的页码与目录 | [pagination](pagination.md) |
+| 两轮岗位试用和匿名计时 | [learning-session](learning-session.md) |
+| 连续核查引用、企业和工具的迁移边界 | [upgrade-chain](upgrade-chain.md) |
 | 主管查长期未跟进的商机，复盘预测偏差 | [forecast-silence 和 forecast-review](forecast.md) |
 | 筛选海外标讯，查看遗漏日期与混合分类 | [regions](regions.md) 欧盟 TED 分地区队列 |
 | 政采公告迁移，线索盲评和筛选成本 | [radar-recheck 和 radar-quality](radar.md) |
@@ -57,6 +61,9 @@ TOOLS=scripts/next_wave/run.py
 
 | 涉及联网或写文件的工具 | 实际动作 |
 | --- | --- |
+| sales-bridge | 仅访问指定的本机回环端口，复用隐藏输入的已有会话，仅 GET |
+| learning-session | play 向私有目录写匿名作答记录，train 与 report 不写入 |
+| upgrade-chain | 建立临时索引，验证后清除 |
 | regions | plan 创建检查点，pause 更新检查点。run、resume、retry 访问 TED 并更新进度，沿用逐次确认和请求上限。status、review 只读本地检查点 |
 | radar-recheck | 仅联网复查受限的政府采购网公告 |
 | radar-quality | 只有 --blind 新建盲评文件 |

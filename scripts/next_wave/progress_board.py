@@ -10,7 +10,15 @@ DOC = HERE.parents[1] / "docs/next-wave"
 ROW = re.compile(r"\| (\d+) \| ([^ |]+) \| ([^|]+) \| ([^|]+) \| (.+) \|")
 LINK = re.compile(r"\[([^\]]+) ([0-9a-f]{7,40})\]\(([a-z-]+\.md)\)")
 VERSION = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-rc\.([1-9]\d*))?")
-STATES = ["本地候选", "前端预览", "离线预览", "交互原型", "隔离通过", "待验收"]
+STATES = [
+    "本地候选",
+    "前端预览",
+    "离线预览",
+    "本机联调",
+    "交互原型",
+    "隔离通过",
+    "待验收",
+]
 
 
 def parse(raw, directory=DOC):
@@ -40,7 +48,7 @@ def parse(raw, directory=DOC):
                 raise ValueError("empty evidence")
         else:
             state = mark
-        if state not in STATES or (not evidence and state != "待验收"):
+        if state not in STATES or not evidence:
             raise ValueError("invalid state")
         entries.append((i, major, version, group, title, test, state, commit, evidence))
     if len(entries) != 200 or len({item[4] for item in entries}) != len(entries):

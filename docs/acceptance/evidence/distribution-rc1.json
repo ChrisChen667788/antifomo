@@ -1,0 +1,28 @@
+{
+  "baseline": "03a1962a342290c5462299029e018ac50e54dadc",
+  "checked_utc": "2026-12-27T18:48:53.511166+00:00",
+  "sites": {
+    "github": {
+      "head": "03a1962a342290c5462299029e018ac50e54dadc",
+      "default": "refs/heads/main",
+      "state": "aligned",
+      "relationship": "same"
+    },
+    "modelscope": {
+      "head": "158536a462cf84291d51e10873e39993fcb585a2",
+      "default": "refs/heads/master",
+      "state": "aligned",
+      "version": "3.0.0-rc.1",
+      "presentation_changes": 22,
+      "unexpected_changes": 0,
+      "aligned": true
+    },
+    "atomgit": {
+      "head": "03a1962a342290c5462299029e018ac50e54dadc",
+      "default": "refs/heads/main",
+      "state": "aligned",
+      "relationship": "same"
+    }
+  },
+  "aligned": true
+}
