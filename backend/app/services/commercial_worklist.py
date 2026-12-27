@@ -275,8 +275,9 @@ def _receipt(actor, sid, cmd, reviewed, pins, versions, issued):
                     issued.isoformat(),
                     reviewed,
                     set(cmd.candidates).union(reviewed),
-                    pins,
-                    versions,
+                    # Keep a full 768-project walk within the shared JSON
+                    # encoder limit, even with large repeated directories.
+                    [digest(_stable([pins[key], versions[key]])) for key in reviewed],
                 ]
             )
         ),

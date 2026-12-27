@@ -577,3 +577,27 @@ def test_checkpoint_rechecks_focus_and_expires(practice_desk, monkeypatch):
     monkeypatch.setattr(practice, "clock", lambda: now)
     send(w, "later", expected_revision=1)
     _ranked(w, remaining, checkpoint=mark, status=409)
+
+
+def test_large_directory_checkpoint_is_bounded_and_binds_every_row():
+    from types import SimpleNamespace
+    from uuid import uuid4
+
+    from app.services import commercial_worklist as queue
+
+    reviewed = [uuid4() for _ in range(767)]
+    actor = SimpleNamespace(user_id=uuid4())
+    scope = uuid4()
+    now = practice.clock()
+    cmd = queue.RankedSelection(order="priority", candidates=[uuid4()])
+    roles = {str(i): ("p" * 64, "sales", {"sales", "delivery"}) for i in range(45)}
+    pins = {key: (1, roles) for key in reviewed}
+    versions = {key: {} for key in reviewed}
+
+    def make():
+        return queue._receipt(actor, scope, cmd, reviewed, pins, versions, now)
+
+    first = make()
+    assert len(first["stamp"]) == 64
+    pins[reviewed[0]] = (2, roles)
+    assert first != make()
