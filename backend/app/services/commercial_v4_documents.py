@@ -13,6 +13,7 @@ from fastapi import HTTPException
 from app.services import commercial_bidroom as bids
 from app.services import commercial_v3_volumes as volumes
 from app.services import commercial_v4_documents_extraction as extraction
+from app.services import commercial_v4_ocr_guard as guard
 from app.services import commercial_v4_retrieval as retrieval
 from app.services import commercial_work_record as records
 from app.services.commercial_bidroom import ensure, ticket, valid
@@ -78,6 +79,7 @@ def _current_rows(active, auth):
                 overlay
                 and valid(auth, overlay["author"])
                 and valid(auth, overlay.get("review"))
+                and guard.verified(doc, row)
             )
             effective = overlay["value"] if approved else row["text"]
             yield doc, row, effective, approved
@@ -166,6 +168,11 @@ def _documents(state, allowed, auth):
         view = _visible(
             doc, row, value, approved, active, edges, allowed[doc["volume"]]
         )
+        if row["mode"] == "ocr":
+            check = guard.assess(doc, row)
+            view.update(
+                inspection=check, manual=bool(row.get("manual") or check["flags"])
+            )
         if row["ref"] in state.get("edges", {}) and row["ref"] not in edges:
             # Loss of a later edition or of its approver must not revive a superseded claim.
             view.update(usable=False, issue="unavailable")
@@ -321,7 +328,8 @@ def _mount(cmd, state, stamp, result):
                     "engine": result["version"],
                     "page": cmd.page,
                     "location": f"OCR {cmd.page}.{n}",
-                    "manual": line["confidence"] < 0.85
+                    "confidence": guard.confidence(line.get("confidence")),
+                    "manual": guard.confidence(line.get("confidence")) < 0.85
                     or bool(RISK.search(line["text"])),
                     "ref": digest([doc["id"], cmd.page, "ocr", n, result["version"]]),
                 }
@@ -369,7 +377,18 @@ def _edit(cmd, state, active, stamp, auth):
                 "inspection_expired",
             )
             ensure(proposal["author"]["actor"] != stamp["actor"], "separate", 403)
+            check = guard.assess(doc, row)
+            ensure(not check["blocked"], "inspection_ocr_uncertain", 422)
+            if check["required"]:
+                ensure(cmd.source_check == check["proof"], "inspection_ocr_source", 422)
+                ensure(
+                    cmd.checked_facts.split() == check["corrected"],
+                    "inspection_ocr_facts",
+                    422,
+                )
             proposal["review"] = {**stamp, "at": now.isoformat(), "reason": cmd.reason}
+            if check["required"]:
+                proposal["review"]["source_check"] = check["proof"]
         return
     ensure(
         cmd.target in rows

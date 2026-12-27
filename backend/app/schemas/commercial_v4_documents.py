@@ -39,6 +39,8 @@ class Correction(Reference):
 class Approval(Reference):
     action: Literal["verify"]
     proposal: UUID
+    source_check: Fingerprint | None = None
+    checked_facts: str = Field(default="", max_length=4800, repr=False)
     reason: Note
 
 

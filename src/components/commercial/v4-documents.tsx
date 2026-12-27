@@ -8,6 +8,7 @@ import { failureText, type Language } from "./r21-shared";
 import styles from "./v3-volumes.module.css";
 import { SearchPanel, type Retrieval } from "./v4-retrieval";
 import { TargetPicker } from "./v4-target-picker";
+import { RiskNotice, ProofFields, type OcrInspection } from "./v4-ocr-review";
 import viewer from "./v4-documents.module.css";
 
 type Row = {
@@ -21,6 +22,7 @@ type Row = {
   verified: boolean;
   bbox?: number[];
   confidence?: number;
+  inspection?: OcrInspection;
   engine?: string;
   words?: { text: string; bbox: number[] }[];
   correction?: {
@@ -230,13 +232,31 @@ export function DocumentInspection({
   const docs = state?.documents.filter((d) => d.volume === volume.id) ?? [];
   const doc = docs.find((d) => d.id === docId) ?? docs[0];
   const needle = term.trim().toLowerCase();
+  const sourceField = useRef<HTMLInputElement>(null);
   const searchField = useRef<HTMLInputElement>(null);
+  const pending =
+    doc?.rows.filter((r) => r.mode === "ocr" && r.manual && !r.verified)
+      .length ?? 0;
+  function openSource() {
+    const input = sourceField.current;
+    const panel = input?.closest("details");
+    if (panel) panel.open = true;
+    const pageField = input?.form?.elements.namedItem("page");
+    if (pageField instanceof HTMLInputElement && row?.page)
+      pageField.value = String(row.page);
+    const modeField = input?.form?.elements.namedItem("mode");
+    if (modeField instanceof HTMLSelectElement) modeField.value = "page";
+    input?.focus();
+  }
   const rows =
     doc?.rows.filter(
       (r) =>
-        (!mode || r.mode === mode) &&
+        (mode === "ocr_pending"
+          ? r.mode === "ocr" && r.manual && !r.verified
+          : !mode || r.mode === mode) &&
         (!needle ||
           r.text.toLowerCase().includes(needle) ||
+          r.effective.toLowerCase().includes(needle) ||
           r.location.toLowerCase().includes(needle) ||
           (r.page !== null && String(r.page) === needle)),
     ) ?? [];
@@ -527,7 +547,13 @@ export function DocumentInspection({
                 >
                   <label>
                     {t("重选匹配 PDF", "Matching PDF")}
-                    <input name="file" type="file" accept=".pdf" required />
+                    <input
+                      ref={sourceField}
+                      name="file"
+                      type="file"
+                      accept=".pdf"
+                      required
+                    />
                   </label>
                   <label>
                     {t("物理页", "Physical page")}
@@ -585,6 +611,11 @@ export function DocumentInspection({
                 }}
               >
                 <option value="">{t("全部", "All")}</option>
+                {(pending > 0 || mode === "ocr_pending") && (
+                  <option value="ocr_pending">
+                    {t("OCR 重点待核", "Priority OCR review")} · {pending}
+                  </option>
+                )}
                 {[...new Set(doc.rows.map((r) => r.mode))].map((m) => (
                   <option key={m} value={m}>
                     {tr(t, m)}
@@ -666,10 +697,24 @@ export function DocumentInspection({
                   <p>
                     {t("行置信度", "Line confidence")}{" "}
                     {Math.round((row.confidence ?? 0) * 100)}% ·{" "}
-                    {row.manual
-                      ? t("重点人工核对", "Manual priority")
-                      : t("待核对", "Review pending")}
+                    {row.verified
+                      ? t("已复核", "Verified")
+                      : row.manual
+                        ? t("重点人工核对", "Manual priority")
+                        : t("待核对", "Review pending")}
                   </p>
+                  {row.inspection && !!row.inspection.flags.length && (
+                    <RiskNotice
+                      t={t}
+                      inspection={row.inspection}
+                      page={row.page}
+                      open={
+                        state.renderer && doc.pages.length
+                          ? openSource
+                          : undefined
+                      }
+                    />
+                  )}
                   <details>
                     <summary>{t("词级坐标", "Word positions")}</summary>
                     {row.words?.map((w, n) => (
@@ -689,6 +734,8 @@ export function DocumentInspection({
                   )}
                   {row.correction &&
                     !row.verified &&
+                    !row.inspection?.blocked.length &&
+                    !row.inspection?.needs_resubmit &&
                     row.correction.author.actor !== userId && (
                       <form
                         className={styles.toolbar}
@@ -696,9 +743,22 @@ export function DocumentInspection({
                           action: "verify",
                           ref: row.ref,
                           proposal: row.correction!.id,
+                          ...(row.inspection?.required
+                            ? {
+                                source_check: get(d, "source_check"),
+                                checked_facts: get(d, "checked_facts"),
+                              }
+                            : {}),
                           reason: get(d, "reason"),
                         }))}
                       >
+                        {row.inspection && (
+                          <ProofFields
+                            key={row.correction.id}
+                            t={t}
+                            inspection={row.inspection}
+                          />
+                        )}
                         <label>
                           {t("复核依据", "Review basis")}
                           <input name="reason" required minLength={3} />
@@ -719,7 +779,8 @@ export function DocumentInspection({
                       {t("建议修订", "Proposed value")}
                       <input
                         name="value"
-                        defaultValue={row.effective}
+                        key={row.correction?.id ?? row.ref}
+                        defaultValue={row.correction?.value ?? row.effective}
                         required
                       />
                     </label>

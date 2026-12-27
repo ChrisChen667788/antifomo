@@ -246,11 +246,23 @@ def test_419_420_native_ocr_overlay_separate_reviewer_and_expiry(desk, monkeypat
     panel.send(
         "correct", ref=row["ref"], reason="Fresh check", value="Confirmed USD 2345"
     )
+    inspection = panel.doc["rows"][0]["inspection"]
+    if inspection["required"]:
+        panel.send(
+            "verify",
+            "editor",
+            ref=row["ref"],
+            proposal=panel.doc["rows"][0]["correction"]["id"],
+            reason="Missing source confirmation",
+            code=422,
+        )
     panel.send(
         "verify",
         "editor",
         ref=row["ref"],
         proposal=panel.doc["rows"][0]["correction"]["id"],
+        source_check=inspection["proof"],
+        checked_facts="USD 2345",
         reason="Independent check",
     )
     final = panel.doc["rows"][0]
