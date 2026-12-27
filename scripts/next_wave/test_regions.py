@@ -350,3 +350,57 @@ def test_all_countries_must_have_credible_zero_results_to_report_empty_day(
         "status": expected,
         "unresolved": ["DEU"] if expected in {"failed", "incomplete"} else [],
     }
+
+
+def test_days_off_are_not_queried_and_cannot_be_retried(tmp_path):
+    b = Batch(tmp_path, skip_dates=[DAY], countries=["FRA", "DEU"], end="2026-12-23")
+    status = b.read()
+    assert status["days"][DAY] == {"status": "skipped", "unresolved": ["FRA", "DEU"]}
+    assert len(status["queue"]) == 2
+    out = b.execute(page(), page())
+    assert out["days"]["2026-12-23"]["status"] == "empty"
+    assert out["days"][DAY]["status"] == "skipped"
+    assert all("20261223" in call["query"] for call in b.calls)
+    with pytest.raises(ValueError):
+        b.execute(page(), retry=KEY)
+
+
+@pytest.mark.parametrize("skip", [[DAY, DAY], ["2026-11-01"]])
+def test_no_unplanned_days_off(skip):
+    with pytest.raises(ValueError):
+        plan(skip_dates=skip)
+
+
+def test_expansion_preview_never_invents_taxonomy(tmp_path):
+    b = Batch(tmp_path)
+    b.execute(page(notice(codes=("72000000", "72246000", "72260000", "48180000"))))
+    out = summary(*load(b.path), ["72246000"], ["72260000"])
+    assert out["observed_subcode_preview"] == [
+        {"code": "72246000", "notices": 1, "selected": True, "excluded": False},
+        {"code": "72260000", "notices": 1, "selected": False, "excluded": True},
+    ]
+
+
+def test_cli_skip_days_is_offline(tmp_path, capsys):
+    path = tmp_path / "plan.json"
+    assert (
+        main(
+            [
+                "plan",
+                str(path),
+                "--country",
+                "FRA",
+                "--cpv",
+                "72000000",
+                "--start",
+                DAY,
+                "--end",
+                DAY,
+                "--skip-date",
+                DAY,
+            ]
+        )
+        == 0
+    )
+    out = json.loads(capsys.readouterr().out)
+    assert out["cells"] == {"skipped": 1} and out["queue"] == []

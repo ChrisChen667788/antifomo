@@ -14,6 +14,8 @@ FILE="$(mktemp -d)/ted.json"
 "$PY" "$CLI" status "$FILE"
 ```
 
+如要记录明确停采的日期，可在创建多日计划时追加一次或多次 `--skip-date 2026-12-22`。只能使用计划区间内互不重复的日期。所选日期的所有国家都标记为 `skipped`，不进入请求队列，不能用失败重试绕过。要改变停采范围，请重新规划并确认。
+
 核对后将输出的完整 `confirmation` 复制到下一条命令。每次发送前必须确认当前快照，旧确认串不能用于新的进度。不应将该流程包装成自动确认的脚本。
 
 ```sh
@@ -30,7 +32,7 @@ FILE="$(mktemp -d)/ted.json"
 
 ## 采购分类人工复核
 
-查看 `observed_codes` 中实际观察到的八位 CPV 和去重公告数。相同数字前缀只用于筛选候选，不能据此断言官方父子关系。具体名称与层级应另查[欧盟 CPV 资料](https://ted.europa.eu/en/simap/cpv)。工具不生成分类词典。
+查看 `observed_codes` 中实际观察到的八位 CPV 和去重公告数。`observed_subcode_preview` 单列本次实际见到的同前缀非原码项，展示各项公告数、是否纳入和排除状态。相同数字前缀只用于筛选候选，不能据此断言官方父子关系。具体名称与层级应另查[欧盟 CPV 资料](https://ted.europa.eu/en/simap/cpv)。工具不生成分类词典。
 
 ```sh
 "$PY" "$CLI" review "$FILE" --include 72246000 --include 72260000 --exclude 48180000
@@ -44,6 +46,7 @@ FILE="$(mktemp -d)/ted.json"
 
 | 单元状态 | 解释和动作 |
 | --- | --- |
+| skipped | 计划内明确停采，未访问来源，不能认定为无公告 |
 | pending / partial | 尚未查或尚有后续页，核对队列后续查 |
 | failed / limited | 传输失败、结果不完整、总数漂移或限流，保留先前页并标注风险 |
 | short / check | 缺页、字段异常或重复，核查原始公告或人工重查 |
@@ -63,4 +66,4 @@ FILE="$(mktemp -d)/ted.json"
 
 按示例清单复核，[891107-2026](https://ted.europa.eu/en/notice/-/detail/891107-2026) 命中 72246000，列为候选。[890385-2026](https://ted.europa.eu/en/notice/-/detail/890385-2026) 混有 72260000 等代码，须核标包。[890329-2026](https://ted.europa.eu/en/notice/-/detail/890329-2026) 同时含 72260000 与排除项 48180000，列入排除。其余九条未命中清单。样本只能证明本次检索和复核路径，无法证明全量覆盖、资格、仍可投标或商业转化。
 
-在根目录运行 `"$PY" -m pytest -q scripts/next_wave/test_regions.py`。41 个隔离用例和 Ruff 检查通过。中断恢复、限流、失败日、重复和漂移采用合成响应。检查点仅做本地一致性检查，并非防篡改审计系统。只使用自己生成并保管的检查点。
+在根目录运行 `"$PY" -m pytest -q scripts/next_wave/test_regions.py`。46 个隔离用例和 Ruff 检查通过。中断恢复、限流、失败日、重复和漂移采用合成响应。检查点仅做本地一致性检查，并非防篡改审计系统。只使用自己生成并保管的检查点。

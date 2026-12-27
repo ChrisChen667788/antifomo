@@ -17,6 +17,7 @@ class Plan(BaseModel):
     cpv: Code
     start: date
     end: date
+    skip_dates: list[date] = Field(default_factory=list, max_length=7)
     pages: int = Field(strict=True, ge=1, le=3, default=1)
     limit: int = Field(strict=True, ge=1, le=20, default=5)
 
@@ -24,10 +25,17 @@ class Plan(BaseModel):
     def bounded(self):
         if len(set(self.countries)) != len(self.countries) or self.cpv == "00000000":
             raise ValueError("duplicate country or invalid CPV")
+        if len(set(self.skip_dates)) != len(self.skip_dates) or any(
+            not self.start <= d <= self.end for d in self.skip_dates
+        ):
+            raise ValueError("skip dates must be distinct and in the planning interval")
         days = (self.end - self.start).days + 1
         if not 1 <= days <= 7 or days * len(self.countries) * self.pages > 24:
             raise ValueError("select up to seven days and 24 country-day pages")
         return self
+
+    def skipped(self, key):
+        return date.fromisoformat(key.split("/")[1]) in self.skip_dates
 
     def cell_keys(self):
         # Walk day by day so the first pass covers countries before continuations.
@@ -82,7 +90,9 @@ def classify(item, include, exclude):
 
 def day_summary(countries):
     states = {entry["status"] for entry in countries.values()}
-    if states == {"empty"}:
+    if states == {"skipped"}:
+        status = "skipped"
+    elif states == {"empty"}:
         status = "empty"
     elif states <= {"complete", "empty"}:
         status = "complete"
@@ -140,6 +150,16 @@ def report(plan, cells, include=(), exclude=()):
         "distinct_notice_numbers": len(appearances),
         "repeated_numbers": {n: k for n, k in appearances.items() if len(k) > 1},
         "observed_codes": codes,
+        "observed_subcode_preview": [
+            {
+                "code": code,
+                "notices": info["notices"],
+                "excluded": code in exclude,
+                "selected": code not in exclude and (not include or code in include),
+            }
+            for code, info in codes.items()
+            if info["same_prefix"] and not info["queried_code"]
+        ],
         "selection": {"include": sorted(include), "exclude": sorted(exclude)},
         "notices": rows,
     }

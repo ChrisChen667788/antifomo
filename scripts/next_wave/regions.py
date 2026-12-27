@@ -41,8 +41,8 @@ def now():
     return datetime.now(UTC)
 
 
-def cell():
-    return {"state": "pending", "pages": [], "items": [], "total": None}
+def cell(state="pending"):
+    return {"state": state, "pages": [], "items": [], "total": None}
 
 
 def new(plan):
@@ -51,7 +51,10 @@ def new(plan):
         "id": str(uuid4()),
         "paused": False,
         "plan": plan.model_dump(mode="json"),
-        "cells": {k: cell() for k in plan.cell_keys()},
+        "cells": {
+            k: cell("skipped" if plan.skipped(k) else "pending")
+            for k in plan.cell_keys()
+        },
         "attempts": [],
         "next_allowed": None,
     }
@@ -96,6 +99,10 @@ def load(path):
         doc["checksum"] != fingerprint(data)
         or data["version"] != VERSION
         or set(data["cells"]) != set(plan.cell_keys())
+        or any(
+            plan.skipped(k) != (data["cells"][k]["state"] == "skipped")
+            for k in plan.cell_keys()
+        )
         or len(data["attempts"]) > MAX_REQUESTS
     ):
         raise ValueError("invalid snapshot")
@@ -309,6 +316,9 @@ def main(args=None):
             mode.add_argument("--cpv", required=True)
             mode.add_argument("--start", type=date.fromisoformat, required=True)
             mode.add_argument("--end", type=date.fromisoformat, required=True)
+            mode.add_argument(
+                "--skip-date", type=date.fromisoformat, action="append", default=[]
+            )
             mode.add_argument("--pages", type=int, default=1)
             mode.add_argument("--limit", type=int, default=5)
         if action == "review":
@@ -329,6 +339,7 @@ def main(args=None):
         if a.action == "plan":
             plan = Plan(
                 countries=a.country,
+                skip_dates=a.skip_date,
                 cpv=a.cpv,
                 start=a.start,
                 end=a.end,
