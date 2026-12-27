@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+  />
+  <title>Anti-FOMO · 项目复核台</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --page: #f4f6fa;
+      --paper: white;
+      --text: #182236;
+      --dim: #54647a;
+      --border: #dce3eb;
+      --primary: #195aca;
+      --soft: #edf4ff;
+      --warn: #a4520a;
+      --tint: #fff4e3;
+      --good: #137558;
+      --size: 57%;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --page: #101520;
+        --paper: #1b2331;
+        --text: #edf3fc;
+        --dim: #acbbd1;
+        --border: #354155;
+        --primary: #99bdff;
+        --soft: #21385b;
+        --warn: #ffca8a;
+        --tint: #483420;
+        --good: #74dcb9;
+      }
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font:
+        1rem/1.55 -apple-system,
+        BlinkMacSystemFont,
+        "PingFang SC",
+        sans-serif;
+      color: var(--text);
+      background: var(--page);
+      overflow-wrap: anywhere;
+    }
+    main,
+    .top {
+      max-width: 1480px;
+      padding: 0 3.6%;
+      margin: auto;
+    }
+    header {
+      background: var(--paper);
+      border-bottom: 1px solid var(--border);
+    }
+    .top,
+    .row,
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+    .top {
+      min-height: 4rem;
+      padding-block: 0.55rem;
+    }
+    .spread {
+      justify-content: space-between;
+    }
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+    .logo svg {
+      width: 1.85rem;
+      height: 1.85rem;
+    }
+    small,
+    .hint,
+    dt {
+      font-size: 0.88rem;
+      color: var(--dim);
+    }
+    button,
+    select,
+    textarea {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      color: inherit;
+      font: inherit;
+      border-radius: 0.5rem;
+      padding: 0.48rem 0.85rem;
+      min-height: 2.75rem;
+      cursor: pointer;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+    button:hover,
+    summary:hover {
+      background: var(--soft);
+      color: var(--primary);
+    }
+    :focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+    main {
+      padding-top: 1.65rem;
+      padding-bottom: 3rem;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(1.4rem, 2.2vw, 2.1rem);
+      letter-spacing: -0.03em;
+      line-height: 1.35;
+      margin: 0.4rem 0;
+    }
+    h2 {
+      font-size: 1.07rem;
+    }
+    h3 {
+      font-size: 1rem;
+    }
+    .tag {
+      display: inline-block;
+      color: var(--warn);
+      background: var(--tint);
+      padding: 0.2rem 0.55rem;
+      border-radius: 0.34rem;
+      font-size: 0.86rem;
+    }
+    .plain,
+    .jump {
+      color: var(--primary);
+      background: transparent;
+      border-color: transparent;
+    }
+    .jump {
+      text-align: left;
+      padding: 0;
+      font-weight: 550;
+    }
+    .go {
+      color: white;
+      background: #1858c8;
+      border-color: transparent;
+    }
+    .go:hover {
+      background: #1547a2;
+      color: white;
+    }
+    nav {
+      border-bottom: 1px solid var(--border);
+      margin: 1.1rem 0;
+      gap: 1.2rem;
+    }
+    nav button {
+      border-radius: 0;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      background: none;
+      color: var(--dim);
+      padding: 0.75rem 0;
+    }
+    nav [aria-current] {
+      color: var(--primary);
+      font-weight: 600;
+      border-bottom-color: var(--primary);
+    }
+    #layout {
+      display: grid;
+      grid-template-columns: minmax(0, var(--size)) 1.25rem minmax(0, 1fr);
+      align-items: start;
+    }
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 0.92rem;
+      min-width: 0;
+      box-shadow: 0 2px 4px #08193904;
+    }
+    .pad {
+      padding: 1.12rem 1.25rem;
+    }
+    .line {
+      border-bottom: 1px solid var(--border);
+    }
+    .panel h2 {
+      line-height: 1.45;
+    }
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+    #divider {
+      cursor: col-resize;
+      align-self: stretch;
+      min-height: 5rem;
+      display: grid;
+      place-items: center;
+      touch-action: none;
+    }
+    #divider:before {
+      content: "";
+      width: 4px;
+      height: 2.4rem;
+      background: var(--border);
+      border-radius: 1rem;
+    }
+    #divider:hover:before,
+    #divider:focus:before {
+      background: var(--primary);
+    }
+    .scroll {
+      max-width: 100%;
+      overflow: auto;
+      max-height: 32rem;
+      border-radius: 0 0 0.92rem 0.92rem;
+      scroll-padding-inline-start: 16rem;
+    }
+    table {
+      width: 100%;
+      border-spacing: 0;
+      text-align: left;
+      font-size: 0.93rem;
+    }
+    th,
+    td {
+      padding: 0.82rem 0.95rem;
+      min-width: 8rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--paper);
+      vertical-align: middle;
+    }
+    thead th {
+      font-weight: 500;
+      position: sticky;
+      top: 0;
+      background: var(--page);
+      color: var(--dim);
+      z-index: 2;
+    }
+    th:first-child,
+    td:first-child {
+      position: sticky;
+      left: 0;
+      min-width: 10rem;
+      width: 10rem;
+      max-width: 10rem;
+      z-index: 1;
+    }
+    th:nth-child(2),
+    td:nth-child(2) {
+      position: sticky;
+      left: 10rem;
+      min-width: 6rem;
+      box-shadow: 1px 0 var(--border);
+      z-index: 1;
+    }
+    thead th:nth-child(-n + 2) {
+      z-index: 3;
+    }
+    tr[data-current] > * {
+      background: var(--soft);
+    }
+    .risk {
+      color: var(--warn);
+    }
+    .ok {
+      color: var(--good);
+    }
+    details {
+      border-top: 1px solid var(--border);
+      padding: 0 1.25rem 0.1rem;
+    }
+    summary {
+      padding: 0.85rem 0;
+      cursor: pointer;
+      font-weight: 550;
+    }
+    details p {
+      margin-bottom: 0.9rem;
+    }
+    .quote {
+      margin: 1rem 0;
+      padding: 0.85rem 1rem;
+      background: var(--soft);
+      border-left: 3px solid var(--primary);
+      border-radius: 0 0.4rem 0.4rem 0;
+    }
+    textarea {
+      display: block;
+      width: 100%;
+      cursor: text;
+      resize: vertical;
+      min-height: 4rem;
+      margin: 0.3rem 0 0.85rem;
+    }
+    label {
+      display: block;
+      font-weight: 500;
+    }
+    #status {
+      font-size: 0.93rem;
+      color: var(--good);
+      min-height: 1.6rem;
+      margin-top: 0.7rem;
+    }
+    .graph {
+      display: flex;
+      margin: 1rem 0;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+    .node {
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.65rem;
+      flex: 1;
+      min-width: min(8rem, 100%);
+    }
+    .list .node {
+      flex: 0 0 100%;
+    }
+    .list .edge {
+      display: none;
+    }
+    dialog {
+      border: 1px solid var(--border);
+      background: var(--paper);
+      color: var(--text);
+      border-radius: 1rem;
+      width: min(32rem, 92%);
+      padding: 1.35rem;
+    }
+    dialog::backdrop {
+      background: #0c1b385e;
+    }
+    dialog label,
+    fieldset {
+      margin: 0.8rem 0;
+      min-width: 0;
+    }
+    fieldset {
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+    }
+    input {
+      width: 1.1rem;
+      height: 1.1rem;
+      accent-color: var(--primary);
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 62rem) {
+      #layout {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+      #divider,
+      #reset {
+        display: none;
+      }
+      .panel {
+        width: 100%;
+      }
+      #detail {
+        order: -1;
+      }
+      .pad {
+        padding: 0.92rem;
+      }
+      details {
+        padding-inline: 0.92rem;
+      }
+      main {
+        padding-top: 1rem;
+      }
+      nav {
+        gap: 0.85rem;
+        margin: 0.7rem 0;
+      }
+      nav button {
+        font-size: 0.94rem;
+        padding: 0.45rem 0;
+      }
+      .top small {
+        display: none;
+      }
+      .scroll {
+        max-height: none;
+      }
+      #return {
+        display: inline-flex;
+      }
+    }
+    @media (min-width: 62.01rem) {
+      #return {
+        display: none;
+      }
+    }
+    @media (max-width: 31rem) {
+      .pad {
+        padding: 0.85rem;
+      }
+      .top {
+        gap: 0.3rem;
+      }
+      button {
+        padding: 0.4rem 0.6rem;
+      }
+      nav {
+        gap: 0.7rem;
+      }
+      main,
+      .top {
+        padding-inline: 4%;
+      }
+    }
+  </style>
+  <header>
+    <div class="top spread">
+      <strong class="logo"
+        ><svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="#2163dc" />
+          <path
+            d="M7 23 15 8h2l8 15M11 18h10"
+            fill="none"
+            stroke="white"
+            stroke-width="3"
+            stroke-linejoin="round"
+          /></svg
+        >Anti-FOMO</strong
+      ><small id="kind"></small>
+      <div class="row">
+        <button id="reset"></button><button id="language"></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <small id="path"></small>
+    <div class="row spread">
+      <h1 id="project"></h1>
+      <span id="due" class="tag"></span>
+    </div>
+    <nav id="nav"></nav>
+    <div id="layout">
+      <section class="panel" id="items">
+        <div class="row spread pad line">
+          <h2 id="queue" tabindex="-1"></h2>
+          <div class="row">
+            <button id="filter"></button><button id="view"></button>
+          </div>
+        </div>
+        <div id="ledger"></div>
+      </section>
+      <div
+        id="divider"
+        role="separator"
+        aria-orientation="vertical"
+        aria-valuemin="36"
+        aria-valuemax="68"
+        tabindex="0"
+      ></div>
+      <section id="detail" class="panel" aria-labelledby="active"></section>
+    </div>
+    <div id="status" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div class="row spread">
+      <small id="limits"></small><button class="plain" id="simulate"></button>
+    </div>
+  </main>
+  <dialog id="merge" aria-labelledby="conflict">
+    <h2 id="conflict"></h2>
+    <form id="compare"></form>
+  </dialog>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id),
+      key = "af.review.sample/v2",
+      revision = "sample-v4.1";
+    let en = false,
+      section = 0,
+      selected = 0,
+      only = false,
+      list = matchMedia("(max-width:62rem)").matches,
+      width = 57,
+      graph = true,
+      conflict = null;
+    const t = (zh, english) => (en ? english : zh);
+    const el = (tag, text, cls) => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    };
+    const btn = (label, fn, cls) => {
+      const b = el("button", label, cls);
+      b.type = "button";
+      b.onclick = fn;
+      return b;
+    };
+    const rows = [
+      [
+        "接口响应时间",
+        "API response",
+        "售前",
+        "Presales",
+        "§ 3.2",
+        "核心接口 P95 响应不超过 300 ms，须提供第三方压测报告。",
+        "Core APIs must meet 300 ms P95. Attach a third-party load report.",
+        true,
+      ],
+      [
+        "故障恢复",
+        "Recovery time",
+        "交付",
+        "Delivery",
+        "§ 4.1",
+        "提交故障恢复演练记录和时间线。",
+        "Supply a recovery drill log and timeline.",
+        true,
+      ],
+      [
+        "服务支持",
+        "Service hours",
+        "服务",
+        "Service",
+        "§ 4.3",
+        "明确周末值班边界。",
+        "Confirm weekend support coverage.",
+        true,
+      ],
+      [
+        "培训计划",
+        "Training plan",
+        "交付",
+        "Delivery",
+        "§ 5.1",
+        "培训覆盖三个岗位，需留存签到。",
+        "Train three roles and retain attendance.",
+        false,
+      ],
+      [
+        "履约保证",
+        "Guarantee",
+        "商务",
+        "Sales",
+        "§ 5.4",
+        "开标前提交保函原件。",
+        "Provide the original guarantee before opening.",
+        false,
+      ],
+      [
+        "数据交接",
+        "Data transfer",
+        "交付",
+        "Delivery",
+        "§ 6.2",
+        "交接单必须附数据清理确认。",
+        "Include signed deletion confirmation.",
+        false,
+      ],
+    ];
+    const isValid = (i) => Number.isInteger(i) && i >= 0 && i < rows.length;
+    const drafts = rows.map(() => ({ note: "", next: "" })),
+      base = structuredClone(drafts),
+      remote = structuredClone(drafts);
+    let stored;
+    try {
+      stored = JSON.parse(sessionStorage.getItem(key));
+      if (
+        stored?.revision === revision &&
+        isValid(stored.selected) &&
+        [0, 1, 2, 3].includes(stored.section)
+      ) {
+        selected = stored.selected;
+        section = stored.section;
+        only = stored.only === true && rows[selected][7];
+        en = stored.en === true;
+        if (Number.isInteger(stored.width))
+          width = Math.min(68, Math.max(36, stored.width));
+      }
+    } catch {}
+    function save() {
+      try {
+        sessionStorage.setItem(
+          key,
+          JSON.stringify({ revision, selected, section, only, width, en }),
+        );
+      } catch {}
+    }
+    function speak(message) {
+      if ($("status").textContent !== message)
+        $("status").textContent = message;
+    }
+    function resize(n) {
+      width = Math.min(68, Math.max(36, Math.round(n)));
+      $("layout").style.setProperty("--size", width + "%");
+      $("divider").setAttribute("aria-valuenow", width);
+      $("divider").setAttribute("aria-valuetext", width + "%");
+      save();
+    }
+    $("divider").onkeydown = (e) => {
+      const n = {
+        ArrowLeft: width - 2,
+        ArrowRight: width + 2,
+        Home: 36,
+        End: 68,
+        Enter: 57,
+      }[e.key];
+      if (n != null) {
+        e.preventDefault();
+        resize(n);
+      }
+    };
+    $("divider").onpointerdown = (e) => {
+      if (e.button === 0) $("divider").setPointerCapture(e.pointerId);
+    };
+    $("divider").onpointermove = (e) => {
+      if ($("divider").hasPointerCapture(e.pointerId)) {
+        const r = $("layout").getBoundingClientRect();
+        resize((100 * (e.clientX - r.x)) / r.width);
+      }
+    };
+    $("reset").onclick = () => resize(57);
+    function label(i) {
+      return rows[i][+en];
+    }
+    function role(i) {
+      return rows[i][2 + Number(en)];
+    }
+    const state = (i) =>
+      rows[i][7] ? t("待补证", "Proof needed") : t("已复核", "Reviewed");
+    function focus(id) {
+      $(id)?.focus();
+    }
+    function ledger() {
+      const ids = rows.map((_, i) => i).filter((i) => !only || rows[i][7]);
+      $("queue").textContent = t("核查清单", "Checklist") + " · " + ids.length;
+      $("filter").textContent = t("只看待补", "Needs proof");
+      $("filter").setAttribute("aria-pressed", only);
+      $("filter").className = only ? "go" : "";
+      $("view").textContent = list
+        ? t("切到表格", "Table")
+        : t("切到列表", "List");
+      const root = $("ledger");
+      root.replaceChildren();
+      const open = (i) => {
+        selected = i;
+        section = 0;
+        render();
+        focus("active");
+      };
+      function link(i) {
+        let a = btn(label(i), () => open(i), "jump");
+        a.id = "r" + i;
+        if (i === selected) a.setAttribute("aria-current", "true");
+        return a;
+      }
+      if (list) {
+        for (const i of ids) {
+          const box = el("div", null, "pad line");
+          box.append(
+            link(i),
+            el("p", role(i) + " · " + rows[i][4] + " · " + state(i), "hint"),
+          );
+          root.append(box);
+        }
+        return;
+      }
+      const scroll = el("div", null, "scroll");
+      scroll.tabIndex = 0;
+      scroll.setAttribute("role", "region");
+      scroll.setAttribute("aria-labelledby", "queue");
+      const table = el("table");
+      let tr = table.createTHead().insertRow();
+      for (const txt of en
+        ? ["Requirement", "Owner", "Review", "Clause", "Revision"]
+        : ["核查项", "责任岗", "进度", "条款", "版本"]) {
+        const c = el("th", txt);
+        c.scope = "col";
+        tr.append(c);
+      }
+      const body = table.createTBody();
+      for (const i of ids) {
+        const r = body.insertRow();
+        if (i === selected) r.dataset.current = "true";
+        const th = el("th");
+        th.scope = "row";
+        th.append(link(i));
+        r.append(th);
+        r.append(
+          el("td", role(i)),
+          el("td", state(i), rows[i][7] ? "risk" : "ok"),
+          el("td", rows[i][4]),
+          el("td", "04.1"),
+        );
+      }
+      scroll.append(table);
+      root.append(scroll);
+    }
+    function extras(title, content) {
+      let d = el("details");
+      d.append(el("summary", title), el("p", content));
+      return d;
+    }
+    function present() {
+      let i = selected,
+        r = rows[i],
+        card = $("detail"),
+        wrap = el("div", null, "pad");
+      card.replaceChildren(wrap);
+      const h = el("h2", label(i));
+      h.id = "active";
+      h.tabIndex = -1;
+      const heading = el("div", null, "row spread");
+      heading.append(h, el("small", r[4] + " · " + role(i)));
+      wrap.append(heading);
+      wrap.append(el("p", r[5 + Number(en)], "quote"));
+      if (section === 0) {
+        for (const k of ["note", "next"]) {
+          const lab = el(
+            "label",
+            k === "note"
+              ? t("核查意见", "Review note")
+              : t("下一步", "Next step"),
+          );
+          const input = el("textarea");
+          input.rows = 2;
+          input.id = k;
+          input.value = drafts[i][k];
+          input.maxLength = 600;
+          input.oninput = () => {
+            drafts[i][k] = input.value;
+            speak("");
+          };
+          lab.append(input);
+          wrap.append(lab);
+        }
+        const actions = el("div", null, "row spread");
+        const back = btn(
+          t("回到清单", "Back to list"),
+          () => focus("r" + i),
+          "plain",
+        );
+        back.id = "return";
+        const commit = btn(
+          t("保存本页草稿", "Save draft in tab"),
+          submit,
+          "go",
+        );
+        commit.id = "save";
+        actions.append(back, commit);
+        wrap.append(actions);
+      } else if (section === 1) {
+        const nodes = [
+          [t("采购负责人", "Buyer"), t("确认要求", "Confirm scope")],
+          [t("技术评委", "Technical panel"), state(i)],
+          [role(i), t("补充意见", "Respond")],
+        ];
+        const network = el("div", null, "graph");
+        network.setAttribute("role", "list");
+        nodes.forEach((pair, k) => {
+          let node = el("div", null, "node");
+          node.tabIndex = 0;
+          node.setAttribute("role", "listitem");
+          node.append(el("strong", pair[0]), el("p", pair[1], "hint"));
+          if (k) {
+            const edge = el("span", "→", "edge");
+            edge.setAttribute("aria-hidden", "true");
+            network.append(edge);
+          }
+          network.append(node);
+        });
+        const change = btn("", () => {
+          graph = !graph;
+          show();
+        });
+        function show() {
+          network.classList.toggle("list", !graph);
+          change.textContent = graph
+            ? t("列表阅读", "Read as list")
+            : t("关系图", "Show graph");
+        }
+        show();
+        wrap.append(change, network);
+      } else if (section === 2) {
+        wrap.append(
+          el("h3", t("报价试算 · CNY", "Quote scenario · CNY")),
+          el(
+            "p",
+            t(
+              "拟增加 80 分。部分验收后还可申请 40 分，本次 41 分需复核。",
+              "Change +80 fen. Only 40 fen remain after acceptance. Review the request for 41 fen.",
+            ),
+            "quote",
+          ),
+          el(
+            "small",
+            t(
+              "独立合成报价，未开票。",
+              "Separate synthetic quote. No invoice created.",
+            ),
+          ),
+        );
+      } else {
+        wrap.append(
+          el("h3", r[4] + t(" 会签记录", " Review history")),
+          el(
+            "p",
+            "09:40 · " +
+              t(
+                "售前提交本条款的核查依据。",
+                "Presales submitted the supporting evidence.",
+              ),
+            "quote",
+          ),
+        );
+        card.append(
+          extras(
+            "10:15 · " +
+              t(
+                "交付与服务提出相同意见（2）",
+                "Delivery and service agree (2)",
+              ),
+            t(
+              "交付 10:15 · 需留存原件。服务 10:23 · 需留存原件。",
+              "Delivery 10:15 · Retain original. Service 10:23 · Retain original.",
+            ),
+          ),
+        );
+      }
+      if (section) {
+        const back = btn(
+          t("返回核查项", "Return to review"),
+          () => {
+            section = 0;
+            render();
+            focus("r" + selected);
+          },
+          "plain",
+        );
+        wrap.append(back);
+      }
+      card.append(
+        extras(
+          t("原文与版本", "Source and version"),
+          r[4] + " · 04.1 · " + r[5 + Number(en)],
+        ),
+      );
+    }
+    function submit() {
+      const i = selected,
+        merged = {},
+        conflicts = [];
+      for (const k of ["note", "next"]) {
+        const old = base[i][k],
+          local = drafts[i][k],
+          other = remote[i][k];
+        if (local !== old && other !== old && other !== local)
+          conflicts.push(k);
+        else merged[k] = local === old ? other : local;
+      }
+      if (!conflicts.length) {
+        finish(merged);
+        return;
+      }
+      conflict = { i, merged, conflicts, seen: structuredClone(remote[i]) };
+      const form = $("compare");
+      form.replaceChildren();
+      for (const k of conflicts) {
+        const fs = el("fieldset");
+        fs.append(
+          el(
+            "legend",
+            k === "note" ? t("意见", "Note") : t("下一步", "Next step"),
+          ),
+        );
+        for (const [v, name] of [
+          ["local", t("我的", "Mine")],
+          ["other", t("同事", "Colleague")],
+        ]) {
+          const lab = el("label");
+          const radio = el("input");
+          radio.type = "radio";
+          radio.name = k;
+          radio.value = v;
+          radio.required = true;
+          lab.append(
+            radio,
+            document.createTextNode(
+              " " +
+                name +
+                " · " +
+                ((v === "local" ? drafts : remote)[i][k] || "—"),
+            ),
+          );
+          fs.append(lab);
+        }
+        form.append(fs);
+      }
+      const confirm = el("button", t("确认合并", "Resolve"), "go");
+      form.append(
+        btn(t("取消", "Cancel"), () => $("merge").close()),
+        confirm,
+      );
+      $("merge").showModal();
+    }
+    function finish(result) {
+      const i = selected;
+      for (const set of [base, remote, drafts]) set[i] = { ...result };
+      present();
+      focus("save");
+      speak(
+        t("已保存在当前页面。刷新后清除。", "Saved on this page until reload."),
+      );
+    }
+    $("compare").onsubmit = (e) => {
+      e.preventDefault();
+      const c = conflict;
+      if (
+        c.i !== selected ||
+        JSON.stringify(c.seen) !== JSON.stringify(remote[selected])
+      ) {
+        $("merge").close();
+        focus("save");
+        speak(
+          t("内容又有变化，请重新比较。", "Changed again. Compare once more."),
+        );
+        return;
+      }
+      const values = new FormData(e.currentTarget);
+      for (const k of c.conflicts)
+        c.merged[k] = (values.get(k) === "local" ? drafts : remote)[selected][
+          k
+        ];
+      $("merge").close();
+      finish(c.merged);
+    };
+    $("filter").onclick = () => {
+      only = !only;
+      if (only && !rows[selected][7]) selected = 0;
+      ledger();
+      present();
+      save();
+      speak($("queue").textContent);
+    };
+    $("view").onclick = () => {
+      list = !list;
+      ledger();
+    };
+    $("simulate").onclick = () => {
+      const i = selected;
+      remote[i] = {
+        note: t("复核原件", "Verify original"),
+        next: t("补交签字页", "Attach signatures"),
+      };
+      speak(
+        t(
+          "已模拟同事修改，请保存草稿进行比较。",
+          "Simulated edit. Save to compare.",
+        ),
+      );
+      focus("save");
+    };
+    $("language").onclick = () => {
+      en = !en;
+      render();
+    };
+    function render() {
+      document.documentElement.lang = en ? "en" : "zh-CN";
+      $("kind").textContent = t(
+        "项目复核台 · 合成演练",
+        "Project review · Practice",
+      );
+      $("language").textContent = en ? "简体中文" : "English";
+      $("reset").textContent = t("重置分栏", "Reset layout");
+      $("path").textContent = t(
+        "华东区　/　解决方案一组　/　标包 02",
+        "East region　/　Solutions　/　Lot 02",
+      );
+      $("project").textContent = t(
+        "园区数据平台 · 标书复核",
+        "Data platform · Bid review",
+      );
+      $("due").textContent = t("3 项待补证", "3 need proof");
+      $("limits").textContent = t(
+        "合成演练，只保留本标签页的布局和筛选。请勿录入客户信息。",
+        "Practice only. Only layout and filters persist in this tab. Use fictional details.",
+      );
+      $("conflict").textContent = t(
+        "同一字段发生冲突",
+        "Choose a value for each field",
+      );
+      $("divider").setAttribute(
+        "aria-label",
+        t("调整清单宽度", "Resize checklist"),
+      );
+      $("simulate").textContent = t("模拟同事修改", "Simulate concurrent edit");
+      const nav = $("nav");
+      nav.replaceChildren();
+      nav.setAttribute("aria-label", t("项目视图", "Views"));
+      (en
+        ? ["Source", "People", "Quote", "Approvals"]
+        : ["标书核查", "客户关系", "报价差额", "会签意见"]
+      ).forEach((name, index) => {
+        const b = btn(name, () => {
+          section = index;
+          render();
+          focus("active");
+        });
+        if (section === index) b.setAttribute("aria-current", "page");
+        nav.append(b);
+      });
+      speak("");
+      resize(width);
+      ledger();
+      present();
+    }
+    render();
+  </script>
+</html>
