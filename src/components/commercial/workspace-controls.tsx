@@ -43,11 +43,13 @@ export function WorkflowStrip({
   children,
   chooser,
   active,
+  projectTitle,
   en,
 }: {
   children: ReactNode;
   chooser?: ReactNode;
   active: string;
+  projectTitle?: string;
   en: boolean;
 }) {
   const nav = useRef<HTMLElement>(null);
@@ -95,6 +97,11 @@ export function WorkflowStrip({
   }, [en, active]);
   return (
     <div ref={strip} className="r23-strip" data-pinned={pinned || undefined}>
+      {pinned && projectTitle && (
+        <span className="desk-context" title={projectTitle}>
+          {projectTitle}
+        </span>
+      )}
       <div className="r24-scroll">
         <nav
           ref={nav}

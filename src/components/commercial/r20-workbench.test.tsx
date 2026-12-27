@@ -6,8 +6,12 @@ import {
   cleanup,
 } from "@testing-library/react";
 import { it, expect, vi, afterEach } from "vitest";
-import { CompactWorkQueue, businessTime } from "./compact-work-queue";
-import { workbenchMatch, Launcher } from "./r20-launcher";
+import {
+  CompactWorkQueue,
+  businessTime,
+  queueInitial,
+} from "./compact-work-queue";
+import { workbenchMatch, Launcher, rankedDestinations } from "./r20-launcher";
 import type { Opportunity } from "@/lib/api/commercial-business";
 
 function item(id: string, title: string, deadline: string | null): Opportunity {
@@ -141,4 +145,70 @@ it("moves from search to the queue and back without opening a record on focus", 
   fireEvent.keyDown(rows.at(-1)!, { key: "Escape" });
   expect(input).toHaveFocus();
   expect(open).not.toHaveBeenCalled();
+});
+
+it("prioritises visible names over a synonym, preserving order within a rank", () => {
+  const entries = [
+    { key: "business", label: "商机档案", group: "工作台", icon: "business" },
+    { key: "p", label: "学校项目", group: "线索", icon: "business" },
+    { key: "a", label: "项目 02", group: "线索", icon: "business" },
+    { key: "b", label: "项目 01", group: "线索", icon: "business" },
+    { key: "c", label: "项目", group: "线索", icon: "business" },
+  ] as const;
+  expect(rankedDestinations([...entries], " 项目 ").map((i) => i.key)).toEqual([
+    "c",
+    "a",
+    "b",
+    "p",
+    "business",
+  ]);
+  expect(
+    rankedDestinations([...entries], "项目　０１").map((i) => i.key),
+  ).toEqual(["b"]);
+  expect(rankedDestinations([...entries], "权限管理")).toHaveLength(0);
+});
+
+it("recovers a restricted search scope without clearing the query or opening a result", () => {
+  const go = vi.fn();
+  const { container } = render(
+    <Launcher
+      project
+      go={go}
+      entries={[
+        {
+          key: "dealroom",
+          label: "客户推进",
+          group: "当前项目",
+          icon: "network",
+        },
+        { key: "open/1", label: "园区调度", group: "线索", icon: "business" },
+      ]}
+    />,
+  );
+  const dialog = container.querySelector("dialog")!;
+  dialog.showModal = () => {
+    dialog.open = true;
+  };
+  fireEvent.click(screen.getByRole("button", { name: "快速前往" }));
+  fireEvent.click(screen.getByRole("button", { name: "工作流程" }));
+  const query = screen.getByRole("combobox");
+  fireEvent.change(query, { target: { value: "园区" } });
+  expect(screen.queryByRole("option")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /查看全部结果/ }));
+  expect(query).toHaveValue("园区");
+  expect(query).toHaveFocus();
+  expect(screen.getByRole("option")).toHaveTextContent("园区调度");
+  expect(go).not.toHaveBeenCalled();
+});
+it("shows the actionable and evidence groups from the API and uses the person's name", () => {
+  queue();
+  expect(screen.getByText("初次访谈").closest("tr")).toHaveTextContent(
+    "待补证",
+  );
+  expect(screen.getByText("分包核对").closest("tr")).toHaveTextContent(
+    "可行动",
+  );
+  expect(queueInitial(" 陈晗 · 售前", false)).toBe("陈");
+  expect(queueInitial("mia · delivery", false)).toBe("M");
+  expect(queueInitial(undefined, true)).toBe("我");
 });

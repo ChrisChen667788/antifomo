@@ -608,3 +608,88 @@ it("clears visible lots at the server grant deadline even with a skewed device c
   );
   expect(screen.queryByText("Training")).toBeNull();
 });
+
+it("keeps the active line visible in a long dossier and respects ownership, drafts and keyboard focus", async () => {
+  const book = longBook();
+  book.parts[1].readable = false;
+  book.rows[598].owner = props.userId;
+  await openVolume(book);
+  const pending = screen.getByRole("button", {
+    name: "Next pending line · 300",
+  });
+  fireEvent.click(pending);
+  const heading = screen.getByRole("heading", { name: /Original page 301 / });
+  await waitFor(() => expect(heading).toHaveFocus());
+  const list = screen.getByRole("group", { name: /Filtered lines/ });
+  const selected = () => list.querySelector("button[aria-pressed=true]")!;
+  expect(selected()).toHaveTextContent("Term 301");
+  fireEvent.keyDown(selected(), { key: "End" });
+  await waitFor(() => expect(selected()).toHaveFocus());
+  expect(selected()).toHaveTextContent("Term 600");
+  fireEvent.keyDown(selected(), { key: "ArrowUp" });
+  await waitFor(() => expect(selected()).toHaveFocus());
+  expect(selected()).toHaveTextContent("Term 599");
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  try {
+    fireEvent.change(screen.getByLabelText("New internal response"), {
+      target: { value: "Unsent" },
+    });
+    fireEvent.keyDown(selected(), { key: "Home" });
+    expect(selected()).toHaveTextContent("Term 599");
+    expect(screen.getByDisplayValue("Unsent")).toBeVisible();
+    expect(confirm).toHaveBeenCalledTimes(1);
+  } finally {
+    confirm.mockRestore();
+  }
+  expect(send).toHaveBeenCalledTimes(1);
+});
+
+it("keeps the physical page aligned to the selected line and clears a failed attachment search locally", async () => {
+  const doc = {
+    id: "attachment",
+    volume: "v",
+    name: "sample.pdf",
+    version: "v1",
+    digest: "abc",
+    warnings: [],
+    pages: [1, 2].map((physical) => ({
+      physical,
+      status: "image",
+      rotation: 0,
+    })),
+    rows: [1, 2].map((page) => ({
+      ref: "r" + page,
+      page,
+      text: "Clause " + page,
+      effective: "Clause " + page,
+      location: "Page " + page,
+      mode: "text",
+      usable: true,
+      chain: [],
+      candidates: [],
+    })),
+  };
+  send.mockResolvedValueOnce(desk).mockResolvedValueOnce({
+    basis: desk.basis,
+    revision: 3,
+    renderer: true,
+    documents: [doc],
+  });
+  render(<VolumeReader {...props} />);
+  fireEvent.click(screen.getByRole("button", { name: "Volumes and evidence" }));
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Inspect attachments" }),
+  );
+  fireEvent.click(screen.getByText("Load lot attachments"));
+  expect(await screen.findByLabelText("Physical page")).toHaveValue(1);
+  fireEvent.click(screen.getByText("Next line"));
+  expect(screen.getByLabelText("Physical page")).toHaveValue(2);
+  const search = screen.getByLabelText("Location or keyword");
+  fireEvent.change(search, { target: { value: "  CLAUSE 2 " } });
+  expect(screen.getByLabelText("Physical page")).toHaveValue(2);
+  fireEvent.change(search, { target: { value: "unmatched" } });
+  fireEvent.click(screen.getByText("Clear inspection filters"));
+  expect(search).toHaveFocus();
+  expect(screen.getByLabelText("Physical page")).toHaveValue(2);
+  expect(send).toHaveBeenCalledTimes(2);
+});

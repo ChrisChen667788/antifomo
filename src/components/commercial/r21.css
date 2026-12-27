@@ -6,7 +6,7 @@
   padding: 5px 10px;
   font-size: 14px;
   border: 1px solid light-dark(#d5dce9, #4b5263);
-  border-radius: 6px;
+  border-radius: var(--work-control-radius, 6px);
   cursor: pointer;
 }
 .af-entry[lang="en"] h1 {
@@ -135,7 +135,7 @@
 .r21-root :where(article) {
   background: var(--work-page);
   border: 1px solid var(--work-border);
-  border-radius: 10px;
+  border-radius: var(--work-panel-radius, 10px);
   padding: clamp(14px, 2.2vw, 26px);
 }
 .r21-root :where(details) {
@@ -157,7 +157,7 @@
 .r21-root :where(pre) {
   padding: 16px;
   background: var(--work-inset);
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
   font: inherit;
   line-height: 1.85;
   white-space: pre-wrap;
@@ -334,7 +334,7 @@
   padding: clamp(16px, 3vw, 36px);
   background: var(--work-page);
   border: 1px solid var(--work-border);
-  border-radius: 10px;
+  border-radius: var(--work-panel-radius, 10px);
 }
 @media (max-width: 800px) {
   .r21-root .r21-body {

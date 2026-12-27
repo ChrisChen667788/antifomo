@@ -41,7 +41,7 @@
 }
 .box {
   padding: 12px 15px;
-  border-radius: 6px;
+  border-radius: var(--work-control-radius, 6px);
   border: 1px solid var(--work-border);
 }
 @container (max-width:670px) {
@@ -67,7 +67,7 @@
 .appointment {
   padding: 14px 16px;
   border: 1px solid var(--work-border);
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
   background: var(--work-surface);
   display: grid;
   gap: 8px;

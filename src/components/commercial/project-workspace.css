@@ -115,7 +115,7 @@ button.cu-text-action:hover {
   overflow: auto;
   padding: 15px;
   border: 1px solid var(--work-border);
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
   background: var(--work-surface);
   box-shadow: 0 8px 24px var(--work-shadow);
 }
@@ -140,7 +140,7 @@ button.cu-project-tool {
   text-align: left;
   font-size: 13px;
   color: var(--work-body);
-  border-radius: 5px;
+  border-radius: var(--work-label-radius, 5px);
 }
 button.cu-project-tool:hover {
   background: var(--work-inset);
@@ -167,7 +167,7 @@ button.cu-project-tool[aria-current="page"] {
   min-width: 0;
   padding: 15px 17px;
   border: 1px solid var(--work-border);
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
   background: var(--work-surface);
   overflow-wrap: anywhere;
 }
@@ -263,7 +263,7 @@ button.cu-project-tool[aria-current="page"] {
   display: inline-block;
   padding: 2px 6px;
   border: 1px solid var(--work-border);
-  border-radius: 4px;
+  border-radius: var(--work-label-radius, 4px);
   background: var(--work-inset);
   color: var(--work-body);
   font-size: 12px;

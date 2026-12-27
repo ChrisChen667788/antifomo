@@ -1,7 +1,8 @@
 "use client";
 
 import { isApiRequestError } from "@/lib/api/client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AppIcon } from "@/components/ui/app-icon";
 import {
   addDecisionSource,
   buildDecisionSemanticIndex,
@@ -95,6 +96,7 @@ export function DecisionStudioWorkspace() {
   const [readiness, setReadiness] = useState<DecisionReadiness | null>(null);
   const [releaseProgram, setReleaseProgram] = useState<DecisionReleaseProgram | null>(null);
   const [activationPreview, setActivationPreview] = useState<DecisionActivationPreview | null>(null);
+  const notebookField = useRef<HTMLInputElement>(null);
   const [working, setWorking] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -367,20 +369,24 @@ export function DecisionStudioWorkspace() {
           <div className="flex items-center gap-2">
             {readiness ? <StatusPill status={readiness.overall_status} label={`${readiness.readiness_score}/100`} /> : null}
             <button className="af-btn af-btn-secondary px-3 py-1.5 text-xs" onClick={() => void refreshOverview()} disabled={Boolean(working)}>
-              刷新
+              <AppIcon name="refresh" width={16} /> 刷新
             </button>
           </div>
         </div>
         {working ? <p role="status" className="mt-2 text-xs text-[var(--af-info)]">{working}...</p> : null}
         {notice ? <p role="status" className="mt-2 text-xs text-[var(--af-success)]">{notice}</p> : null}
-        {error ? <p role="alert" className="mt-2 break-words text-xs text-[var(--af-danger)]">{error}</p> : null}
+        {error ? (
+          <p role="alert" className="mt-3 flex items-start gap-2 rounded-md bg-[var(--classic-danger)] px-3 py-2 text-sm text-[var(--af-danger)]">
+            <AppIcon name="warning" width={16} className="mt-0.5 shrink-0" /> {error}
+          </p>
+        ) : null}
       </section>
 
       <div className="grid min-w-0 gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
         <aside className="af-glass self-start rounded-lg p-3 lg:sticky lg:top-24">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-semibold text-[var(--af-text-primary)]">Notebook</h2>
-            <span className="text-xs text-[var(--af-text-tertiary)]">{overview?.notebooks.length ?? 0}</span>
+            <span className="text-xs text-[var(--af-text-tertiary)]">{overview?.notebooks.length ?? "—"}</span>
           </div>
           <div className="max-h-72 space-y-1.5 overflow-y-auto pr-1">
             {overview?.notebooks.map((notebook) => (
@@ -401,14 +407,14 @@ export function DecisionStudioWorkspace() {
                 </span>
               </button>
             ))}
-            {!overview?.notebooks.length ? (
+            {overview && !overview.notebooks.length ? (
               <p className="rounded-md border border-dashed border-[var(--af-border-subtle)] px-3 py-5 text-center text-xs text-[var(--af-text-tertiary)]">
                 暂无 Notebook
               </p>
             ) : null}
           </div>
           <div className="mt-3 space-y-2 border-t border-[var(--af-border-subtle)] pt-3">
-            <input className="af-input py-2 text-sm" aria-label="新 Notebook 名称" value={notebookName} onChange={(event) => setNotebookName(event.target.value)} placeholder="新 Notebook 名称"
+            <input ref={notebookField} className="af-input py-2 text-sm" aria-label="新 Notebook 名称" value={notebookName} onChange={(event) => setNotebookName(event.target.value)} placeholder="新 Notebook 名称"
               onKeyDown={(event) => {
                 if (event.key === "Enter" && !event.nativeEvent.isComposing && !working && notebookName.trim()) {
                   event.preventDefault();
@@ -417,7 +423,7 @@ export function DecisionStudioWorkspace() {
               }}
             />
             <button className="af-btn af-btn-primary w-full py-2 text-sm" onClick={() => void handleCreateNotebook()} disabled={Boolean(working) || !notebookName.trim()}>
-              创建 Notebook
+              <AppIcon name="plus" width={16} /> 创建 Notebook
             </button>
           </div>
           <div className="mt-3 space-y-2 border-t border-[var(--af-border-subtle)] pt-3">
@@ -482,8 +488,19 @@ export function DecisionStudioWorkspace() {
           </div>
 
           {!detail && tab !== "readiness" && tab !== "program" ? (
-            <section className="af-glass rounded-lg px-5 py-14 text-center text-sm text-[var(--af-text-tertiary)]">
-              创建或选择一个 Notebook
+            <section className="af-glass flex flex-col items-center gap-3 rounded-lg px-5 py-14 text-center text-sm text-[var(--af-text-secondary)]">
+              <AppIcon name="knowledge" width={30} className="text-[var(--af-accent)]" />
+              <h2 className="text-base font-semibold text-[var(--af-text-primary)]">
+                {selectedNotebookId ? (error ? "Notebook 加载失败" : "正在读取 Notebook") : "创建或选择一个 Notebook"}
+              </h2>
+              <p>{selectedNotebookId
+                ? error ? "未能读取笔记，请刷新后重新选择。" : "正在整理来源和文档。"
+                : "每个项目独立保存资料、证据和文档。可新建笔记本，也可从已有知识和研报导入。"}</p>
+              {!selectedNotebookId && (
+                <button type="button" className="af-btn af-btn-secondary" onClick={() => notebookField.current?.focus()}>
+                  输入笔记本名称 <AppIcon name="arrow" width={16} />
+                </button>
+              )}
             </section>
           ) : null}
 

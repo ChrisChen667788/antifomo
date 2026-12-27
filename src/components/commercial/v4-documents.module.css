@@ -3,7 +3,7 @@
   overflow: auto;
   background: var(--work-page);
   border: 1px solid var(--work-border);
-  border-radius: 0.5rem;
+  border-radius: var(--work-item-radius);
 }
 .sheet {
   position: relative;
@@ -16,7 +16,44 @@
 }
 .marker {
   position: absolute;
-  outline: 2px solid #1657ca;
-  background: rgb(87 158 255 / 0.24);
+  outline: 2px solid var(--work-accent);
+  background: color-mix(in srgb, var(--work-accent) 20%, transparent);
   pointer-events: none;
+}
+.picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--work-border);
+  border-radius: var(--work-item-radius);
+}
+.picker [role="status"] {
+  color: var(--work-muted);
+  align-self: center;
+  margin-inline-end: auto;
+}
+.page {
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--work-control-radius);
+}
+.page[data-pending] {
+  color: var(--work-warning);
+}
+.page[aria-current] {
+  background: var(--work-selected);
+  box-shadow: inset 3px 0 var(--work-accent);
+  font-weight: 600;
+}
+.viewport:focus-visible {
+  outline: 2px solid var(--work-focus);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .page[aria-current] {
+    outline: 1px solid Highlight;
+  }
+  .marker {
+    outline-color: Highlight;
+  }
 }

@@ -28,7 +28,7 @@
 .box {
   background: var(--work-page);
   border: 1px solid var(--work-border);
-  border-radius: 10px;
+  border-radius: var(--work-panel-radius, 10px);
   overflow: hidden;
 
   display: grid;
@@ -54,7 +54,7 @@
 .tip {
   background: var(--work-selected);
   color: var(--work-text);
-  border-radius: 7px;
+  border-radius: var(--work-control-radius, 7px);
   padding: 12px;
   line-height: 1.7;
 }
@@ -162,7 +162,7 @@
   line-height: 19px;
   background: color-mix(in srgb, var(--work-muted) 10%, transparent);
   color: var(--work-muted);
-  border-radius: 5px;
+  border-radius: var(--work-label-radius, 5px);
   font-size: 12px;
 }
 .filters [aria-pressed="true"] .badge {
@@ -190,7 +190,7 @@
 .empty {
   background: var(--work-page);
   border: 1px solid var(--work-border);
-  border-radius: 10px;
+  border-radius: var(--work-panel-radius, 10px);
 }
 .body {
   overflow: clip;
@@ -261,7 +261,7 @@
 }
 .reasons span {
   padding: 2px 6px;
-  border-radius: 4px;
+  border-radius: var(--work-label-radius, 4px);
   color: var(--work-accent);
   background: var(--work-selected);
 }
@@ -527,7 +527,7 @@
   color: var(--risk-color);
   background-color: var(--risk-bg);
   border-inline-start: 3px solid currentColor;
-  border-radius: 5px;
+  border-radius: var(--work-label-radius, 5px);
   padding: 8px 12px;
 }
 .queue .reasons span[data-selected="true"] {

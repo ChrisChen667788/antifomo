@@ -7,7 +7,7 @@
   margin: 10px 0;
   padding: 12px 14px;
   border: 1px solid var(--work-border, #dee0e3);
-  border-radius: 7px;
+  border-radius: var(--work-control-radius, 7px);
   background: var(--work-surface, #fff);
   overflow-wrap: anywhere;
 }
@@ -45,7 +45,7 @@
   text-align: left;
   font-weight: 500;
   border: 1px solid var(--work-border, #dee0e3);
-  border-radius: 6px;
+  border-radius: var(--work-control-radius, 6px);
 }
 .followup button:hover,
 .proof button[aria-pressed="true"] {

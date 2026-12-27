@@ -105,7 +105,7 @@
 .status strong[data-gate] {
   font-size: 0.8125rem;
   padding: 2px 6px;
-  border-radius: 4px;
+  border-radius: var(--work-label-radius, 4px);
 }
 .status strong[data-gate="insufficient"] {
   background: var(--work-warning-bg);

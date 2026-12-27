@@ -125,6 +125,8 @@ function Session({ oid, board, token, lang, dirty, invalidate }: Props) {
   const [preview, setPreview] = useState<Preview>();
   const [confirmed, setConfirmed] = useState(false);
   const [filter, select] = useState<Filter>("all");
+  const [lot, pickLot] = useState("");
+  const scope = useId();
   const [phase, setPhase] = useState<
     "idle" | "loading" | "saving" | "saved" | "error"
   >("idle");
@@ -140,6 +142,7 @@ function Session({ oid, board, token, lang, dirty, invalidate }: Props) {
     setPreview(undefined);
     setConfirmed(false);
     select("all");
+    pickLot("");
     setPhase("idle");
   }
   useEffect(() => {
@@ -160,6 +163,10 @@ function Session({ oid, board, token, lang, dirty, invalidate }: Props) {
     if (plan && (!confirmed || dirty || plan.mapped >= plan.eligible)) return;
     const controller = new AbortController();
     current.current = controller;
+    // The submission and retry buttons unmount while checking the plan.
+    // Return focus to a stable element inside this disclosure.
+    if (plan || phase === "error")
+      root.current.querySelector("summary")?.focus();
     setPreview(undefined);
     setConfirmed(false);
     setPhase(plan ? "saving" : "loading");
@@ -183,7 +190,12 @@ function Session({ oid, board, token, lang, dirty, invalidate }: Props) {
       if (!valid(result, board))
         throw new CommercialApiError(409, { code: "reference_changed" });
       setPreview(result);
-      select("all");
+      if (!plan) {
+        select("all");
+        pickLot("");
+      } else if (!result.entries.some((entry) => entry.lot === lot)) {
+        pickLot("");
+      }
       setPhase(plan ? "saved" : "idle");
     } catch (err) {
       if (!live()) return;
@@ -199,9 +211,14 @@ function Session({ oid, board, token, lang, dirty, invalidate }: Props) {
     }
   }
   const left = preview ? preview.eligible - preview.mapped : 0;
+  const lots = Array.from(
+    new Set(preview?.entries.map((entry) => entry.lot).filter(Boolean)),
+  );
   const rows =
     preview?.entries.filter(
-      (entry) => filter === "all" || state(entry) === filter,
+      (entry) =>
+        (!lot || entry.lot === lot) &&
+        (filter === "all" || state(entry) === filter),
     ) ?? [];
   return (
     <details
@@ -267,19 +284,46 @@ function Session({ oid, board, token, lang, dirty, invalidate }: Props) {
                     role="group"
                     aria-label={t("筛选引用状态", "Filter reference status")}
                   >
+                    {lots.length > 1 && (
+                      <label className={styles.lot}>
+                        {t("标包", "Lot")}
+                        <select
+                          value={lot}
+                          onChange={(e) => {
+                            pickLot(e.target.value);
+                            setConfirmed(false);
+                          }}
+                        >
+                          <option value="">{t("全部标包", "All lots")}</option>
+                          {lots.map((value) => (
+                            <option key={value} value={value}>
+                              {value}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
                     {(Object.keys(filters) as Filter[]).map((key) => (
                       <button
                         type="button"
                         key={key}
                         aria-pressed={key === filter}
-                        onClick={() => select(key)}
+                        onClick={() => {
+                          if (filter !== key) setConfirmed(false);
+                          select(key);
+                        }}
                       >
                         {filters[key][i]}
                       </button>
                     ))}
+                    <span role="status" className={styles.count}>
+                      {t("显示 ", "Showing ")}
+                      {rows.length} / {preview.entries.length}
+                    </span>
                   </div>
                   {!!rows.length ? (
                     <ul
+                      key={JSON.stringify([filter, lot])}
                       className={styles.entries}
                       aria-label={t("投标引用清单", "Bid references")}
                       tabIndex={0}
@@ -318,9 +362,25 @@ function Session({ oid, board, token, lang, dirty, invalidate }: Props) {
               )}
               {!!left && (
                 <div className={styles.actions}>
+                  <p
+                    id={scope}
+                    className={styles.scope}
+                    data-filtered={!!lot || filter !== "all"}
+                  >
+                    {dirty
+                      ? t(
+                          "请先保存当前编辑，再进行测试映射。",
+                          "Save the current edits before mapping.",
+                        )
+                      : t(
+                          "写入范围为全部标包的可新增条目，不受筛选影响。每次最多 80 条，跳过已映射和待核项。",
+                          "Writes cover all eligible lots regardless of filters. Each batch adds up to 80 mappings and skips mapped or unresolved entries.",
+                        )}
+                  </p>
                   <label>
                     <input
                       type="checkbox"
+                      aria-describedby={scope}
                       checked={confirmed}
                       disabled={dirty}
                       onChange={(e) => setConfirmed(e.currentTarget.checked)}
@@ -332,7 +392,7 @@ function Session({ oid, board, token, lang, dirty, invalidate }: Props) {
                   </label>
                   <button
                     type="button"
-                    aria-describedby={note}
+                    aria-describedby={note + " " + scope}
                     disabled={!confirmed || dirty}
                     onClick={() => void load(preview)}
                   >
@@ -340,17 +400,6 @@ function Session({ oid, board, token, lang, dirty, invalidate }: Props) {
                     {Math.min(80, left)}
                     {t(" 条", "")}
                   </button>
-                  <p>
-                    {dirty
-                      ? t(
-                          "请先保存当前编辑，再进行测试映射。",
-                          "Save the current edits before mapping.",
-                        )
-                      : t(
-                          "每次最多新增 80 条，覆盖所有可新增条目，不受上方筛选影响。可重复执行，待核项会跳过。",
-                          "Each batch adds up to 80 eligible mappings across all filters. Reruns skip mapped and unresolved entries.",
-                        )}
-                  </p>
                 </div>
               )}
               {!left && preview.blocked > 0 && (

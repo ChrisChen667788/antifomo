@@ -157,7 +157,7 @@
 @container (max-width:540px) {
   .board button,
   .board .pick label {
-    min-height: 42px;
+    min-height: 44px;
   }
   .board .form {
     padding: 10px;
@@ -176,4 +176,100 @@
   outline: 2px solid var(--work-accent);
   outline-offset: 3px;
   border-radius: var(--work-control-radius);
+}
+@media (pointer: coarse), (max-width: 600px) {
+  .board
+    :is(
+      input:not([type="checkbox"]),
+      select,
+      button,
+      .pick label,
+      .boolean,
+      summary
+    ) {
+    min-height: 44px;
+  }
+}
+.connections {
+  min-inline-size: 0;
+  background: var(--work-inset);
+  border-radius: var(--work-item-radius);
+  padding-inline: 0.75rem;
+}
+.connections > summary {
+  padding-block: 0.625rem;
+  min-block-size: 44px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--work-text);
+}
+.connections > summary span {
+  color: var(--work-warning);
+}
+.board .nav button[aria-pressed="true"] {
+  background: var(--work-page);
+  box-shadow: var(--work-raised);
+}
+.board .list[data-people] > li {
+  padding-block: 14px;
+  gap: 8px;
+}
+.board .list[data-people] > li:focus {
+  background: var(--work-hover);
+}
+.board .identity,
+.board .direct,
+.board .list .route li,
+.board .route {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.identity svg,
+.board .list .route svg {
+  color: var(--work-muted);
+}
+.board .direct {
+  color: var(--work-success);
+  font-size: 13px;
+}
+.board .route {
+  flex-wrap: wrap;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 13px;
+}
+.board .list .route li {
+  border: 0;
+  max-width: 100%;
+  padding: 0;
+}
+.board .route button,
+.board .backLink {
+  color: var(--work-accent);
+  background: var(--work-hover);
+  border: 1px solid transparent;
+  padding-inline: 9px;
+  text-align: start;
+  justify-self: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.board .route button:is(:hover, :focus-visible),
+.board .backLink:is(:hover, :focus-visible) {
+  border-color: currentColor;
+}
+.board .route span {
+  color: var(--work-body);
+  padding: 4px 0;
+}
+.board .route li:last-child span {
+  font-weight: 600;
+}
+@media (pointer: coarse), (max-width: 600px) {
+  .board .route button,
+  .board .backLink {
+    min-height: var(--work-touch);
+  }
 }

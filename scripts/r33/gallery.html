@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Anti-FOMO · 工作台设计复核</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --ink: light-dark(#161d2e, #eff3ff);
+        --mute: light-dark(#58677f, #a8b5cb);
+        --line: light-dark(#dfe5ef, #353f4c);
+        --page: light-dark(white, #1b1e25);
+        --paper: light-dark(#f4f6fa, #111419);
+        --mark: light-dark(#e5eeff, #203858);
+        --blue: light-dark(#174fc1, #a6c5ff);
+        font:
+          15px/1.55 system-ui,
+          "PingFang SC",
+          sans-serif;
+        color: var(--ink);
+        background: var(--paper);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+        min-width: 0;
+      }
+      button,
+      select {
+        cursor: pointer;
+        border: 1px solid var(--line);
+        padding: 6px 11px;
+        background: var(--page);
+        border-radius: 8px;
+        min-height: 36px;
+        font-size: 14px;
+      }
+      button:hover:not(:disabled) {
+        background: var(--mark);
+        color: var(--blue);
+      }
+      button[aria-pressed="true"] {
+        background: var(--mark);
+        color: var(--blue);
+        font-weight: 600;
+      }
+      button:disabled {
+        color: var(--mute);
+        opacity: 0.6;
+        cursor: default;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 2px;
+      }
+      input[type="checkbox"] {
+        accent-color: var(--blue);
+        vertical-align: middle;
+        width: 16px;
+        height: 16px;
+      }
+      header,
+      nav,
+      .actions,
+      footer,
+      .identity {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      header {
+        justify-content: space-between;
+        margin-bottom: 22px;
+      }
+      .identity {
+        font-size: 19px;
+        letter-spacing: -0.6px;
+        font-weight: 700;
+      }
+      .identity span {
+        font-size: 13px;
+        color: var(--mute);
+        letter-spacing: 0;
+        font-weight: 500;
+        border-left: 1px solid var(--line);
+        padding-left: 12px;
+        margin-left: 4px;
+      }
+      main {
+        padding: 24px clamp(16px, 3.2vw, 56px) 28px;
+        max-width: 1850px;
+        margin: auto;
+      }
+      nav {
+        padding: 10px 0 17px;
+        border-bottom: 1px solid var(--line);
+        gap: 6px;
+      }
+      nav button {
+        background: transparent;
+        border-color: transparent;
+        height: 36px;
+      }
+      h1 {
+        font-size: clamp(20px, 2.2vw, 29px);
+        letter-spacing: -0.025em;
+        line-height: 1.3;
+        margin: 0 0 5px;
+      }
+      p {
+        color: var(--mute);
+        margin: 0;
+        font-size: 14px;
+      }
+      .panel {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin: 20px 0 16px;
+      }
+      .actions {
+        gap: 5px;
+      }
+      #stage {
+        display: grid;
+        justify-items: center;
+        align-items: start;
+        gap: 16px;
+        max-width: 100%;
+        overflow: auto;
+        scrollbar-width: thin;
+        padding: 4px;
+      }
+      figure {
+        width: 100%;
+        margin: 0;
+        max-width: var(--w);
+        min-width: 0;
+      }
+      figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        box-shadow:
+          0 0 0 1px var(--line),
+          0 2px 5px #1421430b;
+        border-radius: 10px;
+      }
+      figcaption {
+        font-size: 13px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 0 8px;
+        color: var(--mute);
+      }
+      a {
+        color: var(--blue);
+        text-underline-offset: 3px;
+      }
+      #stage[data-count="2"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      #stage.zoom {
+        justify-items: start;
+        grid-template-columns: max-content;
+      }
+      #stage.zoom figure {
+        width: var(--w);
+      }
+      #stage.zoom[data-count="2"] {
+        grid-template-columns: max-content max-content;
+      }
+      small,
+      footer {
+        font-size: 13px;
+        color: var(--mute);
+      }
+      #count {
+        font-variant-numeric: tabular-nums;
+        min-width: 52px;
+        text-align: center;
+      }
+      footer {
+        margin-top: 22px;
+        padding-top: 14px;
+        border-top: 1px solid var(--line);
+        justify-content: space-between;
+      }
+      select {
+        max-width: 100%;
+      }
+      @media (max-width: 760px) {
+        #stage[data-count="2"]:not(.zoom) {
+          grid-template-columns: 1fr;
+        }
+        select,
+        button,
+        nav button {
+          min-height: 44px;
+        }
+        nav {
+          flex-wrap: nowrap;
+          overflow: auto;
+          scrollbar-width: thin;
+        }
+        nav button {
+          min-width: max-content;
+        }
+        footer label {
+          display: flex;
+          align-items: center;
+          min-height: 44px;
+        }
+        header {
+          margin-bottom: 6px;
+        }
+        .actions {
+          width: 100%;
+        }
+        header .actions select {
+          flex: 1;
+        }
+        main {
+          padding: 16px;
+        }
+        .identity span {
+          margin-left: 0;
+        }
+        .panel {
+          margin: 16px 0 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="identity">
+          <img src="mark.svg" width="28" height="28" alt="" />Anti-FOMO<span
+            >界面复核　/　R33</span
+          >
+        </div>
+        <div class="actions">
+          <select id="jump" aria-label="选择画面"></select
+          ><button id="prev" aria-label="上一张">←</button
+          ><small id="count"></small
+          ><button id="next" aria-label="下一张">→</button>
+        </div>
+      </header>
+      <nav id="themes" aria-label="按场景查看"></nav>
+      <div class="panel">
+        <div aria-live="polite">
+          <h1 id="title"></h1>
+          <p id="caption"></p>
+        </div>
+        <div class="actions">
+          <button data-v="0">改前</button><button data-v="1">改后</button
+          ><button data-v="2">并排对照</button
+          ><button id="zoom" aria-pressed="false">原始尺寸</button>
+        </div>
+      </div>
+      <section id="stage" aria-label="浏览器实拍"></section>
+      <footer>
+        <span>本机隔离环境 · 合成项目与账号 · 仅供界面复核</span
+        ><label
+          ><input id="shortcuts" type="checkbox" checked /> 启用快捷键　← →
+          切图　B 改前　A 改后　D 对照</label
+        >
+      </footer>
+    </main>
+    <script>
+      const data = DATASET;
+      const el = (id) => document.getElementById(id),
+        nav = el("themes"),
+        stage = el("stage"),
+        jump = el("jump"),
+        buttons = [...document.querySelectorAll("[data-v]")];
+      let items = [],
+        i = 0,
+        mode = 1;
+      function render() {
+        const s = items[i];
+        jump.value = i;
+        el("count").textContent = i + 1 + " / " + items.length;
+        el("title").textContent = s.title;
+        el("caption").textContent = s.desc;
+        if (!s.before) mode = 1;
+        buttons.forEach((b, k) => {
+          b.disabled = !s.before && k !== 1;
+          b.setAttribute("aria-pressed", String(k === mode));
+        });
+        const indices = mode === 2 ? [0, 1] : [mode];
+        stage.replaceChildren();
+        stage.dataset.count = indices.length;
+        stage.scrollLeft = 0;
+        for (const k of indices) {
+          const src = k ? s.after : s.before;
+          const f = document.createElement("figure"),
+            img = document.createElement("img"),
+            cap = document.createElement("figcaption"),
+            a = document.createElement("a");
+          const name = k ? "改后 · R33" : "改前 · 基准";
+          cap.textContent = name;
+          a.href = src;
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.textContent = "查看原图 ↗";
+          cap.append(a);
+          img.alt = s.title + " " + name;
+          img.onload = () => {
+            f.style.setProperty("--w", img.naturalWidth + "px");
+            cap.firstChild.textContent =
+              name + "　" + img.naturalWidth + " × " + img.naturalHeight;
+          };
+          img.src = src;
+          f.append(cap, img);
+          stage.append(f);
+        }
+      }
+      function choose(g) {
+        for (const b of nav.children)
+          b.setAttribute("aria-pressed", String(b.textContent === g));
+        items = data.filter((s) => s.g === g);
+        i = 0;
+        jump.replaceChildren(...items.map((s, j) => new Option(s.title, j)));
+        render();
+      }
+      for (const g of new Set(data.map((s) => s.g))) {
+        const b = document.createElement("button");
+        b.textContent = g;
+        b.onclick = () => choose(g);
+        nav.append(b);
+      }
+      const turn = (d) => {
+        i = (i + d + items.length) % items.length;
+        render();
+      };
+      el("next").onclick = () => turn(1);
+      el("prev").onclick = () => turn(-1);
+      jump.onchange = () => {
+        i = +jump.value;
+        render();
+      };
+      buttons.forEach(
+        (b, k) =>
+          (b.onclick = () => {
+            mode = k;
+            render();
+          }),
+      );
+      el("zoom").onclick = () => {
+        el("zoom").setAttribute(
+          "aria-pressed",
+          String(stage.classList.toggle("zoom")),
+        );
+        stage.scrollLeft = 0;
+      };
+      document.addEventListener("keydown", (e) => {
+        if (
+          !el("shortcuts").checked ||
+          e.isComposing ||
+          e.metaKey ||
+          e.altKey ||
+          e.ctrlKey ||
+          e.shiftKey ||
+          e.target === jump
+        )
+          return;
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          e.preventDefault();
+          turn(e.key === "ArrowLeft" ? -1 : 1);
+        } else if ("abd".includes(e.key) && e.key.length === 1)
+          buttons["bad".indexOf(e.key)].click();
+      });
+      choose(data[0].g);
+    </script>
+  </body>
+</html>

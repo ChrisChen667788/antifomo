@@ -1,0 +1,159 @@
+{
+  "scope": "R33 synthetic browser tests only. Counts overlap.",
+  "audit": {
+    "states": 102,
+    "axeTags": [
+      "wcag2a",
+      "wcag2aa",
+      "wcag21aa"
+    ],
+    "reportedViolations": 0,
+    "pageErrors": 0,
+    "localScrollStates": 13,
+    "reachableElements": {
+      "chromium": 17,
+      "webkit": 26
+    }
+  },
+  "touch": {
+    "sampled": 52,
+    "controls": 48,
+    "associatedLabels": 4,
+    "undersized": 0
+  },
+  "devices": {
+    "states": 60,
+    "textScale2x": 24,
+    "coarse": 36,
+    "forced": 6
+  },
+  "icons": {
+    "chromium": {
+      "count": 62,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        24
+      ],
+      "rendered": 372,
+      "minimumClearance": 0.75
+    },
+    "webkit": {
+      "count": 62,
+      "sizes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        24
+      ],
+      "rendered": 372,
+      "minimumClearance": 0.75
+    }
+  },
+  "sourceTokenContrast": [
+    {
+      "foreground": "text",
+      "background": "page",
+      "minimum": 4.5,
+      "light": 16.81,
+      "dark": 15.14
+    },
+    {
+      "foreground": "muted",
+      "background": "page",
+      "minimum": 4.5,
+      "light": 5.91,
+      "dark": 8.49
+    },
+    {
+      "foreground": "muted",
+      "background": "selected",
+      "minimum": 4.5,
+      "light": 5.08,
+      "dark": 6.05
+    },
+    {
+      "foreground": "accent",
+      "background": "page",
+      "minimum": 4.5,
+      "light": 6.5,
+      "dark": 8.97
+    },
+    {
+      "foreground": "accent",
+      "background": "selected",
+      "minimum": 4.5,
+      "light": 5.58,
+      "dark": 6.39
+    },
+    {
+      "foreground": "on-accent",
+      "background": "accent-fill",
+      "minimum": 4.5,
+      "light": 5.83,
+      "dark": 9.17
+    },
+    {
+      "foreground": "on-accent",
+      "background": "accent",
+      "minimum": 4.5,
+      "light": 6.5,
+      "dark": 9.19
+    },
+    {
+      "foreground": "success",
+      "background": "success-bg",
+      "minimum": 4.5,
+      "light": 6.45,
+      "dark": 7.97
+    },
+    {
+      "foreground": "warning",
+      "background": "warning-bg",
+      "minimum": 4.5,
+      "light": 6.48,
+      "dark": 9.24
+    },
+    {
+      "foreground": "danger",
+      "background": "danger-bg",
+      "minimum": 4.5,
+      "light": 5.96,
+      "dark": 7.89
+    },
+    {
+      "foreground": "teal",
+      "background": "teal-bg",
+      "minimum": 4.5,
+      "light": 5.77,
+      "dark": 8.5
+    },
+    {
+      "foreground": "focus",
+      "background": "page",
+      "minimum": 3,
+      "light": 5.29,
+      "dark": 9.67
+    },
+    {
+      "foreground": "border-strong",
+      "background": "page",
+      "minimum": 3,
+      "light": 3.15,
+      "dark": 5.14
+    }
+  ],
+  "interaction": {
+    "continuity": 4,
+    "roleViews": 12,
+    "filter": 12,
+    "customerAndReview": 12,
+    "tender": 4,
+    "tenderTextScale2x": 4
+  }
+}

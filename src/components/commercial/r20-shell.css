@@ -95,7 +95,7 @@
   border: 1px solid var(--work-border-strong);
   width: 100%;
   height: 46px;
-  border-radius: 9px;
+  border-radius: var(--work-item-radius, 9px);
   color: var(--work-text);
   background: var(--work-surface);
   padding: 0 14px;
@@ -119,7 +119,7 @@
   position: absolute;
   top: 1px;
   right: 2px;
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
   width: 44px;
   height: 44px;
   display: grid;
@@ -140,7 +140,7 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  border-radius: 9px;
+  border-radius: var(--work-item-radius, 9px);
   margin-top: 28px;
 }
 .af-fields .af-entry-note {
@@ -174,7 +174,7 @@
 }
 .commercial-shell[data-workbench] .cu-space {
   padding: 8px 10px;
-  border-radius: 9px;
+  border-radius: var(--work-item-radius, 9px);
   background: var(--work-surface);
   border: 1px solid var(--work-border);
   margin-bottom: 24px;
@@ -205,7 +205,7 @@
   margin: 2px 0;
   color: var(--work-body);
   font-size: 14px;
-  border-radius: 7px;
+  border-radius: var(--work-control-radius, 7px);
 }
 .commercial-shell[data-workbench] .cu-nav-button svg {
   color: var(--work-muted);
@@ -225,7 +225,7 @@
   padding-top: 13px;
   font-size: 13px;
 }
-.cu-admin-toggle[aria-expanded="true"] svg {
+.cu-admin-toggle[aria-expanded="true"] [data-glyph="chevron"] {
   transform: rotate(90deg);
 }
 .cu-user-actions button {
@@ -279,13 +279,13 @@
   border: 1px solid var(--work-border);
   color: var(--work-muted);
   font-size: 13px;
-  border-radius: 7px;
+  border-radius: var(--work-control-radius, 7px);
 }
 .af-launch kbd,
 .af-switch header button {
   padding: 1px 5px;
-  border-radius: 4px;
-  font: 11px/1.6 inherit;
+  border-radius: var(--work-label-radius, 4px);
+  line-height: 1.6;
   font-family: inherit;
   font-size: 11px;
   color: var(--work-muted);
@@ -302,7 +302,7 @@
 .af-switch {
   margin: clamp(40px, 13vh, 170px) auto 0;
   width: min(540px, 94vw);
-  border-radius: 16px;
+  border-radius: var(--work-dialog-radius, 16px);
   border: 1px solid var(--work-border);
   color: var(--work-text);
   background: var(--work-surface);
@@ -349,7 +349,7 @@
   min-height: 44px;
   padding: 6px 12px;
   cursor: pointer;
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
 }
 .af-switch [role="option"]:hover {
   background: var(--work-inset);
@@ -484,4 +484,23 @@
   .af-switch [role="listbox"] {
     max-height: calc(96dvh - 72px);
   }
+}
+
+.af-switch .af-no-match {
+  color: var(--work-muted);
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 14px 16px 28px;
+}
+.af-switch .af-no-match p { padding: 0; font-size: 14px; }
+.af-switch .af-no-match button {
+  background: var(--work-selected);
+  color: var(--work-accent);
+  border: 1px solid transparent;
+  border-radius: var(--work-control-radius);
+  padding-inline: 14px;
+  min-height: var(--work-touch);
+  font-size: 14px;
 }

@@ -1,5 +1,5 @@
 "use client";
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
 import type {
   Assignee,
   Opportunity,
@@ -23,6 +23,17 @@ import "./compact-work.css";
 import { CommercialIcon } from "./icons";
 import { workbenchMatch } from "./r20-launcher";
 import "./r20-queue.css";
+
+// Display names may end with a role (e.g. “陈晗 · 售前”).
+// The avatar must identify the person, not the last letter of their role.
+export function queueInitial(name: string | undefined, mine: boolean) {
+  const person = name?.split("·", 1)[0].trim();
+  return person
+    ? Array.from(person)[0].toLocaleUpperCase()
+    : mine
+      ? "我"
+      : "员";
+}
 
 type Group = QueueFilters["view"];
 const pageSize = 25;
@@ -113,6 +124,7 @@ export function CompactWorkQueue(props: Props) {
   );
   const [page, setPage] = useReturnState("work-queue-page", 1);
   const [search, setSearch] = useReturnState("queue-phrase", "");
+  const searchId = useId();
   const searchBox = useRef<HTMLInputElement>(null);
   const table = useRef<HTMLTableElement>(null);
   const [manualRefresh, setManualRefresh] = useState<
@@ -186,6 +198,10 @@ export function CompactWorkQueue(props: Props) {
   }
   const ongoing = useMemo(
     () => (today ? [...today.actionable, ...today.evidence_needed] : []),
+    [today],
+  );
+  const waiting = useMemo(
+    () => new Set(today?.evidence_needed.map((item) => item.id)),
     [today],
   );
   const [openedAt] = useState(() => Date.now());
@@ -319,41 +335,44 @@ export function CompactWorkQueue(props: Props) {
       </nav>
       <div className="af-queue-strip">
         <div className="af-queue-search">
-          <CommercialIcon name="search" size={19} />
-          <input
-            type="search"
-            ref={searchBox}
-            aria-label="搜索队列"
-            placeholder="搜客户、商机或事项"
-            autoComplete="off"
-            value={search}
-            onChange={(e) => find(e.target.value)}
-            onKeyDown={(e) => {
-              if (
-                e.nativeEvent.isComposing ||
-                e.altKey ||
-                e.metaKey ||
-                e.ctrlKey ||
-                e.shiftKey
-              )
-                return;
-              if (e.key === "ArrowDown" && visibleRows.length) {
-                e.preventDefault();
-                table.current
-                  ?.querySelector<HTMLButtonElement>(".cu-record-link")
-                  ?.focus();
-              }
-              if (e.key === "Escape" && search) {
-                e.preventDefault();
-                e.stopPropagation();
-                find("", true);
-              }
-              if (e.key === "Enter" && rows.length === 1) {
-                e.preventDefault();
-                onOpen(rows[0].id);
-              }
-            }}
-          />
+          <label htmlFor={searchId} className="af-search-target">
+            <CommercialIcon name="search" size={19} />
+            <input
+              type="search"
+              ref={searchBox}
+              id={searchId}
+              aria-label="搜索队列"
+              placeholder="搜客户、商机或事项"
+              autoComplete="off"
+              value={search}
+              onChange={(e) => find(e.target.value)}
+              onKeyDown={(e) => {
+                if (
+                  e.nativeEvent.isComposing ||
+                  e.altKey ||
+                  e.metaKey ||
+                  e.ctrlKey ||
+                  e.shiftKey
+                )
+                  return;
+                if (e.key === "ArrowDown" && visibleRows.length) {
+                  e.preventDefault();
+                  table.current
+                    ?.querySelector<HTMLButtonElement>(".cu-record-link")
+                    ?.focus();
+                }
+                if (e.key === "Escape" && search) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  find("", true);
+                }
+                if (e.key === "Enter" && rows.length === 1) {
+                  e.preventDefault();
+                  onOpen(rows[0].id);
+                }
+              }}
+            />
+          </label>
           {search && (
             <button
               type="button"
@@ -372,6 +391,7 @@ export function CompactWorkQueue(props: Props) {
                 updateFilters({ owner: owner === userId ? "all" : "mine" })
               }
             >
+              <CommercialIcon name="people" size={16} />
               我负责
               <span>
                 {matching.filter((i) => i.owner_id === userId).length}
@@ -386,6 +406,7 @@ export function CompactWorkQueue(props: Props) {
                   updateFilters({ due: due === "today" ? "all" : "today" })
                 }
               >
+                <CommercialIcon name="calendar" size={16} />
                 今天跟进
                 <span>
                   {
@@ -400,6 +421,7 @@ export function CompactWorkQueue(props: Props) {
                   updateFilters({ due: due === "past" ? "all" : "past" })
                 }
               >
+                <CommercialIcon name="clock" size={16} />
                 已过期
                 <span>
                   {
@@ -602,6 +624,23 @@ export function CompactWorkQueue(props: Props) {
               !target.matches(".cu-record-link")
             )
               return;
+            const reason = target
+              .closest("tr")
+              ?.querySelector<HTMLButtonElement>("button[data-reason]");
+            // Inspect a reason in place. Never dispatch a navigation or submit
+            // an editor from a keyboard shortcut.
+            const isOpen = reason?.getAttribute("aria-expanded") === "true";
+            if (
+              reason &&
+              (e.key === "ArrowRight" ||
+                e.key === "ArrowLeft" ||
+                (e.key === "Escape" && isOpen))
+            ) {
+              e.preventDefault();
+              e.stopPropagation();
+              if ((e.key === "ArrowRight") !== isOpen) reason.click();
+              return;
+            }
             if (e.key === "Escape") {
               e.preventDefault();
               e.stopPropagation();
@@ -653,9 +692,13 @@ export function CompactWorkQueue(props: Props) {
                   <th scope="row">
                     <button
                       className="cu-record-link"
-                      aria-keyshortcuts={
-                        pages > 1 ? "PageDown PageUp" : undefined
-                      }
+                      aria-keyshortcuts={[
+                        "ArrowUp ArrowDown Home End",
+                        item.followup_priority && "ArrowRight ArrowLeft",
+                        pages > 1 && "PageDown PageUp",
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
                       data-return-focus={"open-" + item.id}
                       onClick={() => onOpen(item.id)}
                     >
@@ -682,6 +725,14 @@ export function CompactWorkQueue(props: Props) {
                       undefined
                     }
                   >
+                    {group === "all" && (
+                      <span
+                        className="af-action-state"
+                        data-waiting={waiting.has(item.id)}
+                      >
+                        {waiting.has(item.id) ? "待补证" : "可行动"}
+                      </span>
+                    )}
                     {item.followup_priority?.qualification_gap ||
                       item.next_action ||
                       "待商定"}
@@ -693,8 +744,10 @@ export function CompactWorkQueue(props: Props) {
                       aria-hidden="true"
                       data-mine={item.owner_id === userId}
                     >
-                      {ownerNames.get(item.owner_id)?.slice(-1) ||
-                        (item.owner_id === userId ? "我" : "员")}
+                      {queueInitial(
+                        ownerNames.get(item.owner_id),
+                        item.owner_id === userId,
+                      )}
                     </span>
                     {ownerNames.get(item.owner_id) ||
                       (item.owner_id === userId ? "本人" : "空间成员")}
@@ -730,6 +783,12 @@ export function CompactWorkQueue(props: Props) {
                     {item.followup_priority ? (
                       <button
                         className="cu-text-action"
+                        data-reason=""
+                        title={
+                          opened === item.id
+                            ? "收起依据（标题上按 ←）"
+                            : "展开依据（标题上按 →）"
+                        }
                         data-return-focus={"reason-" + item.id}
                         aria-expanded={opened === item.id}
                         aria-label={"跟进依据：" + item.title}
@@ -739,6 +798,7 @@ export function CompactWorkQueue(props: Props) {
                         }}
                       >
                         跟进依据
+                        <CommercialIcon name="chevron" size={14} />
                       </button>
                     ) : (
                       <button

@@ -9,6 +9,21 @@ import { AppIcon } from "@/components/ui/app-icon";
 import { classicLabels } from "./classic-labels";
 import css from "./classic.module.css";
 
+// Page names are short. Also accept the terms people use for their task.
+const keywords: Record<string, string> = {
+  "/": "首页 信息流 feed",
+  "/commercial": "销售 售前 交付 服务 招投标 标书 项目 工作台 bids delivery sales",
+  "/inbox": "解决方案 智囊 inbox",
+  "/research": "情报 研报 监控 商机 research",
+  "/competitive": "竞品 对标 competitor",
+  "/studio": "决策 证据 文档 笔记本 notebook",
+  "/knowledge": "知识库 账户 客户 机会 accounts customers",
+  "/saved": "稍后读 收藏 bookmarks",
+  "/focus": "专注 计时 timer",
+  "/session-summary": "总结 复盘",
+  "/settings": "设置 外观 主题 语言 theme language",
+};
+
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/" || pathname.startsWith("/items/");
   return pathname === href || pathname.startsWith(href + "/");
@@ -55,6 +70,16 @@ function ClassicNav({ pathname }: { pathname: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
+  const terms = query.normalize("NFKC").trim().toLowerCase().split(/\s+/);
+  const filtered = groups.map(({ title, items }) => ({
+    title,
+    items: items.filter(([href, label]) => {
+      const text = [label, href, title, keywords[href], href === "/" ? labels.feed : ""]
+        .join(" ").normalize("NFKC").toLowerCase();
+      return terms.every((term) => text.includes(term));
+    }),
+  }));
+  const firstMatch = filtered.find((group) => group.items.length)?.items[0]?.[0];
 
   function open() {
     if (!dialog.current || dialog.current.open) return;
@@ -104,14 +129,8 @@ function ClassicNav({ pathname }: { pathname: string }) {
     }
   }
 
-  function links(filter?: string) {
-    const needle = filter?.trim().toLowerCase();
-    const items = groups.map(({ title, items }) => {
-      const match = items.filter(
-        ([href, label]) =>
-          !needle ||
-          [label, href, title, href === "/" ? labels.feed : ""].join(" ").toLowerCase().includes(needle),
-      );
+  function links(inDialog = false) {
+    const items = (inDialog ? filtered : groups).map(({ title, items: match }) => {
       if (!match.length) return null;
       return (
         <div className={css.group} key={title}>
@@ -123,10 +142,12 @@ function ClassicNav({ pathname }: { pathname: string }) {
               prefetch={false}
               className={css.link}
               aria-current={isActive(pathname, href) ? "page" : undefined}
-              onClick={filter === undefined ? undefined : () => dialog.current?.close()}
+              data-enter={inDialog && href === firstMatch ? "" : undefined}
+              onClick={inDialog ? () => dialog.current?.close() : undefined}
             >
-              <AppIcon name={icon} aria-hidden="true" />
-              {label}
+              <AppIcon name={icon} width={18} />
+              <span>{label}</span>
+              {inDialog && <AppIcon className={css.enter} name="return" width={16} />}
             </Link>
           ))}
         </div>
@@ -158,7 +179,7 @@ function ClassicNav({ pathname }: { pathname: string }) {
         onClick={open}
       >
         <span className={css.findDesktop}>
-          <AppIcon name="search" aria-hidden="true" />
+          <AppIcon name="search" width={18} />
           {labels.search}
         </span>
         <span className={css.findMobile}>
@@ -180,7 +201,7 @@ function ClassicNav({ pathname }: { pathname: string }) {
         }}
       >
         <div className={css.query}>
-          <AppIcon name="search" aria-hidden="true" />
+          <AppIcon name="search" width={18} />
           <input
             type="search"
             autoComplete="off"
@@ -195,7 +216,7 @@ function ClassicNav({ pathname }: { pathname: string }) {
           </button>
         </div>
         <nav key={query} aria-label={labels.nav}>
-          {links(query)}
+          {links(true)}
         </nav>
         <div className={css.shortcuts}>
           <span><kbd>↑ ↓</kbd> {labels.move}</span>

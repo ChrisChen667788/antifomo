@@ -66,7 +66,7 @@
 .guides.guides.guides:global(.r21-guides) {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-radius: 9px;
+  border-radius: var(--work-item-radius, 9px);
   border: 1px solid var(--work-border);
   background: var(--work-surface);
   gap: 0;

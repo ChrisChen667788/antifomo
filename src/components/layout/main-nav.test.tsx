@@ -66,6 +66,30 @@ describe("Classic navigation", () => {
     expect(within(dialog).getAllByRole("link")).toHaveLength(12);
   });
 
+  it("matches task words across languages and previews the Enter destination", () => {
+    render(<MainNav />);
+    fireEvent.keyDown(document, { key: "k", ctrlKey: true });
+    const panel = within(screen.getByRole("dialog"));
+    const input = panel.getByRole("searchbox");
+    for (const [query, href] of [
+      ["决策　ＮＯＴＥＢＯＯＫ", "/studio"],
+      ["  客户   账户  ", "/knowledge"],
+      ["交付 sales", "/commercial"],
+      ["主题", "/settings"],
+    ]) {
+      fireEvent.change(input, { target: { value: query } });
+      const result = panel.getByRole("link");
+      expect(result).toHaveAttribute("href", href);
+      expect(result).toHaveAttribute("data-enter");
+    }
+    fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+    expect(screen.getByRole("dialog")).toHaveAttribute("open");
+    fireEvent.change(input, { target: { value: "xxx yyy" } });
+    expect(panel.queryByRole("link")).toBeNull();
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(screen.getByRole("dialog")).toHaveAttribute("open");
+  });
+
   it("leaves editor shortcuts alone and provides a meaningful target for the skip link", () => {
     render(
       <>

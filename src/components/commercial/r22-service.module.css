@@ -42,7 +42,7 @@
 .facts {
   padding: 12px 14px;
   border: 1px solid var(--work-border);
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
   gap: 12px 18px;
   grid-template-columns:
     minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.3fr)
@@ -55,7 +55,7 @@
 .box,
 .form {
   padding: 14px 16px;
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
   background: var(--work-inset);
 }
 .box p:not(:empty) {
@@ -104,7 +104,7 @@
   margin-inline-end: auto;
 }
 .panel .badge {
-  border-radius: 5px;
+  border-radius: var(--work-label-radius, 5px);
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
@@ -178,7 +178,7 @@
 .panel :is([role="status"], [role="alert"]) {
   background: var(--work-inset);
   padding: 8px 12px;
-  border-radius: 6px;
+  border-radius: var(--work-control-radius, 6px);
 }
 @container (max-width: 820px) {
   .panel .facts {
@@ -278,7 +278,7 @@
 }
 .panel .facts {
   font-variant-numeric: tabular-nums;
-  border-radius: 9px;
+  border-radius: var(--work-item-radius, 9px);
   background: var(--work-inset);
   border-color: transparent;
 }
@@ -293,7 +293,7 @@
   }
 }
 .panel .badge {
-  border-radius: 4px;
+  border-radius: var(--work-label-radius, 4px);
 }
 .panel [data-receipt="risk"] strong {
   color: var(--work-warning);

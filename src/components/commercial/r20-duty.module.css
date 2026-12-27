@@ -1,6 +1,6 @@
 .inbox {
   border: 1px solid var(--work-border);
-  border-radius: 10px;
+  border-radius: var(--work-panel-radius, 10px);
   overflow: hidden;
   color: var(--work-text, inherit);
   background: var(--work-surface, transparent);

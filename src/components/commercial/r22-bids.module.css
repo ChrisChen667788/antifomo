@@ -34,7 +34,7 @@
   border: 1px solid var(--work-border);
   padding: 0 12px;
   background: var(--work-page);
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
 }
 .panel .fields > .source[open] {
   padding-bottom: 10px;
@@ -369,7 +369,7 @@
     display: none;
   }
   .rowHeader[data-filtered="false"] + .rows {
-    border-radius: 8px;
+    border-radius: var(--work-item-radius, 8px);
   }
   .reader .detail h3 {
     scroll-margin-block-start: 140px;
@@ -472,7 +472,7 @@
   gap: 5px;
   padding: 10px 12px;
   background: var(--work-inset);
-  border-radius: 7px;
+  border-radius: var(--work-control-radius, 7px);
   font-size: 13px;
   line-height: 1.65;
   min-inline-size: 0;
@@ -526,7 +526,7 @@
   gap: 6px 20px;
   padding: 0 12px 8px;
   border: 1px solid var(--work-border);
-  border-radius: 7px;
+  border-radius: var(--work-control-radius, 7px);
 }
 .panel .modes legend {
   padding-inline: 4px;
@@ -585,7 +585,7 @@
   font-size: 13px;
   padding: 12px;
   background: var(--work-inset);
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
   gap: 6px;
   line-height: 1.6;
 }
@@ -606,7 +606,7 @@
   max-height: min(48vh, 360px);
   overflow-y: auto;
   border: 1px solid var(--work-border);
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
 }
 .docPreview li {
   display: grid;
@@ -649,7 +649,7 @@
   align-items: center;
   gap: 6px;
   min-height: 48px;
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
   border: 1px dashed var(--work-border-strong);
   color: var(--work-accent);
   background: var(--work-page);
@@ -677,7 +677,7 @@
 }
 .panel .documents .attached > li {
   border: 1px solid var(--work-border);
-  border-radius: 7px;
+  border-radius: var(--work-control-radius, 7px);
   padding-inline: 10px 6px;
   font-size: 13px;
 }
@@ -844,7 +844,6 @@
 .reader .detail {
   padding: 16px 18px;
   gap: 10px;
-  container: requirement / inline-size;
 }
 .panel .owner,
 .panel .handoff h3 {
@@ -929,6 +928,12 @@
   }
 }
 @container (min-width:651px) {
+  /* Narrow screens swap the list and the reader with display:none.
+     Nested size containment there can collapse the focused clause after
+     text scaling. Only the wide, two-pane form needs a second breakpoint. */
+  .panel .reader .detail {
+    container: requirement / inline-size;
+  }
   .panel .heading > div {
     display: flex;
     align-items: baseline;

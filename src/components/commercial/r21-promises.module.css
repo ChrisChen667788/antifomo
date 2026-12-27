@@ -107,7 +107,7 @@
 .panel .facts {
   padding: 14px;
   background: var(--work-inset);
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
   font-variant-numeric: tabular-nums;
 }
 .panel summary:hover {
@@ -264,7 +264,7 @@
 }
 .ticket {
   background: var(--work-inset);
-  border-radius: 6px;
+  border-radius: var(--work-control-radius, 6px);
   padding: 12px 14px;
   display: grid;
   gap: 6px;
@@ -377,7 +377,7 @@
   gap: 8px;
   padding: 9px 12px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--work-control-radius, 6px);
   background: var(--work-warning-bg);
   color: var(--work-warning);
   font-size: 13px;
@@ -444,7 +444,7 @@
   font-size: 13px;
   color: var(--work-accent);
   padding: 6px 10px;
-  border-radius: 6px;
+  border-radius: var(--work-control-radius, 6px);
 }
 .panel .noteJump {
   justify-self: start;

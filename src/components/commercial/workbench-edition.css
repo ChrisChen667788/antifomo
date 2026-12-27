@@ -9,7 +9,7 @@
   box-shadow: inset 2px 0 var(--work-accent);
 }
 [data-workbench] .cu-space {
-  border-radius: 6px;
+  border-radius: var(--work-control-radius, 6px);
   border-color: var(--work-border);
   background: var(--work-surface);
 }
@@ -51,7 +51,7 @@
   }
 }
 [data-workbench] .cu-button {
-  border-radius: 6px;
+  border-radius: var(--work-control-radius, 6px);
 }
 [data-workbench="2.36.2"] .cu-space {
   padding: 5px 8px;

@@ -70,7 +70,7 @@ export function ResearchCenterSidebarControls({
             </div>
             {dailyBriefLoading ? (
               <p className="mt-4 text-sm text-[var(--af-text-tertiary)]">{t("common.loading", "加载中")}</p>
-            ) : dailyBrief ? (
+            ) : dailyBrief && (dailyBrief.generated_at || dailyBrief.brief_date || dailyBrief.headline || dailyBrief.summary || dailyBrief.top_items?.length || dailyBrief.watchlist_changes?.length) ? (
               <div className="mt-4 space-y-3">
                 <div className="rounded-[22px] border border-[var(--af-border-subtle)] bg-[var(--af-surface-elevated)] p-4">
                   <p className="text-sm font-semibold text-[var(--af-text-primary)]">
@@ -117,7 +117,7 @@ export function ResearchCenterSidebarControls({
                 ) : null}
               </div>
             ) : (
-              <p className="mt-4 text-sm text-[var(--af-text-tertiary)]">当前还没有今日摘要，可先刷新一次。</p>
+              <p className="mt-4 text-sm text-[var(--af-text-tertiary)]">暂未读取到今日摘要，请刷新后再判断是否有新线索。</p>
             )}
             {dailyBriefError ? <p className="mt-3 text-sm text-[var(--af-danger)]">{dailyBriefError}</p> : null}
           </section>

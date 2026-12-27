@@ -18,9 +18,9 @@
   min-height: 37px;
   background: var(--work-surface);
   border: 1px solid var(--work-border);
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
   color: var(--work-muted);
-  padding-inline: 10px 5px;
+  padding-inline: 0;
   margin-right: 6px;
 }
 .af-queue-search:focus-within {
@@ -55,7 +55,7 @@
   color: var(--work-body);
   font-size: 13px;
   font-weight: 500;
-  border-radius: 7px;
+  border-radius: var(--work-control-radius, 7px);
   padding: 4px 10px;
   background: var(--work-inset);
 }
@@ -91,7 +91,7 @@
   border-radius: 0;
   border: 0;
   border-bottom: 2px solid transparent;
-  min-height: 42px;
+  min-height: var(--work-touch, 44px);
   background: transparent;
   padding: 4px 1px 10px;
   font-size: 14px;
@@ -109,7 +109,7 @@
 .cu-desk-views button span {
   padding: 1px 6px;
   background: var(--work-inset);
-  border-radius: 5px;
+  border-radius: var(--work-label-radius, 5px);
 }
 .cu-desk-views button[aria-pressed="true"] span {
   background: var(--work-selected);
@@ -126,7 +126,7 @@
   border: 1px solid transparent;
   padding: 2px 4px;
   font-weight: 520;
-  border-radius: 6px;
+  border-radius: var(--work-control-radius, 6px);
   cursor: pointer;
   color: var(--work-body);
 }
@@ -163,7 +163,7 @@
   font-weight: 520;
   background: var(--work-selected);
   color: var(--work-accent);
-  border-radius: 5px;
+  border-radius: var(--work-label-radius, 5px);
 }
 .cu-desk .af-stage:is([data-stage="won"], [data-stage="qualified"]) {
   background: var(--work-success-bg);
@@ -327,7 +327,7 @@
     align-items: center;
     padding: 0 7px;
     color: var(--work-body);
-    border-radius: 7px;
+    border-radius: var(--work-control-radius, 7px);
     background: var(--work-inset);
   }
   .cu-desk .af-filter[aria-expanded="true"] {
@@ -412,5 +412,137 @@
   }
   .cu-desk .af-queue-search input::placeholder {
     font-size: 13px;
+  }
+}
+
+/* The label owns the magnifier and all space up to the separate clear control. */
+.af-queue-search .af-search-target {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline-start: 11px;
+  flex: 1;
+  min-width: 0;
+  cursor: text;
+}
+.af-queue-search .af-search-target input {
+  min-height: 36px;
+  color: var(--work-text);
+}
+.cu-desk .af-queue-search:focus-within {
+  border-color: var(--work-accent);
+  color: var(--work-accent);
+  box-shadow: 0 0 0 3px var(--work-selected);
+}
+.cu-desk .af-shortcuts button {
+  gap: 6px;
+  border: 1px solid transparent;
+}
+.cu-desk .af-shortcuts button[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--work-accent) 30%, transparent);
+}
+.cu-desk .af-shortcuts button svg {
+  color: var(--work-muted);
+}
+.cu-desk .af-shortcuts button[aria-pressed="true"] svg {
+  color: inherit;
+}
+.cu-desk .cu-ledger .af-action-state {
+  display: inline-flex;
+  align-items: center;
+  color: var(--work-success);
+  font-size: 12px;
+  font-weight: 550;
+  gap: 5px;
+  margin-inline-end: 8px;
+  white-space: nowrap;
+}
+.cu-ledger .af-action-state::before {
+  content: "";
+  border-radius: 50%;
+  background: currentColor;
+  width: 6px;
+  height: 6px;
+}
+.cu-desk .cu-ledger .af-action-state[data-waiting="true"] {
+  color: var(--work-warning);
+}
+.cu-desk .cu-ledger tbody :is(td, th) {
+  border-block-end-color: var(--work-line);
+}
+.cu-desk .cu-ledger button[data-reason] {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding-inline: 2px;
+}
+.cu-desk .cu-ledger [data-reason] svg {
+  transform: rotate(90deg);
+}
+.cu-desk .cu-ledger [data-reason][aria-expanded="true"] svg {
+  transform: rotate(-90deg);
+}
+.cu-desk .cu-ledger tr:focus-within:not([data-selected]) {
+  background: var(--work-hover);
+}
+@media (min-width: 761px) {
+  .cu-desk .cu-ledger thead th {
+    color: var(--work-body);
+  }
+  .cu-desk .cu-ledger th:first-child {
+    width: 23%;
+  }
+  .cu-desk .cu-ledger th:nth-child(2) {
+    width: 9%;
+  }
+  .cu-desk .cu-ledger th:nth-child(3) {
+    width: 28%;
+  }
+  .cu-desk .cu-ledger th:last-child {
+    width: 11%;
+  }
+  .cu-desk .cu-ledger td .af-action-state {
+    display: flex;
+    margin-bottom: 2px;
+  }
+  .cu-desk .cu-ledger tbody .cu-record-link {
+    font-size: 15px;
+  }
+  .cu-desk .cu-ledger tbody small {
+    color: var(--work-muted);
+    font-weight: 400;
+  }
+}
+@media (min-width: 761px) and (max-width: 1080px) {
+  .cu-desk .cu-ledger [data-reason] svg {
+    display: none;
+  }
+}
+@media (max-width: 399px) {
+  .cu-desk .af-shortcuts button svg {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .cu-desk .cu-ledger tbody tr {
+    gap: 7px 8px;
+  }
+  .cu-desk
+    .cu-ledger
+    tbody
+    tr
+    td[data-label="跟进事项"]:has(.af-action-state)::before {
+    display: none;
+  }
+  .cu-desk .cu-ledger [data-label="跟进日期"] {
+    align-self: center;
+  }
+  .cu-desk .cu-ledger [data-label="办理"] {
+    text-align: end;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cu-ledger [data-reason] svg {
+    transition: transform var(--work-motion-enter) var(--work-ease);
   }
 }

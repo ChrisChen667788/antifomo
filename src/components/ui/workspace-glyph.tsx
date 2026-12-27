@@ -9,6 +9,11 @@ const sheet =
 const eye =
   "M1.75 10Q5 4.5 10 4.5T18.25 10Q15 15.5 10 15.5T1.75 10ZM12.5 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z";
 const paths = {
+  // Project workflows. Each is recognisable without a colour or a badge.
+  network: "M12.5 4.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM7 15.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Zm11 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM10 7v3M4.5 13v-2q0-1 1-1h9q1 0 1 1v2",
+  agreement: sheet + "M7 8h2m-2 4 2 2 4-4",
+  coaching: "M2 7l8-4 8 4-8 4-8-4ZM5 9v5q5 4 10 0V9m3-2v6",
+  directory: "M3.5 2.5H8V8H2.5V3.5a1 1 0 0 1 1-1ZM12 2.5h4.5a1 1 0 0 1 1 1V8H12ZM2.5 12H8v5.5H3.5a1 1 0 0 1-1-1ZM12 12h5.5v4.5a1 1 0 0 1-1 1H12Z",
   board: panel + "M8 3v14M8 10h10",
   folder:
     "M2 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 9h16",
@@ -97,6 +102,12 @@ export const glyphNames = Object.keys(paths) as Glyph[];
 // Shorten internal strokes at 16 px and below. Preserve the silhouette at
 // every size so dense rows, project tabs and command search read alike.
 const smallPaths: Partial<Record<Glyph, string>> = {
+  agreement: sheet + "M7 11.5 9 13.5l4-4",
+  coaching: "M2 7l8-4 8 4-8 4-8-4ZM5 9v5q5 4 10 0V9",
+  settings: "M2 6h3m5 0h8M2 14h8m5 0h3M10 6a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Zm5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z",
+  people: "M10 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM2 17v-1a5 4.5 0 0 1 10 0v1m1-14a3 3 0 0 1 0 6m2 3q3 1 3 5",
+  outcomes: "M4 17v-3m6 3v-6m6 6V8M3 9l5-4 3 2 6-5",
+  radar: "M10 2a8 8 0 1 0 8 8M10 6a4 4 0 1 0 4 4M10 10l7-7",
   folder:
     "M2 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z",
   business:

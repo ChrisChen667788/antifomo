@@ -826,6 +826,7 @@ function Workspace(p: TeamPanelProps) {
                           onClick={() => inspectAction(next.id)}
                         >
                           {t("查看这项行动", "Inspect this action")}
+                          <CommercialIcon name="arrow" size={15} />
                         </button>
                       </div>
                     )}
@@ -924,9 +925,10 @@ function Workspace(p: TeamPanelProps) {
                   {t(
                     "仅内部可见，不改变商机阶段或代替客户签字。",
                     "Internal only. Does not change sales stage or replace a customer signature.",
-                  )}{" "}
-                  · {t("原文", "Source")} v{d.source_version} ·{" "}
-                  {t("计划", "Plan")} v{d.revision}
+                  )}
+                  <span className={css.versions}>
+                    {t("原文", "Source")} v{d.source_version} · {t("计划", "Plan")} v{d.revision}
+                  </span>
                 </small>
               </>
             )}

@@ -346,7 +346,7 @@
 @media (forced-colors:none) {
   .r21-root button.primary:enabled,
   .commercial-shell .cu-button:not(.cu-button-secondary,.cu-button-danger):enabled {
-    background-image:linear-gradient(to bottom, #ffffff0a, transparent 75%);
+    background-image:var(--work-action-light);
     box-shadow:inset 0 1px #ffffff1f, 0 1px 2px var(--work-shadow);
   }
   .r21-root button.primary:enabled:active,
@@ -412,8 +412,8 @@
     padding-inline-end:15px;
   }
   .r21-root[data-r21] .r21-rail nav button[aria-current] {
-    background:color-mix(in srgb,var(--work-selected) 90%,var(--work-accent) 10%);
-    border-color:color-mix(in srgb,var(--work-accent) 14%,transparent);
+    background:var(--work-selected);
+    border-color: transparent;
   }
   .r21-root[data-r21] .r21-rail nav button[aria-current] span {
     color:var(--work-body);
@@ -463,4 +463,93 @@
 }
 .commercial-shell .cu-role-stats thead th:first-child {
   background: var(--work-inset);
+}
+
+/* Scope and orientation. A short project name remains visible on long records.
+   Only the nav scrolls. The project and the return control stay outside it. */
+.r21-root .desk-context { display: none; }
+@media (min-width: 1024px) and (min-height: 600px) {
+  .r21-root .r23-strip[data-pinned] .desk-context {
+    display: block;
+    flex: 0 1 auto;
+    max-inline-size: min(22%, 14rem);
+    color: var(--work-text);
+    font-size: 14px;
+    font-weight: 640;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    border-inline-end: 1px solid var(--work-border);
+    padding-inline-end: 12px;
+  }
+  .r21-root .r22-switch .r23-strip[data-pinned] .r23-more {
+    background: var(--work-page);
+    box-shadow: none;
+  }
+  .r21-root .r22-switch .r23-strip[data-pinned] {
+    background: var(--work-page);
+    box-shadow: 0 3px 6px -4px var(--work-shadow);
+    padding-inline: 12px;
+  }
+}
+.r21-root[data-r21] .r21-rail nav button {
+  border-radius: var(--work-item-radius);
+  scroll-margin-block: 5px;
+}
+.r21-root[data-r21] .r21-rail nav button:focus-visible {
+  outline: 2px solid var(--work-focus);
+  outline-offset: -2px;
+}
+.r21-root[data-r21] .r21-rail nav button b { font-weight: 550; color: var(--work-text); }
+.r21-root[data-r21] .r21-rail nav button[aria-current] b { color: var(--work-accent); font-weight: 650; }
+.r21-root .r21-rail button.primary { box-shadow: var(--work-shadow-edge); }
+.r21-root .r23-queue-heading h2 { font-size: 16px; letter-spacing: -.01em; }
+.r21-root .r21-rail .r23-find input { border-radius: var(--work-item-radius); }
+.r21-root .r21-rail .r23-filter button:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.r21-root .r21-rail .r23-filter button[aria-pressed="true"]:first-child {
+  color: var(--work-accent);
+  background: var(--work-selected);
+  box-shadow: none;
+}
+.commercial-shell[data-workbench] .cu-frame .cu-sidebar .cu-admin-toggle {
+  border: 0;
+  padding-block: 8px;
+  justify-content: flex-start;
+}
+.cu-frame .cu-admin-toggle [data-glyph="chevron"] { margin-inline-start: auto; }
+@media (min-width: 801px) {
+  .cu-frame[data-narrow] .cu-admin-toggle [data-glyph="chevron"] { display: none; }
+  .commercial-shell[data-workbench] .cu-frame[data-narrow] .cu-sidebar .cu-admin-toggle { justify-content: center; }
+}
+:is(.commercial-shell, .r21-root) .af-switch::backdrop { background: var(--work-scrim); }
+:is(.commercial-shell, .r21-root) .af-switch[open] > div {
+  max-height: 82dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+:is(.commercial-shell, .r21-root) .af-switch [role="listbox"] {
+  min-height: min(4rem, 25dvh);
+  scroll-padding-block: 6px;
+}
+:is(.commercial-shell, .r21-root) .af-switch [role="option"] {
+  scroll-margin-block: 2px;
+  border-radius: var(--work-item-radius);
+}
+:is(.commercial-shell, .r21-root) .af-switch [role="option"][aria-selected="true"] strong { font-weight: 620; }
+:is(.commercial-shell, .r21-root) .af-switch [role="option"] small {
+  color: var(--work-muted);
+  max-inline-size: 11em;
+}
+:is(.commercial-shell, .r21-root) .af-switch header:focus-within [data-glyph="search"] { color: var(--work-accent); }
+@media (forced-colors: active) {
+  :is(.commercial-shell, .r21-root) :is([aria-pressed="true"], [role="option"][aria-selected="true"], button[aria-current="page"]) {
+    outline: 1px solid Highlight;
+    outline-offset: -2px;
+  }
+  :is(.commercial-shell, .r21-root) :focus-visible { outline: 3px solid Highlight; }
 }

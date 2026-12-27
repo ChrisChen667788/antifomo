@@ -157,6 +157,14 @@ describe("DecisionStudioWorkspace", () => {
     expect(apiMock.createDecisionNotebook).not.toHaveBeenCalled();
   });
 
+  it("takes beginners from the empty workspace to naming without a write", async () => {
+    render(<DecisionStudioWorkspace />);
+    await screen.findByText("BAAI/bge-m3");
+    fireEvent.click(screen.getByRole("button", { name: "输入笔记本名称" }));
+    expect(screen.getByRole("textbox", { name: "新 Notebook 名称" })).toHaveFocus();
+    expect(apiMock.createDecisionNotebook).not.toHaveBeenCalled();
+  });
+
   it("shows the real embedding route and creates a notebook", async () => {
     render(<DecisionStudioWorkspace />);
 

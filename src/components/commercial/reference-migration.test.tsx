@@ -324,3 +324,31 @@ it("keeps the entry hidden by default and when disabled despite ownership", asyn
   }
   expect(req).toHaveBeenCalledTimes(2);
 });
+it("narrows visible references by lot while keeping the full batch scope explicit", async () => {
+  const books = [board.books[0], { ...board.books[0], id: "B", lot: "North" }];
+  req.mockResolvedValueOnce({
+    ...plan,
+    eligible: 3,
+    entries: [...plan.entries, { ...entry, book_id: "B", lot: "North" }],
+  });
+  render(<ReferenceMigration {...panel} board={{ ...board, books }} />);
+  fireEvent.click(screen.getByText(preview));
+  const consent = await screen.findByRole("checkbox");
+  fireEvent.click(consent);
+  const action = screen.getByRole("button", {
+    name: "Add test mappings, up to 2",
+  });
+  expect(action).toBeEnabled();
+  fireEvent.change(screen.getByLabelText("Lot"), {
+    target: { value: "North" },
+  });
+  expect(screen.getByText("Showing 1 / 4")).toBeVisible();
+  expect(screen.getByText("North · #1")).toBeVisible();
+  expect(screen.queryByText("Page 5, line 7")).toBeNull();
+  expect(action).toBeDisabled();
+  expect(consent).not.toBeChecked();
+  expect(action).toHaveAccessibleDescription(
+    /all eligible lots regardless of filters/,
+  );
+  expect(req).toHaveBeenCalledTimes(1);
+});

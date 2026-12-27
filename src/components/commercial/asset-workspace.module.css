@@ -30,9 +30,9 @@
   text-align: center;
   padding: 28px 16px;
   border: 1px dashed var(--work-border);
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
 }
-.frame { border: 1px solid var(--work-border); border-radius: 9px; }
+.frame { border: 1px solid var(--work-border); border-radius: var(--work-item-radius, 9px); }
 .head, .row {
   display: grid;
   grid-template-columns: minmax(0, 2.5fr) minmax(0, 1.4fr) minmax(0, 1fr) 78px 90px;
@@ -76,31 +76,31 @@
 }
 .title svg, .caption svg { flex: none; color: var(--work-accent); }
 .row .title:hover { color: var(--work-accent); text-decoration: underline; text-underline-offset: 3px; }
-.connector { margin-bottom: 14px; padding: 9px 14px; background: var(--work-inset); border-radius: 8px; }
+.connector { margin-bottom: 14px; padding: 9px 14px; background: var(--work-inset); border-radius: var(--work-item-radius, 8px); }
 .toolbar { justify-content: space-between; }
 .caption { gap: 8px; font-size: 15px; font-weight: 600; line-height: 1.45; }
 .caption span, .reviewCounts { color: var(--work-muted); font-size: 13px; font-weight: 400; }
 .permissions:not([hidden]) { display: grid; gap: 14px; margin-top: 12px; font-size: 14px; }
-.permissions fieldset { border: 1px solid var(--work-border); border-radius: 6px; padding: 8px 14px; }
+.permissions fieldset { border: 1px solid var(--work-border); border-radius: var(--work-control-radius, 6px); padding: 8px 14px; }
 .permissions fieldset label { display: inline-flex; gap: 8px; align-items: center; min-height: 32px; cursor: pointer; }
 .memory { display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; }
 .runtime {
   background: var(--work-inset);
   padding: 10px 14px;
-  border-radius: 7px;
+  border-radius: var(--work-control-radius, 7px);
   color: var(--work-body);
 }
 .runtime > p { margin: 0; }
 .lookup, .draftSection, .queue {
   min-width: 0;
-  border-radius: 9px;
+  border-radius: var(--work-item-radius, 9px);
   border: 1px solid var(--work-border);
   padding: 16px 18px;
   background: var(--work-surface);
 }
 .lookup select { color: var(--work-body); background: var(--work-surface); border: 1px solid var(--work-border-strong); }
 .lookup form label:has(input[type="checkbox"]:disabled) { color: var(--work-muted); }
-.memory > details { margin: 0; border-color: var(--work-border); border-radius: 8px; }
+.memory > details { margin: 0; border-color: var(--work-border); border-radius: var(--work-item-radius, 8px); }
 .memory > details summary { color: var(--work-body); font-size: 14px; }
 .drafts { display: grid; grid-template-columns: minmax(0,1fr); gap: 18px; }
 .files { list-style: none; padding: 0; margin-top: 12px; max-height: 21rem; overflow: auto; }
@@ -116,7 +116,7 @@
   font-size: 14px;
   color: var(--work-text);
   padding: 10px 12px;
-  border-radius: 6px;
+  border-radius: var(--work-control-radius, 6px);
   background: var(--work-inset);
 }
 .files li + li { margin-top: 4px; }
@@ -154,7 +154,7 @@
   border: 1px solid var(--work-border);
   background: var(--work-surface);
   padding: 12px 14px;
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
   overflow-wrap: anywhere;
 }
 .methods summary { cursor: pointer; font-weight: 550; line-height: 1.6; }
@@ -180,7 +180,7 @@
 }
 .anchor {
   min-width: 0;
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
 }
 .anchor:focus-visible, .review:focus-visible, .draftSection:focus-visible {
   outline:2px solid var(--work-accent);

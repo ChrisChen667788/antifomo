@@ -253,3 +253,44 @@ it.each([true, false])(
     expect(confirm).toHaveBeenCalledTimes(modern ? 7 : 6);
   },
 );
+
+it("inspects the focused reason in place and honours unsaved edits when collapsing", () => {
+  const open = vi.fn();
+  const confirm = mount(
+    <CompactWorkQueue
+      {...auth}
+      spaceId={space.space_id}
+      members={[]}
+      refresh={vi.fn()}
+      canReview
+      busy={false}
+      error=""
+      onOpen={open}
+      today={{
+        policy_version: "test",
+        actionable: [deal(0)],
+        closed: [],
+        exploration: [],
+        evidence_needed: [],
+      }}
+    />,
+    "today",
+  );
+  const row = screen.getByRole("button", { name: "合成商机00" });
+  const reason = screen.getByRole("button", { name: "跟进依据：合成商机00" });
+  row.focus();
+  fireEvent.keyDown(row, { key: "ArrowRight", isComposing: true });
+  expect(reason).toHaveAttribute("aria-expanded", "false");
+  fireEvent.keyDown(row, { key: "ArrowRight" });
+  fireEvent.keyDown(row, { key: "ArrowRight" });
+  expect(row).toHaveFocus();
+  expect(reason).toHaveAttribute("aria-expanded", "true");
+  edit("调整原因", "保留");
+  fireEvent.keyDown(row, { key: "ArrowLeft" });
+  expect(confirm).toHaveBeenCalledTimes(1);
+  expect(screen.getByLabelText("调整原因")).toHaveValue("保留");
+  confirm.mockReturnValueOnce(true);
+  fireEvent.keyDown(row, { key: "Escape" });
+  expect(reason).toHaveAttribute("aria-expanded", "false");
+  expect(open).not.toHaveBeenCalled();
+});

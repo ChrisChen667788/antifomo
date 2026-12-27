@@ -43,7 +43,7 @@
 .copy,
 .related button {
   min-height: 32px;
-  border-radius: 6px;
+  border-radius: var(--work-control-radius, 6px);
 }
 .copy {
   padding-inline: 6px;
@@ -87,7 +87,7 @@
   flex: none;
 }
 .stage {
-  border-radius: 4px;
+  border-radius: var(--work-label-radius, 4px);
   padding: 1px 7px;
   color: var(--work-accent);
   background: var(--work-selected);
@@ -120,7 +120,7 @@
   background: var(--work-inset);
   color: var(--work-body);
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--work-control-radius, 6px);
   list-style: none;
   padding: 3px 8px;
   font-size: 13px;
@@ -136,7 +136,7 @@
   background: var(--work-surface);
   border: 1px solid var(--work-border);
   padding: 0 5px;
-  border-radius: 4px;
+  border-radius: var(--work-label-radius, 4px);
   font:
     11px/18px system-ui,
     sans-serif;
@@ -165,7 +165,7 @@
   font-weight: 600;
   color: var(--work-accent);
   background: var(--work-selected);
-  border-radius: 6px;
+  border-radius: var(--work-control-radius, 6px);
   list-style: none;
 }
 .shortcuts .tools.tools summary svg:last-child {
@@ -180,7 +180,7 @@
   padding: 8px;
   gap: 4px;
   border: 1px solid var(--work-border);
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
   margin-top: 6px;
   background: var(--work-surface);
 }
@@ -229,7 +229,7 @@
   color: var(--work-text);
   background: var(--work-surface);
   border: 1px solid var(--work-border);
-  border-radius: 14px;
+  border-radius: var(--work-dialog-radius, 14px);
   box-shadow: 0 18px 60px light-dark(#12204126, #0006);
   width: min(560px, 100vw - 28px);
   max-height: calc(100dvh - 32px);
@@ -274,7 +274,7 @@
   color: var(--work-accent);
   min-height: 32px;
   padding: 2px 6px;
-  border-radius: 6px;
+  border-radius: var(--work-control-radius, 6px);
 }
 .search button:hover,
 .noMatch button:hover {
@@ -291,7 +291,7 @@
 .scopes button {
   min-height: 30px;
   padding: 4px 8px;
-  border-radius: 6px;
+  border-radius: var(--work-control-radius, 6px);
   flex: none;
   font-size: 13px;
   color: var(--work-muted);
@@ -324,7 +324,7 @@
   width: 100%;
   padding: 9px 12px;
   text-align: left;
-  border-radius: 7px;
+  border-radius: var(--work-control-radius, 7px);
   font-size: 14px;
   color: var(--work-body);
 }
@@ -337,7 +337,7 @@
   height: 32px;
   padding: 6px;
   background: var(--work-inset);
-  border-radius: 7px;
+  border-radius: var(--work-control-radius, 7px);
   color: var(--work-muted);
 }
 .option[aria-selected="true"] > svg,
@@ -387,7 +387,7 @@
     sans-serif;
   border: 1px solid var(--work-border);
   background: var(--work-inset);
-  border-radius: 4px;
+  border-radius: var(--work-label-radius, 4px);
 }
 @media (max-width: 940px) {
   .index kbd {
@@ -502,7 +502,7 @@
   font-variant-numeric:tabular-nums;
   font-size:13px;
   padding:4px 10px;
-  border-radius:6px;
+  border-radius: var(--work-control-radius, 6px);
 }
 .completion progress {
   width:76px;
@@ -527,7 +527,7 @@
   width:fit-content;
   background:var(--work-inset);
   padding:3px;
-  border-radius:8px;
+  border-radius: var(--work-item-radius, 8px);
 }
 .deliveryTabs button:global(.cu-button) {
   border-color:transparent;

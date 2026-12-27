@@ -71,6 +71,30 @@ export function DecisionWorkbench(props: Props) {
     item?: string;
   }>();
   const board = useRef<HTMLElement>(null);
+  // The trail only holds DOM references in this mounted, authorised project.
+  // A jump never changes the organisation filter, simulation or open form.
+  const [trail, setTrail] = useState<{
+    source: HTMLButtonElement;
+    target: string;
+    revision: number;
+    simulation: string | undefined;
+  }>();
+  function inspectIntroducer(source: HTMLButtonElement, target: string) {
+    const row = [
+      ...(board.current?.querySelectorAll<HTMLElement>(
+        "li[data-review-item]",
+      ) ?? []),
+    ].find((item) => item.dataset.reviewItem === target);
+    if (!row) return;
+    setTrail({
+      source,
+      target,
+      revision: room.revision,
+      simulation: v.simulation?.excluded,
+    });
+    row.focus({ preventScroll: true });
+    row.scrollIntoView?.({ block: "center" });
+  }
   useEffect(() => {
     if (!form?.item || form.revision !== room.revision || !board.current)
       return;
@@ -137,6 +161,7 @@ export function DecisionWorkbench(props: Props) {
     )
       return;
     mark(false);
+    setTrail(undefined);
     if (item && section === "people") setOrg("");
     setArea(section);
     setForm({ kind: next, revision: room.revision, item });
@@ -159,6 +184,15 @@ export function DecisionWorkbench(props: Props) {
         )
       : [];
   const filtered = v.people.filter((p) => !org || p.org === org);
+  const visiblePeople = new Set(filtered.map((row) => row.id));
+  const links = v.links.filter(
+    (r) =>
+      !org ||
+      [r.origin, r.target].some(
+        (endpoint) =>
+          endpoint === org || filtered.some((p) => p.id === endpoint),
+      ),
+  );
   const canManage = room.roles.includes("manager");
   const conflict = v.opinions.filter(
     (o) => o.conflict && o.observations.every((r) => !r.mine || !r.valid),
@@ -328,7 +362,13 @@ export function DecisionWorkbench(props: Props) {
               <div className={css.row}>
                 <label>
                   {t("按单位查看", "Filter by organisation")}
-                  <select value={org} onChange={(e) => setOrg(e.target.value)}>
+                  <select
+                    value={org}
+                    onChange={(e) => {
+                      setTrail(undefined);
+                      setOrg(e.target.value);
+                    }}
+                  >
                     <option value="">
                       {t("全部单位", "All organisations")}
                     </option>
@@ -342,7 +382,10 @@ export function DecisionWorkbench(props: Props) {
                   <select
                     disabled={busy || dirty}
                     value={v.simulation?.excluded ?? ""}
-                    onChange={(e) => simulate(e.target.value)}
+                    onChange={(e) => {
+                      setTrail(undefined);
+                      simulate(e.target.value);
+                    }}
                   >
                     <option value="">{t("保留所有人", "Keep everyone")}</option>
                     {v.people.map((p) => (
@@ -371,13 +414,24 @@ export function DecisionWorkbench(props: Props) {
                   ))}
                 </div>
               )}
-              <ul className={css.list}>
+              {!filtered.length && (
+                <p role="status">
+                  {t(
+                    "该单位尚未登记参与人。",
+                    "No participants are registered for this organisation.",
+                  )}
+                </p>
+              )}
+              <ul className={css.list} data-people="">
                 {filtered.map((p) => {
                   const route = access.routes[p.id];
                   return (
                     <li key={p.id} tabIndex={-1} data-review-item={p.id}>
                       <div className={css.line}>
-                        <strong>{person(p.id)}</strong>
+                        <strong className={css.identity}>
+                          <CommercialIcon name="members" size={17} />
+                          {person(p.id)}
+                        </strong>
                         <small>
                           {p.legacy
                             ? t("原角色映射 · ", "Original seat · ")
@@ -390,16 +444,74 @@ export function DecisionWorkbench(props: Props) {
                               : t("暂不可达", "Not reachable")}
                         </small>
                       </div>
-                      {route?.paths.map((path) => (
-                        <p key={path.join()}>
-                          {path.length === 1
-                            ? t(
-                                "可直接联系，无需引荐",
-                                "Direct contact, no introduction needed",
-                              )
-                            : path.map(person).join(" → ")}
-                        </p>
-                      ))}
+                      {trail?.target === p.id &&
+                        trail.revision === room.revision &&
+                        trail.simulation === v.simulation?.excluded && (
+                          <button
+                            type="button"
+                            className={css.backLink}
+                            onClick={() => {
+                              const origin = trail.source;
+                              setTrail(undefined);
+                              if (origin.isConnected) {
+                                origin.focus({ preventScroll: true });
+                                origin.scrollIntoView?.({ block: "center" });
+                              }
+                            }}
+                          >
+                            <CommercialIcon name="return" size={15} />
+                            {t("返回引荐路径", "Back to introduction")}
+                          </button>
+                        )}
+                      {route?.paths.map((path) =>
+                        path.length === 1 ? (
+                          <p key={path.join()} className={css.direct}>
+                            <CommercialIcon name="check" size={15} />
+                            {t(
+                              "可直接联系，无需引荐",
+                              "Direct contact, no introduction needed",
+                            )}
+                          </p>
+                        ) : (
+                          <ol
+                            key={path.join()}
+                            className={css.route}
+                            aria-label={t("引荐顺序", "Introduction sequence")}
+                          >
+                            {path.map((node, index) => {
+                              const canJump =
+                                node !== p.id && visiblePeople.has(node);
+                              return (
+                                <li key={index}>
+                                  {index > 0 && (
+                                    <CommercialIcon name="arrow" size={15} />
+                                  )}
+                                  {canJump ? (
+                                    <button
+                                      type="button"
+                                      aria-label={
+                                        t("定位引荐人", "Locate introducer") +
+                                        " · " +
+                                        person(node)
+                                      }
+                                      onClick={(event) =>
+                                        inspectIntroducer(
+                                          event.currentTarget,
+                                          node,
+                                        )
+                                      }
+                                    >
+                                      {person(node)}
+                                    </button>
+                                  ) : (
+                                    <span>{person(node)}</span>
+                                  )}
+                                </li>
+                              );
+                            })}
+                          </ol>
+                        ),
+                      )}
                       {!!route?.shared.length && (
                         <small>
                           {t("共同引荐人", "Shared introducer")} ·{" "}
@@ -411,31 +523,40 @@ export function DecisionWorkbench(props: Props) {
                   );
                 })}
               </ul>
-              {v.links
-                .filter(
-                  (r) =>
-                    !org ||
-                    [r.origin, r.target].some(
-                      (k) => k === org || filtered.some((p) => p.id === k),
-                    ),
-                )
-                .map((r) => {
-                  const [a, b] = edges(r.relation);
-                  const name =
-                    r.relation === "introduces" ? person : (s: string) => s;
-                  return (
-                    <div key={r.id}>
-                      <p>
-                        {name(r.origin)} {a} {name(r.target)} · {name(r.target)}{" "}
-                        {b} {name(r.origin)}
-                      </p>
-                      <small>
-                        {r.active ? date(r.until) : t("已失效", "Inactive")}
-                      </small>
-                      {source(r)}
-                    </div>
-                  );
-                })}
+              {links.length > 0 && (
+                <details className={css.connections}>
+                  <summary>
+                    {t("单位与参与人关系明细", "Relationship details")} ·{" "}
+                    {links.length}
+                    {links.some((r) => !r.active) && (
+                      <span>
+                        {" "}
+                        · {t("已失效", "Inactive")}{" "}
+                        {links.filter((r) => !r.active).length}
+                      </span>
+                    )}
+                  </summary>
+                  <ul className={css.list}>
+                    {links.map((r) => {
+                      const [a, b] = edges(r.relation);
+                      const name =
+                        r.relation === "introduces" ? person : (s: string) => s;
+                      return (
+                        <li key={r.id}>
+                          <p>
+                            {name(r.origin)} {a} {name(r.target)} ·{" "}
+                            {name(r.target)} {b} {name(r.origin)}
+                          </p>
+                          <small>
+                            {r.active ? date(r.until) : t("已失效", "Inactive")}
+                          </small>
+                          {source(r)}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </details>
+              )}
             </>
           )}
         </>

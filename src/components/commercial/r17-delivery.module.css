@@ -2,7 +2,7 @@
   color: var(--work-text);
   margin-block: 12px;
   padding: 12px 16px;
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
   border: 1px solid var(--work-border);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
@@ -39,7 +39,7 @@
   min-height: 32px;
   font-weight: 500;
   color: var(--work-muted);
-  border-radius: 5px;
+  border-radius: var(--work-label-radius, 5px);
   text-align: start;
 }
 .options button[aria-pressed="true"],
@@ -83,7 +83,7 @@
   margin-block: 10px;
   gap: 8px;
   background: var(--work-inset);
-  border-radius: 6px;
+  border-radius: var(--work-control-radius, 6px);
 }
 .facts dt {
   font-size: 0.8125rem;
@@ -112,7 +112,7 @@
   color: var(--work-text);
   padding: 5px 8px;
   border: 1px solid var(--work-border);
-  border-radius: 4px;
+  border-radius: var(--work-label-radius, 4px);
 }
 .inputs {
   display: grid;

@@ -390,3 +390,67 @@ it("compares loss of independent routes while excluding the removed participant"
   ).toBeVisible();
   expect(request).toHaveBeenCalledTimes(1);
 });
+
+it("keeps contact paths visible, with expired relationship evidence in one expandable register", async () => {
+  request.mockResolvedValueOnce({
+    ...room,
+    decision: {
+      ...view,
+      links: [
+        {
+          id: "r",
+          origin: "HQ",
+          target: "Branch",
+          active: false,
+          relation: "parent",
+        },
+      ],
+      routes: { p: { independent: 1, paths: [["p"]], shared: [] } },
+    },
+  });
+  render(<DealsPanel {...props} />);
+  const summary = await screen.findByText(/Relationship details/);
+  expect(summary).toHaveTextContent("Inactive 1");
+  expect(summary.closest("details")).not.toHaveAttribute("open");
+  expect(
+    screen.getByText("Direct contact, no introduction needed"),
+  ).toBeVisible();
+  fireEvent.click(summary);
+  expect(screen.getByText(/HQ has subsidiary Branch/)).toBeVisible();
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+it("follows an introduction by participant ID and restores focus without writing, even for two identical aliases", async () => {
+  request.mockResolvedValueOnce({
+    ...room,
+    decision: {
+      ...view,
+      people: [
+        ...view.people,
+        { ...view.people[0], id: "q", direct: false, org: "South" },
+      ],
+      routes: {
+        p: { independent: 1, paths: [["p"]], shared: [] },
+        q: { independent: 1, paths: [["p", "q"]], shared: ["p"] },
+      },
+    },
+  });
+  render(<DealsPanel {...props} />);
+  const go = await screen.findByRole("button", {
+    name: /Locate introducer.*Alex.*#1/,
+  });
+  fireEvent.click(go);
+  expect(document.querySelector('[data-review-item="p"]')).toHaveFocus();
+  fireEvent.click(screen.getByRole("button", { name: "Back to introduction" }));
+  expect(go).toHaveFocus();
+  fireEvent.change(screen.getByLabelText("Filter by organisation"), {
+    target: { value: "South" },
+  });
+  expect(
+    screen.queryByRole("button", { name: /Locate introducer/ }),
+  ).toBeNull();
+  expect(
+    screen.getByRole("list", { name: "Introduction sequence" }),
+  ).toHaveTextContent("Alex");
+  expect(request).toHaveBeenCalledTimes(1);
+});

@@ -36,7 +36,7 @@
 .commercial-shell[data-workbench] .cu-sidebar .cu-brand img {
   width: 29px;
   height: 29px;
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
 }
 .commercial-shell[data-workbench] .cu-frame .cu-space {
   background: transparent;
@@ -55,7 +55,7 @@
   border: 1px solid var(--work-border);
   border-radius: var(--r24-corner);
   height: 39px;
-  box-shadow: 0 1px 2px #122b5205;
+  box-shadow: var(--work-shadow-edge);
   padding-inline-start: 11px;
 }
 .commercial-shell[data-workbench] .cu-frame .cu-sidebar .cu-nav-button {
@@ -133,7 +133,7 @@
   align-items: center;
   gap: 5px;
   min-height: 36px;
-  border-radius: 7px;
+  border-radius: var(--work-control-radius, 7px);
   white-space: nowrap;
 }
 .commercial-shell[data-workbench]
@@ -183,7 +183,7 @@
   background: none;
 }
 .r21-root[data-r21] .r21-header .r21-brand img {
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
 }
 .r21-root[data-r21] .r21-rail nav button[aria-current] {
   background: var(--work-selected);
@@ -377,7 +377,7 @@
   line-height: 1.45;
   color: var(--work-body);
   padding: 6px 12px;
-  border-radius: 7px;
+  border-radius: var(--work-control-radius, 7px);
   background: transparent;
 }
 :is(.commercial-shell, .r21-root)
@@ -397,9 +397,9 @@
 }
 :is(.commercial-shell, .r21-root) .af-switch [role="option"] strong {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.5;
 }
 :is(.commercial-shell, .r21-root) .af-switch [role="option"] small {
   flex-shrink: 0;

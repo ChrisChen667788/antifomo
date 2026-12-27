@@ -114,12 +114,8 @@ export function ResearchConsolePanel({
             : conversations.filter((conversation) => conversation.topic_id === effectiveTopicFilterId);
         setSelectedConversationId(filtered[0]?.id || conversations[0]?.id || "");
       }
-    } catch (requestError) {
-      setError(
-        requestError instanceof Error
-          ? requestError.message
-          : t("research.consoleLoadFailed", "研究对话加载失败，请稍后重试。"),
-      );
+    } catch {
+      setError(t("research.consoleLoadFailed", "无法读取研究对话。请检查网络连接，然后点击刷新。"));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -188,6 +184,19 @@ export function ResearchConsolePanel({
     return nextConversation;
   };
 
+  const handleCreate = async () => {
+    if (sending || loading || refreshing) return;
+    setSending(true);
+    setError("");
+    try {
+      await createConversation();
+    } catch {
+      setError(t("research.consoleCreateFailed", "暂时无法新建对话。请刷新列表，确认对话是否已创建。"));
+    } finally {
+      setSending(false);
+    }
+  };
+
   const handleSend = async () => {
     const content = draft.trim();
     if (!content || sending) return;
@@ -204,27 +213,22 @@ export function ResearchConsolePanel({
       ]);
       setSelectedConversationId(updated.id);
       setDraft("");
-    } catch (requestError) {
-      setError(
-        requestError instanceof Error
-          ? requestError.message
-          : t("research.consoleSendFailed", "追问发送失败，请稍后重试。"),
-      );
+    } catch {
+      setError(t("research.consoleSendFailed", "暂时无法确认发送结果。草稿已保留，请刷新对话后核对。"));
     } finally {
       setSending(false);
     }
   };
 
   return (
-    <section className="af-glass rounded-[30px] p-5 md:p-6">
+    <section className="af-glass rounded-lg p-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-3xl">
-          <p className="af-kicker">{title || t("research.consoleKicker", "研究对话")}</p>
-          <h3 className="mt-2 text-xl font-semibold text-[var(--af-text-primary)]">
+          <h2 className="text-lg font-semibold text-[var(--af-text-primary)]">
             {topicName
               ? `${topicName}${t("research.consoleTopicTitleSuffix", " 研究追问")}`
-              : t("research.consoleTitle", "继续追问研究问题")}
-          </h3>
+              : title || t("research.consoleKicker", "研究对话")}
+          </h2>
           <p className="mt-2 text-sm leading-6 text-[var(--af-text-tertiary)]">
             {description ||
               t(
@@ -236,6 +240,7 @@ export function ResearchConsolePanel({
         <div className="flex flex-wrap items-center gap-2">
           {!topicId && trackingTopics.length ? (
             <select
+              aria-label={t("research.consoleAllTopics", "全部专题")}
               value={topicFilterId}
               onChange={(event) => setTopicFilterId(event.target.value)}
               className="af-input min-w-[180px] bg-[var(--af-surface-elevated)] text-sm"
@@ -250,13 +255,11 @@ export function ResearchConsolePanel({
           ) : null}
           <button
             type="button"
-            onClick={() => {
-              void createConversation();
-            }}
-            disabled={sending}
+            onClick={() => void handleCreate()}
+            disabled={sending || loading || refreshing}
             className="af-btn af-btn-secondary border px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <AppIcon name="spark" className="h-4 w-4" />
+            <AppIcon name="plus" width={16} />
             {t("research.consoleNewConversation", "新建对话")}
           </button>
           <button
@@ -264,7 +267,7 @@ export function ResearchConsolePanel({
             onClick={() => {
               void reloadConversations(true);
             }}
-            disabled={refreshing}
+            disabled={loading || refreshing || sending}
             className="af-btn af-btn-secondary border px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-60"
           >
             <AppIcon name="refresh" className="h-4 w-4" />
@@ -274,12 +277,13 @@ export function ResearchConsolePanel({
       </div>
 
       {error ? (
-        <div className="mt-4 rounded-2xl af-state-panel-danger px-4 py-3 text-sm text-[var(--af-danger)]">
+        <div role="alert" className="mt-3 flex items-start gap-2 rounded-md bg-[var(--classic-danger)] px-3 py-2 text-sm text-[var(--af-danger)]">
+          <AppIcon name="warning" width={16} className="mt-0.5 shrink-0" />
           {error}
         </div>
       ) : null}
 
-      <div className={selectedConversation ? "mt-5 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(230px,28%)_minmax(0,1fr)]" : "mt-4"}>
+      <div className={selectedConversation ? "mt-5 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(230px,28%)_minmax(0,1fr)]" : error ? "" : "mt-4"}>
         <div className="space-y-3">
           {loading ? (
             <div className="rounded-[24px] border border-[var(--af-border-subtle)] bg-[var(--af-surface-elevated)] px-4 py-5 text-sm text-[var(--af-text-tertiary)]">
@@ -321,7 +325,7 @@ export function ResearchConsolePanel({
                 </button>
               );
             })
-          ) : (
+          ) : error ? null : (
             <div role="status" className="rounded-md bg-[var(--af-surface-muted)] px-4 py-3 text-sm text-[var(--af-text-secondary)]">
               {t("research.consoleEmpty", "当前还没有研究对话，先创建一个专题追问窗口。")}
             </div>

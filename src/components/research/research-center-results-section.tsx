@@ -42,11 +42,11 @@ export function ResearchCenterResultsSection({
                 <p className="mt-2 text-sm text-[var(--af-text-tertiary)]">{activePerspective.desc}</p>
               </div>
               <div className="rounded-full border border-[var(--af-border-subtle)] bg-[var(--af-surface-elevated)] px-3 py-1.5 text-sm text-[var(--af-text-tertiary)]">
-                {t("research.centerVisibleCount", "可见卡片")} · {visibleItems.length}
+                {t("research.centerVisibleCount", "可见卡片")} · {error || loading ? "—" : visibleItems.length}
               </div>
             </div>
 
-            {activeFilterLabels.length ? (
+            {error || loading ? null : activeFilterLabels.length ? (
               <div className="mt-4 flex flex-wrap gap-2">
                 {activeFilterLabels.map((label) => (
                   <span key={label} className="rounded-full af-chip af-chip-info px-3 py-1.5 text-xs font-medium ">

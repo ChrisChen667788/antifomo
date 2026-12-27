@@ -2,7 +2,7 @@
   border: 1px solid var(--work-border);
   color: var(--work-text);
   background: var(--work-surface);
-  border-radius: 9px;
+  border-radius: var(--work-item-radius, 9px);
   min-width: 0;
   font-size: 14px;
   container-type: inline-size;
@@ -20,7 +20,7 @@
   min-height: 40px;
   font-size: 14px;
   font-weight: 550;
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
   cursor: pointer;
 }
 .box .expand {
@@ -72,7 +72,7 @@
   min-width: 0;
   min-height: 36px;
   border: 1px solid var(--work-border-strong);
-  border-radius: 6px;
+  border-radius: var(--work-control-radius, 6px);
   background: var(--work-surface);
   color: var(--work-text);
   padding: 5px 8px;
@@ -83,7 +83,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   padding: 12px;
-  border-radius: 7px;
+  border-radius: var(--work-control-radius, 7px);
   background: var(--work-selected);
   font-variant-numeric: tabular-nums;
 }
@@ -121,7 +121,7 @@
   font-style: normal;
   color: var(--work-warning);
   background: var(--work-warning-bg);
-  border-radius: 4px;
+  border-radius: var(--work-label-radius, 4px);
   padding: 2px 4px;
 }
 .panel pre {
@@ -148,7 +148,7 @@
 }
 .row .copy {
   min-height: 36px;
-  border-radius: 6px;
+  border-radius: var(--work-control-radius, 6px);
   color: var(--work-on-accent);
   background: var(--work-accent-fill);
   padding-inline: 12px;

@@ -80,7 +80,7 @@ export function WorkflowDirectory({
             ?.focus();
         }}
       >
-        <CommercialIcon name="board" size={16} />
+        <CommercialIcon name="directory" size={16} />
         {en ? "All tools" : "全部流程"}
       </button>
       <dialog
@@ -177,7 +177,9 @@ export function WorkflowDirectory({
                         else opener.current?.focus();
                       }}
                     >
-                      <CommercialIcon name={icons[key]} size={18} />
+                      <span className={styles.symbol}>
+                        <CommercialIcon name={icons[key]} size={20} />
+                      </span>
                       <span>
                         <b>{entry[lang + 1]}</b>
                         <small>{guide[key][lang]}</small>

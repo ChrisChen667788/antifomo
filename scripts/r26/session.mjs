@@ -93,7 +93,7 @@ export async function open(b, role, params = {}, existing) {
   await p
     .getByRole("button", { name: en ? "Sign in" : "登录", exact: true })
     .click();
-  await p.waitForSelector("main h1, .cu-topbar", { timeout: 13000 });
+  await p.waitForSelector(".r21-root main h1, .cu-topbar", { timeout: 13000 });
   await p.waitForLoadState("networkidle", { timeout: 6000 }).catch(() => {});
   await p.evaluate(() => document.fonts.ready);
   return { ctx, p, faults };

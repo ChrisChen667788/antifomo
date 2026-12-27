@@ -44,7 +44,7 @@
 .cu-search-summary span,
 .cu-search-kind {
   font-size: 12px;
-  border-radius: 4px;
+  border-radius: var(--work-label-radius, 4px);
   padding: 2px 7px;
   overflow-wrap: anywhere;
 }

@@ -55,7 +55,13 @@ def main():
         help="Include R27 and the admin, evidence, continuity, mobile and overflow probes",
     )
     parser.add_argument("--next", action="store_true", help="Run the candidate view, bid handoff, mapping rehearsal and clause checks on disposable data")
+    parser.add_argument(
+        "--r33", action="store_true",
+        help="Seed the isolated 80-line tender and check workbench design and interactions",
+    )
     args = parser.parse_args()
+    if args.r33 and (args.next or args.r32 or args.r27 or args.smoke):
+        parser.error("--r33 uses a fresh, unmodified fixture")
     if args.next and (args.r32 or args.r27 or args.smoke):
         parser.error("--next uses its own isolated fixture")
     if args.r32:
@@ -66,6 +72,8 @@ def main():
     destination = ROOT / "output"
     destination.mkdir(exist_ok=True)
     edition = "next" if args.next else "r32" if args.r32 else "r27" if args.r27 else "r26"
+    if args.r33:
+        edition = "r33"
     out = Path(tempfile.mkdtemp(prefix=f"{edition}-trial-", dir=destination))
     print("Local results", out, flush=True)
     env = {
@@ -177,6 +185,28 @@ def main():
                 d / "web.log",
             )
         )
+        if args.r33:
+            # Devices and tender probes jump to line 74 in the second lot.
+            # Import it only into the temporary database created above.
+            run(["node", HERE / "long.mjs"], out)
+            # Drive the text scaling probe first. A hidden detail pane will
+            # not be found by the initial screenshot or static axe checks.
+            chrome = env.pop("R26_CHROME")
+            run(["node", HERE / "tender-large.mjs"], out)
+            # Puppeteer uses system Chrome. Other probes run on Playwright.
+            env["R26_CHROME"] = chrome
+            run(["node", HERE / "audit.mjs", "launch", "full", "axe"], out)
+            env.pop("R26_CHROME")
+            for probe in (
+                "r33/glyphs", "r33/targets", "r33/continuity", "r33/organization",
+                "r26/devices", "r26/long-ui", "r26/tender-ui",
+                "r32/flow", "r32/bounds",
+            ):
+                print("Stage", probe, flush=True)
+                run(["node", HERE.parent / (probe + ".mjs")], out)
+            run(["node", HERE.parent / "r32" / "bounds.mjs", "--webkit"], out)
+            run(["node", HERE.parent / "r33" / "verify.mjs"], out)
+            return
         if args.next:
             run(["node", HERE.parent / "next" / "scenarios.mjs"], out)
             return

@@ -65,14 +65,14 @@ const sections = [
 
 const symbols: Record<(typeof sections)[number][0], CommercialIconName> = {
   work: "board",
-  dealroom: "business",
+  dealroom: "network",
   source: "folder",
   bidroom: "review",
   people: "people",
-  terms: "check",
+  terms: "agreement",
   fulfilment: "ticket",
   channels: "globe",
-  practice: "memory",
+  practice: "coaching",
   learning: "outcomes",
   handoff: "handoff",
 };
@@ -120,6 +120,8 @@ export function TeamDesk(p: Props) {
   }, [accountOpen]);
   const [narrow, toggleRail] = useState(false);
   const [expanded, expand] = useState(false);
+  const projectSearch = useRef<HTMLInputElement>(null);
+  const projectList = useRef<HTMLElement>(null);
   const content = useRef<HTMLElement>(null);
   const focus = () =>
     requestAnimationFrame(() =>
@@ -165,7 +167,10 @@ export function TeamDesk(p: Props) {
             onExpired();
             return;
           }
-          if (err instanceof CommercialApiError && [403, 404, 410].includes(err.status))
+          if (
+            err instanceof CommercialApiError &&
+            [403, 404, 410].includes(err.status)
+          )
             reconcileDrafts([]);
           setData({
             rows: [],
@@ -219,6 +224,27 @@ export function TeamDesk(p: Props) {
             .includes(term),
         ),
   );
+  // Keep a deep-linked or newly selected project in the visible part of
+  // the local rail. Never reposition the whole document or steal focus.
+  const selectedVisible = filtered.some((row) => row.id === id);
+  useEffect(() => {
+    const list = projectList.current;
+    if (!list || !selectedVisible || narrow) return;
+    const reveal = () => {
+      const current = list.querySelector<HTMLElement>('[aria-current="page"]');
+      if (!current || !list.clientHeight) return;
+      const row = current.getBoundingClientRect(),
+        clip = list.getBoundingClientRect();
+      if (row.top < clip.top) list.scrollTop += row.top - clip.top;
+      else if (row.bottom > clip.bottom)
+        list.scrollTop += row.bottom - clip.bottom;
+    };
+    reveal();
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(reveal);
+    observer?.observe(list);
+    return () => observer?.disconnect();
+  }, [id, selectedVisible, narrow, expanded, search, personal]);
   const administrative =
     tool === "organization" || tool === "intake" || tool === "priorities";
   const actions = [
@@ -333,7 +359,11 @@ export function TeamDesk(p: Props) {
             }}
           />
         )}
-        <button type="button" className="desk-language" onClick={() => p.onLanguage(en ? "zh" : "en")}>
+        <button
+          type="button"
+          className="desk-language"
+          onClick={() => p.onLanguage(en ? "zh" : "en")}
+        >
           <CommercialIcon name="globe" size={16} />
           {en ? "简体中文" : "English"}
         </button>
@@ -427,6 +457,7 @@ export function TeamDesk(p: Props) {
                   }
                 }}
               >
+                <CommercialIcon name="refresh" size={15} />
                 {en ? "Reload" : "刷新"}
               </button>
             </div>
@@ -440,6 +471,7 @@ export function TeamDesk(p: Props) {
             <div className="r23-find">
               <CommercialIcon name="search" size={16} />
               <input
+                ref={projectSearch}
                 type="search"
                 aria-label={en ? "Find an opportunity" : "搜索商机"}
                 placeholder={
@@ -448,13 +480,33 @@ export function TeamDesk(p: Props) {
                 value={search}
                 onChange={(e) => find(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.nativeEvent.isComposing) return;
+                  if (
+                    e.nativeEvent.isComposing ||
+                    e.ctrlKey ||
+                    e.metaKey ||
+                    e.altKey ||
+                    e.shiftKey
+                  )
+                    return;
+                  if (
+                    (e.key === "ArrowDown" || e.key === "ArrowUp") &&
+                    filtered.length
+                  ) {
+                    e.preventDefault();
+                    const buttons =
+                      projectList.current?.querySelectorAll("button");
+                    if (buttons)
+                      buttons[
+                        e.key === "ArrowDown" ? 0 : buttons.length - 1
+                      ]?.focus();
+                  }
                   if (e.key === "Escape" && search) {
                     e.preventDefault();
                     e.stopPropagation();
                     find("");
                   }
                   if (e.key === "Enter" && filtered.length === 1) {
+                    e.preventDefault();
                     expand(false);
                     request(filtered[0].id);
                   }
@@ -467,6 +519,10 @@ export function TeamDesk(p: Props) {
                 aria-pressed={personal}
                 onClick={() => mine(!personal)}
               >
+                <CommercialIcon
+                  name={personal ? "check" : "people"}
+                  size={16}
+                />
                 {en ? "Assigned to me" : "由我负责"}
               </button>
               {(search || personal) && (
@@ -494,10 +550,46 @@ export function TeamDesk(p: Props) {
                 {en ? "New opportunity" : "新建商机"}
               </button>
             )}
-            <nav aria-label={en ? "Project list" : "项目列表"} onFocus={revealFocusedItem}>
+            <nav
+              ref={projectList}
+              aria-label={en ? "Project list" : "项目列表"}
+              onFocus={revealFocusedItem}
+              onKeyDown={(e) => {
+                if (
+                  e.defaultPrevented ||
+                  e.nativeEvent.isComposing ||
+                  e.ctrlKey ||
+                  e.metaKey ||
+                  e.altKey ||
+                  e.shiftKey
+                )
+                  return;
+                const buttons = [...e.currentTarget.querySelectorAll("button")];
+                const index = buttons.indexOf(e.target as HTMLButtonElement);
+                if (index < 0) return;
+                if (e.key === "Escape" || (e.key === "ArrowUp" && !index)) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  projectSearch.current?.focus();
+                  return;
+                }
+                const to = (
+                  {
+                    ArrowDown: index + 1,
+                    ArrowUp: index - 1,
+                    Home: 0,
+                    End: buttons.length - 1,
+                  } as Record<string, number>
+                )[e.key];
+                if (to === undefined) return;
+                e.preventDefault();
+                buttons[to]?.focus();
+              }}
+            >
               {filtered.map((o) => (
                 <button
                   key={o.id}
+                  aria-keyshortcuts="ArrowDown ArrowUp Home End Escape"
                   data-stage={o.stage}
                   data-return-focus={"team-" + o.id}
                   aria-current={o.id === id ? "page" : undefined}
@@ -554,7 +646,9 @@ export function TeamDesk(p: Props) {
                     <CommercialIcon name="chevron" size={12} />
                     {current.queue_context?.account_name && (
                       <>
-                        <span className="desk-client">{current.queue_context.account_name}</span>
+                        <span className="desk-client">
+                          {current.queue_context.account_name}
+                        </span>
                         <CommercialIcon name="chevron" size={12} />
                       </>
                     )}
@@ -620,6 +714,7 @@ export function TeamDesk(p: Props) {
               <div className="r22-switch">
                 <WorkflowStrip
                   active={tool}
+                  projectTitle={current.title}
                   en={en}
                   chooser={
                     <WorkflowDirectory
@@ -665,7 +760,11 @@ export function TeamDesk(p: Props) {
                   <div className="desk-mobile-switch">
                     <span aria-hidden="true">
                       {sections[sectionIndex]?.[en ? 2 : 1]}
-                      <CommercialIcon name="chevron" size={16} style={{transform:"rotate(90deg)"}} />
+                      <CommercialIcon
+                        name="chevron"
+                        size={16}
+                        style={{ transform: "rotate(90deg)" }}
+                      />
                     </span>
                     <select
                       aria-label={en ? "Jump to workflow" : "切换流程"}

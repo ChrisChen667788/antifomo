@@ -23,7 +23,12 @@ import {
   say,
 } from "./v3-volumes-data";
 import { ProofShelf, Response as ResponseForm } from "./v3-volumes-proofs";
-import { VolumeNavigation, MappingPicker } from "./v3-volumes-navigation";
+import {
+  VolumeNavigation,
+  MappingPicker,
+  needsReview,
+} from "./v3-volumes-navigation";
+import { CommercialIcon } from "./icons";
 import { LotAccess } from "./v3-volumes-access";
 import { DocumentInspection } from "./v4-documents";
 import styles from "./v3-volumes.module.css";
@@ -534,12 +539,13 @@ function Read(
     filter: string;
   }>();
   const counts = v.counts;
+  const needle = query.trim().toLowerCase();
   const choices = v.rows.filter(
     (row) =>
       v.parts[row.part - 1]?.readable &&
-      (!query ||
-        row.text.toLowerCase().includes(query.toLowerCase()) ||
-        String(row.page) === query) &&
+      (!needle ||
+        row.text.toLowerCase().includes(needle) ||
+        String(row.page) === needle) &&
       (!part || part === row.part) &&
       (!mine || row.owner === userId) &&
       (!filter ||
@@ -559,6 +565,34 @@ function Read(
   const row = choices[ix];
   const pos = desk.position;
   const heading = useRef<HTMLHeadingElement>(null);
+  const selectedButton = useRef<HTMLButtonElement>(null);
+  const pending = choices.filter(needsReview);
+  const nextPending =
+    choices.find((r, i) => i > ix && needsReview(r)) ??
+    pending.find((r) => r !== row);
+  const listStart = Math.max(0, ix - 8);
+
+  // Only scroll the results pane. Typing into the filter must never scroll the
+  // outer document or take focus away from the input.
+  useEffect(() => {
+    const button = selectedButton.current;
+    const pane = button?.parentElement;
+    if (!button || !pane) return;
+    const item = button.getBoundingClientRect();
+    const bounds = pane.getBoundingClientRect();
+    if (item.top < bounds.top + 5) pane.scrollTop += item.top - bounds.top - 5;
+    else if (item.bottom > bounds.bottom - 5)
+      pane.scrollTop += item.bottom - bounds.bottom + 5;
+  }, [row, ix, listStart, choices.length]);
+  function selectLine(target: Line, destination?: "list" | "detail") {
+    if (row !== target && !leave()) return;
+    pick(target.ref);
+    if (destination)
+      requestAnimationFrame(() => {
+        if (destination === "detail") heading.current?.focus();
+        else selectedButton.current?.focus();
+      });
+  }
   useEffect(() => {
     if (props.initial) heading.current?.focus();
   }, [props.initial]);
@@ -773,32 +807,64 @@ function Read(
                       type="button"
                       disabled={!ix}
                       onClick={() => {
-                        if (leave()) pick(choices[ix - 1].ref);
+                        selectLine(choices[ix - 1]);
                       }}
                     >
                       {t("上一条", "Previous")}
                     </button>
-                    <span>
+                    <span role="status" aria-atomic="true">
                       {ix + 1} / {choices.length}
                     </span>
                     <button
                       type="button"
                       disabled={ix === choices.length - 1}
                       onClick={() => {
-                        if (leave()) pick(choices[ix + 1].ref);
+                        selectLine(choices[ix + 1]);
                       }}
                     >
                       {t("下一条", "Next")}
                     </button>
                   </div>
-                  <div className={styles.scroller}>
-                    {choices.slice(Math.max(0, ix - 8), ix + 12).map((r) => (
+                  <button
+                    type="button"
+                    className={styles.pending}
+                    disabled={!nextPending}
+                    onClick={() => {
+                      if (nextPending) selectLine(nextPending, "detail");
+                    }}
+                  >
+                    <CommercialIcon name="review" size={16} />
+                    {t("下一条待核", "Next pending line")} · {pending.length}
+                  </button>
+                  <div
+                    className={styles.scroller}
+                    role="group"
+                    aria-label={t(
+                      "筛选结果，用上下键逐条核对",
+                      "Filtered lines, use up and down arrows to review",
+                    )}
+                  >
+                    {choices.slice(listStart, ix + 12).map((r, offset) => (
                       <button
                         type="button"
                         key={r.ref}
-                        aria-pressed={r.ref === row.ref}
-                        onClick={() => {
-                          if (leave()) pick(r.ref);
+                        ref={r === row ? selectedButton : undefined}
+                        aria-pressed={r === row}
+                        onClick={() => selectLine(r, "detail")}
+                        onKeyDown={(e) => {
+                          if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey)
+                            return;
+                          const index = listStart + offset;
+                          const destinations: Record<string, number> = {
+                            ArrowDown: index + 1,
+                            ArrowUp: index - 1,
+                            Home: 0,
+                            End: choices.length - 1,
+                          };
+                          if (!Object.hasOwn(destinations, e.key)) return;
+                          e.preventDefault();
+                          const target = choices[destinations[e.key]];
+                          if (target) selectLine(target, "list");
                         }}
                       >
                         <small>
@@ -811,12 +877,16 @@ function Read(
                   </div>
                 </div>
                 <div className={styles.stack} key={row.ref}>
-                  <h4 tabIndex={-1} ref={heading}>
+                  <h4
+                    className={styles.lineHeading}
+                    tabIndex={-1}
+                    ref={heading}
+                  >
                     {t("原页", "Original page")} {row.page} ·{" "}
                     {v.parts[row.part - 1].name} · {t("行序", "Line")}{" "}
                     {row.line}
                   </h4>
-                  <blockquote>{row.text}</blockquote>
+                  <blockquote className={styles.excerpt}>{row.text}</blockquote>
                   <p>
                     {say(t, row.task)} · {say(t, row.status)} ·{" "}
                     {row.owner ? name(row.owner) : say(t, "unassigned")}

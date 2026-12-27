@@ -111,3 +111,50 @@
     border-color: Highlight;
   }
 }
+
+/* Tone distinguishes a workflow family. Headings and shape carry the same
+   information in high contrast mode. */
+.groups section {
+  --family: var(--work-accent);
+  --family-bg: var(--work-selected);
+}
+.groups section:nth-child(2) {
+  --family: var(--work-teal);
+  --family-bg: var(--work-teal-bg);
+}
+.groups section:nth-child(3) {
+  --family: light-dark(#6748ac, #ceb7ff);
+  --family-bg: light-dark(#f2edff, #342952);
+}
+.groups button {
+  grid-template-columns: 34px minmax(0, 1fr) 16px;
+  align-items: center;
+  column-gap: 12px;
+}
+.groups .symbol {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--work-item-radius);
+  background: var(--family-bg);
+}
+.groups .symbol svg {
+  color: var(--family);
+  margin: 0;
+}
+.groups button[aria-current] .symbol {
+  background: var(--work-page);
+}
+.groups button:focus-visible {
+  outline-offset: -2px;
+}
+.directory::backdrop {
+  background: var(--work-scrim);
+}
+@media (pointer: coarse) {
+  .heading button {
+    inline-size: var(--work-touch);
+    min-height: var(--work-touch);
+  }
+}

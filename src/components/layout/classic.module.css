@@ -2,6 +2,9 @@
 .shell,
 .page {
   --classic-width: 224px;
+  --radius-panel: 12px;
+  --radius-field: 7px;
+  --radius-tag: 5px;
   --af-page: #f5f7fb;
   --af-surface: #fff;
   --af-surface-elevated: #fff;
@@ -25,7 +28,7 @@
   --classic-danger: #ffedf0;
   --classic-demo: #5a34a1;
   --classic-demo-bg: #f2edff;
-  --af-shadow-soft: none;
+  --af-shadow-soft: 0 1px 2px #10204008;
   --af-shadow-card: var(--af-shadow-soft);
   --shadow-soft: var(--af-shadow-soft);
   --shadow-card: var(--af-shadow-card);
@@ -64,7 +67,7 @@
   --classic-danger: #3c2129;
   --classic-demo: #d4bfff;
   --classic-demo-bg: #2a2343;
-  --af-shadow-soft: none;
+  --af-shadow-soft: 0 1px 2px #0002;
 }
 
 /* Pair status text with opaque surfaces, independent of the underlying table or card. */
@@ -125,7 +128,7 @@
   top: 8px;
   z-index: 1;
   padding: 10px;
-  border-radius: 6px;
+  border-radius: var(--radius-field);
   background: var(--af-surface);
   transform: translateY(-150%);
 }
@@ -141,6 +144,7 @@
   gap: 10px;
 }
 .brand {
+  min-height: 36px;
   font-size: 17px;
   font-weight: 650;
   letter-spacing: -0.03em;
@@ -158,7 +162,7 @@
 .find,
 .link,
 .query button {
-  border-radius: 6px;
+  border-radius: var(--radius-field);
   min-height: 40px;
 }
 .find,
@@ -178,7 +182,11 @@
 .find kbd {
   display: none;
   margin-inline-start: auto;
-  color: var(--af-text-tertiary);
+  padding: 1px 4px;
+  color: var(--af-text-secondary);
+  border: 1px solid var(--af-border-subtle);
+  border-radius: var(--radius-tag);
+  background: var(--af-surface);
   font: inherit;
   font-size: 12px;
   white-space: nowrap;
@@ -205,10 +213,41 @@
   background: var(--af-surface-selected);
   font-weight: 650;
   color: var(--af-accent);
-  box-shadow: inset 3px 0 currentColor;
+  position: relative;
+}
+.desktop .link[aria-current]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  width: 3px;
+  height: 52%;
+  border-radius: 0 3px 3px 0;
+  background: currentColor;
+}
+.link > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dialog .link .enter {
+  visibility: hidden;
+  margin-inline-start: auto;
+  width: 16px;
+  height: 16px;
+}
+.dialog:has(.query input:focus) [data-enter],
+.dialog .link:focus-visible {
+  color: var(--af-text-primary);
+  background: var(--af-surface-hover);
+}
+.dialog:has(.query input:focus) [data-enter] .enter,
+.dialog .link:focus-visible .enter {
+  visibility: visible;
+  color: var(--af-accent);
 }
 .group + .group {
-  margin-top: 16px;
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1px solid var(--af-border-subtle);
 }
 .group p {
   font-size: 12px;
@@ -225,13 +264,14 @@
   background: var(--af-surface);
   color: var(--af-text-primary);
   border: 1px solid var(--af-border-subtle);
-  border-radius: 9px;
+  border-radius: var(--radius-panel);
   width: min(520px, 94vw);
   max-height: 84dvh;
-  box-shadow: 0 18px 60px #06112b32;
+  box-shadow: 0 3px 8px #06112b12, 0 18px 60px #06112b32;
 }
 .dialog::backdrop {
-  background: #0c1b3359;
+  background: #08152954;
+  backdrop-filter: blur(3px);
 }
 .dialog nav {
   padding: 12px;
@@ -256,6 +296,15 @@
   font-size: 16px;
   padding: 6px;
   color: var(--af-text-primary);
+}
+@media (forced-colors: none) {
+  .dialog .query input:focus-visible {
+    outline: none;
+  }
+  .dialog .query:has(input:focus-visible) {
+    box-shadow: inset 0 -2px var(--af-accent);
+    color: var(--af-accent);
+  }
 }
 .query input::placeholder {
   color: var(--af-text-tertiary);
@@ -301,16 +350,16 @@
   box-shadow: var(--af-shadow-card);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border-radius: 9px;
+  border-radius: var(--radius-panel);
 }
 /* Limit oversized rounded panel corners without changing status dots or icon shapes. */
 .page :is(article, section, aside, details, form)[class*="rounded-"],
 .page div[class*="rounded-["][class*="border"] {
-  border-radius: 9px;
+  border-radius: var(--radius-panel);
 }
 .page :global(.af-btn),
 .page :global(.af-input) {
-  border-radius: 6px;
+  border-radius: var(--radius-field);
   font-size: calc(14px * var(--af-font-scale));
   line-height: 1.45;
   min-height: 36px;
@@ -381,7 +430,7 @@
     overscroll-behavior: contain;
   }
   .brand {
-    margin: 0 10px 20px;
+    margin: 0 10px 14px;
   }
   .find {
     width: 100%;
@@ -390,6 +439,7 @@
   }
   .find kbd {
     display: inline;
+    font-size: 11px;
   }
   .desktop {
     display: block;
@@ -398,6 +448,8 @@
     display: none;
   }
   .findDesktop {
+    min-width: 0;
+    overflow-wrap: anywhere;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -455,7 +507,7 @@
 .disclosure {
   min-width: 0;
   border: 1px solid var(--af-border-subtle);
-  border-radius: 9px;
+  border-radius: var(--radius-panel);
   background: var(--af-surface);
 }
 .disclosure > summary {
@@ -469,7 +521,7 @@
   font-size: calc(0.9rem * var(--af-font-scale));
   font-weight: 600;
   list-style: none;
-  border-radius: 9px;
+  border-radius: var(--radius-panel);
   overflow-wrap: anywhere;
 }
 .disclosure > summary::-webkit-details-marker {
@@ -490,7 +542,7 @@
 .disclosure[open] > summary {
   background: var(--af-surface-selected);
   color: var(--af-info);
-  border-radius: 9px 9px 0 0;
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
 }
 .disclosure[open] > summary::before {
   transform: rotate(45deg);
@@ -548,10 +600,11 @@
   min-height: 35px;
 }
 .dialog .group + .group {
-  margin-top: 12px;
+  margin-top: 8px;
+  padding-top: 8px;
 }
 .dialog .query input {
-  border-radius: 6px;
+  border-radius: var(--radius-field);
 }
 .shortcuts {
   display: flex;
@@ -571,16 +624,16 @@
   text-align: center;
   background: var(--af-surface);
   border: 1px solid var(--af-border-subtle);
-  border-radius: 4px;
+  border-radius: var(--radius-tag);
   font-family: inherit;
   color: var(--af-text-primary);
 }
 .page :is(button, input, textarea, select)[class*="rounded"] {
-  border-radius: 6px;
+  border-radius: var(--radius-field);
 }
 .page :global(.af-chip) {
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-tag);
   font-size: 0.8125rem;
   font-weight: 550;
   line-height: 1.55;
@@ -588,10 +641,10 @@
   max-width: 100%;
 }
 .page span[class~="rounded-full"]:not(:empty) {
-  border-radius: 4px;
+  border-radius: var(--radius-tag);
 }
 .page [data-source-state] {
-  border-radius: 9px;
+  border-radius: var(--radius-panel);
 }
 .page [data-summary-strip] {
   border-block: 1px solid var(--af-border-subtle);
@@ -653,8 +706,13 @@
   }
 }
 @media (max-width: 740px), (pointer: coarse) {
+  .dialog .query button {
+    width: 44px;
+  }
   .dialog .link,
   .dialog .query button,
+  .shell .find,
+  .shell .brand,
   .page [data-account-hub] button,
   .page [data-studio-switcher] button {
     min-height: 44px;
@@ -674,5 +732,58 @@
   }
   .page [data-source-search] select {
     flex: 1 1 100%;
+  }
+}
+
+/* Keep toolbars reachable even when translated labels wrap at large text sizes. */
+.page :is([data-research-tools], [data-export-tools]) :global(.af-btn) svg {
+  flex-shrink: 0;
+}
+.page :global(.af-hero-surface) > div > div:has(> button) {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.page [data-studio-switcher] button[aria-pressed="true"],
+.page [data-account-hub] button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--af-accent) 34%, transparent);
+}
+.page [data-studio-switcher] button[aria-pressed="true"]:hover,
+.page [data-account-hub] button[aria-pressed="true"]:hover {
+  background: var(--af-surface-selected);
+  color: var(--af-info);
+}
+@media (max-width: 600px) {
+  .page :is([data-research-tools], [data-export-tools]) {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .page :is([data-research-tools], [data-export-tools]) :global(.af-btn) {
+    padding-inline: 6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shell :is(.link, .find, .query button) {
+    transition: background-color 140ms ease-out, color 140ms ease-out;
+  }
+  .disclosure > summary::before {
+    transition: transform 140ms ease-out;
+  }
+  .dialog[open] {
+    animation: reveal 140ms ease-out;
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+@media (forced-colors: active) {
+  .link[aria-current],
+  .page button[aria-pressed="true"] {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+    text-decoration: underline;
   }
 }

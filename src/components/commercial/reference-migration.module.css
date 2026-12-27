@@ -243,3 +243,39 @@
     min-height: 44px;
   }
 }
+.toolbar .lot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+.lot select {
+  max-inline-size: min(100%, 18rem);
+  min-inline-size: 0;
+  min-block-size: 2.25rem;
+}
+.count {
+  margin-inline-start: auto;
+  font-size: 0.8125rem;
+  color: var(--work-muted);
+}
+.scope {
+  flex-basis: 100%;
+  line-height: 1.6;
+}
+.actions .scope[data-filtered="true"] {
+  background: var(--work-warning-bg);
+  color: var(--work-warning);
+  border-radius: var(--work-control-radius);
+  padding: 0.5rem 0.75rem;
+}
+.panel :is(select, .entries):focus-visible {
+  outline: 2px solid var(--work-focus);
+  outline-offset: 2px;
+}
+@media (pointer: coarse), (max-width: 600px) {
+  .lot select {
+    min-block-size: 44px;
+  }
+}

@@ -22,7 +22,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   border: 1px solid var(--work-border);
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
   overflow: hidden;
   background: var(--work-surface);
   margin-bottom: 16px;
@@ -62,7 +62,7 @@
   color: var(--work-body);
   background: var(--work-surface);
   border: 1px solid transparent;
-  border-radius: 5px;
+  border-radius: var(--work-label-radius, 5px);
 }
 .panel .group button[aria-pressed="true"] {
   color: var(--work-accent);
@@ -84,7 +84,7 @@
   color: var(--work-muted);
   background: var(--work-inset);
   padding: 10px;
-  border-radius: 10px;
+  border-radius: var(--work-panel-radius, 10px);
 }
 .empty p {
   font-size: 15px;

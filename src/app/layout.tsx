@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { version } from "../../package.json";
+import manifest from "../../package.json";
 import "./globals.css";
 import { MainNav } from "@/components/layout/main-nav";
 import { AppPreferencesProvider } from "@/components/settings/app-preferences-provider";
 import { buildPreferenceBootstrapScript } from "@/lib/preference-bootstrap";
 
 export const metadata: Metadata = {
-  other: { "anti-fomo-version": version },
+  other: { "anti-fomo-version": manifest.version },
   title: "Anti-FOMO",
   description:
     "A shared workspace for sales, presales and delivery teams to qualify opportunities, review bids and track commitments through acceptance.",

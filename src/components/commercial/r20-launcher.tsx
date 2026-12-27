@@ -43,6 +43,38 @@ export function workbenchMatch(source: string, query: string) {
     .split(/\s+/)
     .every((t) => haystack.includes(t));
 }
+// Keep menu order when browsing. For typed queries prefer a visible label
+// over a match buried in synonyms, without granting access to any new entry.
+export function rankedDestinations<T extends string>(
+  entries: Entry<T>[],
+  query: string,
+) {
+  const norm = (s: string) => s.normalize("NFKC").trim().toLowerCase();
+  const phrase = norm(query);
+  if (!phrase) return entries;
+  const ranked: Entry<T>[][] = [[], [], [], []];
+  for (const entry of entries) {
+    const label = norm(entry.label);
+    if (
+      !workbenchMatch(
+        [label, entry.group, entry.keywords, aliases[entry.key]].join(" "),
+        phrase,
+      )
+    )
+      continue;
+    const rank =
+      label === phrase
+        ? 0
+        : label.startsWith(phrase)
+          ? 1
+          : workbenchMatch(label, phrase)
+            ? 2
+            : 3;
+    ranked[rank].push(entry);
+  }
+  return ranked.flat();
+}
+
 export function Launcher<T extends string>({
   entries,
   go,
@@ -66,14 +98,18 @@ export function Launcher<T extends string>({
       scope === "all" ||
       (scope === "projects") === entry.key.startsWith("open/"),
   );
-  const visible = scoped.filter((entry) =>
-    workbenchMatch(
-      [entry.label, entry.group, entry.keywords, aliases[entry.key]].join(" "),
-      query,
-    ),
-  );
+  const visible = rankedDestinations(scoped, query);
+  const scopeMiss =
+    !visible.length && scope !== "all"
+      ? rankedDestinations(entries, query).length
+      : 0;
   const active = Math.max(0, Math.min(pos, visible.length - 1));
   const title = en ? "Jump to" : "快速前往";
+  function resetScope() {
+    chooseScope("all");
+    setPos(0);
+    field.current?.focus();
+  }
   function show() {
     if (
       !box.current ||
@@ -258,11 +294,29 @@ export function Launcher<T extends string>({
             ))}
           </div>
           {!visible.length && (
-            <p role="status">
-              {en
-                ? "No matches. Try a different name."
-                : "未找到入口，请换一个功能名称。"}
-            </p>
+            <div className="af-no-match" role="status">
+              <CommercialIcon name="search" size={20} />
+              {scopeMiss ? (
+                <>
+                  <p>
+                    {en
+                      ? "No results in this scope."
+                      : "当前范围内没有匹配结果。"}
+                  </p>
+                  <button type="button" onClick={resetScope}>
+                    {en ? "Show all results" : "查看全部结果"} · {scopeMiss}
+                  </button>
+                </>
+              ) : (
+                <p>
+                  {en
+                    ? "No matches. Try a different name."
+                    : project
+                      ? "未找到匹配结果，试试项目名、客户或流程名称。"
+                      : "未找到入口，请换一个功能名称。"}
+                </p>
+              )}
+            </div>
           )}
           <footer>
             {en

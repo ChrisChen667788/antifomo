@@ -9,6 +9,7 @@ import {
 import styles from "./v3-volumes.module.css";
 
 const resolved = new Set(["approved", "exclude", "shared"]);
+export const needsReview = (row: Line) => !resolved.has(row.status);
 type Index = { first: Line; last: Line; pending: Line[] };
 type Props = Pick<Context, "t" | "volume" | "name"> & {
   current?: Line;
@@ -47,7 +48,7 @@ function indexVolume(volume: Volume) {
     }
     const index = pages.get(row.page) ?? { first: row, last: row, pending: [] };
     index.last = row;
-    if (!resolved.has(row.status)) index.pending.push(row);
+    if (needsReview(row)) index.pending.push(row);
     pages.set(row.page, index);
   }
   const boundaries = [...breaks]
@@ -247,13 +248,26 @@ export function VolumeNavigation({
                     {part.start}–{part.end} · {part.name}
                   </strong>
                   {part.readable ? (
-                    <p>
-                      {t("已核适用条款", "Applicable reviewed")} {reviewed}/
-                      {applicable} · {t("可用证明", "With usable proof")}{" "}
-                      {usable}/{proofs} ·{" "}
-                      {t("本版待裁决", "Current decisions pending")}{" "}
-                      {arbitrations}
-                    </p>
+                    <div className={styles.progress}>
+                      {applicable > 0 && (
+                        <progress
+                          aria-label={
+                            part.name +
+                            " · " +
+                            t("适用条款已核", "Applicable lines reviewed")
+                          }
+                          max={applicable}
+                          value={reviewed}
+                        />
+                      )}
+                      <p>
+                        {t("已核适用条款", "Applicable reviewed")} {reviewed}/
+                        {applicable} · {t("可用证明", "With usable proof")}{" "}
+                        {usable}/{proofs} ·{" "}
+                        {t("本版待裁决", "Current decisions pending")}{" "}
+                        {arbitrations}
+                      </p>
+                    </div>
                   ) : (
                     <p className={styles.alert}>
                       {t(

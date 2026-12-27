@@ -12,7 +12,7 @@
   margin: auto;
   overflow: auto;
   border: 1px solid #b9c8dc;
-  border-radius: 10px;
+  border-radius: var(--work-panel-radius, 10px);
   padding: clamp(1rem, 3vw, 2rem);
   background: #ffffff;
   color: #182b43;

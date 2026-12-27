@@ -12,6 +12,8 @@ import {
   roles,
   type OrgView,
 } from "./v5-org-data";
+import { CommercialIcon } from "./icons";
+import layout from "./v5-org.module.css";
 import css from "./v3-deals.module.css";
 
 type Options = (readonly [string, string])[];
@@ -94,6 +96,10 @@ export function OrganizationLedger(p: TeamPanelProps) {
   const [busy, pending] = useState(false);
   const [message, fail] = useState("");
   const [section, show] = useState("directory");
+  const [query, search] = useState("");
+  const field = useRef<HTMLInputElement>(null);
+  const editor = useRef<HTMLHeadingElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
   const [count, size] = useState(1);
   const [dirty, mark] = useState(false);
   const [source, assign] = useState<{
@@ -127,6 +133,7 @@ export function OrganizationLedger(p: TeamPanelProps) {
     };
     const reset = () => {
       tick.current++;
+      search("");
       setData(undefined);
       setKind("");
       assign(undefined);
@@ -155,6 +162,7 @@ export function OrganizationLedger(p: TeamPanelProps) {
       );
       if (seq !== tick.current || document.hidden) return;
       setData(result);
+      if (!payload) search("");
       mark(false);
       release();
       setKind("");
@@ -178,6 +186,7 @@ export function OrganizationLedger(p: TeamPanelProps) {
       const status = e instanceof CommercialApiError ? e.status : 500;
       if (status === 401) p.onExpired();
       if ([401, 403, 404, 409, 410].includes(status)) {
+        search("");
         setData(undefined);
         assign(undefined);
         mark(false);
@@ -221,6 +230,33 @@ export function OrganizationLedger(p: TeamPanelProps) {
       return admin && data?.owner;
     return admin && k !== "resume";
   };
+  // Fields and actions can share identifiers ("project", "duty", "request").
+  // Action labels must retain the verb, including in cross-section search.
+  const operation = (k: string) => operations[k][i];
+  const needle = query.trim().toLowerCase();
+  const available = groups
+    .map(([id, zh, english, keys]) => ({
+      id,
+      label: t(zh, english),
+      keys: keys.filter(can),
+    }))
+    .filter((group) => group.keys.length);
+  const activeSection =
+    available.find((group) => group.id === section)?.id ?? available[0]?.id;
+  const actions = available.flatMap((group) =>
+    group.keys
+      .filter((k) =>
+        needle
+          ? [group.label, ...operations[k].slice(0, 2)].some((label) =>
+              label.toLowerCase().includes(needle),
+            )
+          : group.id === activeSection,
+      )
+      .map((k) => ({ k, group })),
+  );
+  // "partner" names both a form field (identifier) and a role (person).
+  const roleName = (role: string) =>
+    role === "partner" ? t("外部伙伴", "External partner") : term(role);
   const opts = (keys: readonly string[]): Options =>
     keys.map((k) => [k, term(k)]);
   const people: Options = Object.entries(data?.members ?? {})
@@ -275,7 +311,9 @@ export function OrganizationLedger(p: TeamPanelProps) {
       id,
       n + " · " + id.slice(0, 6),
     ]),
-    role: opts(["staff", "reviewer", "manager", "partner"]),
+    role: ["staff", "reviewer", "manager", "partner"].map(
+      (role): [string, string] => [role, roleName(role)],
+    ),
     member: people,
     owner: people,
     candidate: people,
@@ -467,13 +505,20 @@ export function OrganizationLedger(p: TeamPanelProps) {
               </select>
             </label>
             {data.owner && (
-              <button disabled={busy} onClick={() => selectKind("init")}>
+              <button
+                disabled={busy}
+                onClick={(event) => {
+                  if (kind !== "init" && !selectKind("init")) return;
+                  opener.current = event.currentTarget;
+                  requestAnimationFrame(() => editor.current?.focus());
+                }}
+              >
                 {term("init")}
               </button>
             )}
             {data.role && (
               <small>
-                {term(data.role)} · {t("授权版本", "Authority v")}
+                {roleName(data.role)} · {t("授权版本", "Authority v")}
                 {data.authority_revision}
               </small>
             )}
@@ -488,49 +533,126 @@ export function OrganizationLedger(p: TeamPanelProps) {
           )}
           {data.organization && (
             <>
-              <nav className={css.nav}>
-                {groups
-                  .filter((g) => g[3].some(can))
-                  .map(([id, zh, enText]) => (
-                    <button
-                      disabled={busy}
-                      key={id}
-                      aria-pressed={section === id}
-                      onClick={() => {
-                        if (selectKind("")) show(id);
-                      }}
-                    >
-                      {t(zh, enText)}
-                    </button>
-                  ))}
+              <nav
+                className={css.nav}
+                aria-label={t("组织业务分类", "Organisation sections")}
+              >
+                {available.map(({ id, label }) => (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    key={id}
+                    aria-pressed={!needle && activeSection === id}
+                    onClick={() => {
+                      if (
+                        (activeSection === id && kind !== "init") ||
+                        selectKind("")
+                      ) {
+                        search("");
+                        show(id);
+                      }
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
               </nav>
-              <div className={css.row}>
-                {groups
-                  .find((g) => g[0] === section)?.[3]
-                  .filter(can)
-                  .map((k) => (
-                    <button
-                      key={k}
+              {available.length > 1 && (
+                <div className={layout.finder}>
+                  <label>
+                    <CommercialIcon name="search" size={16} />
+                    <input
+                      ref={field}
+                      type="search"
+                      aria-label={t(
+                        "搜索有权使用的组织操作",
+                        "Search permitted actions",
+                      )}
+                      placeholder={t(
+                        "跨分类查找操作",
+                        "Find an action in any section",
+                      )}
                       disabled={busy}
-                      aria-pressed={kind === k}
-                      onClick={() => selectKind(k)}
-                    >
-                      {term(k)}
-                    </button>
-                  ))}
+                      value={query}
+                      onChange={(e) => search(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (
+                          e.key === "Escape" &&
+                          !e.nativeEvent.isComposing &&
+                          query
+                        ) {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          search("");
+                        }
+                      }}
+                    />
+                  </label>
+                  {needle && (
+                    <>
+                      <span role="status">
+                        {actions.length} {t("项操作", "actions")}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => {
+                          search("");
+                          field.current?.focus();
+                        }}
+                      >
+                        {t("清除搜索", "Clear search")}
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+              <div
+                className={layout.actions}
+                role="group"
+                aria-label={t("可用操作", "Available actions")}
+              >
+                {actions.map(({ k, group }) => (
+                  <button
+                    type="button"
+                    key={k}
+                    disabled={busy}
+                    aria-pressed={kind === k}
+                    onClick={(e) => {
+                      if (kind !== k && !selectKind(k)) return;
+                      opener.current = e.currentTarget;
+                      show(group.id);
+                      search("");
+                      requestAnimationFrame(() => editor.current?.focus());
+                    }}
+                  >
+                    {needle && <small aria-hidden="true">{group.label}</small>}
+                    {operation(k)}
+                  </button>
+                ))}
+                {needle && !actions.length && (
+                  <p>
+                    {t(
+                      "未找到可用操作，请缩短关键词。",
+                      "No available action matches. Try a shorter keyword.",
+                    )}
+                  </p>
+                )}
               </div>
             </>
           )}
           {kind && (
             <form
               key={kind}
-              aria-label={term(kind)}
+              aria-label={operation(kind)}
               className={css.form}
               onChange={() => mark(true)}
               onSubmit={submit}
             >
               <fieldset disabled={busy}>
-                <strong>{term(kind)}</strong>
+                <h3 ref={editor} tabIndex={-1} className={layout.heading}>
+                  {operation(kind)}
+                </h3>
                 <div className={css.grid}>
                   {operations[kind][2]
                     .split(" ")
@@ -579,23 +701,32 @@ export function OrganizationLedger(p: TeamPanelProps) {
                   <button type="submit">
                     {t("提交组织记录", "Save organisation record")}
                   </button>
-                  <button type="button" onClick={() => selectKind("")}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (selectKind("")) {
+                        const trigger = opener.current;
+                        if (trigger?.isConnected) trigger.focus();
+                        else field.current?.focus();
+                      }
+                    }}
+                  >
                     {t("取消编辑", "Cancel edit")}
                   </button>
                 </div>
               </fieldset>
             </form>
           )}
-          {section === "directory" && (
+          {activeSection === "directory" && (
             <>
               {Object.entries(data.proposals ?? {}).map(([id, v]) => (
                 <div key={id}>
                   <strong>
-                    {term(v.kind)} · {id.slice(0, 6)}
+                    {operations[v.kind]?.[i] ?? term(v.kind)} · {id.slice(0, 6)}
                   </strong>
                   {v.changes.map((m) => (
                     <p key={m.display + m.unit}>
-                      {m.display} · {m.unit} · {term(m.role)} ·{" "}
+                      {m.display} · {m.unit} · {roleName(m.role)} ·{" "}
                       {m.enabled ? t("启用", "Enabled") : t("停用", "Disabled")}
                     </p>
                   ))}
@@ -606,7 +737,7 @@ export function OrganizationLedger(p: TeamPanelProps) {
               ))}
               {Object.entries(data.members ?? {}).map(([id, m]) => (
                 <p key={id}>
-                  {m.display} · {m.unit} · {term(m.role)} ·{" "}
+                  {m.display} · {m.unit} · {roleName(m.role)} ·{" "}
                   {!m.active
                     ? t("已停用", "Disabled")
                     : m.verified
@@ -623,7 +754,7 @@ export function OrganizationLedger(p: TeamPanelProps) {
               ))}
             </>
           )}
-          {section === "access" && (
+          {activeSection === "access" && (
             <>
               {Object.entries(data.emergency ?? {}).map(([id, r]) => (
                 <p key={id}>
@@ -641,7 +772,7 @@ export function OrganizationLedger(p: TeamPanelProps) {
                   <summary>{t("授权历史", "Authority history")}</summary>
                   {data.events.map((e) => (
                     <p key={e.id}>
-                      {e.at} · {term(e.kind)} · {term(e.role)} · v
+                      {e.at} · {term(e.kind)} · {roleName(e.role)} · v
                       {e.authority_revision}
                     </p>
                   ))}
@@ -649,7 +780,7 @@ export function OrganizationLedger(p: TeamPanelProps) {
               )}
             </>
           )}
-          {section === "time" &&
+          {activeSection === "time" &&
             Object.entries(data.shifts ?? {}).map(([id, s]) => (
               <p key={id}>
                 {member(s.member)} · {s.zone} ·{" "}
@@ -665,7 +796,7 @@ export function OrganizationLedger(p: TeamPanelProps) {
                   .join(" / ")}
               </p>
             ))}
-          {section === "partner" && (
+          {activeSection === "partner" && (
             <>
               {invitations.map(([id, r]) => (
                 <p key={id}>
@@ -690,7 +821,7 @@ export function OrganizationLedger(p: TeamPanelProps) {
               ))}
             </>
           )}
-          {section === "partner" && (
+          {activeSection === "partner" && (
             <>
               {Object.entries(data.rates ?? {}).map(([id, r]) => (
                 <p key={id}>
@@ -721,7 +852,7 @@ export function OrganizationLedger(p: TeamPanelProps) {
               ))}
             </>
           )}
-          {section === "exchange" && (
+          {activeSection === "exchange" && (
             <>
               {Object.entries(data.instances ?? {}).map(([id, r]) => (
                 <p key={id}>
@@ -758,7 +889,7 @@ export function OrganizationLedger(p: TeamPanelProps) {
               ))}
             </>
           )}
-          {section === "migration" && (
+          {activeSection === "migration" && (
             <p>
               {t("备份索引", "Index snapshot")} {data.backup_count} ·{" "}
               {t("已回填", "Backfilled")} {data.legacy_count}

@@ -1,3 +1,4 @@
+import { AppIcon } from "@/components/ui/app-icon";
 import { PageShell } from "@/components/layout/page-shell";
 import { KnowledgeCommercialHub } from "@/components/knowledge/knowledge-commercial-hub";
 import { KnowledgeList } from "@/components/knowledge/knowledge-list";
@@ -8,7 +9,7 @@ async function loadKnowledgeEntries() {
     const response = await listKnowledgeEntries(30);
     return response.items;
   } catch {
-    return [];
+    return null;
   }
 }
 
@@ -25,26 +26,13 @@ async function loadCommercialData() {
       opportunities: opportunities.items,
     };
   } catch {
-    return {
-      dashboard: {
-        account_count: 0,
-        opportunity_count: 0,
-        high_confidence_report_count: 0,
-        benchmark_case_count: 0,
-        top_accounts: [],
-        top_opportunities: [],
-        top_alerts: [],
-        role_views: [],
-        review_queue: [],
-      },
-      accounts: [],
-      opportunities: [],
-    };
+    return null;
   }
 }
 
 export default async function KnowledgePage() {
   const [items, commercial] = await Promise.all([loadKnowledgeEntries(), loadCommercialData()]);
+  const unavailable = [!items && "知识卡片", !commercial && "账户和商机"].filter(Boolean).join("、");
 
   return (
     <PageShell
@@ -54,12 +42,24 @@ export default async function KnowledgePage() {
       descriptionKey="page.knowledge.description"
     >
       <div className="space-y-5">
-        <KnowledgeCommercialHub
-          dashboard={commercial.dashboard}
-          accounts={commercial.accounts}
-          opportunities={commercial.opportunities}
-        />
-        <KnowledgeList items={items} />
+        {unavailable && (
+          <section role="alert" className="af-glass flex flex-wrap items-center justify-between gap-4 p-5">
+            <div className="flex items-start gap-3">
+              <AppIcon name="warning" width={20} className="mt-0.5 shrink-0 text-[var(--af-warning)]" />
+              <div>
+                <h2 className="font-semibold">暂时无法读取{unavailable}</h2>
+                <p className="mt-1 text-sm text-[var(--af-text-secondary)]">请检查网络连接和工作区权限，再重新加载。</p>
+              </div>
+            </div>
+            <form action="/knowledge" method="get">
+              <button className="af-btn af-btn-secondary" type="submit">
+                <AppIcon name="refresh" width={16} /> 重新加载
+              </button>
+            </form>
+          </section>
+        )}
+        {commercial && <KnowledgeCommercialHub {...commercial} />}
+        {items && <KnowledgeList items={items} />}
       </div>
     </PageShell>
   );

@@ -56,7 +56,7 @@
 .list,
 .reader {
   border: 1px solid var(--work-border);
-  border-radius: 10px;
+  border-radius: var(--work-panel-radius, 10px);
   min-width: 0;
   background: var(--work-surface);
   overflow-wrap: anywhere;
@@ -164,7 +164,7 @@
   font-size: 13px;
   background: var(--work-inset);
   border: 1px solid var(--work-border);
-  border-radius: 7px;
+  border-radius: var(--work-control-radius, 7px);
 }
 .reader .changes summary {
   padding: 10px 0;
@@ -295,7 +295,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   border: 1px solid var(--work-border);
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
 }
 .reviewFields > div {
   display: grid;
@@ -398,7 +398,7 @@
   align-items: center;
   padding: 16px;
   border: 1px solid var(--work-border);
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
   color: var(--work-text);
   background: var(--work-surface);
   font-size: 14px;

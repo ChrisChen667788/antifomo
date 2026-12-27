@@ -75,7 +75,7 @@
   padding: 16px;
   font-size: 13px;
   border: 1px dashed var(--work-border);
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
 }
 @container (max-width: 700px) {
   .practice .columns {
@@ -144,11 +144,11 @@
 }
 
 .practice :is(button, input, textarea, select) {
-  border-radius: 6px;
+  border-radius: var(--work-control-radius, 6px);
 }
 .practice .columns > *,
 .practice .record {
-  border-radius: 9px;
+  border-radius: var(--work-item-radius, 9px);
 }
 .practice .columns {
   gap: 14px;
@@ -205,7 +205,7 @@
   background: var(--work-warning-bg);
   color: var(--work-warning);
   padding: 10px 12px;
-  border-radius: 6px;
+  border-radius: var(--work-control-radius, 6px);
   align-items: start;
   gap: 8px;
 }
@@ -264,7 +264,7 @@
   margin: 0 7px;
   font-size: 13px;
   font-weight: 550;
-  border-radius: 4px;
+  border-radius: var(--work-label-radius, 4px);
   background: var(--work-selected);
   padding: 2px 6px;
   color: var(--work-accent);

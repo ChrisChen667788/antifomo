@@ -83,3 +83,60 @@
     font-weight: 600;
   }
 }
+
+/* The entire visible control participates in touch, including the search icon.
+   Avoid padding native checkbox, range or file inputs and hidden selects. */
+@media (max-width: 800px), (pointer: coarse) {
+  .commercial-shell[data-workbench]
+    .cu-frame
+    :is(.cu-mobile-toggle, .af-launch, .af-update),
+  .r21-root[data-r21]
+    .r21-header
+    :is(.r21-brand, .af-launch, .desk-language, .r23-overflow),
+  :is(.commercial-shell[data-workbench], .r21-root[data-r21])
+    .af-switch
+    header
+    button {
+    min-width: var(--work-touch);
+    min-height: var(--work-touch);
+  }
+  .r21-root[data-r21] .r21-body .r21-rail :is(button, input),
+  .r21-root[data-r21]
+    .r21-body
+    .r21-page
+    :is(
+      input[type="search"],
+      input[aria-label="搜索条款"],
+      input[aria-label="Search requirements"],
+      select:not([multiple])
+    ),
+  .commercial-shell[data-workbench]
+    .cu-frame
+    .cu-desk
+    :is(
+      .af-queue-search input,
+      .af-queue-search button,
+      .cu-desk-views button,
+      .cu-text-action,
+      .af-shortcuts button
+    ),
+  .commercial-shell[data-workbench] .cu-frame .cu-space select,
+  :is(.commercial-shell[data-workbench], .r21-root[data-r21])
+    .af-switch
+    [role="option"] {
+    min-height: var(--work-touch);
+  }
+  .commercial-shell[data-workbench] .cu-frame .cu-desk .af-queue-search button {
+    min-inline-size: var(--work-touch);
+  }
+}
+@media (max-width: 480px) {
+  .r21-root[data-r21] .r21-header {
+    column-gap: 3px;
+    padding-inline: 8px;
+  }
+  .r21-root[data-r21] .r21-header :is(.r21-brand, .af-launch, .r23-overflow) {
+    justify-content: center;
+    padding-inline: 0;
+  }
+}

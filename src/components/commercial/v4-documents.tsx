@@ -7,6 +7,7 @@ import { type Context, type Copy, get, fingerprint } from "./v3-volumes-data";
 import { failureText, type Language } from "./r21-shared";
 import styles from "./v3-volumes.module.css";
 import { SearchPanel, type Retrieval } from "./v4-retrieval";
+import { TargetPicker } from "./v4-target-picker";
 import viewer from "./v4-documents.module.css";
 
 type Row = {
@@ -123,20 +124,43 @@ function Page({
 }) {
   const [zoom, scale] = useState(1);
   const box = row?.page === preview.page ? row.bbox : undefined;
+  const viewport = useRef<HTMLDivElement>(null);
+  const marker = useRef<HTMLSpanElement>(null);
+  function centerLine() {
+    const frame = viewport.current;
+    const line = marker.current;
+    if (!frame || !line) return;
+    frame.scrollTop =
+      line.offsetTop + (line.offsetHeight - frame.clientHeight) / 2;
+    frame.scrollLeft =
+      line.offsetLeft + (line.offsetWidth - frame.clientWidth) / 2;
+  }
+  useEffect(centerLine, [box, zoom]);
   return (
     <div className={styles.stack}>
-      <label>
-        {t("缩放", "Zoom")} {zoom * 100}%
-        <input
-          type="range"
-          min={1}
-          max={3}
-          step={0.25}
-          value={zoom}
-          onChange={(e) => scale(Number(e.target.value))}
-        />
-      </label>
+      <div className={styles.toolbar}>
+        <label>
+          {t("缩放", "Zoom")} {zoom * 100}%
+          <input
+            type="range"
+            min={1}
+            max={3}
+            step={0.25}
+            value={zoom}
+            onChange={(e) => scale(Number(e.target.value))}
+          />
+        </label>
+        <button type="button" disabled={zoom === 1} onClick={() => scale(1)}>
+          {t("适应宽度", "Fit width")}
+        </button>
+        {box?.length === 4 && (
+          <button type="button" onClick={centerLine}>
+            {t("回到高亮行", "Center highlight")}
+          </button>
+        )}
+      </div>
       <div
+        ref={viewport}
         className={viewer.viewport}
         tabIndex={0}
         role="region"
@@ -147,10 +171,12 @@ function Page({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             alt={t("核读原页 ", "Original page ") + preview.page}
+            onLoad={centerLine}
             src={"data:image/png;base64," + preview.png}
           />
           {box?.length === 4 && (
             <span
+              ref={marker}
               className={viewer.marker}
               style={{
                 left: box[0] * 100 + "%",
@@ -169,7 +195,9 @@ function Page({
               "仅定位到页，句框不可靠或未选择本页行",
               "Page only. No reliable selected line on this page.",
             )}{" "}
-        · {t("120 秒后清除图像", "Image clears after 120 seconds")}
+        · {t("图像保留 ", "Image retained for ")}
+        {preview.seconds}
+        {t(" 秒", " seconds")}
       </small>
     </div>
   );
@@ -201,14 +229,16 @@ export function DocumentInspection({
   const { basis } = desk;
   const docs = state?.documents.filter((d) => d.volume === volume.id) ?? [];
   const doc = docs.find((d) => d.id === docId) ?? docs[0];
+  const needle = term.trim().toLowerCase();
+  const searchField = useRef<HTMLInputElement>(null);
   const rows =
     doc?.rows.filter(
       (r) =>
         (!mode || r.mode === mode) &&
-        (!term ||
-          r.text.includes(term) ||
-          r.location.includes(term) ||
-          String(r.page) === term),
+        (!needle ||
+          r.text.toLowerCase().includes(needle) ||
+          r.location.toLowerCase().includes(needle) ||
+          (r.page !== null && String(r.page) === needle)),
     ) ?? [];
   const i = Math.max(
       0,
@@ -288,7 +318,18 @@ export function DocumentInspection({
               r.page === p.page &&
               (fields?.action !== "ocr" || r.mode === "ocr"),
           );
-        open(p.document, item?.ref);
+        // A read-only preview of this line must not jump to the page's
+        // first line or erase the current search.
+        const sameLine =
+          fields?.action === "page" &&
+          doc?.id === p.document &&
+          row?.page === p.page &&
+          next.documents.some(
+            (d) =>
+              d.id === p.document &&
+              d.rows.some((r) => r.ref === row.ref && r.page === p.page),
+          );
+        if (!sameLine) open(p.document, item?.ref);
       }
       show(next);
       clear();
@@ -441,15 +482,28 @@ export function DocumentInspection({
             </details>
           )}
           {!!doc.pages.length && (
-            <details open={doc.pages.some((p) => p.status !== "read")}>
+            <details
+              key={doc.id}
+              open={doc.pages.some((p) => p.status !== "read")}
+            >
               <summary>
                 {t("物理页与页标", "Physical pages and labels")} ·{" "}
                 {doc.pages.filter((p) => p.status !== "read").length}{" "}
                 {t("页待人工核对", "pages to check")}
               </summary>
-              <div className={styles.scroller}>
+              <div
+                className={styles.scroller}
+                role="region"
+                tabIndex={0}
+                aria-label={t("原件页码清单", "Original page list")}
+              >
                 {doc.pages.map((p) => (
-                  <p key={p.physical}>
+                  <p
+                    key={p.physical}
+                    className={viewer.page}
+                    aria-current={p.physical === row?.page ? "page" : undefined}
+                    data-pending={p.status !== "read" || undefined}
+                  >
                     #{p.physical} · {t("印刷页标", "Printed label")}{" "}
                     {p.label ?? t("未知", "Unknown")} · {p.rotation ?? "—"}° ·{" "}
                     {tr(t, p.status)}
@@ -458,7 +512,12 @@ export function DocumentInspection({
               </div>
               {state.renderer && (
                 <form
-                  key={state.revision}
+                  key={JSON.stringify([
+                    doc.id,
+                    doc.digest,
+                    state.revision,
+                    row?.page,
+                  ])}
                   className={styles.toolbar}
                   onSubmit={send((d) => ({
                     action: get(d, "mode"),
@@ -510,6 +569,7 @@ export function DocumentInspection({
               {t("位置或关键词", "Location or keyword")}
               <input
                 type="search"
+                ref={searchField}
                 value={term}
                 onChange={(e) => {
                   if (leave()) search(e.target.value);
@@ -541,7 +601,7 @@ export function DocumentInspection({
             >
               {t("上一句", "Previous line")}
             </button>
-            <span>
+            <span role="status">
               {row ? i + 1 : 0} / {rows.length}
             </span>
             <button
@@ -554,6 +614,34 @@ export function DocumentInspection({
               {t("下一句", "Next line")}
             </button>
           </div>
+          {!row && (
+            <div className={styles.toolbar}>
+              <p role="status">
+                {doc.rows.length
+                  ? t(
+                      "当前筛选没有匹配的句子。",
+                      "No lines match these filters.",
+                    )
+                  : t(
+                      "本附件还没有可核读的文本。",
+                      "This attachment has no extracted lines.",
+                    )}
+              </p>
+              {(mode || term) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!leave()) return;
+                    filter("");
+                    search("");
+                    searchField.current?.focus();
+                  }}
+                >
+                  {t("清除核读筛选", "Clear inspection filters")}
+                </button>
+              )}
+            </div>
+          )}
           {row && (
             <div className={styles.stack} key={row.ref}>
               <strong aria-live="polite">
@@ -562,7 +650,7 @@ export function DocumentInspection({
                   ? t("可核读", "Reviewable")
                   : t("不作现行依据", "Not current evidence")}
               </strong>
-              <blockquote>{row.text}</blockquote>
+              <blockquote className={styles.excerpt}>{row.text}</blockquote>
               {row.engine && <small>{row.engine}</small>}
               {row.number_format && (
                 <p>
@@ -709,20 +797,12 @@ export function DocumentInspection({
                     </select>
                   </label>
                   {!row.edge && (
-                    <label>
-                      {t("目标条文", "Target line")}
-                      <select name="target" required defaultValue="">
-                        <option value="">{t("请选择", "Choose")}</option>
-                        {destinations
-                          .filter((item) => item.row.ref !== row.ref)
-                          .map((item) => (
-                            <option key={item.row.ref} value={item.row.ref}>
-                              {item.name} · {item.row.location} ·{" "}
-                              {item.row.text.slice(0, 40)}
-                            </option>
-                          ))}
-                      </select>
-                    </label>
+                    <TargetPicker
+                      t={t}
+                      destinations={destinations.filter(
+                        (item) => item.row.ref !== row.ref,
+                      )}
+                    />
                   )}
                   {manager && (
                     <label>

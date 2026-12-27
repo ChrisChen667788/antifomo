@@ -14,7 +14,7 @@
   overscroll-behavior-inline: contain;
   max-height: min(60dvh, 560px);
   border: 1px solid var(--work-border);
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
 }
 .people table {
   width: 100%;
@@ -42,7 +42,7 @@
   margin: 2px 4px 2px 0;
   background: var(--work-selected);
   color: var(--work-accent);
-  border-radius: 5px;
+  border-radius: var(--work-label-radius, 5px);
   padding: 2px 6px;
   font-size: 12px;
 }
@@ -198,7 +198,7 @@
   border-color: transparent;
   color: var(--work-accent);
   padding: 4px 9px;
-  border-radius: 6px;
+  border-radius: var(--work-control-radius, 6px);
 }
 .people .tools button:hover,
 .noResults button:hover {
@@ -210,7 +210,7 @@
   color: var(--work-muted);
 }
 .people .scroll {
-  border-radius: 9px;
+  border-radius: var(--work-item-radius, 9px);
   max-height: min(55dvh, 480px);
 }
 .people .directory table {
@@ -240,7 +240,7 @@
   color: var(--work-muted);
 }
 .people .tag {
-  border-radius: 4px;
+  border-radius: var(--work-label-radius, 4px);
 }
 .people [data-section] {
   scroll-margin-block-start: 78px;

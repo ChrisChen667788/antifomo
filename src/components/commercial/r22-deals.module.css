@@ -86,7 +86,7 @@
   padding: 16px;
   background: var(--work-page);
   border: 1px solid var(--work-border);
-  border-radius: 10px;
+  border-radius: var(--work-panel-radius, 10px);
 }
 .room .editor fieldset {
   border: 0;
@@ -106,10 +106,10 @@
   overflow: auto;
   background: var(--work-inset);
   padding: 8px 12px;
-  border-radius: 6px;
+  border-radius: var(--work-control-radius, 6px);
 }
 .room .warn {
-  color: light-dark(#8a4b04, #ffcb80);
+  color: var(--work-warning);
   font-weight: 500;
 }
 .room .editor label {
@@ -340,7 +340,7 @@
 .room .comparison {
   background: var(--work-inset);
   padding: 12px;
-  border-radius: 8px;
+  border-radius: var(--work-item-radius, 8px);
 }
 .room .comparison dl {
   display: grid;
@@ -884,4 +884,64 @@
   .room :is(button, summary, select):focus-visible {
     outline: 2px solid Highlight;
   }
+}
+
+/* Keep the action with its owner and deadline, not centred in a full row. */
+.room .summary .next {
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 16px;
+}
+.room .summary .next .accountable,
+.room .summary .next p { grid-column: 1; }
+.room .summary .next .inlineAction {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  background: var(--work-selected);
+  color: var(--work-accent);
+  padding-inline: 12px;
+  justify-self: start;
+}
+.room .summary .next .inlineAction:hover {
+  background: var(--work-accent-fill);
+  color: var(--work-on-accent);
+}
+.room .summary > strong {
+  font-size: clamp(17px, 1.3vw, 20px);
+  line-height: 1.45;
+  letter-spacing: -.01em;
+}
+.room .summary > small {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.room .versions { font-variant-numeric: tabular-nums; }
+.room .summary .shortcuts {
+  gap: 0;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--work-line);
+}
+.room .summary .shortcuts button {
+  padding: 10px 14px;
+  border-radius: 0;
+  border-inline-start: 1px solid var(--work-line);
+}
+.room .summary .shortcuts button:first-child { border-inline-start: none; }
+.room .summary .shortcuts button b { font-size: 17px; color: var(--work-text); }
+.room .summary .shortcuts button:is(:hover,:focus-visible) {
+  background: var(--work-hover);
+  border-radius: var(--work-item-radius);
+}
+.room .summary .shortcuts button:is(:hover,:focus-visible) :is(svg,b) { color: var(--work-accent); }
+.room .summary .checks { padding-block: 9px; }
+@container (max-width: 650px) {
+  .room .summary .shortcuts button:nth-child(odd) { border-inline-start: none; }
+  .room .summary .shortcuts button:nth-child(n+3) { border-block-start: 1px solid var(--work-line); }
+  .room .summary .next { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .room .summary .next .inlineAction { grid-column: 1; grid-row: auto; }
+  .room .summary .checks ul { display: grid; }
+  .room .summary .checks li { padding-inline-start: 12px; text-indent: -12px; }
 }
