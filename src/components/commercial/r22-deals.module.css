@@ -1195,3 +1195,38 @@
     padding-block: 11px;
   }
 }
+
+@container (max-width: 345px) {
+  .room .group .roleFooter .roleActions { gap: 2px; }
+  .room .group .roleFooter .roleActions button { padding-inline: 3px; }
+  .room .group .roleFooter .roleActions svg { margin: 0; }
+  .room .summary .shortcuts button { padding-inline: 7px; }
+  .room .groups { row-gap: 6px; }
+  .room .bar { gap: 4px 8px; }
+  .room .sharedSource { gap: 2px 5px; }
+}
+
+/* Wide enough for three measurements at ordinary text size. At larger
+   user sizes rem tracks reflow, including labels and unbroken amounts. */
+@container (max-width: 385px) {
+  .room [data-section="contacts"] > .bar > div:first-child {
+    flex: 1 1 7rem;
+  }
+  .room [data-section="contacts"] > .bar { gap: 4px; }
+  .room [data-section="contacts"] > .bar > button { padding-inline: 6px; }
+  .room .list [data-plan-row] > .tools { gap: 4px; }
+  .room .list [data-plan-row] > .tools > button { padding-inline: 5px; }
+  .room .comparison dl {
+    grid-template-columns: repeat(auto-fit, minmax(min(4.9rem,100%),1fr));
+    gap: 6px;
+  }
+  .room .comparison dl > div { overflow-wrap: anywhere; }
+  .room .comparison dl dt { text-wrap: balance; flex: 1; }
+  .room .summary > small {
+    display: block;
+    line-height: 1.5;
+  }
+  .room .summary > small > .versions { margin-inline-start: 8px; display: inline-block; }
+  .room .summary .next .accountable { column-gap: 4px; }
+  .room .summary .next .accountable span { gap: 3px; }
+}

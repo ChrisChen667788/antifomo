@@ -32,7 +32,7 @@ const sections = [
   {
     id: "people",
     zh: "参与人",
-    en: "Participants",
+    en: "People",
     kinds: ["person", "relation"],
   },
   {
@@ -668,11 +668,14 @@ export function DecisionWorkbench(props: Props) {
                         >
                           {path.slice(0, -1).map((node, j) => {
                             const origin = v.people.find((p) => p.id === node);
-                            const name = origin
-                              ? origin.alias +
-                                " · #" +
-                                (v.people.indexOf(origin) + 1)
-                              : person(node);
+                            const number = origin ? v.people.indexOf(origin) + 1 : null;
+                            const name = origin ? origin.alias + " · #" + number : person(node);
+                            const linkName = origin ? (
+                              <bdi>
+                                {origin.alias}{" "}
+                                <bdi className={css.indexSuffix}>· #{number}</bdi>
+                              </bdi>
+                            ) : <bdi>{name}</bdi>;
                             return (
                               <li key={j}>
                                 {j > 0 ? (
@@ -702,13 +705,13 @@ export function DecisionWorkbench(props: Props) {
                                     }
                                   >
                                     {via && <span>{status}</span>}
-                                    <bdi>{name}</bdi>
+                                    {linkName}
                                     {via && (
                                       <CommercialIcon name="arrow" size={14} />
                                     )}
                                   </button>
                                 ) : (
-                                  <span>{name}</span>
+                                  <span>{linkName}</span>
                                 )}
                               </li>
                             );

@@ -196,7 +196,7 @@ article b {
 #results:empty:before {
   content: "暂无已结束的试用";
   display: block;
-  padding: 32px 8px;
+  padding: 12px 8px;
   text-align: center;
   color: var(--muted);
 }
@@ -209,5 +209,83 @@ article b {
   }
   #badge {
     font-size: 0.8rem;
+  }
+}
+#context,
+.contrast,
+#notice:not(:empty) {
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.92rem;
+}
+.contrast,
+#notice:not(:empty) {
+  background: var(--callout);
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-top: 10px;
+}
+#notice[data-error="true"] {
+  color: var(--ink);
+  border-inline-start: 4px solid #de833a;
+}
+#count {
+  font-size: 0.92rem;
+}
+#results h3 {
+  padding-top: 16px;
+  border-top: 1px solid var(--edge);
+}
+article {
+  min-width: 0;
+}
+article p + p {
+  padding-top: 8px;
+  border-top: 1px solid var(--edge);
+}
+article b + p {
+  color: var(--ink);
+}
+@media (min-width: 800px) {
+  .row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  article {
+    padding: 12px;
+  }
+  .row select {
+    padding-inline: 8px;
+  }
+}
+
+summary {
+  cursor: pointer;
+  color: var(--blue);
+  line-height: 1.5;
+  padding-block: 12px;
+}
+#method {
+  margin-top: 8px;
+}
+#method p {
+  margin-top: 0;
+}
+#context {
+  margin-block: 6px 14px;
+}
+#results:empty {
+  border-top: 1px solid var(--edge);
+}
+@media (max-width: 799px) {
+  .row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    align-items: end;
+  }
+  select {
+    padding-inline: 6px;
   }
 }

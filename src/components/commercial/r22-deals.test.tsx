@@ -256,7 +256,7 @@ it("cannot reopen a historical customer receipt as valid after a counterparty ch
   render(<DealsPanel {...props} />);
   await screen.findByText(/Earlier receipt/);
   expect(screen.getByText("Reconfirm receipt")).toBeVisible();
-  expect(screen.getByText("Record receipt")).toBeEnabled();
+  expect(screen.getByText("Log receipt")).toBeEnabled();
 });
 
 it("jumps to the underlying plan and protects a changed forecast from accidental cancellation", async () => {
@@ -307,7 +307,7 @@ it("keeps concerns and unreachable contacts in the follow-up view, then returns 
   });
   render(<DealsPanel {...props} />);
   fireEvent.click(
-    await screen.findByRole("button", { name: /Roles to follow up/ }),
+    await screen.findByRole("button", { name: /Follow-up roles/ }),
   );
   await waitFor(() =>
     expect(
@@ -1137,3 +1137,41 @@ it.each([true, false])(
     }
   },
 );
+
+it("navigates chapters from either end while preserving a typed filter and visible focus", async () => {
+  req.mockResolvedValueOnce(actionPlan);
+  render(<DealsPanel {...props} />);
+  const all = await screen.findByRole("button", { name: "Show All" });
+  const roles = screen.getByRole("button", { name: "Show Roles" });
+  const steps = screen.getByRole("button", { name: "Show Actions" });
+  const outlook = screen.getByRole("button", { name: "Show Outlook" });
+  input("Search joint actions", "Approve");
+  all.focus();
+  fireEvent.keyDown(all, { key: "End", metaKey: true });
+  fireEvent.keyDown(all, { key: "ArrowLeft", isComposing: true });
+  expect(all).toHaveFocus();
+  fireEvent.keyDown(all, { key: "ArrowLeft" });
+  expect(outlook).toHaveFocus();
+  expect(all).toHaveAttribute("aria-pressed", "true");
+  fireEvent.keyDown(outlook, { key: "Home" });
+  expect(all).toHaveFocus();
+  fireEvent.click(roles);
+  const footer = screen.getByRole("navigation", { name: "Continue reading" });
+  const jump = (title: string) => {
+    const button = Array.from(footer.querySelectorAll("button")).find(
+      (el) => el.textContent === title,
+    );
+    expect(button).toBeTruthy();
+    fireEvent.click(button!);
+  };
+  jump("Actions");
+  await waitFor(() => expect(steps).toHaveFocus());
+  expect(steps).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByLabelText("Search joint actions")).toHaveValue("Approve");
+  jump("Outlook");
+  await waitFor(() => expect(outlook).toHaveFocus());
+  jump("All");
+  await waitFor(() => expect(all).toHaveFocus());
+  expect(footer).not.toBeInTheDocument();
+  expect(req).toHaveBeenCalledTimes(1);
+});

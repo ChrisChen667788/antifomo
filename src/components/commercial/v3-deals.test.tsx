@@ -5,6 +5,7 @@ import {
   screen,
   fireEvent,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { commercialRequest } from "@/lib/api/commercial";
 import type { TeamPanelProps } from "./r21-shared";
@@ -689,6 +690,11 @@ it("joins a single hop to its introducer without losing the ordered multi-hop tr
   await screen.findByRole("group", { name: "Contact coverage" });
   expect(screen.queryByLabelText("Filter by organisation")).toBeNull();
   expect(screen.getByLabelText(/Simulate removal/)).toBeEnabled();
+  const people = screen.getByRole("navigation", { name: "Decision sections" });
+  expect(within(people).getByRole("button", { name: "People" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   const single = document.querySelector('[data-review-item="q"]')!;
   expect(single).toHaveAttribute("data-via", "true");
   const route = single.querySelector("ol button")!;
@@ -701,6 +707,14 @@ it("joins a single hop to its introducer without losing the ordered multi-hop tr
   expect(two).not.toHaveAttribute("data-via");
   expect(two.querySelector("summary")).toHaveTextContent("Needs introduction");
   expect(two.querySelector("ol")).toHaveTextContent(/Alex · #1.*Jo · #2/);
+  const hops = within(two.querySelector("ol")!).getAllByRole("button");
+  expect(hops).toHaveLength(2);
+  expect(hops[0]).toHaveAccessibleName("Locate introducer · Alex · #1");
+  expect(hops[1]).toHaveAccessibleName("Locate introducer · Jo · #2");
+  fireEvent.click(hops[1]);
+  expect(single).toHaveFocus();
+  await click("Back to introduction");
+  expect(hops[1]).toHaveFocus();
   fireEvent.click(route);
   expect(document.querySelector('[data-review-item="p"]')).toHaveFocus();
   await click("Back to introduction");

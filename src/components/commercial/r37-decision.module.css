@@ -267,7 +267,7 @@
   align-items: center;
   color: var(--work-warning);
 }
-@container (max-width: 265px) {
+@container (width < 15rem) {
   .forecast .ladder {
     grid-template-columns: minmax(0, 1fr);
   }

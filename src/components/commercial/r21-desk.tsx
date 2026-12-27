@@ -26,6 +26,8 @@ import { WorkflowDirectory } from "./workflow-directory";
 import { RailToggle, WorkflowStrip } from "./workspace-controls";
 import { ProjectDivider } from "./project-divider";
 import divider from "./project-divider.module.css";
+import { ProjectLayoutPicker, type ProjectLayout } from "./r46-project-layout";
+import layoutStyles from "./r46-project-layout.module.css";
 import { PeoplePanel, OrganizationPanel } from "./r21-people";
 import { PromisesPanel } from "./r21-promises";
 import { ChannelsPanel } from "./r21-channels";
@@ -122,7 +124,8 @@ export function TeamDesk(p: Props) {
       document.removeEventListener("keydown", escape);
     };
   }, [accountOpen]);
-  const [narrow, toggleRail] = useState(false);
+  const [railCollapsed, toggleRail] = useState(false);
+  const [layout, setLayout] = useState<ProjectLayout>("standard");
   const [expanded, expand] = useState(false);
   const projectSearch = useRef<HTMLInputElement>(null);
   const projectList = useRef<HTMLElement>(null);
@@ -228,8 +231,13 @@ export function TeamDesk(p: Props) {
             .includes(term),
         ),
   );
-  // Keep a deep-linked or newly selected project in the visible part of
-  // the local rail. Never reposition the whole document or steal focus.
+  const administrative =
+    tool === "organization" || tool === "intake" || tool === "priorities";
+  // Temporarily free the full canvas without overwriting the user's queue
+  // size or collapse setting. The project switcher must work even on errors.
+  const activeLayout = current && !administrative ? layout : "standard";
+  const narrow = railCollapsed || activeLayout !== "standard";
+  // Reveal the selected project within the local rail without stealing focus.
   const selectedVisible = filtered.some((row) => row.id === id);
   useEffect(() => {
     const list = projectList.current;
@@ -249,8 +257,6 @@ export function TeamDesk(p: Props) {
     observer?.observe(list);
     return () => observer?.disconnect();
   }, [id, selectedVisible, narrow, expanded, search, personal]);
-  const administrative =
-    tool === "organization" || tool === "intake" || tool === "priorities";
   const actions = [
     {
       key: "priorities",
@@ -328,7 +334,10 @@ export function TeamDesk(p: Props) {
             project
             en={en}
             narrow={narrow}
-            onChange={() => toggleRail((v) => !v)}
+            onChange={() => {
+              setLayout("standard");
+              toggleRail(!narrow);
+            }}
           />
         )}
         <select
@@ -635,7 +644,13 @@ export function TeamDesk(p: Props) {
               {en ? "Organisation & roles" : "组织与岗位"}
             </button>
           </aside>
-          <main ref={content} id="collaboration-main" tabIndex={-1}>
+          <main
+            ref={content}
+            id="collaboration-main"
+            tabIndex={-1}
+            className={layoutStyles.canvas}
+            data-project-layout={activeLayout}
+          >
             <div className="r21-line r21-topline">
               <span className="r23-path">
                 <CommercialIcon
@@ -703,6 +718,13 @@ export function TeamDesk(p: Props) {
                     </option>
                   ))}
                 </select>
+                {current && !administrative && (
+                  <ProjectLayoutPicker
+                    en={en}
+                    value={activeLayout}
+                    onChange={setLayout}
+                  />
+                )}
               </div>
             </div>
             <h1>

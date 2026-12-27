@@ -1,0 +1,124 @@
+{
+  "scope": "Isolated synthetic work only. Automated milliseconds include browser scheduling. No human results.",
+  "roles": 8,
+  "checkpoints": 58,
+  "pairs": [
+    {
+      "engine": "chromium",
+      "width": 320,
+      "lang": "en",
+      "before": 6149,
+      "after": 5031,
+      "savedPx": 1118,
+      "percent": 18.2
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "lang": "zh",
+      "before": 5524,
+      "after": 4746,
+      "savedPx": 778,
+      "percent": 14.1
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "lang": "en",
+      "before": 6150,
+      "after": 5059,
+      "savedPx": 1091,
+      "percent": 17.7
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "lang": "zh",
+      "before": 5525,
+      "after": 4747,
+      "savedPx": 778,
+      "percent": 14.1
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "lang": "en",
+      "before": 4979,
+      "after": 4748,
+      "savedPx": 231,
+      "percent": 4.6
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "lang": "zh",
+      "before": 4700,
+      "after": 4497,
+      "savedPx": 203,
+      "percent": 4.3
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "lang": "en",
+      "before": 4979,
+      "after": 4748,
+      "savedPx": 231,
+      "percent": 4.6
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "lang": "zh",
+      "before": 4701,
+      "after": 4497,
+      "savedPx": 204,
+      "percent": 4.3
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "lang": "en",
+      "before": 3409,
+      "after": 3409,
+      "savedPx": 0,
+      "percent": 0
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "lang": "zh",
+      "before": 3410,
+      "after": 3410,
+      "savedPx": 0,
+      "percent": 0
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "lang": "en",
+      "before": 3411,
+      "after": 3411,
+      "savedPx": 0,
+      "percent": 0
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "lang": "zh",
+      "before": 3412,
+      "after": 3412,
+      "savedPx": 0,
+      "percent": 0
+    }
+  ],
+  "viewport": 4,
+  "targets": 52,
+  "long": 12,
+  "launch": 102,
+  "checks": 20,
+  "priorityFocus": [
+    12,
+    12
+  ]
+}

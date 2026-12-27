@@ -10,7 +10,7 @@ import {
 } from "react";
 import { commercialRequest, CommercialApiError } from "@/lib/api/commercial";
 import { projectPath, sendJSON } from "@/lib/api/commercial-project";
-import { ReadingSwitch, type Chapter } from "./r35-reading";
+import { ChapterFooter, ReadingSwitch, type Chapter } from "./r35-reading";
 import { useReturnState, useWorkspaceUnsaved } from "./workspace-navigation";
 import { useIdempotency } from "./use-commercial-action";
 import { failureText, type TeamPanelProps } from "./r21-shared";
@@ -926,7 +926,7 @@ function Workspace(p: TeamPanelProps) {
                           </span>
                         </div>
                         <p>
-                          <small>{t("客户配合", "Customer action")}</small>{" "}
+                          <small>{t("客户配合", "Customer")}</small>{" "}
                           <bdi lang={proseLanguage(next.customer_task)}>
                             {next.customer_task}
                           </bdi>
@@ -995,7 +995,7 @@ function Workspace(p: TeamPanelProps) {
                     [
                       "contacts",
                       attention.length
-                        ? t("待跟进角色", "Roles to follow up")
+                        ? t("待跟进角色", "Follow-up roles")
                         : t("可联系角色", "Reachable roles"),
                       (attention.length || available.length) +
                         " / " +
@@ -1344,7 +1344,7 @@ function Workspace(p: TeamPanelProps) {
                                 {label(entry.stance)}
                               </span>
                               {paths[k]?.length === 1 && (
-                                <small>{t("直接联系", "Direct contact")}</small>
+                                <small>{t("直接联系", "Direct")}</small>
                               )}
                             </div>
                             {same.length > 0 && (
@@ -1609,7 +1609,7 @@ function Workspace(p: TeamPanelProps) {
                           ref={search}
                           value={stepQuery}
                           aria-label={t("搜索共同行动", "Search joint actions")}
-                          placeholder={t("搜索行动", "Search plan")}
+                          placeholder={t("搜索行动", "Search")}
                           title={t(
                             "行动、负责人或回执",
                             "Task, owner or receipt",
@@ -1894,7 +1894,7 @@ function Workspace(p: TeamPanelProps) {
                                 value: trial.theirs,
                               },
                               {
-                                label: t("当次目标", "Target at test"),
+                                label: t("当次目标", "Test goal"),
                                 value: trial.goal,
                               },
                             ].map((row, index) => (
@@ -2005,6 +2005,25 @@ function Workspace(p: TeamPanelProps) {
               <p>{t("暂无可用记录", "No eligible outcomes")}</p>
             )}
           </details>
+          {!dirty && chapter !== "all" && (
+            <ChapterFooter
+              value={chapter}
+              en={!!i}
+              network={!d.closed && !!d.decision}
+              go={(target) => {
+                if (target === "outlook") setOutlookOpen(true);
+                choose(target);
+                requestAnimationFrame(() => {
+                  const button =
+                    region.current?.querySelector<HTMLButtonElement>(
+                      '[data-chapter="' + target + '"]',
+                    );
+                  button?.focus({ preventScroll: true });
+                  button?.parentElement?.scrollIntoView?.({ block: "start" });
+                });
+              }}
+            />
+          )}
         </>
       )}
     </section>

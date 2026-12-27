@@ -1,9 +1,16 @@
 """Replay the R26 trial with disposable credentials and loopback-only servers."""
 
+import argparse
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
-import argparse
-import os, sys, socket, shutil, subprocess, tempfile, time, urllib.request
 from urllib.error import URLError
 
 HERE = Path(__file__).resolve().parent
@@ -84,8 +91,16 @@ def main():
         "--r44-baseline", action="store_true",
         help="Build the R40 reference UI in a temporary directory for paired tasks",
     )
+    pair.add_argument(
+        "--r48", action="store_true",
+        help="Run R45–48 layout, reading, forms and accessibility checks",
+    )
+    pair.add_argument(
+        "--r48-baseline", action="store_true",
+        help="Build the pinned R44 reference for the R48 comparison",
+    )
     args = parser.parse_args()
-    if args.r44 or args.r44_baseline:
+    if args.r44 or args.r44_baseline or args.r48 or args.r48_baseline:
         if any((args.r40, args.r40_only, args.r34_surfaces, args.r34, args.r33)):
             parser.error("Choose one browser suite")
         args.r33 = True
@@ -115,8 +130,10 @@ def main():
         edition = "r34-surfaces"
     if args.r40 or args.r40_only:
         edition = "r40"
-    if args.r44 or args.r44_baseline:
+    if args.r44 or args.r44_baseline or args.r48 or args.r48_baseline:
         edition = "r44-base" if args.r44_baseline else "r44"
+    if args.r48 or args.r48_baseline:
+        edition = "r48-base" if args.r48_baseline else "r48"
     out = Path(tempfile.mkdtemp(prefix=f"{edition}-trial-", dir=destination))
     print("Local results", out, flush=True)
     env = {
@@ -147,7 +164,7 @@ def main():
         with socket.socket() as first, socket.socket() as second:
             for s in (first, second):
                 s.bind(("127.0.0.1", 0))
-            web, api = map(lambda s: str(s.getsockname()[1]), (first, second))
+            web, api = (str(sock.getsockname()[1]) for sock in (first, second))
         local = "http://127.0.0.1:"
         env.update(
             R26_TMP=tmp,
@@ -179,10 +196,12 @@ def main():
         app = d / "app"
         app.mkdir()
         for f in ("src", "public"):
-            if args.r44_baseline and f == "src":
+            if (args.r44_baseline or args.r48_baseline) and f == "src":
                 # Both arms use this checkout's isolated seed, backend and tools.
                 # Only extract the pinned source tree. Do not change the checkout.
                 ref = "c866556c31b003bdc258969da26446724130b3c5"
+                if args.r48_baseline:
+                    ref = "2b6de7b16ce56b7b177f83376c5a798e830266b5"
                 with (d / "reference.tar").open("wb") as archive:
                     subprocess.run(
                         ["git", "archive", "--format=tar", ref, "src"],
@@ -246,21 +265,39 @@ def main():
             # Drive the text scaling probe first. A hidden detail pane will
             # not be found by the initial screenshot or static axe checks.
             chrome = env.pop("R26_CHROME")
-            if args.r44 or args.r44_baseline:
+            if args.r44 or args.r44_baseline or args.r48 or args.r48_baseline:
                 suite = HERE.parent / "r44"
                 flags = ["--baseline"] if args.r44_baseline else []
+                if args.r48:
+                    flags = ["--r48"]
                 run(["node", suite / "reading.mjs", *flags], out)
-                if args.r44:
+                if args.r48:
+                    run(["node", HERE.parent / "r48" / "layout.mjs"], out)
+                    run(["node", HERE.parent / "r48" / "chapters.mjs"], out)
+                if args.r44 or args.r48 or args.r48_baseline:
                     run(["node", suite / "viewport.mjs"], out)
                 run(["node", suite / "form.mjs", *flags], out)
                 run(["node", suite / "roles.mjs"], out)
-                if args.r44:
+                if args.r44 or args.r48:
                     run(["node", HERE.parent / "r40" / "tasks.mjs"], out)
                     run(["node", HERE.parent / "r40" / "verify.mjs", ".", "--tasks-only"], out)
                     run(["node", HERE / "long-ui.mjs"], out)
                     run(["node", HERE.parent / "r33" / "targets.mjs"], out)
                     env["R26_CHROME"] = chrome
                     run(["node", HERE / "audit.mjs", "launch", "full", "axe"], out)
+                    if args.r48:
+                        env.pop("R26_CHROME", None)
+                        for probe in (
+                            "r33/glyphs", "r33/continuity", "r33/organization",
+                            "r26/devices", "r26/tender-ui", "r32/flow", "r32/bounds",
+                        ):
+                            run(["node", HERE.parent / (probe + ".mjs")], out)
+                        run(["node", HERE.parent / "r32" / "bounds.mjs", "--webkit"], out)
+                        run(["node", HERE / "tender-large.mjs"], out)
+                        run(["node", HERE.parent / "r33" / "verify.mjs"], out)
+                        for probe in ("queue", "scenarios", "admin", "library", "verify"):
+                            run(["node", HERE.parent / "r34" / (probe + ".mjs")], out)
+                        run(["node", HERE.parent / "r40" / "verify.mjs"], out)
                 return
             if args.r40_only:
                 run(["node", HERE.parent / "r40" / "tasks.mjs"], out)

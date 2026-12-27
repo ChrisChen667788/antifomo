@@ -6,7 +6,7 @@
   flex-wrap: wrap;
   gap: 3px;
   border: 1px solid var(--work-border);
-  border-radius: 11px;
+  border-radius: var(--work-panel-radius);
   background: var(--work-inset);
   padding: 3px;
 }
@@ -30,18 +30,18 @@
   border-radius: var(--work-control-radius);
   box-shadow: none;
   transition:
-    color 120ms ease-out,
-    background-color 120ms ease-out;
+    color var(--work-motion-response) var(--work-ease),
+    background-color var(--work-motion-response) var(--work-ease);
 }
 .index[data-reading-switch] button[aria-pressed="true"] {
   color: var(--work-accent);
   font-weight: 630;
   background: var(--work-page);
   border-color: var(--work-border);
-  box-shadow: 0 1px 3px rgb(18 46 85 / 0.08);
+  box-shadow: 0 1px 3px var(--work-shadow);
 }
 .index[data-reading-switch] button:focus-visible {
-  outline: 2px solid var(--work-focus);
+  outline: var(--work-focus-ring);
   outline-offset: 1px;
 }
 @media (hover: hover) {
@@ -52,7 +52,7 @@
 }
 @container (max-width: 550px) {
   .index[data-reading-switch] button[data-chapter] {
-    min-height: 44px;
+    min-height: var(--work-touch);
     padding-inline: 5px;
     font-size: 0.8125rem;
   }
@@ -62,7 +62,7 @@
 }
 @media (pointer: coarse) {
   .index[data-reading-switch] button[data-chapter] {
-    min-height: 44px;
+    min-height: var(--work-touch);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -77,6 +77,54 @@
 }
 @media print {
   .index {
+    display: none;
+  }
+}
+
+.index {
+  scroll-margin-block-start: 5rem;
+}
+.footer {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.footer[data-reading-footer] button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--work-touch);
+  min-width: var(--work-touch);
+  max-width: 100%;
+  gap: 6px;
+  flex: 1 1 6rem;
+  background: var(--work-page);
+  color: var(--work-accent);
+  border: 1px solid var(--work-border);
+  border-radius: var(--work-control-radius);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.footer button:last-child {
+  flex-direction: row-reverse;
+}
+.footer button:focus-visible {
+  outline: var(--work-focus-ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .footer[data-reading-footer] button:hover {
+    background: var(--work-selected);
+  }
+}
+@container (max-width: 345px) {
+  .index[data-reading-switch] button[data-chapter] {
+    padding-inline: 2px;
+  }
+}
+@media print {
+  .footer {
     display: none;
   }
 }

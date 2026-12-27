@@ -6,7 +6,7 @@
     http-equiv="Content-Security-Policy"
     content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'"
   />
-  <title>Anti-FOMO · 岗位试用观察台</title>
+  <title>Anti-FOMO · R48 岗位试用观察台</title>
   <link rel="stylesheet" href="style.css" />
   <header>
     <span class="logo" aria-hidden="true"
@@ -29,14 +29,31 @@
     </nav>
     <section id="setup">
       <h2>准备试用</h2>
-      <p>
-        请在观察员的独立屏幕上操作。向参与者读题，核对时不展示答案。每人连续做两题，只使用一个版本。
-      </p>
+      <p>观察员独屏读题，核对时不展示答案。每人同一版本连续两题。</p>
       <div class="row">
         <label
           >记录来源<select id="mode">
             <option value="practice">演练 · 默认</option>
-            <option value="observed">真人 · 观察员登记</option>
+            <option value="observed">真人 · 观察</option>
+          </select></label
+        >
+        <label
+          >版本对照<select id="pair">
+            <option value="R44-R48">R44 → R48</option>
+            <option value="R40-R44">R40 → R44</option>
+          </select></label
+        >
+        <label
+          >工作台语言<select id="locale">
+            <option value="zh">简体中文</option>
+            <option value="en">English</option>
+          </select></label
+        >
+        <label
+          >设备<select id="device">
+            <option value="desktop">桌面</option>
+            <option value="phone">手机</option>
+            <option value="tablet">平板</option>
           </select></label
         >
         <label
@@ -54,9 +71,7 @@
           </select></label
         >
       </div>
-      <p>
-        仅纳入首次使用本产品的参与者。本岗经验不足 90 天归为新人，其余归为熟手。
-      </p>
+      <p>仅限首次使用者。本岗未满 90 天为新人。</p>
       <label class="check" id="consent" hidden
         ><input
           type="checkbox"
@@ -113,17 +128,32 @@
         <h2>分组结果</h2>
         <span id="count" role="status"></span>
       </div>
-      <div id="results"></div>
-      <p>
-        独立完成须经过核对且零求助。耗时只统计独立完成者，误操作按出现过误操作的尝试计。未做第二题者单列，学习变化仅在两题均独立完成者中配对。
-      </p>
+      <p id="context"></p>
       <div class="actions">
         <button id="save" class="primary" disabled>导出匿名 JSON</button
-        ><button id="reset" disabled>清空本批</button>
+        ><button type="button" id="load" aria-describedby="importHelp">
+          合并匿名 JSON</button
+        ><input
+          id="files"
+          hidden
+          type="file"
+          accept=".json,application/json"
+          multiple
+        />
+        <button id="reset" disabled>清空本批</button>
       </div>
+      <p id="importHelp">来源、版本、语言和设备需一致。重复场次自动跳过。</p>
+      <div id="notice" role="status"></div>
+      <div id="results"></div>
+      <details id="method" hidden>
+        <summary>指标口径与限制</summary>
+        <p>
+          独立须两项核对通过且零求助。独立率与误操作率按本题已尝试人数计算，误操作按人去重。耗时仅计独立完成者，负的配对差值表示次题更快。差值仅作描述，不能据此推算团队收益。
+        </p>
+      </details>
     </section>
     <footer>
-      R44 ·
+      R48 ·
       无姓名、无录屏、无联网。刷新会丢失记录，请及时导出。演练与真人分批记录。
     </footer>
   </main>

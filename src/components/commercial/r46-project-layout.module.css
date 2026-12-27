@@ -1,0 +1,39 @@
+.picker {
+  display: none;
+}
+
+/* Follow the same breakpoint as ProjectDivider and the desktop queue. */
+@media (min-width: 801px) {
+  .picker {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  [data-r21] .canvas[data-project-layout="reading"] {
+    max-width: 58rem;
+  }
+  [data-r21] .canvas[data-project-layout="wide"] {
+    max-width: none;
+  }
+  [data-r21] .canvas:not([data-project-layout="standard"]) .picker select {
+    border-color: var(--work-accent);
+    color: var(--work-accent);
+    background-color: var(--work-selected);
+  }
+  [data-r21] .canvas .picker button {
+    width: 32px;
+    min-height: 32px;
+    padding: 0;
+    color: var(--work-body);
+    border-color: transparent;
+    border-radius: var(--work-control-radius);
+  }
+}
+
+@media (min-width: 801px) and (pointer: coarse) {
+  [data-r21] .canvas .picker button,
+  [data-r21] .canvas .picker select {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

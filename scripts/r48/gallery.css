@@ -1,0 +1,118 @@
+/* Extend the shared R44 gallery styles without altering the old gallery. */
+.headline {
+  margin-bottom: 12px;
+}
+.measure strong[data-trend="more"] {
+  color: light-dark(#904b00, #ffce8f);
+}
+.measure strong[data-trend="same"] {
+  color: var(--text);
+}
+#part {
+  font-variant-numeric: tabular-nums;
+}
+.evidence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  font-size: 0.875rem;
+  color: var(--text);
+  margin-bottom: 18px;
+}
+.evidence span {
+  color: var(--muted);
+}
+figcaption a {
+  display: inline-flex;
+  align-items: center;
+}
+@media (max-width: 900px), (pointer: coarse) {
+  figcaption a {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+@media (max-width: 760px) {
+  .measure strong {
+    font-size: 1rem;
+  }
+  #part {
+    flex-basis: 100%;
+  }
+  .evidence {
+    margin-bottom: 4px;
+  }
+}
+@media (max-width: 760px) {
+  .settings:has(select[hidden]) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+#stage.layouts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.layouts figure {
+  max-width: 100%;
+  justify-self: center;
+}
+.layouts figcaption b {
+  color: var(--blue);
+}
+@media (max-width: 760px) {
+  #stage.layouts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+figcaption button {
+  display: none;
+}
+@media (max-width: 900px), (pointer: coarse) {
+  /* Native WebKit selects can ignore min-height at mobile widths. */
+  .settings select {
+    appearance: none;
+    height: max(44px, 2.75em);
+    padding-inline: 6px 18px;
+    background-image:
+      linear-gradient(45deg, transparent 50%, currentColor 50%),
+      linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-repeat: no-repeat;
+    background-position:
+      right 10px center,
+      right 5px center;
+    background-size: 5px 5px;
+  }
+}
+@media (max-width: 760px) {
+  .settings {
+    grid-template-columns: 1.2fr 0.68fr 1.2fr;
+  }
+  #stage:not(.layouts) {
+    flex-direction: column;
+    align-items: center;
+    flex-wrap: nowrap;
+  }
+  #stage:not(.layouts) figcaption {
+    position: sticky;
+    inset-block-start: 0;
+    background: var(--page);
+  }
+  figcaption button {
+    display: block;
+    margin-left: auto;
+    padding-inline: 5px;
+    color: var(--blue);
+    min-height: 44px;
+  }
+  figcaption button + a {
+    margin-left: 0;
+  }
+}
+@media (forced-colors: active) {
+  .settings select {
+    appearance: auto;
+    background-image: none;
+  }
+}

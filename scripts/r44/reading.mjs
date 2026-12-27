@@ -4,7 +4,7 @@ import { launch, open } from "../r26/session.mjs";
 import assert from "node:assert/strict";
 import { writeFileSync, mkdirSync } from "node:fs";
 const baseline = process.argv.includes("--baseline");
-const report = { version: baseline ? "R40" : "R44", runs: [] };
+const report = { version: baseline ? "R40" : process.argv.includes("--r48") ? "R48" : "R44", runs: [] };
 mkdirSync("reading", { recursive: true });
 const tick = (p) =>
   p.evaluate(

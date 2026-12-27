@@ -9,7 +9,7 @@ const baseline =
   process.argv.includes("--baseline") ||
   basename(process.cwd()).startsWith("r44-base-");
 const report = {
-  version: baseline ? "R40" : "R44",
+  version: baseline ? "R40" : process.argv.includes("--r48") ? "R48" : "R44",
   fixture:
     "Local synthetic GET response only. No server-side proposal or grants changed.",
   task: [

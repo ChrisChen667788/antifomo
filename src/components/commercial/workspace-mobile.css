@@ -197,3 +197,25 @@
     }
   }
 }
+
+/* At the smallest widths the two nested page gutters cost an entire
+   line in each action row. Keep the safe area outside the reading surface. */
+@media screen and (max-width: 400px) {
+  .r21-root[data-r21] .r21-body > main:has([data-reading]) {
+    padding-inline: var(--work-reading-gutter);
+  }
+  .r21-root[data-r21] .r21-body main [data-reading] {
+    row-gap: 10px;
+  }
+  .r21-root[data-r21] .r21-body main [data-reading] > article[data-section] {
+    padding-block: 11px;
+    gap: 9px;
+  }
+  .r21-root[data-r21] .r21-body main [data-reading] > article[data-section="summary"] {
+    gap: 7px;
+  }
+  .r21-root[data-r21] .r21-body main [data-reading] > article[data-section],
+  .r21-root[data-r21] .r21-body main [data-reading] [data-outlook] article[data-section] {
+    padding-inline: var(--work-reading-inset);
+  }
+}

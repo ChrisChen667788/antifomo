@@ -5,6 +5,8 @@ import { resolve, join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 const args = process.argv.slice(2);
+const modern = args.at(-1) === "--r48";
+if (modern) args.pop();
 assert.ok(args.length === 3, "compare.mjs R40 R44 REPORT_DIR");
 const [base, current, out] = args.map((x) => resolve(x));
 const read = (dir, file) => JSON.parse(readFileSync(join(dir, file), "utf8"));
@@ -37,7 +39,7 @@ function collect(dir, version) {
     );
     assert.equal(r.trials.length, 2);
     assert.equal(r.shots.length, 5);
-    if (version === "R44") assert.ok(r.priorityFocus && r.priorityVisible);
+    if (version !== "R40") assert.ok(r.priorityFocus && r.priorityVisible);
     r.shots.forEach((f) => capture(dir, f));
   }
   for (const r of unique(forms.runs, 8, key)) {
@@ -53,14 +55,18 @@ function collect(dir, version) {
   }
   return { reading: reading.runs, forms: forms.runs };
 }
-const prev = collect(base, "R40"),
-  next = collect(current, "R44");
+const oldKey = modern ? "R44" : "R40";
+const newKey = modern ? "R48" : "R44";
+const prev = collect(base, oldKey), next = collect(current, newKey);
 const pairs = next.reading
   .map((after) => {
     const before = prev.reading.find((p) => key(p) === key(after));
     const a = before.full.height,
       b = after.full.height;
     assert.ok(a >= b, "review height regression at " + key(after));
+    if (modern && after.width === 320) {
+      assert.ok(b <= 6 * 844, "review full plan longer than six screens at " + key(after));
+    }
     return {
       engine: after.engine,
       width: after.width,
@@ -138,6 +144,21 @@ for(const trial of controls){
   assert.equal(trial.user,paired.user);
   assert.ok(trial.ms>=0);
 }
+if (modern) {
+  const byLocale = (r) => [r.engine, r.en].join("-");
+  const layouts = unique(read(current, "layout/checks.json").runs, 4, byLocale);
+  const chapters = unique(read(current, "chapters.json"), 4, byLocale);
+  for (const trial of layouts) {
+    assert.ok(trial.ok && trial.writes === 0 && trial.states.length === 8);
+    assert.deepEqual(trial.states.map(s=>s.label), ["initial","focus","narrow","resized","compare","restored","kept-collapsed","reopened"]);
+    assert.ok(trial.states.every(s => s.overflow <= 1));
+    assert.equal(trial.shots.length, 4);
+  }
+  for (const trial of chapters) {
+    assert.ok(trial.ok && trial.writes === 0 && trial.hits === 47);
+    assert.deepEqual(trial.path, ["decision","contacts","steps","contacts","steps","outlook","all"]);
+  }
+}
 const overview = {
   scope:
     "Isolated synthetic work only. Automated milliseconds include browser scheduling. No human results.",
@@ -155,10 +176,10 @@ const overview = {
 };
 mkdirSync(out, { recursive: true });
 dump("comparison.json", overview);
-dump("trials.json", { R40: prev, R44: next, viewport });
+dump("trials.json", { [oldKey]: prev, [newKey]: next, viewport });
 console.log(
   "paired reading, forms, viewport and regression verified",
   pairs.length,
 );
 
-dump("rehearsal.json", {R40:reference, R44:rehearsal});
+dump("rehearsal.json", {[oldKey]:reference, [newKey]:rehearsal});

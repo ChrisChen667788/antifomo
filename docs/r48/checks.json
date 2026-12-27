@@ -1,0 +1,202 @@
+{
+  "scope": "Local check groups on synthetic data, split execution. Not a single CI run or a production certification.",
+  "backend": {
+    "name": "pytest",
+    "time": "642.496",
+    "tests": "2055",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "4"
+  },
+  "backend_files": 317,
+  "supplementary_passed": [
+    "test_fresh_postgres_migration_when_explicitly_configured",
+    "test_upgrading_postgres_enforces_frozen_json",
+    "test_417_421_native_rotation_and_header",
+    "test_419_420_native_ocr_overlay_separate_reviewer_and_expiry"
+  ],
+  "frontend_files": 184,
+  "frontend": {
+    "numTotalTests": 947,
+    "numPassedTests": 947,
+    "numFailedTests": 0,
+    "numPendingTests": 0
+  },
+  "excluded_files": 34,
+  "excluded_groups": [
+    "collector:state:test",
+    "miniapp:data-source-state:test"
+  ],
+  "node": {
+    "publicUrl": 5,
+    "competitive": 7
+  },
+  "browserSteps": [
+    "r44/reading --r48",
+    "r48/layout",
+    "r48/chapters",
+    "r44/viewport",
+    "r44/form --r48",
+    "r44/roles",
+    "r40/tasks",
+    "r26/long-ui",
+    "r33/targets",
+    "r26/audit launch full axe",
+    "r33/glyphs",
+    "r33/continuity",
+    "r33/organization",
+    "r26/devices",
+    "r26/tender-ui",
+    "r32/flow",
+    "r32/bounds",
+    "r32/bounds --webkit",
+    "r26/tender-large",
+    "r33/verify",
+    "r34/queue",
+    "r34/scenarios",
+    "r34/admin",
+    "r34/library",
+    "r34/verify",
+    "r40/verify"
+  ],
+  "realMac": {
+    "engine": "Safari",
+    "scenes": [
+      {
+        "width": 1472,
+        "height": 884,
+        "doc": 1472,
+        "pickerEntire": true,
+        "tool": "dealroom",
+        "mode": "normal",
+        "scaledNodes": 0
+      },
+      {
+        "width": 674,
+        "height": 800,
+        "doc": 674,
+        "pickerEntire": true,
+        "tool": "dealroom",
+        "mode": "compact",
+        "scaledNodes": 0
+      },
+      {
+        "width": 674,
+        "height": 800,
+        "doc": 674,
+        "pickerEntire": true,
+        "tool": "dealroom",
+        "mode": "large",
+        "scaledNodes": 723
+      },
+      {
+        "width": 1472,
+        "height": 884,
+        "doc": 1472,
+        "pickerEntire": true,
+        "tool": "terms",
+        "mode": "normal",
+        "scaledNodes": 0
+      },
+      {
+        "width": 674,
+        "height": 800,
+        "doc": 674,
+        "pickerEntire": true,
+        "tool": "terms",
+        "mode": "compact",
+        "scaledNodes": 0
+      },
+      {
+        "width": 674,
+        "height": 800,
+        "doc": 674,
+        "pickerEntire": true,
+        "tool": "terms",
+        "mode": "large",
+        "scaledNodes": 315
+      },
+      {
+        "width": 1472,
+        "height": 884,
+        "doc": 1472,
+        "pickerEntire": true,
+        "tool": "bidroom",
+        "mode": "normal",
+        "scaledNodes": 0
+      },
+      {
+        "width": 674,
+        "height": 800,
+        "doc": 674,
+        "pickerEntire": true,
+        "tool": "bidroom",
+        "mode": "compact",
+        "scaledNodes": 0
+      },
+      {
+        "width": 674,
+        "height": 800,
+        "doc": 674,
+        "pickerEntire": true,
+        "tool": "bidroom",
+        "mode": "large",
+        "scaledNodes": 364
+      }
+    ],
+    "layouts": {
+      "reading": 928,
+      "wide": 1472,
+      "standard": 1185
+    },
+    "observations": [
+      {
+        "task": "layout",
+        "dom": true,
+        "voiceOver": true,
+        "ax": true
+      },
+      {
+        "task": "roles",
+        "dom": true,
+        "voiceOver": true,
+        "ax": true
+      },
+      {
+        "task": "advance",
+        "dom": true,
+        "voiceOver": true,
+        "ax": true
+      },
+      {
+        "task": "actionDestination",
+        "dom": true,
+        "voiceOver": true,
+        "ax": true
+      },
+      {
+        "task": "search",
+        "dom": true,
+        "voiceOver": true,
+        "ax": true
+      }
+    ],
+    "version": "27.2",
+    "composition": {
+      "start": 1,
+      "update": 5,
+      "end": 1,
+      "focus": true,
+      "chinese": true,
+      "expected": true,
+      "stayed": true,
+      "empty": true
+    },
+    "inputRestored": true,
+    "voRestored": true,
+    "closed": true
+  },
+  "observedNewcomers": 0,
+  "physicalPhone": false,
+  "systemDynamicType": false
+}
