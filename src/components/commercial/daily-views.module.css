@@ -58,3 +58,14 @@
     flex-basis: 100%;
   }
 }
+.preview {
+  margin-block: 0.75rem;
+  padding: 0.75rem;
+  background: var(--work-surface);
+  border-radius: var(--work-item-radius, 0.5rem);
+  border: 1px solid var(--work-border);
+}
+.preview p {
+  margin-block: 0.45rem;
+  font-variant-numeric: tabular-nums;
+}

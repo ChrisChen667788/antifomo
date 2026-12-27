@@ -36,3 +36,26 @@ export function decodeViews(raw: string | null, alerts: string[]): DailyView[] {
     return [];
   }
 }
+
+export type ScopeDelta = {
+  added: number;
+  removed: number;
+  moved: number;
+  partial: boolean;
+};
+export function scopeDelta(
+  current: string[],
+  target: string[],
+  partial: boolean,
+): ScopeDelta {
+  const before = new Set(current),
+    after = new Set(target);
+  const common = [...before].filter((id) => after.has(id));
+  const reordered = [...after].filter((id) => before.has(id));
+  return {
+    added: after.size - common.length,
+    removed: before.size - common.length,
+    moved: common.filter((id, n) => id !== reordered[n]).length,
+    partial,
+  };
+}

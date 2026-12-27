@@ -15,7 +15,7 @@ import { stageName, type TeamPanelProps } from "./r21-shared";
 import { useIdempotency } from "./use-commercial-action";
 import { useReturnState } from "./workspace-navigation";
 import { DailyViews } from "./daily-views-panel";
-import { viewKey, type DailyOrder as Order } from "./daily-views";
+import { scopeDelta, viewKey, type DailyOrder as Order } from "./daily-views";
 import styles from "./r22-daily.module.css";
 
 type Props = Omit<TeamPanelProps, "opportunity"> & {
@@ -575,6 +575,56 @@ function ScopedDailyQueue(p: Props & { identity: string }) {
         <DailyViews
           lang={i ? "en" : "zh"}
           storageKey={p.identity}
+          basis={JSON.stringify([
+            stamp,
+            mode,
+            selected,
+            activeReason,
+            data.server_time,
+          ])}
+          preview={(v, signal) => {
+            const compare = (candidate: Row[], partial?: boolean) => {
+              const visible = candidate.filter(
+                (row) =>
+                  matchesFilter[v.category](row) &&
+                  (!v.alert || row.flags.some((code) => code === v.alert)),
+              );
+              return scopeDelta(
+                shown.map((row) => row.id),
+                visible.map((row) => row.id),
+                Boolean(data.partial || partial),
+              );
+            };
+            if (v.order === mode) return compare(rows);
+            if (!ranked || overflow) throw Error("unsupported range");
+            const candidates = projects.map((project) => project.id);
+            return commercialRequest<Page>(url, token, {
+              ...sendJSON({
+                candidates,
+                order: v.order === "mine" ? "priority" : v.order,
+                mine: v.order === "mine",
+              }),
+              signal,
+            })
+              .then((response) => {
+                const authorized = response.rows
+                  .filter((row) => candidates.includes(row.id))
+                  .slice(0, pageSize);
+                return compare(authorized, response.partial);
+              })
+              .catch((e: unknown) => {
+                if (signal.aborted) throw e;
+                if (
+                  e instanceof CommercialApiError &&
+                  [401, 403, 404].includes(e.status)
+                ) {
+                  set(undefined);
+                  if (e.status === 401) p.onExpired();
+                  else if (e.status === 403) p.onForbidden();
+                }
+                throw e;
+              });
+          }}
           current={{
             order: mode,
             category: selected,

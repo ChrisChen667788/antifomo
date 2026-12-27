@@ -1,6 +1,12 @@
 "use client";
-import { useState, useRef } from "react";
-import { decodeViews, maxViews, sameView, type DailyView } from "./daily-views";
+import { useState, useRef, useCallback, useEffect } from "react";
+import {
+  decodeViews,
+  maxViews,
+  sameView,
+  type DailyView,
+  type ScopeDelta,
+} from "./daily-views";
 import styles from "./daily-views.module.css";
 type Props = {
   lang: "zh" | "en";
@@ -11,6 +17,11 @@ type Props = {
   alerts: string[];
   describe: (view: DailyView) => string;
   apply: (view: DailyView) => void;
+  preview: (
+    view: DailyView,
+    signal: AbortSignal,
+  ) => ScopeDelta | Promise<ScopeDelta>;
+  basis: string;
 };
 export function DailyViews({
   lang,
@@ -21,6 +32,8 @@ export function DailyViews({
   alerts,
   describe,
   apply,
+  preview,
+  basis,
 }: Props) {
   const t = (zh: string, en: string) => (lang === "en" ? en : zh);
   const [views, setViews] = useState<DailyView[]>(() => {
@@ -32,6 +45,42 @@ export function DailyViews({
   });
   const [message, say] = useState("");
   const summary = useRef<HTMLElement>(null);
+  const request = useRef<AbortController | null>(null);
+  const focusCancel = useCallback(
+    (button: HTMLButtonElement | null) => button?.focus(),
+    [],
+  );
+  useEffect(() => () => request.current?.abort(), [basis]);
+  const [target, setTarget] = useState<{
+    basis: string;
+    view: DailyView;
+    diff?: ScopeDelta;
+    failed?: boolean;
+  }>();
+  const active = target?.basis === basis ? target : undefined;
+  function cancel() {
+    request.current?.abort();
+    setTarget(undefined);
+    summary.current?.focus();
+  }
+  function inspect(view: DailyView) {
+    say("");
+    const next = { basis, view };
+    setTarget(next);
+    const accept = (diff: ScopeDelta) =>
+      setTarget((old) => (old === next ? { ...next, diff } : old));
+    const fail = () =>
+      setTarget((old) => (old === next ? { ...next, failed: true } : old));
+    try {
+      request.current?.abort();
+      request.current = new AbortController();
+      const diff = preview(view, request.current.signal);
+      if (diff instanceof Promise) void diff.then(accept, fail);
+      else accept(diff);
+    } catch {
+      fail();
+    }
+  }
   function store(next: DailyView[], feedback: string) {
     const serialized = JSON.stringify(
       next.map(({ order, category, alert }) => ({ order, category, alert })),
@@ -58,6 +107,10 @@ export function DailyViews({
         if (e.key === "Escape" && !e.nativeEvent.isComposing) {
           e.preventDefault();
           e.stopPropagation();
+          if (active) {
+            cancel();
+            return;
+          }
           e.currentTarget.open = false;
           summary.current?.focus();
         }
@@ -78,7 +131,7 @@ export function DailyViews({
         </span>
         <button
           type="button"
-          disabled={busy || duplicate || views.length >= maxViews}
+          disabled={busy || !!active || duplicate || views.length >= maxViews}
           onClick={() =>
             store([...views, current], t("视图已保存", "View saved"))
           }
@@ -106,17 +159,16 @@ export function DailyViews({
             <button
               type="button"
               aria-label={t("切换到", "Use") + " " + name}
-              disabled={busy || sameView(v, current) || incompatible}
-              onClick={() => {
-                say("");
-                apply(v);
-              }}
+              disabled={
+                busy || !!active || sameView(v, current) || incompatible
+              }
+              onClick={() => inspect(v)}
             >
               {sameView(v, current) ? t("使用中", "Active") : t("切换", "Use")}
             </button>
             <button
               type="button"
-              disabled={busy}
+              disabled={busy || !!active}
               aria-label={t("移除视图", "Remove view") + " " + name}
               onClick={() => {
                 store(
@@ -134,6 +186,68 @@ export function DailyViews({
           </div>
         );
       })}
+      {active && (
+        <div
+          role="group"
+          aria-label={t("视图变更预览", "View preview")}
+          className={styles.preview}
+        >
+          <strong>
+            {describe(current)} → {describe(active.view)}
+          </strong>
+          <p role="status">
+            {active.failed
+              ? t(
+                  "无法核对，已保留原视图。",
+                  "Preview unavailable. Current view kept.",
+                )
+              : !active.diff
+                ? t("正在核对视图…", "Checking view…")
+                : t(
+                    "新增 " +
+                      active.diff.added +
+                      " · 移除 " +
+                      active.diff.removed +
+                      " · 共同项目相对位置改变 " +
+                      active.diff.moved,
+                    "Added " +
+                      active.diff.added +
+                      " · Removed " +
+                      active.diff.removed +
+                      " · Reordered among shared projects " +
+                      active.diff.moved,
+                  )}
+          </p>
+          {active.diff && (
+            <small>
+              {current.order === active.view.order
+                ? t("仅比较当前页。", "Current page only.")
+                : t(
+                    "比较当前页与新排序的第一页，应用时重新核对。",
+                    "Current page vs the new first page. Checked again on apply.",
+                  )}{" "}
+              {active.diff.partial && t("结果不完整。", "Partial results.")}
+            </small>
+          )}
+          <div className={styles.line}>
+            <button ref={focusCancel} type="button" onClick={cancel}>
+              {t("取消预览", "Cancel preview")}
+            </button>
+            {active.diff && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  cancel();
+                  apply(active.view);
+                }}
+              >
+                {t("应用视图", "Apply view")}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
       <small role="status">{message}</small>
     </details>
   );

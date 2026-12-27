@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { commercialRequest } from "@/lib/api/commercial";
 import { DailyQueue } from "./r22-daily";
-import { decodeViews, viewKey } from "./daily-views";
+import { scopeDelta, decodeViews, viewKey } from "./daily-views";
 import type { TeamPanelProps } from "./r21-shared";
 vi.mock("@/lib/api/commercial", async (original) => ({
   ...(await original<typeof import("@/lib/api/commercial")>()),
@@ -92,6 +92,11 @@ it("saves only codes and switches two personal filters in the real queue", async
   ]);
   expect(sessionStorage.getItem(key)).not.toMatch(/secret|Private/);
   click(/Use Urgent/);
+  expect(screen.getByText(/Added 0 · Removed 2/)).toBeTruthy();
+  click("Cancel preview");
+  expect(screen.getAllByRole("listitem")).toHaveLength(3);
+  click(/Use Urgent/);
+  click("Apply view");
   expect(screen.getAllByRole("listitem")).toHaveLength(1);
   expect(screen.getByLabelText("Filter by alert on this page")).toHaveValue(
     "overdue",
@@ -130,7 +135,83 @@ it("does not widen a saved alert missing from the new results", async () => {
   render(<DailyQueue {...props} />);
   fireEvent.click(await screen.findByText(/Personal views/));
   click(/Use All/);
+  click("Apply view");
   expect(screen.queryAllByRole("listitem")).toHaveLength(0);
   click("Clear alert filter");
   expect(screen.getAllByRole("listitem")).toHaveLength(3);
+});
+
+it("does not count additions as rank changes", () => {
+  expect(scopeDelta(["a", "b", "c"], ["x", "a", "b"], false)).toEqual({
+    added: 1,
+    removed: 1,
+    moved: 0,
+    partial: false,
+  });
+  expect(scopeDelta(["a", "b", "c"], ["b", "a", "a"], true)).toEqual({
+    added: 0,
+    removed: 1,
+    moved: 2,
+    partial: true,
+  });
+});
+it("previews server order without touching the active scope and applies via the live endpoint", async () => {
+  const many = Array.from({ length: 13 }, (_, n) => ({
+    ...projects[0],
+    id: "secret-id" + n,
+  }));
+  sessionStorage.setItem(
+    key,
+    JSON.stringify([{ order: "deadline", category: 0, alert: "" }]),
+  );
+  req.mockResolvedValueOnce(page).mockResolvedValue({
+    ...page,
+    rows: [rows[1], rows[0], { ...rows[0], id: "hidden" }],
+  });
+  render(<DailyQueue {...props} projects={many} />);
+  fireEvent.click(await screen.findByText(/Personal views/));
+  click(/Use Earliest/);
+  await screen.findByText(
+    /Added 0 · Removed 1 · Reordered among shared projects 2/,
+  );
+  expect(screen.getByLabelText("Across matching projects")).toHaveValue(
+    "priority",
+  );
+  click("Apply view");
+  await screen.findByText(/Personal views/);
+  expect(screen.getByLabelText("Across matching projects")).toHaveValue(
+    "deadline",
+  );
+  expect(req).toHaveBeenCalledTimes(3);
+});
+it("uses Escape to cancel a pending reorder and ignores the late response", async () => {
+  const many = Array.from({ length: 13 }, (_, n) => ({
+    ...projects[0],
+    id: "secret-id" + n,
+  }));
+  sessionStorage.setItem(
+    key,
+    JSON.stringify([{ order: "deadline", category: 0, alert: "" }]),
+  );
+  let finish!: (v: unknown) => void;
+  req.mockResolvedValueOnce(page).mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  render(<DailyQueue {...props} projects={many} />);
+  const summary = await screen.findByText(/Personal views/);
+  fireEvent.click(summary);
+  click(/Use Earliest/);
+  const cancel = screen.getByRole("button", { name: "Cancel preview" });
+  expect(cancel).toHaveFocus();
+  fireEvent.keyDown(cancel, { key: "Escape" });
+  expect(summary).toHaveFocus();
+  expect(req.mock.calls[1][2]?.signal?.aborted).toBe(true);
+  finish(page);
+  expect(screen.queryByRole("button", { name: "Apply view" })).toBeNull();
+  expect(screen.getByLabelText("Across matching projects")).toHaveValue(
+    "priority",
+  );
 });
