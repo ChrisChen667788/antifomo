@@ -128,6 +128,14 @@ def test_only_explicit_commands(monkeypatch, capsys, argv):
 @pytest.mark.parametrize(
     ("command", "args", "net", "write"),
     [
+        ("ref-store", ["audit", "folder", "manifest"], False, False),
+        ("ref-store", ["switch", "db", "file"], False, True),
+        ("inference", ["baseline"], False, False),
+        ("inference", ["claims", "file"], False, False),
+        ("inference", ["interactive", "db"], False, True),
+        ("inference", ["batch", "db"], True, True),
+        ("inference", ["probe"], True, False),
+        ("scan", ["example", "folder"], False, True),
         ("regions", ["plan", "file"], False, True),
         ("regions", ["status", "file"], False, False),
         ("regions", ["run", "file"], True, True),
