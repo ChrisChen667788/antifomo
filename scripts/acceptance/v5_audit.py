@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import sqlite3
 import sys
 from decimal import InvalidOperation
@@ -12,8 +13,6 @@ from fastapi import HTTPException
 from pydantic import ValidationError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
-
-from app.services import commercial_v5_assurance as audit
 
 
 def main():
@@ -26,6 +25,17 @@ def main():
     crm.add_argument("--instance", required=True, type=UUID)
     commands.add_parser("roi")
     args = parser.parse_args()
+    os.environ.update(
+        DATABASE_URL="sqlite:///:memory:",
+        LLM_PROVIDER="mock",
+        WECHAT_AGENT_AUTO_START="false",
+        PENDING_ITEM_RECOVERY_ENABLED="false",
+        RESEARCH_JOB_WORKER_ENABLED="false",
+        LANGSMITH_TRACING="false",
+        LANGCHAIN_TRACING_V2="false",
+    )
+    from app.services import commercial_v5_assurance as audit
+
     try:
         raw = args.plan.read_bytes()
         if args.kind == "crm":

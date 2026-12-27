@@ -3,6 +3,7 @@
 import argparse
 import base64
 import json
+import os
 import re
 import sys
 from hashlib import sha256
@@ -16,6 +17,16 @@ from pypdf.errors import PdfReadError
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
+if __name__ == "__main__":
+    os.environ.update(
+        DATABASE_URL="sqlite:///:memory:",
+        LLM_PROVIDER="mock",
+        WECHAT_AGENT_AUTO_START="false",
+        PENDING_ITEM_RECOVERY_ENABLED="false",
+        RESEARCH_JOB_WORKER_ENABLED="false",
+        LANGSMITH_TRACING="false",
+        LANGCHAIN_TRACING_V2="false",
+    )
 from app.services import commercial_response_sheet as partner
 
 

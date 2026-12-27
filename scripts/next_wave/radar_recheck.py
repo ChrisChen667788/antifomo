@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import re
 import sys
 import time
@@ -67,6 +68,15 @@ def main():
     args = cli.parse_args()
     from datetime import UTC, datetime
 
+    os.environ.update(
+        DATABASE_URL="sqlite:///:memory:",
+        LLM_PROVIDER="mock",
+        WECHAT_AGENT_AUTO_START="false",
+        PENDING_ITEM_RECOVERY_ENABLED="false",
+        RESEARCH_JOB_WORKER_ENABLED="false",
+        LANGSMITH_TRACING="false",
+        LANGCHAIN_TRACING_V2="false",
+    )
     sys.path.insert(0, str(ROOT / "backend"))
     from app.services.commercial_intelligence import http_read
     from app.services.commercial_source_parsers import parse_site_page
