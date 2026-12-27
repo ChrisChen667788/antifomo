@@ -21,6 +21,7 @@ import {
 } from "./r21-shared";
 import { CommercialIcon, type CommercialIconName } from "./icons";
 import { Launcher } from "./r20-launcher";
+import { preferLanguage, reviewLinks } from "./wave-links";
 import { useFollowupRoster } from "./use-followup-session";
 import { WorkflowDirectory } from "./workflow-directory";
 import { RailToggle, WorkflowStrip } from "./workspace-controls";
@@ -257,6 +258,8 @@ export function TeamDesk(p: Props) {
     observer?.observe(list);
     return () => observer?.disconnect();
   }, [id, selectedVisible, narrow, expanded, search, personal]);
+  const reviews = modern && current && space && !administrative && !p.blocked
+    ? reviewLinks(space, current.id, en) : [];
   const actions = [
     {
       key: "priorities",
@@ -279,6 +282,7 @@ export function TeamDesk(p: Props) {
           keywords: cn + " " + us,
         }))
       : []),
+    ...reviews,
     ...filtered.map((o) => ({
       key: "open/" + o.id,
       label: o.title,
@@ -368,6 +372,11 @@ export function TeamDesk(p: Props) {
             project
             entries={actions}
             go={(key) => {
+              if (key.startsWith("review/")) {
+                const entry = reviews.find((item) => item.key === key);
+                if (entry && go(entry.route)) preferLanguage(lang);
+                return;
+              }
               if (key.startsWith("open/")) {
                 const target = key.slice(5);
                 if (filtered.some((r) => r.id === target)) request(target);

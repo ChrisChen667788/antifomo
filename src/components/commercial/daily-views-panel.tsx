@@ -44,6 +44,56 @@ export function DailyViews({
     }
   });
   const [message, say] = useState("");
+  // An explicit transfer, never shared storage. A received view is inert until accepted.
+  const channel = useRef<BroadcastChannel | null>(null);
+  const [received, receive] = useState<{ key: string; payload: string }>();
+  const incoming =
+    received?.key === storageKey ? decodeViews(received.payload, alerts) : [];
+  const additions = incoming.filter(
+    (view) => !views.some((existing) => sameView(existing, view)),
+  );
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    let bus: BroadcastChannel;
+    try {
+      bus = new BroadcastChannel(storageKey);
+    } catch {
+      return;
+    }
+    channel.current = bus;
+    bus.onmessage = (event) => {
+      if (
+        typeof event.data === "string" &&
+        event.data.length <= 2048 &&
+        channel.current === bus
+      )
+        receive({ key: storageKey, payload: event.data });
+    };
+    return () => {
+      channel.current = null;
+      bus.onmessage = null;
+      bus.close();
+    };
+  }, [storageKey]);
+  function broadcast() {
+    try {
+      if (!channel.current) throw new Error();
+      channel.current.postMessage(JSON.stringify(views));
+      say(
+        t(
+          "已发送给同一浏览器中正在查看本队列的标签页。",
+          "Sent to other tabs showing this queue in this browser.",
+        ),
+      );
+    } catch {
+      say(
+        t(
+          "浏览器不支持跨标签页传递，视图仍保留在此处。",
+          "Tab transfer is unavailable. Your views remain here.",
+        ),
+      );
+    }
+  }
   const summary = useRef<HTMLElement>(null);
   const request = useRef<AbortController | null>(null);
   const focusCancel = useCallback(
@@ -92,6 +142,7 @@ export function DailyViews({
       if (!next.length) window.sessionStorage.removeItem(storageKey);
       else window.sessionStorage.setItem(storageKey, serialized);
       setViews(next);
+      receive(undefined);
       say(feedback);
     } catch {
       say(
@@ -128,6 +179,46 @@ export function DailyViews({
           "Only order, page category and alert are saved in this tab. Changing order starts on page one.",
         )}
       </small>
+      {views.length > 0 && (
+        <button type="button" disabled={busy || !!active} onClick={broadcast}>
+          {t("发送视图给其他标签页", "Send views to other tabs")}
+        </button>
+      )}
+      {additions.length > 0 && (
+        <div className={styles.line}>
+          <span role="status">
+            {t("其他标签页发来", "From another tab")} ·{" "}
+            {additions.map(describe).join(" / ")}
+          </span>
+          {additions.length + views.length <= maxViews ? (
+            <button
+              type="button"
+              disabled={busy || !!active}
+              onClick={() =>
+                store(
+                  [...views, ...additions],
+                  t(
+                    "已合并，当前筛选不变。",
+                    "Merged. The active filters have not changed.",
+                  ),
+                )
+              }
+            >
+              {t("合并视图", "Merge views")}
+            </button>
+          ) : (
+            <small>
+              {t(
+                "视图超过六组，未合并。请精简后重新发送。",
+                "More than six views. Reduce the selection and send again.",
+              )}
+            </small>
+          )}
+          <button type="button" onClick={() => receive(undefined)}>
+            {t("忽略", "Ignore")}
+          </button>
+        </div>
+      )}
       <div className={styles.line}>
         <span>
           {t("当前", "Current")} · {describe(current)}

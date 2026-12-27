@@ -35,6 +35,12 @@ export const sections = [
   { id: "delivery", group: "delivery", label: "交付与服务移交" },
   { id: "service", group: "delivery", label: "工单与回访" },
   { id: "fulfillment", group: "delivery", label: "履约与续约" },
+  { id: "followupCheck", group: "overview", label: "回访与代岗" },
+  { id: "tenderCheck", group: "presales", label: "标书核对" },
+  { id: "deliveryCheck", group: "delivery", label: "启动与复验" },
+  { id: "evidenceCheck", group: "history", label: "原文核对" },
+  { id: "coachCheck", group: "overview", label: "经验与练习" },
+  { id: "partnerCheck", group: "presales", label: "伙伴范围" },
   { id: "coaching", group: "presales", label: "新人首访准备" },
 ] as const;
 
@@ -50,6 +56,12 @@ export const catalog: Record<
   Key,
   { icon: CommercialIconName; task: string; aliases: string }
 > = {
+  followupCheck: { icon: "people", task: "对客查重、归还任务、锁定预测", aliases: "联系 回访 代岗 follow-up forecast duplicates" },
+  tenderCheck: { icon: "agreement", task: "复核报价、印章与答疑", aliases: "分包 续页 报价 回传 tender pricing" },
+  deliveryCheck: { icon: "handoff", task: "检查排期、复验条件与值班", aliases: "启动 复验 跨班 kickoff retest" },
+  evidenceCheck: { icon: "folder", task: "在标包内找条款、校对金额并回到原件", aliases: "附件 搜索 金额 OCR evidence" },
+  coachCheck: { icon: "coaching", task: "验证建议出处、岗位练习与本机推理", aliases: "训练 新人 经验 模型 practice" },
+  partnerCheck: { icon: "network", task: "检查外部企业的邀请与可见资料", aliases: "分包 合作方 企业邀请 partner" },
   plan: {
     icon: "board",
     task: "行动分工、截止日与进度",

@@ -35,6 +35,12 @@ const tabs = [
 ];
 const sections = ["overview", "presales", "delivery", "history"];
 const tools = [
+  "followupCheck",
+  "tenderCheck",
+  "deliveryCheck",
+  "evidenceCheck",
+  "coachCheck",
+  "partnerCheck",
   "plan",
   "meetings",
   "firstVisit",

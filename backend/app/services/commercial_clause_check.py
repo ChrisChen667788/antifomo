@@ -8,7 +8,7 @@ from app.services import commercial_local_inference as local
 from app.services import commercial_promises as promises
 
 TOPICS = {
-    "payment": r"付款|支付(?!行业)|结算|价款|发票|回款|尾款|首款|定金|预付|\b(?:payment[s]?|payable|invoic\w*|paid|instalments?|installments?|wire[sd]? (?:the )?balance)\b",
+    "payment": r"付款|支付(?!行业|产业)|结算|价款|发票|回款|尾款|首款|定金|预付|\b(?:payments?(?![ \t-]+(?:industr(?:y|ies)|sector|ecosystem)\b)|payable|invoic\w*|paid|instalments?|installments?|wire[sd]? (?:the )?balance)\b",
     "acceptance": r"验收|终验|初验|复测|交验|签字测试报告|\b(?:acceptance|verification|signed test report|sign[- ]off)\b",
     "schedule": r"工期|交付期|里程碑|交付时间|交付日|履行期限|完工|上线|延期|\b(?:deadline|delivery (?:date|is due|deadline)|milestone[s]?|go[- ]live)\b",
     "scope": r"范围(?!编号)|不含|不包括|另行采购|排除|甲供|(?:客户|甲方|买方)(?:需|应|须)?(?:自行|自备|负责提供)|\b(?:excluded|exclusions?|scope|not included|supplied by (?:the )?(?:buyer|customer)|(?:buyer|customer) (?:shall )?provide[s]?)\b",

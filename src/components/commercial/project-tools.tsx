@@ -13,6 +13,7 @@ import { R12BidBook } from "./r12-bid";
 import { R12Success } from "./r12-success";
 import { R11Pursuit } from "./r11-pursuit";
 import { R11Delivery } from "./r11-delivery";
+import { WaveLab, isReview } from "./wave-lab";
 import { ProjectBid } from "./project-bid";
 import { R7Sales } from "./r7-sales";
 import { R7ServicePanel } from "./r7-service-panel";
@@ -159,7 +160,7 @@ export function ProjectTools(props: ProjectProps) {
       </button>
     );
   return (
-    <div className={candidate ? "space-y-4 "+styles.sections : "space-y-4"}>
+    <div className={candidate ? "space-y-4 " + styles.sections : "space-y-4"}>
       {modern ? (
         <>
           <div
@@ -265,6 +266,26 @@ export function ProjectTools(props: ProjectProps) {
               </details>
             )}
           </div>
+          {candidate &&
+            !invalid &&
+            canReview(props.space.role) &&
+            !section &&
+            group === "overview" && (
+              <div className="flex flex-wrap gap-2" aria-label="项目核对">
+                {sections
+                  .filter(
+                    (item) =>
+                      isReview(item.id) &&
+                      (item.id === "followupCheck" ||
+                        item.id === "evidenceCheck" ||
+                        item.id ===
+                          (["won", "lost"].includes(props.opportunity.stage)
+                            ? "deliveryCheck"
+                            : "tenderCheck")),
+                  )
+                  .map((item) => toolButton(item, "review"))}
+              </div>
+            )}
           {candidate && !invalid ? (
             <ProjectShortcuts
               current={section}
@@ -316,6 +337,21 @@ export function ProjectTools(props: ProjectProps) {
         <>
           {modern && group === "history" && !section && (
             <ProjectHistory {...props} />
+          )}
+          {isReview(section) && (
+            <WaveLab
+              key={JSON.stringify([
+                props.space.space_id,
+                props.space.role,
+                props.userId,
+                props.token,
+                props.opportunity.id,
+                props.opportunity.revision,
+                section,
+              ])}
+              section={section}
+              {...props}
+            />
           )}
           {section === "memory" && (
             <MemoryPanel

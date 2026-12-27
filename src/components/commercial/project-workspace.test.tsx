@@ -167,6 +167,7 @@ it("does not mount a mismatched cross-section deep link and exposes all legacy t
   fireEvent.click(screen.getByText("全部工具"));
   const index = screen.getByText("全部工具").closest("details")!;
   const projectTools = [
+    "回访与代岗", "标书核对", "启动与复验", "原文核对", "经验与练习", "伙伴范围",
     "六卡与行动", "商机首访单", "拜访准备与记录", "投标决策", "项目会审", "标包响应编审", "追单推演",
     "竞品异议", "标包资格与投标响应", "新人首访准备", "客户成功计划", "项目验收台账",
     "交付与服务移交", "工单与回访", "履约与续约", "资料与引用", "项目经验",

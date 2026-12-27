@@ -1,0 +1,107 @@
+.shell,
+.stack,
+.box,
+.grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+}
+.shell {
+  container-type: inline-size;
+  color: var(--work-text);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.shell small,
+.shell p {
+  color: var(--work-muted);
+  line-height: 1.55;
+}
+.shell :is(input:not([type="checkbox"]), select) {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.shell label {
+  display: grid;
+  gap: 0.25rem;
+  min-inline-size: 0;
+}
+.shell label:has(input[type="checkbox"]) {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+.shell input[type="checkbox"] {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  accent-color: var(--work-accent);
+}
+.shell :is(summary, a) {
+  color: var(--work-accent);
+  cursor: pointer;
+  display: list-item;
+  line-height: 1.5;
+  min-height: 2.75rem;
+  padding-block: 0.625rem;
+  font-weight: 550;
+}
+.shell a {
+  display: block;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.shell :is(summary, a, button, input, select):focus-visible {
+  outline: 2px solid var(--work-accent);
+  outline-offset: 3px;
+  border-radius: 0.4rem;
+}
+.shell button {
+  min-height: 2.75rem;
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.45;
+}
+.shell [role="alert"],
+.shell [data-warn="true"] {
+  color: var(--work-warning);
+}
+.row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.row > * {
+  min-width: 0;
+}
+.box {
+  padding: 0.875rem;
+  background: var(--work-inset);
+  border: 1px solid var(--work-border);
+  border-radius: 0.75rem;
+}
+.grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+.line {
+  border-top: 1px solid var(--work-border);
+  padding-block: 0.55rem;
+  display: grid;
+  gap: 0.3rem;
+}
+@container (width<27rem) {
+  .shell :is(input:not([type="checkbox"]), select) {
+    font-size: 1rem;
+  }
+  .row > button {
+    flex: 1 1 auto;
+  }
+  .box {
+    padding: 0.625rem;
+  }
+}

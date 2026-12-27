@@ -12,6 +12,7 @@ import {
   Notice,
 } from "./ui";
 import { TEDSearch } from "./ted-search";
+import { WaveRadar } from "./wave-radar";
 import css from "./v3-radar.module.css";
 
 type Props = IntelligenceProps & { path: string };
@@ -491,6 +492,7 @@ function Rules(props: Props) {
 export function RadarTools(props: Props) {
   return (
     <>
+      <WaveRadar {...props} />
       {canEdit(props.space.role) && (
         <Disclosure title="欧盟 TED · 公开采购试搜">
           <TEDSearch key={props.path + props.token} {...props} />

@@ -1,0 +1,127 @@
+.wrap {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wrap fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.wrap :is(summary, legend) {
+  padding-block: 8px;
+}
+.wrap h4 {
+  font-size: 14px;
+  margin: 0;
+}
+.wrap :is(input, select) {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.wrap label.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  cursor: pointer;
+}
+.wrap .check input {
+  flex: 0 0 18px;
+  padding: 0;
+}
+.nav,
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.line {
+  justify-content: space-between;
+}
+.nav {
+  border-bottom: 1px solid var(--work-border);
+}
+.nav button {
+  border-bottom: 2px solid transparent;
+  padding: 6px 8px;
+  color: var(--work-muted);
+  font-weight: 530;
+}
+.nav button[aria-pressed="true"] {
+  border-color: var(--work-accent);
+  color: var(--work-accent);
+}
+.nav button:hover {
+  background: var(--work-inset);
+}
+.stack,
+.fields,
+.list,
+.row[open] {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.stack[hidden] {
+  display: none;
+}
+.fields,
+.stats {
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  align-items: center;
+}
+.list {
+  gap: 0;
+}
+.row {
+  padding: 10px 0;
+  border-top: 1px solid var(--work-border);
+}
+.row[open] {
+  gap: 6px;
+}
+.row details {
+  margin-top: 4px;
+}
+.stats {
+  display: grid;
+  margin: 6px 0;
+  gap: 8px;
+}
+.stats > div,
+.note {
+  padding: 10px 12px;
+  background: var(--work-inset);
+  border-radius: var(--work-control-radius, 8px);
+}
+.stats > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.stats dd {
+  font-weight: 600;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.muted,
+.stats dt {
+  color: var(--work-muted);
+  font-size: 13px;
+}
+.note {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.warn {
+  border-inline-start: 3px solid #b57a13;
+  padding: 4px 8px;
+  display: block;
+}

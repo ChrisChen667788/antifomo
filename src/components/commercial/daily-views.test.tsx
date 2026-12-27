@@ -267,3 +267,55 @@ it.each(["resolved", "failed", "pending"])(
     expect(await screen.findByText(/Added 0 · Removed 2/)).toBeVisible();
   },
 );
+
+it("requires explicit consent to merge allowed codes from a matching tab", async () => {
+  const bus = {
+    postMessage: vi.fn(),
+    close: vi.fn(),
+    onmessage: undefined as undefined | ((e: { data: string }) => void),
+  };
+  let channel = "";
+  vi.stubGlobal(
+    "BroadcastChannel",
+    class {
+      constructor(name: string) {
+        channel = name;
+        return bus;
+      }
+    },
+  );
+  try {
+    req.mockResolvedValue(page);
+    const mounted = render(<DailyQueue {...props} />);
+    fireEvent.click(await screen.findByText(/Personal views/));
+    expect(channel).toBe(key);
+    const clean = { category: 1, order: "priority", alert: "" };
+    act(() =>
+      bus.onmessage?.({
+        data: JSON.stringify([
+          { ...clean, token: "secret-token", title: "hidden" },
+          clean,
+        ]),
+      }),
+    );
+    expect(sessionStorage.getItem(key)).toBeNull();
+    click("Ignore");
+    expect(screen.queryByText("Merge views")).toBeNull();
+    act(() =>
+      bus.onmessage?.({
+        data: JSON.stringify([
+          { ...clean, token: "secret-token", title: "hidden" },
+          clean,
+        ]),
+      }),
+    );
+    click("Merge views");
+    expect(JSON.parse(sessionStorage.getItem(key)!)).toEqual([clean]);
+    click("Send views to other tabs");
+    expect(JSON.parse(bus.postMessage.mock.calls[0][0])).toEqual([clean]);
+    mounted.unmount();
+    expect(bus.close).toHaveBeenCalled();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

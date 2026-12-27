@@ -1,0 +1,179 @@
+.root {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  color: var(--work-text);
+  font-size: 14px;
+}
+.root * {
+  min-width: 0;
+}
+.root :is(h2, h3, p) {
+  margin: 0;
+}
+.bar,
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.bar {
+  font-size: 13px;
+  color: var(--work-muted);
+  border-bottom: 1px solid var(--work-border);
+  padding-bottom: 10px;
+}
+.bar > span {
+  flex: 1;
+}
+.stack,
+.grid,
+.fields,
+.panel,
+.card {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  align-content: start;
+}
+.grid {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.panel {
+  background: var(--work-surface);
+  border: 1px solid var(--work-border);
+  border-radius: var(--work-item-radius, 12px);
+  padding: clamp(14px, 2vw, 22px);
+}
+.root h2 {
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.42;
+}
+.root h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+.fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  align-items: end;
+}
+.panel label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 520;
+}
+.panel :is(input, textarea, select) {
+  width: 100%;
+  font-size: 14px;
+  padding: 9px 10px;
+  min-height: 40px;
+  border: 1px solid var(--work-border-strong, var(--work-border));
+  background: var(--work-surface);
+  color: inherit;
+  border-radius: var(--work-control-radius, 8px);
+}
+.panel :is(input[type="checkbox"], input[type="radio"]) {
+  width: 18px;
+  min-height: 18px;
+  accent-color: var(--work-accent);
+}
+.panel textarea {
+  resize: vertical;
+}
+.muted,
+.panel small {
+  font-size: 13px;
+  color: var(--work-muted);
+  line-height: 1.55;
+}
+.panel :is(button, summary) {
+  white-space: normal;
+  cursor: pointer;
+  max-width: 100%;
+}
+.panel button:disabled {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+.panel :is(summary, button, input, textarea, select):focus-visible {
+  outline: 2px solid var(--work-accent);
+  outline-offset: 3px;
+}
+.card {
+  border-radius: var(--work-control-radius, 8px);
+  padding: 12px;
+  background: var(--work-inset);
+  gap: 6px;
+}
+.item {
+  padding: 10px 0;
+  border-top: 1px solid var(--work-border);
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.warn {
+  border-left: 3px solid #c78419;
+  background: var(--work-inset);
+  padding: 10px 14px;
+  line-height: 1.6;
+  border-radius: 5px;
+}
+.note {
+  display: flex;
+  gap: 9px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.note b {
+  color: var(--work-accent);
+  font-size: 15px;
+}
+.amount {
+  font-size: 20px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.actions button,
+.panel button {
+  min-height: 38px;
+}
+.panel label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+}
+@media (max-width: 940px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 620px), (pointer: coarse) {
+  .panel :is(input, textarea, select) {
+    font-size: 16px;
+  }
+  .panel button,
+  .bar button,
+  .panel summary {
+    min-height: 44px;
+  }
+  .panel {
+    gap: 10px;
+  }
+  .grid {
+    gap: 10px;
+  }
+}

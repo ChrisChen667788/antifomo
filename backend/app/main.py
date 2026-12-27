@@ -85,6 +85,14 @@ from app.api.commercial_intelligence import router as commercial_intelligence_ro
 from app.api.commercial_business import router as commercial_business_router
 from app.api.commercial_memory import router as commercial_memory_router
 from app.api.commercial_connectors import router as commercial_connector_router
+from app.api.commercial_wave import router as commercial_wave_router
+from app.api.commercial_wave_bid import router as commercial_wave_bid_router
+from app.api.commercial_wave_coach import router as commercial_wave_coach_router
+from app.api.commercial_wave_delivery import router as commercial_wave_delivery_router
+from app.api.commercial_wave_partner import router as commercial_wave_partner_router
+from app.api.commercial_wave_radar import router as commercial_wave_radar_router
+from app.api.commercial_wave_runtime import router as commercial_wave_runtime_router
+from app.api.commercial_wave_scan import router as commercial_wave_scan_router
 from app.services.commercial_identity import CommercialTeamModeMiddleware
 from app.core.config import get_settings
 from app.db.base import Base
@@ -129,6 +137,9 @@ app.add_middleware(
 # Team deployments expose only migrated, identity-bound contracts. Legacy
 # single-user handlers are deliberately not made multi-tenant by adding a token.
 app.add_middleware(CommercialTeamModeMiddleware, allowed_routes=[
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/review-lab/(?:followup|evidence|coach|partner)"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/review-lab/(?:bid|delivery|followup|scan|runtime|evidence|coach|partner)"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/review-lab/radar"),
     ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/reference-history"),
     ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/reference-history"),
     ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/priorities"),
@@ -416,3 +427,11 @@ app.include_router(commercial_r12_radar_router)
 app.include_router(commercial_r10_work_router)
 app.include_router(commercial_source_catalog_router)
 app.include_router(commercial_outcomes_router)
+app.include_router(commercial_wave_router)
+app.include_router(commercial_wave_bid_router)
+app.include_router(commercial_wave_delivery_router)
+app.include_router(commercial_wave_coach_router)
+app.include_router(commercial_wave_partner_router)
+app.include_router(commercial_wave_scan_router)
+app.include_router(commercial_wave_runtime_router)
+app.include_router(commercial_wave_radar_router)

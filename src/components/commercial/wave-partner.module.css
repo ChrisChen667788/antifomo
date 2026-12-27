@@ -1,0 +1,19 @@
+.confirm.confirm:has(input) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 40vh;
+  overflow: auto;
+  line-height: 1.7;
+  background: var(--work-surface);
+  padding: 14px;
+  border: 1px solid var(--work-border);
+  border-radius: var(--work-item-radius, 10px);
+}
