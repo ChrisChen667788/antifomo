@@ -1,0 +1,36 @@
+{
+  "version": "2.141.1",
+  "accepted": false,
+  "probe": true,
+  "started": "2026-12-13T11:25:51.466Z",
+  "environment": "headless Chrome, isolated SQLite, authenticated loopback only",
+  "matrix": [
+    {
+      "project": "P1",
+      "author": "sales",
+      "reviewer": "owner",
+      "primary_revision": 1,
+      "expected": "3be3e520-3635-42d6-af5f-07732ea8b054",
+      "opened": "3be3e520-3635-42d6-af5f-07732ea8b054",
+      "source_digest": "515337e0bc113b421b85ca0cd8f493be9d21c805834c90b2ce0e1d2f45e626a9",
+      "missing_stop_blocked": true,
+      "default_local": true,
+      "private_hidden": true
+    }
+  ],
+  "failures": [],
+  "signals": {
+    "decoys": 105,
+    "recent_page_size": 100,
+    "recent_project_matches": 0
+  },
+  "browser": "Chrome/158.0.8127.108",
+  "idle": {
+    "staleWrite": 409,
+    "immediatelyVisible": true,
+    "visible_at_end": true,
+    "observed_ms": 30233,
+    "hidden_within_30s": false
+  },
+  "finished": "2026-12-13T11:26:42.550Z"
+}

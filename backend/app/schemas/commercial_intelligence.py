@@ -11,11 +11,12 @@ class SourceConfig(Strict):
     name: str = Field(min_length=1, max_length=120)
     entry_url: str = Field(min_length=1, max_length=2000)
     kind: Literal['industry','company','policy','procurement']
-    parser_key: Literal['html','rss','ccgp','ggzy','gov_policy'] = 'html'
+    parser_key: Literal['html','rss','ccgp','ggzy','gov_policy','hebut','tibet_nr','shenzhen_hsa'] = 'html'
     approved_domains: list[str] = Field(min_length=1, max_length=10)
     authorization_ref: str = Field(min_length=1, max_length=500)
     readable_scope: Literal["body_only","body_and_attachments"] = "body_only"
     collection_method: Literal["registered_http","authorized_import","both"] = "both"
+    origin_mode: Literal["registered_column", "known_link", "member_submission", "authorized_push"] = "registered_column"
     audience: Literal['space','owner'] = 'space'
     status: Literal['draft','active','paused'] = 'draft'
     max_pages: int = Field(default=1, ge=1, le=5)

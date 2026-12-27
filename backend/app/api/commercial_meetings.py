@@ -2,13 +2,15 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import AwareDatetime, Field
 from sqlalchemy.orm import Session
 
+from app.schemas.commercial_skill_use import Pin, JointVisit, Disposition
 from app.db.session import get_db
 from app.schemas.commercial_workspace import StrictModel
 from app.services import commercial_work_record as records
+from app.services import commercial_visit_agenda
 from app.services.commercial_meeting_guide import meeting_guide
 from app.services.commercial_business import _opportunity, _owner, procurement
 from app.services.commercial_identity import Principal, current_principal
@@ -25,6 +27,8 @@ class Command(StrictModel):
 
 
 class Meeting(Command):
+    skill_ref: Pin | None = None
+    brief: JointVisit | None = None
     role: Role
     customer_facts: Text
     unconfirmed: str = Field(default="", max_length=4000)
@@ -55,8 +59,10 @@ def guide(oid: UUID, role: Role, db: DB, actor: Actor):
 
 
 @router.get("/meetings")
-def meetings(oid: UUID, db: DB, actor: Actor):
+def meetings(oid: UUID, db: DB, actor: Actor, agenda: bool = False):
     opp = _opportunity(db, actor, oid)
+    if agenda:
+        return commercial_visit_agenda.choices(db, actor, opp)
     return {"items": records.documents(db, actor, opp.space_id, "meeting", oid)}
 
 
@@ -68,18 +74,42 @@ def save_meeting(oid: UUID, payload: Meeting, db: DB, actor: Actor):
     def create(record_id, _old):
         from app.services.commercial_playbook import add_assignment
 
+        sheet = None
+        if payload.brief and payload.brief.agenda:
+            sheet = commercial_visit_agenda.confirm(db, actor, oid, payload)
+        origin = f"joint-visit:{sheet['original_owner_id']}:{record_id}" if sheet else f"visit:{record_id}"
         assignment = add_assignment(
             db,
             actor,
             oid,
-            origin_key=f"visit:{record_id}",
+            origin_key=origin,
             title=payload.next_action,
             owner_id=payload.owner_id,
             due_at=payload.due_at,
         )
+        extra = {"visit_sheet": sheet} if sheet else {}
+        brief = payload.brief
+        if brief:
+            _owner(db, actor, opp.space_id, brief.verifier_id)
+            extra["brief"] = brief.model_dump(mode="json")
+            extra["verify_next"] = {
+                "input": "先取得一笔允许使用的输入样本，缺失时暂停验证",
+                "approval": "核对审批接收人和排队时间，先不据此推断容量",
+                "local_only": "仅在获准现场复现，先核实数据边界和操作人",
+                "capacity": "对齐高峰窗口、实际并发和计时口径后再测",
+                "other": "确认本次要促成的决定和下次接收人",
+            }[brief.bottleneck]
+            if brief.partner_id:
+                if brief.partner_id == payload.owner_id:
+                    raise HTTPException(422, "联访行动须交给另一位经办人")
+                partner = add_assignment(
+                    db, actor, oid, origin_key=origin+":partner",
+                    title=brief.partner_action, owner_id=brief.partner_id, due_at=payload.due_at,
+                )
+                extra["partner_assignment_id"] = str(partner.id)
         return {
-            **payload.model_dump(mode="json", exclude={"idempotency_key"}),
-            "assignment_id": str(assignment.id),
+            **payload.model_dump(mode="json", exclude={"idempotency_key", "skill_ref", "brief"}),
+            **extra, "assignment_id": str(assignment.id),
             "comments": [],
         }
 
@@ -209,3 +239,17 @@ class FollowupPriority(Command):
 def followup_priority(oid: UUID, cmd: FollowupPriority, db: DB, actor: Actor):
     from app.services.commercial_followup_priority import save
     return save(db, actor, oid, cmd)
+
+
+@router.get("/skill-uses")
+def skill_uses(oid: UUID, db: DB, actor: Actor, response: Response):
+    from app.services.commercial_skill_use import ledger
+    response.headers["Cache-Control"] = "private, no-store"
+    return ledger(db, actor, oid)
+
+
+@router.post("/skill-uses")
+def review_skill_use(oid: UUID, payload: Disposition, db: DB, actor: Actor, response: Response):
+    from app.services.commercial_skill_use import disposition
+    response.headers["Cache-Control"] = "private, no-store"
+    return disposition(db, actor, oid, payload)

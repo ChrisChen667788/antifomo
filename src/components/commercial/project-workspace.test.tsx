@@ -152,12 +152,31 @@ it("does not mount a mismatched cross-section deep link and exposes all legacy t
     <ProjectTools {...props} />,
   );
   await screen.findByText(/对象与当前分区不匹配/);
-  expect(
-    screen.getByRole("navigation", { name: "商机分区" }).querySelectorAll("button"),
-  ).toHaveLength(4);
+  const groupNav = within(screen.getByRole("navigation", { name: "商机分区" }));
+  const labels = ["概览与行动", "售前与投标", "交付与服务", "资料与历史"];
+  expect(groupNav.getAllByRole("button")).toHaveLength(labels.length);
+  const glyphs = labels.map((name) => {
+    const button = groupNav.getByRole("button", { name });
+    const glyph = button.querySelector("svg");
+    expect(glyph).toHaveAttribute("aria-hidden", "true");
+    expect(glyph).toHaveAttribute("focusable", "false");
+    return glyph?.querySelector("path")?.getAttribute("d");
+  });
+  expect(new Set(glyphs).size).toBe(labels.length);
+  expect(groupNav.getByRole("button", { name: "资料与历史" })).toHaveAttribute("aria-current", "page");
   fireEvent.click(screen.getByText("全部工具"));
   const index = screen.getByText("全部工具").closest("details")!;
-  expect(within(index).getAllByRole("button")).toHaveLength(12);
+  const projectTools = [
+    "六卡与行动", "商机首访单", "拜访准备与记录", "投标决策", "项目会审", "标包响应编审", "追单推演",
+    "竞品异议", "标包资格与投标响应", "新人首访准备", "客户成功计划", "项目验收台账",
+    "交付与服务移交", "工单与回访", "履约与续约", "资料与引用", "项目经验",
+  ];
+  expect(within(index).getAllByRole("button").map(button => button.textContent?.trim()).sort())
+    .toEqual(projectTools.sort());
+  expect(within(index).getByRole("button", { name: "标包响应编审" })).toBeVisible();
+  expect(within(index).getByRole("button", { name: "客户成功计划" })).toBeVisible();
+  expect(within(index).getByRole("button", { name: "追单推演" })).toBeVisible();
+  expect(within(index).getByRole("button", { name: "项目验收台账" })).toBeVisible();
   expect(within(index).getByRole("button", { name: "新人首访准备" })).toBeVisible();
   expect(screen.queryByText("标包核查")).toBeNull();
 });

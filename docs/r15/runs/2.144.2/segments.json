@@ -1,0 +1,232 @@
+{
+  "first": {
+    "state": "running",
+    "as_of": "2026-11-14T09:30:00+08:00",
+    "terms_digest": "f419bc997c82fb49f75307d3d49c3efc7b085d725c4a839fac0c75c74961528f",
+    "events_digest": "c7177345ea7a24fa009d372231da9b0b4d894feab36d9023aa7230f0b86fba11",
+    "segments": [
+      {
+        "start": "2026-11-12T17:30:00+08:00",
+        "end": "2026-11-12T18:00:00+08:00",
+        "reason": "working",
+        "calendar_rev": 1,
+        "event_index": 0,
+        "charged_seconds": 1800.0,
+        "response_seconds": 1800.0
+      },
+      {
+        "start": "2026-11-12T18:00:00+08:00",
+        "end": "2026-11-13T00:00:00+08:00",
+        "reason": "off_shift",
+        "calendar_rev": 1,
+        "event_index": 0,
+        "charged_seconds": 0,
+        "response_seconds": 0
+      },
+      {
+        "start": "2026-11-13T00:00:00+08:00",
+        "end": "2026-11-14T00:00:00+08:00",
+        "reason": "off_shift",
+        "calendar_rev": 1,
+        "event_index": 0,
+        "charged_seconds": 0,
+        "response_seconds": 0
+      },
+      {
+        "start": "2026-11-14T00:00:00+08:00",
+        "end": "2026-11-14T09:00:00+08:00",
+        "reason": "off_shift",
+        "calendar_rev": 1,
+        "event_index": 0,
+        "charged_seconds": 0,
+        "response_seconds": 0
+      },
+      {
+        "start": "2026-11-14T09:00:00+08:00",
+        "end": "2026-11-14T09:30:00+08:00",
+        "reason": "working",
+        "calendar_rev": 1,
+        "event_index": 0,
+        "charged_seconds": 1800.0,
+        "response_seconds": 1800.0
+      }
+    ],
+    "paused": false,
+    "pending_review": false,
+    "charged_minutes": 60.0,
+    "response_minutes": 60.0,
+    "due_at": "2026-11-14T09:30:00+08:00",
+    "response_due_at": "2026-11-14T09:30:00+08:00",
+    "work_minutes": 60.0,
+    "waiting_minutes": 0.0,
+    "verification_minutes": 0.0,
+    "first_response_minutes": 60.0,
+    "first_close_minutes": null,
+    "last_verified_at": null,
+    "remaining_minutes": 0.0,
+    "overdue": false,
+    "reopen_count": 0
+  },
+  "work": {
+    "as_of": "2026-11-12T11:00:00+08:00",
+    "terms_digest": "1421611813650bd050fbd0d19b35892f8ec7bb6403684b81d4604667de02ba8d",
+    "events_digest": "33cd2d7e8d936834a3e4f1dcf7049595fa3c2f649330883bf84f76815a8a7b2c",
+    "segments": [
+      {
+        "start": "2026-11-12T09:00:00+08:00",
+        "end": "2026-11-12T09:20:00+08:00",
+        "reason": "working",
+        "calendar_rev": 1,
+        "event_index": 0,
+        "charged_seconds": 1200.0,
+        "response_seconds": 1200.0
+      },
+      {
+        "start": "2026-11-12T09:20:00+08:00",
+        "end": "2026-11-12T09:40:00+08:00",
+        "reason": "internal",
+        "calendar_rev": 1,
+        "event_index": 1,
+        "charged_seconds": 1200.0,
+        "response_seconds": 1200.0
+      },
+      {
+        "start": "2026-11-12T09:40:00+08:00",
+        "end": "2026-11-12T10:00:00+08:00",
+        "reason": "working",
+        "calendar_rev": 1,
+        "event_index": 2,
+        "charged_seconds": 1200.0,
+        "response_seconds": 1200.0
+      },
+      {
+        "start": "2026-11-12T10:00:00+08:00",
+        "end": "2026-11-12T10:10:00+08:00",
+        "reason": "customer",
+        "calendar_rev": 1,
+        "event_index": 3,
+        "charged_seconds": 600.0,
+        "response_seconds": 0
+      },
+      {
+        "start": "2026-11-12T10:10:00+08:00",
+        "end": "2026-11-12T10:15:00+08:00",
+        "reason": "customer",
+        "calendar_rev": 1,
+        "event_index": 4,
+        "charged_seconds": 300.0,
+        "response_seconds": 0
+      },
+      {
+        "start": "2026-11-12T10:15:00+08:00",
+        "end": "2026-11-12T10:45:00+08:00",
+        "reason": "paused",
+        "calendar_rev": 1,
+        "event_index": 5,
+        "charged_seconds": 0,
+        "response_seconds": 0
+      },
+      {
+        "start": "2026-11-12T10:45:00+08:00",
+        "end": "2026-11-12T10:55:00+08:00",
+        "reason": "working",
+        "calendar_rev": 1,
+        "event_index": 6,
+        "charged_seconds": 600.0,
+        "response_seconds": 0
+      },
+      {
+        "start": "2026-11-12T10:55:00+08:00",
+        "end": "2026-11-12T11:00:00+08:00",
+        "reason": "verification",
+        "calendar_rev": 1,
+        "event_index": 7,
+        "charged_seconds": 300.0,
+        "response_seconds": 0
+      }
+    ],
+    "paused": false,
+    "pending_review": false,
+    "charged_minutes": 90.0,
+    "response_minutes": 60.0,
+    "due_at": "2026-11-12T10:00:00+08:00",
+    "response_due_at": "2026-11-12T10:00:00+08:00",
+    "work_minutes": 55.0,
+    "waiting_minutes": 65.0,
+    "verification_minutes": 5.0,
+    "first_response_minutes": 60.0,
+    "first_close_minutes": null,
+    "last_verified_at": null,
+    "remaining_minutes": -30.0,
+    "overdue": true,
+    "reopen_count": 0
+  },
+  "missing": {
+    "state": "review",
+    "as_of": "2026-11-12T11:00:00+08:00",
+    "terms_digest": "1421611813650bd050fbd0d19b35892f8ec7bb6403684b81d4604667de02ba8d",
+    "events_digest": "6bda51a298cb4e7db79a4d18d4b01b72c85e8958ab70b7957fac3e9360f8f9af",
+    "segments": [
+      {
+        "start": "2026-11-12T09:00:00+08:00",
+        "end": "2026-11-12T09:20:00+08:00",
+        "reason": "working",
+        "calendar_rev": 1,
+        "event_index": 0,
+        "charged_seconds": 1200.0,
+        "response_seconds": 1200.0
+      },
+      {
+        "start": "2026-11-12T09:20:00+08:00",
+        "end": "2026-11-12T09:40:00+08:00",
+        "reason": "internal",
+        "calendar_rev": 1,
+        "event_index": 1,
+        "charged_seconds": 1200.0,
+        "response_seconds": 1200.0
+      },
+      {
+        "start": "2026-11-12T09:40:00+08:00",
+        "end": "2026-11-12T10:00:00+08:00",
+        "reason": "working",
+        "calendar_rev": 1,
+        "event_index": 2,
+        "charged_seconds": 1200.0,
+        "response_seconds": 1200.0
+      },
+      {
+        "start": "2026-11-12T10:00:00+08:00",
+        "end": "2026-11-12T10:10:00+08:00",
+        "reason": "review",
+        "calendar_rev": 1,
+        "event_index": 3,
+        "charged_seconds": 600.0,
+        "response_seconds": 0
+      },
+      {
+        "start": "2026-11-12T10:10:00+08:00",
+        "end": "2026-11-12T11:00:00+08:00",
+        "reason": "review",
+        "calendar_rev": 1,
+        "event_index": 4,
+        "charged_seconds": 3000.0,
+        "response_seconds": 0
+      }
+    ],
+    "paused": false,
+    "pending_review": true,
+    "charged_minutes": 120.0,
+    "response_minutes": 60.0,
+    "due_at": null,
+    "response_due_at": null,
+    "work_minutes": 40.0,
+    "waiting_minutes": 80.0,
+    "verification_minutes": 0.0,
+    "first_response_minutes": 60.0,
+    "first_close_minutes": null,
+    "last_verified_at": null,
+    "remaining_minutes": null,
+    "overdue": null,
+    "reopen_count": 0
+  }
+}

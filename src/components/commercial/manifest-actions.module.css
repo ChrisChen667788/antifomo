@@ -1,0 +1,27 @@
+.panel {
+  display: grid;
+  gap: 0.5rem;
+  padding-block: 0.75rem;
+  border-block: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
+}
+.panel button {
+  justify-self: start;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-block: 0.5rem;
+}
+.filters button {
+  font-variant-numeric: tabular-nums;
+  border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  border-radius: 0.375rem;
+  padding: 0.3rem 0.6rem;
+}
+.filters button[aria-pressed="true"] {
+  background: color-mix(in srgb, #3370ff 12%, transparent);
+  border-color: #3370ff;
+}

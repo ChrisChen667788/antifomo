@@ -108,6 +108,7 @@ def test_four_arms_with_counterexamples_and_deletion(context, monkeypatch):
         calls_before = sum(v.searches for v in legs.values())
         results = []
         for role, query, eligible in cases:
+            searches_before = sum(v.searches for v in legs.values())
             start = perf_counter()
             result = service.recall(
                 db,
@@ -118,6 +119,11 @@ def test_four_arms_with_counterexamples_and_deletion(context, monkeypatch):
                 destinations={"local", *selected},
                 use_providers=bool(selected),
             )
+            if role in ("out_of_scope", "expired_condition"):
+                # R16 routes requests to confirm qualification or a stale approval
+                # to current evidence before an intentionally broad provider can rank.
+                assert result.choice in ("clarify", "source_required") and not result.items
+                assert sum(v.searches for v in legs.values()) == searches_before
             labels_found = {labels[str(r.id)] for r in result.items}
             assert "expired" not in labels_found
             assert all(r.content == rows[labels[str(r.id)]].content for r in result.items)
@@ -137,7 +143,8 @@ def test_four_arms_with_counterexamples_and_deletion(context, monkeypatch):
         }
     assert metrics["none"]["provider_search_calls"] == 0
     assert metrics["both"]["cases"][2]["matched"] == 2
-    assert metrics["both"]["cases"][3]["irrelevant"] > 0
+    assert metrics["both"]["provider_search_calls"] > 0
+    assert all(run["cases"][3]["irrelevant"] == 0 for run in metrics.values())
     for label, row in rows.items():
         service.revoke(db, scope=scope, principal=principal, memory_id=row.id, reason="end test")
         assert (

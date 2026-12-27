@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anti-FOMO 商业团队 ROI 测算</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f7fa;--paper:#fff;--text:#18304a;--muted:#455e73;--line:#cbd6df;--accent:#194c86;--info:#eff5fa;--placeholder:#607284;--shadow:0 3px 12px rgb(31 54 78 / 6%);font:16px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+@media(prefers-color-scheme:dark){:root{--bg:#151d27;--paper:#1d2935;--text:#eef3f8;--muted:#becbd5;--line:#475768;--accent:#9ecbff;--info:#253749;--placeholder:#b4bcc6;--shadow:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text)}main{max-width:1176px;margin:0 auto;padding:32px 28px 50px}
+a{color:var(--accent)}h1{font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.2;margin:6px 0 10px}h2{font-size:1.18rem;margin:0 0 8px}
+p{margin:6px 0;color:var(--muted)}header{margin-bottom:20px}.brand{font-size:.9rem;color:var(--muted)}
+section,.summary{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin:15px 0;box-shadow:var(--shadow)}
+button{color:var(--accent);background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:8px 12px;font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:16px 0 8px}
+.badge{display:inline-block;font-weight:600;color:var(--accent)}.tablebox{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin-top:8px;min-width:720px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+thead th{font-size:.86rem;color:var(--muted);font-weight:600}tbody tr:last-child>*{border-bottom:0}
+tbody th label{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+input{color:var(--text);background:var(--paper);border:1px solid var(--line);border-radius:4px;min-height:40px;padding:6px 8px;font:inherit}
+input[type=number]{width:100%;min-width:75px;max-width:145px}input[type=checkbox]{accent-color:var(--accent);width:18px;min-height:18px}
+input::placeholder{color:var(--placeholder)}input:disabled{opacity:.45}
+.costs,.results{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0}
+.costs label{display:grid;gap:4px}.results{grid-template-columns:repeat(4,minmax(0,1fr))}
+.results div{background:var(--info);border-radius:6px;padding:10px 12px}.results dt{color:var(--muted);font-size:.85rem}.results dd{font-size:clamp(1.28rem,2vw,1.8rem);font-weight:650;margin:2px 0;overflow-wrap:anywhere}
+#status{min-height:1.6em}details{margin-top:12px}summary{cursor:pointer;font-weight:600}.formula{font-family:ui-monospace,monospace}
+@media(max-width:720px){main{padding:20px 12px 30px}section,.summary{padding:15px}.costs{grid-template-columns:1fr}.costs label{grid-template-columns:1fr 120px;align-items:center}.results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{body{background:#fff}.toolbar{display:none}.tablebox{overflow:visible}table{min-width:0}section,.summary{box-shadow:none;break-inside:avoid}main{padding:0}}
+</style>
+</head>
+<body><main>
+<header><div class="brand">Anti-FOMO 2.126 · 商业团队试点</div>
+<h1>团队投入产出测算</h1>
+<p>按月估算采用工作台释放的人工工时价值，并扣除运行、带教和上线投入。使用可独立验收的同类任务，与团队原有办法配对记录。</p></header>
+<form id="calculator" novalidate>
+<section><h2>各岗位的任务与人工耗时</h2>
+<p>以任务的主责岗位归类。每次耗时计入销售、售前、交付、服务等所有实际参与者的操作、复核与返工人分钟；同一任务只在一行计入。多人费率不同，可使用该类任务经财务核实的加权费率。采用率包含实际使用后中途退出的尝试，重做和补录计入辅助耗时。</p>
+<div class="toolbar"><button id="sample" type="button">加载假设示例</button><button id="clear" type="button">清空</button><span id="origin" class="badge">待填写</span></div>
+<div class="tablebox" role="region" aria-label="各岗位输入表，可横向滚动" tabindex="0"><table><thead><tr>
+<th scope="col">纳入岗位</th><th scope="col">月任务量（次）</th><th scope="col">采用率（%）</th><th scope="col">原流程（人分/次）</th><th scope="col">辅助流程（人分/次）</th><th scope="col">费率（元/人时）</th>
+</tr></thead><tbody id="roles"></tbody></table></div>
+<p>如某岗暂不参与，取消该行勾选。数量为零请填 0，未知数保留空白。人工耗时从操作者和复核人记录取得，自动化回放的秒数单独记录。</p>
+</section>
+<section><h2>团队增量成本</h2><div class="costs">
+<label for="monthly">每月运行及维护（元/月）<input id="monthly" type="number" min="0" step="any" placeholder="待填"></label>
+<label for="investment">一次性上线投入（元）<input id="investment" type="number" min="0" step="any" placeholder="待填"></label>
+<label for="months">一次性投入分摊期（月）<input id="months" type="number" min="1" step="1" placeholder="有投入时填写"></label>
+</div><p>按增量计入模型、基础设施、持续维护和运营人工。一次性数据整理、培训及导入按分摊期折算。每次任务耗时已计入的人工避免重复列支。</p></section>
+</form>
+<section class="summary"><h2>月度结果</h2><dl class="results">
+<div><dt>节省工时估值</dt><dd id="gross">—</dd></div><div><dt>增量成本含摊销</dt><dd id="cost">—</dd></div>
+<div><dt>净收益估值</dt><dd id="net">—</dd></div><div><dt>投入回报率</dt><dd id="roi">—</dd></div>
+</dl><p id="status" role="status" aria-live="polite"></p>
+<details><summary>口径与证据</summary>
+<p>每岗月节省人时 = 月任务量 × 采用率 ×（原流程人分钟 − 辅助流程人分钟）÷ 60。各岗节省人时乘其费率后求和即工时估值。净收益估值 = 工时估值 − 月度增量成本。投入回报率 = 净收益估值 ÷ 月度增量成本。负值表示投入或办单耗时增加。</p>
+<p>现金节省须另核对实际减少的外包、加班或其他支出。时间之外，独立验收、返工率、证据错误、机会质量与项目规模需同时记录。请在同等质量和任务复杂度下比较。</p>
+<p><a href="pilot-observations.csv" download>下载匿名配对观察表（CSV）</a>。每行记录一次同类任务的配对；两组样本按难度匹配，交叉安排先后。失败或弃用也保留，接手同事补救的人工计入相应“复核返工”列。不填客户、项目真名、附件原文、联系方式或员工姓名。</p>
+</details></section>
+</main>
+<script>
+'use strict';
+const roles=['销售','售前','交付','服务'];
+const fields=[
+ ['volume','月任务量',1],['adoption','采用率','any'],['base','原流程人分钟','any'],
+ ['assisted','辅助流程人分钟','any'],['rate','小时费率','any']
+];
+const tbody=document.querySelector('#roles');
+for (const [i,role] of roles.entries()) {
+ const row=tbody.insertRow(); const th=document.createElement('th');th.scope='row';row.append(th);
+ const label=document.createElement('label');const check=document.createElement('input');
+ check.type='checkbox';check.id='include-'+i;check.checked=true;label.append(check,role);th.append(label);
+ for(const [id,name,step] of fields){
+  const input=document.createElement('input');input.type='number';input.min='0';input.step=String(step);input.id=id+'-'+i;
+  input.placeholder='待填';input.setAttribute('aria-label',role+'的'+name);if(id==='adoption')input.max='100';
+  row.insertCell().append(input);
+ }
+}
+const node=id=>document.getElementById(id);
+const money=new Intl.NumberFormat('zh-CN',{style:'currency',currency:'CNY',maximumFractionDigits:2,minimumFractionDigits:0});
+const percent=new Intl.NumberFormat('zh-CN',{style:'percent',maximumFractionDigits:2});
+const hours=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2});
+let source='empty';
+function clearResults(){
+ for(const key of ['gross','cost','net','roi']) {node(key).textContent='—';delete node(key).dataset.raw;}
+}
+function value(field){
+ if(!field.value.length || !field.validity.valid || !Number.isFinite(field.valueAsNumber))return null;
+ return field.valueAsNumber;
+}
+function put(id,amount,format){node(id).textContent=format.format(amount);node(id).dataset.raw=String(amount);}
+function calculate(){
+ clearResults();
+ const chosen=[];const missing=[];let h=0;let gross=0;
+ for (const [i,role] of roles.entries()) {
+  const included=node('include-'+i).checked;
+  const inputs=fields.map(([id])=>node(id+'-'+i));
+  for(const input of inputs)input.disabled=!included;
+  if(!included)continue;
+  chosen.push(role);
+  const inputsValues=inputs.map(value);
+  if(inputsValues.includes(null)){missing.push(role);continue;}
+  const [volume,adoption,base,assisted,rate]=inputsValues;
+  const saved=volume*adoption/100*(base-assisted)/60;
+  h+=saved;gross+=saved*rate;
+ }
+ const monthly=value(node('monthly'));const investment=value(node('investment'));
+ node('months').disabled=investment===0;const months=value(node('months'));
+ if(monthly===null || investment===null || (investment>0 && months===null))missing.push('成本');
+ if(!chosen.length){node('status').textContent='至少选择一个参与岗位。';return;}
+ if(missing.length){node('status').textContent='待补齐有效输入：'+missing.join('、')+'。';return;}
+ const cost=monthly+(investment===0?0:investment/months);
+ const net=gross-cost;
+ if(![h,gross,cost,net].every(Number.isFinite)){node('status').textContent='输入超出计算范围，请核对。';return;}
+ put('gross',gross,money);put('cost',cost,money);put('net',net,money);
+ let status='各岗合计节省 '+hours.format(h)+' 人时/月，按填入费率折算。';
+ if(cost>0 && Number.isFinite(net/cost)){put('roi',net/cost,percent);}
+ else status+=' 总增量成本为零或比值超出计算范围，投入回报率无法计算。';
+ node('status').textContent=status;
+}
+node('calculator').addEventListener('input',()=>{
+ if(source==='empty')source='manual';
+ node('origin').textContent=source==='example'?'基于假设示例调整':'自行填写 · 请核实输入来源';
+ calculate();
+});
+node('sample').addEventListener('click',()=>{
+ [20,24,24,12].forEach((volume,i)=>{
+  node('include-'+i).checked=true;
+  const vals=[volume,75,42,30,180];
+  fields.forEach(([id],j)=>node(id+'-'+i).value=vals[j]);
+ });
+ node('monthly').value='1800';node('investment').value='0';node('months').value='';
+ source='example';node('origin').textContent='假设示例 · 非实测收益';calculate();
+});
+node('clear').addEventListener('click',()=>{
+ document.querySelectorAll('input[type=number]').forEach(input=>input.value='');
+ document.querySelectorAll('input[type=checkbox]').forEach(input=>input.checked=true);
+ source='empty';node('origin').textContent='待填写';calculate();
+});
+calculate();
+</script>
+</body></html>

@@ -17,9 +17,11 @@ from sqlalchemy import select
 from app.models.commercial_work_record import WorkRecord, WorkRecordRevision
 from app.services import commercial_bid as bids
 from app.services import commercial_business as business
+from app.services import commercial_delivery_measure as measure
 from app.services import commercial_knowledge as knowledge
 from app.services import commercial_intelligence as intelligence
 from app.services import commercial_signal_evidence as evidence
+from app.services import commercial_signed_handoff as signed
 from app.services import commercial_work_record as records
 from app.services.commercial_identity import require_role
 from app.services.commercial_runtime import digest
@@ -89,6 +91,8 @@ def lead(db, actor, opp, data):
 
 
 def basis(db, actor, opp, ref, for_use=True):
+    if "receipt_id" in ref:
+        return signed.resolve(db, actor, opp, ref)["wording"]
     if "entry_id" in ref:
         entry = knowledge.pinned(
             db,
@@ -130,11 +134,22 @@ def frozen_basis_reader(db, actor, opp):
     """One authenticated project read; each full source pin and audience has its own decision."""
 
     @cache
+    def signed_pins(bid_id):
+        try:
+            return signed.current_options(db, actor, opp, UUID(bid_id))
+        except HTTPException as exc:
+            if exc.status_code in (403, 404, 409, 410):
+                return {}
+            raise
+
+    @cache
     def visible(purpose, pin):
-        return basis_visible(db, actor, opp, dict(pin))
+        source = dict(pin)
+        if "receipt_id" in source:
+            return pin in signed_pins(source["bid_id"])
+        return basis_visible(db, actor, opp, source)
 
     def read(purpose, source):
-        # AnswerPin and BidPin consist of scalar IDs, revision numbers and (for bids) row ID.
         return visible(purpose, tuple(sorted(source.items())))
 
     return read
@@ -142,13 +157,31 @@ def frozen_basis_reader(db, actor, opp):
 
 def readable(db, actor, opp, data, purpose="internal", *, read_basis=None):
     out = deepcopy(data)
+    read_basis = read_basis or frozen_basis_reader(db, actor, opp)
+    denied = {change["item_id"] for change in out["changes"] if not measure.evidence_visible(db, actor, change)}
     visible = []
     for item in out["items"]:
+        if item["id"] in denied:
+            continue
+        if item["status"] == "excluded":
+            continue
         if purpose == "customer" and item["audience"] != "customer":
             continue
         source = item["source"]
-        allowed = read_basis(purpose, source) if read_basis else basis_visible(db, actor, opp, source)
+        allowed = read_basis(purpose, source)
         if allowed:
+            if item.get("site_checks"):
+                checked = []
+                for check in item["site_checks"]:
+                    if check.get("evidence"):
+                        try:
+                            knowledge.authorize_sources(db, actor, opp.space_id, [check["evidence"]], allow_historical=True)
+                        except HTTPException as exc:
+                            if exc.status_code in (403, 404, 409, 410):
+                                continue
+                            raise
+                    checked.append(check)
+                item["site_checks"] = checked
             visible.append(item)
     ids = {r["id"] for r in visible}
     out["items"] = visible
@@ -214,10 +247,10 @@ def readable(db, actor, opp, data, purpose="internal", *, read_basis=None):
         out["changes"] = [
             {k: c[k] for k in ("item_id", "field", "old_value", "new_value", "status")}
             for c in out["changes"]
-            if c["status"] == "approved"
+            if c["status"] == "effective"
         ]
         for row in visible:
-            for key in ("source", "source_quote", "review_reason", "previous_submissions"):
+            for key in ("source", "source_quote", "review_reason", "previous_submissions", "signed_commitment", "measurement", "site_checks"):
                 row.pop(key, None)
         out.pop("freezes", None)
     return out
@@ -267,7 +300,7 @@ def create(db, actor, oid, cmd):
     )
 
 
-def mutate(db, actor, oid, did, cmd, apply):
+def mutate(db, actor, oid, did, cmd, apply, *, skill_target=None):
     opp = business._opportunity(db, actor, oid, "reviewer")
     current, _ = lookup(db, actor, opp, did)
 
@@ -288,8 +321,30 @@ def mutate(db, actor, oid, did, cmd, apply):
         command=cmd,
         expected=cmd.expected_revision,
         create_data=change,
+        skill_target=skill_target,
     )
     return {**saved, "data": readable(db, actor, opp, saved["data"])}
+
+
+def signed_candidates(db, actor, oid, did, *, summary=False, after=None, limit=25, detail_key=None):
+    from app.services.commercial_list_scope import project_list
+
+    with project_list(db, actor, oid) as window:
+        _, version = lookup(db, actor, window.opp, did)
+        window.watch(did, version.revision)
+        result = signed.list_for_project(db, actor, window.opp, version.data, window=window)
+        if summary:
+            result["delivery_owner_id"] = version.data["delivery_owner_id"]
+        return signed.page(
+            result,
+            window.scope,
+            did,
+            version.revision,
+            summary=summary,
+            after=after,
+            limit=limit,
+            detail_key=detail_key,
+        )
 
 
 def add_item(db, actor, oid, did, cmd, iid=None):
@@ -298,29 +353,65 @@ def add_item(db, actor, oid, did, cmd, iid=None):
         if str(actor.user_id) not in (data["delivery_owner_id"], str(opp.owner_id)):
             require_role(db, opp.space_id, actor, "editor")
         ref = cmd.source.model_dump(mode="json")
-        source = basis(db, actor, opp, ref)
-        if cmd.source_quote and cmd.source_quote not in source:
-            raise HTTPException(422, "The quoted commitment is absent from the reviewed source version")
-        data_row = cmd.model_dump(mode="json", exclude={"idempotency_key", "expected_revision"})
+        replace_id = iid
+        if not cmd.acceptance_criteria.strip():
+            raise HTTPException(422, "请填写可以实际核对的验收条件")
+        if "receipt_id" in ref:
+            candidate = signed.resolve(db, actor, opp, ref)
+            existing = next((row for row in data["items"] if row["source"] == ref), None)
+            if existing and existing["id"] != str(iid):
+                if iid or existing["status"] != "excluded":
+                    raise HTTPException(409, "这条签发承诺已在交付清单中，请打开原交接项")
+                lead(db, actor, opp, data)
+                replace_id = existing["id"]
+            supplied = getattr(cmd, "expected_sha256", None)
+            if supplied and supplied != candidate["sha256"]:
+                raise HTTPException(409, "签发稿摘要已变化，请重新核对")
+            source = candidate["wording"]
+            data_row = {
+                "title": candidate["criterion"], "deliverable": source, "owner_id": str(cmd.owner_id),
+                "acceptance_criteria": cmd.acceptance_criteria.strip(), "source": ref, "audience": cmd.audience,
+                "prerequisites": "", "exclusions": "", "milestone": "", "due_at": None,
+                "signed_commitment": {key: candidate[key] for key in
+                    ("heading", "requirement_quote", "package_key", "sha256", "signed_at")},
+            }
+            if cmd.measurement:
+                data_row["measurement"] = measure.metric_binding(ref, candidate["sha256"], cmd.measurement)
+            quote = source
+        else:
+            source = basis(db, actor, opp, ref)
+            if cmd.source_quote and cmd.source_quote not in source:
+                raise HTTPException(422, "The quoted commitment is absent from the reviewed source version")
+            if cmd.measurement:
+                raise HTTPException(422, "测量方案须关联有效的签发条款")
+            data_row = cmd.model_dump(mode="json", exclude={"idempotency_key", "expected_revision", "measurement"})
+            quote = cmd.source_quote or source[:2000]
         data_row.update(
-            source_quote=cmd.source_quote or source[:2000],
+            source_quote=quote,
             status="pending",
             revision=1,
             review_reason="",
             submitted_by=str(actor.user_id),
             previous_submissions=[],
         )
-        if iid:
-            prev = item_for(data, iid)
+        if replace_id:
+            prev = item_for(data, replace_id)
             basis(db, actor, opp, prev["source"], False)
-            if prev["status"] != "returned":
+            if "receipt_id" in prev["source"] and prev["source"] != ref:
+                raise HTTPException(409, "修正交接时须保留原签发子项")
+            if prev.get("measurement") and "measurement" not in data_row:
+                data_row["measurement"] = prev["measurement"]
+            statuses = {"returned"} if iid else {"excluded"}
+            if prev["status"] not in statuses:
                 raise HTTPException(409, "Only a returned item can be resubmitted")
             data_row.update(
-                id=str(iid),
+                id=str(replace_id),
                 revision=prev["revision"] + 1,
                 previous_submissions=[*prev["previous_submissions"], prev["revision"]],
             )
             data["items"][data["items"].index(prev)] = data_row
+            if prev["status"] == "excluded":
+                data["acceptance"][prev["id"]] = {"tests": [], "receipts": [], "active_confirmation": None}
         else:
             data_row["id"] = str(uuid4())
             if any(r["source"] == ref and r["title"] == cmd.title for r in data["items"]):
@@ -331,6 +422,20 @@ def add_item(db, actor, oid, did, cmd, iid=None):
         return data
 
     return mutate(db, actor, oid, did, cmd, add)
+
+
+def exclude_changed(db, actor, oid, did, iid, cmd):
+    def exclude(opp, data):
+        lead(db, actor, opp, data)
+        row = item_for(data, iid)
+        if "receipt_id" not in row["source"] or row["status"] == "excluded":
+            raise HTTPException(409, "只能处理待复核的签发承诺")
+        if basis_visible(db, actor, opp, row["source"]):
+            raise HTTPException(409, "签发依据仍然有效，请在原交接项逐项核对")
+        row.update(status="excluded", review_reason=cmd.reason, receiver_id=str(actor.user_id),
+                   received_at=now(), revision=row["revision"] + 1)
+        return data
+    return mutate(db, actor, oid, did, cmd, exclude)
 
 
 def receive(db, actor, oid, did, iid, cmd):
@@ -350,7 +455,13 @@ def receive(db, actor, oid, did, iid, cmd):
         )
         return data
 
-    return mutate(db, actor, oid, did, cmd, review)
+    return mutate(db, actor, oid, did, cmd, review, skill_target=iid)
+
+
+def require_scope_evidence(db, actor, data, row):
+    if any(c["item_id"] == row["id"] and not measure.evidence_visible(db, actor, c)
+           for c in data["changes"]):
+        raise HTTPException(409, "范围确认件不可读取，请重新核对")
 
 
 def change_request(db, actor, oid, did, cmd):
@@ -359,6 +470,11 @@ def change_request(db, actor, oid, did, cmd):
         basis(db, actor, opp, row["source"], False)
         if row["status"] not in {"accepted", "signed"} or row[cmd.field] == cmd.new_value:
             raise HTTPException(409, "Choose a changed field in an accepted item")
+        require_scope_evidence(db, actor, data, row)
+        scope = measure.approved_scope(db, actor, opp, did, row, cmd) if cmd.scope_record_id else {}
+        if any(c["item_id"] == row["id"] and c["status"] == "approved"
+               and c["item_revision"] == row["revision"] for c in data["changes"]):
+            raise HTTPException(409, "已有待客户确认的内部决定")
         data["changes"].append(
             {
                 "id": str(uuid4()),
@@ -367,10 +483,12 @@ def change_request(db, actor, oid, did, cmd):
                 "old_value": row[cmd.field],
                 "new_value": cmd.new_value,
                 "impact": cmd.impact,
+                **{k: getattr(cmd,k) for k in ("effort_days","additional_cost","delay_days","dependencies","acceptance_impact")},
                 "requester_id": str(actor.user_id),
                 "item_revision": row["revision"],
                 "status": "pending",
                 "at": now(),
+                **scope,
             }
         )
         return data
@@ -387,8 +505,11 @@ def decide_change(db, actor, oid, did, cid, cmd):
         if change["requester_id"] == str(actor.user_id):
             raise HTTPException(403, "An independent lead must review the change")
         row = item_for(data, change["item_id"])
+        require_scope_evidence(db, actor, data, row)
         basis(db, actor, opp, row["source"], False)
-        if cmd.decision == "approve" and row["revision"] != change["item_revision"]:
+        if cmd.decision == "approve" and (row["revision"] != change["item_revision"] or any(
+                prior["item_id"]==row["id"] and prior["status"]=="approved"
+                and prior["item_revision"]==row["revision"] for prior in data["changes"])):
             raise HTTPException(409, "Baseline changed; review the change against the current item")
         change.update(
             status="approved" if cmd.decision == "approve" else "returned",
@@ -396,19 +517,62 @@ def decide_change(db, actor, oid, did, cid, cmd):
             review_reason=cmd.reason,
             reviewed_at=now(),
         )
-        if cmd.decision == "approve":
-            row.update(
-                {
-                    change["field"]: change["new_value"],
-                    "revision": row["revision"] + 1,
-                    "status": "accepted",
-                }
-            )
-            data["acceptance"][row["id"]]["active_confirmation"] = None
-            data["status"] = "in_progress"
         return data
 
     return mutate(db, actor, oid, did, cmd, review)
+
+
+def confirm_change(db, actor, oid, did, cid, cmd):
+    def confirm(opp, data):
+        lead(db, actor, opp, data)
+        change = next((v for v in data["changes"] if v["id"] == str(cid)), None)
+        if not change or change["status"] != "approved":
+            raise HTTPException(409, "请先核对本次内部审批")
+        row = item_for(data, change["item_id"])
+        require_scope_evidence(db, actor, data, row)
+        basis(db, actor, opp, row["source"])
+        if row["revision"] != change["item_revision"] or cmd.item_revision != row["revision"]:
+            raise HTTPException(409, "原范围修订已变化")
+        if change["field"] == "acceptance_criteria" and row.get("measurement") and not cmd.measurement:
+            raise HTTPException(422, "改变验收条件须同时核对测量方案")
+        ref = measure.scope_evidence(db, actor, opp, change, row, cmd)
+        if any(c.get("confirmation", {}).get("attachment_id") == ref["attachment_id"]
+               and c["item_id"] == row["id"] for c in data["changes"]):
+            raise HTTPException(409, "确认件已用于本项的其他修订")
+        if cmd.measurement:
+            if not row.get("signed_commitment") or change["field"] != "acceptance_criteria":
+                raise HTTPException(422, "测量变更须关联签发项验收条件")
+            row["measurement"] = measure.metric_binding(row["source"], row["signed_commitment"]["sha256"], cmd.measurement)
+        row.update({change["field"]:change["new_value"], "revision":row["revision"]+1, "status":"accepted"})
+        change.update(status="effective", confirmation=ref, effective_revision=row["revision"],
+                      recorded_by=str(actor.user_id),effective_at=now())
+        data["acceptance"][row["id"]]["active_confirmation"] = None
+        data["status"]="in_progress"
+        return data
+    return mutate(db, actor, oid, did, cmd, confirm)
+
+
+def observe_metric(db, actor, oid, did, iid, cmd):
+    def observe(opp, data):
+        row=item_for(data, iid)
+        basis(db, actor, opp, row["source"])
+        if row["status"]!="accepted" or not row.get("measurement"):
+            raise HTTPException(409,"请先接收带测量方案的签发项")
+        require_scope_evidence(db, actor, data, row)
+        plan=row["measurement"]
+        status, delta=measure.assessment(db, actor, opp, plan, cmd)
+        check={"id":str(uuid4()), "actor_id":str(actor.user_id), "at":now(), "item_revision":row["revision"],
+               "environment":cmd.environment, "sample":cmd.sample, "statistic":cmd.statistic,
+               "unit":plan["unit"], "observed_value":cmd.observed_value,
+               "evidence":cmd.evidence.model_dump(mode="json") if cmd.evidence else None,
+               "plan_digest":plan["digest"], "outcome":status, "delta":delta}
+        row.setdefault("site_checks",[]).append(check)
+        if status in ("pass","fail"):
+            data["acceptance"][row["id"]]["tests"].append({
+                **check, "environment":cmd.environment, "evidence":cmd.evidence.model_dump(mode="json"),
+                "observed":f"{cmd.observed_value:g} {plan['unit']}", "statistic":cmd.statistic})
+        return data
+    return mutate(db, actor, oid, did, cmd, observe)
 
 
 def _test_poc(db, actor, opp, pin, purpose):
@@ -455,6 +619,8 @@ def test_item(db, actor, oid, did, iid, cmd):
     def save(opp, data):
         row = item_for(data, iid)
         basis(db, actor, opp, row["source"], False)
+        if row.get("measurement"):
+            raise HTTPException(409, "请按本次承诺的测量方案录入实测值")
         if row["status"] != "accepted":
             raise HTTPException(409, "Accept the scope before recording a test")
         business.validate_ref(db, actor, opp.space_id, cmd.evidence)
@@ -481,8 +647,13 @@ def test_item(db, actor, oid, did, iid, cmd):
 
 def confirmable(db, actor, opp, data, iid):
     item = item_for(data, iid)
+    require_scope_evidence(db, actor, data, item)
     basis(db, actor, opp, item["source"], False)
     tests = [t for t in data["acceptance"][item["id"]]["tests"] if t["item_revision"] == item["revision"]]
+    if item.get("measurement") and (not tests or not item.get("site_checks")
+            or item["site_checks"][-1]["id"] != tests[-1]["id"]
+            or item["measurement"]["digest"] != tests[-1].get("plan_digest")):
+        raise HTTPException(409,"请先核对当前测量基线及最新待补证项")
     if item["status"] != "accepted" or not tests or tests[-1]["outcome"] != "pass":
         raise HTTPException(409, "The current baseline requires a passing measured test")
     knowledge.authorize_sources(db, actor, opp.space_id, [tests[-1]["evidence"]], allow_historical=True)
@@ -700,6 +871,15 @@ def freeze(db, actor, oid, did, cmd):
     def create_freeze(opp, data):
         lead(db, actor, opp, data)
         out = readable(db, actor, opp, data, cmd.purpose)
+        included = {item["id"] for item in out["items"]}
+        if any("receipt_id" in item["source"] and item["status"] != "excluded"
+               and (cmd.purpose != "customer" or item["audience"] == "customer")
+               and item["id"] not in included for item in data["items"]):
+            raise HTTPException(409, "有签发依据已变化的交接项，请交付负责人先复核处置")
+        if cmd.purpose in {"customer", "service"} and any(
+                "receipt_id" in item["source"] and item["id"] in included and item["status"] not in {"accepted", "signed"}
+                for item in data["items"]):
+            raise HTTPException(409, "签发承诺仍待交付接收或已退回，请先完成逐项复核")
         if not out["items"]:
             raise HTTPException(409, "No visible delivery items for this purpose")
         if any(

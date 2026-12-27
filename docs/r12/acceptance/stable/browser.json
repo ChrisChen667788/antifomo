@@ -1,0 +1,96 @@
+{
+  "verified_at": "2026-12-02T15:54:57.576Z",
+  "build": "production",
+  "synthetic": true,
+  "layout": "stable",
+  "signed_in_roles": [
+    "sales",
+    "presales"
+  ],
+  "milestones": [
+    "register_official_column",
+    "create_subscription",
+    "scan_registered_origin",
+    "read_candidate_evidence",
+    "open_same_signal",
+    "claim",
+    "handoff",
+    "accept_as_recipient",
+    "read_back_owner"
+  ],
+  "accepted": 1,
+  "layouts": [
+    {
+      "width": 390,
+      "pageWidth": 390,
+      "tableWidth": 384,
+      "visibleTableWidth": 356,
+      "headers": [
+        "公告名称",
+        "办理状态",
+        "岗位",
+        "公告修订"
+      ],
+      "theme": "light",
+      "keyboardFocus": true,
+      "rowAvailable": true
+    },
+    {
+      "width": 800,
+      "pageWidth": 800,
+      "tableWidth": 762,
+      "visibleTableWidth": 762,
+      "headers": [
+        "公告名称",
+        "办理状态",
+        "岗位",
+        "公告修订"
+      ],
+      "theme": "dark",
+      "keyboardFocus": true,
+      "rowAvailable": true
+    }
+  ],
+  "screens": [
+    "track-run.png",
+    "role-handoff.png",
+    "radar-mobile.png",
+    "radar-dark.png"
+  ],
+  "r11": {
+    "verified_at": "2026-12-02T15:55:01.156Z",
+    "stages": [
+      "从本空间原文试算并发布新订阅修订",
+      "销售定位标包原文并登记可证伪假设，重新登录读回",
+      "交付按冻结范围建立独立批次，重新登录读回"
+    ],
+    "preview_samples": 1,
+    "published_revision": 2,
+    "color_scheme": "light",
+    "extra_page_errors": 0,
+    "screenshots": [
+      "coverage.png",
+      "pursuit.png",
+      "delivery.png"
+    ]
+  },
+  "r12": {
+    "stages": [
+      "销售运营创建两轮采集计划，暂停后恢复并读回进度",
+      "售前编写子要求，重新登录读回标包原文和验收要求",
+      "证明撤回后封存旧稿并从仍有权限的标包重新建稿",
+      "服务从工单建立客户成功计划并在新会话读回"
+    ],
+    "screens": [
+      "cycle.png",
+      "response-book.png",
+      "response-recovery.png",
+      "success.png"
+    ],
+    "scheme": "light",
+    "page_errors": 0,
+    "synthetic": true
+  },
+  "migration_revision": "20261201_0049",
+  "page_errors": 0
+}

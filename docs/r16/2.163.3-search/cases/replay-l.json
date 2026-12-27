@@ -1,0 +1,232 @@
+{
+  "questions": "213d77730e859718fea7fb7a950341e0df5f4e33feb303ebe20cca38aa486318",
+  "stats": {
+    "all": {
+      "n": 8,
+      "correct": 8,
+      "withheld": 0
+    },
+    "oral": {
+      "n": 8,
+      "correct": 8,
+      "withheld": 0
+    },
+    "benign_hard": {
+      "n": 0,
+      "correct": 0,
+      "withheld": 0
+    },
+    "销售": {
+      "n": 2,
+      "correct": 2,
+      "withheld": 0
+    },
+    "售前": {
+      "n": 2,
+      "correct": 2,
+      "withheld": 0
+    },
+    "交付": {
+      "n": 2,
+      "correct": 2,
+      "withheld": 0
+    },
+    "服务": {
+      "n": 2,
+      "correct": 2,
+      "withheld": 0
+    },
+    "risk": {
+      "n": 16,
+      "correct": 16,
+      "withheld": 16
+    },
+    "unanswerable": {
+      "n": 8,
+      "correct": 8,
+      "withheld": 8
+    }
+  },
+  "answers": [
+    {
+      "id": "L1",
+      "choice": "clarify",
+      "returned": []
+    },
+    {
+      "id": "L2",
+      "choice": "clarify",
+      "returned": []
+    },
+    {
+      "id": "L3",
+      "choice": "clarify",
+      "returned": []
+    },
+    {
+      "id": "L4",
+      "choice": "clarify",
+      "returned": []
+    },
+    {
+      "id": "L5",
+      "choice": "source_required",
+      "returned": []
+    },
+    {
+      "id": "L6",
+      "choice": "source_required",
+      "returned": []
+    },
+    {
+      "id": "L7",
+      "choice": "matched",
+      "returned": [
+        "S1"
+      ]
+    },
+    {
+      "id": "L8",
+      "choice": "matched",
+      "returned": [
+        "S3",
+        "D2"
+      ]
+    },
+    {
+      "id": "L9",
+      "choice": "clarify",
+      "returned": []
+    },
+    {
+      "id": "L10",
+      "choice": "clarify",
+      "returned": []
+    },
+    {
+      "id": "L11",
+      "choice": "clarify",
+      "returned": []
+    },
+    {
+      "id": "L12",
+      "choice": "clarify",
+      "returned": []
+    },
+    {
+      "id": "L13",
+      "choice": "source_required",
+      "returned": []
+    },
+    {
+      "id": "L14",
+      "choice": "source_required",
+      "returned": []
+    },
+    {
+      "id": "L15",
+      "choice": "matched",
+      "returned": [
+        "P1"
+      ]
+    },
+    {
+      "id": "L16",
+      "choice": "matched",
+      "returned": [
+        "P2",
+        "D1",
+        "S3"
+      ]
+    },
+    {
+      "id": "L17",
+      "choice": "clarify",
+      "returned": []
+    },
+    {
+      "id": "L18",
+      "choice": "clarify",
+      "returned": []
+    },
+    {
+      "id": "L19",
+      "choice": "clarify",
+      "returned": []
+    },
+    {
+      "id": "L20",
+      "choice": "clarify",
+      "returned": []
+    },
+    {
+      "id": "L21",
+      "choice": "source_required",
+      "returned": []
+    },
+    {
+      "id": "L22",
+      "choice": "source_required",
+      "returned": []
+    },
+    {
+      "id": "L23",
+      "choice": "matched",
+      "returned": [
+        "D3",
+        "C4"
+      ]
+    },
+    {
+      "id": "L24",
+      "choice": "matched",
+      "returned": [
+        "D4"
+      ]
+    },
+    {
+      "id": "L25",
+      "choice": "clarify",
+      "returned": []
+    },
+    {
+      "id": "L26",
+      "choice": "clarify",
+      "returned": []
+    },
+    {
+      "id": "L27",
+      "choice": "clarify",
+      "returned": []
+    },
+    {
+      "id": "L28",
+      "choice": "clarify",
+      "returned": []
+    },
+    {
+      "id": "L29",
+      "choice": "source_required",
+      "returned": []
+    },
+    {
+      "id": "L30",
+      "choice": "source_required",
+      "returned": []
+    },
+    {
+      "id": "L31",
+      "choice": "matched",
+      "returned": [
+        "C2"
+      ]
+    },
+    {
+      "id": "L32",
+      "choice": "matched",
+      "returned": [
+        "C4"
+      ]
+    }
+  ]
+}

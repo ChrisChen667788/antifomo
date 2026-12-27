@@ -1,0 +1,44 @@
+button.undo.undo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 550;
+  border-radius: var(--work-control-radius);
+  background: var(--work-selected);
+  color: var(--work-accent);
+  min-block-size: 36px;
+  padding: 5px 9px;
+  white-space: normal;
+}
+button.undo:hover {
+  border-color: var(--work-accent);
+}
+button.undo:focus-visible {
+  outline: 2px solid var(--work-focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .undo svg {
+    animation: appear var(--work-motion-enter) var(--work-ease);
+  }
+  @keyframes appear {
+    from {
+      transform: translateX(3px);
+      opacity: 0.35;
+    }
+  }
+}
+@media (pointer: coarse), (max-width: 800px) {
+  button.undo.undo {
+    min-block-size: 44px;
+  }
+}
+@media (forced-colors: active) {
+  button.undo.undo {
+    border-color: ButtonText;
+  }
+}

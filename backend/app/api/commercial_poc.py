@@ -10,6 +10,7 @@ from pydantic import Field, ValidationError, model_validator
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
+from app.services import commercial_poc_start as starting
 from app.schemas.commercial_business import EvidenceRef
 from app.schemas.commercial_workspace import StrictModel
 from app.services import commercial_work_record as records
@@ -113,6 +114,8 @@ def pinned_poc(db, actor, opp, poc_id, revision, purpose):
     _, state = records.lookup(db, actor, opp.space_id, "poc", poc_id, opp.id, revision)
     if state.data["status"] != "approved" or (purpose == "customer" and state.data["scope"] != "customer"):
         raise HTTPException(403, "POC revision has no approval for this audience")
+    if state.data["scope"] == "customer":
+        starting.require_start(db, actor, opp, poc_id, state.data.get("start_poc_revision", 0))
     check_sources(db, actor, opp, state.data, historical=True)
     return state.data
 
@@ -136,6 +139,8 @@ def listing(oid: UUID, db: DB, actor: Actor):
 def save(oid: UUID, payload: Proposal, db: DB, actor: Actor):
     opp = _opportunity(db, actor, oid, "reviewer")
     _owner(db, actor, opp.space_id, payload.owner_id)
+    if payload.scope == "customer" and any(m.observed is not None for m in payload.measurements):
+        raise HTTPException(409, "客户验证需先启动再填实测值")
     data = payload.model_dump(mode="json", exclude={"idempotency_key"})
     check_sources(db, actor, opp, data, historical=False)
     return records.write(
@@ -159,6 +164,10 @@ def measure(oid: UUID, poc_id: UUID, payload: ObservedValue, db: DB, actor: Acto
         raise HTTPException(403, "Only the POC owner or author may record measurements")
     check_sources(db, actor, opp, current.data, historical=True)
 
+    version = current.data.get("start_poc_revision", payload.expected_revision)
+    if current.data["scope"] == "customer":
+        start = starting.require_start(db, actor, opp, poc_id, version)
+
     def record_observation(_id, previous):
         measurements = list(previous["measurements"])
         if payload.metric_index >= len(measurements):
@@ -180,6 +189,8 @@ def measure(oid: UUID, poc_id: UUID, payload: ObservedValue, db: DB, actor: Acto
             "author_id": str(actor.user_id),
             "status": "draft",
         }
+        if previous["scope"] == "customer":
+            revised.update(start_id=start["id"], start_poc_revision=version, start_revision=start["revision"])
         revised.pop("reviewer_id", None)
         revised.pop("review_reason", None)
         check_sources(db, actor, opp, revised, historical=False)
@@ -208,6 +219,11 @@ def review(oid: UUID, poc_id: UUID, payload: Review, db: DB, actor: Actor):
         raise HTTPException(403, "A different reviewer must approve a POC")
     check_sources(db, actor, opp, current.data, historical=False)
 
+    if current.data["scope"] == "customer":
+        starting.require_start(db, actor, opp, poc_id, current.data.get("start_poc_revision", 0))
+        if any(m.get("observed") is None for m in current.data["measurements"]):
+            raise HTTPException(409, "补齐实测值后再评审结果")
+
     def approve(_id, previous):
         if previous["status"] != "draft":
             raise HTTPException(409, "This POC already has a review")
@@ -230,3 +246,12 @@ def review(oid: UUID, poc_id: UUID, payload: Review, db: DB, actor: Actor):
         create_data=approve,
         role="editor",
     )
+
+@router.get("/{poc_id}/start")
+def start_info(oid: UUID, poc_id: UUID, db: DB, actor: Actor):
+    return {"item": starting.current(db, actor, _opportunity(db, actor, oid), poc_id)}
+
+
+@router.post("/{poc_id}/start")
+def start(oid: UUID, poc_id: UUID, payload: starting.Start, db: DB, actor: Actor):
+    return starting.apply(db, actor, _opportunity(db, actor, oid, "reviewer"), poc_id, payload)

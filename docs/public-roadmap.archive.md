@@ -1,12 +1,26 @@
 # Anti-FOMO Public Roadmap
 
+**18 December 2026 · Commercial Workbench 2.193.2** includes [2.164–2.193](r17/README.md). The next decisions depend on a fresh retrieval cohort with fewer spurious answers, measured cost per accepted outcome and target-environment tests. CRM production writes, cross-device copies and organizational memory require separate evidence. The two deferred endurance runs remain separate. The [current film](media/frontline/README.md) uses synthetic cases.
+
+**16 December 2026 · Commercial Workbench 2.163.3** follows the [first three R16 phases](r16/README.md). The [presales, search and public discovery review](r16/2.163.3/README.md) separates simulated work, real notices and release checks. 2.164–2.166 remain pending. Keep the local workflow operational with organizational memory disabled.
+
+**Local-first commercial workbench · 13 December 2026.** [R15 execution plan and admission criteria](r15/roadmap.md) supersede the previous memory targets for 2.134–2.156. Work starts with project evidence review (2.141.1) and authorized list queries (2.147.1). LangGraph and the local ledger remain independent of optional organizational memory. The [offline board](r15/plan/index.html) and [CSV](r15/plan/backlog.csv) cover 46 planned releases across 23 business milestones. [Field decisions and handoffs](r15/practice.md) give examples for planning a first visit, checking readiness for a pilot, and handling changes in scope. The board includes eight fictional practice scenarios. The [delivery guide](r15/start.md) and [release-by-release tasks](r15/plan/execution.md) cover implementation, handoffs and acceptance scenarios. [Experiment results](r15/README.md).
+
+**Commercial workbench · 13 December 2026.** The [three-arm synthetic trial](r14/README.md) covers sales, presales, delivery and service. The [earlier R14 plan](r14/roadmap.md) brings source selection, readable approval and permission checks forward. MemOS-assisted ranking remains opt-in. The [earlier trial](r13/README.md) compares the commercial branch baseline with the local 2.127–2.133 work.
+
+**Next business milestones · 2.57–2.62.** Discover public procurement opportunities by industry or topic, verify the original notice and deliver candidates to the commercial team. [Version tasks and acceptance](r10/iteration-plan.md) · [Live pilot and known gaps](r10/README.md)
+
+The R9 commercial milestones, **2.47–2.56**, connect signal changes and customer roles to tender response, delivery and weekly coordination. [Tasks and dependencies](r9/iteration-plan.md) · [Local verification](r9/README.md)
+
+The **2.46.3 visual update** comes between business milestone 2.46 and the next feature release. It adds a consistent workspace mark, project navigation icons and an illustrated empty queue. [Implementation and screenshots](r8/2.46.3/README.md)
+
 > **R8 implementation · 2.37–2.46.** The seven themes below now have ten local business milestones and twenty testable increments in the authenticated workbench. [Scope and sequence](r8/iteration-plan.md) · [Engineering verification and field acceptance](r8/README.md)
 
 > **2026-11-27 · Commercial workbench layouts** — The R8 milestones use the [2.36.1 stable layout](r7/2.36.1/implementation.md) and the [2.36.2 opt-in layout](r7/2.36.2/implementation.md). [Earlier R6 evidence](r6/README.md) · [Outstanding field acceptance](r6/20261124-backlog-closure.md).
 
 This page is the stable, repository-local companion to the [public roadmap issue](https://github.com/ChrisChen667788/antifomo/issues/1). It explains product direction in contributor-sized themes without treating a local implementation, demo fixture, or documentation update as production release approval.
 
-Updated 2026-11-27. The [R5 iteration plan](./r5/iteration-plan.md) covers `2.12`–`2.21`. The [task register](./r5/tasks.json) maps each R4 work package to its successor. The [legacy capability contract](./r4/legacy-capability-contract.md) defines preservation tests for the six action cards, newcomer preparation, bid strategy and two-week plan.
+Updated 2026-11-28. The [R5 iteration plan](./r5/iteration-plan.md) covers `2.12`–`2.21`. The [task register](./r5/tasks.json) maps each R4 work package to its successor. The [legacy capability contract](./r4/legacy-capability-contract.md) defines preservation tests for the six action cards, newcomer preparation, bid strategy and two-week plan.
 
 The [WorkBuddy plan](./workbuddy-integration-plan-2026-09-18.md), [WeChat work packages](./wechat-incremental-ingestion-and-card-evidence-plan-2026-10-03.md), [deep comparison](./workbuddy-deep-dive-2026-09-18.md) and [marketing overhaul](./marketing-overhaul-2026-09.md) are historical design/research context. The 2.22–2.26 allocation is in the [R6 iteration plan](r6/iteration-plan.md), with older package identifiers preserved for traceability. `WX` and `R01–R10` are work-package identifiers, not separate release series. Current implementation and evidence labels remain in [Current product status](./current-product-status.md).
 

@@ -1,0 +1,29 @@
+{
+  "environment": "disposable team-mode HTTP test with real bearer logins and migrated SQLite",
+  "input": "recorded public source detail",
+  "verified_at": "2026-11-28T07:25:46.227099+00:00",
+  "source_url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13050968.html",
+  "title": "深圳市医疗保障局智能监管相关服务项目采购意向公告",
+  "captured_text_sha256": "b462d67157cf9377ac22a772a26e24d1dd03f8ca9df0e771e6105434f7e9b312",
+  "signal_id": "e71eacc5-768d-49b1-af28-67b82d349451",
+  "revision_id": "1c3ff593-8da9-4fe1-8c3f-22b0b3140c9c",
+  "registered_source_id": "0815103c-1455-4fb5-b157-28964e114bc8",
+  "first_import": {
+    "http": 200,
+    "captured": 1
+  },
+  "same_input_replay": {
+    "http": 200,
+    "captured": 0,
+    "same_signal_and_revision": true
+  },
+  "team_inbox": {
+    "http": 200,
+    "items": 1,
+    "status": "new"
+  },
+  "other_space_inbox_http": 403,
+  "other_space_evidence_http": 403,
+  "formal_opportunities_before": 0,
+  "formal_opportunities_after": 0
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "ocid": "ocds-h6vhtk-02fab1",
+    "prior": "ValueError",
+    "checked_at": "2026-12-25T23:46:16.809642+00:00",
+    "public_body_sha256": "0752a8926079821d305fbf8c1203ade680397d244e55c4dd4b9e84c95fb3641d",
+    "fp": "558cdcb98cadc3177804cac59ba6d694a962cb900aa10a3b89e99dd8bbcfa8e6",
+    "notices": 21,
+    "contains_seed": true,
+    "lots": 197,
+    "special": 64,
+    "missing_subjects_all": true
+  },
+  {
+    "ocid": "ocds-h6vhtk-06c382",
+    "prior": "HTTP 429",
+    "checked_at": "2026-12-25T23:46:25.256862+00:00",
+    "public_body_sha256": "1766f1756638c42b028c9679f94a7ec4b49bab671fabd85f6513ff4b697826ac",
+    "fp": "575b2e06b603f77328d2c164a727d0021fd46a76aa3c4f7c88efe8cfe1b14a6d",
+    "notices": 2,
+    "contains_seed": true,
+    "lots": 2,
+    "special": 0,
+    "missing_subjects_all": true
+  }
+]

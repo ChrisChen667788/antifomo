@@ -1,0 +1,92 @@
+.shift {
+  border: 1px solid var(--work-border);
+  background: var(--work-surface);
+  border-radius: 0.5rem;
+  padding: 0.625rem 1rem;
+}
+.head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+}
+.head small {
+  margin-inline-end: auto;
+}
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.625rem;
+  margin-top: 0.625rem;
+  line-height: 1.6;
+}
+.head small,
+.body p,
+.list button span {
+  font-size: 0.8125rem;
+  color: var(--work-muted);
+}
+.body .warning {
+  color: var(--work-warning);
+  background-color: var(--work-warning-bg);
+  border-inline-start: 3px solid currentColor;
+  padding: 0.375rem 0.75rem;
+}
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: 0.5rem;
+}
+.list button {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+  border-radius: 0.5rem;
+  text-align: start;
+  cursor: pointer;
+  color: var(--work-text);
+  border: 1px solid var(--work-border);
+  padding: 0.625rem;
+  min-height: 44px;
+}
+.list button:disabled {
+  cursor: default;
+  color: var(--work-muted);
+}
+.list button:not(:disabled):hover {
+  background: var(--work-inset);
+}
+.list button[aria-pressed="true"] {
+  background: var(--work-selected);
+  color: var(--work-accent);
+  border-color: currentColor;
+}
+.body textarea {
+  resize: vertical;
+  width: 100%;
+  min-height: 6rem;
+  border: 1px solid var(--work-border);
+  border-radius: 0.375rem;
+  padding: 0.5rem;
+  background: var(--work-inset);
+  color: var(--work-body);
+  font-size: 0.875rem;
+  user-select: text;
+}
+.shift :is(button, textarea):focus-visible {
+  outline: 2px solid var(--work-focus);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .head button {
+    min-height: 44px;
+  }
+  .body textarea {
+    font-size: 16px;
+  }
+}
+@media (forced-colors: active) {
+  .list button[aria-pressed="true"] {
+    border: 2px solid Highlight;
+  }
+}

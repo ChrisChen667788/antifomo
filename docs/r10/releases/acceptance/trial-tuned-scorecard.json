@@ -1,0 +1,233 @@
+{
+  "window_id": "isolated-week-01",
+  "start": "2026-11-16T00:00:00+08:00",
+  "end": "2026-11-23T00:00:00+08:00",
+  "sample_kind": "synthetic_role_labels",
+  "all": {
+    "notices_in_reference": 8,
+    "surfaced": 7,
+    "disputed": 1,
+    "missing_review": 0,
+    "outside_reference": 0,
+    "priority_judgement_coverage": {
+      "numerator": 3,
+      "denominator": 4,
+      "ratio": 0.75
+    },
+    "precision_among_judged_priority": {
+      "numerator": 3,
+      "denominator": 3,
+      "ratio": 1.0
+    },
+    "known_relevant_recall": {
+      "numerator": 5,
+      "denominator": 6,
+      "ratio": 0.8333
+    },
+    "ineligible_priority": 0,
+    "missed_reference": [
+      {
+        "url": "https://tender.example/trial/4",
+        "lot": "01"
+      }
+    ],
+    "publication_to_discovery": {
+      "sample_count": 7,
+      "p50_hours": 2.0,
+      "p90_hours": 2.0
+    },
+    "discovery_to_action": {
+      "sample_count": 0,
+      "p50_hours": null,
+      "p90_hours": null
+    }
+  },
+  "tracks": {
+    "企业知识管理": {
+      "notices_in_reference": 4,
+      "surfaced": 3,
+      "disputed": 0,
+      "missing_review": 0,
+      "outside_reference": 0,
+      "priority_judgement_coverage": {
+        "numerator": 1,
+        "denominator": 1,
+        "ratio": 1.0
+      },
+      "precision_among_judged_priority": {
+        "numerator": 1,
+        "denominator": 1,
+        "ratio": 1.0
+      },
+      "known_relevant_recall": {
+        "numerator": 2,
+        "denominator": 3,
+        "ratio": 0.6667
+      },
+      "ineligible_priority": 0,
+      "missed_reference": [
+        {
+          "url": "https://tender.example/trial/4",
+          "lot": "01"
+        }
+      ],
+      "publication_to_discovery": {
+        "sample_count": 3,
+        "p50_hours": 2.0,
+        "p90_hours": 2.0
+      },
+      "discovery_to_action": {
+        "sample_count": 0,
+        "p50_hours": null,
+        "p90_hours": null
+      }
+    },
+    "工业数字化": {
+      "notices_in_reference": 4,
+      "surfaced": 4,
+      "disputed": 1,
+      "missing_review": 0,
+      "outside_reference": 0,
+      "priority_judgement_coverage": {
+        "numerator": 2,
+        "denominator": 3,
+        "ratio": 0.6667
+      },
+      "precision_among_judged_priority": {
+        "numerator": 2,
+        "denominator": 2,
+        "ratio": 1.0
+      },
+      "known_relevant_recall": {
+        "numerator": 3,
+        "denominator": 3,
+        "ratio": 1.0
+      },
+      "ineligible_priority": 0,
+      "missed_reference": [],
+      "publication_to_discovery": {
+        "sample_count": 4,
+        "p50_hours": 2.0,
+        "p90_hours": 2.0
+      },
+      "discovery_to_action": {
+        "sample_count": 0,
+        "p50_hours": null,
+        "p90_hours": null
+      }
+    }
+  },
+  "sources": {
+    "地方采购": {
+      "notices_in_reference": 3,
+      "surfaced": 2,
+      "disputed": 0,
+      "missing_review": 0,
+      "outside_reference": 0,
+      "priority_judgement_coverage": {
+        "numerator": 2,
+        "denominator": 2,
+        "ratio": 1.0
+      },
+      "precision_among_judged_priority": {
+        "numerator": 2,
+        "denominator": 2,
+        "ratio": 1.0
+      },
+      "known_relevant_recall": {
+        "numerator": 2,
+        "denominator": 3,
+        "ratio": 0.6667
+      },
+      "ineligible_priority": 0,
+      "missed_reference": [
+        {
+          "url": "https://tender.example/trial/4",
+          "lot": "01"
+        }
+      ],
+      "publication_to_discovery": {
+        "sample_count": 2,
+        "p50_hours": 2.0,
+        "p90_hours": 2.0
+      },
+      "discovery_to_action": {
+        "sample_count": 0,
+        "p50_hours": null,
+        "p90_hours": null
+      }
+    },
+    "高校采购": {
+      "notices_in_reference": 2,
+      "surfaced": 2,
+      "disputed": 0,
+      "missing_review": 0,
+      "outside_reference": 0,
+      "priority_judgement_coverage": {
+        "numerator": 1,
+        "denominator": 1,
+        "ratio": 1.0
+      },
+      "precision_among_judged_priority": {
+        "numerator": 1,
+        "denominator": 1,
+        "ratio": 1.0
+      },
+      "known_relevant_recall": {
+        "numerator": 1,
+        "denominator": 1,
+        "ratio": 1.0
+      },
+      "ineligible_priority": 0,
+      "missed_reference": [],
+      "publication_to_discovery": {
+        "sample_count": 2,
+        "p50_hours": 2.0,
+        "p90_hours": 2.0
+      },
+      "discovery_to_action": {
+        "sample_count": 0,
+        "p50_hours": null,
+        "p90_hours": null
+      }
+    },
+    "行业门户": {
+      "notices_in_reference": 3,
+      "surfaced": 3,
+      "disputed": 1,
+      "missing_review": 0,
+      "outside_reference": 0,
+      "priority_judgement_coverage": {
+        "numerator": 0,
+        "denominator": 1,
+        "ratio": 0.0
+      },
+      "precision_among_judged_priority": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": null
+      },
+      "known_relevant_recall": {
+        "numerator": 2,
+        "denominator": 2,
+        "ratio": 1.0
+      },
+      "ineligible_priority": 0,
+      "missed_reference": [],
+      "publication_to_discovery": {
+        "sample_count": 3,
+        "p50_hours": 2.0,
+        "p90_hours": 2.0
+      },
+      "discovery_to_action": {
+        "sample_count": 0,
+        "p50_hours": null,
+        "p90_hours": null
+      }
+    }
+  },
+  "input_sha256": {
+    "reference": "372e9b3e7353b20c14a77c99822c67cf886f2527661637ad530049118c4979b8",
+    "observations": "86b7d0b5ecfdab233cfbf3d8e18350919666039ffb5560195dc9e5b1066dd25b"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "checks": [
+    "2.230-discovery",
+    "2.231-chain",
+    "2.232-route",
+    "2.233-reservation",
+    "2.234-feedback",
+    "2.235-actions",
+    "2.231-mobile",
+    "2.231-dark"
+  ],
+  "errors": [],
+  "widths": [
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      390,
+      390
+    ],
+    [
+      1440,
+      1440
+    ]
+  ],
+  "discovery": {
+    "synthetic": true,
+    "owners": 2,
+    "independent_reservation": true,
+    "source_pinned": true
+  }
+}

@@ -211,3 +211,5 @@ from app.models.commercial_triage import CommercialSignalTriage, CommercialSigna
 
 from app.models.commercial_work_record import WorkRecord, WorkRecordRevision
 from app.models import commercial_playbook, commercial_work_record  # noqa: F401
+from app.models import commercial_pdf_job  # noqa: F401
+from app.models import commercial_reference, commercial_v3_radar, commercial_v4_runner  # noqa: F401

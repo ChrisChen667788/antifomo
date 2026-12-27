@@ -8,9 +8,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
+from app.models.entities import User
 from app.models.commercial_work_record import WorkRecord
 from app.schemas.commercial_workspace import StrictModel
-from app.services import commercial_work_record as records
+from app.services import commercial_work_record as records, commercial_demand_events as events
+from app.services import commercial_demand_check as checks
 from app.services.commercial_business import _opportunity, _owner
 from app.services.commercial_identity import Principal, current_principal, require_role
 
@@ -43,6 +45,7 @@ class CitationRevision(Citation):
 
 
 class GapReview(StrictModel):
+    separate: bool | None = None
     expected_revision: int = Field(ge=1)
     idempotency_key: str = Field(min_length=1, max_length=120)
     group: Text
@@ -51,6 +54,9 @@ class GapReview(StrictModel):
 
 
 def resolve_pin(db, actor, opp, data, for_use):
+    if data.get("source_kind"):
+        events.visible(db, actor, opp, data)
+        return None
     if data.get("entry_id"):
         from app.services.commercial_knowledge import pinned
 
@@ -75,7 +81,7 @@ def readable(db, actor, opp, item):
 
 
 @router.get("/opportunities/{oid}/citations")
-def citations(oid: UUID, db: DB, actor: Actor):
+def citations(oid: UUID, db: DB, actor: Actor, updates: bool = False):
     opp = _opportunity(db, actor, oid)
     result = []
     for item in records.documents(db, actor, opp.space_id, "project_citation", oid):
@@ -84,13 +90,23 @@ def citations(oid: UUID, db: DB, actor: Actor):
         except HTTPException as exc:
             if exc.status_code not in (403, 404, 410):
                 raise
+    if updates:
+        checks.callbacks(db, actor, opp, result)
     return {"items": result}
 
 
+@router.post("/opportunities/{oid}/citations/{cid}/verification")
+def verify_gap(oid: UUID, cid: UUID, payload: checks.Check, db: DB, actor: Actor):
+    opp = _opportunity(db, actor, oid, "reviewer")
+    return checks.verify(db, actor, opp, cid, payload)
+
+
 @router.post("/opportunities/{oid}/citations")
-def save(oid: UUID, payload: Citation, db: DB, actor: Actor):
+def save(oid: UUID, payload: Citation | events.Event, db: DB, actor: Actor):
     opp = _opportunity(db, actor, oid, "reviewer")
     _owner(db, actor, opp.space_id, payload.owner_id)
+    if isinstance(payload, events.Event):
+        return readable(db, actor, opp, events.save(db, actor, opp, payload))
     data = payload.model_dump(mode="json", exclude={"idempotency_key"})
     resolve_pin(db, actor, opp, data, payload.disposition == "adopted")
     saved = records.write(
@@ -112,6 +128,8 @@ def revise(oid: UUID, cid: UUID, payload: CitationRevision, db: DB, actor: Actor
     opp = _opportunity(db, actor, oid, "reviewer")
     doc, latest = records.lookup(db, actor, opp.space_id, "project_citation", cid, oid)
     resolve_pin(db, actor, opp, latest.data, False)
+    if latest.data.get("source_kind"):
+        raise HTTPException(409, "请从原始事件修订产品缺口")
     _owner(db, actor, opp.space_id, payload.owner_id)
     data = payload.model_dump(mode="json", exclude={"expected_revision", "idempotency_key"})
     resolve_pin(db, actor, opp, data, payload.disposition == "adopted")
@@ -140,6 +158,10 @@ def review(oid: UUID, cid: UUID, payload: GapReview, db: DB, actor: Actor):
     opp = _opportunity(db, actor, oid, "editor")
     doc, latest = records.lookup(db, actor, opp.space_id, "project_citation", cid, oid)
     resolve_pin(db, actor, opp, latest.data, False)
+    if payload.separate is not None:
+        require_role(db, opp.space_id, actor, "owner")
+        if not latest.data.get("source_kind"):
+            raise HTTPException(422, "仅业务事件支持拆分")
     if latest.data["disposition"] != "missing":
         raise HTTPException(422, "Only a reported gap can enter product follow-up")
     _owner(db, actor, opp.space_id, payload.owner_id)
@@ -155,7 +177,8 @@ def review(oid: UUID, cid: UUID, payload: GapReview, db: DB, actor: Actor):
         role="editor",
         create_data=lambda _id, old: {
             **old,
-            **payload.model_dump(mode="json", exclude={"expected_revision", "idempotency_key"}),
+            **payload.model_dump(mode="json", exclude={"expected_revision", "idempotency_key", "separate"}),
+            **({"separate_id": str(cid) if payload.separate else None} if payload.separate is not None else {}),
         },
     )
 
@@ -182,13 +205,27 @@ def gaps(space_id: UUID, db: DB, actor: Actor):
                 continue
             title = value.get("group", value["reason"]).strip()
             key = " ".join(normalize("NFKC", title).casefold().split())
+            is_event = "source_kind" in value
+            if is_event:
+                key = ("event", events.grouping(value))
+                title = value["reason"]
             group = groups.setdefault(
                 key, {"question": title, "owners": set(), "opportunities": set(), "items": []}
             )
+            extra = {}
+            if is_event:
+                group["event_group"] = key[1]
+                member = db.get(User, UUID(value["owner_id"]))
+                extra["event"] = {
+                    **value,
+                    "owner_name": member.name if member else "原成员",
+                    "excerpt": events.visible(db, actor, _opportunity(db, actor, oid), value),
+                }
             group["owners"].add(value["owner_id"])
             group["opportunities"].add(str(oid))
             group["items"].append(
                 {
+                    **extra,
                     "citation_id": item["id"],
                     "revision": item["revision"],
                     "opportunity_id": str(oid),

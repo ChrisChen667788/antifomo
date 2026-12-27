@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self' data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'"
+    />
+    <title>Anti-FOMO · 从商机到交接</title>
+    <link rel="icon" href="data:," />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --paper: #fff;
+        --bg: #f5f7fb;
+        --muted: #566579;
+        --ink: #15253c;
+        --line: #dce3ee;
+        --spot: #2059d9;
+        --wash: #ebf2ff;
+      }
+      body {
+        margin: 0;
+        font:
+          14px/1.55 -apple-system,
+          BlinkMacSystemFont,
+          "PingFang SC",
+          "Microsoft Yahei",
+          sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+      }
+      header,
+      nav,
+      main,
+      .bar,
+      .info,
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header {
+        height: 58px;
+        background: var(--paper);
+        border-bottom: 1px solid var(--line);
+        padding: 0 2.5vw;
+      }
+      strong {
+        font-size: 18px;
+        letter-spacing: -0.5px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      header small {
+        margin-left: auto;
+      }
+      small,
+      #count,
+      h2 {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      main {
+        align-items: stretch;
+        gap: 0;
+      }
+      nav {
+        flex: 0 0 226px;
+        background: var(--paper);
+        border-right: 1px solid var(--line);
+        align-items: stretch;
+        padding: 12px;
+        gap: 2px;
+        flex-direction: column;
+        overflow: auto;
+        max-height: calc(100dvh - 58px);
+      }
+      h2 {
+        margin: 12px 10px 4px;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+      }
+      button,
+      select {
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        color: var(--ink);
+        background: var(--paper);
+        padding: 7px 12px;
+        cursor: pointer;
+        font: inherit;
+        white-space: nowrap;
+      }
+      button:hover,
+      button[aria-pressed="true"],
+      button[aria-current="true"] {
+        background: var(--wash);
+        color: var(--spot);
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--spot);
+        outline-offset: 1px;
+      }
+      nav button {
+        text-align: left;
+        border: none;
+        padding: 6px 10px;
+      }
+      nav span {
+        display: inline-block;
+        width: 25px;
+        font-size: 11px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      section {
+        flex: 1;
+        min-width: 0;
+        padding: 20px 2.4vw;
+      }
+      .bar,
+      .info {
+        justify-content: space-between;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(18px, 1.6vw, 26px);
+        letter-spacing: 0.02em;
+      }
+      p {
+        margin: 5px 0 16px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .actions {
+        gap: 5px;
+      }
+      #compare {
+        border-color: var(--spot);
+        color: var(--spot);
+      }
+      #frame {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        background: none;
+        padding: 0;
+        width: 100%;
+        cursor: zoom-in;
+        height: calc(100dvh - 222px);
+        min-height: 300px;
+      }
+      img {
+        display: block;
+        max-height: 100%;
+        max-width: 100%;
+        height: auto;
+        width: auto;
+        border-radius: 7px;
+        box-shadow:
+          0 6px 23px #163d7d12,
+          0 0 0 1px var(--line);
+      }
+      .info {
+        margin-top: 13px;
+      }
+      #count {
+        font-variant-numeric: tabular-nums;
+      }
+      select {
+        display: none;
+        width: 100%;
+        margin-bottom: 10px;
+      }
+      dialog {
+        background: var(--bg);
+        border: none;
+        border-radius: 8px;
+        padding: 6px;
+        max-width: 97vw;
+        max-height: 94dvh;
+      }
+      dialog::backdrop {
+        background: #0a1629aa;
+      }
+      dialog img {
+        max-width: none;
+        max-height: none;
+      }
+      dialog button {
+        position: fixed;
+        top: 3dvh;
+        right: 3vw;
+        box-shadow: 0 1px 6px #2342;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #10141c;
+          --paper: #191e28;
+          --ink: #edf3ff;
+          --line: #343f50;
+          --muted: #adbbcc;
+          --spot: #94bdff;
+          --wash: #203759;
+        }
+      }
+      @media (max-width: 940px) {
+        nav,
+        header > small,
+        .info small {
+          display: none;
+        }
+        header {
+          height: 46px;
+          padding: 0 14px;
+        }
+        section {
+          padding: 13px;
+        }
+        select {
+          display: block;
+        }
+        .bar {
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+        p {
+          font-size: 13px;
+          margin-bottom: 9px;
+        }
+        button {
+          padding: 5px 9px;
+        }
+        #frame {
+          height: auto;
+          min-height: 0;
+        }
+        #frame img {
+          max-height: 62dvh;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong class="brand"
+        ><svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 32 32"
+          width="23"
+          height="23"
+          aria-hidden="true"
+        >
+          <rect width="32" height="32" rx="7" fill="#2A61C7" />
+          <path
+            d="M16 6a10 10 0 1 0 10 10M16 10a6 6 0 1 0 6 6M16 16l8.5-8.5"
+            fill="none"
+            stroke="#fff"
+            stroke-width="2"
+            stroke-linecap="round"
+          /></svg
+        >Anti-FOMO</strong
+      ><span>商业工作台</span><small>2.246.2　 /　实机界面评审</small>
+    </header>
+    <main>
+      <nav aria-label="选择界面"></nav>
+      <section>
+        <select aria-label="切换界面"></select>
+        <div class="bar">
+          <h1 id="title" aria-live="polite"></h1>
+          <div class="actions">
+            <button id="compare">查看改版前</button
+            ><button id="prev" aria-label="上一张">←</button
+            ><button id="next" aria-label="下一张">→</button>
+          </div>
+        </div>
+        <p id="desc"></p>
+        <button id="frame" aria-label="放大查看原图">
+          <img id="shot" alt="" />
+        </button>
+        <div class="info">
+          <span id="count"></span
+          ><small>方向键切换　点击图片查看原图　Esc 关闭</small
+          ><small>隔离环境 · 浏览器实拍</small>
+        </div>
+      </section>
+    </main>
+    <dialog aria-label="查看原图">
+      <button id="close">关闭　×</button><img alt="" />
+    </dialog>
+    <script>
+      const embedded = {};
+      const groups = [
+        [
+          "日常工作",
+          [
+            [
+              "ux/queue",
+              "工作队列",
+              "先看谁负责、何时跟进、下一步做什么。点击“查看改版前”对照同一组项目。",
+            ],
+            [
+              "ux/login",
+              "登录团队空间",
+              "插画只出现在登录入口。账号、密码和操作放在独立区域。",
+            ],
+            [
+              "ux/filtered",
+              "组合查找",
+              "输入“东亭 客服”筛出唯一命中项，回车进入。退回时仍停在这条结果。",
+            ],
+            [
+              "ux/launcher",
+              "跨模块跳转",
+              "按 ⌘ K 或 Ctrl K，输入“工单”即可跳转到交付与服务。",
+            ],
+          ],
+        ],
+        [
+          "销售与售前",
+          [
+            [
+              "organization/request",
+              "向值班池提需求",
+              "销售给出核实过的需求、所需交付物和时长，无需事先知道哪位售前有空。",
+            ],
+            [
+              "organization/pool",
+              "查看待接申请",
+              "在工作队列中查看与自己有关的请求，直接进入对应商机。",
+            ],
+            [
+              "organization/claim",
+              "确认接手",
+              "判断交付物和时段是否可兑现。服务器以登录身份认领并检查冲突。",
+            ],
+            [
+              "organization/history",
+              "核对责任流转",
+              "核对原申请、接手人及历史。接手之后仍需明确共同下一步。",
+            ],
+          ],
+        ],
+        [
+          "项目协作",
+          [
+            [
+              "project/finder",
+              "按任务找工具",
+              "Alt K 打开商机内查找。输入“售前申请”，无需记住工具归在哪个分区。",
+            ],
+            [
+              "project/meeting",
+              "回到联访入口",
+              "继续办理当前商机，联访事实和下一步留在同一个项目中。",
+            ],
+            [
+              "global/new-york",
+              "跨时区交接",
+              "对照北京与纽约两个当地时间。适合在已授权的项目内部会话中交接。",
+            ],
+          ],
+        ],
+        [
+          "系统深色",
+          [
+            [
+              "ux/queue-dark",
+              "深色队列",
+              "分组、负责人、日期和动作仍靠文字辨识，避免仅靠颜色传达紧急程度。",
+            ],
+            [
+              "project/finder-dark",
+              "深色工具查找",
+              "键盘选中“投标”对应的工具，Esc 可退出并恢复焦点。",
+            ],
+            [
+              "ux/login-dark",
+              "深色登录",
+              "表单随系统外观变化，品牌图与输入区保持分离。",
+            ],
+          ],
+        ],
+        [
+          "移动视图",
+          [
+            ["ux/login-mobile", "移动登录", "390 像素视口下优先保证输入空间。"],
+            [
+              "ux/queue-narrow",
+              "移动工作队列",
+              "把常用操作留在列表附近，详细条件按需展开。",
+            ],
+            [
+              "ux/drawer",
+              "移动导航",
+              "展开导航进入其他工作区，关闭后回到任务。",
+            ],
+            [
+              "organization/mobile",
+              "移动值班",
+              "在窄屏下核对协同申请和当前状态。",
+            ],
+            [
+              "project/meeting-mobile",
+              "移动联访",
+              "在同一商机内访问联访记录。",
+            ],
+            [
+              "project/finder-mobile",
+              "移动工具查找",
+              "输入 SLA 找到工单与回访。",
+            ],
+            [
+              "global/mobile",
+              "英文交接预览",
+              "英文仅限结构化交接摘要，客户名称、证据原文和自由输入不进入摘要。",
+            ],
+          ],
+        ],
+      ];
+      const $ = (s) => document.querySelector(s),
+        slides = groups.flatMap((g) => g[1]);
+      const nav = $("nav"),
+        select = $("select"),
+        compare = $("#compare"),
+        box = $("dialog"),
+        shot = $("#shot");
+      let index = 0,
+        old = false;
+      const pad = (n) => String(n).padStart(2, "0");
+      for (const [group, rows] of groups) {
+        const h = document.createElement("h2");
+        h.textContent = group;
+        nav.append(h);
+        const set = document.createElement("optgroup");
+        set.label = group;
+        select.append(set);
+        for (const row of rows) {
+          const n = slides.indexOf(row),
+            el = document.createElement("button"),
+            num = document.createElement("span");
+          num.textContent = pad(n + 1);
+          el.append(num, row[1]);
+          el.onclick = () => show(n);
+          nav.append(el);
+          set.append(new Option(num.textContent + "　" + row[1], String(n)));
+        }
+      }
+      function show(n, before = false) {
+        index = (n + slides.length) % slides.length;
+        old = before && index < 2;
+        select.value = String(index);
+        const [src, title, desc] = slides[index];
+        const path = (old ? src.replace("ux/", "ux/before/") : src) + ".png";
+        shot.src = embedded[path] || path;
+        shot.alt = title + (old ? "改版前" : "");
+        $("#title").textContent = shot.alt;
+        $("#desc").textContent = old
+          ? index
+            ? "旧版登录入口。点击右侧按钮返回新版。"
+            : "旧版工作队列。对照负责人、日期、列表层级与快速筛选。"
+          : desc;
+        $("#count").textContent =
+          pad(index + 1) +
+          " / " +
+          slides.length +
+          "　 ·　" +
+          (old ? "2.243.2" : "2.246.2") +
+          "　 ·　合成项目";
+        compare.hidden = index >= 2;
+        compare.textContent = old ? "查看新版" : "查看改版前";
+        compare.setAttribute("aria-pressed", String(old));
+        [...nav.querySelectorAll("button")].forEach((b, i) => {
+          b.setAttribute("aria-current", String(i === index));
+          if (i === index) b.scrollIntoView({ block: "nearest" });
+        });
+      }
+      compare.onclick = () => show(index, !old);
+      select.onchange = () => show(+select.value);
+      $("#prev").onclick = () => show(index - 1);
+      $("#next").onclick = () => show(index + 1);
+      $("#frame").onclick = () => {
+        const img = box.querySelector("img");
+        img.src = shot.src;
+        img.alt = shot.alt;
+        box.showModal();
+        box.scrollTo(0, 0);
+      };
+      $("#close").onclick = () => box.close();
+      document.addEventListener("keydown", (e) => {
+        if (
+          box.open ||
+          e.target === select ||
+          e.altKey ||
+          e.ctrlKey ||
+          e.metaKey
+        )
+          return;
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          show(index + (e.key === "ArrowRight" ? 1 : -1));
+        }
+      });
+      show(0);
+    </script>
+  </body>
+</html>

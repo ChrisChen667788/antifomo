@@ -1,0 +1,108 @@
+[
+  {
+    "engine": "chromium",
+    "name": "ted",
+    "passed": true,
+    "urls": [
+      "https://ted.europa.eu/en/notice/-/detail/885038-2026",
+      "https://ted.europa.eu/en/notice/-/detail/885249-2026",
+      "https://ted.europa.eu/en/notice/-/detail/885711-2026"
+    ]
+  },
+  {
+    "engine": "chromium",
+    "name": "views",
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "name": "terms",
+    "passed": true,
+    "candidates": 4
+  },
+  {
+    "engine": "chromium",
+    "name": "decisions",
+    "passed": true,
+    "sections": 6
+  },
+  {
+    "engine": "chromium",
+    "name": "volumes",
+    "passed": true,
+    "volumes": 0,
+    "opened": "register"
+  },
+  {
+    "engine": "chromium",
+    "name": "bid",
+    "passed": true,
+    "mapped": 5,
+    "notice": 1,
+    "emptyFormalBook": true,
+    "reader": 6,
+    "mode": "legacy"
+  },
+  {
+    "engine": "webkit",
+    "name": "ted",
+    "passed": true,
+    "urls": [
+      "https://ted.europa.eu/en/notice/-/detail/885038-2026",
+      "https://ted.europa.eu/en/notice/-/detail/885249-2026",
+      "https://ted.europa.eu/en/notice/-/detail/885711-2026"
+    ]
+  },
+  {
+    "engine": "webkit",
+    "name": "views",
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "name": "terms",
+    "passed": true,
+    "candidates": 4
+  },
+  {
+    "engine": "webkit",
+    "name": "decisions",
+    "passed": true,
+    "sections": 6
+  },
+  {
+    "engine": "webkit",
+    "name": "volumes",
+    "passed": true,
+    "volumes": 0,
+    "opened": "register"
+  },
+  {
+    "engine": "webkit",
+    "name": "bid",
+    "passed": true,
+    "mapped": 5,
+    "notice": 1,
+    "emptyFormalBook": true,
+    "reader": 6,
+    "mode": "legacy"
+  },
+  {
+    "engine": "chromium",
+    "name": "lot",
+    "passed": true,
+    "volumes": 2,
+    "pages": 9,
+    "grantees": 3,
+    "limitedSalesLots": 1
+  },
+  {
+    "engine": "webkit",
+    "name": "lot",
+    "passed": true,
+    "volumes": 2,
+    "pages": 9,
+    "grantees": 3,
+    "limitedSalesLots": 1
+  }
+]

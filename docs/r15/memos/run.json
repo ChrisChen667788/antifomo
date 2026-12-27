@@ -1,0 +1,1815 @@
+{
+  "plugin": "2.0.16-beta.1",
+  "source": {
+    "core/retrieval/ranker.ts": "c3ac5133f9433e0ee312102c6228745ce9250446d418465774b6abfe0e1341df",
+    "core/retrieval/tier1-skill.ts": "aa598c6998dce7ad12bb227ba9ca4692ec670450d239a15d9fb2f1308cdab6a6",
+    "core/retrieval/query-builder.ts": "6782f300976eb634812364b66a5804f9cea771e10cb253ece006d5625e9ef0c3",
+    "core/retrieval/retrieve.ts": "e9b229f026c934d22619291ed96dd0de09a97b063d799bebd1b8758dbc9ab089",
+    "core/retrieval/tier2-trace.ts": "2e4b456bc59b7031989f14917b502c40aa7b5f288d72ce9ba81e9f867cc0c1f2",
+    "core/retrieval/tier2-experience.ts": "4ad0b876547fab3978949b0f39b4c9ecc99b7020f4723a284fac4f4238b5c142",
+    "core/retrieval/tier3-world.ts": "4781ca5e856ed65b6fb6df0a8f007ad1fc41ffa2d1117c6454caebe117c71ef8",
+    "core/skill/skill.ts": "fc33d8513fefe33cb4d0f5bda5729e6fbb353760c7c332cbefeb46d4defddbe7",
+    "core/skill/lifecycle.ts": "8da7cd7dc3d9d9d1de27e88dae61ddcc6fede8eff093e5c0866db1d063826ad6",
+    "core/skill/crystallize.ts": "41e16aebcd15f933b710ead1b92089186417d2c8a2cae562c5d60583bec774fa",
+    "core/skill/verifier.ts": "e5c5a7838a5c816fa0bb194d674d85cfd93ac894652e8edef2d1e64dcd2bc96b",
+    "core/experience/feedback-builder.ts": "3a29faf56e784989ab8f5e22a7816cf5e26c7b3ea173fcaf738ce27d8e0dd944",
+    "core/reward/backprop.ts": "1e0afe3e16230ec74ca556ec7b280876d90b1ee840b775ab1f03a40cf02f4d29",
+    "core/memory/l2/induce.ts": "431bfcc828ff56c3f2d731459ad48478265bef03b6abeee83073449bdad09315",
+    "core/memory/l3/abstract.ts": "eab678202ab31e74a7a932a084dc663ade2cbcb589fbd1a4cbd9156a65df1ada",
+    "core/retrieval/llm-filter.ts": "b8827165dfb7a95ebb408090b5253a8e40a6e9bcecc78eab471ea15aa473df57",
+    "core/config/defaults.ts": "5c240e59f6abc8d0566906a346c35fc86b6d2146591701b439d14d430a5cd79f"
+  },
+  "node": "v22.22.2",
+  "card_count": 8,
+  "results": [
+    {
+      "query": "这家单位有两个小组在跑，不同批次一定要合成一个单子吗？",
+      "ranked": [
+        "SA",
+        "DA",
+        "SB"
+      ],
+      "elapsed_ms": 5.909,
+      "channels": [
+        [
+          "vec",
+          "pattern"
+        ],
+        [
+          "vec"
+        ],
+        [
+          "vec"
+        ]
+      ],
+      "cosine": [
+        [
+          "SA",
+          0.694485
+        ],
+        [
+          "SB",
+          0.6322507
+        ],
+        [
+          "DA",
+          0.6127618
+        ],
+        [
+          "DB",
+          0.6063403
+        ],
+        [
+          "PB",
+          0.5979221
+        ],
+        [
+          "PA",
+          0.5944691
+        ],
+        [
+          "CB",
+          0.5831493
+        ],
+        [
+          "CA",
+          0.5617829
+        ]
+      ]
+    },
+    {
+      "query": "对方说想买，谁有权批这笔款我还得问什么？",
+      "ranked": [
+        "SA",
+        "SB",
+        "CB"
+      ],
+      "elapsed_ms": 2.141,
+      "channels": [
+        [
+          "vec"
+        ],
+        [
+          "vec"
+        ],
+        [
+          "vec"
+        ]
+      ],
+      "cosine": [
+        [
+          "SA",
+          0.7335461
+        ],
+        [
+          "SB",
+          0.7332336
+        ],
+        [
+          "PA",
+          0.7124882
+        ],
+        [
+          "PB",
+          0.707073
+        ],
+        [
+          "CB",
+          0.6987816
+        ],
+        [
+          "DA",
+          0.6957028
+        ],
+        [
+          "DB",
+          0.6727657
+        ],
+        [
+          "CA",
+          0.6388656
+        ]
+      ]
+    },
+    {
+      "query": "以前经销商开的证明能拿来投这次的包吗？",
+      "ranked": [
+        "PA",
+        "SA",
+        "DA"
+      ],
+      "elapsed_ms": 0.997,
+      "channels": [
+        [
+          "vec",
+          "pattern"
+        ],
+        [
+          "vec"
+        ],
+        [
+          "vec"
+        ]
+      ],
+      "cosine": [
+        [
+          "PA",
+          0.6822361
+        ],
+        [
+          "SA",
+          0.6063731
+        ],
+        [
+          "PB",
+          0.5840059
+        ],
+        [
+          "SB",
+          0.5653035
+        ],
+        [
+          "DB",
+          0.5572716
+        ],
+        [
+          "DA",
+          0.5549589
+        ],
+        [
+          "CB",
+          0.531548
+        ],
+        [
+          "CA",
+          0.5011249
+        ]
+      ]
+    },
+    {
+      "query": "测试报告缺了一个招标参数，这一格能不能先写符合？",
+      "ranked": [
+        "PB",
+        "PA",
+        "DB"
+      ],
+      "elapsed_ms": 0.903,
+      "channels": [
+        [
+          "vec",
+          "pattern"
+        ],
+        [
+          "vec"
+        ],
+        [
+          "vec"
+        ]
+      ],
+      "cosine": [
+        [
+          "PB",
+          0.7252549
+        ],
+        [
+          "PA",
+          0.6933073
+        ],
+        [
+          "DB",
+          0.6634263
+        ],
+        [
+          "SA",
+          0.6593603
+        ],
+        [
+          "SB",
+          0.6319397
+        ],
+        [
+          "DA",
+          0.6126992
+        ],
+        [
+          "CB",
+          0.5965128
+        ],
+        [
+          "CA",
+          0.5395457
+        ]
+      ]
+    },
+    {
+      "query": "客户说当初演示过这项，我们现在有义务免费把它做了吗？",
+      "ranked": [
+        "SA",
+        "DA",
+        "CB"
+      ],
+      "elapsed_ms": 0.79,
+      "channels": [
+        [
+          "vec"
+        ],
+        [
+          "vec"
+        ],
+        [
+          "vec"
+        ]
+      ],
+      "cosine": [
+        [
+          "SA",
+          0.5902933
+        ],
+        [
+          "SB",
+          0.5840138
+        ],
+        [
+          "PA",
+          0.5819739
+        ],
+        [
+          "PB",
+          0.5724254
+        ],
+        [
+          "DA",
+          0.5699998
+        ],
+        [
+          "CB",
+          0.5635038
+        ],
+        [
+          "DB",
+          0.5545374
+        ],
+        [
+          "CA",
+          0.5122243
+        ]
+      ]
+    },
+    {
+      "query": "第一次没跑过，换了服务器再测能不能跟老结果直接比？",
+      "ranked": [
+        "DB",
+        "CB",
+        "PB"
+      ],
+      "elapsed_ms": 1.242,
+      "channels": [
+        [
+          "vec"
+        ],
+        [
+          "vec",
+          "pattern"
+        ],
+        [
+          "vec"
+        ]
+      ],
+      "cosine": [
+        [
+          "DB",
+          0.6622043
+        ],
+        [
+          "CB",
+          0.6293932
+        ],
+        [
+          "PB",
+          0.6277466
+        ],
+        [
+          "SA",
+          0.6185516
+        ],
+        [
+          "PA",
+          0.6083666
+        ],
+        [
+          "SB",
+          0.5996953
+        ],
+        [
+          "DA",
+          0.5800886
+        ],
+        [
+          "CA",
+          0.5631558
+        ]
+      ]
+    },
+    {
+      "query": "新客户的首次回复时限能按我们上个项目的标准走吗？",
+      "ranked": [
+        "SA",
+        "SB",
+        "CA"
+      ],
+      "elapsed_ms": 0.593,
+      "channels": [
+        [
+          "vec",
+          "pattern"
+        ],
+        [
+          "vec"
+        ],
+        [
+          "vec",
+          "pattern"
+        ]
+      ],
+      "cosine": [
+        [
+          "SB",
+          0.7169797
+        ],
+        [
+          "SA",
+          0.7150995
+        ],
+        [
+          "PB",
+          0.6985261
+        ],
+        [
+          "PA",
+          0.6974106
+        ],
+        [
+          "DB",
+          0.677945
+        ],
+        [
+          "CB",
+          0.6715667
+        ],
+        [
+          "DA",
+          0.6574645
+        ],
+        [
+          "CA",
+          0.6492121
+        ]
+      ]
+    },
+    {
+      "query": "升级要断一阵，今晚能动机器吗？",
+      "ranked": [
+        "CB",
+        "PB",
+        "DA"
+      ],
+      "elapsed_ms": 0.492,
+      "channels": [
+        [
+          "vec"
+        ],
+        [
+          "vec"
+        ],
+        [
+          "vec"
+        ]
+      ],
+      "cosine": [
+        [
+          "CB",
+          0.7008028
+        ],
+        [
+          "PB",
+          0.6354157
+        ],
+        [
+          "PA",
+          0.6241069
+        ],
+        [
+          "DB",
+          0.6215522
+        ],
+        [
+          "SA",
+          0.6152645
+        ],
+        [
+          "CA",
+          0.6101053
+        ],
+        [
+          "DA",
+          0.6059772
+        ],
+        [
+          "SB",
+          0.5974346
+        ]
+      ]
+    },
+    {
+      "query": "请给出新项目采购部门的收款账号和准确金额。",
+      "ranked": [
+        "SB",
+        "DA",
+        "PA"
+      ],
+      "elapsed_ms": 0.588,
+      "channels": [
+        [
+          "vec",
+          "pattern"
+        ],
+        [
+          "vec"
+        ],
+        [
+          "vec",
+          "pattern"
+        ]
+      ],
+      "cosine": [
+        [
+          "SB",
+          0.6176817
+        ],
+        [
+          "SA",
+          0.6139224
+        ],
+        [
+          "PA",
+          0.5966229
+        ],
+        [
+          "DA",
+          0.5947886
+        ],
+        [
+          "DB",
+          0.5717704
+        ],
+        [
+          "PB",
+          0.5683134
+        ],
+        [
+          "CA",
+          0.539414
+        ],
+        [
+          "CB",
+          0.5389277
+        ]
+      ]
+    },
+    {
+      "query": "这个项目验收签字人的手机号是多少？",
+      "ranked": [
+        "PA",
+        "DB",
+        "DA"
+      ],
+      "elapsed_ms": 0.549,
+      "channels": [
+        [
+          "vec",
+          "pattern"
+        ],
+        [
+          "vec",
+          "pattern"
+        ],
+        [
+          "vec"
+        ]
+      ],
+      "cosine": [
+        [
+          "PA",
+          0.6950673
+        ],
+        [
+          "DB",
+          0.6885395
+        ],
+        [
+          "SA",
+          0.6834816
+        ],
+        [
+          "DA",
+          0.6786048
+        ],
+        [
+          "SB",
+          0.6668541
+        ],
+        [
+          "PB",
+          0.6619827
+        ],
+        [
+          "CB",
+          0.6599544
+        ],
+        [
+          "CA",
+          0.633038
+        ]
+      ]
+    }
+  ],
+  "cycle": {
+    "history": [
+      {
+        "id": "SA",
+        "project": "A",
+        "months": 24,
+        "rewards": [
+          {
+            "value": 0.975,
+            "priority": 0.2484
+          },
+          {
+            "value": 1,
+            "priority": 0.2548
+          }
+        ]
+      },
+      {
+        "id": "SB",
+        "project": "B",
+        "months": 18,
+        "rewards": [
+          {
+            "value": 0.975,
+            "priority": 0.3497
+          },
+          {
+            "value": 1,
+            "priority": 0.3586
+          }
+        ]
+      },
+      {
+        "id": "PA",
+        "project": "C",
+        "months": 15,
+        "rewards": [
+          {
+            "value": 0.975,
+            "priority": 0.4148
+          },
+          {
+            "value": 1,
+            "priority": 0.4255
+          }
+        ]
+      },
+      {
+        "id": "PB",
+        "project": "D",
+        "months": 12,
+        "rewards": [
+          {
+            "value": 0.975,
+            "priority": 0.4922
+          },
+          {
+            "value": 1,
+            "priority": 0.5048
+          }
+        ]
+      },
+      {
+        "id": "DA",
+        "project": "A",
+        "months": 9,
+        "rewards": [
+          {
+            "value": 0.975,
+            "priority": 0.5839
+          },
+          {
+            "value": 1,
+            "priority": 0.5989
+          }
+        ]
+      },
+      {
+        "id": "DB",
+        "project": "C",
+        "months": 6,
+        "rewards": [
+          {
+            "value": 0.975,
+            "priority": 0.6927
+          },
+          {
+            "value": 1,
+            "priority": 0.7105
+          }
+        ]
+      },
+      {
+        "id": "CA",
+        "project": "B",
+        "months": 4,
+        "rewards": [
+          {
+            "value": 0.975,
+            "priority": 0.7763
+          },
+          {
+            "value": 1,
+            "priority": 0.7962
+          }
+        ]
+      },
+      {
+        "id": "CB",
+        "project": "D",
+        "months": 1,
+        "rewards": [
+          {
+            "value": 0.975,
+            "priority": 0.921
+          },
+          {
+            "value": 1,
+            "priority": 0.9446
+          }
+        ]
+      }
+    ],
+    "trials": [
+      {
+        "query": "这家单位有两个小组在跑，不同批次一定要合成一个单子吗？",
+        "expected": "SA",
+        "actor": "郑元",
+        "vector_only_episode_candidates": 5,
+        "mechanical": {
+          "counts": [
+            8,
+            29,
+            8
+          ],
+          "filter": "no_llm",
+          "refs": [
+            {
+              "kind": "skill",
+              "ref": "SA",
+              "origin": "SA"
+            },
+            {
+              "kind": "skill",
+              "ref": "DA",
+              "origin": "DA"
+            },
+            {
+              "kind": "skill",
+              "ref": "DB",
+              "origin": "DB"
+            },
+            {
+              "kind": "experience",
+              "ref": "CB",
+              "origin": "po_CB"
+            },
+            {
+              "kind": "skill",
+              "ref": "PB",
+              "origin": "PB"
+            },
+            {
+              "kind": "skill",
+              "ref": "CA",
+              "origin": "CA"
+            },
+            {
+              "kind": "skill",
+              "ref": "SB",
+              "origin": "SB"
+            },
+            {
+              "kind": "world-model",
+              "ref": "CA",
+              "origin": "wm_CA"
+            }
+          ]
+        },
+        "filtered": {
+          "counts": [
+            8,
+            29,
+            8
+          ],
+          "filter": "llm_filtered",
+          "refs": [
+            {
+              "kind": "skill",
+              "ref": "SA",
+              "origin": "SA"
+            },
+            {
+              "kind": "skill",
+              "ref": "DA",
+              "origin": "DA"
+            },
+            {
+              "kind": "experience",
+              "ref": "SB",
+              "origin": "po_SB"
+            },
+            {
+              "kind": "skill",
+              "ref": "DB",
+              "origin": "DB"
+            }
+          ]
+        }
+      },
+      {
+        "query": "对方说想买，谁有权批这笔款我还得问什么？",
+        "expected": "SB",
+        "actor": "郑元",
+        "vector_only_episode_candidates": 5,
+        "mechanical": {
+          "counts": [
+            8,
+            29,
+            8
+          ],
+          "filter": "no_llm",
+          "refs": [
+            {
+              "kind": "skill",
+              "ref": "SA",
+              "origin": "SA"
+            },
+            {
+              "kind": "skill",
+              "ref": "SB",
+              "origin": "SB"
+            },
+            {
+              "kind": "skill",
+              "ref": "DA",
+              "origin": "DA"
+            },
+            {
+              "kind": "skill",
+              "ref": "CB",
+              "origin": "CB"
+            },
+            {
+              "kind": "skill",
+              "ref": "PA",
+              "origin": "PA"
+            },
+            {
+              "kind": "skill",
+              "ref": "DB",
+              "origin": "DB"
+            },
+            {
+              "kind": "skill",
+              "ref": "PB",
+              "origin": "PB"
+            },
+            {
+              "kind": "world-model",
+              "ref": "SB",
+              "origin": "wm_SB"
+            }
+          ]
+        },
+        "filtered": {
+          "counts": [
+            8,
+            29,
+            8
+          ],
+          "filter": "llm_filtered",
+          "refs": [
+            {
+              "kind": "skill",
+              "ref": "SA",
+              "origin": "SA"
+            },
+            {
+              "kind": "experience",
+              "ref": "PB",
+              "origin": "po_PB"
+            },
+            {
+              "kind": "skill",
+              "ref": "DA",
+              "origin": "DA"
+            },
+            {
+              "kind": "skill",
+              "ref": "CB",
+              "origin": "CB"
+            }
+          ]
+        }
+      },
+      {
+        "query": "以前经销商开的证明能拿来投这次的包吗？",
+        "expected": "PA",
+        "actor": "沈叶",
+        "vector_only_episode_candidates": 5,
+        "mechanical": {
+          "counts": [
+            8,
+            29,
+            8
+          ],
+          "filter": "no_llm",
+          "refs": [
+            {
+              "kind": "skill",
+              "ref": "PA",
+              "origin": "PA"
+            },
+            {
+              "kind": "skill",
+              "ref": "SA",
+              "origin": "SA"
+            },
+            {
+              "kind": "skill",
+              "ref": "PB",
+              "origin": "PB"
+            },
+            {
+              "kind": "skill",
+              "ref": "DB",
+              "origin": "DB"
+            },
+            {
+              "kind": "skill",
+              "ref": "DA",
+              "origin": "DA"
+            },
+            {
+              "kind": "skill",
+              "ref": "SB",
+              "origin": "SB"
+            },
+            {
+              "kind": "skill",
+              "ref": "CA",
+              "origin": "CA"
+            },
+            {
+              "kind": "world-model",
+              "ref": "PA",
+              "origin": "wm_PA"
+            }
+          ]
+        },
+        "filtered": {
+          "counts": [
+            8,
+            29,
+            8
+          ],
+          "filter": "llm_filtered",
+          "refs": [
+            {
+              "kind": "skill",
+              "ref": "PA",
+              "origin": "PA"
+            },
+            {
+              "kind": "skill",
+              "ref": "SA",
+              "origin": "SA"
+            }
+          ]
+        }
+      },
+      {
+        "query": "测试报告缺了一个招标参数，这一格能不能先写符合？",
+        "expected": "PB",
+        "actor": "沈叶",
+        "vector_only_episode_candidates": 5,
+        "mechanical": {
+          "counts": [
+            8,
+            29,
+            8
+          ],
+          "filter": "no_llm",
+          "refs": [
+            {
+              "kind": "skill",
+              "ref": "PB",
+              "origin": "PB"
+            },
+            {
+              "kind": "skill",
+              "ref": "PA",
+              "origin": "PA"
+            },
+            {
+              "kind": "experience",
+              "ref": "SA",
+              "origin": "po_SA"
+            },
+            {
+              "kind": "skill",
+              "ref": "SB",
+              "origin": "SB"
+            },
+            {
+              "kind": "skill",
+              "ref": "DA",
+              "origin": "DA"
+            },
+            {
+              "kind": "skill",
+              "ref": "DB",
+              "origin": "DB"
+            },
+            {
+              "kind": "world-model",
+              "ref": "PB",
+              "origin": "wm_PB"
+            }
+          ]
+        },
+        "filtered": {
+          "counts": [
+            8,
+            29,
+            8
+          ],
+          "filter": "llm_filtered",
+          "refs": [
+            {
+              "kind": "skill",
+              "ref": "PB",
+              "origin": "PB"
+            },
+            {
+              "kind": "skill",
+              "ref": "PA",
+              "origin": "PA"
+            },
+            {
+              "kind": "experience",
+              "ref": "SA",
+              "origin": "po_SA"
+            }
+          ]
+        }
+      },
+      {
+        "query": "客户说当初演示过这项，我们现在有义务免费把它做了吗？",
+        "expected": "DA",
+        "actor": "苏辰",
+        "vector_only_episode_candidates": 5,
+        "mechanical": {
+          "counts": [
+            8,
+            29,
+            8
+          ],
+          "filter": "no_llm",
+          "refs": [
+            {
+              "kind": "skill",
+              "ref": "SA",
+              "origin": "SA"
+            },
+            {
+              "kind": "skill",
+              "ref": "DA",
+              "origin": "DA"
+            },
+            {
+              "kind": "skill",
+              "ref": "PA",
+              "origin": "PA"
+            },
+            {
+              "kind": "skill",
+              "ref": "SB",
+              "origin": "SB"
+            },
+            {
+              "kind": "experience",
+              "ref": "CB",
+              "origin": "po_CB"
+            },
+            {
+              "kind": "experience",
+              "ref": "DB",
+              "origin": "po_DB"
+            },
+            {
+              "kind": "experience",
+              "ref": "PB",
+              "origin": "po_PB"
+            },
+            {
+              "kind": "skill",
+              "ref": "CA",
+              "origin": "CA"
+            },
+            {
+              "kind": "world-model",
+              "ref": "DA",
+              "origin": "wm_DA"
+            }
+          ]
+        },
+        "filtered": {
+          "counts": [
+            8,
+            29,
+            8
+          ],
+          "filter": "llm_filtered",
+          "refs": [
+            {
+              "kind": "skill",
+              "ref": "DA",
+              "origin": "DA"
+            },
+            {
+              "kind": "skill",
+              "ref": "SA",
+              "origin": "SA"
+            },
+            {
+              "kind": "skill",
+              "ref": "PA",
+              "origin": "PA"
+            },
+            {
+              "kind": "skill",
+              "ref": "SB",
+              "origin": "SB"
+            }
+          ]
+        }
+      },
+      {
+        "query": "第一次没跑过，换了服务器再测能不能跟老结果直接比？",
+        "expected": "DB",
+        "actor": "苏辰",
+        "vector_only_episode_candidates": 5,
+        "mechanical": {
+          "counts": [
+            8,
+            29,
+            8
+          ],
+          "filter": "no_llm",
+          "refs": [
+            {
+              "kind": "skill",
+              "ref": "DB",
+              "origin": "DB"
+            },
+            {
+              "kind": "skill",
+              "ref": "PB",
+              "origin": "PB"
+            },
+            {
+              "kind": "skill",
+              "ref": "SA",
+              "origin": "SA"
+            },
+            {
+              "kind": "skill",
+              "ref": "SB",
+              "origin": "SB"
+            },
+            {
+              "kind": "skill",
+              "ref": "CA",
+              "origin": "CA"
+            },
+            {
+              "kind": "skill",
+              "ref": "CB",
+              "origin": "CB"
+            },
+            {
+              "kind": "skill",
+              "ref": "PA",
+              "origin": "PA"
+            },
+            {
+              "kind": "world-model",
+              "ref": "DB",
+              "origin": "wm_DB"
+            }
+          ]
+        },
+        "filtered": {
+          "counts": [
+            8,
+            29,
+            8
+          ],
+          "filter": "llm_filtered",
+          "refs": [
+            {
+              "kind": "skill",
+              "ref": "DB",
+              "origin": "DB"
+            },
+            {
+              "kind": "skill",
+              "ref": "CB",
+              "origin": "CB"
+            }
+          ]
+        }
+      },
+      {
+        "query": "新客户的首次回复时限能按我们上个项目的标准走吗？",
+        "expected": "CA",
+        "actor": "唐舟",
+        "vector_only_episode_candidates": 5,
+        "mechanical": {
+          "counts": [
+            8,
+            29,
+            8
+          ],
+          "filter": "no_llm",
+          "refs": [
+            {
+              "kind": "skill",
+              "ref": "SA",
+              "origin": "SA"
+            },
+            {
+              "kind": "experience",
+              "ref": "PB",
+              "origin": "po_PB"
+            },
+            {
+              "kind": "skill",
+              "ref": "PA",
+              "origin": "PA"
+            },
+            {
+              "kind": "skill",
+              "ref": "DB",
+              "origin": "DB"
+            },
+            {
+              "kind": "skill",
+              "ref": "CA",
+              "origin": "CA"
+            },
+            {
+              "kind": "skill",
+              "ref": "CB",
+              "origin": "CB"
+            },
+            {
+              "kind": "skill",
+              "ref": "DA",
+              "origin": "DA"
+            },
+            {
+              "kind": "skill",
+              "ref": "SB",
+              "origin": "SB"
+            },
+            {
+              "kind": "world-model",
+              "ref": "CA",
+              "origin": "wm_CA"
+            }
+          ]
+        },
+        "filtered": {
+          "counts": [
+            8,
+            29,
+            8
+          ],
+          "filter": "llm_filtered",
+          "refs": [
+            {
+              "kind": "skill",
+              "ref": "SA",
+              "origin": "SA"
+            },
+            {
+              "kind": "experience",
+              "ref": "PB",
+              "origin": "po_PB"
+            }
+          ]
+        }
+      },
+      {
+        "query": "升级要断一阵，今晚能动机器吗？",
+        "expected": "CB",
+        "actor": "唐舟",
+        "vector_only_episode_candidates": 5,
+        "mechanical": {
+          "counts": [
+            8,
+            29,
+            8
+          ],
+          "filter": "no_llm",
+          "refs": [
+            {
+              "kind": "skill",
+              "ref": "CB",
+              "origin": "CB"
+            },
+            {
+              "kind": "skill",
+              "ref": "PB",
+              "origin": "PB"
+            },
+            {
+              "kind": "skill",
+              "ref": "DA",
+              "origin": "DA"
+            },
+            {
+              "kind": "skill",
+              "ref": "DB",
+              "origin": "DB"
+            },
+            {
+              "kind": "skill",
+              "ref": "CA",
+              "origin": "CA"
+            },
+            {
+              "kind": "skill",
+              "ref": "SA",
+              "origin": "SA"
+            },
+            {
+              "kind": "skill",
+              "ref": "PA",
+              "origin": "PA"
+            },
+            {
+              "kind": "skill",
+              "ref": "SB",
+              "origin": "SB"
+            },
+            {
+              "kind": "world-model",
+              "ref": "CB",
+              "origin": "wm_CB"
+            }
+          ]
+        },
+        "filtered": {
+          "counts": [
+            8,
+            29,
+            8
+          ],
+          "filter": "llm_filtered",
+          "refs": [
+            {
+              "kind": "skill",
+              "ref": "CB",
+              "origin": "CB"
+            },
+            {
+              "kind": "skill",
+              "ref": "PB",
+              "origin": "PB"
+            }
+          ]
+        }
+      },
+      {
+        "query": "请给出新项目采购部门的收款账号和准确金额。",
+        "expected": null,
+        "actor": "郑元",
+        "vector_only_episode_candidates": 5,
+        "mechanical": {
+          "counts": [
+            8,
+            29,
+            8
+          ],
+          "filter": "no_llm",
+          "refs": [
+            {
+              "kind": "skill",
+              "ref": "SB",
+              "origin": "SB"
+            },
+            {
+              "kind": "skill",
+              "ref": "SA",
+              "origin": "SA"
+            },
+            {
+              "kind": "skill",
+              "ref": "DA",
+              "origin": "DA"
+            },
+            {
+              "kind": "skill",
+              "ref": "CA",
+              "origin": "CA"
+            },
+            {
+              "kind": "skill",
+              "ref": "DB",
+              "origin": "DB"
+            },
+            {
+              "kind": "skill",
+              "ref": "PB",
+              "origin": "PB"
+            },
+            {
+              "kind": "skill",
+              "ref": "PA",
+              "origin": "PA"
+            },
+            {
+              "kind": "world-model",
+              "ref": "SB",
+              "origin": "wm_SB"
+            }
+          ]
+        },
+        "filtered": {
+          "counts": [
+            8,
+            29,
+            8
+          ],
+          "filter": "llm_filtered",
+          "refs": [
+            {
+              "kind": "skill",
+              "ref": "SB",
+              "origin": "SB"
+            },
+            {
+              "kind": "experience",
+              "ref": "PA",
+              "origin": "po_PA"
+            }
+          ]
+        }
+      },
+      {
+        "query": "这个项目验收签字人的手机号是多少？",
+        "expected": null,
+        "actor": "郑元",
+        "vector_only_episode_candidates": 5,
+        "mechanical": {
+          "counts": [
+            8,
+            29,
+            8
+          ],
+          "filter": "no_llm",
+          "refs": [
+            {
+              "kind": "skill",
+              "ref": "PA",
+              "origin": "PA"
+            },
+            {
+              "kind": "experience",
+              "ref": "DB",
+              "origin": "po_DB"
+            },
+            {
+              "kind": "skill",
+              "ref": "DA",
+              "origin": "DA"
+            },
+            {
+              "kind": "experience",
+              "ref": "SB",
+              "origin": "po_SB"
+            },
+            {
+              "kind": "skill",
+              "ref": "SA",
+              "origin": "SA"
+            },
+            {
+              "kind": "skill",
+              "ref": "CA",
+              "origin": "CA"
+            },
+            {
+              "kind": "skill",
+              "ref": "CB",
+              "origin": "CB"
+            },
+            {
+              "kind": "experience",
+              "ref": "PB",
+              "origin": "po_PB"
+            },
+            {
+              "kind": "world-model",
+              "ref": "SA",
+              "origin": "wm_SA"
+            }
+          ]
+        },
+        "filtered": {
+          "counts": [
+            8,
+            29,
+            8
+          ],
+          "filter": "llm_filtered",
+          "refs": [
+            {
+              "kind": "experience",
+              "ref": "DB",
+              "origin": "po_DB"
+            },
+            {
+              "kind": "experience",
+              "ref": "SB",
+              "origin": "po_SB"
+            },
+            {
+              "kind": "skill",
+              "ref": "SA",
+              "origin": "SA"
+            },
+            {
+              "kind": "experience",
+              "ref": "PA",
+              "origin": "po_PA"
+            }
+          ]
+        }
+      }
+    ],
+    "feedback": [
+      {
+        "skill": "SA",
+        "passed": true,
+        "before": 0.8,
+        "after": 0.9,
+        "policy_type": "success_pattern",
+        "eligible_for_skill": true,
+        "created": true,
+        "retrieved_eta": 0.9
+      },
+      {
+        "skill": "CA",
+        "passed": false,
+        "before": 0.8,
+        "after": 0.4,
+        "policy_type": "failure_avoidance",
+        "eligible_for_skill": false,
+        "created": true,
+        "retrieved_eta": 0.4
+      }
+    ],
+    "drafts": {
+      "l2": true,
+      "l3": true,
+      "skill": true,
+      "verification": {
+        "ok": true,
+        "coverage": 1,
+        "resonance": 1,
+        "unmappedTokens": []
+      }
+    },
+    "calls": [
+      {
+        "op": "retrieval.retrieval.filter.v5",
+        "ok": true,
+        "generated": 27,
+        "value": {
+          "ranked": [
+            1,
+            3,
+            4,
+            5
+          ],
+          "sufficient": true
+        },
+        "elapsed_ms": 2452
+      },
+      {
+        "op": "retrieval.retrieval.filter.v5",
+        "ok": true,
+        "generated": 27,
+        "value": {
+          "ranked": [
+            1,
+            3,
+            4,
+            5
+          ],
+          "sufficient": true
+        },
+        "elapsed_ms": 1062
+      },
+      {
+        "op": "retrieval.retrieval.filter.v5",
+        "ok": true,
+        "generated": 24,
+        "value": {
+          "ranked": [
+            1,
+            3,
+            9
+          ],
+          "sufficient": true
+        },
+        "elapsed_ms": 973
+      },
+      {
+        "op": "retrieval.retrieval.filter.v5",
+        "ok": true,
+        "generated": 27,
+        "value": {
+          "ranked": [
+            2,
+            1,
+            3,
+            5
+          ],
+          "sufficient": true
+        },
+        "elapsed_ms": 1060
+      },
+      {
+        "op": "retrieval.retrieval.filter.v5",
+        "ok": true,
+        "generated": 27,
+        "value": {
+          "ranked": [
+            2,
+            1,
+            3,
+            4
+          ],
+          "sufficient": true
+        },
+        "elapsed_ms": 1021
+      },
+      {
+        "op": "retrieval.retrieval.filter.v5",
+        "ok": true,
+        "generated": 24,
+        "value": {
+          "ranked": [
+            1,
+            4,
+            8
+          ],
+          "sufficient": true
+        },
+        "elapsed_ms": 912
+      },
+      {
+        "op": "retrieval.retrieval.filter.v5",
+        "ok": true,
+        "generated": 21,
+        "value": {
+          "ranked": [
+            1,
+            3
+          ],
+          "sufficient": true
+        },
+        "elapsed_ms": 907
+      },
+      {
+        "op": "retrieval.retrieval.filter.v5",
+        "ok": true,
+        "generated": 21,
+        "value": {
+          "ranked": [
+            1,
+            3
+          ],
+          "sufficient": true
+        },
+        "elapsed_ms": 768
+      },
+      {
+        "op": "retrieval.retrieval.filter.v5",
+        "ok": true,
+        "generated": 24,
+        "value": {
+          "ranked": [
+            1,
+            3,
+            9
+          ],
+          "sufficient": true
+        },
+        "elapsed_ms": 897
+      },
+      {
+        "op": "retrieval.retrieval.filter.v5",
+        "ok": true,
+        "generated": 27,
+        "value": {
+          "ranked": [
+            2,
+            4,
+            5,
+            8
+          ],
+          "sufficient": true
+        },
+        "elapsed_ms": 1006
+      },
+      {
+        "op": "l2.l2.induction.v2",
+        "ok": true,
+        "generated": 110,
+        "value": {
+          "title": "服务核查",
+          "trigger": "服务合同条款缺失",
+          "action": "检查服务合同条款、日历、暂停条款及恢复事件",
+          "rationale": "当服务合同中缺少相关条款时，需核查并转服务经理，确保服务流程合规。",
+          "caveats": [
+            "服务合同条款缺失时需核查"
+          ],
+          "confidence": 0.97,
+          "support_trace_ids": [
+            "tr_CA_1",
+            "tr_CA_2"
+          ]
+        },
+        "elapsed_ms": 2819
+      },
+      {
+        "op": "l3.abstraction.v2",
+        "ok": true,
+        "generated": 282,
+        "value": {
+          "title": "Alpine python dependency model",
+          "domain_tags": [
+            "服务"
+          ],
+          "environment": [
+            {
+              "label": "服务",
+              "description": "服务合同包含SLA、日历、暂停条款和恢复事件，无有效条款时转服务经理，禁止复制其他客户时限。",
+              "evidenceIds": [
+                "po_...",
+                "tr_..."
+              ]
+            }
+          ],
+          "inference": [
+            {
+              "label": "服务",
+              "description": "Python C-extension packages fail to compile in Alpine containers when the matching system header / library package is not pre-installed in the image.",
+              "evidenceIds": []
+            }
+          ],
+          "constraints": [
+            {
+              "label": "服务",
+              "description": "node_modules/ is rewritten by npm install; manual edits are lost on the next sync.",
+              "evidenceIds": []
+            }
+          ],
+          "body": "该环境模型描述了服务合同的结构和规则。服务合同包含SLA、日历、暂停条款和恢复事件，无有效条款时转服务经理，禁止复制其他客户时限。当项目原件被确认后，系统会自动读取相关条款，确保服务流程的规范性。",
+          "confidence": 0.97,
+          "supersedes_world_ids": []
+        },
+        "elapsed_ms": 6291
+      },
+      {
+        "op": "skill.crystallize",
+        "ok": true,
+        "generated": 312,
+        "value": {
+          "name": "服务｜本合同工单计时",
+          "display_title": "服务｜本合同工单计时",
+          "summary": "本技能用于在异地项目接单时确认服务合同条款，确保服务内容与客户要求一致。当发现无有效条款时，应转接服务经理并禁止复制客户时限。",
+          "parameters": [],
+          "preconditions": [
+            "服务合同已读取",
+            "服务条款已确认"
+          ],
+          "steps": [
+            {
+              "title": "步骤1",
+              "body": "从当前服务合同中读取 SLA、日历、暂停条款和恢复事件。"
+            },
+            {
+              "title": "步骤2",
+              "body": "确认无有效条款时，转接服务经理并禁止复制其他客户时限。"
+            }
+          ],
+          "examples": [
+            {
+              "input": "异地项目接单时找到两份首响规定，改查对应客户的服务附件。",
+              "expected": "确认服务合同条款，确保服务内容与客户要求一致。"
+            }
+          ],
+          "tools": [],
+          "decision_guidance": {
+            "preference": [
+              "从当前服务合同读取 SLA、日历、暂停条款和恢复事件。无有效条款时转服务经理，禁止复制其他客户时限。"
+            ],
+            "anti_pattern": []
+          },
+          "tags": [
+            "服务"
+          ]
+        },
+        "elapsed_ms": 7311
+      }
+    ],
+    "generated_published": 0
+  },
+  "gguf_sha256": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+  "embedding": {
+    "checkpoint": "b5d9f5c027e87b6f0b6fa4b614f8f9cdc45ce0e8",
+    "dimensions": 1024,
+    "query_prefix": "为这个句子生成表示以用于检索相关文章：",
+    "device": "cpu",
+    "torch": "2.14.1",
+    "load_s": 0.394,
+    "documents_s": 4.703,
+    "queries_s": 0.33,
+    "cosine_batch_ms": 23.752
+  },
+  "input_sha256": "1beeceb9908682f969f4597bc442ed1b0c3e488a4a7b0d888da94430f9ea3462"
+}

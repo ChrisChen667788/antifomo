@@ -218,6 +218,10 @@ def undo_merge(db, principal, merge_id, reason):
 
 
 def _opportunity(db, principal, oid, role='viewer'):
+    from app.services.commercial_list_scope import current
+    window = current(db, principal)
+    if window is not None and role == "viewer" and oid == window.oid:
+        return window.opp
     row = _get(db, principal, Opportunity, oid, role)
     _require_signal(db, principal, row.signal_id, row.space_id)
     _account_out(db, principal, _get(db, principal, Account, row.account_id))
@@ -370,7 +374,11 @@ def create_assessment(db, principal, oid, payload: AssessmentCreate, memory_reca
     fingerprint = digest(payload.model_dump(mode='json'))
     old = db.scalar(select(Assessment).where(Assessment.opportunity_id == oid, Assessment.idempotency_key == payload.idempotency_key))
     if old:
-        if old.request_digest != fingerprint: raise HTTPException(409, 'Assessment idempotency conflict')
+        # An omitted mode used to mean 'none'. Retries must not run a new recall.
+        previous_default = ('memory_mode' not in payload.model_fields_set
+                            and old.request_digest == digest(payload.model_dump(mode='json') | {'memory_mode': 'none'}))
+        if old.request_digest != fingerprint and not previous_default:
+            raise HTTPException(409, 'Assessment idempotency conflict')
         return _assessment_out(db, principal, row, old)
     if row.revision != payload.expected_revision:
         raise HTTPException(409, 'Opportunity revision changed')

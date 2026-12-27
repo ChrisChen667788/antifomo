@@ -21,7 +21,6 @@
 .cu-preview-bar + .cu-frame { --cu-rail-height: calc(100vh - 40px); min-height: calc(100vh - 40px); }
 .cu-sidebar { position: sticky; top: 0; align-self: start; height: var(--cu-rail-height); min-height: 0; overflow-y: auto; background: var(--work-surface); border-right: 1px solid var(--cu-line); padding: 27px 16px 20px; display: flex; flex-direction: column; min-width: 0; }
 .cu-brand { display: flex; align-items: center; gap: 10px; padding: 0 10px; font-size: 19px; letter-spacing: -.6px; font-weight: 750; color: var(--work-text); text-decoration: none; }
-.cu-brand-mark { display: grid; place-items: center; height: 32px; width: 32px; border-radius: 10px; background: var(--cu-primary); color: var(--work-on-accent); }
 .cu-brand-sub { color: var(--work-muted); font-size: 10px; letter-spacing: 1.5px; margin: 6px 0 27px 52px; }
 .cu-space { padding: 11px 10px; border: 1px solid var(--cu-line); border-radius: 9px; margin-bottom: 26px; background: var(--work-inset); }
 .cu-space label { font-size: 10px; color: var(--cu-muted); }
@@ -219,7 +218,6 @@
 [data-workbench] :is(.cu-panel, .cu-side-section, .cu-list-panel) { border-radius: 8px; box-shadow: none; }
 [data-workbench] .cu-sidebar { padding: 20px 12px; }
 [data-workbench] .cu-brand { margin-bottom: 24px; }
-[data-workbench] .cu-brand-mark { border-radius: 7px; }
 [data-workbench] .cu-space { margin-bottom: 20px; border-color: var(--work-border-strong); }
 [data-workbench] .cu-nav-group { margin-bottom: 16px; }
 [data-workbench] .cu-nav-group > p { font-size: 12px; line-height: 18px; letter-spacing: normal; }

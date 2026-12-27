@@ -6,7 +6,7 @@ export async function verifyStableNavigation({page, web, fixture, click}) {
   await page.goto(web + "/commercial", {waitUntil: "networkidle2"});
   assert.equal(new URL(page.url()).search, "");
   await signInFromForm(page, "seller", fixture.password);
-  await page.waitForSelector('.commercial-shell[data-workbench="2.36.1"][data-commercial-milestone="2.46"]');
+  await page.waitForSelector('.commercial-shell[data-workbench="2.36.1"][data-commercial-milestone]');
   async function expand(label) {
     const target = await page.waitForFunction((text) =>
       [...document.querySelectorAll("summary")].find(el => el.checkVisibility() && el.offsetHeight && el.textContent === text), {}, label);

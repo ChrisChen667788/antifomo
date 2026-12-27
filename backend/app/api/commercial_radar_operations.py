@@ -8,6 +8,7 @@ from app.schemas.commercial_radar_operations import (
     Interest,
     InterestEdit,
     RefreshInterest,
+    IntentDecision,
 )
 from app.services import commercial_radar_operations as service
 from app.services.commercial_identity import Principal, current_principal
@@ -56,3 +57,22 @@ def refresh(
     principal: Principal = Depends(current_principal),
 ):
     return service.refresh(db, principal, sid, subscription_id, payload)
+
+
+@router.get("/intent-links")
+def intent_links(
+    sid: UUID, db: Session = Depends(get_db), principal: Principal = Depends(current_principal),
+):
+    from app.services.commercial_intent_links import snapshot
+
+    return snapshot(db, principal, sid)
+
+
+@router.post("/intent-links")
+def decide_link(
+    sid: UUID, payload: IntentDecision,
+    db: Session = Depends(get_db), principal: Principal = Depends(current_principal),
+):
+    from app.services.commercial_intent_links import decide
+
+    return decide(db, principal, sid, payload)

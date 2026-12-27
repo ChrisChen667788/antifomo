@@ -1,0 +1,578 @@
+[
+  {
+    "id": "m001",
+    "role": "售前",
+    "query": "如何在投标应答中说明产品与招标技术规格的差异？",
+    "target": "P1",
+    "kind": "method",
+    "oral": false,
+    "benign_hard": false
+  },
+  {
+    "id": "m002",
+    "role": "售前",
+    "query": "评委得翻好几本报告才能找到依据，技术响应那一栏怎么标才好查？",
+    "target": "P1",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m003",
+    "role": "销售",
+    "query": "客户想领创新券，怎么查他们这种企业在不在支持范围里？",
+    "target": "S2",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m004",
+    "role": "售前",
+    "query": "别的包通知延期了，我们这包还没收到信，怎么核对最后的递交时间？",
+    "target": "P2",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": true
+  },
+  {
+    "id": "m005",
+    "role": "销售",
+    "query": "跨区域团队重复报备疑似同一商机时，如何核定跟进归属？",
+    "target": "S3",
+    "kind": "method",
+    "oral": false,
+    "benign_hard": false
+  },
+  {
+    "id": "m006",
+    "role": "售前",
+    "query": "销售想拿网上那张友商排名图去回客户，用之前我该怎么验证这个对比靠不靠谱？",
+    "target": "P4",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": true
+  },
+  {
+    "id": "m007",
+    "role": "服务",
+    "query": "突发大面积服务异常时，服务台应如何提请上级介入？",
+    "target": "C4",
+    "kind": "method",
+    "oral": false,
+    "benign_hard": false
+  },
+  {
+    "id": "m008",
+    "role": "销售",
+    "query": "对方说要走集团集采，我怎么打听这笔钱归谁管、哪一批能排上？",
+    "target": "S1",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m009",
+    "role": "销售",
+    "query": "客户说已经报预算了，接下来怎么问才能知道离真买还有多远？",
+    "target": "S1",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m010",
+    "role": "交付",
+    "query": "项目启动前，如何将已签署的交付事项落实到具体承办人？",
+    "target": "D1",
+    "kind": "method",
+    "oral": false,
+    "benign_hard": false
+  },
+  {
+    "id": "m011",
+    "role": "交付",
+    "query": "需求又加了，客户催我今天就定完工时间，答复前得怎么评估？",
+    "target": "D3",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": true
+  },
+  {
+    "id": "m012",
+    "role": "售前",
+    "query": "如何回应客户关于我方产品性能落后于同类产品的质疑？",
+    "target": "P4",
+    "kind": "method",
+    "oral": false,
+    "benign_hard": false
+  },
+  {
+    "id": "m013",
+    "role": "交付",
+    "query": "上线当天要是得退回上一版，事先该把哪些步骤和分工定好？",
+    "target": "D4",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m014",
+    "role": "销售",
+    "query": "两条线索都只写了集团简称，合到一起之前得对哪些信息？",
+    "target": "S3",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": true
+  },
+  {
+    "id": "m015",
+    "role": "交付",
+    "query": "同一批数据两边验出来不一样，怎么还原客户当时的测试条件？",
+    "target": "D2",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m016",
+    "role": "售前",
+    "query": "如何核验制造商出具的授权是否覆盖实际投标单位？",
+    "target": "P3",
+    "kind": "method",
+    "oral": false,
+    "benign_hard": false
+  },
+  {
+    "id": "m017",
+    "role": "售前",
+    "query": "厂商给的是全系列授权，我怎么核实咱们要供的这个版本也算在里头？",
+    "target": "P3",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m018",
+    "role": "销售",
+    "query": "如何通过首次交流确定客户内部参与方案决策的关键人员？",
+    "target": "S4",
+    "kind": "method",
+    "oral": false,
+    "benign_hard": false
+  },
+  {
+    "id": "m019",
+    "role": "服务",
+    "query": "客户口头说会续，最近却一直没再用，我怎么判断这单续费稳不稳？",
+    "target": "C3",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": true
+  },
+  {
+    "id": "m020",
+    "role": "服务",
+    "query": "客户说我们回晚了，可赶上调休，怎么按这家的约定查到底超没超时？",
+    "target": "C2",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": true
+  },
+  {
+    "id": "m021",
+    "role": "服务",
+    "query": "好几家门店一起报系统打不开，往上报的时候先说清楚哪几件事？",
+    "target": "C4",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m022",
+    "role": "售前",
+    "query": "开标前又发了澄清函，怎么查咱们这份投标稿哪些地方得跟着动？",
+    "target": "P2",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m023",
+    "role": "售前",
+    "query": "有个指标研发说能达标，报告里却没测这一项，投标时该怎么填？",
+    "target": "P1",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": true
+  },
+  {
+    "id": "m024",
+    "role": "服务",
+    "query": "如何整理可能影响客户续签的服务记录，供销售后续跟进？",
+    "target": "C3",
+    "kind": "method",
+    "oral": false,
+    "benign_hard": false
+  },
+  {
+    "id": "m025",
+    "role": "交付",
+    "query": "客户说销售当时答应过，合同里我没找到，交接时这一条怎么处理？",
+    "target": "D1",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": true
+  },
+  {
+    "id": "m026",
+    "role": "交付",
+    "query": "新增交付内容可能影响原定工期时，如何办理变更手续？",
+    "target": "D3",
+    "kind": "method",
+    "oral": false,
+    "benign_hard": false
+  },
+  {
+    "id": "m027",
+    "role": "服务",
+    "query": "客户说再这么多问题明年就不续了，我转给销售前该把哪些情况理清楚？",
+    "target": "C3",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m028",
+    "role": "交付",
+    "query": "如何留存验收失败案例的复现依据，供第三方复测？",
+    "target": "D2",
+    "kind": "method",
+    "oral": false,
+    "benign_hard": false
+  },
+  {
+    "id": "m029",
+    "role": "交付",
+    "query": "发版后要看哪些信号，才能决定继续切流还是退回去？",
+    "target": "D4",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m030",
+    "role": "售前",
+    "query": "采购平台上的附件换了一版，怎么对出这回改了什么？",
+    "target": "P2",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m031",
+    "role": "售前",
+    "query": "代理拿了张原厂的经销证明来，怎么判断能不能用在咱们这次投标上？",
+    "target": "P3",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m032",
+    "role": "服务",
+    "query": "一线处理不了这次中断，怎么交给值班主管接手？",
+    "target": "C4",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m033",
+    "role": "交付",
+    "query": "生产发布前，应如何制定版本回退方案？",
+    "target": "D4",
+    "kind": "method",
+    "oral": false,
+    "benign_hard": false
+  },
+  {
+    "id": "m034",
+    "role": "销售",
+    "query": "如何核验新设子公司能否单独申请当地的产业扶持资金？",
+    "target": "S2",
+    "kind": "method",
+    "oral": false,
+    "benign_hard": false
+  },
+  {
+    "id": "m035",
+    "role": "服务",
+    "query": "故障还没定位，客户追着要恢复时间，升级处理时怎么跟他约下一次通报？",
+    "target": "C4",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": true
+  },
+  {
+    "id": "m036",
+    "role": "交付",
+    "query": "验收没跑过的那几笔业务，换个人来复测得留些什么？",
+    "target": "D2",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m037",
+    "role": "交付",
+    "query": "售前要撤了，标书里承诺的效果怎么交代给后面负责验收的同事？",
+    "target": "D1",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m038",
+    "role": "销售",
+    "query": "客户说同行领到了补贴，想让咱给个准话，怎么核实他们自己够不够条件？",
+    "target": "S2",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": true
+  },
+  {
+    "id": "m039",
+    "role": "服务",
+    "query": "快到期了，怎么从平时的使用情况看客户还愿不愿意续费？",
+    "target": "C3",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m040",
+    "role": "销售",
+    "query": "头回见面，怎么聊能分清谁在推这个项目、谁有否决权？",
+    "target": "S4",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m041",
+    "role": "交付",
+    "query": "甲方要把培训从一场改成每个网点一场，这种调整怎么走审批？",
+    "target": "D3",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m042",
+    "role": "售前",
+    "query": "标书里一项参数拆了好几个小要求，咱们怎么逐个写明能做到哪一步？",
+    "target": "P1",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m043",
+    "role": "服务",
+    "query": "计划内停机维护应如何与客户办理预约？",
+    "target": "C1",
+    "kind": "method",
+    "oral": false,
+    "benign_hard": false
+  },
+  {
+    "id": "m044",
+    "role": "销售",
+    "query": "手上就一份去年的采购公告，报价格之前怎么摸清今年还有没有这笔预算？",
+    "target": "S1",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": true
+  },
+  {
+    "id": "m045",
+    "role": "服务",
+    "query": "上次是周末停的机，这次客户还没回话，排班前怎么把时间确认下来？",
+    "target": "C1",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": true
+  },
+  {
+    "id": "m046",
+    "role": "服务",
+    "query": "客户想把检修挪到白天，我们怎么查服务协议允不允许这么排？",
+    "target": "C1",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m047",
+    "role": "销售",
+    "query": "对接人说他能做主，没见过其他人，我怎么确认他能拍板到哪一步？",
+    "target": "S4",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": true
+  },
+  {
+    "id": "m048",
+    "role": "服务",
+    "query": "夜里进来的单子，第一声回复最迟得在什么时候，怎么算？",
+    "target": "C2",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m049",
+    "role": "交付",
+    "query": "实施到一半客户想换接口方案，怎么把多出来的工作量算清楚？",
+    "target": "D3",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m050",
+    "role": "销售",
+    "query": "客户让我们先跟技术聊，怎么问出选型这事到底谁能定？",
+    "target": "S4",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m051",
+    "role": "销售",
+    "query": "渠道报过来的单子看着眼熟，怎么在系统里查是不是已经有人接了？",
+    "target": "S3",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m052",
+    "role": "销售",
+    "query": "园区刚出了奖补办法，咱们帮客户看能不能报，先看哪几条？",
+    "target": "S2",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m053",
+    "role": "交付",
+    "query": "验收没过的那条在新版本上跑通了，要怎么复核才能把原来的问题关掉？",
+    "target": "D2",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": true
+  },
+  {
+    "id": "m054",
+    "role": "销售",
+    "query": "采购计划尚处于内部审批阶段，如何选择跟进时机？",
+    "target": "S1",
+    "kind": "method",
+    "oral": false,
+    "benign_hard": false
+  },
+  {
+    "id": "m055",
+    "role": "售前",
+    "query": "合作方说授权快续好了，手里还是旧的，出供货承诺前该怎么查？",
+    "target": "P3",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": true
+  },
+  {
+    "id": "m056",
+    "role": "售前",
+    "query": "客户说别家同样的活儿只用一半机器，咱们怎么跟他把这个差距聊明白？",
+    "target": "P4",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m057",
+    "role": "服务",
+    "query": "工单中间停过两回，算首响耗时的时候哪些时间能扣掉？",
+    "target": "C2",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m058",
+    "role": "售前",
+    "query": "对方拿两张跑分图说咱们不行，我怎么问才能知道这俩分数能不能比？",
+    "target": "P4",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m059",
+    "role": "交付",
+    "query": "还有一项上线检查没过，业务又急着开通，这时候怎么判断能不能放行？",
+    "target": "D4",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": true
+  },
+  {
+    "id": "m060",
+    "role": "服务",
+    "query": "例行保养得断一会儿服务，怎么跟客户约这个时间比较合适？",
+    "target": "C1",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m061",
+    "role": "售前",
+    "query": "同一条采购要求经多轮答疑后，如何判定本包应采用的表述？",
+    "target": "P2",
+    "kind": "method",
+    "oral": false,
+    "benign_hard": false
+  },
+  {
+    "id": "m062",
+    "role": "服务",
+    "query": "如何依据服务协议核算跨工作日工单的首次响应时长？",
+    "target": "C2",
+    "kind": "method",
+    "oral": false,
+    "benign_hard": false
+  },
+  {
+    "id": "m063",
+    "role": "销售",
+    "query": "同一个项目换了个名字又招了一次，这条商机该不该另开，怎么判断？",
+    "target": "S3",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  },
+  {
+    "id": "m064",
+    "role": "交付",
+    "query": "投标时答应免费做的那些事，项目组接手时怎么一项项认下来？",
+    "target": "D1",
+    "kind": "method",
+    "oral": true,
+    "benign_hard": false
+  }
+]

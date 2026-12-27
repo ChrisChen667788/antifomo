@@ -1,0 +1,64 @@
+{
+  "checks": [
+    "2.205-qualification",
+    "2.206-portfolio",
+    "2.207-numeric",
+    "2.208-revision",
+    "2.208-check",
+    "2.209-sources",
+    "2.210-practice",
+    "2.210-feedback",
+    "2.207-mobile",
+    "2.207-dark"
+  ],
+  "errors": [],
+  "widths": [
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      390,
+      390
+    ],
+    [
+      1440,
+      1440
+    ]
+  ],
+  "strategy": {
+    "synthetic": true,
+    "conditional_points": 15,
+    "minutes": 60,
+    "independent_reviewer": true,
+    "claim_referenced": true
+  }
+}

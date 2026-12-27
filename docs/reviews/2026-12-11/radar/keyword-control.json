@@ -1,0 +1,64 @@
+{
+  "as_of": "2026-12-11T07:44:21.915156+00:00",
+  "mode": "independent classifier replay on original bodies; two hand-picked controls, not full subscription runs",
+  "inputs": [
+    {
+      "title": "中国科学院脑科学与智能技术卓越创新中心动物房洗消设备公开招标公告",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261211_27862442.htm",
+      "original_body_sha256": "e1b2b9a88b2cb4e3b231600a8f6ec2e9f05b02964a9724dcdec559596944d453",
+      "characters": 2031
+    },
+    {
+      "title": "中国科学院脑科学与智能技术卓越创新中心啮齿类动物智能饲养系统公开招标公告",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261211_27862429.htm",
+      "original_body_sha256": "1c79d5003e16bf327f0eccc84578833eabcba35127eff33d77b107bb8df376df",
+      "characters": 2021
+    }
+  ],
+  "rules": [
+    {
+      "terms": [
+        "知识图谱",
+        "知识库",
+        "数字化"
+      ],
+      "candidates": []
+    },
+    {
+      "terms": [
+        "知识图谱",
+        "知识库",
+        "数字化",
+        "智能"
+      ],
+      "candidates": [
+        {
+          "title": "中国科学院脑科学与智能技术卓越创新中心动物房洗消设备公开招标公告",
+          "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261211_27862442.htm",
+          "disposition": "manual_review",
+          "matched_terms": [
+            "智能"
+          ],
+          "stage": "invitation",
+          "fit": "hardware_scope_review",
+          "fit_reason": "标的指向设备采购，软件赛道词可能来自上层项目背景",
+          "deadline": "2027-01-04T09:30:00+08:00",
+          "reason": "标的指向设备采购，软件赛道词可能来自上层项目背景"
+        },
+        {
+          "title": "中国科学院脑科学与智能技术卓越创新中心啮齿类动物智能饲养系统公开招标公告",
+          "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261211_27862429.htm",
+          "disposition": "manual_review",
+          "matched_terms": [
+            "智能"
+          ],
+          "stage": "invitation",
+          "fit": "scope_unconfirmed",
+          "fit_reason": "行业词已命中，尚需从采购标的核实软件工作内容",
+          "deadline": "2027-01-04T09:30:00+08:00",
+          "reason": "行业词已命中，尚需从采购标的核实软件工作内容"
+        }
+      ]
+    }
+  ]
+}

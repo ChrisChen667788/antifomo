@@ -1,0 +1,19 @@
+{
+  "source": "https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages",
+  "collected": "2026-12-18T08:05:35+00:00",
+  "sha256": "7fcc002741e0f95824a035126e0676e4fef694c60e091b06b5206dcc0ba4cf02",
+  "notices": 100,
+  "lots": 172,
+  "bin": {
+    "specific": 9,
+    "application": 1,
+    "shared": 1,
+    "other": 161
+  },
+  "status": {
+    "查原公告": 143,
+    "截止待核": 7,
+    "已过截止": 5,
+    "72 小时内截止": 17
+  }
+}

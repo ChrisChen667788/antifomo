@@ -1,0 +1,349 @@
+{
+  "format": "anti-fomo-track-pilot-v1",
+  "as_of": "2026-11-28T15:26:00+08:00",
+  "terms": [
+    "知识库",
+    "知识图谱",
+    "知识检索"
+  ],
+  "allowed_domains": [
+    "ggzyfw.beijing.gov.cn",
+    "hsa.sz.gov.cn",
+    "www.ccgp.gov.cn",
+    "www.ggzy.gov.cn",
+    "zbcg.hebut.edu.cn",
+    "zrzyt.xizang.gov.cn"
+  ],
+  "channel_counts": [
+    {
+      "channel": "search_index",
+      "input_rows": 0,
+      "in_scope": 0,
+      "detail_rows": 0
+    },
+    {
+      "channel": "registered_column",
+      "input_rows": 3,
+      "in_scope": 3,
+      "detail_rows": 3
+    }
+  ],
+  "candidate_count": 3,
+  "stage_counts": {
+    "intention": 1,
+    "invitation": 2
+  },
+  "disposition_counts": {
+    "track_intention": 1,
+    "archived": 2
+  },
+  "candidates": [
+    {
+      "title": "深圳市医疗保障局智能监管相关服务项目采购意向公告",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13050968.html",
+      "stage": "intention",
+      "matched_terms": [
+        "知识图谱"
+      ],
+      "fit": "software_scope_indicated",
+      "fit_reason": "标的或公告标题直接指向所跟踪的软件业务",
+      "disposition": "track_intention",
+      "reason": "采购意向或计划，跟踪正式公告",
+      "evidence": {
+        "level": "source",
+        "quote": "（二）知识图谱与大数据筛查服务"
+      },
+      "deadline": null,
+      "published_at": "2026-11-03",
+      "project_id": null,
+      "package_id": null,
+      "purchaser": null,
+      "candidate_key": "8c18ffc58a82e82fb83e4add1a23adf5ab9952c4470c3aacc48127b867416325",
+      "sources": [
+        {
+          "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13050968.html",
+          "title": "深圳市医疗保障局智能监管相关服务项目采购意向公告",
+          "level": "source"
+        }
+      ]
+    },
+    {
+      "title": "河北工业大学AI知识库及资源中心公开招标公告",
+      "url": "https://zbcg.hebut.edu.cn/cggg/0e05a9243646447ea4fabcefffd49245.htm",
+      "stage": "invitation",
+      "matched_terms": [
+        "知识库"
+      ],
+      "fit": "software_scope_indicated",
+      "fit_reason": "标的或公告标题直接指向所跟踪的软件业务",
+      "disposition": "archived",
+      "reason": "已过原文列明的投标或响应期限",
+      "evidence": {
+        "level": "source",
+        "quote": "项目名称： 河北工业大学AI知识库及资源中心",
+        "deadline_quote": "提交投标文件截止时间、开标时间和地点 2026年11月25日09点00分"
+      },
+      "deadline": "2026-11-25T09:00:00+08:00",
+      "published_at": "2026-11-04",
+      "project_id": null,
+      "package_id": null,
+      "purchaser": null,
+      "candidate_key": "4dd2579fabf464899d168f9df98f5bcc7e9ed20053bcc84eae3eed9cac804f91",
+      "sources": [
+        {
+          "url": "https://zbcg.hebut.edu.cn/cggg/0e05a9243646447ea4fabcefffd49245.htm",
+          "title": "河北工业大学AI知识库及资源中心公开招标公告",
+          "level": "source"
+        }
+      ]
+    },
+    {
+      "title": "西藏自治区测绘院科技项目-“融合大模型和知识库的藏区多场景时空智能体建设 与应用技术研究”项目设备 采购比选公告",
+      "url": "https://zrzyt.xizang.gov.cn/gk/gsgg/202611/t20261125_570567.html",
+      "stage": "invitation",
+      "matched_terms": [
+        "知识库"
+      ],
+      "fit": "hardware_scope_review",
+      "fit_reason": "标的指向设备采购，软件赛道词可能来自上层项目背景",
+      "disposition": "archived",
+      "reason": "已过原文列明的投标或响应期限",
+      "evidence": {
+        "level": "source",
+        "quote": "政府采购管理内部控制制度》要求，拟就“融合大模型和知识库的藏区多场景时空智能体建设与应用技术研究”项目设备采购进行比选采购，本着公开、公平、公正的原则，现邀请符合条件且有意向承接该项工作的供应商参加比选",
+        "fit_quote": "深度学习GPU服务器、移动图形工作站、服务器内存条、高性能图形显卡、企业级硬盘等设备，具体技术要求详见附件1。",
+        "deadline_quote": "提交响应文件时间 2026年11月25日至11月27日"
+      },
+      "deadline": "2026-11-27",
+      "published_at": "2026-11-25",
+      "project_id": null,
+      "package_id": null,
+      "purchaser": null,
+      "candidate_key": "eab8e189f6eabe42309895cca3e87a6789cea51f11e54dedc867461b6817906e",
+      "sources": [
+        {
+          "url": "https://zrzyt.xizang.gov.cn/gk/gsgg/202611/t20261125_570567.html",
+          "title": "西藏自治区测绘院科技项目-“融合大模型和知识库的藏区多场景时空智能体建设 与应用技术研究”项目设备 采购比选公告",
+          "level": "source"
+        }
+      ]
+    }
+  ],
+  "production_opportunities_created": 0,
+  "started_at": "2026-11-28T07:28:01.076610+00:00",
+  "finished_at": "2026-11-28T07:28:01.079432+00:00",
+  "index_mode": "replay",
+  "index_queries": [
+    {
+      "query": "site:www.ccgp.gov.cn (\"知识库\" OR \"知识图谱\" OR \"知识检索\")",
+      "domain": "www.ccgp.gov.cn",
+      "status": "partial",
+      "count": 0,
+      "attempts": [
+        {
+          "provider": "360",
+          "status": "failed",
+          "http_status": 302
+        },
+        {
+          "provider": "Bing RSS",
+          "status": "ok",
+          "returned": 10
+        },
+        {
+          "provider": "DuckDuckGo",
+          "status": "ok",
+          "returned": 0
+        }
+      ]
+    },
+    {
+      "query": "site:www.ggzy.gov.cn (\"知识库\" OR \"知识图谱\" OR \"知识检索\")",
+      "domain": "www.ggzy.gov.cn",
+      "status": "partial",
+      "count": 0,
+      "attempts": [
+        {
+          "provider": "360",
+          "status": "failed",
+          "http_status": 302
+        },
+        {
+          "provider": "Bing RSS",
+          "status": "ok",
+          "returned": 10
+        },
+        {
+          "provider": "DuckDuckGo",
+          "status": "failed",
+          "error": "unrecognized_results_page"
+        }
+      ]
+    },
+    {
+      "query": "site:ggzyfw.beijing.gov.cn (\"知识库\" OR \"知识图谱\" OR \"知识检索\")",
+      "domain": "ggzyfw.beijing.gov.cn",
+      "status": "partial",
+      "count": 0,
+      "attempts": [
+        {
+          "provider": "360",
+          "status": "failed",
+          "http_status": 302
+        },
+        {
+          "provider": "Bing RSS",
+          "status": "ok",
+          "returned": 10
+        },
+        {
+          "provider": "DuckDuckGo",
+          "status": "ok",
+          "returned": 0
+        }
+      ]
+    },
+    {
+      "query": "site:hsa.sz.gov.cn (\"知识库\" OR \"知识图谱\" OR \"知识检索\")",
+      "domain": "hsa.sz.gov.cn",
+      "status": "partial",
+      "count": 0,
+      "attempts": [
+        {
+          "provider": "360",
+          "status": "failed",
+          "http_status": 302
+        },
+        {
+          "provider": "Bing RSS",
+          "status": "ok",
+          "returned": 10
+        },
+        {
+          "provider": "DuckDuckGo",
+          "status": "failed",
+          "error": "unrecognized_results_page"
+        }
+      ]
+    },
+    {
+      "query": "site:www.ccgp.gov.cn (\"知识库\" OR \"知识图谱\" OR \"知识检索\") 采购意向",
+      "domain": "www.ccgp.gov.cn",
+      "status": "partial",
+      "count": 0,
+      "attempts": [
+        {
+          "provider": "360",
+          "status": "failed",
+          "http_status": 302
+        },
+        {
+          "provider": "Bing RSS",
+          "status": "ok",
+          "returned": 10
+        },
+        {
+          "provider": "DuckDuckGo",
+          "status": "failed",
+          "error": "unrecognized_results_page"
+        }
+      ]
+    },
+    {
+      "query": "site:www.ggzy.gov.cn (\"知识库\" OR \"知识图谱\" OR \"知识检索\") 采购意向",
+      "domain": "www.ggzy.gov.cn",
+      "status": "partial",
+      "count": 0,
+      "attempts": [
+        {
+          "provider": "360",
+          "status": "failed",
+          "http_status": 302
+        },
+        {
+          "provider": "Bing RSS",
+          "status": "ok",
+          "returned": 10
+        },
+        {
+          "provider": "DuckDuckGo",
+          "status": "failed",
+          "error": "unrecognized_results_page"
+        }
+      ]
+    },
+    {
+      "query": "site:ggzyfw.beijing.gov.cn (\"知识库\" OR \"知识图谱\" OR \"知识检索\") 采购意向",
+      "domain": "ggzyfw.beijing.gov.cn",
+      "status": "partial",
+      "count": 0,
+      "attempts": [
+        {
+          "provider": "360",
+          "status": "failed",
+          "http_status": 302
+        },
+        {
+          "provider": "Bing RSS",
+          "status": "ok",
+          "returned": 10
+        },
+        {
+          "provider": "DuckDuckGo",
+          "status": "failed",
+          "error": "unrecognized_results_page"
+        }
+      ]
+    },
+    {
+      "query": "site:hsa.sz.gov.cn (\"知识库\" OR \"知识图谱\" OR \"知识检索\") 采购意向",
+      "domain": "hsa.sz.gov.cn",
+      "status": "partial",
+      "count": 0,
+      "attempts": [
+        {
+          "provider": "360",
+          "status": "failed",
+          "http_status": 302
+        },
+        {
+          "provider": "Bing RSS",
+          "status": "ok",
+          "returned": 10
+        },
+        {
+          "provider": "DuckDuckGo",
+          "status": "failed",
+          "error": "unrecognized_results_page"
+        }
+      ]
+    }
+  ],
+  "capture_files": {
+    "index": "search-index-sample.json",
+    "source": "public-source-sample.json"
+  },
+  "reference_check": {
+    "method": "独立公开检索人工核对的三条公告，用于检查已知例子的检出情况。非随机样本，公告时期不同；不作为搜索种子或全网召回率分母。深圳栏目是在选源阶段看过案例后选入。",
+    "notices": [
+      {
+        "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13050968.html",
+        "expected_stage": "intention",
+        "found": true,
+        "observed_stage": "intention"
+      },
+      {
+        "url": "https://ggzyfw.beijing.gov.cn/jyxxzbjggg/20260622/5581677.html",
+        "expected_stage": "result",
+        "found": false,
+        "observed_stage": null
+      },
+      {
+        "url": "https://ggzyfw.beijing.gov.cn/xtggtjcjjg/20261019/5753347.html",
+        "expected_stage": "result",
+        "found": false,
+        "observed_stage": null
+      }
+    ]
+  }
+}

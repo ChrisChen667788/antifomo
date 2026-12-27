@@ -1,0 +1,392 @@
+import { afterEach, expect, it, vi } from "vitest";
+import {
+  cleanup,
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+} from "@testing-library/react";
+import { commercialRequest } from "@/lib/api/commercial";
+import type { TeamPanelProps } from "./r21-shared";
+import { DealsPanel } from "./r22-deals";
+import { localTimeChoices, preview, type DecisionView } from "./v3-deals-data";
+
+vi.mock("@/lib/api/commercial", async (real) => ({
+  ...(await real<typeof import("@/lib/api/commercial")>()),
+  commercialRequest: vi.fn(),
+}));
+const request = vi.mocked(commercialRequest);
+afterEach(() => {
+  cleanup();
+  request.mockReset();
+});
+const props = {
+  token: "test",
+  lang: "en",
+  userId: "sales",
+  space: { space_id: "space" },
+  opportunity: { id: "deal" },
+  onExpired: vi.fn(),
+  onForbidden: vi.fn(),
+} as unknown as TeamPanelProps;
+const view: DecisionView = {
+  people: [
+    {
+      id: "p",
+      seats: ["technical"],
+      active: true,
+      alias: "Alex",
+      org: "HQ",
+      direct: true,
+    },
+  ],
+  matters: [
+    {
+      id: "a",
+      org: "HQ",
+      lot: "01",
+      topic: "Budget",
+      active: true,
+      present: [],
+      missing: [],
+      yes: [],
+      veto: false,
+      deciders: [],
+    },
+  ],
+  users: [],
+  links: [],
+  routes: {},
+  limited: false,
+  grants: [],
+  opinions: [],
+  tasks: [
+    {
+      id: "task",
+      person: "p",
+      state: "open",
+      matter: "a",
+      depends: [],
+      gate: "all",
+      customer_task: "Test pilot",
+      can_edit: true,
+      supported: true,
+      due: "2030-05-01T01:00:00Z",
+    },
+  ],
+  receipts: [],
+  trials: [],
+  priorities: [],
+  changes: [],
+  blockers: [],
+  handoffs: [],
+  fingerprint: "v1",
+};
+const room = {
+  revision: 4,
+  roles: ["sales"],
+  stage: "lead",
+  opportunity_revision: 3,
+  promise_revision: 2,
+  source_revision: "sig",
+  source_version: 1,
+  spans: [{ id: "quote", text: "Pilot approved. Budget pending." }],
+  paths: {},
+  blockers: ["sponsor", "decision"],
+  categories: ["pipeline"],
+  next_id: null,
+  patterns: [],
+  ledger: {},
+  decision: view,
+};
+const click = async (name: string) =>
+  fireEvent.click(await screen.findByRole("button", { name }));
+const change = (name: string, value: string) =>
+  fireEvent.change(screen.getByLabelText(name), { target: { value } });
+const save = () => click("Save decision record");
+const payload = () => JSON.parse(String(request.mock.calls[1][2]?.body));
+it("adds a second reviewer with two seats, tied to source and expected revisions", async () => {
+  request
+    .mockResolvedValueOnce(room)
+    .mockResolvedValueOnce({ ...room, revision: 5 });
+  render(<DealsPanel {...props} />);
+  await click("Add participant");
+  change("Project alias", "Alex");
+  change("Organisation", "HQ");
+  change("Rationale", "One participant, two seats");
+  await save();
+  expect(screen.getByRole("alert")).toHaveTextContent("Select the required");
+  expect(request).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole("checkbox", { name: "Technical lead" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "Legal" }));
+  await save();
+  expect(payload()).toMatchObject({
+    action: "decision",
+    expected_revision: 4,
+    source_revision: "sig",
+    opportunity_revision: 3,
+    span_id: "quote",
+    change: {
+      kind: "person",
+      alias: "Alex",
+      org: "HQ",
+      seats: ["technical", "legal"],
+    },
+  });
+});
+it("simulates without posting or fabricating another path", async () => {
+  request.mockResolvedValue(room);
+  render(<DealsPanel {...props} />);
+  fireEvent.change(
+    await screen.findByRole("combobox", { name: /Simulate removal/ }),
+    { target: { value: "p" } },
+  );
+  await waitFor(() =>
+    expect(request.mock.calls[1][0]).toContain("/dealroom?excluded=p"),
+  );
+  expect(request.mock.calls[1][2]).toBeUndefined();
+});
+it("rejects invented meeting excerpts and binds the corrected line to one task", async () => {
+  request
+    .mockResolvedValueOnce(room)
+    .mockResolvedValueOnce({ ...room, revision: 5 });
+  render(<DealsPanel {...props} />);
+  await click("Actions");
+  await click("Capture minutes");
+  fireEvent.click(screen.getByRole("checkbox", { name: /Test pilot/ }));
+  change("Receipt excerpt", "Made up");
+  change("Decision", "yes");
+  change("Rationale", "Review completed");
+  await save();
+  expect(screen.getByRole("alert")).toHaveTextContent("Quote the source");
+  change("Receipt excerpt", "Pilot approved");
+  await save();
+  expect(payload().change).toEqual({
+    kind: "minutes",
+    items: [
+      {
+        quote: "Pilot approved",
+        person: "p",
+        matter: "a",
+        item: "task",
+        opinion: "yes",
+      },
+    ],
+  });
+});
+it("highlights impacted descendants while keeping independent work unchanged", () => {
+  const item = view.tasks[0];
+  const info = preview(
+    [
+      item,
+      { ...item, id: "next", depends: ["task"], due: "2030-05-02T11:00:00Z" },
+      { ...item, id: "independent" },
+    ],
+    { task: "2030-05-03T11:00:00Z" },
+  );
+  expect(info.get("task")?.conflict).toBe(true);
+  expect(info.get("next")?.affected).toBe(true);
+  expect(info.get("independent")?.affected).toBe(false);
+});
+
+const oldGrant = {
+  id: "expired",
+  matter: "a",
+  right: "decide",
+  person: "p",
+  starts: "2030-01-01T00:00:00Z",
+  until: "2030-04-01T00:00:00Z",
+  active: false,
+  transferable: false,
+};
+const freshGrant = {
+  ...oldGrant,
+  id: "renew",
+  active: true,
+  until: "2030-06-01T00:00:00Z",
+};
+const reconnectView: DecisionView = {
+  ...view,
+  tasks: [
+    {
+      ...view.tasks[0],
+      authority: "expired",
+      state: "waiting",
+      supported: false,
+      can_reconnect: true,
+      assignee: "u",
+      role: "sales",
+    },
+  ],
+  users: [
+    { id: "u", roles: ["sales", "sa"], name: "Sales rep", self: true },
+    { id: "another", roles: ["sa"], name: "Someone else", self: false },
+  ],
+  grants: [
+    oldGrant,
+    { ...freshGrant, id: "wrong-right", right: "recommend" },
+    { ...freshGrant, id: "wrong-lot", matter: "b" },
+    { ...freshGrant, id: "too-short", until: view.tasks[0].due },
+    freshGrant,
+  ],
+  receipts: [
+    {
+      id: "old",
+      historical: true,
+      item: "task",
+      opinion: "yes",
+      quote: "Pilot approved",
+      withdrawn: false,
+      mine: true,
+      person: "p",
+    },
+  ],
+};
+
+it("offers only an equivalent in-scope mandate and keeps the owner's role unless a manager reassigns", async () => {
+  request
+    .mockResolvedValueOnce({ ...room, decision: reconnectView })
+    .mockResolvedValueOnce({ ...room, revision: 5 });
+  render(<DealsPanel {...props} />);
+  await click("Actions");
+  expect(screen.getByText(/Historical receipt/)).toBeVisible();
+  expect(
+    screen.queryByRole("button", { name: "Withdraw interpretation" }),
+  ).toBeNull();
+  await click("Renew task authority");
+  expect(
+    Array.from(
+      (screen.getByLabelText("Replacement authority") as HTMLSelectElement)
+        .options,
+    ).map((o) => o.value),
+  ).toEqual(["", "renew"]);
+  expect(
+    Array.from(
+      (screen.getByLabelText("Internal owner") as HTMLSelectElement).options,
+    ).map((o) => o.value),
+  ).toEqual(["", "u/sales"]);
+  change("Replacement authority", "renew");
+  change("Rationale", "Renew authority for this task");
+  await save();
+  expect(payload().change).toEqual({
+    kind: "reconnect",
+    item: "task",
+    authority: "renew",
+    assignee: "u",
+    role: "sales",
+  });
+});
+
+it("does not allow submission without a matching renewal or with no assignment", async () => {
+  request.mockResolvedValueOnce({
+    ...room,
+    decision: { ...reconnectView, grants: [oldGrant] },
+  });
+  render(<DealsPanel {...props} />);
+  await click("Actions");
+  await click("Renew task authority");
+  expect(screen.getByText(/No matching authority/)).toBeVisible();
+  expect(
+    screen.getByRole("button", { name: "Save decision record" }),
+  ).toBeDisabled();
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+it("resolves ordinary and ambiguous local deadlines without shifting daylight gaps", () => {
+  expect(localTimeChoices("2026-03-08T02:30", "America/New_York")).toEqual([]);
+  expect(localTimeChoices("2026-11-01T01:30", "America/New_York")).toEqual([
+    "2026-11-01T05:30:00.000Z",
+    "2026-11-01T06:30:00.000Z",
+  ]);
+  expect(localTimeChoices("2026-04-05T01:45", "Australia/Lord_Howe")).toEqual([
+    "2026-04-04T14:45:00.000Z",
+    "2026-04-04T15:15:00.000Z",
+  ]);
+  expect(localTimeChoices("2026-04-05T01:45", "Asia/Shanghai")).toEqual([
+    "2026-04-04T17:45:00.000Z",
+  ]);
+  expect(localTimeChoices("2026-02-30T00:00", "Asia/Shanghai")).toEqual([]);
+});
+
+it("asks for the exact Unicode position when minutes repeat the same phrase", async () => {
+  request
+    .mockResolvedValueOnce({
+      ...room,
+      spans: [{ id: "quote", text: "📑技术同意，费用同意。" }],
+    })
+    .mockResolvedValueOnce({ ...room, revision: 5 });
+  render(<DealsPanel {...props} />);
+  await click("Actions");
+  await click("Capture minutes");
+  fireEvent.click(screen.getByRole("checkbox", { name: /Test pilot/ }));
+  change("Decision", "yes");
+  change("Rationale", "Review both occurrences");
+  change("Receipt excerpt", "同意");
+  expect(
+    Array.from(
+      (screen.getByLabelText("Which occurrence?") as HTMLSelectElement).options,
+    ).map((o) => o.value),
+  ).toEqual(["", "3", "8"]);
+  change("Which occurrence?", "8");
+  await save();
+  expect(payload().change.items[0]).toMatchObject({ quote: "同意", offset: 8 });
+});
+
+it("submits unambiguous dates as the selected instant without changing independent work", async () => {
+  request
+    .mockResolvedValueOnce(room)
+    .mockResolvedValueOnce({ ...room, revision: 5 });
+  render(<DealsPanel {...props} />);
+  await click("Actions");
+  await click("Reschedule tasks");
+  fireEvent.click(screen.getByRole("checkbox", { name: /Test pilot/ }));
+  change("New date", "2030-06-02T09:00");
+  change("Rationale", "Reschedule pilot");
+  await save();
+  expect(payload().change.items).toEqual([
+    { item: "task", due: new Date("2030-06-02T09:00").toISOString() },
+  ]);
+});
+
+it("jumps to the actual task and keeps checks beyond the first three accessible", async () => {
+  const action = { reason: "action", item: "task" };
+  request.mockResolvedValueOnce({
+    ...room,
+    decision: {
+      ...view,
+      priorities: [action],
+      blockers: [action, { reason: "quorum", item: "a" }],
+    },
+  });
+  render(<DealsPanel {...props} />);
+  await click("Check actions Test pilot");
+  expect(document.activeElement?.getAttribute("data-review-item")).toBe("task");
+  fireEvent.click(screen.getByText(/More checks/));
+  await click("Verify panel & quorum HQ / 01 / Budget");
+  expect(document.activeElement?.getAttribute("data-review-item")).toBe("a");
+  expect(request).toHaveBeenCalledTimes(1);
+});
+it("compares loss of independent routes while excluding the removed participant", async () => {
+  request.mockResolvedValueOnce({
+    ...room,
+    decision: {
+      ...view,
+      people: [...view.people, { ...view.people[0], id: "q", alias: "Sam" }],
+      routes: { q: { independent: 2, paths: [], shared: [] } },
+      simulation: {
+        excluded: "p",
+        routes: { q: { independent: 1, paths: [["q"]], shared: [] } },
+        limited: false,
+      },
+    },
+  });
+  render(<DealsPanel {...props} />);
+  expect(
+    await screen.findByText(/Other participants losing independent routes · 1/),
+  ).toBeVisible();
+  expect(screen.getByText(/Sam .* 2 → 1/)).toBeVisible();
+  expect(
+    screen.getByText("Direct contact, no introduction needed"),
+  ).toBeVisible();
+  expect(request).toHaveBeenCalledTimes(1);
+});

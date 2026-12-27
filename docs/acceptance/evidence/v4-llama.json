@@ -1,0 +1,157 @@
+{
+  "synthetic": true,
+  "manifest": "b90a7017dc67ff2774a9c4614e0a4e3485e4aaa0b9e532cf7dedd4745302adc7",
+  "startup_ms": 14254,
+  "configuration": {
+    "runtime": "llama.cpp",
+    "name": "antifomo-local",
+    "digest": "889ea3b9143cdc32146c7d530ce5f3d452ec18069086f6f4167ce9ae72a9691f",
+    "binary": "b9bdd68928c150482049100d20bd446ccee5569ff3db386135855e0cb8fea66a",
+    "key": "f37572f20408d4f6225db35b0386d309ddc1d17d27f6d0a7b3e07ff64039502a",
+    "params": {
+      "context": 4096,
+      "output": 384,
+      "temperature": 0,
+      "tools": [],
+      "schema": "clause-topics/1",
+      "prompt": "499e0f2537556a723bbf6f8116e6f04ac919ff644207c287f3ae11394a8f6c73",
+      "topics": "6bbe2cfcda9cc6a6b0e27d536f0294f63dc66e612b6da06730cb7487b71b336b",
+      "tokenizer": "utf8-upper-bound/1"
+    }
+  },
+  "identity": {
+    "identity": "b701c1ebfd7c51eb7e86c07f86d392a7675dd9f53270f1323b765a585cd9d776",
+    "version": "binary-b9bdd68928c1",
+    "at": "2026-12-27T10:00:25.011746+00:00",
+    "required_mib": 2311,
+    "available_mib": 5827,
+    "format": "structured",
+    "tools": []
+  },
+  "llama": {
+    "samples": 8,
+    "unavailable": 0,
+    "elapsed_ms": 28821,
+    "missed": 2,
+    "false_positive": 1,
+    "hard_missed": 1,
+    "rows": [
+      {
+        "case": "S01",
+        "stage": "sales",
+        "actual": [
+          "payment"
+        ],
+        "expected": [
+          "payment"
+        ],
+        "error": "",
+        "missed": [],
+        "extra": [],
+        "critical": []
+      },
+      {
+        "case": "S02",
+        "stage": "sales",
+        "actual": [
+          "acceptance"
+        ],
+        "expected": [],
+        "error": "",
+        "missed": [],
+        "extra": [
+          "acceptance"
+        ],
+        "critical": []
+      },
+      {
+        "case": "P01",
+        "stage": "presales",
+        "actual": [
+          "scope"
+        ],
+        "expected": [
+          "scope"
+        ],
+        "error": "",
+        "missed": [],
+        "extra": [],
+        "critical": []
+      },
+      {
+        "case": "P02",
+        "stage": "presales",
+        "actual": [
+          "schedule"
+        ],
+        "expected": [
+          "schedule"
+        ],
+        "error": "",
+        "missed": [],
+        "extra": [],
+        "critical": []
+      },
+      {
+        "case": "D01",
+        "stage": "delivery",
+        "actual": [
+          "payment"
+        ],
+        "expected": [
+          "acceptance",
+          "payment"
+        ],
+        "error": "",
+        "missed": [
+          "acceptance"
+        ],
+        "extra": [],
+        "critical": [
+          "acceptance"
+        ]
+      },
+      {
+        "case": "D02",
+        "stage": "delivery",
+        "actual": [
+          "liability"
+        ],
+        "expected": [
+          "liability",
+          "schedule"
+        ],
+        "error": "",
+        "missed": [
+          "schedule"
+        ],
+        "extra": [],
+        "critical": []
+      },
+      {
+        "case": "H01",
+        "stage": "service",
+        "actual": [
+          "service"
+        ],
+        "expected": [
+          "service"
+        ],
+        "error": "",
+        "missed": [],
+        "extra": [],
+        "critical": []
+      },
+      {
+        "case": "H02",
+        "stage": "service",
+        "actual": [],
+        "expected": [],
+        "error": "",
+        "missed": [],
+        "extra": [],
+        "critical": []
+      }
+    ]
+  }
+}

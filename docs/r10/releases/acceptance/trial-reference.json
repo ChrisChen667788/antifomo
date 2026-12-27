@@ -1,0 +1,177 @@
+{
+  "window_id": "isolated-week-01",
+  "start": "2026-11-16T00:00:00+08:00",
+  "end": "2026-11-23T00:00:00+08:00",
+  "sample_kind": "synthetic_role_labels",
+  "tracks": [
+    "企业知识管理",
+    "工业数字化"
+  ],
+  "sources": [
+    "地方采购",
+    "高校采购",
+    "行业门户"
+  ],
+  "notices": [
+    {
+      "track": "企业知识管理",
+      "source": "地方采购",
+      "url": "https://tender.example/trial/1",
+      "lot": "01",
+      "published_at": "2026-11-16T08:00:00+08:00",
+      "reviews": [
+        {
+          "role": "sales",
+          "reviewer": "fixture-sales",
+          "label": "actionable"
+        },
+        {
+          "role": "presales",
+          "reviewer": "fixture-presales",
+          "label": "actionable"
+        }
+      ],
+      "ineligible": false
+    },
+    {
+      "track": "企业知识管理",
+      "source": "高校采购",
+      "url": "https://tender.example/trial/2",
+      "lot": "01",
+      "published_at": "2026-11-16T08:00:00+08:00",
+      "reviews": [
+        {
+          "role": "sales",
+          "reviewer": "fixture-sales",
+          "label": "unrelated"
+        },
+        {
+          "role": "presales",
+          "reviewer": "fixture-presales",
+          "label": "unrelated"
+        }
+      ],
+      "ineligible": false
+    },
+    {
+      "track": "企业知识管理",
+      "source": "行业门户",
+      "url": "https://tender.example/trial/3",
+      "lot": "01",
+      "published_at": "2026-11-16T08:00:00+08:00",
+      "reviews": [
+        {
+          "role": "sales",
+          "reviewer": "fixture-sales",
+          "label": "related"
+        },
+        {
+          "role": "presales",
+          "reviewer": "fixture-presales",
+          "label": "related"
+        }
+      ],
+      "ineligible": true
+    },
+    {
+      "track": "企业知识管理",
+      "source": "地方采购",
+      "url": "https://tender.example/trial/4",
+      "lot": "01",
+      "published_at": "2026-11-16T08:00:00+08:00",
+      "reviews": [
+        {
+          "role": "sales",
+          "reviewer": "fixture-sales",
+          "label": "actionable"
+        },
+        {
+          "role": "presales",
+          "reviewer": "fixture-presales",
+          "label": "actionable"
+        }
+      ],
+      "ineligible": false
+    },
+    {
+      "track": "工业数字化",
+      "source": "地方采购",
+      "url": "https://tender.example/trial/5",
+      "lot": "01",
+      "published_at": "2026-11-16T08:00:00+08:00",
+      "reviews": [
+        {
+          "role": "sales",
+          "reviewer": "fixture-sales",
+          "label": "actionable"
+        },
+        {
+          "role": "presales",
+          "reviewer": "fixture-presales",
+          "label": "actionable"
+        }
+      ],
+      "ineligible": false
+    },
+    {
+      "track": "工业数字化",
+      "source": "行业门户",
+      "url": "https://tender.example/trial/6",
+      "lot": "01",
+      "published_at": "2026-11-16T08:00:00+08:00",
+      "reviews": [
+        {
+          "role": "sales",
+          "reviewer": "fixture-sales",
+          "label": "related"
+        },
+        {
+          "role": "presales",
+          "reviewer": "fixture-presales",
+          "label": "related"
+        }
+      ],
+      "ineligible": true
+    },
+    {
+      "track": "工业数字化",
+      "source": "高校采购",
+      "url": "https://tender.example/trial/7",
+      "lot": "01",
+      "published_at": "2026-11-16T08:00:00+08:00",
+      "reviews": [
+        {
+          "role": "sales",
+          "reviewer": "fixture-sales",
+          "label": "actionable"
+        },
+        {
+          "role": "presales",
+          "reviewer": "fixture-presales",
+          "label": "actionable"
+        }
+      ],
+      "ineligible": false
+    },
+    {
+      "track": "工业数字化",
+      "source": "行业门户",
+      "url": "https://tender.example/trial/8",
+      "lot": "01",
+      "published_at": "2026-11-16T08:00:00+08:00",
+      "reviews": [
+        {
+          "role": "sales",
+          "reviewer": "fixture-sales",
+          "label": "actionable"
+        },
+        {
+          "role": "presales",
+          "reviewer": "fixture-presales",
+          "label": "related"
+        }
+      ],
+      "ineligible": false
+    }
+  ]
+}

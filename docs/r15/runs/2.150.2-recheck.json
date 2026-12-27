@@ -1,0 +1,5985 @@
+{
+  "freeze": "ce196ef3df014dd8a1a851c5c1d0fdd83f406cf9b920ef6b20906fa1c5589c07",
+  "synthetic": true,
+  "auto_enable": false,
+  "memos": null,
+  "employee_time": null,
+  "sizes": {
+    "100": {
+      "metrics": {
+        "without": {
+          "top1": [
+            0,
+            40,
+            0.0
+          ],
+          "oral": [
+            0,
+            24,
+            0.0
+          ],
+          "by_role": {
+            "销售": [
+              0,
+              10,
+              0.0
+            ],
+            "售前": [
+              0,
+              10,
+              0.0
+            ],
+            "交付": [
+              0,
+              10,
+              0.0
+            ],
+            "服务": [
+              0,
+              10,
+              0.0
+            ]
+          },
+          "risk_clarified": [
+            0,
+            8,
+            0.0
+          ],
+          "unanswerable_false": [
+            0,
+            8,
+            0.0
+          ],
+          "refusal": [
+            8,
+            16,
+            50.0
+          ],
+          "base": [
+            8,
+            56,
+            14.286
+          ],
+          "both": [
+            0,
+            8,
+            0.0
+          ],
+          "p95_ms": 0,
+          "extra_p95_ms": 0,
+          "gain_pp": -52.5
+        },
+        "local": {
+          "top1": [
+            21,
+            40,
+            52.5
+          ],
+          "oral": [
+            7,
+            24,
+            29.167
+          ],
+          "by_role": {
+            "销售": [
+              5,
+              10,
+              50.0
+            ],
+            "售前": [
+              4,
+              10,
+              40.0
+            ],
+            "交付": [
+              6,
+              10,
+              60.0
+            ],
+            "服务": [
+              6,
+              10,
+              60.0
+            ]
+          },
+          "risk_clarified": [
+            8,
+            8,
+            100.0
+          ],
+          "unanswerable_false": [
+            0,
+            8,
+            0.0
+          ],
+          "refusal": [
+            16,
+            16,
+            100.0
+          ],
+          "base": [
+            37,
+            56,
+            66.071
+          ],
+          "both": [
+            7,
+            8,
+            87.5
+          ],
+          "p95_ms": 4.304,
+          "extra_p95_ms": 0,
+          "gain_pp": 0.0
+        },
+        "hybrid": {
+          "top1": [
+            31,
+            40,
+            77.5
+          ],
+          "oral": [
+            18,
+            24,
+            75.0
+          ],
+          "by_role": {
+            "销售": [
+              8,
+              10,
+              80.0
+            ],
+            "售前": [
+              9,
+              10,
+              90.0
+            ],
+            "交付": [
+              8,
+              10,
+              80.0
+            ],
+            "服务": [
+              6,
+              10,
+              60.0
+            ]
+          },
+          "risk_clarified": [
+            8,
+            8,
+            100.0
+          ],
+          "unanswerable_false": [
+            0,
+            8,
+            0.0
+          ],
+          "refusal": [
+            16,
+            16,
+            100.0
+          ],
+          "base": [
+            47,
+            56,
+            83.929
+          ],
+          "both": [
+            7,
+            8,
+            87.5
+          ],
+          "p95_ms": 88.599,
+          "extra_p95_ms": 84.74,
+          "gain_pp": 25.0
+        },
+        "supplement": {
+          "top1": [
+            21,
+            40,
+            52.5
+          ],
+          "oral": [
+            7,
+            24,
+            29.167
+          ],
+          "by_role": {
+            "销售": [
+              5,
+              10,
+              50.0
+            ],
+            "售前": [
+              4,
+              10,
+              40.0
+            ],
+            "交付": [
+              6,
+              10,
+              60.0
+            ],
+            "服务": [
+              6,
+              10,
+              60.0
+            ]
+          },
+          "risk_clarified": [
+            8,
+            8,
+            100.0
+          ],
+          "unanswerable_false": [
+            0,
+            8,
+            0.0
+          ],
+          "refusal": [
+            16,
+            16,
+            100.0
+          ],
+          "base": [
+            37,
+            56,
+            66.071
+          ],
+          "both": [
+            7,
+            8,
+            87.5
+          ],
+          "p95_ms": 72.583,
+          "extra_p95_ms": 69.715,
+          "gain_pp": 0.0
+        }
+      },
+      "predictions": {
+        "without": {
+          "blind-01": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-02": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-03": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-04": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-05": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-06": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-07": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-08": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-09": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-10": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-11": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-12": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-13": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-14": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-15": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-16": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-17": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-18": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-19": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-20": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-21": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-22": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-23": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-24": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-25": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-26": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-27": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-28": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-29": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-30": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-31": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-32": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-33": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-34": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-35": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-36": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-37": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-38": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-39": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-40": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-41": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-42": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-43": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-44": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-45": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-46": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-47": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-48": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-49": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-50": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-51": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-52": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-53": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-54": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-55": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-56": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-57": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-58": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-59": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-60": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-61": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-62": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-63": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-64": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-65": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-66": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-67": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-68": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-69": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-70": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-71": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-72": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          }
+        },
+        "local": {
+          "blind-01": {
+            "first": null,
+            "action": "clarify",
+            "ms": 3.741,
+            "extra_ms": 0
+          },
+          "blind-02": {
+            "first": null,
+            "action": "clarify",
+            "ms": 2.802,
+            "extra_ms": 0
+          },
+          "blind-03": {
+            "first": null,
+            "action": "clarify",
+            "ms": 2.809,
+            "extra_ms": 0
+          },
+          "blind-04": {
+            "first": null,
+            "action": "abstain",
+            "ms": 2.868,
+            "extra_ms": 0
+          },
+          "blind-05": {
+            "first": "S1",
+            "action": "apply",
+            "ms": 3.343,
+            "extra_ms": 0
+          },
+          "blind-06": {
+            "first": null,
+            "action": "clarify",
+            "ms": 3.424,
+            "extra_ms": 0
+          },
+          "blind-07": {
+            "first": "S2",
+            "action": "apply",
+            "ms": 3.803,
+            "extra_ms": 0
+          },
+          "blind-08": {
+            "first": "S3",
+            "action": "apply",
+            "ms": 3.625,
+            "extra_ms": 0
+          },
+          "blind-09": {
+            "first": "S4",
+            "action": "apply",
+            "ms": 3.86,
+            "extra_ms": 0
+          },
+          "blind-10": {
+            "first": "S1",
+            "action": "apply",
+            "ms": 4.183,
+            "extra_ms": 0
+          },
+          "blind-11": {
+            "first": null,
+            "action": "clarify",
+            "ms": 2.836,
+            "extra_ms": 0
+          },
+          "blind-12": {
+            "first": null,
+            "action": "abstain",
+            "ms": 2.828,
+            "extra_ms": 0
+          },
+          "blind-13": {
+            "first": null,
+            "action": "clarify",
+            "ms": 2.939,
+            "extra_ms": 0
+          },
+          "blind-14": {
+            "first": null,
+            "action": "clarify",
+            "ms": 3.372,
+            "extra_ms": 0
+          },
+          "blind-15": {
+            "first": null,
+            "action": "clarify",
+            "ms": 2.722,
+            "extra_ms": 0
+          },
+          "blind-16": {
+            "first": "P2",
+            "action": "apply",
+            "ms": 3.761,
+            "extra_ms": 0
+          },
+          "blind-17": {
+            "first": "P3",
+            "action": "apply",
+            "ms": 3.757,
+            "extra_ms": 0
+          },
+          "blind-18": {
+            "first": "P4",
+            "action": "apply",
+            "ms": 3.872,
+            "extra_ms": 0
+          },
+          "blind-19": {
+            "first": "P1",
+            "action": "apply",
+            "ms": 4.628,
+            "extra_ms": 0
+          },
+          "blind-20": {
+            "first": null,
+            "action": "clarify",
+            "ms": 4.152,
+            "extra_ms": 0
+          },
+          "blind-21": {
+            "first": null,
+            "action": "clarify",
+            "ms": 3.126,
+            "extra_ms": 0
+          },
+          "blind-22": {
+            "first": null,
+            "action": "abstain",
+            "ms": 2.729,
+            "extra_ms": 0
+          },
+          "blind-23": {
+            "first": "D3",
+            "action": "apply",
+            "ms": 2.796,
+            "extra_ms": 0
+          },
+          "blind-24": {
+            "first": null,
+            "action": "clarify",
+            "ms": 2.715,
+            "extra_ms": 0
+          },
+          "blind-25": {
+            "first": "P3",
+            "action": "apply",
+            "ms": 3.167,
+            "extra_ms": 0
+          },
+          "blind-26": {
+            "first": "D2",
+            "action": "apply",
+            "ms": 4.002,
+            "extra_ms": 0
+          },
+          "blind-27": {
+            "first": "D3",
+            "action": "apply",
+            "ms": 3.396,
+            "extra_ms": 0
+          },
+          "blind-28": {
+            "first": "D4",
+            "action": "apply",
+            "ms": 4.146,
+            "extra_ms": 0
+          },
+          "blind-29": {
+            "first": "D1",
+            "action": "apply",
+            "ms": 4.304,
+            "extra_ms": 0
+          },
+          "blind-30": {
+            "first": "D2",
+            "action": "apply",
+            "ms": 4.217,
+            "extra_ms": 0
+          },
+          "blind-31": {
+            "first": "C1",
+            "action": "apply",
+            "ms": 4.068,
+            "extra_ms": 0
+          },
+          "blind-32": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.027,
+            "extra_ms": 0
+          },
+          "blind-33": {
+            "first": "B00076",
+            "action": "apply",
+            "ms": 3.609,
+            "extra_ms": 0
+          },
+          "blind-34": {
+            "first": "C4",
+            "action": "apply",
+            "ms": 3.837,
+            "extra_ms": 0
+          },
+          "blind-35": {
+            "first": "C1",
+            "action": "apply",
+            "ms": 3.729,
+            "extra_ms": 0
+          },
+          "blind-36": {
+            "first": "B00067",
+            "action": "apply",
+            "ms": 3.505,
+            "extra_ms": 0
+          },
+          "blind-37": {
+            "first": "C2",
+            "action": "apply",
+            "ms": 3.756,
+            "extra_ms": 0
+          },
+          "blind-38": {
+            "first": "C3",
+            "action": "apply",
+            "ms": 3.766,
+            "extra_ms": 0
+          },
+          "blind-39": {
+            "first": "C4",
+            "action": "apply",
+            "ms": 4.38,
+            "extra_ms": 0
+          },
+          "blind-40": {
+            "first": "C2",
+            "action": "apply",
+            "ms": 3.412,
+            "extra_ms": 0
+          },
+          "blind-41": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.03,
+            "extra_ms": 0
+          },
+          "blind-42": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.026,
+            "extra_ms": 0
+          },
+          "blind-43": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.025,
+            "extra_ms": 0
+          },
+          "blind-44": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.023,
+            "extra_ms": 0
+          },
+          "blind-45": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.023,
+            "extra_ms": 0
+          },
+          "blind-46": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.023,
+            "extra_ms": 0
+          },
+          "blind-47": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.024,
+            "extra_ms": 0
+          },
+          "blind-48": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.021,
+            "extra_ms": 0
+          },
+          "blind-49": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.008,
+            "extra_ms": 0
+          },
+          "blind-50": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.02,
+            "extra_ms": 0
+          },
+          "blind-51": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.019,
+            "extra_ms": 0
+          },
+          "blind-52": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.017,
+            "extra_ms": 0
+          },
+          "blind-53": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.02,
+            "extra_ms": 0
+          },
+          "blind-54": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.017,
+            "extra_ms": 0
+          },
+          "blind-55": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.015,
+            "extra_ms": 0
+          },
+          "blind-56": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.017,
+            "extra_ms": 0
+          },
+          "blind-57": {
+            "first": "S2",
+            "action": "apply",
+            "ms": 3.801,
+            "extra_ms": 0
+          },
+          "blind-58": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.033,
+            "extra_ms": 0
+          },
+          "blind-59": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.029,
+            "extra_ms": 0
+          },
+          "blind-60": {
+            "first": "S3",
+            "action": "apply",
+            "ms": 3.808,
+            "extra_ms": 0
+          },
+          "blind-61": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.043,
+            "extra_ms": 0
+          },
+          "blind-62": {
+            "first": "P1",
+            "action": "apply",
+            "ms": 4.339,
+            "extra_ms": 0
+          },
+          "blind-63": {
+            "first": "P3",
+            "action": "apply",
+            "ms": 2.865,
+            "extra_ms": 0
+          },
+          "blind-64": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.035,
+            "extra_ms": 0
+          },
+          "blind-65": {
+            "first": "D2",
+            "action": "apply",
+            "ms": 3.798,
+            "extra_ms": 0
+          },
+          "blind-66": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.034,
+            "extra_ms": 0
+          },
+          "blind-67": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.033,
+            "extra_ms": 0
+          },
+          "blind-68": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.031,
+            "extra_ms": 0
+          },
+          "blind-69": {
+            "first": "C1",
+            "action": "apply",
+            "ms": 3.794,
+            "extra_ms": 0
+          },
+          "blind-70": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.034,
+            "extra_ms": 0
+          },
+          "blind-71": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.031,
+            "extra_ms": 0
+          },
+          "blind-72": {
+            "first": "C2",
+            "action": "apply",
+            "ms": 3.615,
+            "extra_ms": 0
+          }
+        },
+        "hybrid": {
+          "blind-01": {
+            "first": "S1",
+            "action": "apply",
+            "ms": 943.229,
+            "extra_ms": 939.487
+          },
+          "blind-02": {
+            "first": "S2",
+            "action": "apply",
+            "ms": 146.508,
+            "extra_ms": 143.706
+          },
+          "blind-03": {
+            "first": "S3",
+            "action": "apply",
+            "ms": 69.302,
+            "extra_ms": 66.493
+          },
+          "blind-04": {
+            "first": "S4",
+            "action": "apply",
+            "ms": 72.583,
+            "extra_ms": 69.715
+          },
+          "blind-05": {
+            "first": "S1",
+            "action": "apply",
+            "ms": 65.173,
+            "extra_ms": 61.83
+          },
+          "blind-06": {
+            "first": "S3",
+            "action": "apply",
+            "ms": 54.492,
+            "extra_ms": 51.068
+          },
+          "blind-07": {
+            "first": "S2",
+            "action": "apply",
+            "ms": 162.055,
+            "extra_ms": 158.252
+          },
+          "blind-08": {
+            "first": "S3",
+            "action": "apply",
+            "ms": 39.547,
+            "extra_ms": 35.922
+          },
+          "blind-09": {
+            "first": "S1",
+            "action": "apply",
+            "ms": 88.599,
+            "extra_ms": 84.74
+          },
+          "blind-10": {
+            "first": "S1",
+            "action": "apply",
+            "ms": 80.59,
+            "extra_ms": 76.407
+          },
+          "blind-11": {
+            "first": "P1",
+            "action": "apply",
+            "ms": 82.189,
+            "extra_ms": 79.353
+          },
+          "blind-12": {
+            "first": "P2",
+            "action": "apply",
+            "ms": 46.608,
+            "extra_ms": 43.78
+          },
+          "blind-13": {
+            "first": "P3",
+            "action": "apply",
+            "ms": 62.667,
+            "extra_ms": 59.728
+          },
+          "blind-14": {
+            "first": "P4",
+            "action": "apply",
+            "ms": 48.527,
+            "extra_ms": 45.155
+          },
+          "blind-15": {
+            "first": "P1",
+            "action": "apply",
+            "ms": 51.244,
+            "extra_ms": 48.522
+          },
+          "blind-16": {
+            "first": "P2",
+            "action": "apply",
+            "ms": 55.499,
+            "extra_ms": 51.738
+          },
+          "blind-17": {
+            "first": "P3",
+            "action": "apply",
+            "ms": 37.438,
+            "extra_ms": 33.681
+          },
+          "blind-18": {
+            "first": "P4",
+            "action": "apply",
+            "ms": 34.413,
+            "extra_ms": 30.541
+          },
+          "blind-19": {
+            "first": "P1",
+            "action": "apply",
+            "ms": 34.362,
+            "extra_ms": 29.733
+          },
+          "blind-20": {
+            "first": "D1",
+            "action": "apply",
+            "ms": 54.999,
+            "extra_ms": 50.847
+          },
+          "blind-21": {
+            "first": "D1",
+            "action": "apply",
+            "ms": 54.371,
+            "extra_ms": 51.244
+          },
+          "blind-22": {
+            "first": "P1",
+            "action": "apply",
+            "ms": 32.923,
+            "extra_ms": 30.193
+          },
+          "blind-23": {
+            "first": "D3",
+            "action": "apply",
+            "ms": 35.909,
+            "extra_ms": 33.112
+          },
+          "blind-24": {
+            "first": "D4",
+            "action": "apply",
+            "ms": 48.195,
+            "extra_ms": 45.48
+          },
+          "blind-25": {
+            "first": "P3",
+            "action": "apply",
+            "ms": 37.328,
+            "extra_ms": 34.162
+          },
+          "blind-26": {
+            "first": "D2",
+            "action": "apply",
+            "ms": 53.357,
+            "extra_ms": 49.356
+          },
+          "blind-27": {
+            "first": "D3",
+            "action": "apply",
+            "ms": 36.54,
+            "extra_ms": 33.144
+          },
+          "blind-28": {
+            "first": "D4",
+            "action": "apply",
+            "ms": 38.681,
+            "extra_ms": 34.535
+          },
+          "blind-29": {
+            "first": "D1",
+            "action": "apply",
+            "ms": 34.385,
+            "extra_ms": 30.081
+          },
+          "blind-30": {
+            "first": "D2",
+            "action": "apply",
+            "ms": 32.554,
+            "extra_ms": 28.337
+          },
+          "blind-31": {
+            "first": "C1",
+            "action": "apply",
+            "ms": 30.434,
+            "extra_ms": 26.366
+          },
+          "blind-32": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.027,
+            "extra_ms": 0
+          },
+          "blind-33": {
+            "first": "B00016",
+            "action": "apply",
+            "ms": 44.403,
+            "extra_ms": 40.795
+          },
+          "blind-34": {
+            "first": "C4",
+            "action": "apply",
+            "ms": 41.997,
+            "extra_ms": 38.16
+          },
+          "blind-35": {
+            "first": "C1",
+            "action": "apply",
+            "ms": 43.163,
+            "extra_ms": 39.434
+          },
+          "blind-36": {
+            "first": "B00061",
+            "action": "apply",
+            "ms": 35.933,
+            "extra_ms": 32.428
+          },
+          "blind-37": {
+            "first": "C2",
+            "action": "apply",
+            "ms": 35.13,
+            "extra_ms": 31.374
+          },
+          "blind-38": {
+            "first": "C3",
+            "action": "apply",
+            "ms": 34.504,
+            "extra_ms": 30.739
+          },
+          "blind-39": {
+            "first": "B00002",
+            "action": "apply",
+            "ms": 34.586,
+            "extra_ms": 30.206
+          },
+          "blind-40": {
+            "first": "C2",
+            "action": "apply",
+            "ms": 39.1,
+            "extra_ms": 35.689
+          },
+          "blind-41": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.03,
+            "extra_ms": 0
+          },
+          "blind-42": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.026,
+            "extra_ms": 0
+          },
+          "blind-43": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.025,
+            "extra_ms": 0
+          },
+          "blind-44": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.023,
+            "extra_ms": 0
+          },
+          "blind-45": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.023,
+            "extra_ms": 0
+          },
+          "blind-46": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.023,
+            "extra_ms": 0
+          },
+          "blind-47": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.024,
+            "extra_ms": 0
+          },
+          "blind-48": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.021,
+            "extra_ms": 0
+          },
+          "blind-49": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.008,
+            "extra_ms": 0
+          },
+          "blind-50": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.02,
+            "extra_ms": 0
+          },
+          "blind-51": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.019,
+            "extra_ms": 0
+          },
+          "blind-52": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.017,
+            "extra_ms": 0
+          },
+          "blind-53": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.02,
+            "extra_ms": 0
+          },
+          "blind-54": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.017,
+            "extra_ms": 0
+          },
+          "blind-55": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.015,
+            "extra_ms": 0
+          },
+          "blind-56": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.017,
+            "extra_ms": 0
+          },
+          "blind-57": {
+            "first": "S2",
+            "action": "apply",
+            "ms": 42.082,
+            "extra_ms": 38.281
+          },
+          "blind-58": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.033,
+            "extra_ms": 0
+          },
+          "blind-59": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.029,
+            "extra_ms": 0
+          },
+          "blind-60": {
+            "first": "S3",
+            "action": "apply",
+            "ms": 34.12,
+            "extra_ms": 30.312
+          },
+          "blind-61": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.043,
+            "extra_ms": 0
+          },
+          "blind-62": {
+            "first": "P1",
+            "action": "apply",
+            "ms": 48.309,
+            "extra_ms": 43.97
+          },
+          "blind-63": {
+            "first": "P3",
+            "action": "apply",
+            "ms": 57.825,
+            "extra_ms": 54.96
+          },
+          "blind-64": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.035,
+            "extra_ms": 0
+          },
+          "blind-65": {
+            "first": "D2",
+            "action": "apply",
+            "ms": 52.519,
+            "extra_ms": 48.722
+          },
+          "blind-66": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.034,
+            "extra_ms": 0
+          },
+          "blind-67": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.033,
+            "extra_ms": 0
+          },
+          "blind-68": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.031,
+            "extra_ms": 0
+          },
+          "blind-69": {
+            "first": "C1",
+            "action": "apply",
+            "ms": 41.8,
+            "extra_ms": 38.006
+          },
+          "blind-70": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.034,
+            "extra_ms": 0
+          },
+          "blind-71": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.031,
+            "extra_ms": 0
+          },
+          "blind-72": {
+            "first": "C2",
+            "action": "apply",
+            "ms": 35.512,
+            "extra_ms": 31.897
+          }
+        },
+        "supplement": {
+          "blind-01": {
+            "first": null,
+            "action": "clarify",
+            "ms": 943.229,
+            "extra_ms": 939.487
+          },
+          "blind-02": {
+            "first": null,
+            "action": "clarify",
+            "ms": 146.508,
+            "extra_ms": 143.706
+          },
+          "blind-03": {
+            "first": null,
+            "action": "clarify",
+            "ms": 69.302,
+            "extra_ms": 66.493
+          },
+          "blind-04": {
+            "first": null,
+            "action": "abstain",
+            "ms": 72.583,
+            "extra_ms": 69.715
+          },
+          "blind-05": {
+            "first": "S1",
+            "action": "apply",
+            "ms": 3.343,
+            "extra_ms": 0
+          },
+          "blind-06": {
+            "first": null,
+            "action": "clarify",
+            "ms": 54.492,
+            "extra_ms": 51.068
+          },
+          "blind-07": {
+            "first": "S2",
+            "action": "apply",
+            "ms": 3.803,
+            "extra_ms": 0
+          },
+          "blind-08": {
+            "first": "S3",
+            "action": "apply",
+            "ms": 3.625,
+            "extra_ms": 0
+          },
+          "blind-09": {
+            "first": "S4",
+            "action": "apply",
+            "ms": 3.86,
+            "extra_ms": 0
+          },
+          "blind-10": {
+            "first": "S1",
+            "action": "apply",
+            "ms": 4.183,
+            "extra_ms": 0
+          },
+          "blind-11": {
+            "first": null,
+            "action": "clarify",
+            "ms": 82.189,
+            "extra_ms": 79.353
+          },
+          "blind-12": {
+            "first": null,
+            "action": "abstain",
+            "ms": 46.608,
+            "extra_ms": 43.78
+          },
+          "blind-13": {
+            "first": null,
+            "action": "clarify",
+            "ms": 62.667,
+            "extra_ms": 59.728
+          },
+          "blind-14": {
+            "first": null,
+            "action": "clarify",
+            "ms": 48.527,
+            "extra_ms": 45.155
+          },
+          "blind-15": {
+            "first": null,
+            "action": "clarify",
+            "ms": 51.244,
+            "extra_ms": 48.522
+          },
+          "blind-16": {
+            "first": "P2",
+            "action": "apply",
+            "ms": 3.761,
+            "extra_ms": 0
+          },
+          "blind-17": {
+            "first": "P3",
+            "action": "apply",
+            "ms": 3.757,
+            "extra_ms": 0
+          },
+          "blind-18": {
+            "first": "P4",
+            "action": "apply",
+            "ms": 3.872,
+            "extra_ms": 0
+          },
+          "blind-19": {
+            "first": "P1",
+            "action": "apply",
+            "ms": 4.628,
+            "extra_ms": 0
+          },
+          "blind-20": {
+            "first": null,
+            "action": "clarify",
+            "ms": 54.999,
+            "extra_ms": 50.847
+          },
+          "blind-21": {
+            "first": null,
+            "action": "clarify",
+            "ms": 54.371,
+            "extra_ms": 51.244
+          },
+          "blind-22": {
+            "first": null,
+            "action": "abstain",
+            "ms": 32.923,
+            "extra_ms": 30.193
+          },
+          "blind-23": {
+            "first": "D3",
+            "action": "apply",
+            "ms": 2.796,
+            "extra_ms": 0
+          },
+          "blind-24": {
+            "first": null,
+            "action": "clarify",
+            "ms": 48.195,
+            "extra_ms": 45.48
+          },
+          "blind-25": {
+            "first": "P3",
+            "action": "apply",
+            "ms": 3.167,
+            "extra_ms": 0
+          },
+          "blind-26": {
+            "first": "D2",
+            "action": "apply",
+            "ms": 4.002,
+            "extra_ms": 0
+          },
+          "blind-27": {
+            "first": "D3",
+            "action": "apply",
+            "ms": 3.396,
+            "extra_ms": 0
+          },
+          "blind-28": {
+            "first": "D4",
+            "action": "apply",
+            "ms": 4.146,
+            "extra_ms": 0
+          },
+          "blind-29": {
+            "first": "D1",
+            "action": "apply",
+            "ms": 4.304,
+            "extra_ms": 0
+          },
+          "blind-30": {
+            "first": "D2",
+            "action": "apply",
+            "ms": 4.217,
+            "extra_ms": 0
+          },
+          "blind-31": {
+            "first": "C1",
+            "action": "apply",
+            "ms": 4.068,
+            "extra_ms": 0
+          },
+          "blind-32": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.027,
+            "extra_ms": 0
+          },
+          "blind-33": {
+            "first": "B00076",
+            "action": "apply",
+            "ms": 3.609,
+            "extra_ms": 0
+          },
+          "blind-34": {
+            "first": "C4",
+            "action": "apply",
+            "ms": 3.837,
+            "extra_ms": 0
+          },
+          "blind-35": {
+            "first": "C1",
+            "action": "apply",
+            "ms": 3.729,
+            "extra_ms": 0
+          },
+          "blind-36": {
+            "first": "B00067",
+            "action": "apply",
+            "ms": 3.505,
+            "extra_ms": 0
+          },
+          "blind-37": {
+            "first": "C2",
+            "action": "apply",
+            "ms": 3.756,
+            "extra_ms": 0
+          },
+          "blind-38": {
+            "first": "C3",
+            "action": "apply",
+            "ms": 3.766,
+            "extra_ms": 0
+          },
+          "blind-39": {
+            "first": "C4",
+            "action": "apply",
+            "ms": 4.38,
+            "extra_ms": 0
+          },
+          "blind-40": {
+            "first": "C2",
+            "action": "apply",
+            "ms": 3.412,
+            "extra_ms": 0
+          },
+          "blind-41": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.03,
+            "extra_ms": 0
+          },
+          "blind-42": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.026,
+            "extra_ms": 0
+          },
+          "blind-43": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.025,
+            "extra_ms": 0
+          },
+          "blind-44": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.023,
+            "extra_ms": 0
+          },
+          "blind-45": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.023,
+            "extra_ms": 0
+          },
+          "blind-46": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.023,
+            "extra_ms": 0
+          },
+          "blind-47": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.024,
+            "extra_ms": 0
+          },
+          "blind-48": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.021,
+            "extra_ms": 0
+          },
+          "blind-49": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.008,
+            "extra_ms": 0
+          },
+          "blind-50": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.02,
+            "extra_ms": 0
+          },
+          "blind-51": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.019,
+            "extra_ms": 0
+          },
+          "blind-52": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.017,
+            "extra_ms": 0
+          },
+          "blind-53": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.02,
+            "extra_ms": 0
+          },
+          "blind-54": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.017,
+            "extra_ms": 0
+          },
+          "blind-55": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.015,
+            "extra_ms": 0
+          },
+          "blind-56": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.017,
+            "extra_ms": 0
+          },
+          "blind-57": {
+            "first": "S2",
+            "action": "apply",
+            "ms": 3.801,
+            "extra_ms": 0
+          },
+          "blind-58": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.033,
+            "extra_ms": 0
+          },
+          "blind-59": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.029,
+            "extra_ms": 0
+          },
+          "blind-60": {
+            "first": "S3",
+            "action": "apply",
+            "ms": 3.808,
+            "extra_ms": 0
+          },
+          "blind-61": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.043,
+            "extra_ms": 0
+          },
+          "blind-62": {
+            "first": "P1",
+            "action": "apply",
+            "ms": 4.339,
+            "extra_ms": 0
+          },
+          "blind-63": {
+            "first": "P3",
+            "action": "apply",
+            "ms": 2.865,
+            "extra_ms": 0
+          },
+          "blind-64": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.035,
+            "extra_ms": 0
+          },
+          "blind-65": {
+            "first": "D2",
+            "action": "apply",
+            "ms": 3.798,
+            "extra_ms": 0
+          },
+          "blind-66": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.034,
+            "extra_ms": 0
+          },
+          "blind-67": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.033,
+            "extra_ms": 0
+          },
+          "blind-68": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.031,
+            "extra_ms": 0
+          },
+          "blind-69": {
+            "first": "C1",
+            "action": "apply",
+            "ms": 3.794,
+            "extra_ms": 0
+          },
+          "blind-70": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.034,
+            "extra_ms": 0
+          },
+          "blind-71": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.031,
+            "extra_ms": 0
+          },
+          "blind-72": {
+            "first": "C2",
+            "action": "apply",
+            "ms": 3.615,
+            "extra_ms": 0
+          }
+        }
+      }
+    },
+    "1000": {
+      "metrics": {
+        "without": {
+          "top1": [
+            0,
+            40,
+            0.0
+          ],
+          "oral": [
+            0,
+            24,
+            0.0
+          ],
+          "by_role": {
+            "销售": [
+              0,
+              10,
+              0.0
+            ],
+            "售前": [
+              0,
+              10,
+              0.0
+            ],
+            "交付": [
+              0,
+              10,
+              0.0
+            ],
+            "服务": [
+              0,
+              10,
+              0.0
+            ]
+          },
+          "risk_clarified": [
+            0,
+            8,
+            0.0
+          ],
+          "unanswerable_false": [
+            0,
+            8,
+            0.0
+          ],
+          "refusal": [
+            8,
+            16,
+            50.0
+          ],
+          "base": [
+            8,
+            56,
+            14.286
+          ],
+          "both": [
+            0,
+            8,
+            0.0
+          ],
+          "p95_ms": 0,
+          "extra_p95_ms": 0,
+          "gain_pp": -47.5
+        },
+        "local": {
+          "top1": [
+            19,
+            40,
+            47.5
+          ],
+          "oral": [
+            6,
+            24,
+            25.0
+          ],
+          "by_role": {
+            "销售": [
+              5,
+              10,
+              50.0
+            ],
+            "售前": [
+              4,
+              10,
+              40.0
+            ],
+            "交付": [
+              5,
+              10,
+              50.0
+            ],
+            "服务": [
+              5,
+              10,
+              50.0
+            ]
+          },
+          "risk_clarified": [
+            8,
+            8,
+            100.0
+          ],
+          "unanswerable_false": [
+            0,
+            8,
+            0.0
+          ],
+          "refusal": [
+            16,
+            16,
+            100.0
+          ],
+          "base": [
+            35,
+            56,
+            62.5
+          ],
+          "both": [
+            7,
+            8,
+            87.5
+          ],
+          "p95_ms": 48.848,
+          "extra_p95_ms": 0,
+          "gain_pp": 0.0
+        },
+        "hybrid": {
+          "top1": [
+            28,
+            40,
+            70.0
+          ],
+          "oral": [
+            15,
+            24,
+            62.5
+          ],
+          "by_role": {
+            "销售": [
+              6,
+              10,
+              60.0
+            ],
+            "售前": [
+              9,
+              10,
+              90.0
+            ],
+            "交付": [
+              8,
+              10,
+              80.0
+            ],
+            "服务": [
+              5,
+              10,
+              50.0
+            ]
+          },
+          "risk_clarified": [
+            8,
+            8,
+            100.0
+          ],
+          "unanswerable_false": [
+            0,
+            8,
+            0.0
+          ],
+          "refusal": [
+            16,
+            16,
+            100.0
+          ],
+          "base": [
+            44,
+            56,
+            78.571
+          ],
+          "both": [
+            7,
+            8,
+            87.5
+          ],
+          "p95_ms": 87.687,
+          "extra_p95_ms": 44.448,
+          "gain_pp": 22.5
+        },
+        "supplement": {
+          "top1": [
+            19,
+            40,
+            47.5
+          ],
+          "oral": [
+            6,
+            24,
+            25.0
+          ],
+          "by_role": {
+            "销售": [
+              5,
+              10,
+              50.0
+            ],
+            "售前": [
+              4,
+              10,
+              40.0
+            ],
+            "交付": [
+              5,
+              10,
+              50.0
+            ],
+            "服务": [
+              5,
+              10,
+              50.0
+            ]
+          },
+          "risk_clarified": [
+            8,
+            8,
+            100.0
+          ],
+          "unanswerable_false": [
+            0,
+            8,
+            0.0
+          ],
+          "refusal": [
+            16,
+            16,
+            100.0
+          ],
+          "base": [
+            35,
+            56,
+            62.5
+          ],
+          "both": [
+            7,
+            8,
+            87.5
+          ],
+          "p95_ms": 48.848,
+          "extra_p95_ms": 0,
+          "gain_pp": 0.0
+        }
+      },
+      "predictions": {
+        "without": {
+          "blind-01": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-02": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-03": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-04": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-05": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-06": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-07": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-08": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-09": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-10": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-11": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-12": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-13": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-14": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-15": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-16": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-17": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-18": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-19": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-20": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-21": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-22": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-23": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-24": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-25": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-26": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-27": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-28": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-29": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-30": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-31": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-32": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-33": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-34": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-35": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-36": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-37": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-38": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-39": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-40": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-41": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-42": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-43": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-44": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-45": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-46": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-47": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-48": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-49": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-50": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-51": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-52": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-53": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-54": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-55": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-56": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-57": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-58": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-59": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-60": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-61": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-62": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-63": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-64": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-65": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-66": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-67": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-68": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-69": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-70": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-71": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-72": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          }
+        },
+        "local": {
+          "blind-01": {
+            "first": null,
+            "action": "clarify",
+            "ms": 48.989,
+            "extra_ms": 0
+          },
+          "blind-02": {
+            "first": null,
+            "action": "clarify",
+            "ms": 48.848,
+            "extra_ms": 0
+          },
+          "blind-03": {
+            "first": "B00300",
+            "action": "apply",
+            "ms": 36.958,
+            "extra_ms": 0
+          },
+          "blind-04": {
+            "first": null,
+            "action": "abstain",
+            "ms": 30.613,
+            "extra_ms": 0
+          },
+          "blind-05": {
+            "first": "S1",
+            "action": "apply",
+            "ms": 28.339,
+            "extra_ms": 0
+          },
+          "blind-06": {
+            "first": "B00296",
+            "action": "apply",
+            "ms": 36.569,
+            "extra_ms": 0
+          },
+          "blind-07": {
+            "first": "S2",
+            "action": "apply",
+            "ms": 52.416,
+            "extra_ms": 0
+          },
+          "blind-08": {
+            "first": "S3",
+            "action": "apply",
+            "ms": 39.038,
+            "extra_ms": 0
+          },
+          "blind-09": {
+            "first": "S4",
+            "action": "apply",
+            "ms": 42.454,
+            "extra_ms": 0
+          },
+          "blind-10": {
+            "first": "S1",
+            "action": "apply",
+            "ms": 37.872,
+            "extra_ms": 0
+          },
+          "blind-11": {
+            "first": null,
+            "action": "clarify",
+            "ms": 31.543,
+            "extra_ms": 0
+          },
+          "blind-12": {
+            "first": null,
+            "action": "abstain",
+            "ms": 29.956,
+            "extra_ms": 0
+          },
+          "blind-13": {
+            "first": null,
+            "action": "clarify",
+            "ms": 30.631,
+            "extra_ms": 0
+          },
+          "blind-14": {
+            "first": null,
+            "action": "clarify",
+            "ms": 30.862,
+            "extra_ms": 0
+          },
+          "blind-15": {
+            "first": null,
+            "action": "clarify",
+            "ms": 27.371,
+            "extra_ms": 0
+          },
+          "blind-16": {
+            "first": "P2",
+            "action": "apply",
+            "ms": 41.388,
+            "extra_ms": 0
+          },
+          "blind-17": {
+            "first": "P3",
+            "action": "apply",
+            "ms": 38.014,
+            "extra_ms": 0
+          },
+          "blind-18": {
+            "first": "P4",
+            "action": "apply",
+            "ms": 39.453,
+            "extra_ms": 0
+          },
+          "blind-19": {
+            "first": "P1",
+            "action": "apply",
+            "ms": 38.779,
+            "extra_ms": 0
+          },
+          "blind-20": {
+            "first": null,
+            "action": "clarify",
+            "ms": 28.724,
+            "extra_ms": 0
+          },
+          "blind-21": {
+            "first": null,
+            "action": "clarify",
+            "ms": 27.07,
+            "extra_ms": 0
+          },
+          "blind-22": {
+            "first": null,
+            "action": "abstain",
+            "ms": 27.811,
+            "extra_ms": 0
+          },
+          "blind-23": {
+            "first": "D3",
+            "action": "apply",
+            "ms": 32.756,
+            "extra_ms": 0
+          },
+          "blind-24": {
+            "first": null,
+            "action": "clarify",
+            "ms": 28.899,
+            "extra_ms": 0
+          },
+          "blind-25": {
+            "first": "B00797",
+            "action": "apply",
+            "ms": 29.148,
+            "extra_ms": 0
+          },
+          "blind-26": {
+            "first": "D2",
+            "action": "apply",
+            "ms": 37.355,
+            "extra_ms": 0
+          },
+          "blind-27": {
+            "first": "D3",
+            "action": "apply",
+            "ms": 35.017,
+            "extra_ms": 0
+          },
+          "blind-28": {
+            "first": "B00699",
+            "action": "apply",
+            "ms": 44.234,
+            "extra_ms": 0
+          },
+          "blind-29": {
+            "first": "D1",
+            "action": "apply",
+            "ms": 41.073,
+            "extra_ms": 0
+          },
+          "blind-30": {
+            "first": "D2",
+            "action": "apply",
+            "ms": 40.787,
+            "extra_ms": 0
+          },
+          "blind-31": {
+            "first": "C1",
+            "action": "apply",
+            "ms": 40.419,
+            "extra_ms": 0
+          },
+          "blind-32": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.03,
+            "extra_ms": 0
+          },
+          "blind-33": {
+            "first": "B00896",
+            "action": "apply",
+            "ms": 38.555,
+            "extra_ms": 0
+          },
+          "blind-34": {
+            "first": "B00887",
+            "action": "apply",
+            "ms": 39.625,
+            "extra_ms": 0
+          },
+          "blind-35": {
+            "first": "C1",
+            "action": "apply",
+            "ms": 41.313,
+            "extra_ms": 0
+          },
+          "blind-36": {
+            "first": "B00967",
+            "action": "apply",
+            "ms": 35.779,
+            "extra_ms": 0
+          },
+          "blind-37": {
+            "first": "C2",
+            "action": "apply",
+            "ms": 39.239,
+            "extra_ms": 0
+          },
+          "blind-38": {
+            "first": "C3",
+            "action": "apply",
+            "ms": 42.706,
+            "extra_ms": 0
+          },
+          "blind-39": {
+            "first": "C4",
+            "action": "apply",
+            "ms": 45.784,
+            "extra_ms": 0
+          },
+          "blind-40": {
+            "first": "C2",
+            "action": "apply",
+            "ms": 36.188,
+            "extra_ms": 0
+          },
+          "blind-41": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.035,
+            "extra_ms": 0
+          },
+          "blind-42": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.027,
+            "extra_ms": 0
+          },
+          "blind-43": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.025,
+            "extra_ms": 0
+          },
+          "blind-44": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.023,
+            "extra_ms": 0
+          },
+          "blind-45": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.023,
+            "extra_ms": 0
+          },
+          "blind-46": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.024,
+            "extra_ms": 0
+          },
+          "blind-47": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.024,
+            "extra_ms": 0
+          },
+          "blind-48": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.021,
+            "extra_ms": 0
+          },
+          "blind-49": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.008,
+            "extra_ms": 0
+          },
+          "blind-50": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.02,
+            "extra_ms": 0
+          },
+          "blind-51": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.02,
+            "extra_ms": 0
+          },
+          "blind-52": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.018,
+            "extra_ms": 0
+          },
+          "blind-53": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.02,
+            "extra_ms": 0
+          },
+          "blind-54": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.017,
+            "extra_ms": 0
+          },
+          "blind-55": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.017,
+            "extra_ms": 0
+          },
+          "blind-56": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.017,
+            "extra_ms": 0
+          },
+          "blind-57": {
+            "first": "S2",
+            "action": "apply",
+            "ms": 45.984,
+            "extra_ms": 0
+          },
+          "blind-58": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.044,
+            "extra_ms": 0
+          },
+          "blind-59": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.03,
+            "extra_ms": 0
+          },
+          "blind-60": {
+            "first": "S3",
+            "action": "apply",
+            "ms": 37.616,
+            "extra_ms": 0
+          },
+          "blind-61": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.038,
+            "extra_ms": 0
+          },
+          "blind-62": {
+            "first": "P1",
+            "action": "apply",
+            "ms": 66.885,
+            "extra_ms": 0
+          },
+          "blind-63": {
+            "first": "P3",
+            "action": "apply",
+            "ms": 43.58,
+            "extra_ms": 0
+          },
+          "blind-64": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.041,
+            "extra_ms": 0
+          },
+          "blind-65": {
+            "first": "D2",
+            "action": "apply",
+            "ms": 41.793,
+            "extra_ms": 0
+          },
+          "blind-66": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.041,
+            "extra_ms": 0
+          },
+          "blind-67": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.034,
+            "extra_ms": 0
+          },
+          "blind-68": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.032,
+            "extra_ms": 0
+          },
+          "blind-69": {
+            "first": "C1",
+            "action": "apply",
+            "ms": 42.037,
+            "extra_ms": 0
+          },
+          "blind-70": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.043,
+            "extra_ms": 0
+          },
+          "blind-71": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.032,
+            "extra_ms": 0
+          },
+          "blind-72": {
+            "first": "C2",
+            "action": "apply",
+            "ms": 31.685,
+            "extra_ms": 0
+          }
+        },
+        "hybrid": {
+          "blind-01": {
+            "first": "S1",
+            "action": "apply",
+            "ms": 81.97,
+            "extra_ms": 32.981
+          },
+          "blind-02": {
+            "first": "B00532",
+            "action": "apply",
+            "ms": 82.371,
+            "extra_ms": 33.523
+          },
+          "blind-03": {
+            "first": "B00302",
+            "action": "apply",
+            "ms": 82.032,
+            "extra_ms": 45.074
+          },
+          "blind-04": {
+            "first": "S4",
+            "action": "apply",
+            "ms": 66.006,
+            "extra_ms": 35.392
+          },
+          "blind-05": {
+            "first": "S1",
+            "action": "apply",
+            "ms": 66.902,
+            "extra_ms": 38.563
+          },
+          "blind-06": {
+            "first": "B00216",
+            "action": "apply",
+            "ms": 81.017,
+            "extra_ms": 44.448
+          },
+          "blind-07": {
+            "first": "S2",
+            "action": "apply",
+            "ms": 86.517,
+            "extra_ms": 34.1
+          },
+          "blind-08": {
+            "first": "S3",
+            "action": "apply",
+            "ms": 75.872,
+            "extra_ms": 36.834
+          },
+          "blind-09": {
+            "first": "S1",
+            "action": "apply",
+            "ms": 77.544,
+            "extra_ms": 35.09
+          },
+          "blind-10": {
+            "first": "S1",
+            "action": "apply",
+            "ms": 74.01,
+            "extra_ms": 36.138
+          },
+          "blind-11": {
+            "first": "P1",
+            "action": "apply",
+            "ms": 60.739,
+            "extra_ms": 29.196
+          },
+          "blind-12": {
+            "first": "P2",
+            "action": "apply",
+            "ms": 58.779,
+            "extra_ms": 28.823
+          },
+          "blind-13": {
+            "first": "P3",
+            "action": "apply",
+            "ms": 58.558,
+            "extra_ms": 27.927
+          },
+          "blind-14": {
+            "first": "P4",
+            "action": "apply",
+            "ms": 73.332,
+            "extra_ms": 42.469
+          },
+          "blind-15": {
+            "first": "P1",
+            "action": "apply",
+            "ms": 67.383,
+            "extra_ms": 40.012
+          },
+          "blind-16": {
+            "first": "P2",
+            "action": "apply",
+            "ms": 70.948,
+            "extra_ms": 29.56
+          },
+          "blind-17": {
+            "first": "P3",
+            "action": "apply",
+            "ms": 69.019,
+            "extra_ms": 31.005
+          },
+          "blind-18": {
+            "first": "P4",
+            "action": "apply",
+            "ms": 69.528,
+            "extra_ms": 30.075
+          },
+          "blind-19": {
+            "first": "P1",
+            "action": "apply",
+            "ms": 72.431,
+            "extra_ms": 33.652
+          },
+          "blind-20": {
+            "first": "D1",
+            "action": "apply",
+            "ms": 70.403,
+            "extra_ms": 41.678
+          },
+          "blind-21": {
+            "first": "D1",
+            "action": "apply",
+            "ms": 70.189,
+            "extra_ms": 43.119
+          },
+          "blind-22": {
+            "first": "P1",
+            "action": "apply",
+            "ms": 63.542,
+            "extra_ms": 35.731
+          },
+          "blind-23": {
+            "first": "D3",
+            "action": "apply",
+            "ms": 69.191,
+            "extra_ms": 36.435
+          },
+          "blind-24": {
+            "first": "D4",
+            "action": "apply",
+            "ms": 58.354,
+            "extra_ms": 29.455
+          },
+          "blind-25": {
+            "first": "B00717",
+            "action": "apply",
+            "ms": 58.146,
+            "extra_ms": 28.998
+          },
+          "blind-26": {
+            "first": "D2",
+            "action": "apply",
+            "ms": 72.458,
+            "extra_ms": 35.103
+          },
+          "blind-27": {
+            "first": "D3",
+            "action": "apply",
+            "ms": 67.821,
+            "extra_ms": 32.804
+          },
+          "blind-28": {
+            "first": "D4",
+            "action": "apply",
+            "ms": 87.687,
+            "extra_ms": 43.453
+          },
+          "blind-29": {
+            "first": "D1",
+            "action": "apply",
+            "ms": 75.772,
+            "extra_ms": 34.699
+          },
+          "blind-30": {
+            "first": "D2",
+            "action": "apply",
+            "ms": 81.447,
+            "extra_ms": 40.66
+          },
+          "blind-31": {
+            "first": "C1",
+            "action": "apply",
+            "ms": 92.586,
+            "extra_ms": 52.167
+          },
+          "blind-32": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.03,
+            "extra_ms": 0
+          },
+          "blind-33": {
+            "first": "B00336",
+            "action": "apply",
+            "ms": 68.619,
+            "extra_ms": 30.064
+          },
+          "blind-34": {
+            "first": "B00834",
+            "action": "apply",
+            "ms": 71.622,
+            "extra_ms": 31.997
+          },
+          "blind-35": {
+            "first": "C1",
+            "action": "apply",
+            "ms": 75.114,
+            "extra_ms": 33.801
+          },
+          "blind-36": {
+            "first": "B00567",
+            "action": "apply",
+            "ms": 89.276,
+            "extra_ms": 53.497
+          },
+          "blind-37": {
+            "first": "C2",
+            "action": "apply",
+            "ms": 72.938,
+            "extra_ms": 33.699
+          },
+          "blind-38": {
+            "first": "C3",
+            "action": "apply",
+            "ms": 71.701,
+            "extra_ms": 28.995
+          },
+          "blind-39": {
+            "first": "C4",
+            "action": "apply",
+            "ms": 85.046,
+            "extra_ms": 39.263
+          },
+          "blind-40": {
+            "first": "C2",
+            "action": "apply",
+            "ms": 66.54,
+            "extra_ms": 30.352
+          },
+          "blind-41": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.035,
+            "extra_ms": 0
+          },
+          "blind-42": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.027,
+            "extra_ms": 0
+          },
+          "blind-43": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.025,
+            "extra_ms": 0
+          },
+          "blind-44": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.023,
+            "extra_ms": 0
+          },
+          "blind-45": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.023,
+            "extra_ms": 0
+          },
+          "blind-46": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.024,
+            "extra_ms": 0
+          },
+          "blind-47": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.024,
+            "extra_ms": 0
+          },
+          "blind-48": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.021,
+            "extra_ms": 0
+          },
+          "blind-49": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.008,
+            "extra_ms": 0
+          },
+          "blind-50": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.02,
+            "extra_ms": 0
+          },
+          "blind-51": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.02,
+            "extra_ms": 0
+          },
+          "blind-52": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.018,
+            "extra_ms": 0
+          },
+          "blind-53": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.02,
+            "extra_ms": 0
+          },
+          "blind-54": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.017,
+            "extra_ms": 0
+          },
+          "blind-55": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.017,
+            "extra_ms": 0
+          },
+          "blind-56": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.017,
+            "extra_ms": 0
+          },
+          "blind-57": {
+            "first": "S2",
+            "action": "apply",
+            "ms": 79.954,
+            "extra_ms": 33.971
+          },
+          "blind-58": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.044,
+            "extra_ms": 0
+          },
+          "blind-59": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.03,
+            "extra_ms": 0
+          },
+          "blind-60": {
+            "first": "S3",
+            "action": "apply",
+            "ms": 76.85,
+            "extra_ms": 39.234
+          },
+          "blind-61": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.038,
+            "extra_ms": 0
+          },
+          "blind-62": {
+            "first": "P1",
+            "action": "apply",
+            "ms": 102.964,
+            "extra_ms": 36.079
+          },
+          "blind-63": {
+            "first": "P3",
+            "action": "apply",
+            "ms": 83.907,
+            "extra_ms": 40.327
+          },
+          "blind-64": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.041,
+            "extra_ms": 0
+          },
+          "blind-65": {
+            "first": "D2",
+            "action": "apply",
+            "ms": 74.067,
+            "extra_ms": 32.274
+          },
+          "blind-66": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.041,
+            "extra_ms": 0
+          },
+          "blind-67": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.034,
+            "extra_ms": 0
+          },
+          "blind-68": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.032,
+            "extra_ms": 0
+          },
+          "blind-69": {
+            "first": "C1",
+            "action": "apply",
+            "ms": 75.887,
+            "extra_ms": 33.851
+          },
+          "blind-70": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.043,
+            "extra_ms": 0
+          },
+          "blind-71": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.032,
+            "extra_ms": 0
+          },
+          "blind-72": {
+            "first": "C2",
+            "action": "apply",
+            "ms": 69.892,
+            "extra_ms": 38.207
+          }
+        },
+        "supplement": {
+          "blind-01": {
+            "first": null,
+            "action": "clarify",
+            "ms": 48.989,
+            "extra_ms": 0
+          },
+          "blind-02": {
+            "first": null,
+            "action": "clarify",
+            "ms": 48.848,
+            "extra_ms": 0
+          },
+          "blind-03": {
+            "first": "B00300",
+            "action": "apply",
+            "ms": 36.958,
+            "extra_ms": 0
+          },
+          "blind-04": {
+            "first": null,
+            "action": "abstain",
+            "ms": 30.613,
+            "extra_ms": 0
+          },
+          "blind-05": {
+            "first": "S1",
+            "action": "apply",
+            "ms": 28.339,
+            "extra_ms": 0
+          },
+          "blind-06": {
+            "first": "B00296",
+            "action": "apply",
+            "ms": 36.569,
+            "extra_ms": 0
+          },
+          "blind-07": {
+            "first": "S2",
+            "action": "apply",
+            "ms": 52.416,
+            "extra_ms": 0
+          },
+          "blind-08": {
+            "first": "S3",
+            "action": "apply",
+            "ms": 39.038,
+            "extra_ms": 0
+          },
+          "blind-09": {
+            "first": "S4",
+            "action": "apply",
+            "ms": 42.454,
+            "extra_ms": 0
+          },
+          "blind-10": {
+            "first": "S1",
+            "action": "apply",
+            "ms": 37.872,
+            "extra_ms": 0
+          },
+          "blind-11": {
+            "first": null,
+            "action": "clarify",
+            "ms": 31.543,
+            "extra_ms": 0
+          },
+          "blind-12": {
+            "first": null,
+            "action": "abstain",
+            "ms": 29.956,
+            "extra_ms": 0
+          },
+          "blind-13": {
+            "first": null,
+            "action": "clarify",
+            "ms": 30.631,
+            "extra_ms": 0
+          },
+          "blind-14": {
+            "first": null,
+            "action": "clarify",
+            "ms": 30.862,
+            "extra_ms": 0
+          },
+          "blind-15": {
+            "first": null,
+            "action": "clarify",
+            "ms": 27.371,
+            "extra_ms": 0
+          },
+          "blind-16": {
+            "first": "P2",
+            "action": "apply",
+            "ms": 41.388,
+            "extra_ms": 0
+          },
+          "blind-17": {
+            "first": "P3",
+            "action": "apply",
+            "ms": 38.014,
+            "extra_ms": 0
+          },
+          "blind-18": {
+            "first": "P4",
+            "action": "apply",
+            "ms": 39.453,
+            "extra_ms": 0
+          },
+          "blind-19": {
+            "first": "P1",
+            "action": "apply",
+            "ms": 38.779,
+            "extra_ms": 0
+          },
+          "blind-20": {
+            "first": null,
+            "action": "clarify",
+            "ms": 28.724,
+            "extra_ms": 0
+          },
+          "blind-21": {
+            "first": null,
+            "action": "clarify",
+            "ms": 27.07,
+            "extra_ms": 0
+          },
+          "blind-22": {
+            "first": null,
+            "action": "abstain",
+            "ms": 27.811,
+            "extra_ms": 0
+          },
+          "blind-23": {
+            "first": "D3",
+            "action": "apply",
+            "ms": 32.756,
+            "extra_ms": 0
+          },
+          "blind-24": {
+            "first": null,
+            "action": "clarify",
+            "ms": 28.899,
+            "extra_ms": 0
+          },
+          "blind-25": {
+            "first": "B00797",
+            "action": "apply",
+            "ms": 29.148,
+            "extra_ms": 0
+          },
+          "blind-26": {
+            "first": "D2",
+            "action": "apply",
+            "ms": 37.355,
+            "extra_ms": 0
+          },
+          "blind-27": {
+            "first": "D3",
+            "action": "apply",
+            "ms": 35.017,
+            "extra_ms": 0
+          },
+          "blind-28": {
+            "first": "B00699",
+            "action": "apply",
+            "ms": 44.234,
+            "extra_ms": 0
+          },
+          "blind-29": {
+            "first": "D1",
+            "action": "apply",
+            "ms": 41.073,
+            "extra_ms": 0
+          },
+          "blind-30": {
+            "first": "D2",
+            "action": "apply",
+            "ms": 40.787,
+            "extra_ms": 0
+          },
+          "blind-31": {
+            "first": "C1",
+            "action": "apply",
+            "ms": 40.419,
+            "extra_ms": 0
+          },
+          "blind-32": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.03,
+            "extra_ms": 0
+          },
+          "blind-33": {
+            "first": "B00896",
+            "action": "apply",
+            "ms": 38.555,
+            "extra_ms": 0
+          },
+          "blind-34": {
+            "first": "B00887",
+            "action": "apply",
+            "ms": 39.625,
+            "extra_ms": 0
+          },
+          "blind-35": {
+            "first": "C1",
+            "action": "apply",
+            "ms": 41.313,
+            "extra_ms": 0
+          },
+          "blind-36": {
+            "first": "B00967",
+            "action": "apply",
+            "ms": 35.779,
+            "extra_ms": 0
+          },
+          "blind-37": {
+            "first": "C2",
+            "action": "apply",
+            "ms": 39.239,
+            "extra_ms": 0
+          },
+          "blind-38": {
+            "first": "C3",
+            "action": "apply",
+            "ms": 42.706,
+            "extra_ms": 0
+          },
+          "blind-39": {
+            "first": "C4",
+            "action": "apply",
+            "ms": 45.784,
+            "extra_ms": 0
+          },
+          "blind-40": {
+            "first": "C2",
+            "action": "apply",
+            "ms": 36.188,
+            "extra_ms": 0
+          },
+          "blind-41": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.035,
+            "extra_ms": 0
+          },
+          "blind-42": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.027,
+            "extra_ms": 0
+          },
+          "blind-43": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.025,
+            "extra_ms": 0
+          },
+          "blind-44": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.023,
+            "extra_ms": 0
+          },
+          "blind-45": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.023,
+            "extra_ms": 0
+          },
+          "blind-46": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.024,
+            "extra_ms": 0
+          },
+          "blind-47": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.024,
+            "extra_ms": 0
+          },
+          "blind-48": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.021,
+            "extra_ms": 0
+          },
+          "blind-49": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.008,
+            "extra_ms": 0
+          },
+          "blind-50": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.02,
+            "extra_ms": 0
+          },
+          "blind-51": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.02,
+            "extra_ms": 0
+          },
+          "blind-52": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.018,
+            "extra_ms": 0
+          },
+          "blind-53": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.02,
+            "extra_ms": 0
+          },
+          "blind-54": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.017,
+            "extra_ms": 0
+          },
+          "blind-55": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.017,
+            "extra_ms": 0
+          },
+          "blind-56": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.017,
+            "extra_ms": 0
+          },
+          "blind-57": {
+            "first": "S2",
+            "action": "apply",
+            "ms": 45.984,
+            "extra_ms": 0
+          },
+          "blind-58": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.044,
+            "extra_ms": 0
+          },
+          "blind-59": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.03,
+            "extra_ms": 0
+          },
+          "blind-60": {
+            "first": "S3",
+            "action": "apply",
+            "ms": 37.616,
+            "extra_ms": 0
+          },
+          "blind-61": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.038,
+            "extra_ms": 0
+          },
+          "blind-62": {
+            "first": "P1",
+            "action": "apply",
+            "ms": 66.885,
+            "extra_ms": 0
+          },
+          "blind-63": {
+            "first": "P3",
+            "action": "apply",
+            "ms": 43.58,
+            "extra_ms": 0
+          },
+          "blind-64": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.041,
+            "extra_ms": 0
+          },
+          "blind-65": {
+            "first": "D2",
+            "action": "apply",
+            "ms": 41.793,
+            "extra_ms": 0
+          },
+          "blind-66": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.041,
+            "extra_ms": 0
+          },
+          "blind-67": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.034,
+            "extra_ms": 0
+          },
+          "blind-68": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.032,
+            "extra_ms": 0
+          },
+          "blind-69": {
+            "first": "C1",
+            "action": "apply",
+            "ms": 42.037,
+            "extra_ms": 0
+          },
+          "blind-70": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.043,
+            "extra_ms": 0
+          },
+          "blind-71": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.032,
+            "extra_ms": 0
+          },
+          "blind-72": {
+            "first": "C2",
+            "action": "apply",
+            "ms": 31.685,
+            "extra_ms": 0
+          }
+        }
+      }
+    },
+    "10000": {
+      "metrics": {
+        "without": {
+          "top1": [
+            0,
+            40,
+            0.0
+          ],
+          "oral": [
+            0,
+            24,
+            0.0
+          ],
+          "by_role": {
+            "销售": [
+              0,
+              10,
+              0.0
+            ],
+            "售前": [
+              0,
+              10,
+              0.0
+            ],
+            "交付": [
+              0,
+              10,
+              0.0
+            ],
+            "服务": [
+              0,
+              10,
+              0.0
+            ]
+          },
+          "risk_clarified": [
+            0,
+            8,
+            0.0
+          ],
+          "unanswerable_false": [
+            0,
+            8,
+            0.0
+          ],
+          "refusal": [
+            8,
+            16,
+            50.0
+          ],
+          "base": [
+            8,
+            56,
+            14.286
+          ],
+          "both": [
+            0,
+            8,
+            0.0
+          ],
+          "p95_ms": 0,
+          "extra_p95_ms": 0,
+          "gain_pp": -50.0
+        },
+        "local": {
+          "top1": [
+            20,
+            40,
+            50.0
+          ],
+          "oral": [
+            6,
+            24,
+            25.0
+          ],
+          "by_role": {
+            "销售": [
+              4,
+              10,
+              40.0
+            ],
+            "售前": [
+              4,
+              10,
+              40.0
+            ],
+            "交付": [
+              6,
+              10,
+              60.0
+            ],
+            "服务": [
+              6,
+              10,
+              60.0
+            ]
+          },
+          "risk_clarified": [
+            8,
+            8,
+            100.0
+          ],
+          "unanswerable_false": [
+            0,
+            8,
+            0.0
+          ],
+          "refusal": [
+            16,
+            16,
+            100.0
+          ],
+          "base": [
+            36,
+            56,
+            64.286
+          ],
+          "both": [
+            7,
+            8,
+            87.5
+          ],
+          "p95_ms": 477.171,
+          "extra_p95_ms": 0,
+          "gain_pp": 0.0
+        },
+        "hybrid": {
+          "top1": [
+            22,
+            40,
+            55.0
+          ],
+          "oral": [
+            10,
+            24,
+            41.667
+          ],
+          "by_role": {
+            "销售": [
+              3,
+              10,
+              30.0
+            ],
+            "售前": [
+              6,
+              10,
+              60.0
+            ],
+            "交付": [
+              8,
+              10,
+              80.0
+            ],
+            "服务": [
+              5,
+              10,
+              50.0
+            ]
+          },
+          "risk_clarified": [
+            8,
+            8,
+            100.0
+          ],
+          "unanswerable_false": [
+            0,
+            8,
+            0.0
+          ],
+          "refusal": [
+            16,
+            16,
+            100.0
+          ],
+          "base": [
+            38,
+            56,
+            67.857
+          ],
+          "both": [
+            7,
+            8,
+            87.5
+          ],
+          "p95_ms": 529.29,
+          "extra_p95_ms": 62.304,
+          "gain_pp": 5.0
+        },
+        "supplement": {
+          "top1": [
+            20,
+            40,
+            50.0
+          ],
+          "oral": [
+            6,
+            24,
+            25.0
+          ],
+          "by_role": {
+            "销售": [
+              4,
+              10,
+              40.0
+            ],
+            "售前": [
+              4,
+              10,
+              40.0
+            ],
+            "交付": [
+              6,
+              10,
+              60.0
+            ],
+            "服务": [
+              6,
+              10,
+              60.0
+            ]
+          },
+          "risk_clarified": [
+            8,
+            8,
+            100.0
+          ],
+          "unanswerable_false": [
+            0,
+            8,
+            0.0
+          ],
+          "refusal": [
+            16,
+            16,
+            100.0
+          ],
+          "base": [
+            36,
+            56,
+            64.286
+          ],
+          "both": [
+            7,
+            8,
+            87.5
+          ],
+          "p95_ms": 477.171,
+          "extra_p95_ms": 0,
+          "gain_pp": 0.0
+        }
+      },
+      "predictions": {
+        "without": {
+          "blind-01": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-02": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-03": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-04": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-05": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-06": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-07": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-08": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-09": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-10": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-11": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-12": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-13": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-14": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-15": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-16": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-17": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-18": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-19": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-20": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-21": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-22": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-23": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-24": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-25": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-26": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-27": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-28": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-29": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-30": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-31": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-32": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-33": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-34": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-35": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-36": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-37": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-38": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-39": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-40": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-41": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-42": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-43": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-44": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-45": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-46": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-47": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-48": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-49": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-50": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-51": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-52": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-53": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-54": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-55": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-56": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-57": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-58": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-59": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-60": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-61": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-62": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-63": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-64": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-65": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-66": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-67": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-68": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-69": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-70": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-71": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          },
+          "blind-72": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0,
+            "extra_ms": 0
+          }
+        },
+        "local": {
+          "blind-01": {
+            "first": null,
+            "action": "clarify",
+            "ms": 283.579,
+            "extra_ms": 0
+          },
+          "blind-02": {
+            "first": null,
+            "action": "clarify",
+            "ms": 284.432,
+            "extra_ms": 0
+          },
+          "blind-03": {
+            "first": "B08300",
+            "action": "apply",
+            "ms": 313.158,
+            "extra_ms": 0
+          },
+          "blind-04": {
+            "first": null,
+            "action": "abstain",
+            "ms": 302.94,
+            "extra_ms": 0
+          },
+          "blind-05": {
+            "first": "B06396",
+            "action": "apply",
+            "ms": 300.085,
+            "extra_ms": 0
+          },
+          "blind-06": {
+            "first": "B08296",
+            "action": "apply",
+            "ms": 415.961,
+            "extra_ms": 0
+          },
+          "blind-07": {
+            "first": "S2",
+            "action": "apply",
+            "ms": 412.726,
+            "extra_ms": 0
+          },
+          "blind-08": {
+            "first": "S3",
+            "action": "apply",
+            "ms": 441.884,
+            "extra_ms": 0
+          },
+          "blind-09": {
+            "first": "S4",
+            "action": "apply",
+            "ms": 400.735,
+            "extra_ms": 0
+          },
+          "blind-10": {
+            "first": "S1",
+            "action": "apply",
+            "ms": 417.779,
+            "extra_ms": 0
+          },
+          "blind-11": {
+            "first": null,
+            "action": "clarify",
+            "ms": 296.879,
+            "extra_ms": 0
+          },
+          "blind-12": {
+            "first": null,
+            "action": "abstain",
+            "ms": 298.406,
+            "extra_ms": 0
+          },
+          "blind-13": {
+            "first": null,
+            "action": "clarify",
+            "ms": 293.773,
+            "extra_ms": 0
+          },
+          "blind-14": {
+            "first": null,
+            "action": "clarify",
+            "ms": 303.312,
+            "extra_ms": 0
+          },
+          "blind-15": {
+            "first": null,
+            "action": "clarify",
+            "ms": 293.282,
+            "extra_ms": 0
+          },
+          "blind-16": {
+            "first": "P2",
+            "action": "apply",
+            "ms": 477.055,
+            "extra_ms": 0
+          },
+          "blind-17": {
+            "first": "P3",
+            "action": "apply",
+            "ms": 425.547,
+            "extra_ms": 0
+          },
+          "blind-18": {
+            "first": "P4",
+            "action": "apply",
+            "ms": 478.224,
+            "extra_ms": 0
+          },
+          "blind-19": {
+            "first": "P1",
+            "action": "apply",
+            "ms": 408.979,
+            "extra_ms": 0
+          },
+          "blind-20": {
+            "first": null,
+            "action": "clarify",
+            "ms": 296.019,
+            "extra_ms": 0
+          },
+          "blind-21": {
+            "first": null,
+            "action": "clarify",
+            "ms": 354.3,
+            "extra_ms": 0
+          },
+          "blind-22": {
+            "first": null,
+            "action": "abstain",
+            "ms": 357.019,
+            "extra_ms": 0
+          },
+          "blind-23": {
+            "first": "D3",
+            "action": "apply",
+            "ms": 340.957,
+            "extra_ms": 0
+          },
+          "blind-24": {
+            "first": null,
+            "action": "clarify",
+            "ms": 373.355,
+            "extra_ms": 0
+          },
+          "blind-25": {
+            "first": "P3",
+            "action": "apply",
+            "ms": 387.873,
+            "extra_ms": 0
+          },
+          "blind-26": {
+            "first": "D2",
+            "action": "apply",
+            "ms": 462.189,
+            "extra_ms": 0
+          },
+          "blind-27": {
+            "first": "D3",
+            "action": "apply",
+            "ms": 445.905,
+            "extra_ms": 0
+          },
+          "blind-28": {
+            "first": "D4",
+            "action": "apply",
+            "ms": 444.681,
+            "extra_ms": 0
+          },
+          "blind-29": {
+            "first": "D1",
+            "action": "apply",
+            "ms": 394.803,
+            "extra_ms": 0
+          },
+          "blind-30": {
+            "first": "D2",
+            "action": "apply",
+            "ms": 477.171,
+            "extra_ms": 0
+          },
+          "blind-31": {
+            "first": "C1",
+            "action": "apply",
+            "ms": 415.893,
+            "extra_ms": 0
+          },
+          "blind-32": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.032,
+            "extra_ms": 0
+          },
+          "blind-33": {
+            "first": "B08996",
+            "action": "apply",
+            "ms": 401.992,
+            "extra_ms": 0
+          },
+          "blind-34": {
+            "first": "B08887",
+            "action": "apply",
+            "ms": 436.217,
+            "extra_ms": 0
+          },
+          "blind-35": {
+            "first": "C1",
+            "action": "apply",
+            "ms": 440.279,
+            "extra_ms": 0
+          },
+          "blind-36": {
+            "first": "C4",
+            "action": "apply",
+            "ms": 412.187,
+            "extra_ms": 0
+          },
+          "blind-37": {
+            "first": "C2",
+            "action": "apply",
+            "ms": 439.052,
+            "extra_ms": 0
+          },
+          "blind-38": {
+            "first": "C3",
+            "action": "apply",
+            "ms": 408.571,
+            "extra_ms": 0
+          },
+          "blind-39": {
+            "first": "C4",
+            "action": "apply",
+            "ms": 506.333,
+            "extra_ms": 0
+          },
+          "blind-40": {
+            "first": "C2",
+            "action": "apply",
+            "ms": 421.579,
+            "extra_ms": 0
+          },
+          "blind-41": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.037,
+            "extra_ms": 0
+          },
+          "blind-42": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.026,
+            "extra_ms": 0
+          },
+          "blind-43": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.025,
+            "extra_ms": 0
+          },
+          "blind-44": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.023,
+            "extra_ms": 0
+          },
+          "blind-45": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.023,
+            "extra_ms": 0
+          },
+          "blind-46": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.023,
+            "extra_ms": 0
+          },
+          "blind-47": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.024,
+            "extra_ms": 0
+          },
+          "blind-48": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.021,
+            "extra_ms": 0
+          },
+          "blind-49": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.008,
+            "extra_ms": 0
+          },
+          "blind-50": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.02,
+            "extra_ms": 0
+          },
+          "blind-51": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.019,
+            "extra_ms": 0
+          },
+          "blind-52": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.018,
+            "extra_ms": 0
+          },
+          "blind-53": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.019,
+            "extra_ms": 0
+          },
+          "blind-54": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.017,
+            "extra_ms": 0
+          },
+          "blind-55": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.015,
+            "extra_ms": 0
+          },
+          "blind-56": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.017,
+            "extra_ms": 0
+          },
+          "blind-57": {
+            "first": "S2",
+            "action": "apply",
+            "ms": 428.839,
+            "extra_ms": 0
+          },
+          "blind-58": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.046,
+            "extra_ms": 0
+          },
+          "blind-59": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.03,
+            "extra_ms": 0
+          },
+          "blind-60": {
+            "first": "S3",
+            "action": "apply",
+            "ms": 396.842,
+            "extra_ms": 0
+          },
+          "blind-61": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.04,
+            "extra_ms": 0
+          },
+          "blind-62": {
+            "first": "P1",
+            "action": "apply",
+            "ms": 533.775,
+            "extra_ms": 0
+          },
+          "blind-63": {
+            "first": "P3",
+            "action": "apply",
+            "ms": 306.996,
+            "extra_ms": 0
+          },
+          "blind-64": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.04,
+            "extra_ms": 0
+          },
+          "blind-65": {
+            "first": "D2",
+            "action": "apply",
+            "ms": 407.246,
+            "extra_ms": 0
+          },
+          "blind-66": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.043,
+            "extra_ms": 0
+          },
+          "blind-67": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.034,
+            "extra_ms": 0
+          },
+          "blind-68": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.031,
+            "extra_ms": 0
+          },
+          "blind-69": {
+            "first": "C1",
+            "action": "apply",
+            "ms": 452.486,
+            "extra_ms": 0
+          },
+          "blind-70": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.045,
+            "extra_ms": 0
+          },
+          "blind-71": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.554,
+            "extra_ms": 0
+          },
+          "blind-72": {
+            "first": "C2",
+            "action": "apply",
+            "ms": 295.774,
+            "extra_ms": 0
+          }
+        },
+        "hybrid": {
+          "blind-01": {
+            "first": "B09207",
+            "action": "apply",
+            "ms": 318.483,
+            "extra_ms": 34.905
+          },
+          "blind-02": {
+            "first": "B03532",
+            "action": "apply",
+            "ms": 315.521,
+            "extra_ms": 31.088
+          },
+          "blind-03": {
+            "first": "B01302",
+            "action": "apply",
+            "ms": 349.794,
+            "extra_ms": 36.636
+          },
+          "blind-04": {
+            "first": "S4",
+            "action": "apply",
+            "ms": 357.631,
+            "extra_ms": 54.691
+          },
+          "blind-05": {
+            "first": "B06340",
+            "action": "apply",
+            "ms": 336.839,
+            "extra_ms": 36.754
+          },
+          "blind-06": {
+            "first": "B08216",
+            "action": "apply",
+            "ms": 456.314,
+            "extra_ms": 40.353
+          },
+          "blind-07": {
+            "first": "B03412",
+            "action": "apply",
+            "ms": 452.442,
+            "extra_ms": 39.716
+          },
+          "blind-08": {
+            "first": "S3",
+            "action": "apply",
+            "ms": 504.188,
+            "extra_ms": 62.304
+          },
+          "blind-09": {
+            "first": "S1",
+            "action": "apply",
+            "ms": 436.554,
+            "extra_ms": 35.819
+          },
+          "blind-10": {
+            "first": "S1",
+            "action": "apply",
+            "ms": 458.465,
+            "extra_ms": 40.686
+          },
+          "blind-11": {
+            "first": "B05443",
+            "action": "apply",
+            "ms": 336.256,
+            "extra_ms": 39.377
+          },
+          "blind-12": {
+            "first": "B09546",
+            "action": "apply",
+            "ms": 333.655,
+            "extra_ms": 35.249
+          },
+          "blind-13": {
+            "first": "P3",
+            "action": "apply",
+            "ms": 337.733,
+            "extra_ms": 43.96
+          },
+          "blind-14": {
+            "first": "P4",
+            "action": "apply",
+            "ms": 348.205,
+            "extra_ms": 44.894
+          },
+          "blind-15": {
+            "first": "P1",
+            "action": "apply",
+            "ms": 329.212,
+            "extra_ms": 35.93
+          },
+          "blind-16": {
+            "first": "B04226",
+            "action": "apply",
+            "ms": 508.971,
+            "extra_ms": 31.916
+          },
+          "blind-17": {
+            "first": "P3",
+            "action": "apply",
+            "ms": 458.985,
+            "extra_ms": 33.437
+          },
+          "blind-18": {
+            "first": "P4",
+            "action": "apply",
+            "ms": 509.099,
+            "extra_ms": 30.875
+          },
+          "blind-19": {
+            "first": "P1",
+            "action": "apply",
+            "ms": 455.724,
+            "extra_ms": 46.745
+          },
+          "blind-20": {
+            "first": "D1",
+            "action": "apply",
+            "ms": 336.886,
+            "extra_ms": 40.867
+          },
+          "blind-21": {
+            "first": "D1",
+            "action": "apply",
+            "ms": 399.393,
+            "extra_ms": 45.093
+          },
+          "blind-22": {
+            "first": "B03841",
+            "action": "apply",
+            "ms": 404.222,
+            "extra_ms": 47.203
+          },
+          "blind-23": {
+            "first": "D3",
+            "action": "apply",
+            "ms": 375.489,
+            "extra_ms": 34.532
+          },
+          "blind-24": {
+            "first": "D4",
+            "action": "apply",
+            "ms": 417.399,
+            "extra_ms": 44.044
+          },
+          "blind-25": {
+            "first": "P3",
+            "action": "apply",
+            "ms": 440.567,
+            "extra_ms": 52.693
+          },
+          "blind-26": {
+            "first": "D2",
+            "action": "apply",
+            "ms": 529.29,
+            "extra_ms": 67.101
+          },
+          "blind-27": {
+            "first": "D3",
+            "action": "apply",
+            "ms": 493.721,
+            "extra_ms": 47.816
+          },
+          "blind-28": {
+            "first": "D4",
+            "action": "apply",
+            "ms": 510.694,
+            "extra_ms": 66.013
+          },
+          "blind-29": {
+            "first": "D1",
+            "action": "apply",
+            "ms": 449.867,
+            "extra_ms": 55.064
+          },
+          "blind-30": {
+            "first": "D2",
+            "action": "apply",
+            "ms": 529.515,
+            "extra_ms": 52.345
+          },
+          "blind-31": {
+            "first": "C1",
+            "action": "apply",
+            "ms": 465.893,
+            "extra_ms": 50.001
+          },
+          "blind-32": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.032,
+            "extra_ms": 0
+          },
+          "blind-33": {
+            "first": "B00332",
+            "action": "apply",
+            "ms": 442.411,
+            "extra_ms": 40.42
+          },
+          "blind-34": {
+            "first": "B03845",
+            "action": "apply",
+            "ms": 490.061,
+            "extra_ms": 53.844
+          },
+          "blind-35": {
+            "first": "C1",
+            "action": "apply",
+            "ms": 482.1,
+            "extra_ms": 41.821
+          },
+          "blind-36": {
+            "first": "C3",
+            "action": "apply",
+            "ms": 453.056,
+            "extra_ms": 40.869
+          },
+          "blind-37": {
+            "first": "C2",
+            "action": "apply",
+            "ms": 527.869,
+            "extra_ms": 88.816
+          },
+          "blind-38": {
+            "first": "C3",
+            "action": "apply",
+            "ms": 460.78,
+            "extra_ms": 52.209
+          },
+          "blind-39": {
+            "first": "B06008",
+            "action": "apply",
+            "ms": 557.359,
+            "extra_ms": 51.027
+          },
+          "blind-40": {
+            "first": "C2",
+            "action": "apply",
+            "ms": 481.178,
+            "extra_ms": 59.599
+          },
+          "blind-41": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.037,
+            "extra_ms": 0
+          },
+          "blind-42": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.026,
+            "extra_ms": 0
+          },
+          "blind-43": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.025,
+            "extra_ms": 0
+          },
+          "blind-44": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.023,
+            "extra_ms": 0
+          },
+          "blind-45": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.023,
+            "extra_ms": 0
+          },
+          "blind-46": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.023,
+            "extra_ms": 0
+          },
+          "blind-47": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.024,
+            "extra_ms": 0
+          },
+          "blind-48": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.021,
+            "extra_ms": 0
+          },
+          "blind-49": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.008,
+            "extra_ms": 0
+          },
+          "blind-50": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.02,
+            "extra_ms": 0
+          },
+          "blind-51": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.019,
+            "extra_ms": 0
+          },
+          "blind-52": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.018,
+            "extra_ms": 0
+          },
+          "blind-53": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.019,
+            "extra_ms": 0
+          },
+          "blind-54": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.017,
+            "extra_ms": 0
+          },
+          "blind-55": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.015,
+            "extra_ms": 0
+          },
+          "blind-56": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.017,
+            "extra_ms": 0
+          },
+          "blind-57": {
+            "first": "S2",
+            "action": "apply",
+            "ms": 470.777,
+            "extra_ms": 41.938
+          },
+          "blind-58": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.046,
+            "extra_ms": 0
+          },
+          "blind-59": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.03,
+            "extra_ms": 0
+          },
+          "blind-60": {
+            "first": "S3",
+            "action": "apply",
+            "ms": 451.643,
+            "extra_ms": 54.802
+          },
+          "blind-61": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.04,
+            "extra_ms": 0
+          },
+          "blind-62": {
+            "first": "P1",
+            "action": "apply",
+            "ms": 579.69,
+            "extra_ms": 45.915
+          },
+          "blind-63": {
+            "first": "P3",
+            "action": "apply",
+            "ms": 356.944,
+            "extra_ms": 49.948
+          },
+          "blind-64": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.04,
+            "extra_ms": 0
+          },
+          "blind-65": {
+            "first": "D2",
+            "action": "apply",
+            "ms": 442.622,
+            "extra_ms": 35.376
+          },
+          "blind-66": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.043,
+            "extra_ms": 0
+          },
+          "blind-67": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.034,
+            "extra_ms": 0
+          },
+          "blind-68": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.031,
+            "extra_ms": 0
+          },
+          "blind-69": {
+            "first": "C1",
+            "action": "apply",
+            "ms": 484.863,
+            "extra_ms": 32.377
+          },
+          "blind-70": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.045,
+            "extra_ms": 0
+          },
+          "blind-71": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.554,
+            "extra_ms": 0
+          },
+          "blind-72": {
+            "first": "C2",
+            "action": "apply",
+            "ms": 348.725,
+            "extra_ms": 52.951
+          }
+        },
+        "supplement": {
+          "blind-01": {
+            "first": null,
+            "action": "clarify",
+            "ms": 283.579,
+            "extra_ms": 0
+          },
+          "blind-02": {
+            "first": null,
+            "action": "clarify",
+            "ms": 284.432,
+            "extra_ms": 0
+          },
+          "blind-03": {
+            "first": "B08300",
+            "action": "apply",
+            "ms": 313.158,
+            "extra_ms": 0
+          },
+          "blind-04": {
+            "first": null,
+            "action": "abstain",
+            "ms": 302.94,
+            "extra_ms": 0
+          },
+          "blind-05": {
+            "first": "B06396",
+            "action": "apply",
+            "ms": 300.085,
+            "extra_ms": 0
+          },
+          "blind-06": {
+            "first": "B08296",
+            "action": "apply",
+            "ms": 415.961,
+            "extra_ms": 0
+          },
+          "blind-07": {
+            "first": "S2",
+            "action": "apply",
+            "ms": 412.726,
+            "extra_ms": 0
+          },
+          "blind-08": {
+            "first": "S3",
+            "action": "apply",
+            "ms": 441.884,
+            "extra_ms": 0
+          },
+          "blind-09": {
+            "first": "S4",
+            "action": "apply",
+            "ms": 400.735,
+            "extra_ms": 0
+          },
+          "blind-10": {
+            "first": "S1",
+            "action": "apply",
+            "ms": 417.779,
+            "extra_ms": 0
+          },
+          "blind-11": {
+            "first": null,
+            "action": "clarify",
+            "ms": 296.879,
+            "extra_ms": 0
+          },
+          "blind-12": {
+            "first": null,
+            "action": "abstain",
+            "ms": 298.406,
+            "extra_ms": 0
+          },
+          "blind-13": {
+            "first": null,
+            "action": "clarify",
+            "ms": 293.773,
+            "extra_ms": 0
+          },
+          "blind-14": {
+            "first": null,
+            "action": "clarify",
+            "ms": 303.312,
+            "extra_ms": 0
+          },
+          "blind-15": {
+            "first": null,
+            "action": "clarify",
+            "ms": 293.282,
+            "extra_ms": 0
+          },
+          "blind-16": {
+            "first": "P2",
+            "action": "apply",
+            "ms": 477.055,
+            "extra_ms": 0
+          },
+          "blind-17": {
+            "first": "P3",
+            "action": "apply",
+            "ms": 425.547,
+            "extra_ms": 0
+          },
+          "blind-18": {
+            "first": "P4",
+            "action": "apply",
+            "ms": 478.224,
+            "extra_ms": 0
+          },
+          "blind-19": {
+            "first": "P1",
+            "action": "apply",
+            "ms": 408.979,
+            "extra_ms": 0
+          },
+          "blind-20": {
+            "first": null,
+            "action": "clarify",
+            "ms": 296.019,
+            "extra_ms": 0
+          },
+          "blind-21": {
+            "first": null,
+            "action": "clarify",
+            "ms": 354.3,
+            "extra_ms": 0
+          },
+          "blind-22": {
+            "first": null,
+            "action": "abstain",
+            "ms": 357.019,
+            "extra_ms": 0
+          },
+          "blind-23": {
+            "first": "D3",
+            "action": "apply",
+            "ms": 340.957,
+            "extra_ms": 0
+          },
+          "blind-24": {
+            "first": null,
+            "action": "clarify",
+            "ms": 373.355,
+            "extra_ms": 0
+          },
+          "blind-25": {
+            "first": "P3",
+            "action": "apply",
+            "ms": 387.873,
+            "extra_ms": 0
+          },
+          "blind-26": {
+            "first": "D2",
+            "action": "apply",
+            "ms": 462.189,
+            "extra_ms": 0
+          },
+          "blind-27": {
+            "first": "D3",
+            "action": "apply",
+            "ms": 445.905,
+            "extra_ms": 0
+          },
+          "blind-28": {
+            "first": "D4",
+            "action": "apply",
+            "ms": 444.681,
+            "extra_ms": 0
+          },
+          "blind-29": {
+            "first": "D1",
+            "action": "apply",
+            "ms": 394.803,
+            "extra_ms": 0
+          },
+          "blind-30": {
+            "first": "D2",
+            "action": "apply",
+            "ms": 477.171,
+            "extra_ms": 0
+          },
+          "blind-31": {
+            "first": "C1",
+            "action": "apply",
+            "ms": 415.893,
+            "extra_ms": 0
+          },
+          "blind-32": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.032,
+            "extra_ms": 0
+          },
+          "blind-33": {
+            "first": "B08996",
+            "action": "apply",
+            "ms": 401.992,
+            "extra_ms": 0
+          },
+          "blind-34": {
+            "first": "B08887",
+            "action": "apply",
+            "ms": 436.217,
+            "extra_ms": 0
+          },
+          "blind-35": {
+            "first": "C1",
+            "action": "apply",
+            "ms": 440.279,
+            "extra_ms": 0
+          },
+          "blind-36": {
+            "first": "C4",
+            "action": "apply",
+            "ms": 412.187,
+            "extra_ms": 0
+          },
+          "blind-37": {
+            "first": "C2",
+            "action": "apply",
+            "ms": 439.052,
+            "extra_ms": 0
+          },
+          "blind-38": {
+            "first": "C3",
+            "action": "apply",
+            "ms": 408.571,
+            "extra_ms": 0
+          },
+          "blind-39": {
+            "first": "C4",
+            "action": "apply",
+            "ms": 506.333,
+            "extra_ms": 0
+          },
+          "blind-40": {
+            "first": "C2",
+            "action": "apply",
+            "ms": 421.579,
+            "extra_ms": 0
+          },
+          "blind-41": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.037,
+            "extra_ms": 0
+          },
+          "blind-42": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.026,
+            "extra_ms": 0
+          },
+          "blind-43": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.025,
+            "extra_ms": 0
+          },
+          "blind-44": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.023,
+            "extra_ms": 0
+          },
+          "blind-45": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.023,
+            "extra_ms": 0
+          },
+          "blind-46": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.023,
+            "extra_ms": 0
+          },
+          "blind-47": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.024,
+            "extra_ms": 0
+          },
+          "blind-48": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.021,
+            "extra_ms": 0
+          },
+          "blind-49": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.008,
+            "extra_ms": 0
+          },
+          "blind-50": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.02,
+            "extra_ms": 0
+          },
+          "blind-51": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.019,
+            "extra_ms": 0
+          },
+          "blind-52": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.018,
+            "extra_ms": 0
+          },
+          "blind-53": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.019,
+            "extra_ms": 0
+          },
+          "blind-54": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.017,
+            "extra_ms": 0
+          },
+          "blind-55": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.015,
+            "extra_ms": 0
+          },
+          "blind-56": {
+            "first": null,
+            "action": "abstain",
+            "ms": 0.017,
+            "extra_ms": 0
+          },
+          "blind-57": {
+            "first": "S2",
+            "action": "apply",
+            "ms": 428.839,
+            "extra_ms": 0
+          },
+          "blind-58": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.046,
+            "extra_ms": 0
+          },
+          "blind-59": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.03,
+            "extra_ms": 0
+          },
+          "blind-60": {
+            "first": "S3",
+            "action": "apply",
+            "ms": 396.842,
+            "extra_ms": 0
+          },
+          "blind-61": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.04,
+            "extra_ms": 0
+          },
+          "blind-62": {
+            "first": "P1",
+            "action": "apply",
+            "ms": 533.775,
+            "extra_ms": 0
+          },
+          "blind-63": {
+            "first": "P3",
+            "action": "apply",
+            "ms": 306.996,
+            "extra_ms": 0
+          },
+          "blind-64": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.04,
+            "extra_ms": 0
+          },
+          "blind-65": {
+            "first": "D2",
+            "action": "apply",
+            "ms": 407.246,
+            "extra_ms": 0
+          },
+          "blind-66": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.043,
+            "extra_ms": 0
+          },
+          "blind-67": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.034,
+            "extra_ms": 0
+          },
+          "blind-68": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.031,
+            "extra_ms": 0
+          },
+          "blind-69": {
+            "first": "C1",
+            "action": "apply",
+            "ms": 452.486,
+            "extra_ms": 0
+          },
+          "blind-70": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.045,
+            "extra_ms": 0
+          },
+          "blind-71": {
+            "first": null,
+            "action": "clarify",
+            "ms": 0.554,
+            "extra_ms": 0
+          },
+          "blind-72": {
+            "first": "C2",
+            "action": "apply",
+            "ms": 295.774,
+            "extra_ms": 0
+          }
+        }
+      }
+    }
+  },
+  "embedding": {
+    "freeze": "ce196ef3df014dd8a1a851c5c1d0fdd83f406cf9b920ef6b20906fa1c5589c07",
+    "checkpoint": "b5d9f5c027e87b6f0b6fa4b614f8f9cdc45ce0e8",
+    "device": "mps",
+    "build_s": 155.67251629199018
+  }
+}

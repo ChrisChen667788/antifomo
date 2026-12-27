@@ -8,6 +8,7 @@ from app.api.commercial_service_pack import DB, Actor
 from app.schemas.commercial_service_cases import (
     CreateCase,
     Contract,
+    Coordination,
     CaseEvent,
     CaseReview,
     Expansion,
@@ -30,11 +31,15 @@ def queue(
     request: Request,
     limit: int | None = Query(None, ge=1, le=100),
     cursor: str | None = Query(None, max_length=300),
-    view: Literal["all", "team", "mine", "overdue", "contract_overdue", "closed", "sales"] = "all",
+    view: Literal[
+        "all", "team", "mine", "overdue", "contract_overdue", "closed", "sales",
+        "response_due", "first_hour", "visit_due", "coordination", "escalate", "redo",
+    ] = "all",
 ):
     return {
         **case_queue.page(db, actor, space_id, limit=limit, cursor=cursor, filter_by=view),
-        "crm_write_enabled": sync.eligible(getattr(request.app.state, "service_crm_adapter", None), space_id),
+        "crm_write_enabled": sync.eligible(getattr(request.app.state, "service_crm_adapter", None), space_id,
+            getattr(request.app.state,"crm_read_adapter",None)),
     }
 
 
@@ -44,7 +49,8 @@ def listing(oid: UUID, db: DB, actor: Actor, request: Request):
     return {
         "items": service.cases(db, actor, opp.space_id, oid),
         "crm_write_enabled": sync.eligible(
-            getattr(request.app.state, "service_crm_adapter", None), opp.space_id
+            getattr(request.app.state, "service_crm_adapter", None), opp.space_id,
+            getattr(request.app.state,"crm_read_adapter",None)
         ),
     }
 
@@ -65,13 +71,29 @@ def create(oid: UUID, cmd: CreateCase, db: DB, actor: Actor):
 
 
 @router.get(base + "/{cid}")
-def get(oid: UUID, cid: UUID, db: DB, actor: Actor):
+def get(oid: UUID, cid: UUID, db: DB, actor: Actor, trace_revision: int | None = None):
+    if trace_revision is not None:
+        from app.services.commercial_commitment_trace import read
+
+        return read(db, actor, oid, cid, trace_revision)
     return service.get(db, actor, oid, cid)
+
+
+@router.get(base + "/{cid}/event-result/{request_id}")
+def event_result(oid: UUID, cid: UUID, request_id: UUID, db: DB, actor: Actor):
+    return service.event_result(db, actor, oid, cid, request_id)
 
 
 @router.post(base + "/{cid}/events")
 def event(oid: UUID, cid: UUID, cmd: CaseEvent, db: DB, actor: Actor):
     return service.write(db, actor, oid, cid, cmd, service.event)
+
+
+@router.post(base + "/{cid}/coordination")
+def coordinate(oid: UUID, cid: UUID, cmd: Coordination, db: DB, actor: Actor):
+    service.write(db, actor, oid, cid, cmd, service.coordination.apply)
+    # A network retry may replay an older successful write. Read the current case.
+    return service.get(db, actor, oid, cid)
 
 
 @router.post(base + "/{cid}/reviews")
@@ -101,5 +123,6 @@ def crm(
             cid,
             cmd,
             getattr(request.app.state, "service_crm_adapter", None),
+            getattr(request.app.state,"crm_read_adapter",None),
         )
     return service.write(db, actor, oid, cid, cmd, service.crm_import)

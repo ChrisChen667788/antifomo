@@ -5,9 +5,11 @@ from collections.abc import Generator
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.api import decision_studio
 from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
@@ -158,3 +160,26 @@ def test_release_program_validation_audit_and_reliability_api(client: TestClient
     assert probe.status_code == 200, probe.text
     assert probe.json()["status"] == "blocked"
     assert probe.json()["audit_chain_valid"] is True
+
+@pytest.mark.parametrize("persistent", [False, True])
+def test_overview_concurrent_initialization(client: TestClient, monkeypatch: pytest.MonkeyPatch, persistent: bool) -> None:
+    original = decision_studio.ensure_builtin_policy_packs
+    attempts = 0
+
+    def raced(db: Session):
+        nonlocal attempts
+        attempts += 1
+        if persistent or attempts == 1:
+            raise IntegrityError("private query", {"body": "private content"}, Exception("conflict"))
+        return original(db)
+
+    monkeypatch.setattr(decision_studio, "ensure_builtin_policy_packs", raced)
+    response = client.get("/api/decision-studio/overview")
+    if persistent:
+        assert response.status_code == 503
+        assert "private" not in response.text
+        assert attempts == 4
+    else:
+        assert response.status_code == 200
+        assert response.json()["policy_packs"]
+        assert attempts == 2

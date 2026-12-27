@@ -1,0 +1,236 @@
+.panel {
+  container: volume / inline-size;
+  margin-block: 1rem;
+  padding-inline: clamp(0.75rem, 2vw, 1.25rem);
+  border: 1px solid var(--work-border);
+  border-radius: 0.625rem;
+  color: var(--work-body);
+  background: var(--work-surface);
+  line-height: 1.55;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.panel .trigger {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 48px;
+  padding-inline: 0;
+  color: var(--work-text);
+  border: 0;
+  background: none;
+  font-weight: 600;
+}
+.panel .trigger span {
+  color: var(--work-accent);
+}
+.panel .trigger[aria-expanded="true"] {
+  border-block-end: 1px solid var(--work-border);
+  border-radius: 0;
+}
+.panel > .stack {
+  padding-block: 1rem;
+}
+.panel fieldset.stack {
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+.stack,
+.grid,
+.split,
+.totals {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+.panel .grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(11.5rem, 100%), 1fr));
+  align-items: end;
+}
+.panel .stack > button {
+  justify-self: start;
+}
+.panel .totals {
+  grid-template-columns: repeat(auto-fit, minmax(min(9.25rem, 100%), 1fr));
+  gap: 0.5rem;
+}
+.panel .totals button,
+.panel .scroller button {
+  display: grid;
+  width: 100%;
+  text-align: start;
+  padding: 0.625rem 0.75rem;
+  gap: 0.125rem;
+  border: 1px solid var(--work-border);
+  background: var(--work-page);
+  justify-content: stretch;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--work-body);
+  white-space: normal;
+}
+.panel .totals strong {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--work-text);
+}
+.panel .totals button[aria-pressed="true"],
+.panel .toolbar button[aria-pressed="true"],
+.panel .scroller button[aria-pressed="true"] {
+  background: var(--work-selected);
+  border-color: var(--work-accent);
+  color: var(--work-accent);
+}
+.panel .toolbar {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.panel .toolbar label:not(.check) {
+  flex: 1 1 8rem;
+}
+.panel
+  :is(label, fieldset, select, input, textarea, button, .group, form, details) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.panel label:not([hidden]) {
+  display: grid;
+  gap: 0.25rem;
+}
+.panel .check:not([hidden]) {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  cursor: pointer;
+  min-height: 2rem;
+  padding-block: 0.25rem;
+}
+.panel .check input[type="checkbox"] {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--work-accent);
+}
+.panel .check[hidden] {
+  display: none;
+}
+.panel summary {
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.6rem 0;
+  min-height: 44px;
+  color: var(--work-text);
+}
+.panel details[open] {
+  padding-block-end: 0.625rem;
+}
+.panel .group,
+.panel .scroller,
+.panel .list {
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--work-border);
+  margin: 0;
+}
+.panel .group {
+  flex: 1 1 auto;
+}
+.panel .scroller {
+  overflow: auto;
+  max-height: 19rem;
+}
+.panel .scroller button + button {
+  margin-top: 0.35rem;
+}
+.panel .scroller button span {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.panel .list {
+  padding: 0 0.75rem;
+  list-style: none;
+}
+.panel .list li + li {
+  border-top: 1px solid var(--work-border);
+}
+.panel :is(p, blockquote) {
+  margin: 0;
+}
+.panel .alert {
+  color: var(--work-warning);
+  font-weight: 600;
+}
+.panel code {
+  font-size: 0.8125rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.panel :is(button, summary, input, textarea, select, h4):focus-visible {
+  outline: 2px solid var(--work-accent);
+  outline-offset: 2px;
+}
+@container volume (min-width:46rem) {
+  .split {
+    grid-template-columns: minmax(13rem, 30%) minmax(0, 1fr);
+  }
+  .split > .stack:first-child .scroller {
+    max-height: 32rem;
+  }
+}
+@container volume (max-width:34rem) {
+  .panel .group {
+    padding: 0.25rem;
+  }
+  .panel
+    :is(button, input:not([type="checkbox"]), select, .check:not([hidden])) {
+    min-height: 44px;
+  }
+  .panel .totals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .panel .scroller {
+    max-height: 12rem;
+  }
+}
+
+.panel .pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: 0.75rem;
+  align-items: start;
+}
+.panel .pair > section,
+.panel .pair > .alert {
+  border: 1px solid var(--work-border);
+  background: var(--work-page);
+  padding: 0.875rem;
+  border-radius: 0.5rem;
+  min-height: 100%;
+}
+.panel .pair blockquote {
+  color: var(--work-text);
+  white-space: pre-wrap;
+  border-inline-start: 2px solid var(--work-accent);
+  padding-inline-start: 0.75rem;
+}
+.panel .partProgress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-block: 0.625rem;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+.panel :is(.partProgress, .pair) button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

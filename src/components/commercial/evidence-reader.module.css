@@ -89,3 +89,48 @@
     widows: 2;
   }
 }
+
+.dialog {
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  scroll-padding-block-start: 130px;
+}
+.dialog header { flex-wrap: wrap; align-items: center; }
+.dialog header > div { flex: 1 1 15rem; }
+.dialog .text {
+  padding: 10px 14px;
+  margin-inline: auto;
+  border-inline-start: 3px solid transparent;
+  font-size: 16px;
+  scroll-margin-block-start: 40px;
+}
+.dialog .text small { color: var(--work-muted, currentColor); }
+.dialog .text[data-match="true"] {
+  border-color: var(--work-accent,#3264dc);
+  background: var(--work-selected, #d5e5ff44);
+}
+.find {
+  position: sticky;
+  z-index: 1;
+  top: calc(-1 * clamp(1rem, 3vw, 2rem));
+  padding-block: 10px;
+  background: inherit;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  border-bottom: 1px solid var(--work-border, #8997ab);
+}
+.find > div:first-child { flex: 1 1 12rem; min-width: 0; position: relative; }
+.find > div > svg { position: absolute; left: 10px; top:50%; transform:translateY(-50%); pointer-events:none; }
+.dialog .find input { padding-inline-start: 34px; width: 100%; }
+.find > span { font-size: 13px; font-variant-numeric: tabular-nums; }
+.actions { display: flex; gap: 5px; margin-left: auto; }
+.dialog .actions button { min-width: 36px; }
+@media (max-width: 42rem) {
+  .dialog .find input { font-size: 16px; }
+  .dialog .actions button { min-width: 44px; min-height:44px; }
+  .dialog .text { padding-inline: 8px; }
+  .dialog header > div { flex-basis: 100%; }
+  .find:has(.actions) > div:first-child { flex-basis: 100%; }
+}

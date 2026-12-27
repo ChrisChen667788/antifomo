@@ -1,0 +1,136 @@
+{
+  "known": {
+    "counts": {
+      "invalid": 179,
+      "valid": 18,
+      "uncertain": 17,
+      "expired": 25,
+      "intent": 1,
+      "policy": 9
+    },
+    "recorded": {
+      "read": 21,
+      "tp": 18,
+      "fp": 2,
+      "fn": 0,
+      "tn": 177,
+      "precision": 90.0,
+      "false_positive_rate": 1.12,
+      "miss_rate": 0.0,
+      "modeled_people_minutes": 84
+    },
+    "vocabulary": {
+      "read": 26,
+      "tp": 18,
+      "fp": 2,
+      "fn": 0,
+      "tn": 177,
+      "precision": 90.0,
+      "false_positive_rate": 1.12,
+      "miss_rate": 0.0,
+      "modeled_people_minutes": 104
+    },
+    "first": {
+      "read": 24,
+      "tp": 18,
+      "fp": 0,
+      "fn": 0,
+      "tn": 179,
+      "precision": 100.0,
+      "false_positive_rate": 0.0,
+      "miss_rate": 0.0,
+      "modeled_people_minutes": 96
+    },
+    "first_and_rescue": {
+      "read": 24,
+      "tp": 18,
+      "fp": 0,
+      "fn": 0,
+      "tn": 179,
+      "precision": 100.0,
+      "false_positive_rate": 0.0,
+      "miss_rate": 0.0,
+      "modeled_people_minutes": 96
+    }
+  },
+  "new": {
+    "counts": {
+      "valid": 4,
+      "uncertain": 2,
+      "invalid": 34
+    },
+    "vocabulary": {
+      "read": 3,
+      "tp": 3,
+      "fp": 0,
+      "fn": 1,
+      "tn": 34,
+      "precision": 100.0,
+      "false_positive_rate": 0.0,
+      "miss_rate": 25.0,
+      "modeled_people_minutes": 12
+    },
+    "first": {
+      "read": 3,
+      "tp": 3,
+      "fp": 0,
+      "fn": 1,
+      "tn": 34,
+      "precision": 100.0,
+      "false_positive_rate": 0.0,
+      "miss_rate": 25.0,
+      "modeled_people_minutes": 12
+    },
+    "first_and_rescue": {
+      "read": 4,
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "tn": 34,
+      "precision": 100.0,
+      "false_positive_rate": 0.0,
+      "miss_rate": 0.0,
+      "modeled_people_minutes": 16
+    }
+  },
+  "held_out": {
+    "counts": {
+      "invalid": 10,
+      "uncertain": 3,
+      "valid": 1
+    },
+    "vocabulary": {
+      "read": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "tn": 10,
+      "precision": null,
+      "false_positive_rate": 0.0,
+      "miss_rate": 100.0,
+      "modeled_people_minutes": 0
+    },
+    "first": {
+      "read": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "tn": 10,
+      "precision": null,
+      "false_positive_rate": 0.0,
+      "miss_rate": 100.0,
+      "modeled_people_minutes": 0
+    },
+    "first_and_rescue": {
+      "read": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "tn": 10,
+      "precision": 100.0,
+      "false_positive_rate": 0.0,
+      "miss_rate": 0.0,
+      "modeled_people_minutes": 4
+    }
+  }
+}

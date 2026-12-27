@@ -1,0 +1,140 @@
+{
+  "expired": {
+    "state": {
+      "state": "pending",
+      "can_promise": true,
+      "missing": [
+        "回退权限待核",
+        "维护窗口无效或已过期"
+      ],
+      "on_duty": "64b7489f-ef87-4dd5-b39b-7891ee5e7e56"
+    },
+    "readback": {
+      "readback": {
+        "contract": {
+          "id": "8024d514-2d9c-4c18-8b12-f1344cc31879",
+          "revision": 1
+        },
+        "lot": {
+          "id": "5cd04809-5f50-471d-984b-3fb8675be5c9",
+          "revision": 22
+        },
+        "delivery_revision": 5,
+        "window_attachment_id": "7863fc52-87c1-45d3-9c8b-c455f0361b2f",
+        "window_start": "2026-12-13T18:32:00+08:00",
+        "window_end": "2026-12-13T19:32:00+08:00",
+        "rollback_allowed": false,
+        "contact": "项目接口人",
+        "escalation": "服务主管",
+        "waiting_for": "项目方",
+        "first_inspection": "2026-12-13T21:32:00+08:00",
+        "observe_until": "2026-12-13T23:32:00+08:00",
+        "next_visit_at": "2026-12-13T22:32:00+08:00"
+      },
+      "case_revision": 2,
+      "receiver_id": "dc66d017-49d4-43b3-a161-c5d8820a0bf8",
+      "received": false,
+      "missing": [
+        "回退权限待核",
+        "维护窗口无效或已过期"
+      ],
+      "at": "2026-12-13T12:32:19.792882+00:00",
+      "previous_owner_id": "64b7489f-ef87-4dd5-b39b-7891ee5e7e56"
+    },
+    "timeline": [
+      {
+        "action": "open",
+        "state": "open",
+        "actor_id": "64b7489f-ef87-4dd5-b39b-7891ee5e7e56",
+        "note": "部分测试请求等待",
+        "owner_id": "64b7489f-ef87-4dd5-b39b-7891ee5e7e56",
+        "at": "2026-12-13T12:32:19.656808+00:00"
+      },
+      {
+        "at": "2026-12-13T12:32:19.691125+00:00",
+        "state": "open",
+        "action": "assign",
+        "actor_id": "64b7489f-ef87-4dd5-b39b-7891ee5e7e56",
+        "note": "交给服务复核",
+        "owner_id": "dc66d017-49d4-43b3-a161-c5d8820a0bf8",
+        "previous_owner_id": "64b7489f-ef87-4dd5-b39b-7891ee5e7e56"
+      },
+      {
+        "at": "2026-12-13T12:32:19.799523+00:00",
+        "state": "open",
+        "action": "accept_shift",
+        "actor_id": "dc66d017-49d4-43b3-a161-c5d8820a0bf8",
+        "note": "独立核对",
+        "owner_id": "dc66d017-49d4-43b3-a161-c5d8820a0bf8",
+        "received": false,
+        "read_revision": 2
+      }
+    ]
+  },
+  "complete": {
+    "state": {
+      "state": "accepted",
+      "can_promise": true,
+      "missing": [],
+      "on_duty": "dc66d017-49d4-43b3-a161-c5d8820a0bf8"
+    },
+    "readback": {
+      "readback": {
+        "contract": {
+          "id": "8024d514-2d9c-4c18-8b12-f1344cc31879",
+          "revision": 1
+        },
+        "lot": {
+          "id": "5cd04809-5f50-471d-984b-3fb8675be5c9",
+          "revision": 22
+        },
+        "delivery_revision": 5,
+        "window_attachment_id": "a4151422-9aa9-44ad-be44-fd7c44052891",
+        "window_start": "2026-12-13T18:32:00+08:00",
+        "window_end": "2026-12-13T22:32:00+08:00",
+        "rollback_allowed": true,
+        "contact": "项目接口人",
+        "escalation": "服务主管",
+        "waiting_for": "项目方",
+        "first_inspection": "2026-12-13T21:32:00+08:00",
+        "observe_until": "2026-12-13T23:32:00+08:00",
+        "next_visit_at": "2026-12-13T22:32:00+08:00"
+      },
+      "case_revision": 2,
+      "receiver_id": "dc66d017-49d4-43b3-a161-c5d8820a0bf8",
+      "received": true,
+      "missing": [],
+      "at": "2026-12-13T12:32:20.005703+00:00",
+      "previous_owner_id": "64b7489f-ef87-4dd5-b39b-7891ee5e7e56"
+    },
+    "timeline": [
+      {
+        "action": "open",
+        "state": "open",
+        "actor_id": "64b7489f-ef87-4dd5-b39b-7891ee5e7e56",
+        "note": "部分测试请求等待",
+        "owner_id": "64b7489f-ef87-4dd5-b39b-7891ee5e7e56",
+        "at": "2026-12-13T12:32:19.891485+00:00"
+      },
+      {
+        "at": "2026-12-13T12:32:19.919557+00:00",
+        "state": "open",
+        "action": "assign",
+        "actor_id": "64b7489f-ef87-4dd5-b39b-7891ee5e7e56",
+        "note": "交给服务复核",
+        "owner_id": "dc66d017-49d4-43b3-a161-c5d8820a0bf8",
+        "previous_owner_id": "64b7489f-ef87-4dd5-b39b-7891ee5e7e56"
+      },
+      {
+        "at": "2026-12-13T12:32:20.014982+00:00",
+        "state": "open",
+        "action": "accept_shift",
+        "actor_id": "dc66d017-49d4-43b3-a161-c5d8820a0bf8",
+        "note": "独立核对",
+        "owner_id": "dc66d017-49d4-43b3-a161-c5d8820a0bf8",
+        "received": true,
+        "read_revision": 2
+      }
+    ]
+  }
+}

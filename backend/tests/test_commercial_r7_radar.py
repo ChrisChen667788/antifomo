@@ -247,7 +247,14 @@ def test_228_policy_dimensions_unknowns_source_change_revocation_exit(team):
         "criteria": criteria,
         "idempotency_key": "check",
     }
-    checked = ok(req("editor", "POST", base + "/policy-checks", packet))
+    # Bound eligibility now requires the actual applicant and current customer evidence.
+    proof = capture(req, source(team, "company"), "客户申报资质", "qualifications",
+                    "申报主体：合成工厂\n本市企业法人，数字化转型，营业执照齐全。")
+    bound = {**packet, "subject": "合成工厂", "applicant_id": opp["account_id"],
+             "applicant_revision": 1, "window_tz": "Asia/Shanghai",
+             "criteria": [{**c, "proof_refs": [ref(proof, "本市")]} if c["dimension"] != "window" else c
+                          for c in criteria]}
+    checked = ok(req("editor", "POST", base + "/policy-checks", bound))
     unknown = ok(
         req(
             "editor",

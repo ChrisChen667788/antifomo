@@ -1,6 +1,6 @@
 # Anti-FOMO · 2.304 实机图册 / Product tour
 
-[返回首页 / Home](../../../README.md) · [工作台源码 / Source](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/README.md) · [验收范围 / Validation](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/r32/README.md)
+[返回首页 / Home](../../../README.md) · [工作台源码 / Source](../../../README.md) · [验收范围 / Validation](../../../docs/r32/README.md)
 
 14 张浏览器原图，来自同一版工作台的不同演示项目。所有业务记录均为隔离合成数据。点击图片查看原尺寸。封面合成桌面和窄屏画面，动图按顺序展示 4 个操作状态，播放时长不代表办理耗时。
 

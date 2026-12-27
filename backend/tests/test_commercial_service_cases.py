@@ -13,9 +13,16 @@ from test_r5_commercial_journey import sample_opportunity, team
 
 @pytest.fixture
 def service_basis(team, tmp_path):
+    engine = create_engine(f"sqlite:///{tmp_path / 'r5.sqlite'}")
+    try:
+        return seed_service_basis(team, engine)
+    finally:
+        engine.dispose()
+
+
+def seed_service_basis(team, engine):
     request, ids = team
     source, opp = sample_opportunity(team)
-    engine = create_engine(f"sqlite:///{tmp_path / 'r5.sqlite'}")
     with Session(engine) as db:
         db.execute(
             update(CommercialOpportunity)
@@ -23,7 +30,6 @@ def service_basis(team, tmp_path):
             .values(stage="proposal")
         )
         db.commit()
-    engine.dispose()
     root = "/api/commercial/opportunities/" + opp["id"]
 
     def call(actor, method, path, data=None, code=200):
@@ -445,6 +451,10 @@ def test_crm_read_only_conflict_and_unknown_reconciliation(service_basis, monkey
     assert row["data"]["crm"]["conflict"] is True and row["data"]["state"] == "waiting"
 
     class Adapter:
+        system="fixture"
+        environment="loopback"
+        conditional_update=True
+        request_lookup=True
         writes = 0
         enabled = True
 
@@ -453,13 +463,14 @@ def test_crm_read_only_conflict_and_unknown_reconciliation(service_basis, monkey
 
         def write(self, **kwargs):
             self.writes += 1
+            self.sent=kwargs
             raise TimeoutError()
 
         def lookup(self, **kwargs):
             return {
                 "request_id": kwargs["request_id"],
                 "status": "applied",
-                "receipt_id": "synthetic-ledger-1",
+                "receipt_id": "synthetic-ledger-1", **self.sent,
             }
 
     adapter = Adapter()

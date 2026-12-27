@@ -1,0 +1,25 @@
+{
+  "html_sha256": "ad7c96a9faed44f710a3ae57185f7598600ebf8424055c61b4b6869718a45c53",
+  "runs": [
+    {
+      "width": 1440,
+      "height": 990,
+      "scheme": "light",
+      "screens": 18,
+      "languages": 2,
+      "open_close": 36,
+      "requests_outside_page": 0,
+      "errors": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scheme": "dark",
+      "screens": 18,
+      "languages": 2,
+      "open_close": 36,
+      "requests_outside_page": 0,
+      "errors": 0
+    }
+  ]
+}

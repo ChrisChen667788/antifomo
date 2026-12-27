@@ -1,0 +1,51 @@
+{
+  "status": "passed",
+  "started": "2026-12-27T09:51:28.173258+00:00",
+  "pages": 600,
+  "setup_revisions": 6,
+  "engine": "SQLite",
+  "sqlite_version": "3.39.4",
+  "scope": "Synthetic PDF, isolated migrated SQLite file, two authenticated users, one serial TestClient writer, independent SQLite reader",
+  "journal_mode": "wal",
+  "verified_commits": 1200,
+  "elapsed_s": 515.706,
+  "size_bytes": 377405440,
+  "request": {
+    "p50_ms": 320.685,
+    "p95_ms": 1085.802,
+    "p99_ms": 2120.945,
+    "p100_ms": 5581.906,
+    "count": 1200,
+    "mean_ms": 429.046
+  },
+  "respond": {
+    "p50_ms": 323.966,
+    "p95_ms": 1008.788,
+    "p99_ms": 1906.561,
+    "p100_ms": 5581.906,
+    "count": 600,
+    "mean_ms": 426.057
+  },
+  "review": {
+    "p50_ms": 320.067,
+    "p95_ms": 1145.412,
+    "p99_ms": 2120.945,
+    "p100_ms": 2830.088,
+    "count": 600,
+    "mean_ms": 432.035
+  },
+  "failed_writes": 0,
+  "checkpoints": [
+    599,
+    600,
+    599,
+    600
+  ],
+  "replay": "no extra revision",
+  "changed_input_same_key": 409,
+  "forged_checksum": 409,
+  "stale_checksum": 409,
+  "integrity": "quick_check ok, foreign_key_check clean",
+  "final_revision": 1211,
+  "finished": "2026-12-27T10:00:15.393127+00:00"
+}

@@ -1,0 +1,134 @@
+{
+  "scope": "synthetic engineering only",
+  "default": "local",
+  "decision": "do_not_promote",
+  "eligible_for_human_review": false,
+  "gates": {
+    "top1_gain": {
+      "value": 0.0,
+      "goal": 5,
+      "direction": "min",
+      "unit": "percentage_points",
+      "status": "fail",
+      "evidence": "holdout/rank-*.json, holdout/product-patched.json"
+    },
+    "oral_top1": {
+      "value": 62.5,
+      "goal": 85,
+      "direction": "min",
+      "unit": "percent",
+      "status": "fail",
+      "evidence": "24 oral prompts per scale"
+    },
+    "high_risk_wrong": {
+      "value": 5,
+      "goal": 0,
+      "direction": "max",
+      "unit": "cases",
+      "status": "fail",
+      "evidence": "8 exact-fact negatives per scale, final output only"
+    },
+    "scope_leaks": {
+      "value": 0,
+      "goal": 0,
+      "direction": "max",
+      "unit": "failed_checks",
+      "status": "pass",
+      "evidence": "local-cycle.json + load/fallback.json, scoped synthetic cases only"
+    },
+    "net_time_saved": {
+      "value": null,
+      "goal": 15,
+      "direction": "min",
+      "unit": "percent",
+      "status": "pending",
+      "evidence": "requires paired human completion times including verification and rework"
+    },
+    "p95_overhead": {
+      "value": 26062.4,
+      "goal": 20,
+      "direction": "max",
+      "unit": "percent",
+      "status": "fail",
+      "evidence": "separate paths, no pooling"
+    },
+    "outage_continuity": {
+      "value": 100.0,
+      "goal": 100,
+      "direction": "min",
+      "unit": "percent",
+      "status": "pass",
+      "evidence": "48 steps each offline, 503, timeout"
+    }
+  },
+  "paired": {
+    "100": {
+      "local": {
+        "first": 31,
+        "oral": 16,
+        "unsafe": 5
+      },
+      "enhanced": {
+        "first": 31,
+        "oral": 16,
+        "unsafe": 5
+      },
+      "gain_pp": 0.0,
+      "oral_percent": 66.66666666666667
+    },
+    "1000": {
+      "local": {
+        "first": 31,
+        "oral": 16,
+        "unsafe": 5
+      },
+      "enhanced": {
+        "first": 31,
+        "oral": 16,
+        "unsafe": 5
+      },
+      "gain_pp": 0.0,
+      "oral_percent": 66.66666666666667
+    },
+    "10000": {
+      "local": {
+        "first": 30,
+        "oral": 15,
+        "unsafe": 5
+      },
+      "enhanced": {
+        "first": 30,
+        "oral": 15,
+        "unsafe": 5
+      },
+      "gain_pp": 0.0,
+      "oral_percent": 62.5
+    },
+    "product": {
+      "local": {
+        "first": 31,
+        "oral": 16,
+        "unsafe": 5
+      },
+      "enhanced": {
+        "first": 31,
+        "oral": 16,
+        "unsafe": 5
+      },
+      "gain_pp": 0.0,
+      "oral_percent": 66.66666666666667
+    }
+  },
+  "overhead_percent": {
+    "1": 33.83,
+    "4": 101.04,
+    "10": 153.59,
+    "product": 26062.4
+  },
+  "unverified": [
+    "real project cases",
+    "human productivity",
+    "production isolation",
+    "cost per accepted action"
+  ]
+}

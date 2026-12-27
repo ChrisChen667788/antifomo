@@ -1,0 +1,67 @@
+[
+  {
+    "name": "acceptance.docx",
+    "bytes": 1829,
+    "sha256": "92a9acbd6bade589244e5dd0e61b4a7a7de53319edf96b4216c36dae9526f77d"
+  },
+  {
+    "name": "acceptance.pdf",
+    "bytes": 48839,
+    "sha256": "432eb72fcc182176b7373a464f7bfefff5090b1fe5ef9767e05bc255084eb825",
+    "unique_uuid_count": 4,
+    "pages": 1
+  },
+  {
+    "name": "operations.docx",
+    "bytes": 1905,
+    "sha256": "73da5bd41244d26c49df2d6abd40efcc1a1f8e8aea66babb92c750acd423b10f"
+  },
+  {
+    "name": "operations.pdf",
+    "bytes": 50395,
+    "sha256": "3596c70bf556de23b2d84f28a443c2a918027398b0c03ac9a52a0fcf5ff982ac",
+    "unique_uuid_count": 4,
+    "pages": 1
+  },
+  {
+    "name": "poc.docx",
+    "bytes": 1771,
+    "sha256": "3cb772b15c4b411b1c8553ff9f85e94c670029f7159049356b54e3c58f107092"
+  },
+  {
+    "name": "poc.pdf",
+    "bytes": 46497,
+    "sha256": "403234750da38162dcc83e8efaf53c35be4f7b31854c569aac9ca1f82cbfd960",
+    "unique_uuid_count": 3,
+    "pages": 1
+  },
+  {
+    "name": "signed-response.json",
+    "bytes": 319,
+    "sha256": "620b6507b8af47b20ba4cca515b10526bb2e6d708ad69025037ecaa638291781"
+  },
+  {
+    "name": "signed-response.md",
+    "bytes": 363,
+    "sha256": "c7cdff7580ba373a9621d04f20fd76887ec13a96120a3337010585f9f44c655b"
+  },
+  {
+    "name": "solution.docx",
+    "bytes": 2172,
+    "sha256": "2519f2b8422d4cce513db65e756bc6a56d43527bb6e65bdb7988d28bd04d63f6"
+  },
+  {
+    "name": "solution.pdf",
+    "bytes": 55126,
+    "sha256": "8e55400657d6747feebd5c832cdd15f6352de700ccb2d3bbcdc0974117f19dcb",
+    "unique_uuid_count": 4,
+    "pages": 1
+  },
+  {
+    "name": "acceptance-font-control.pdf",
+    "bytes": 88104,
+    "sha256": "82fe2e9abc0d12a8950b603a6e09e4f9e03214ec1c5a4bc3b046516a5d60edf6",
+    "pages": 1,
+    "note": "test-side independent font profile comparison"
+  }
+]

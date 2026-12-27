@@ -128,3 +128,23 @@ it("drills into the server-filtered pairs and retains a negative observation as 
   expect(seen.at(-1)?.searchParams.get("cohort")).toBe("paired");
   expect(await screen.findByText("1 条符合条件")).toBeInTheDocument();
 });
+
+it("filters the current directory by package, restores all rows and focus without another request", async () => {
+  const request = vi.fn().mockResolvedValue(Response.json([
+    {id: "notice-a", title: "训练中心", publisher: "采购一处", space_id: "S", version: 1, project: {package_number: "A-03"}},
+    {id: "notice-b", title: "第二标段", publisher: "采购二处", space_id: "S", version: 4},
+    {id: "outside", title: "其他空间", space_id: "outside", version: 1},
+  ]));
+  vi.stubGlobal("fetch", request);
+  render(<EvidenceDirectory token="test" spaceId="S" api={intelligenceApi} onExpired={vi.fn()} onForbidden={vi.fn()}/>);
+  await screen.findByText("训练中心");
+  const input = screen.getByRole("searchbox", {name: "筛选本页公告、发布单位或包号"});
+  fireEvent.change(input, {target: {value: "a-03"}});
+  expect(screen.queryByText("第二标段")).toBeNull();
+  expect(screen.getByText("训练中心")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", {name: "清除筛选"}));
+  expect(input).toHaveFocus();
+  expect(screen.getByText("第二标段")).toBeVisible();
+  expect(screen.queryByText("其他空间")).toBeNull();
+  expect(request).toHaveBeenCalledTimes(1);
+});

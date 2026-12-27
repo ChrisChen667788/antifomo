@@ -121,3 +121,32 @@ it("distinguishes zero, paused contract time and a manually registered limit", a
   fireEvent.click(row);
   expect(open).toHaveBeenCalledWith("project", "paused");
 });
+
+it("keeps scoped filter groups and recovers from an empty personal queue", async () => {
+  const fetcher = vi.fn(async () => Response.json({ items: [] }));
+  vi.stubGlobal("fetch", fetcher);
+  render(
+    <ServiceQueue
+      token="test"
+      space={{ space_id: "s", name: "试用", role: "owner" }}
+      userId="u"
+      onOpen={vi.fn()}
+      onExpired={vi.fn()}
+      onForbidden={vi.fn()}
+    />,
+  );
+  const fallback = await screen.findByRole("button", {
+    name: "查看团队未结工单",
+  });
+  expect(screen.getByRole("group", { name: "时限提醒" })).toHaveTextContent(
+    "团队待首响",
+  );
+  fireEvent.click(fallback);
+  await screen.findByText("当前筛选下没有工单。");
+  expect(screen.getByRole("button", { name: "团队未结" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  expect(screen.queryByRole("button", { name: "查看团队未结工单" })).toBeNull();
+  expect(fetcher).toHaveBeenCalledTimes(2);
+});

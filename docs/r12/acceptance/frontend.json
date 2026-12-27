@@ -1,0 +1,25 @@
+{
+  "checked_at": "2026-12-02T15:52:49.815333+00:00",
+  "files": 71,
+  "frontend": {
+    "numTotalTests": 236,
+    "numPassedTests": 236,
+    "numFailedTests": 0,
+    "numPendingTests": 0
+  },
+  "typescript": "passed",
+  "r12": [
+    {
+      "file": "r12-bid.test.tsx",
+      "tests": 5
+    },
+    {
+      "file": "r12-radar.test.tsx",
+      "tests": 2
+    },
+    {
+      "file": "r12-success.test.tsx",
+      "tests": 3
+    }
+  ]
+}

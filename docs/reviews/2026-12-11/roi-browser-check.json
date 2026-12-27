@@ -1,0 +1,123 @@
+{
+  "checked_at": "2026-12-11T07:48:16.304Z",
+  "browser": "Chrome/158.0.8127.108",
+  "test_cases": [
+    {
+      "label": "empty",
+      "observed": {
+        "gross": null,
+        "cost": null,
+        "net": null,
+        "roi": null
+      }
+    },
+    {
+      "label": "assumed_75_percent",
+      "observed": {
+        "gross": "2160",
+        "cost": "1800",
+        "net": "360",
+        "roi": "0.2"
+      }
+    },
+    {
+      "label": "assumed_50_percent",
+      "observed": {
+        "gross": "1440",
+        "cost": "1800",
+        "net": "-360",
+        "roi": "-0.2"
+      }
+    },
+    {
+      "label": "missing_amortization",
+      "observed": {
+        "gross": null,
+        "cost": null,
+        "net": null,
+        "roi": null
+      }
+    },
+    {
+      "label": "amortization_added",
+      "observed": {
+        "gross": "1440",
+        "cost": "2000",
+        "net": "-560",
+        "roi": "-0.28"
+      }
+    },
+    {
+      "label": "cost_is_amortization_only",
+      "observed": {
+        "gross": "1440",
+        "cost": "200",
+        "net": "1240",
+        "roi": "6.2"
+      }
+    },
+    {
+      "label": "zero_cost_roi_undefined",
+      "observed": {
+        "gross": "1440",
+        "cost": "0",
+        "net": "1440",
+        "roi": null
+      }
+    },
+    {
+      "label": "additional_work",
+      "observed": {
+        "gross": "-2160",
+        "cost": "1800",
+        "net": "-3960",
+        "roi": "-2.2"
+      }
+    },
+    {
+      "label": "invalid_adoption",
+      "observed": {
+        "gross": null,
+        "cost": null,
+        "net": null,
+        "roi": null
+      }
+    },
+    {
+      "label": "excluded_role",
+      "observed": {
+        "gross": "-1620",
+        "cost": "1800",
+        "net": "-3420",
+        "roi": "-1.9"
+      }
+    },
+    {
+      "label": "all_roles_excluded",
+      "observed": {
+        "gross": null,
+        "cost": null,
+        "net": null,
+        "roi": null
+      }
+    },
+    {
+      "label": "cleared",
+      "observed": {
+        "gross": null,
+        "cost": null,
+        "net": null,
+        "roi": null
+      }
+    }
+  ],
+  "narrow": {
+    "viewport": 390,
+    "pageWidth": 390,
+    "scrollableTable": true,
+    "observedInputs": 23,
+    "csv": "pilot-observations.csv"
+  },
+  "network_requests": 0,
+  "page_errors": []
+}

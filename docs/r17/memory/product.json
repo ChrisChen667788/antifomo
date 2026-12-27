@@ -1,0 +1,97 @@
+{
+  "source": "MemTensor/MemOS",
+  "commit": "3a16e5fe3048a209f722806f4123fa2e533588fd",
+  "version": "2.0.36",
+  "source_artifacts_sha256": {
+    "src/memos/api/product_models.py": "2c52d881402182650e72bec6c8d64132ae49bf886390dc20eadd1769e3c12ee4",
+    "src/memos/api/routers/server_router.py": "54cc289dc4cd34ca4d57083d5b59e0985783aeafd72f00ba95f6268c30a786d2"
+  },
+  "input": "synthetic-only",
+  "pydantic": "2.12.5",
+  "python": "3.11.2",
+  "accepted_requests": [
+    {
+      "method": "POST",
+      "path": "/product/add",
+      "request_model": "APIADDRequest",
+      "accepted_fields": [
+        "async_mode",
+        "chat_history",
+        "custom_tags",
+        "info",
+        "messages",
+        "user_id",
+        "writable_cube_ids"
+      ],
+      "response_fixture_model": "MemoryResponse"
+    },
+    {
+      "method": "POST",
+      "path": "/product/search",
+      "request_model": "APISearchRequest",
+      "accepted_fields": [
+        "query",
+        "readable_cube_ids",
+        "top_k",
+        "user_id"
+      ],
+      "response_fixture_model": "SearchResponse"
+    },
+    {
+      "method": "POST",
+      "path": "/product/delete_memory",
+      "request_model": "DeleteMemoryRequest",
+      "accepted_fields": [
+        "memory_ids",
+        "writable_cube_ids"
+      ],
+      "response_fixture_model": "DeleteMemoryResponse"
+    }
+  ],
+  "negative_controls_rejected": [
+    {
+      "path": "/product/add",
+      "changed_fields": [
+        "async_mode"
+      ],
+      "errors": [
+        "literal_error"
+      ]
+    },
+    {
+      "path": "/product/search",
+      "changed_fields": [
+        "top_k"
+      ],
+      "errors": [
+        "greater_than_equal"
+      ]
+    },
+    {
+      "path": "/product/delete_memory",
+      "changed_fields": [
+        "conversation_id",
+        "session_id"
+      ],
+      "errors": [
+        "value_error"
+      ]
+    }
+  ],
+  "cross_project_blocked_before_transport": true,
+  "transport": "in-process callback, synthetic responses validated by upstream models",
+  "router_evidence": "static AST, POST path and model declarations only",
+  "import_mode": "unmodified upstream modules; skipped memos package root eager engine initialization",
+  "http_requests": 0,
+  "server_started": false,
+  "persistence_or_physical_delete_tested": false,
+  "network_attempts": [
+    {
+      "blocked_event": "socket.bind",
+      "caller": [
+        "connection.py:<module>",
+        "connection.py:_has_ipv6"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "verified_at": "2026-11-30T16:52:26.178Z",
+  "build": "production",
+  "synthetic": true,
+  "layout": "candidate",
+  "signed_in_roles": [
+    "sales",
+    "presales"
+  ],
+  "milestones": [
+    "register_official_column",
+    "create_subscription",
+    "scan_registered_origin",
+    "read_candidate_evidence",
+    "open_same_signal",
+    "claim",
+    "handoff",
+    "accept_as_recipient",
+    "read_back_owner"
+  ],
+  "accepted": 1,
+  "layouts": [
+    {
+      "width": 390,
+      "pageWidth": 390,
+      "tableWidth": 384,
+      "visibleTableWidth": 356,
+      "headers": [
+        "公告名称",
+        "办理状态",
+        "岗位",
+        "公告修订"
+      ],
+      "theme": "light",
+      "keyboardFocus": true,
+      "rowAvailable": true
+    },
+    {
+      "width": 800,
+      "pageWidth": 800,
+      "tableWidth": 766,
+      "visibleTableWidth": 766,
+      "headers": [
+        "公告名称",
+        "办理状态",
+        "岗位",
+        "公告修订"
+      ],
+      "theme": "dark",
+      "keyboardFocus": true,
+      "rowAvailable": true
+    }
+  ],
+  "screens": [
+    "track-run.png",
+    "role-handoff.png",
+    "radar-mobile.png",
+    "radar-dark.png"
+  ],
+  "migration_revision": "20261201_0049",
+  "page_errors": 0
+}

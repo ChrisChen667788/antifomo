@@ -1,0 +1,22 @@
+{
+  "increments": 50,
+  "native_compared": true,
+  "native_entries_except_manifest": 1862,
+  "browser_checks": 23,
+  "published_screenshots": 20,
+  "calendars": 1000,
+  "cost_scenarios": 7500,
+  "public_documents": 391,
+  "second_cohort": {
+    "fn": 0,
+    "fp": 1,
+    "outside": 4,
+    "read": 3,
+    "tn": 33,
+    "tp": 2
+  },
+  "search_default_switch_passed": false,
+  "backend": 1673,
+  "frontend": 461,
+  "archive_sha256": "527aa95dd4167f829515511c1022a4c1987d6e681c722c937b62158701152762"
+}

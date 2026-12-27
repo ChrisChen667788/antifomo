@@ -16,6 +16,7 @@ import {
 import { validQueueParam } from "./queue-preferences";
 
 const tabs = [
+  "collaboration",
   "today",
   "intelligence",
   "evidence",
@@ -36,6 +37,7 @@ const sections = ["overview", "presales", "delivery", "history"];
 const tools = [
   "plan",
   "meetings",
+  "firstVisit",
   "decision",
   "library",
   "memory",
@@ -46,6 +48,10 @@ const tools = [
   "service",
   "fulfillment",
   "coaching",
+  "responseBook",
+  "successPlan",
+  "pursuit",
+  "acceptance",
 ];
 const ids = [
   "opportunityId",
@@ -54,6 +60,8 @@ const ids = [
   "bidId",
   "rowId",
   "signalId",
+  "radarWorkId",
+  "verificationId",
 ] as const;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export type WorkspaceRoute = {
@@ -97,11 +105,18 @@ function sanitize(input: Patch): WorkspaceRoute {
   };
   if (out.tab === "intelligence" && input.signalId)
     out.signalId = input.signalId;
+  if (out.tab==="intelligence" && input.radarWorkId)out.radarWorkId=input.radarWorkId;
+  if (out.tab === "collaboration") {
+    if (input.opportunityId) out.opportunityId=input.opportunityId;
+    if (["work","intake","organization","people","terms","channels","source","learning","handoff","priorities","dealroom","bidroom","fulfilment","practice"].includes(input.tool ?? "")) out.tool=input.tool;
+    return out;
+  }
   if (out.tab !== "business" || !input.opportunityId) return out;
   for (const key of ids)
-    if (key !== "signalId" && input[key]) out[key] = input[key];
+    if (key !== "signalId" && key!=="radarWorkId" && input[key]) out[key] = input[key];
   if (sections.includes(input.section ?? "")) out.section = input.section;
   if (tools.includes(input.tool ?? "")) out.tool = input.tool;
+  if (out.tool !== "review") delete out.verificationId;
   return out;
 }
 function routeFromUrl(space: string) {
@@ -123,6 +138,16 @@ function routeFromUrl(space: string) {
 function fresh(route: WorkspaceRoute): Entry {
   return { route, values: new Map(), scroll: 0 };
 }
+// List presentation is local to the authenticated workspace. Never retain a
+// document, an open drawer, a remote cursor or a form through this channel.
+const listFields: ReadonlyMap<string, string[]> = new Map([
+  ["today", ["work-queue-filters", "work-queue-page", "queue-phrase", "queue-more-filters"]],
+  ["business", ["records-query", "records-stage", "records-mine", "records-due", "customers-mine", "customers-view", "records-view", "records-sort", "customers-query", "customers-type"]],
+  ["collaboration", ["team-search", "team-mine"]],
+  ["intelligence", ["radar-kind", "radar-filter"]],
+  ["service", ["service-filter"]],
+  ["evidence", ["directory-filter"]],
+]);
 const defaultEntry = fresh(home);
 class Navigation {
   entry = defaultEntry;
@@ -131,6 +156,7 @@ class Navigation {
   private epoch = "";
   private index = 0;
   private entries: Entry[] = [];
+  private listMemory = new Map<string, unknown>();
   private listeners = new Set<() => void>();
   readonly dirty = new Set<symbol>();
   subscribe = (fn: () => void) => {
@@ -144,7 +170,7 @@ class Navigation {
     this.entry = entry;
     for (const fn of this.listeners) fn();
   }
-  canLeave = () => !this.dirty.size || window.confirm(message);
+  canLeave = () => !this.dirty.size || window.confirm(document.querySelector('[data-r21][lang="en"]') ? "Discard your unsaved changes?" : message);
   private write(mode: "push" | "replace", route: WorkspaceRoute) {
     const location = url(),
       params = location.searchParams;
@@ -185,6 +211,7 @@ class Navigation {
     this.space = space;
     this.modern = modern;
     this.dirty.clear();
+    this.listMemory.clear();
     this.epoch = crypto.randomUUID();
     this.index = 0;
     this.repairPop = false;
@@ -195,10 +222,14 @@ class Navigation {
   }
   private capture() {
     this.entry.scroll = window.scrollY;
+    for (const name of listFields.get(this.entry.route.tab) ?? []) {
+      if (this.entry.values.has(name)) this.listMemory.set(name, this.entry.values.get(name));
+      else this.listMemory.delete(name);
+    }
     const key = document.activeElement?.closest<HTMLElement>(
       "[data-return-focus]",
     )?.dataset.returnFocus;
-    if (key) this.entry.focus = key;
+    this.entry.focus = key;
   }
   private restore(entry: Entry) {
     if (typeof requestAnimationFrame === "undefined") return;
@@ -247,10 +278,18 @@ class Navigation {
           entry.values.set(name, this.entry.values.get(name));
       }
     }
+    // Back/Forward still use their exact Entry. A fresh navigation inherits
+    // just the latest filters. Never narrow a direct link to a different notice.
+    if (!(next.tab === "intelligence" && (next.signalId || next.radarWorkId))) {
+      for (const name of listFields.get(next.tab) ?? []) {
+        if (this.listMemory.has(name)) entry.values.set(name, this.listMemory.get(name));
+      }
+    }
     this.entries[this.index] = entry;
     this.write(mode, next);
     this.publish(entry);
     this.restore(entry);
+    return true;
   };
   back = () => {
     if (this.modern && this.index > 0) window.history.back();
@@ -384,11 +423,14 @@ export function useWorkspaceUnsaved(dirty: boolean) {
   const store = useContext(Context),
     key = useRef(Symbol());
   useEffect(() => {
-    if (!store?.modern || !dirty) return;
+    if (!store || !dirty) return;
     const token = key.current;
     store.dirty.add(token);
     return () => {
       store.dirty.delete(token);
     };
   }, [store, dirty]);
+  // Successful saves may navigate before React runs this effect’s cleanup.
+  // Only release the submitting form, never another unsaved editor.
+  return useCallback(() => { store?.dirty.delete(key.current); }, [store]);
 }

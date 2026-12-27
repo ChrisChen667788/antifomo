@@ -1,0 +1,580 @@
+{
+  "round": "2.304 R27",
+  "environment": "local isolation / synthetic data / Chromium + WebKit",
+  "exclude": [
+    "physical Safari",
+    "VoiceOver",
+    "hardware touch",
+    "human subjects",
+    "WeChat"
+  ],
+  "tests": {
+    "files": 152,
+    "passed": 680,
+    "excluded": 5
+  },
+  "scenes": [
+    "login",
+    "today",
+    "intelligence",
+    "business",
+    "evidence",
+    "drafts",
+    "service",
+    "memory",
+    "profile",
+    "runs",
+    "members",
+    "migration",
+    "quality",
+    "outcomes",
+    "portfolio",
+    "pilot",
+    "priorities",
+    "work",
+    "dealroom",
+    "source",
+    "people",
+    "fulfilment",
+    "terms",
+    "bidroom",
+    "channels",
+    "learning",
+    "practice",
+    "handoff",
+    "organization",
+    "intake",
+    "collaboration",
+    "project",
+    "today:md",
+    "login:md",
+    "intelligence:md",
+    "business:md",
+    "evidence:md",
+    "service:md",
+    "drafts:md",
+    "memory:md",
+    "members:md",
+    "profile:md",
+    "runs:md",
+    "migration:md",
+    "outcomes:md",
+    "portfolio:md",
+    "quality:md",
+    "pilot:md",
+    "priorities:md",
+    "work:md",
+    "dealroom:md",
+    "source:md",
+    "bidroom:md",
+    "people:md",
+    "terms:md",
+    "fulfilment:md",
+    "channels:md",
+    "practice:md",
+    "learning:md",
+    "handoff:md",
+    "intake:md",
+    "organization:md",
+    "collaboration:md",
+    "project:md",
+    "priorities:ed",
+    "work:ed",
+    "source:ed",
+    "dealroom:ed",
+    "people:ed",
+    "bidroom:ed",
+    "terms:ed",
+    "fulfilment:ed",
+    "channels:ed",
+    "learning:ed",
+    "practice:ed",
+    "handoff:ed",
+    "intake:ed",
+    "organization:ed",
+    "priorities:em",
+    "work:em",
+    "source:em",
+    "dealroom:em",
+    "bidroom:em",
+    "people:em",
+    "practice:em",
+    "fulfilment:em",
+    "terms:em",
+    "channels:em",
+    "learning:em",
+    "handoff:em",
+    "intake:em",
+    "organization:em",
+    "bidroom:k",
+    "today:k",
+    "bidroom:s",
+    "business:s",
+    "login:e",
+    "intelligence:n",
+    "today:n",
+    "project:n",
+    "business:n",
+    "priorities:n"
+  ],
+  "screenCount": 102,
+  "axeFindings": 0,
+  "device": {
+    "total": 60,
+    "doubled": 24,
+    "coarse": 36,
+    "forced": 6,
+    "widths": [
+      320,
+      390,
+      768,
+      1280,
+      1440
+    ]
+  },
+  "icons": {
+    "count": 58,
+    "checks": 1392,
+    "themes": [
+      "浅色",
+      "深色"
+    ],
+    "sizes": [
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      22,
+      24,
+      26
+    ],
+    "colors": [
+      "rgb(24, 86, 206)",
+      "rgb(23, 32, 51)",
+      "rgb(146, 185, 255)",
+      "rgb(241, 243, 250)"
+    ],
+    "smallestMargin": 0.75,
+    "nearest": [
+      {
+        "size": 20,
+        "score": 0.8485625108375239,
+        "pair": [
+          "collapse",
+          "expand"
+        ]
+      },
+      {
+        "size": 18,
+        "score": 0.8460195895428095,
+        "pair": [
+          "collapse",
+          "expand"
+        ]
+      },
+      {
+        "size": 16,
+        "score": 0.850540803200473,
+        "pair": [
+          "collapse",
+          "expand"
+        ]
+      },
+      {
+        "size": 14,
+        "score": 0.8535072506341127,
+        "pair": [
+          "collapse",
+          "expand"
+        ]
+      },
+      {
+        "size": 12,
+        "score": 0.8579488968572695,
+        "pair": [
+          "collapse",
+          "expand"
+        ]
+      }
+    ],
+    "errors": [],
+    "bad": []
+  },
+  "contrast": [
+    {
+      "dark": false,
+      "width": 390,
+      "state": "rest",
+      "foreground": "rgb(83, 98, 122)",
+      "background": "rgba(0, 0, 0, 0)",
+      "selected": "false",
+      "violations": 0
+    },
+    {
+      "dark": false,
+      "width": 390,
+      "state": "hover",
+      "foreground": "rgb(83, 98, 122)",
+      "background": "rgb(245, 247, 250)",
+      "selected": "false",
+      "violations": 0
+    },
+    {
+      "dark": false,
+      "width": 390,
+      "state": "selected",
+      "foreground": "rgb(83, 98, 122)",
+      "background": "rgb(230, 239, 255)",
+      "selected": "true",
+      "violations": 0
+    },
+    {
+      "dark": false,
+      "width": 1440,
+      "state": "rest",
+      "foreground": "rgb(83, 98, 122)",
+      "background": "rgba(0, 0, 0, 0)",
+      "selected": "false",
+      "violations": 0
+    },
+    {
+      "dark": false,
+      "width": 1440,
+      "state": "hover",
+      "foreground": "rgb(83, 98, 122)",
+      "background": "rgb(245, 247, 250)",
+      "selected": "false",
+      "violations": 0
+    },
+    {
+      "dark": false,
+      "width": 1440,
+      "state": "selected",
+      "foreground": "rgb(83, 98, 122)",
+      "background": "rgb(230, 239, 255)",
+      "selected": "true",
+      "violations": 0
+    },
+    {
+      "dark": true,
+      "width": 390,
+      "state": "rest",
+      "foreground": "rgb(172, 186, 208)",
+      "background": "rgba(0, 0, 0, 0)",
+      "selected": "false",
+      "violations": 0
+    },
+    {
+      "dark": true,
+      "width": 390,
+      "state": "hover",
+      "foreground": "rgb(172, 186, 208)",
+      "background": "rgb(19, 22, 27)",
+      "selected": "false",
+      "violations": 0
+    },
+    {
+      "dark": true,
+      "width": 390,
+      "state": "selected",
+      "foreground": "rgb(172, 186, 208)",
+      "background": "rgb(32, 57, 92)",
+      "selected": "true",
+      "violations": 0
+    },
+    {
+      "dark": true,
+      "width": 1440,
+      "state": "rest",
+      "foreground": "rgb(172, 186, 208)",
+      "background": "rgba(0, 0, 0, 0)",
+      "selected": "false",
+      "violations": 0
+    },
+    {
+      "dark": true,
+      "width": 1440,
+      "state": "hover",
+      "foreground": "rgb(172, 186, 208)",
+      "background": "rgb(19, 22, 27)",
+      "selected": "false",
+      "violations": 0
+    },
+    {
+      "dark": true,
+      "width": 1440,
+      "state": "selected",
+      "foreground": "rgb(172, 186, 208)",
+      "background": "rgb(32, 57, 92)",
+      "selected": "true",
+      "violations": 0
+    }
+  ],
+  "navigation": 84,
+  "edgeCases": [
+    {
+      "engine": "chromium",
+      "id": "intelligence",
+      "checks": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        0
+      ]
+    },
+    {
+      "engine": "chromium",
+      "id": "project",
+      "checks": [
+        0,
+        1,
+        2,
+        3,
+        0
+      ]
+    },
+    {
+      "engine": "chromium",
+      "id": "queue",
+      "checks": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        0
+      ]
+    },
+    {
+      "engine": "chromium",
+      "id": "outcomes",
+      "checks": [
+        "pinned"
+      ]
+    },
+    {
+      "engine": "chromium",
+      "id": "tools",
+      "checks": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        0
+      ]
+    },
+    {
+      "engine": "webkit",
+      "id": "intelligence",
+      "checks": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        0
+      ]
+    },
+    {
+      "engine": "webkit",
+      "id": "project",
+      "checks": [
+        0,
+        1,
+        2,
+        3,
+        0
+      ]
+    },
+    {
+      "engine": "webkit",
+      "id": "queue",
+      "checks": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        0
+      ]
+    },
+    {
+      "engine": "webkit",
+      "id": "outcomes",
+      "checks": [
+        "pinned"
+      ]
+    },
+    {
+      "engine": "webkit",
+      "id": "tools",
+      "checks": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        0
+      ]
+    }
+  ],
+  "listAssertions": 174,
+  "listAxe": 6,
+  "dividerAssertions": 50,
+  "terms": 24,
+  "longPages": 132,
+  "tender": 122,
+  "tenderZoom": 52,
+  "tenderKeyboard": 80,
+  "filter": 16,
+  "continuity": [
+    "two tabs in one context",
+    "same saved baseline",
+    "A private draft absent in B",
+    "draft absent from destination",
+    "return comparison",
+    "return guarded",
+    "checked role and version",
+    "restore including focus, no save",
+    "B commits first HTTP 200",
+    "A still independent",
+    "A stale save HTTP 409",
+    "A stale save comparison",
+    "A stale save guarded",
+    "no implicit retry",
+    "reviewed revision ready to edit",
+    "A reviewed save HTTP 200",
+    "updated with reviewed revision",
+    "B manual check comparison",
+    "B manual check guarded",
+    "discard keeps latest without writing",
+    "restore synthetic content HTTP 200",
+    "restored original text on visit only",
+    "no marker in checked browser surfaces",
+    "no page errors"
+  ],
+  "http": [
+    200,
+    409,
+    200,
+    200
+  ],
+  "lifecycle": [
+    "hidden tab conceals text 0",
+    "simulated visibility cycle",
+    "draft survives tab switch",
+    "no duplicate write",
+    "interrupted check hides contents",
+    "explicit retry retains private draft",
+    "hidden tab conceals text 31",
+    "expired draft removed after background timeout",
+    "zero automatic mutations",
+    "no page errors"
+  ],
+  "journey": [
+    "login",
+    "opportunities",
+    "project",
+    "project-zh",
+    "evidence",
+    "staffing",
+    "restricted",
+    "assigned",
+    "r22-deal",
+    "r22-lot",
+    "r22-service",
+    "r22-coach",
+    "r22-rewrite",
+    "r22-waiting",
+    "r22-queue",
+    "r22-pin",
+    "r22-coach-mobile",
+    "r22-deal-mobile",
+    "r22-lot-mobile",
+    "r22-service-mobile",
+    "r22-return",
+    "terms",
+    "singapore",
+    "britain",
+    "lessons",
+    "transfer",
+    "handoff-dark-mobile",
+    "organisation-dark",
+    "intake",
+    "discovery",
+    "first-visit"
+  ],
+  "simulation": [
+    {
+      "round": 1,
+      "completed": 32,
+      "actions": 40,
+      "medianScriptMs": 55.5,
+      "miss": 0,
+      "hints": 0
+    },
+    {
+      "round": 2,
+      "completed": 32,
+      "actions": 38,
+      "medianScriptMs": 57.0,
+      "miss": 0,
+      "hints": 0
+    }
+  ],
+  "gallery": [
+    {
+      "engine": "chromium",
+      "count": 122,
+      "images": 228,
+      "fail": [],
+      "local": true
+    },
+    {
+      "engine": "webkit",
+      "count": 122,
+      "images": 228,
+      "fail": [],
+      "local": true
+    }
+  ],
+  "gallerySha256": "adaad3251e25216ad3a5e854f535568cbbd68726eb0619ec5de2b90d10a9a068"
+}

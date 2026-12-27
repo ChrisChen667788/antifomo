@@ -23,6 +23,76 @@ def fingerprint(value):
     ).hexdigest()
 
 
+def _report_snapshot(report, topic, entry, item):
+    if entry and entry.item_id and (not item or item.user_id != topic.user_id):
+        return None
+    if report.knowledge_entry_id and (entry is None or entry.user_id != topic.user_id):
+        return None
+    owner = topic.user_id
+    content = {
+        "title": report.report_title,
+        "topic_id": str(report.topic_id),
+        "report_payload": report.report_payload,
+        "action_cards_payload": report.action_cards_payload,
+        "knowledge_entry_id": str(entry.id) if entry else None,
+        "content": entry.content if entry else None,
+        "source_count": report.source_count,
+        "evidence_density": report.evidence_density,
+        "source_quality": report.source_quality,
+    }
+    return owner, content, fingerprint(content)
+
+
+def visible_reports(db, space_id, item_ids):
+    """Batch the same ownership, grant, live bytes and snapshot checks used for report detail."""
+    grant = MigrationGrant
+    report = ResearchReportVersion
+    rows = db.execute(
+        select(MigrationItem, grant, report, ResearchTrackingTopic, KnowledgeEntry, Item)
+        .select_from(MigrationItem)
+        .join(MigrationManifest, MigrationManifest.id == MigrationItem.manifest_id)
+        .join(grant, grant.id == MigrationItem.grant_id)
+        .join(report, report.id == MigrationItem.source_id)
+        .join(ResearchTrackingTopic, ResearchTrackingTopic.id == report.topic_id)
+        .outerjoin(KnowledgeEntry, KnowledgeEntry.id == report.knowledge_entry_id)
+        .outerjoin(Item, Item.id == KnowledgeEntry.item_id)
+        .where(
+            MigrationItem.id.in_(item_ids),
+            MigrationItem.source_kind == "report",
+            MigrationManifest.space_id == space_id,
+            MigrationManifest.status != "withdrawn",
+            grant.space_id == space_id,
+            grant.active_key.is_not(None),
+            grant.source_kind == "report",
+            grant.source_id == MigrationItem.source_id,
+        )
+        .execution_options(populate_existing=True)
+    )
+    owners = {}
+    visible = {}
+    for imported, permission, version, topic, entry, item in rows:
+        owner = permission.owner_id
+        if not permission.active_key or not imported.snapshot:
+            continue
+        if owner not in owners:
+            try:
+                require_role(db, space_id, Principal(owner), "editor")
+                owners[owner] = True
+            except HTTPException as exc:
+                if exc.status_code != 403:
+                    raise
+                owners[owner] = False
+        if owners[owner]:
+            snapshot = _report_snapshot(version, topic, entry, item)
+            if (
+                snapshot
+                and snapshot[0] == owner
+                and snapshot[2] == permission.source_digest == imported.source_digest
+            ):
+                visible[imported.id] = imported.snapshot["title"]
+    return visible
+
+
 def source_snapshot(db, kind, source_id):
     """Read fresh source bytes and verify linked legacy owners before disclosure."""
     if kind == "report":
@@ -37,20 +107,8 @@ def source_snapshot(db, kind, source_id):
             if report.knowledge_entry_id
             else None
         )
-        if report.knowledge_entry_id and (entry is None or entry.user_id != topic.user_id):
-            return None
-        owner = topic.user_id
-        content = {
-            "title": report.report_title,
-            "topic_id": str(report.topic_id),
-            "report_payload": report.report_payload,
-            "action_cards_payload": report.action_cards_payload,
-            "knowledge_entry_id": str(entry.id) if entry else None,
-            "content": entry.content if entry else None,
-            "source_count": report.source_count,
-            "evidence_density": report.evidence_density,
-            "source_quality": report.source_quality,
-        }
+        item = db.get(Item, entry.item_id, populate_existing=True) if entry and entry.item_id else None
+        return _report_snapshot(report, topic, entry, item)
     else:
         entry = db.get(KnowledgeEntry, source_id, populate_existing=True)
         if not entry or (kind == "focus_reference" and not entry.is_focus_reference):

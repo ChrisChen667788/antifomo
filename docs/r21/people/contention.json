@@ -1,0 +1,81 @@
+{
+  "scope": "isolated role changes, eight concurrent administrative requests per revision",
+  "rounds": {
+    "sqlite": [
+      {
+        "action": "grant",
+        "ok": 1,
+        "conflict": 7,
+        "replay_new_revisions": 0
+      },
+      {
+        "action": "deny",
+        "ok": 1,
+        "conflict": 7,
+        "replay_new_revisions": 0
+      },
+      {
+        "action": "grant",
+        "ok": 1,
+        "conflict": 7,
+        "replay_new_revisions": 0
+      },
+      {
+        "action": "deny",
+        "ok": 1,
+        "conflict": 7,
+        "replay_new_revisions": 0
+      },
+      {
+        "action": "grant",
+        "ok": 1,
+        "conflict": 7,
+        "replay_new_revisions": 0
+      },
+      {
+        "action": "deny",
+        "ok": 1,
+        "conflict": 7,
+        "replay_new_revisions": 0
+      }
+    ],
+    "postgresql": [
+      {
+        "action": "grant",
+        "ok": 1,
+        "conflict": 7,
+        "replay_new_revisions": 0
+      },
+      {
+        "action": "deny",
+        "ok": 1,
+        "conflict": 7,
+        "replay_new_revisions": 0
+      },
+      {
+        "action": "grant",
+        "ok": 1,
+        "conflict": 7,
+        "replay_new_revisions": 0
+      },
+      {
+        "action": "deny",
+        "ok": 1,
+        "conflict": 7,
+        "replay_new_revisions": 0
+      },
+      {
+        "action": "grant",
+        "ok": 1,
+        "conflict": 7,
+        "replay_new_revisions": 0
+      },
+      {
+        "action": "deny",
+        "ok": 1,
+        "conflict": 7,
+        "replay_new_revisions": 0
+      }
+    ]
+  }
+}

@@ -1,5 +1,7 @@
 """Independent signed role accounts; the external-provider outputs are isolated fixtures."""
 
+from uuid import uuid4
+
 from test_commercial_pilot import checked, pilot_payload, prepare, trial  # noqa: F401
 
 
@@ -376,14 +378,23 @@ def test_limited_scope_needs_direct_project_gain_and_all_observed_costs(
     assert (
         scope("mobile_offline", "no-outage", measured_loss_minutes=0).status_code == 422
     )
+    assert scope("mobile_offline", "no-consent", measured_loss_minutes=4).status_code == 422
+    evidence = {
+        "lost_notes": 1, "receipt": "synthetic-loss-record",
+        "owner_consent": "simulated-consent", "retention_minutes": 60,
+        "fields": ["follow_up_owner", "unknowns"],
+    }
+    for bad in ({"fields": ["content"]}, {"fields": ["unknowns","unknowns"]}, {"receipt": "NOT FREE TEXT"}, {"owner_consent": " "}, {"retention_minutes": 2000}):
+        assert scope(
+            "mobile_offline", str(uuid4()), measured_loss_minutes=4, mobile_evidence={**evidence, **bad}
+        ).status_code == 422
     state = checked(
-        scope("mobile_offline", "confirmed-outage", measured_loss_minutes=4)
+        scope("mobile_offline", "confirmed-outage", measured_loss_minutes=4, mobile_evidence=evidence)
     )
     assert not state["data"]["option_decisions"][-1]["runtime_enabled"]
     assert scope("crm", "no-crm-record", measured_loss_minutes=4).status_code == 422
     # Exercise the decision lookup separately from the real service_sync protocol test.
     from app.services import commercial_service_cases
-    from uuid import uuid4
 
     cid = uuid4()
     intent = {
@@ -396,7 +407,7 @@ def test_limited_scope_needs_direct_project_gain_and_all_observed_costs(
 
     def isolated_crm_record(db, actor, oid, case_id):
         assert str(oid) == oids[0] and case_id == cid
-        return {"data": {"crm": {"intent": intent, "synced": True}}}
+        return {"data": {"crm": {"intent": intent, "synced": True,"external_id":"test-ticket","external_revision":"8"}}}
 
     monkeypatch.setattr(commercial_service_cases, "get", isolated_crm_record)
     inputs = {
@@ -420,5 +431,8 @@ def test_limited_scope_needs_direct_project_gain_and_all_observed_costs(
     intent["receipt_id"] = "r" * 240
     assert scope("crm", "possible-legacy-truncation", **{**inputs, "reconciliation_receipt": "r" * 240}).status_code == 422
     intent["receipt_id"] = inputs["reconciliation_receipt"]
+    assert scope("crm","legacy-without-scope",**inputs).status_code==422
+    intent.update(external_id="test-ticket",external_revision="8",protocol=2,complete_lookup=True,
+                  receipt_id_complete=True,last_lookup={"status":"matched"})
     state = checked(scope("crm", "matched", **inputs))
     assert state["data"]["option_decisions"][-1]["crm_case_id"] == str(cid)

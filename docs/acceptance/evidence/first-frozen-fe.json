@@ -1,0 +1,21 @@
+{
+  "started": "2026-12-27T10:13:32.633275+00:00",
+  "source": "d1faa5d5fd64e708fad50598057930b449cb4f87251af2a6050a68de45554de1",
+  "files": 739,
+  "excluded_files": 34,
+  "code": 1,
+  "codes": [
+    0,
+    1,
+    0,
+    0,
+    0
+  ],
+  "tests": 877,
+  "passed": 876,
+  "failed": 1,
+  "skipped": 0,
+  "test_files": 175,
+  "finished": "2026-12-27T10:21:25.220441+00:00",
+  "stable": true
+}

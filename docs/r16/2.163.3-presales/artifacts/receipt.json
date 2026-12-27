@@ -1,0 +1,264 @@
+{
+  "bid_summary": {
+    "stage": "issued",
+    "manifest": {
+      "bid_id": "ed3aea69-9ba6-4694-9ae5-a7ec281b313f",
+      "bid_revision": 20,
+      "book_revision": 20,
+      "receipt_id": "644601eb-c4c9-4d7c-9c0f-87cc0cb867ed",
+      "package_key": "A",
+      "lot_id": "7bff9019-4b7e-4021-9295-f337c810a1a1",
+      "template": "bid_summary",
+      "template_revision": 2,
+      "business_sha256": "fc4e13625ce9361bac3ac4ea6872dd6447ff2712b2ad44c890a5f9903df83228",
+      "rows": [
+        {
+          "section_id": "b032c3f0-792e-4dc5-b672-fa706c810cbb",
+          "criterion_id": "159c07ba-de77-4203-ac6f-835035af391e",
+          "edition": 3,
+          "pin": {
+            "signal_id": "7bff9019-4b7e-4021-9295-f337c810a1a1",
+            "revision_id": "945a2635-201c-4855-b217-36e7a8709549",
+            "span_id": "78954251-c145-490c-92ca-269c87fc5b20",
+            "quote": "技术要求：必须提供第1项授权审计报告。"
+          },
+          "attachment_revision": null,
+          "page": null,
+          "heading": "技术条款第1项",
+          "wording": "第1项提供审计报告。",
+          "locator": "《采购招标公告》第 1 版，正文第 5 段",
+          "replies": []
+        },
+        {
+          "section_id": "29a15bb3-6ed6-4386-b3d8-b541d6c98f24",
+          "criterion_id": "08ae9d7e-2085-4398-abe7-254111ac386c",
+          "edition": 3,
+          "pin": {
+            "signal_id": "7bff9019-4b7e-4021-9295-f337c810a1a1",
+            "revision_id": "945a2635-201c-4855-b217-36e7a8709549",
+            "span_id": "d61e20db-935e-453c-b649-b5b2f56d6c4a",
+            "quote": "技术要求：必须提供第2项授权审计报告。"
+          },
+          "attachment_revision": null,
+          "page": null,
+          "heading": "技术条款第2项",
+          "wording": "第2项提供审计报告。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。",
+          "locator": "《采购招标公告》第 1 版，正文第 6 段",
+          "replies": []
+        },
+        {
+          "section_id": "ca5f119c-7349-4bfd-abe9-204afb561211",
+          "criterion_id": "0a3aac3a-0dee-4327-94ae-7d59b1643d49",
+          "edition": 3,
+          "pin": {
+            "signal_id": "7bff9019-4b7e-4021-9295-f337c810a1a1",
+            "revision_id": "945a2635-201c-4855-b217-36e7a8709549",
+            "span_id": "f461bcb8-a804-496d-a11f-4ef99269f830",
+            "quote": "技术要求：必须提供第3项授权审计报告。"
+          },
+          "attachment_revision": null,
+          "page": null,
+          "heading": "技术条款第3项",
+          "wording": "第3项提供审计报告。",
+          "locator": "《采购招标公告》第 1 版，正文第 7 段",
+          "replies": []
+        },
+        {
+          "section_id": "ebcf4740-b52c-4a39-a16a-59416ba40d42",
+          "criterion_id": "7431886e-6b2c-4db9-90e7-970fc1b1e81b",
+          "edition": 3,
+          "pin": {
+            "signal_id": "7bff9019-4b7e-4021-9295-f337c810a1a1",
+            "revision_id": "945a2635-201c-4855-b217-36e7a8709549",
+            "span_id": "d150b202-20df-4f44-8887-f96b7e0b1f0e",
+            "quote": "技术要求：必须提供第4项授权审计报告。"
+          },
+          "attachment_revision": null,
+          "page": null,
+          "heading": "技术条款第4项",
+          "wording": "第4项提供审计报告。",
+          "locator": "《采购招标公告》第 1 版，正文第 8 段",
+          "replies": []
+        },
+        {
+          "section_id": "b4b11ef0-21d3-48ae-bc04-c28f24afff19",
+          "criterion_id": "9c40049c-6f75-4882-9582-f33d50f9b851",
+          "edition": 3,
+          "pin": {
+            "signal_id": "7bff9019-4b7e-4021-9295-f337c810a1a1",
+            "revision_id": "945a2635-201c-4855-b217-36e7a8709549",
+            "span_id": "1024c3a0-c952-4b13-896c-6388ee5aa989",
+            "quote": "技术要求：必须提供第5项授权审计报告。"
+          },
+          "attachment_revision": null,
+          "page": null,
+          "heading": "技术条款第5项",
+          "wording": "第5项提供审计报告。",
+          "locator": "《采购招标公告》第 1 版，正文第 9 段",
+          "replies": []
+        },
+        {
+          "section_id": "0eb34111-057b-4144-b786-1ef471a91893",
+          "criterion_id": "e50ca1a4-bc1b-4db5-9c9f-e8f340a81e5e",
+          "edition": 3,
+          "pin": {
+            "signal_id": "7bff9019-4b7e-4021-9295-f337c810a1a1",
+            "revision_id": "945a2635-201c-4855-b217-36e7a8709549",
+            "span_id": "74d5ff23-b3ee-4e04-b0a6-1ce929f82657",
+            "quote": "技术要求：必须提供第6项授权审计报告。"
+          },
+          "attachment_revision": null,
+          "page": null,
+          "heading": "技术条款第6项",
+          "wording": "第6项提供审计报告。",
+          "locator": "《采购招标公告》第 1 版，正文第 10 段",
+          "replies": []
+        }
+      ]
+    },
+    "manifest_sha256": "76bea0a442052c980cd989d96c50bedf73ea602026c4d1370de925113ace089c",
+    "docx_sha256": "f6fb9963a016fd8bde259b8687ed8a91f4327e58eb414928866ca28a770218bf",
+    "pdf_sha256": "a11afeb544276cfee2125c179e0b69e3a783169280f67125193dd8209ebc778a",
+    "prepared_by": "f2c179be-26b7-4fd5-a7ca-0566b4a71e45",
+    "prepared_at": "2026-12-16T05:52:48.757451+00:00",
+    "reviewed_by": "90bde6ee-4bfa-47df-8d2b-bdb6ec7c4331",
+    "reviewed_at": "2026-12-16T05:52:49.604517+00:00",
+    "zip_sha256": "fedf60f55a1fcb5c35a7c1e21a8e421baaba8c2872761002d99c7c45310d235c",
+    "may_review": false,
+    "visual_checks": {
+      "pages": 2,
+      "visible_chinese_word_boxes": 46
+    }
+  },
+  "bid_technical": {
+    "stage": "issued",
+    "manifest": {
+      "bid_id": "ed3aea69-9ba6-4694-9ae5-a7ec281b313f",
+      "bid_revision": 20,
+      "book_revision": 20,
+      "receipt_id": "644601eb-c4c9-4d7c-9c0f-87cc0cb867ed",
+      "package_key": "A",
+      "lot_id": "7bff9019-4b7e-4021-9295-f337c810a1a1",
+      "template": "bid_technical",
+      "template_revision": 2,
+      "business_sha256": "fc4e13625ce9361bac3ac4ea6872dd6447ff2712b2ad44c890a5f9903df83228",
+      "rows": [
+        {
+          "section_id": "b032c3f0-792e-4dc5-b672-fa706c810cbb",
+          "criterion_id": "159c07ba-de77-4203-ac6f-835035af391e",
+          "edition": 3,
+          "pin": {
+            "signal_id": "7bff9019-4b7e-4021-9295-f337c810a1a1",
+            "revision_id": "945a2635-201c-4855-b217-36e7a8709549",
+            "span_id": "78954251-c145-490c-92ca-269c87fc5b20",
+            "quote": "技术要求：必须提供第1项授权审计报告。"
+          },
+          "attachment_revision": null,
+          "page": null,
+          "heading": "技术条款第1项",
+          "wording": "第1项提供审计报告。",
+          "locator": "《采购招标公告》第 1 版，正文第 5 段",
+          "replies": []
+        },
+        {
+          "section_id": "29a15bb3-6ed6-4386-b3d8-b541d6c98f24",
+          "criterion_id": "08ae9d7e-2085-4398-abe7-254111ac386c",
+          "edition": 3,
+          "pin": {
+            "signal_id": "7bff9019-4b7e-4021-9295-f337c810a1a1",
+            "revision_id": "945a2635-201c-4855-b217-36e7a8709549",
+            "span_id": "d61e20db-935e-453c-b649-b5b2f56d6c4a",
+            "quote": "技术要求：必须提供第2项授权审计报告。"
+          },
+          "attachment_revision": null,
+          "page": null,
+          "heading": "技术条款第2项",
+          "wording": "第2项提供审计报告。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。在指定的授权环境内复现审计流程，书面核对输入、观察窗口及结果。",
+          "locator": "《采购招标公告》第 1 版，正文第 6 段",
+          "replies": []
+        },
+        {
+          "section_id": "ca5f119c-7349-4bfd-abe9-204afb561211",
+          "criterion_id": "0a3aac3a-0dee-4327-94ae-7d59b1643d49",
+          "edition": 3,
+          "pin": {
+            "signal_id": "7bff9019-4b7e-4021-9295-f337c810a1a1",
+            "revision_id": "945a2635-201c-4855-b217-36e7a8709549",
+            "span_id": "f461bcb8-a804-496d-a11f-4ef99269f830",
+            "quote": "技术要求：必须提供第3项授权审计报告。"
+          },
+          "attachment_revision": null,
+          "page": null,
+          "heading": "技术条款第3项",
+          "wording": "第3项提供审计报告。",
+          "locator": "《采购招标公告》第 1 版，正文第 7 段",
+          "replies": []
+        },
+        {
+          "section_id": "ebcf4740-b52c-4a39-a16a-59416ba40d42",
+          "criterion_id": "7431886e-6b2c-4db9-90e7-970fc1b1e81b",
+          "edition": 3,
+          "pin": {
+            "signal_id": "7bff9019-4b7e-4021-9295-f337c810a1a1",
+            "revision_id": "945a2635-201c-4855-b217-36e7a8709549",
+            "span_id": "d150b202-20df-4f44-8887-f96b7e0b1f0e",
+            "quote": "技术要求：必须提供第4项授权审计报告。"
+          },
+          "attachment_revision": null,
+          "page": null,
+          "heading": "技术条款第4项",
+          "wording": "第4项提供审计报告。",
+          "locator": "《采购招标公告》第 1 版，正文第 8 段",
+          "replies": []
+        },
+        {
+          "section_id": "b4b11ef0-21d3-48ae-bc04-c28f24afff19",
+          "criterion_id": "9c40049c-6f75-4882-9582-f33d50f9b851",
+          "edition": 3,
+          "pin": {
+            "signal_id": "7bff9019-4b7e-4021-9295-f337c810a1a1",
+            "revision_id": "945a2635-201c-4855-b217-36e7a8709549",
+            "span_id": "1024c3a0-c952-4b13-896c-6388ee5aa989",
+            "quote": "技术要求：必须提供第5项授权审计报告。"
+          },
+          "attachment_revision": null,
+          "page": null,
+          "heading": "技术条款第5项",
+          "wording": "第5项提供审计报告。",
+          "locator": "《采购招标公告》第 1 版，正文第 9 段",
+          "replies": []
+        },
+        {
+          "section_id": "0eb34111-057b-4144-b786-1ef471a91893",
+          "criterion_id": "e50ca1a4-bc1b-4db5-9c9f-e8f340a81e5e",
+          "edition": 3,
+          "pin": {
+            "signal_id": "7bff9019-4b7e-4021-9295-f337c810a1a1",
+            "revision_id": "945a2635-201c-4855-b217-36e7a8709549",
+            "span_id": "74d5ff23-b3ee-4e04-b0a6-1ce929f82657",
+            "quote": "技术要求：必须提供第6项授权审计报告。"
+          },
+          "attachment_revision": null,
+          "page": null,
+          "heading": "技术条款第6项",
+          "wording": "第6项提供审计报告。",
+          "locator": "《采购招标公告》第 1 版，正文第 10 段",
+          "replies": []
+        }
+      ]
+    },
+    "manifest_sha256": "a5d58ad1ad480ea3916bed5a0a51d6234bec84da897ed978fc4303b1d4d12a37",
+    "docx_sha256": "8a95237af4ba26f67799d9f844ea9fb8e595a0a5beadb4d7b3b61cb177989ab5",
+    "pdf_sha256": "3f0228e0c5c9e500a139bb358ec284a21925b2ec25780449d2c1d5a674c194f5",
+    "prepared_by": "f2c179be-26b7-4fd5-a7ca-0566b4a71e45",
+    "prepared_at": "2026-12-16T05:52:52.745023+00:00",
+    "reviewed_by": "90bde6ee-4bfa-47df-8d2b-bdb6ec7c4331",
+    "reviewed_at": "2026-12-16T05:52:53.602115+00:00",
+    "zip_sha256": "1b0ee3cb23a23671d92ad299549288c02598f206e0f5dbdd9bba40fa59ee174c",
+    "may_review": false,
+    "visual_checks": {
+      "pages": 2,
+      "visible_chinese_word_boxes": 33
+    }
+  }
+}

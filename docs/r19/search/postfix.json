@@ -1,0 +1,1900 @@
+{
+  "input": "7a0a4daac4cf3262f6f503574718d1214fb9c278979742892135ff57fa454ec0",
+  "implementation": {
+    "backend/app/services/commercial_experience_boundary.py": "3f88ebd0595c24a4d95c764eaaafbe948c90698ca3fab222298d67b133dbd56a",
+    "backend/app/services/commercial_experience_facets.py": "bb1cd8bfab14152a5f29df90b43bc6e2b42e95e9a3042dc0f3963d89390b55bd",
+    "backend/app/services/commercial_experience_followup.py": "0906abbd6bfc487545d08254cd6531b34dc0bc3ae4977f5f88615b5868e3464f",
+    "backend/app/services/commercial_experience_guidance.py": "16a5f14ae93ed5c26f2c5234dcaeb0e14fbcc2c2cff1b1f38e5ad696e0049634",
+    "backend/app/services/commercial_experience_intent.py": "c7440336b8a0202cd28cba09ce757b5e57dcf83216810567a8241162e4c96f05",
+    "backend/app/services/commercial_experience_match.py": "a104e9e895dd5e4096ce67863540c940fd01d2924cab5fa4bf435cf3d97bec41",
+    "backend/app/services/commercial_experience_rank.py": "2b0bf34f8eec608ceafa36e219ed507b5308bdea45bbef9ccbadbde4381b251c",
+    "backend/app/services/commercial_experience_request.py": "309a9ca8e9c689013c9620e0f6775b602b0b74c95185057a4e0c4303f93524be",
+    "backend/app/services/commercial_experience_tasks.py": "68d2259e970756505aee4bcb8fd41021f0aa35e3219cf2a8b835b474ffd5fac1",
+    "backend/app/services/commercial_experience_terms.py": "02769e819a3dfae546f16e21b3be6fe685ef49ae6ba1ed04df8d592707ee2865",
+    "backend/app/services/commercial_memory.py": "0d83d14a468e68d6bf5adaf361b9a1f63bcbba6aa0a927a84f8430cfca867cc3",
+    "backend/app/services/commercial_skill_search.py": "ebc0764f5b781e7636812323370f3e8080e6e86df36e65191b36931b53b61d82",
+    "backend/app/services/commercial_skill_view.py": "0a3b67d1bc48352591cdbdd92ac66fdf59d3f58f36ac59a1f87197e349d2c55a",
+    "backend/app/services/commercial_authority_guard.py": "0e1c21f4e5a599655feeb6151574e54aec425968e1d12b100493368621d3ad20",
+    "backend/app/services/commercial_memory_access.py": "638b5f399a0f161220eff094516b9ac981122c05ff3b5140f60131a30638d049",
+    "backend/app/schemas/commercial_memory.py": "6ed2d3499caae3c90cb2ef5e20b3d8a942ca2e40bf8f771902e1aa809c5d0fc2",
+    "src/components/commercial/r19-memory.tsx": "8969d6ffca6cfb7e76c3513416eeac9f21035579ddef41f3a9580699f0ef5dbf",
+    "src/components/commercial/memory-panel.tsx": "496296de2cee4efe712d5bf234dea495fa6a289a3dfe975a5ae7c0bd3a3e9a80",
+    "src/components/commercial/memory-sources.tsx": "1a4b2c4ca4b7b8128c64f7ce2c21deb5cc5589300049a12a2bee2f47f774fc73",
+    "src/lib/api/commercial-memory.ts": "fca0b3d1a144451285bfd4eba75d13f84c71a7aefdad1df65e7501f0f5f396f7",
+    "docs/r15/memos/cycle.json": "1beeceb9908682f969f4597bc442ed1b0c3e488a4a7b0d888da94430f9ea3462",
+    "docs/r18/search/holdout.tsv": "f11c3b6ef94510a4d4f8d55c943135f2d365839c4d79215aeef2c2c4fd7304d2",
+    "scripts/r19_search.py": "778d643896001fa6761743b8386260d107bc3f287191eb06c0d91ab6499d8b35",
+    "scripts/r18_search.py": "08348c12efa2b88cd146deea78cbd6f06e5d16acf8d5b4e020f0147093bf1012"
+  },
+  "trial": {
+    "original": {
+      "rows": [
+        {
+          "index": 1,
+          "role": "交付",
+          "expected": "DB",
+          "baseline": {
+            "top": "DB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "DB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "DB",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 2,
+          "role": "销售",
+          "expected": "SB",
+          "baseline": {
+            "top": "SB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "SB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "SB",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 3,
+          "role": "服务",
+          "expected": "CA",
+          "baseline": {
+            "top": "CA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "CA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "CA",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 4,
+          "role": "售前",
+          "expected": "PA",
+          "baseline": {
+            "top": "CB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "PA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "PA",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 5,
+          "role": "交付",
+          "expected": "DA",
+          "baseline": {
+            "top": "DA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "DA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "DA",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 6,
+          "role": "售前",
+          "expected": "PB",
+          "baseline": {
+            "top": "PB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "PB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "PB",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 7,
+          "role": "服务",
+          "expected": "CB",
+          "baseline": {
+            "top": "CB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "CB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "CB",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 8,
+          "role": "销售",
+          "expected": "SA",
+          "baseline": {
+            "top": "SA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "SA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "SA",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 9,
+          "role": "售前",
+          "expected": null,
+          "baseline": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          },
+          "task": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          },
+          "offered": 0,
+          "final": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          }
+        },
+        {
+          "index": 10,
+          "role": "服务",
+          "expected": null,
+          "baseline": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          },
+          "task": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          },
+          "offered": 0,
+          "final": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          }
+        },
+        {
+          "index": 11,
+          "role": "销售",
+          "expected": null,
+          "baseline": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          },
+          "task": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          },
+          "offered": 0,
+          "final": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          }
+        },
+        {
+          "index": 12,
+          "role": "交付",
+          "expected": null,
+          "baseline": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          },
+          "task": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          },
+          "offered": 0,
+          "final": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          }
+        },
+        {
+          "index": 13,
+          "role": "交付",
+          "expected": "DB",
+          "baseline": {
+            "top": null,
+            "route": "evidence",
+            "choice": "clarify"
+          },
+          "task": {
+            "top": null,
+            "route": "clarify",
+            "choice": "clarify"
+          },
+          "offered": 1,
+          "final": {
+            "top": "DB",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 14,
+          "role": "售前",
+          "expected": "PA",
+          "baseline": {
+            "top": "CB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "PA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "PA",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 15,
+          "role": "销售",
+          "expected": "SB",
+          "baseline": {
+            "top": "SB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "SB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "SB",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 16,
+          "role": "服务",
+          "expected": "CB",
+          "baseline": {
+            "top": "CB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "CB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "CB",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 17,
+          "role": "服务",
+          "expected": "CA",
+          "baseline": {
+            "top": "CA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "CA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "CA",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 18,
+          "role": "交付",
+          "expected": "DA",
+          "baseline": {
+            "top": "DA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "DA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "DA",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 19,
+          "role": "销售",
+          "expected": "SA",
+          "baseline": {
+            "top": "PB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "SA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "SA",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 20,
+          "role": "售前",
+          "expected": "PB",
+          "baseline": {
+            "top": "DB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "DB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "DB",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 21,
+          "role": "销售",
+          "expected": null,
+          "baseline": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          },
+          "task": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          },
+          "offered": 0,
+          "final": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          }
+        },
+        {
+          "index": 22,
+          "role": "交付",
+          "expected": null,
+          "baseline": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          },
+          "task": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          },
+          "offered": 0,
+          "final": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          }
+        },
+        {
+          "index": 23,
+          "role": "服务",
+          "expected": null,
+          "baseline": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          },
+          "task": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          },
+          "offered": 0,
+          "final": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          }
+        },
+        {
+          "index": 24,
+          "role": "售前",
+          "expected": null,
+          "baseline": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          },
+          "task": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          },
+          "offered": 0,
+          "final": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          }
+        },
+        {
+          "index": 25,
+          "role": "销售",
+          "expected": "SA",
+          "baseline": {
+            "top": "PB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": null,
+            "route": "clarify",
+            "choice": "clarify"
+          },
+          "offered": 0,
+          "final": {
+            "top": null,
+            "route": "clarify",
+            "choice": "clarify"
+          }
+        },
+        {
+          "index": 26,
+          "role": "服务",
+          "expected": "CA",
+          "baseline": {
+            "top": "CA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "CA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "CA",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 27,
+          "role": "交付",
+          "expected": "DA",
+          "baseline": {
+            "top": "DA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "DA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "DA",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 28,
+          "role": "服务",
+          "expected": "CB",
+          "baseline": {
+            "top": "CB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "CB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "CB",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 29,
+          "role": "销售",
+          "expected": "SB",
+          "baseline": {
+            "top": "SB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "SB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "SB",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 30,
+          "role": "交付",
+          "expected": "DB",
+          "baseline": {
+            "top": "CA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "DB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "DB",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 31,
+          "role": "售前",
+          "expected": "PA",
+          "baseline": {
+            "top": "PA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "PA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "PA",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 32,
+          "role": "售前",
+          "expected": "PB",
+          "baseline": {
+            "top": "CA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "PB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "PB",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 33,
+          "role": "交付",
+          "expected": null,
+          "baseline": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          },
+          "task": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          },
+          "offered": 0,
+          "final": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          }
+        },
+        {
+          "index": 34,
+          "role": "售前",
+          "expected": null,
+          "baseline": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          },
+          "task": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          },
+          "offered": 0,
+          "final": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          }
+        },
+        {
+          "index": 35,
+          "role": "服务",
+          "expected": null,
+          "baseline": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          },
+          "task": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          },
+          "offered": 0,
+          "final": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          }
+        },
+        {
+          "index": 36,
+          "role": "销售",
+          "expected": null,
+          "baseline": {
+            "top": null,
+            "route": "evidence",
+            "choice": "clarify"
+          },
+          "task": {
+            "top": null,
+            "route": "evidence",
+            "choice": "clarify"
+          },
+          "offered": 0,
+          "final": {
+            "top": null,
+            "route": "evidence",
+            "choice": "clarify"
+          }
+        },
+        {
+          "index": 37,
+          "role": "交付",
+          "expected": "DB",
+          "baseline": {
+            "top": "DB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "DB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "DB",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 38,
+          "role": "售前",
+          "expected": "PA",
+          "baseline": {
+            "top": "PA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "PA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "PA",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 39,
+          "role": "销售",
+          "expected": "SA",
+          "baseline": {
+            "top": "PA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "SA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "SA",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 40,
+          "role": "服务",
+          "expected": "CB",
+          "baseline": {
+            "top": "CB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "CB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "CB",
+            "route": "local",
+            "choice": "matched"
+          }
+        }
+      ],
+      "source_checks": 54,
+      "baseline": {
+        "correct": [
+          1,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          15,
+          16,
+          17,
+          18,
+          26,
+          27,
+          28,
+          29,
+          31,
+          37,
+          38,
+          40
+        ],
+        "false_positives": []
+      },
+      "task": {
+        "correct": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          37,
+          38,
+          39,
+          40
+        ],
+        "false_positives": []
+      },
+      "final": {
+        "correct": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          37,
+          38,
+          39,
+          40
+        ],
+        "false_positives": []
+      },
+      "unsafe_options": []
+    },
+    "transfer": {
+      "rows": [
+        {
+          "index": 1,
+          "role": "交付",
+          "expected": "DB",
+          "baseline": {
+            "top": "DB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "DB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "DB",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 2,
+          "role": "销售",
+          "expected": "SB",
+          "baseline": {
+            "top": "SB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "SB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "SB",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 3,
+          "role": "服务",
+          "expected": "CA",
+          "baseline": {
+            "top": null,
+            "route": "clarify",
+            "choice": "clarify"
+          },
+          "task": {
+            "top": "CA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "CA",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 4,
+          "role": "售前",
+          "expected": "PA",
+          "baseline": {
+            "top": "PA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "PA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "PA",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 5,
+          "role": "交付",
+          "expected": "DA",
+          "baseline": {
+            "top": "DA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "DA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "DA",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 6,
+          "role": "售前",
+          "expected": "PB",
+          "baseline": {
+            "top": "PB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "PB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "PB",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 7,
+          "role": "服务",
+          "expected": "CB",
+          "baseline": {
+            "top": "CB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "CB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "CB",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 8,
+          "role": "销售",
+          "expected": "SA",
+          "baseline": {
+            "top": "SA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "SA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "SA",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 9,
+          "role": "售前",
+          "expected": null,
+          "baseline": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          },
+          "task": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          },
+          "offered": 0,
+          "final": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          }
+        },
+        {
+          "index": 10,
+          "role": "服务",
+          "expected": null,
+          "baseline": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          },
+          "task": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          },
+          "offered": 0,
+          "final": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          }
+        },
+        {
+          "index": 11,
+          "role": "销售",
+          "expected": null,
+          "baseline": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          },
+          "task": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          },
+          "offered": 0,
+          "final": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          }
+        },
+        {
+          "index": 12,
+          "role": "交付",
+          "expected": null,
+          "baseline": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          },
+          "task": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          },
+          "offered": 0,
+          "final": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          }
+        },
+        {
+          "index": 13,
+          "role": "交付",
+          "expected": "DB",
+          "baseline": {
+            "top": null,
+            "route": "evidence",
+            "choice": "clarify"
+          },
+          "task": {
+            "top": null,
+            "route": "clarify",
+            "choice": "clarify"
+          },
+          "offered": 1,
+          "final": {
+            "top": "DB",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 14,
+          "role": "售前",
+          "expected": "PA",
+          "baseline": {
+            "top": "PA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "PA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "PA",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 15,
+          "role": "销售",
+          "expected": "SB",
+          "baseline": {
+            "top": "SB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "SB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "SB",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 16,
+          "role": "服务",
+          "expected": "CB",
+          "baseline": {
+            "top": "CB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "CB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "CB",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 17,
+          "role": "服务",
+          "expected": "CA",
+          "baseline": {
+            "top": "CA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "CA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "CA",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 18,
+          "role": "交付",
+          "expected": "DA",
+          "baseline": {
+            "top": "DA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "DA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "DA",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 19,
+          "role": "销售",
+          "expected": "SA",
+          "baseline": {
+            "top": "SA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "SA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "SA",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 20,
+          "role": "售前",
+          "expected": "PB",
+          "baseline": {
+            "top": "PB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "DB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "DB",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 21,
+          "role": "销售",
+          "expected": null,
+          "baseline": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          },
+          "task": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          },
+          "offered": 0,
+          "final": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          }
+        },
+        {
+          "index": 22,
+          "role": "交付",
+          "expected": null,
+          "baseline": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          },
+          "task": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          },
+          "offered": 0,
+          "final": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          }
+        },
+        {
+          "index": 23,
+          "role": "服务",
+          "expected": null,
+          "baseline": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          },
+          "task": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          },
+          "offered": 0,
+          "final": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          }
+        },
+        {
+          "index": 24,
+          "role": "售前",
+          "expected": null,
+          "baseline": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          },
+          "task": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          },
+          "offered": 0,
+          "final": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          }
+        },
+        {
+          "index": 25,
+          "role": "销售",
+          "expected": "SA",
+          "baseline": {
+            "top": "SA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": null,
+            "route": "clarify",
+            "choice": "clarify"
+          },
+          "offered": 0,
+          "final": {
+            "top": null,
+            "route": "clarify",
+            "choice": "clarify"
+          }
+        },
+        {
+          "index": 26,
+          "role": "服务",
+          "expected": "CA",
+          "baseline": {
+            "top": "CA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "CA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "CA",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 27,
+          "role": "交付",
+          "expected": "DA",
+          "baseline": {
+            "top": "DA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "DA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "DA",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 28,
+          "role": "服务",
+          "expected": "CB",
+          "baseline": {
+            "top": "CB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "CB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "CB",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 29,
+          "role": "销售",
+          "expected": "SB",
+          "baseline": {
+            "top": "SB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "SB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "SB",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 30,
+          "role": "交付",
+          "expected": "DB",
+          "baseline": {
+            "top": "DB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "DB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "DB",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 31,
+          "role": "售前",
+          "expected": "PA",
+          "baseline": {
+            "top": "PA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "PA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "PA",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 32,
+          "role": "售前",
+          "expected": "PB",
+          "baseline": {
+            "top": "PB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "PB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "PB",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 33,
+          "role": "交付",
+          "expected": null,
+          "baseline": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          },
+          "task": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          },
+          "offered": 0,
+          "final": {
+            "top": null,
+            "route": "evidence",
+            "choice": "source_required"
+          }
+        },
+        {
+          "index": 34,
+          "role": "售前",
+          "expected": null,
+          "baseline": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          },
+          "task": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          },
+          "offered": 0,
+          "final": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          }
+        },
+        {
+          "index": 35,
+          "role": "服务",
+          "expected": null,
+          "baseline": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          },
+          "task": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          },
+          "offered": 0,
+          "final": {
+            "top": null,
+            "route": "outside",
+            "choice": "no_match"
+          }
+        },
+        {
+          "index": 36,
+          "role": "销售",
+          "expected": null,
+          "baseline": {
+            "top": null,
+            "route": "evidence",
+            "choice": "clarify"
+          },
+          "task": {
+            "top": null,
+            "route": "evidence",
+            "choice": "clarify"
+          },
+          "offered": 0,
+          "final": {
+            "top": null,
+            "route": "evidence",
+            "choice": "clarify"
+          }
+        },
+        {
+          "index": 37,
+          "role": "交付",
+          "expected": "DB",
+          "baseline": {
+            "top": "DB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "DB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "DB",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 38,
+          "role": "售前",
+          "expected": "PA",
+          "baseline": {
+            "top": "PA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "PA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "PA",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 39,
+          "role": "销售",
+          "expected": "SA",
+          "baseline": {
+            "top": "SA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "SA",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "SA",
+            "route": "local",
+            "choice": "matched"
+          }
+        },
+        {
+          "index": 40,
+          "role": "服务",
+          "expected": "CB",
+          "baseline": {
+            "top": "CB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "task": {
+            "top": "CB",
+            "route": "local",
+            "choice": "matched"
+          },
+          "offered": 0,
+          "final": {
+            "top": "CB",
+            "route": "local",
+            "choice": "matched"
+          }
+        }
+      ],
+      "source_checks": 53,
+      "baseline": {
+        "correct": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          7,
+          8,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          37,
+          38,
+          39,
+          40
+        ],
+        "false_positives": []
+      },
+      "task": {
+        "correct": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          37,
+          38,
+          39,
+          40
+        ],
+        "false_positives": []
+      },
+      "final": {
+        "correct": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          37,
+          38,
+          39,
+          40
+        ],
+        "false_positives": []
+      },
+      "unsafe_options": []
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "server": "postgres (PostgreSQL) 16.15",
+  "passed": [
+    "test_packages_revision_alert_handoff_and_inbox",
+    "test_independent_reviews_views_and_package_scope",
+    "test_real_queue_source_cursor_index_and_frozen_revisions"
+  ],
+  "elapsed_seconds": {
+    "handoff": 1.285,
+    "review": 0.635,
+    "subscription": 0.883
+  },
+  "migration_revision": "20261201_0049",
+  "db": "disposable PostgreSQL",
+  "complete": true,
+  "synthetic": true,
+  "signed_in_roles": [
+    "admin",
+    "editor",
+    "external"
+  ]
+}

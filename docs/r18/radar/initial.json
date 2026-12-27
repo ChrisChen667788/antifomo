@@ -1,0 +1,18 @@
+{
+  "directory_one": {
+    "n": 40,
+    "matched_sha256": [
+      "267d79d13290c0b2bfe472a45907077aa4fba916c13eb16e95e50122577c7dfd",
+      "3c10fb168caee93c02e8b6c7e41c8fdb4cc87e8566e4d97cddd3d46d3c15bd03",
+      "d07e7479a2d23cdb8ce920a2bc190b02f77f94577fd7ad25de47a37d3e651866",
+      "cf05b8f412710fd46aed63c58410e3ee2b622febccc2ca6eff4c58fbaee62261",
+      "4f6c9ed3f87f164f7fec86736c75b42500599c7c1ecf78851b28026380da0eb7"
+    ],
+    "recall_only_sha256": []
+  },
+  "directory_two": {
+    "n": 14,
+    "matched_sha256": [],
+    "recall_only_sha256": []
+  }
+}

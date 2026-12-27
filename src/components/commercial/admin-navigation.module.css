@@ -1,0 +1,313 @@
+.navigation {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-width: 0;
+  background: var(--work-surface);
+  border-bottom: 1px solid var(--work-border);
+}
+.navigation button,
+.picker select {
+  min-height: 38px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--work-body);
+  border-radius: var(--work-control-radius);
+  padding: 7px 9px;
+  background: transparent;
+}
+.navigation button {
+  cursor: pointer;
+}
+.navigation button:hover {
+  color: var(--work-accent);
+  background: var(--work-inset);
+}
+.navigation button:focus-visible,
+.picker select:focus-visible {
+  outline: 2px solid var(--work-focus);
+  outline-offset: 1px;
+}
+.navigation [aria-current="location"] {
+  color: var(--work-accent);
+  border-radius: 0;
+  box-shadow: inset 0 -2px currentColor;
+  font-weight: 600;
+}
+.picker {
+  display: none;
+}
+.empty {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 4px;
+  padding: 20px 16px;
+  margin-top: 14px;
+  background: var(--work-inset);
+  border-radius: var(--work-item-radius);
+  color: var(--work-muted);
+  font-size: 0.875rem;
+}
+.empty svg {
+  grid-row: 1 / 3;
+  margin-top: 1px;
+  box-sizing: content-box;
+  background: var(--work-page);
+  padding: 8px;
+  color: var(--work-muted);
+  border: 1px solid var(--work-border);
+  border-radius: var(--work-item-radius);
+}
+.empty p {
+  color: var(--work-text);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.empty span {
+  grid-column: 2;
+}
+.revision,
+.period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 0.875rem;
+  color: var(--work-muted);
+}
+.revision {
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.period label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.period label select {
+  width: auto;
+}
+.period button {
+  align-self: end;
+}
+.status {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  line-height: 1.6;
+}
+.status > div {
+  gap: 8px 16px;
+}
+.status strong[data-gate] {
+  font-size: 0.8125rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.status strong[data-gate="insufficient"] {
+  background: var(--work-warning-bg);
+}
+.status strong[data-gate="blocked"] {
+  background: var(--work-danger-bg);
+}
+.status strong[data-gate="observed"] {
+  background: var(--work-selected);
+}
+.status p {
+  color: var(--work-body);
+  font-size: 0.875rem;
+}
+.form [data-admin-part="memory"] {
+  border-radius: var(--work-item-radius);
+  border-color: var(--work-border);
+}
+.form [data-admin-part] meter {
+  accent-color: var(--work-accent);
+}
+.form h3 {
+  border-radius: 0;
+}
+.form fieldset details > summary {
+  line-height: 1.55;
+}
+.form fieldset label {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1080px) and (min-height: 768px) {
+  .navigation {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding-block-start: 5px;
+  }
+}
+@media (max-width: 800px), (pointer: coarse) {
+  .navigation button,
+  .picker select {
+    min-height: 44px;
+  }
+}
+@media (max-width: 800px) {
+  .navigation {
+    gap: 2px;
+  }
+  .navigation:has(.picker) {
+    border: 0;
+  }
+  .picker {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .picker ~ button {
+    display: none;
+  }
+  .picker select,
+  .picker button {
+    border: 1px solid var(--work-border);
+    background: var(--work-surface);
+  }
+  .picker select {
+    font-size: 1rem;
+    min-width: 0;
+  }
+  .picker button {
+    padding-inline: 14px;
+    color: var(--work-accent);
+  }
+  .period label {
+    flex: 1 1 110px;
+  }
+  .revision {
+    font-size: 0.8125rem;
+  }
+  .revision button {
+    padding-inline: 8px;
+  }
+  .empty {
+    padding: 14px 12px;
+    column-gap: 8px;
+  }
+  .empty svg {
+    width: 18px;
+  }
+}
+
+.read {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-block: 12px;
+  background: var(--work-inset);
+  color: var(--work-body);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  border-radius: var(--work-item-radius);
+  overflow-wrap: anywhere;
+}
+.read svg {
+  flex: none;
+  margin-block-start: 2px;
+}
+.read strong {
+  font-weight: 550;
+}
+.read[data-failed="true"] {
+  color: var(--work-danger);
+  background: var(--work-danger-bg);
+}
+.read p {
+  color: var(--work-body);
+  margin-top: 3px;
+}
+.revision > span {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+}
+.revision [data-dirty="true"] {
+  color: var(--work-warning);
+}
+.weights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.weights label {
+  min-width: 0;
+}
+.weights label::after {
+  content: "";
+  display: block;
+  margin-top: 6px;
+  border-radius: 2px;
+  height: 3px;
+  background: linear-gradient(
+    to right,
+    var(--work-accent) var(--weight),
+    var(--work-border) var(--weight)
+  );
+}
+.topicActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  color: var(--work-muted);
+  font-size: 0.875rem;
+}
+.topicActions span {
+  overflow-wrap: anywhere;
+}
+.topicActions button {
+  scroll-margin-block: 100px;
+}
+.status strong[data-gate] {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+@media (max-width: 800px), (pointer: coarse) {
+  .form :is(button, summary, select, input:not([type="checkbox"])),
+  .form label:has(input[type="checkbox"]),
+  .period :is(button, select) {
+    min-height: 44px;
+  }
+  .form :is(select, textarea, input:not([type="checkbox"])),
+  .period label select {
+    font-size: max(1rem, 16px);
+  }
+  .weights {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.stale {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--work-warning);
+  background: var(--work-warning-bg);
+  padding: 8px 12px;
+  border-radius: var(--work-control-radius);
+  margin-block: 12px;
+  font-size: 0.875rem;
+}
+.form [data-admin-part] .total {
+  --meter-ink: var(--work-success);
+  accent-color: var(--meter-ink);
+}
+.form [data-admin-part] .total[data-invalid="true"] {
+  --meter-ink: var(--work-danger);
+}
+.total::-webkit-meter-optimum-value {
+  background: var(--meter-ink);
+}
+.total::-moz-meter-bar {
+  background: var(--meter-ink);
+}

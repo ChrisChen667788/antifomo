@@ -1,0 +1,208 @@
+{
+  "scope": "fresh isolated synthetic cube",
+  "cube": "offline-c7c44e34-8e2b-4991-83d9-8f4e19cbd683",
+  "source_record_id": "2a94f56b-65a4-4b1b-9c3d-6a530c069931",
+  "marker": "LANTERN-E437F831",
+  "input": "Synthetic procurement: the Lantern supplier needs a delivery signoff witness. Its acceptance evidence code is LANTERN-E437F831.",
+  "binding_timeout_seconds": 60.0,
+  "health": {
+    "status": "healthy",
+    "service": "memos",
+    "version": "1.0.1"
+  },
+  "add_mode": "fast",
+  "search_mode": "mixture",
+  "calls": [
+    {
+      "path": "/product/add",
+      "code": 200,
+      "wall_seconds": 0.682,
+      "records": [
+        {
+          "memory": "user: [12:08 PM on 13 December, 2026]: Synthetic procurement: the Lantern supplier needs a delivery signoff witness. Its acceptance evidence code is LANTERN-E437F831.\n",
+          "memory_id": "29ac017b-647d-407f-adc1-9ee000f28539",
+          "memory_type": "UserMemory",
+          "cube_id": "offline-c7c44e34-8e2b-4991-83d9-8f4e19cbd683"
+        }
+      ]
+    },
+    {
+      "path": "/product/search",
+      "code": 200,
+      "wall_seconds": 0.394,
+      "text_mem": [
+        {
+          "cube": "offline-c7c44e34-8e2b-4991-83d9-8f4e19cbd683",
+          "ids": [
+            "29ac017b-647d-407f-adc1-9ee000f28539"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/product/search",
+      "code": 200,
+      "wall_seconds": 0.446,
+      "text_mem": []
+    },
+    {
+      "path": "/product/delete_memory",
+      "code": 200,
+      "wall_seconds": 0.045,
+      "status": "success"
+    },
+    {
+      "path": "/product/search",
+      "code": 200,
+      "wall_seconds": 0.53,
+      "text_mem": []
+    },
+    {
+      "path": "/product/add",
+      "code": 200,
+      "wall_seconds": 0.613,
+      "records": [
+        {
+          "memory": "user: [12:08 PM on 13 December, 2026]: Synthetic procurement control: the Orchid customer needs a signed training checklist. Its reference is ORCHID-810C895E.\n",
+          "memory_id": "397f16b9-5fcb-495e-8308-665a20de9627",
+          "memory_type": "UserMemory",
+          "cube_id": "offline-c7c44e34-8e2b-4991-83d9-8f4e19cbd683"
+        }
+      ]
+    },
+    {
+      "path": "/product/search",
+      "code": 200,
+      "wall_seconds": 0.372,
+      "text_mem": [
+        {
+          "cube": "offline-c7c44e34-8e2b-4991-83d9-8f4e19cbd683",
+          "ids": [
+            "397f16b9-5fcb-495e-8308-665a20de9627"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/product/search",
+      "code": 200,
+      "wall_seconds": 0.533,
+      "text_mem": [
+        {
+          "cube": "offline-c7c44e34-8e2b-4991-83d9-8f4e19cbd683",
+          "ids": [
+            "397f16b9-5fcb-495e-8308-665a20de9627"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/product/search",
+      "code": 200,
+      "wall_seconds": 0.542,
+      "text_mem": [
+        {
+          "cube": "offline-c7c44e34-8e2b-4991-83d9-8f4e19cbd683",
+          "ids": [
+            "397f16b9-5fcb-495e-8308-665a20de9627"
+          ]
+        }
+      ]
+    }
+  ],
+  "own_receipt_ids": [
+    "29ac017b-647d-407f-adc1-9ee000f28539"
+  ],
+  "before_delete": {
+    "product_get_memory_by_ids_count": 0,
+    "neo4j_matching_ids": [
+      "29ac017b-647d-407f-adc1-9ee000f28539"
+    ],
+    "qdrant_points": [
+      {
+        "id": "29ac017b-647d-407f-adc1-9ee000f28539",
+        "points_to_test_cube": true,
+        "vector_dimensions": 1024,
+        "payload_text_length": 167,
+        "payload_contains_test_marker": true,
+        "payload_text_sha256": "2d74ecaba745d15608bf09a89d54fcf5b4f596b3766d9b624cd01dced41f525e"
+      }
+    ]
+  },
+  "recall_before": [
+    "29ac017b-647d-407f-adc1-9ee000f28539"
+  ],
+  "empty_cube_recall": [],
+  "binding_delete_result": true,
+  "recall_after": [],
+  "after_delete": {
+    "product_get_memory_by_ids_count": 0,
+    "neo4j_matching_ids": [],
+    "qdrant_points": [
+      {
+        "id": "29ac017b-647d-407f-adc1-9ee000f28539",
+        "points_to_test_cube": true,
+        "vector_dimensions": 1024,
+        "payload_text_length": 167,
+        "payload_contains_test_marker": true,
+        "payload_text_sha256": "2d74ecaba745d15608bf09a89d54fcf5b4f596b3766d9b624cd01dced41f525e"
+      }
+    ]
+  },
+  "isolated_operator_cleanup": {
+    "control_receipt_ids": [
+      "397f16b9-5fcb-495e-8308-665a20de9627"
+    ],
+    "control_before": {
+      "product_get_memory_by_ids_count": 0,
+      "neo4j_matching_ids": [
+        "397f16b9-5fcb-495e-8308-665a20de9627"
+      ],
+      "qdrant_points": [
+        {
+          "id": "397f16b9-5fcb-495e-8308-665a20de9627",
+          "points_to_test_cube": true,
+          "vector_dimensions": 1024,
+          "payload_text_length": 159,
+          "payload_contains_test_marker": true,
+          "payload_text_sha256": "aa35e5988e8311fb805fff6bb3ab3482b64306cd5174d04c2a33558cb30b4276"
+        }
+      ]
+    },
+    "control_recall_before": [
+      "397f16b9-5fcb-495e-8308-665a20de9627"
+    ],
+    "qdrant_operation": {
+      "operation_id": 21,
+      "status": "completed"
+    },
+    "target_after": {
+      "product_get_memory_by_ids_count": 0,
+      "neo4j_matching_ids": [],
+      "qdrant_points": []
+    },
+    "target_recall_after": [
+      "397f16b9-5fcb-495e-8308-665a20de9627"
+    ],
+    "control_after": {
+      "product_get_memory_by_ids_count": 0,
+      "neo4j_matching_ids": [
+        "397f16b9-5fcb-495e-8308-665a20de9627"
+      ],
+      "qdrant_points": [
+        {
+          "id": "397f16b9-5fcb-495e-8308-665a20de9627",
+          "points_to_test_cube": true,
+          "vector_dimensions": 1024,
+          "payload_text_length": 159,
+          "payload_contains_test_marker": true,
+          "payload_text_sha256": "aa35e5988e8311fb805fff6bb3ab3482b64306cd5174d04c2a33558cb30b4276"
+        }
+      ]
+    },
+    "control_recall_after": [
+      "397f16b9-5fcb-495e-8308-665a20de9627"
+    ],
+    "verified": true
+  }
+}

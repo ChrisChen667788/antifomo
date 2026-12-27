@@ -1,0 +1,14 @@
+{
+  "seed": 2432,
+  "input": {
+    "r18-plan.ts": "04911251597c5d5efd84a1f01810a75890fde1ca052c4c2097fc86d931de538c",
+    "r19-level.ts": "d123e4de2bd874baf5a533e0213d12dbf2c7cbf264a2e76a555286d3d118f53a"
+  },
+  "calendars": 1000,
+  "tasks": 13073,
+  "slots": 35397,
+  "minutes": 8616960,
+  "shared_penalty": 766,
+  "priority_wins": 211,
+  "input_wins": 133
+}

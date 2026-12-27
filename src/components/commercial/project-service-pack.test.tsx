@@ -12,7 +12,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("downloads the chosen frozen document in either format without changing another package", async () => {
+it("downloads the chosen frozen document in each format without changing another package", async () => {
   const fetchFile = vi.fn(
     async () =>
       new Response("frozen export", {
@@ -74,9 +74,10 @@ it("downloads the chosen frozen document in either format without changing anoth
     for (const [format, button, extension] of [
       ["markdown", "Markdown", "md"],
       ["docx", "Word", "docx"],
+      ["pdf", "PDF", "pdf"],
     ]) {
       const previous = downloadNames.length;
-      fireEvent.click(first.getByRole("button", { name: "导出 " + button }));
+      fireEvent.click(first.getByRole("button", { name: (format === "pdf" ? "生成 " : "导出 ") + button }));
       await waitFor(() => expect(downloadNames).toHaveLength(previous + 1));
       expect(fetchFile).toHaveBeenLastCalledWith(
         expect.stringContaining(
@@ -98,6 +99,20 @@ it("downloads the chosen frozen document in either format without changing anoth
   expect(second.getByLabelText("导出移交包版本")).toHaveValue("0");
   expect(second.getByLabelText("导出文档")).toHaveValue("full");
   expect(screen.getByText(/proof-digest/)).toBeInTheDocument();
+  fetchFile.mockImplementationOnce(async () => Response.json(
+    { detail: { code: "commercial_pdf_unavailable", reason: "preview_busy" } }, { status: 503 },
+  ));
+  fireEvent.click(first.getByRole("button", { name: "生成 PDF" }));
+  expect(await first.findByText(/PDF 生成繁忙/)).toBeVisible();
+  expect(second.queryByText(/PDF 生成繁忙/)).toBeNull();
+  fireEvent.click(first.getByRole("button", { name: "导出 Word" }));
+  await waitFor(() => expect(fetchFile).toHaveBeenLastCalledWith(
+    expect.stringContaining("/first/export?revision=1&format=docx&document=operations"),
+    expect.any(Object),
+  ));
+  fireEvent.click(first.getByRole("button", { name: "生成 PDF" }));
+  await waitFor(() => expect(first.queryByText(/PDF 生成繁忙/)).toBeNull());
+  expect(downloadNames.at(-1)).toBe("运维移交手册-first-r1.pdf");
 });
 
 it("forgets the revoked package across tab changes and preserves workspace-level denial", async () => {

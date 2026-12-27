@@ -414,17 +414,27 @@ export function CaseCrm({
   busy,
   save,
   enabled,
+  assignees,
 }: CaseDetailProps & { enabled: boolean }) {
   const crm = row.data.crm;
   const status = crm.intent?.status;
   const manager = space.role === "owner";
+  const [sending,setSending]=useState(false);
+  const active=!!status&&["proposed","approved","unknown"].includes(status);
+  const current=crm.intent?.external_revision===crm.external_revision;
+  const confirmed=status==="applied"&&crm.synced&&current&&crm.intent?.protocol===2&&
+    crm.intent.complete_lookup&&crm.intent.last_lookup?.status==="matched";
+  const who=(id?:string)=>assignees.find(a=>a.user_id===id)?.name??"空间成员";
   const actions: [string, string][] = [];
   if (manager && (status === "unknown" || status === "applied"))
     actions.push(["reconcile", "按原请求号查询外部回执"]);
-  if ((manager || userId === row.data.owner_id) && !crm.conflict && !["proposed", "approved", "unknown"].includes(status ?? ""))
+  if ((manager || userId === row.data.owner_id) && !crm.conflict && !active &&
+      !((status==="rejected"||status==="applied") && (current||!crm.intent?.external_revision)))
     actions.push(["propose", "提出状态写回"]);
-  if (manager && status === "proposed" && crm.intent?.proposer !== userId) actions.push(["approve", "独立批准"]);
-  if (manager && status === "approved" && !crm.conflict && crm.intent?.value === row.data.state)
+  if (manager && status === "proposed" && crm.intent?.proposer !== userId &&
+    crm.intent?.protocol===2 && (crm.intent.local_revision??-2)+1===row.revision) actions.push(["approve", "独立批准"]);
+  if (manager && status === "approved" && !crm.conflict && current && crm.intent?.protocol===2 &&
+    crm.intent.approved_revision===row.revision && crm.intent.value === row.data.state)
     actions.push(["send", "执行已批准写回"]);
   if (manager && (status === "proposed" || status === "approved"))
     actions.push(["cancel", "取消未发送意图"]);
@@ -456,7 +466,7 @@ export function CaseCrm({
         工单处置以本地为准，外部编号与版本以 CRM 为准。
         {enabled ? "已配置审批写回。" : "当前仅导入外部快照。"}
       </p>
-      <ProjectForm
+      {!active&&<ProjectForm
         busy={busy}
         submit="导入只读快照"
         fields={[
@@ -466,7 +476,15 @@ export function CaseCrm({
           { key: "remote_impact", label: "外部影响范围", required: true },
         ]}
         send={(f) => save("crm", f)}
-      />
+      />}
+      {sending&&<p role="status">正在发送已批准的工单状态，请勿重复提交。</p>}
+      {crm.intent && <>
+        <p>原值 {crm.intent.old_value??crm.remote_status} · 拟写值 {crm.intent.value} · 依据外部第 {crm.intent.external_revision??"待核"} 版</p>
+        <p>提议人 {who(crm.intent.proposer)} · 审批人 {crm.intent.approver?who(crm.intent.approver):"待异人批准"}</p>
+        <p className="break-all">请求号 {crm.intent.request_id??"历史记录待核"}</p>
+        {status==="rejected"&&<p role="alert">外部冲突 · 对方当前值 {crm.intent.remote_conflict?.current_status??"待核"}（第 {crm.intent.remote_conflict?.current_revision??"待核"} 版）。请重新导入快照并复核差异。</p>}
+        {confirmed&&<p>已独立核销 · 扣除提议、审批、发送、查证与纠错后净节省 {crm.intent.costs?.net_seconds==null?"待补录":crm.intent.costs.net_seconds+" 秒"}</p>}
+      </>}
       {crm.intent && (
         <p>
           写回状态 ·{" "}
@@ -485,7 +503,7 @@ export function CaseCrm({
           <span className="break-all">{crm.intent.receipt_id}</span>
           {crm.intent.last_lookup?.status === "unverified"
             ? " · 本次查账尚未取得匹配回执"
-            : crm.intent.settled_via === "lookup" ? " · 已按原请求号对账" : ""}
+            : confirmed ? " · 已按原请求号对账" : status==="applied"?" · 尚未取得当前版本的完整证明":""}
         </p>
       )}
       {enabled && crm.external_id && actions.length > 0 && (
@@ -502,8 +520,16 @@ export function CaseCrm({
               required: true,
             },
             { key: "note", label: "处理依据", required: true },
+            ...actions.some(([k])=>k==="propose")?[{key:"entry_seconds",kind:"number" as const,label:"原手工录入耗时（秒，可选）",min:0,max:86400,step:1}]:[],
+            {key:"effort_seconds",kind:"number",label:"本次办理耗时（秒，可选）",min:0,max:86400,step:1},
+            ...actions.some(([k])=>k==="reconcile")?[{key:"correction_seconds",kind:"number" as const,label:"另计纠错耗时（秒，无则填 0）",min:0,max:86400,step:1}]:[],
           ]}
-          send={(f) => save("crm", f)}
+          send={async ({action,note,entry_seconds,correction_seconds,effort_seconds})=>{
+            setSending(action==="send");
+            try{return await save("crm",{action,note,...(entry_seconds&&action==="propose"?{entry_seconds:Number(entry_seconds)}:{}),
+              ...(effort_seconds?{effort_seconds:Number(effort_seconds)}:{}),...(correction_seconds&&action==="reconcile"?{correction_seconds:Number(correction_seconds)}:{})})}
+            finally{setSending(false)}
+          }}
         />
       )}
     </details>

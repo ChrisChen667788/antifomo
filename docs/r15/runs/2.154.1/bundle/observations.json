@@ -1,0 +1,3086 @@
+{
+  "scope": {
+    "deployment_id": "isolated-sqlite-asgi",
+    "space_id": "985d61cf-fb87-45d3-a2e2-aaaef753efc2",
+    "pilot_id": "37885831-feae-4c24-aff7-73633ce71347",
+    "environment": "rehearsal",
+    "build_digest": "67b46a9d25c4fc86535a0fa1ea5904b1f519fa9f8515c6bd986bbcc811d4db19",
+    "batch_path": "bundle",
+    "requested_concurrency": 4,
+    "readers": [
+      "admin",
+      "editor",
+      "delivery",
+      "service"
+    ],
+    "batch_files": 2,
+    "requests_per_endpoint": 20,
+    "budget_p95_ms": 500,
+    "attachment_bytes": 56217,
+    "rto_s": 60,
+    "rpo_s": 30,
+    "registered_at": "2026-12-13T12:30:14.962638+00:00",
+    "until": "2026-12-13T12:45:14.962646+00:00"
+  },
+  "rounds": [
+    {
+      "deployment_id": "isolated-sqlite-asgi",
+      "space_id": "985d61cf-fb87-45d3-a2e2-aaaef753efc2",
+      "pilot_id": "37885831-feae-4c24-aff7-73633ce71347",
+      "environment": "rehearsal",
+      "build_digest": "67b46a9d25c4fc86535a0fa1ea5904b1f519fa9f8515c6bd986bbcc811d4db19",
+      "run_id": "17dd5504-32e8-4ecd-8153-a0be1655b83e",
+      "observations": [
+        {
+          "endpoint": "service-cases",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:14.965460+00:00",
+          "finished_at": "2026-12-13T12:30:15.039610+00:00",
+          "request_id": "553b2dfb-1de3-4c32-a0cd-972ec20b7a83",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:14.964747+00:00",
+          "finished_at": "2026-12-13T12:30:15.040645+00:00",
+          "request_id": "e2702344-0dcb-40a6-ba7d-e527f886a239",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:14.965642+00:00",
+          "finished_at": "2026-12-13T12:30:15.051410+00:00",
+          "request_id": "4533d4ec-ae7e-4f74-ba78-752e0bcd39eb",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:14.964159+00:00",
+          "finished_at": "2026-12-13T12:30:15.045771+00:00",
+          "request_id": "28f39efb-8ca9-4c43-bd91-1bd393f95591",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:15.052094+00:00",
+          "finished_at": "2026-12-13T12:30:15.142560+00:00",
+          "request_id": "9ced8f92-c6d3-4fe3-9e16-8dd3e5dc3764",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:15.052250+00:00",
+          "finished_at": "2026-12-13T12:30:15.141525+00:00",
+          "request_id": "31ca7c69-391d-4f88-89f0-b13ffdb5d8ec",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:15.052395+00:00",
+          "finished_at": "2026-12-13T12:30:15.140865+00:00",
+          "request_id": "7719da32-d38f-4efd-8847-3cf70a7f761f",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:15.051711+00:00",
+          "finished_at": "2026-12-13T12:30:15.140248+00:00",
+          "request_id": "c98a2239-83b4-4671-a41a-57dd806018cc",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:15.143314+00:00",
+          "finished_at": "2026-12-13T12:30:15.175822+00:00",
+          "request_id": "d4385091-6d92-409f-a8c9-c4568b0dfec1",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:15.143764+00:00",
+          "finished_at": "2026-12-13T12:30:15.222233+00:00",
+          "request_id": "be88a732-1492-4d89-8631-64c139684908",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:15.143484+00:00",
+          "finished_at": "2026-12-13T12:30:15.224325+00:00",
+          "request_id": "0fc55f04-9242-4616-b9a1-0819023e833c",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:15.142866+00:00",
+          "finished_at": "2026-12-13T12:30:15.224460+00:00",
+          "request_id": "edfac6db-17d7-45f2-a613-b5f5a2c6737a",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:15.226067+00:00",
+          "finished_at": "2026-12-13T12:30:15.331571+00:00",
+          "request_id": "b24476c4-5cba-48b4-9c16-97a8c94614c2",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:15.226181+00:00",
+          "finished_at": "2026-12-13T12:30:15.330334+00:00",
+          "request_id": "85f60932-8b1e-479b-8260-914d18ff265d",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:15.226530+00:00",
+          "finished_at": "2026-12-13T12:30:15.331404+00:00",
+          "request_id": "bdb1ac1a-c739-466a-914d-a1a8c12d40c4",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:15.225901+00:00",
+          "finished_at": "2026-12-13T12:30:15.331956+00:00",
+          "request_id": "43e446c2-5ecd-435f-bb9f-acb267c0dc9c",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:15.332652+00:00",
+          "finished_at": "2026-12-13T12:30:15.429995+00:00",
+          "request_id": "f77bf2a2-2c24-4978-93ee-094a61ad313b",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:15.332844+00:00",
+          "finished_at": "2026-12-13T12:30:15.430390+00:00",
+          "request_id": "b6db2ebf-66cd-41c5-9ef5-6cae3a39be08",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:15.332978+00:00",
+          "finished_at": "2026-12-13T12:30:15.420185+00:00",
+          "request_id": "0299a109-4816-421c-ac7d-000c103cdbc3",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:15.332273+00:00",
+          "finished_at": "2026-12-13T12:30:15.409745+00:00",
+          "request_id": "85d07dc0-4d6f-4cf1-91c4-213fecf54954",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:15.430963+00:00",
+          "finished_at": "2026-12-13T12:30:15.554517+00:00",
+          "request_id": "8152233d-1e48-4e22-a3f3-514f97decb39",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:15.431620+00:00",
+          "finished_at": "2026-12-13T12:30:15.558962+00:00",
+          "request_id": "401563e7-ceb6-4ad6-a436-1f699782f6eb",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:15.431125+00:00",
+          "finished_at": "2026-12-13T12:30:15.558669+00:00",
+          "request_id": "5707e47b-712d-47df-a652-7199f744a370",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:15.430597+00:00",
+          "finished_at": "2026-12-13T12:30:15.559086+00:00",
+          "request_id": "9ea935c7-a132-4dd0-b26e-f431355d740a",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:15.559661+00:00",
+          "finished_at": "2026-12-13T12:30:15.681369+00:00",
+          "request_id": "97b810b7-322f-43d2-9a02-8193a1901150",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:15.559805+00:00",
+          "finished_at": "2026-12-13T12:30:15.679653+00:00",
+          "request_id": "0a7cb6e2-9676-49be-bf14-0612869c5913",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:15.560259+00:00",
+          "finished_at": "2026-12-13T12:30:15.675785+00:00",
+          "request_id": "c8044425-1ce6-4c4f-9c80-47f95126ecb2",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:15.559245+00:00",
+          "finished_at": "2026-12-13T12:30:15.681886+00:00",
+          "request_id": "fab29c10-32e3-45e5-b09d-25c6587825e6",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:15.682566+00:00",
+          "finished_at": "2026-12-13T12:30:15.781501+00:00",
+          "request_id": "05fbd605-0631-4d73-b549-2304c8045c6e",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:15.682685+00:00",
+          "finished_at": "2026-12-13T12:30:15.790728+00:00",
+          "request_id": "d042c61e-568c-4211-b905-a2dc64d46f55",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:15.682761+00:00",
+          "finished_at": "2026-12-13T12:30:15.799649+00:00",
+          "request_id": "e801ba25-ebb6-4ec8-8b01-2ba8e3ec0633",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:15.682414+00:00",
+          "finished_at": "2026-12-13T12:30:15.798968+00:00",
+          "request_id": "1fcf77a3-c9bb-4b17-8516-2174cb31e68c",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:15.800212+00:00",
+          "finished_at": "2026-12-13T12:30:15.915645+00:00",
+          "request_id": "4fef003d-de0d-4762-b26c-40beae608257",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:15.801635+00:00",
+          "finished_at": "2026-12-13T12:30:15.922946+00:00",
+          "request_id": "16cbf9c7-cfa8-492f-a112-418a9e3b54e0",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:15.800982+00:00",
+          "finished_at": "2026-12-13T12:30:15.921329+00:00",
+          "request_id": "a063ff71-d4d8-4d7c-9bfe-7182596926f7",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:15.799858+00:00",
+          "finished_at": "2026-12-13T12:30:15.922527+00:00",
+          "request_id": "c9589d1e-4bae-480d-9a6c-34125da26746",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:15.923220+00:00",
+          "finished_at": "2026-12-13T12:30:16.035123+00:00",
+          "request_id": "5e131f8f-99a8-4f47-8a45-02c7a5c3f04c",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:15.923511+00:00",
+          "finished_at": "2026-12-13T12:30:16.034073+00:00",
+          "request_id": "68cbadf6-8577-4532-84ef-c4269d08e0b8",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:15.923333+00:00",
+          "finished_at": "2026-12-13T12:30:16.034598+00:00",
+          "request_id": "4585b74a-fcd3-4e28-a98f-727111dd7e95",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:15.923067+00:00",
+          "finished_at": "2026-12-13T12:30:16.036595+00:00",
+          "request_id": "9ff0cb5c-2ded-465e-88bd-14336a2e4c1c",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:16.036865+00:00",
+          "finished_at": "2026-12-13T12:30:16.082759+00:00",
+          "request_id": "d0c14c1f-355e-4bca-90e3-f4c873f797b9",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:16.037097+00:00",
+          "finished_at": "2026-12-13T12:30:16.083661+00:00",
+          "request_id": "c5f48667-e29e-468e-ad21-40ee99eb5057",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:16.037208+00:00",
+          "finished_at": "2026-12-13T12:30:16.083411+00:00",
+          "request_id": "78bef824-f38c-4bc5-a077-1277860ac1e1",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:16.036711+00:00",
+          "finished_at": "2026-12-13T12:30:16.083058+00:00",
+          "request_id": "e0a3c9e9-4a81-47fd-a169-7201d9d8c143",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:16.083935+00:00",
+          "finished_at": "2026-12-13T12:30:16.124159+00:00",
+          "request_id": "b1d8c946-90d0-4ec7-8534-a98d33b1958c",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:16.084237+00:00",
+          "finished_at": "2026-12-13T12:30:16.141451+00:00",
+          "request_id": "c0a41bbb-13cf-40f3-b9f3-209890ba4492",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:16.084141+00:00",
+          "finished_at": "2026-12-13T12:30:16.146107+00:00",
+          "request_id": "e464f489-7129-412f-9862-e4749417ba40",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:16.083748+00:00",
+          "finished_at": "2026-12-13T12:30:16.146853+00:00",
+          "request_id": "dba5fa2c-bd5c-4020-a7e5-98603066b86c",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:16.147520+00:00",
+          "finished_at": "2026-12-13T12:30:16.192752+00:00",
+          "request_id": "300ecce8-915a-44ad-9bd5-32f4fce47d86",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:16.147774+00:00",
+          "finished_at": "2026-12-13T12:30:16.193415+00:00",
+          "request_id": "a3c0f765-4ef6-4ff3-b1d2-86621231a029",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:16.148371+00:00",
+          "finished_at": "2026-12-13T12:30:16.192354+00:00",
+          "request_id": "2be6eaff-3343-43b2-8b9b-53ad39d8f626",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:16.147106+00:00",
+          "finished_at": "2026-12-13T12:30:16.189848+00:00",
+          "request_id": "29fe63f1-5284-410f-a79c-a9db62f20e37",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:16.193703+00:00",
+          "finished_at": "2026-12-13T12:30:16.246477+00:00",
+          "request_id": "8617447a-f00b-43dd-b5ae-795fa069b775",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:16.193839+00:00",
+          "finished_at": "2026-12-13T12:30:16.246665+00:00",
+          "request_id": "d3e33fa0-25ef-4e6c-8f7b-189efbe63837",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:16.193972+00:00",
+          "finished_at": "2026-12-13T12:30:16.245681+00:00",
+          "request_id": "4a0a49d4-706a-43e2-ad7c-ef3e25f89875",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:16.193522+00:00",
+          "finished_at": "2026-12-13T12:30:16.245518+00:00",
+          "request_id": "a6edb027-d9d4-4b6b-a2f8-299c1e0b2fb3",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:16.247242+00:00",
+          "finished_at": "2026-12-13T12:30:16.291276+00:00",
+          "request_id": "13fa2ccc-7e22-4a55-9d00-c61c3f3ac2f6",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:16.246975+00:00",
+          "finished_at": "2026-12-13T12:30:16.290625+00:00",
+          "request_id": "8862ad90-2523-49ce-916f-1e5f31c3aaed",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:16.247931+00:00",
+          "finished_at": "2026-12-13T12:30:16.295098+00:00",
+          "request_id": "929995d6-2943-46c3-b2fc-144b8a2c9a8d",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:16.246786+00:00",
+          "finished_at": "2026-12-13T12:30:16.294357+00:00",
+          "request_id": "db4c0029-d166-41f2-922a-83ae47ab7882",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:16.295620+00:00",
+          "finished_at": "2026-12-13T12:30:16.386264+00:00",
+          "request_id": "c6f6752c-8b83-498a-959b-195aff1d3c96",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:16.295366+00:00",
+          "finished_at": "2026-12-13T12:30:16.384037+00:00",
+          "request_id": "24355c50-dcb1-457f-84af-c9d8caae6d49",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:16.295457+00:00",
+          "finished_at": "2026-12-13T12:30:16.377542+00:00",
+          "request_id": "cd3cb413-c71b-49e0-8c32-bda38db51e2e",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:16.295221+00:00",
+          "finished_at": "2026-12-13T12:30:16.363485+00:00",
+          "request_id": "e5c9cc7d-5fa4-4f66-af73-4058703c7bfd",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:16.386620+00:00",
+          "finished_at": "2026-12-13T12:30:16.484241+00:00",
+          "request_id": "ddc57cd6-864c-4010-a73d-6d19ad7a7797",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:16.387137+00:00",
+          "finished_at": "2026-12-13T12:30:16.478834+00:00",
+          "request_id": "b698e0a8-b914-4f22-889c-78870ffdd8ab",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:16.386745+00:00",
+          "finished_at": "2026-12-13T12:30:16.473770+00:00",
+          "request_id": "8b7b1090-8b3c-43f6-9bb2-75a5e50ac23c",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:16.386475+00:00",
+          "finished_at": "2026-12-13T12:30:16.485627+00:00",
+          "request_id": "1066107a-6ed6-46ea-bf74-6fc40b9050ea",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:16.486038+00:00",
+          "finished_at": "2026-12-13T12:30:16.584978+00:00",
+          "request_id": "7a149746-0780-411e-9bd5-06088e87b3b2",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:16.486356+00:00",
+          "finished_at": "2026-12-13T12:30:16.579039+00:00",
+          "request_id": "0b063b22-f2e3-4cf0-a389-67a80fb0bb57",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:16.486174+00:00",
+          "finished_at": "2026-12-13T12:30:16.592531+00:00",
+          "request_id": "a8eccdea-4c26-4b28-9055-eb613053920c",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:16.485845+00:00",
+          "finished_at": "2026-12-13T12:30:16.593463+00:00",
+          "request_id": "9cfb1076-09c3-4146-84f4-052a4869c6d4",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:16.593826+00:00",
+          "finished_at": "2026-12-13T12:30:16.664135+00:00",
+          "request_id": "1b4346a7-e536-4672-a50a-3d3703542083",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:16.593994+00:00",
+          "finished_at": "2026-12-13T12:30:16.685026+00:00",
+          "request_id": "75b72b8f-bcfa-46d6-b29d-d23d9ca0b537",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:16.594534+00:00",
+          "finished_at": "2026-12-13T12:30:16.683039+00:00",
+          "request_id": "33456387-7bbe-423d-99e1-a5407f00d415",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:16.593604+00:00",
+          "finished_at": "2026-12-13T12:30:16.684257+00:00",
+          "request_id": "7685f1c4-dd3a-4ff1-9d05-cda7b565ef29",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:16.686297+00:00",
+          "finished_at": "2026-12-13T12:30:16.778764+00:00",
+          "request_id": "dc853ec8-0c29-45b5-ac16-21dbbb4c11a0",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:16.686091+00:00",
+          "finished_at": "2026-12-13T12:30:16.756304+00:00",
+          "request_id": "87d483c1-24a3-4252-9e89-07edf28e976f",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:16.685434+00:00",
+          "finished_at": "2026-12-13T12:30:16.763398+00:00",
+          "request_id": "c1eeb99e-c0e1-4cea-ab0e-3975c4e65e93",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:16.685171+00:00",
+          "finished_at": "2026-12-13T12:30:16.776697+00:00",
+          "request_id": "481daed4-4239-4d33-b1ff-65d190742757",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "batch",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:16.779045+00:00",
+          "finished_at": "2026-12-13T12:30:17.069169+00:00",
+          "request_id": "48e4c1af-67cd-406e-854b-9fda60e37588",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:16.779323+00:00",
+          "finished_at": "2026-12-13T12:30:17.068736+00:00",
+          "request_id": "45c0cce6-012d-49ae-9dbf-ae978b78ba32",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:16.779150+00:00",
+          "finished_at": "2026-12-13T12:30:17.054705+00:00",
+          "request_id": "9998b6d1-4c45-4c9b-a670-3fc75a776c47",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:16.778871+00:00",
+          "finished_at": "2026-12-13T12:30:17.052534+00:00",
+          "request_id": "778d7000-46ba-44cd-b5d4-e5ed39735244",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:17.069589+00:00",
+          "finished_at": "2026-12-13T12:30:17.424792+00:00",
+          "request_id": "a9bfcbcb-fd9a-4223-801c-555877a174f1",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:17.069791+00:00",
+          "finished_at": "2026-12-13T12:30:17.424023+00:00",
+          "request_id": "a21a2d55-b306-43d4-81a3-ebe8bbdeecf2",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:17.069441+00:00",
+          "finished_at": "2026-12-13T12:30:17.414107+00:00",
+          "request_id": "140a47bd-d212-4098-9eba-c9ea323b5687",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:17.069269+00:00",
+          "finished_at": "2026-12-13T12:30:17.413212+00:00",
+          "request_id": "fa4840f0-8e1e-4d6a-b77c-21e97c4d5193",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:17.425128+00:00",
+          "finished_at": "2026-12-13T12:30:17.820191+00:00",
+          "request_id": "0fd8cc9b-8d84-4e0d-b0f9-a22467c94f9b",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:17.425422+00:00",
+          "finished_at": "2026-12-13T12:30:17.820721+00:00",
+          "request_id": "3c539a6d-198b-4932-bac1-2445a565b714",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:17.425266+00:00",
+          "finished_at": "2026-12-13T12:30:17.823260+00:00",
+          "request_id": "9094123a-d3fe-4caf-a085-38a46bf6c2aa",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:17.424943+00:00",
+          "finished_at": "2026-12-13T12:30:17.823285+00:00",
+          "request_id": "9d664320-2702-4cb7-9818-eca77164a0c1",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:17.823831+00:00",
+          "finished_at": "2026-12-13T12:30:18.056668+00:00",
+          "request_id": "ac36371a-cad9-4f07-9a72-8fb19416fe76",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:17.823704+00:00",
+          "finished_at": "2026-12-13T12:30:18.183010+00:00",
+          "request_id": "d2f6802f-518d-423b-a379-11fc9860e2d6",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:17.824073+00:00",
+          "finished_at": "2026-12-13T12:30:18.184037+00:00",
+          "request_id": "4763ec15-9930-4ea3-9e58-6b3d2922b481",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:17.823401+00:00",
+          "finished_at": "2026-12-13T12:30:18.185756+00:00",
+          "request_id": "5b6ff93a-6c92-4ded-ac6b-9ffd5e8b6710",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:18.186690+00:00",
+          "finished_at": "2026-12-13T12:30:18.491072+00:00",
+          "request_id": "92324b5d-a6fb-4c26-a6fe-4a0009a93ca9",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:18.186901+00:00",
+          "finished_at": "2026-12-13T12:30:18.516133+00:00",
+          "request_id": "f7583949-8699-442d-a2f5-85dcbcee6b69",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:18.187144+00:00",
+          "finished_at": "2026-12-13T12:30:18.466420+00:00",
+          "request_id": "b1e54db6-041e-4251-8385-fcd83ee16ef1",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:18.186496+00:00",
+          "finished_at": "2026-12-13T12:30:18.515746+00:00",
+          "request_id": "3b923fa8-9360-4f11-9937-f6ccbb13f771",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        }
+      ],
+      "cpu_seconds": 3.04,
+      "rss_peak_mb": 300.7
+    },
+    {
+      "deployment_id": "isolated-sqlite-asgi",
+      "space_id": "985d61cf-fb87-45d3-a2e2-aaaef753efc2",
+      "pilot_id": "37885831-feae-4c24-aff7-73633ce71347",
+      "environment": "rehearsal",
+      "build_digest": "67b46a9d25c4fc86535a0fa1ea5904b1f519fa9f8515c6bd986bbcc811d4db19",
+      "run_id": "6a64c5b2-32c8-484e-baad-fc06ee191da9",
+      "observations": [
+        {
+          "endpoint": "service-cases",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:18.517699+00:00",
+          "finished_at": "2026-12-13T12:30:18.584431+00:00",
+          "request_id": "66d260ee-f0c0-4514-9b74-10840fc44946",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:18.517949+00:00",
+          "finished_at": "2026-12-13T12:30:18.586216+00:00",
+          "request_id": "ef496183-e6d5-44ac-b6ec-e408fedbfe18",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:18.518111+00:00",
+          "finished_at": "2026-12-13T12:30:18.589481+00:00",
+          "request_id": "ab4cac67-706a-4f2c-b645-beee45220c0a",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:18.517529+00:00",
+          "finished_at": "2026-12-13T12:30:18.581528+00:00",
+          "request_id": "ea960a89-0b03-41aa-9f0b-5b93f273f389",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:18.590083+00:00",
+          "finished_at": "2026-12-13T12:30:18.676066+00:00",
+          "request_id": "3bd8d248-b984-4f63-a2cf-51f86b0be16f",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:18.589980+00:00",
+          "finished_at": "2026-12-13T12:30:18.681177+00:00",
+          "request_id": "df7254a1-f1ef-4e62-95bf-a4ec2a6f7f03",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:18.590220+00:00",
+          "finished_at": "2026-12-13T12:30:18.683339+00:00",
+          "request_id": "80ef93f9-8c7b-4cd5-add9-1dc303621856",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:18.589829+00:00",
+          "finished_at": "2026-12-13T12:30:18.681828+00:00",
+          "request_id": "64538b88-5c7b-45c8-acbf-a5fb1816a576",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:18.684235+00:00",
+          "finished_at": "2026-12-13T12:30:18.847466+00:00",
+          "request_id": "4ed760d8-1c85-45c9-bc5f-1f4223c54fc7",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:18.684666+00:00",
+          "finished_at": "2026-12-13T12:30:18.853070+00:00",
+          "request_id": "b8f2835b-9735-4875-9196-883bd74a284f",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:18.684876+00:00",
+          "finished_at": "2026-12-13T12:30:18.871946+00:00",
+          "request_id": "17d01fe4-3800-4e2a-ba16-678fa549a434",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:18.683451+00:00",
+          "finished_at": "2026-12-13T12:30:18.866336+00:00",
+          "request_id": "f73df207-a851-4edb-925b-91113d6b6a09",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:18.880096+00:00",
+          "finished_at": "2026-12-13T12:30:18.984595+00:00",
+          "request_id": "f3d6629f-64f6-4bf6-84e7-5f3bfad45723",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:18.880463+00:00",
+          "finished_at": "2026-12-13T12:30:18.983990+00:00",
+          "request_id": "31cb1863-e329-47af-a88e-1a5520163d32",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:18.881954+00:00",
+          "finished_at": "2026-12-13T12:30:18.985510+00:00",
+          "request_id": "d15080d7-845d-4511-a6ca-d969c7f5d87e",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:18.875775+00:00",
+          "finished_at": "2026-12-13T12:30:18.983162+00:00",
+          "request_id": "ee6c2e21-02de-44df-b68e-498820b6255d",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:18.986102+00:00",
+          "finished_at": "2026-12-13T12:30:19.051930+00:00",
+          "request_id": "50935009-c78b-4a84-9999-13aff9a35a32",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:18.986556+00:00",
+          "finished_at": "2026-12-13T12:30:19.066979+00:00",
+          "request_id": "9dad723f-1600-4ea3-a850-cef973a93554",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:18.986663+00:00",
+          "finished_at": "2026-12-13T12:30:19.068956+00:00",
+          "request_id": "49aaa34c-774a-409b-8879-4a40a01807f1",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:18.985607+00:00",
+          "finished_at": "2026-12-13T12:30:19.069058+00:00",
+          "request_id": "ca6f6648-297f-4546-b296-fe465ea1ff72",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:19.069285+00:00",
+          "finished_at": "2026-12-13T12:30:19.182098+00:00",
+          "request_id": "c8fc99f8-4bc6-43c8-bd4b-24d47959a349",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:19.069544+00:00",
+          "finished_at": "2026-12-13T12:30:19.184319+00:00",
+          "request_id": "43fdb03b-5455-4023-afb5-cd33f01d4f94",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:19.069658+00:00",
+          "finished_at": "2026-12-13T12:30:19.180333+00:00",
+          "request_id": "96da4a76-cb88-4297-96d2-f791d3320396",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:19.069144+00:00",
+          "finished_at": "2026-12-13T12:30:19.200779+00:00",
+          "request_id": "f920fc98-8475-4c61-acff-f1b96d94e41e",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:19.206658+00:00",
+          "finished_at": "2026-12-13T12:30:19.330428+00:00",
+          "request_id": "d0f56e86-0ed4-4ae9-9ab5-acc15326fab8",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:19.206824+00:00",
+          "finished_at": "2026-12-13T12:30:19.313155+00:00",
+          "request_id": "20af5337-46b9-4737-84ef-6be47d5bd27d",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:19.206917+00:00",
+          "finished_at": "2026-12-13T12:30:19.323317+00:00",
+          "request_id": "4f1c7a5a-36e3-42cd-8d58-c30c74442e4c",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:19.205739+00:00",
+          "finished_at": "2026-12-13T12:30:19.323150+00:00",
+          "request_id": "faa83d0d-3a20-42ae-9252-d3e7b0041687",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:19.330708+00:00",
+          "finished_at": "2026-12-13T12:30:19.435827+00:00",
+          "request_id": "8ece5c56-5c16-43a9-b099-94925e1d81fa",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:19.331394+00:00",
+          "finished_at": "2026-12-13T12:30:19.442160+00:00",
+          "request_id": "436a80c7-5504-4aa2-9f1d-a685d05163b3",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:19.330843+00:00",
+          "finished_at": "2026-12-13T12:30:19.442595+00:00",
+          "request_id": "a6a07f16-e32a-48b6-be30-f25eb3f289fc",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:19.330553+00:00",
+          "finished_at": "2026-12-13T12:30:19.441258+00:00",
+          "request_id": "28570aa4-bf50-430b-95b4-d7481362b71c",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:19.442955+00:00",
+          "finished_at": "2026-12-13T12:30:19.553386+00:00",
+          "request_id": "60c4f656-fa72-45bb-a1c8-c49a8ac2c4df",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:19.443422+00:00",
+          "finished_at": "2026-12-13T12:30:19.554040+00:00",
+          "request_id": "fa94e050-2772-4d71-bfbb-82c4ddf59a8a",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:19.443239+00:00",
+          "finished_at": "2026-12-13T12:30:19.552884+00:00",
+          "request_id": "04ab9289-90cc-427e-a9b5-c9094198a143",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:19.442767+00:00",
+          "finished_at": "2026-12-13T12:30:19.553856+00:00",
+          "request_id": "2472b419-2c52-41ea-835c-a71e338d93ff",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:19.554330+00:00",
+          "finished_at": "2026-12-13T12:30:19.647378+00:00",
+          "request_id": "7b63c8ba-1b04-4380-be65-55669e45963b",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:19.554444+00:00",
+          "finished_at": "2026-12-13T12:30:19.655560+00:00",
+          "request_id": "b42be820-efba-4d74-8aab-f1e4366f7a9d",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:19.554535+00:00",
+          "finished_at": "2026-12-13T12:30:19.652446+00:00",
+          "request_id": "e302b2fe-4bfe-4af6-9540-1c18bb571a26",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:19.554178+00:00",
+          "finished_at": "2026-12-13T12:30:19.653984+00:00",
+          "request_id": "bccc7310-6e9b-4355-8e18-7d3ce176814d",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:19.656919+00:00",
+          "finished_at": "2026-12-13T12:30:19.720693+00:00",
+          "request_id": "c9c7b42c-2f70-417b-8bbb-865e5261a351",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:19.656003+00:00",
+          "finished_at": "2026-12-13T12:30:19.721423+00:00",
+          "request_id": "81ea3b11-33fe-4607-8b47-e67ef72e809b",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:19.656279+00:00",
+          "finished_at": "2026-12-13T12:30:19.720292+00:00",
+          "request_id": "78951e9b-5702-4462-9621-834dfe3f0f93",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:19.655762+00:00",
+          "finished_at": "2026-12-13T12:30:19.721726+00:00",
+          "request_id": "7a9fd2a1-b0a6-47bd-9d8f-85e1b58b8317",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:19.722171+00:00",
+          "finished_at": "2026-12-13T12:30:19.769474+00:00",
+          "request_id": "79ca4975-b561-40d7-8a0a-b5ea829493d1",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:19.722468+00:00",
+          "finished_at": "2026-12-13T12:30:19.770963+00:00",
+          "request_id": "5d816439-8af7-420d-8ce9-ee6c8faa1dc0",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:19.722343+00:00",
+          "finished_at": "2026-12-13T12:30:19.771802+00:00",
+          "request_id": "c5b12cc8-8640-49fe-a857-ae508d8ca1ce",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:19.721969+00:00",
+          "finished_at": "2026-12-13T12:30:19.771578+00:00",
+          "request_id": "33c25616-2750-40b4-8caa-b97ffc2738af",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:19.772247+00:00",
+          "finished_at": "2026-12-13T12:30:19.843047+00:00",
+          "request_id": "877eb751-86b5-4821-8e3e-a200e5251c4c",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:19.772854+00:00",
+          "finished_at": "2026-12-13T12:30:19.834910+00:00",
+          "request_id": "1330436b-202e-4d39-8e55-a15f69c721c1",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:19.772647+00:00",
+          "finished_at": "2026-12-13T12:30:19.842211+00:00",
+          "request_id": "0ea499eb-3104-43dc-b793-86b612c63b46",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:19.771989+00:00",
+          "finished_at": "2026-12-13T12:30:19.843604+00:00",
+          "request_id": "33d97407-8ae9-4360-b39c-06373fdae849",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:19.845292+00:00",
+          "finished_at": "2026-12-13T12:30:19.901987+00:00",
+          "request_id": "d0589d06-34cd-49ae-b506-89ead37d4b60",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:19.845514+00:00",
+          "finished_at": "2026-12-13T12:30:19.903371+00:00",
+          "request_id": "c2b52fa5-be81-4e0a-a119-7f29ed1c8856",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:19.845716+00:00",
+          "finished_at": "2026-12-13T12:30:19.903247+00:00",
+          "request_id": "d9c84691-1b71-4a85-b15f-8adf1b0d9f32",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:19.843914+00:00",
+          "finished_at": "2026-12-13T12:30:19.896571+00:00",
+          "request_id": "6fc4424c-c730-428e-9a70-de3fe6c668c7",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:19.903969+00:00",
+          "finished_at": "2026-12-13T12:30:19.959857+00:00",
+          "request_id": "f140d908-47b0-4ce2-8e89-c7c432cb7a36",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:19.904290+00:00",
+          "finished_at": "2026-12-13T12:30:19.958598+00:00",
+          "request_id": "8b6dbc14-3c6f-4fb3-9f28-f3a5e5f58f48",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:19.904437+00:00",
+          "finished_at": "2026-12-13T12:30:19.960320+00:00",
+          "request_id": "6327606d-6efd-4c87-ae0b-4083e920abee",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:19.903616+00:00",
+          "finished_at": "2026-12-13T12:30:19.959547+00:00",
+          "request_id": "bce2d6a4-4654-4280-8f49-d336b0458944",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:19.961164+00:00",
+          "finished_at": "2026-12-13T12:30:20.039850+00:00",
+          "request_id": "3ee31035-9902-4591-b2b4-4ac441bd1e9a",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:19.961576+00:00",
+          "finished_at": "2026-12-13T12:30:20.046017+00:00",
+          "request_id": "eeb25a24-24bc-4763-ae03-67ff695b668c",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:19.961321+00:00",
+          "finished_at": "2026-12-13T12:30:20.042405+00:00",
+          "request_id": "81cc7037-d43a-4fa5-ae24-c28b0feef4b9",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:19.960955+00:00",
+          "finished_at": "2026-12-13T12:30:20.041691+00:00",
+          "request_id": "8e05d428-64af-46ed-8737-35a1764f846b",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:20.046415+00:00",
+          "finished_at": "2026-12-13T12:30:20.132886+00:00",
+          "request_id": "bf900b2d-0609-4652-965b-53aadf542201",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:20.046555+00:00",
+          "finished_at": "2026-12-13T12:30:20.119365+00:00",
+          "request_id": "11f3617c-ccd7-4678-b7c4-1643ab585ebb",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:20.047064+00:00",
+          "finished_at": "2026-12-13T12:30:20.118278+00:00",
+          "request_id": "9050e896-5767-4f29-96c8-4e0470ca312e",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:20.046248+00:00",
+          "finished_at": "2026-12-13T12:30:20.135338+00:00",
+          "request_id": "03b02572-e1d6-4ea3-996b-b1502d59f054",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:20.135682+00:00",
+          "finished_at": "2026-12-13T12:30:20.201163+00:00",
+          "request_id": "3cc562e9-2623-4eb0-8c0c-fa15bd4eb47d",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:20.135951+00:00",
+          "finished_at": "2026-12-13T12:30:20.201807+00:00",
+          "request_id": "08588e7a-55f6-45c9-86a4-2c1de2282395",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:20.135808+00:00",
+          "finished_at": "2026-12-13T12:30:20.209247+00:00",
+          "request_id": "4a4890c7-0f99-4606-9679-b63a6562bf64",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:20.135476+00:00",
+          "finished_at": "2026-12-13T12:30:20.203503+00:00",
+          "request_id": "d4d95c14-8a5a-4731-93bc-664caf59d07e",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:20.209876+00:00",
+          "finished_at": "2026-12-13T12:30:20.277585+00:00",
+          "request_id": "d1e7f232-51a6-468d-bd12-9c1b33ac9fe9",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:20.210005+00:00",
+          "finished_at": "2026-12-13T12:30:20.282632+00:00",
+          "request_id": "5f176603-e633-4cd4-8e15-fc9eb0d4002f",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:20.209577+00:00",
+          "finished_at": "2026-12-13T12:30:20.281576+00:00",
+          "request_id": "d9287d2b-b011-49bb-a096-748569823ee2",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:20.209367+00:00",
+          "finished_at": "2026-12-13T12:30:20.282044+00:00",
+          "request_id": "24e65ec2-568c-456e-9f94-56d8d8c4bb37",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:20.283221+00:00",
+          "finished_at": "2026-12-13T12:30:20.361987+00:00",
+          "request_id": "b00f29ef-eea8-4b68-aed2-18cf11dd7876",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:20.283913+00:00",
+          "finished_at": "2026-12-13T12:30:20.345415+00:00",
+          "request_id": "5fa90bdc-c902-46f9-bb1c-e337841ad789",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:20.283615+00:00",
+          "finished_at": "2026-12-13T12:30:20.354062+00:00",
+          "request_id": "d124b2ee-0b52-4c33-9f3f-c465c8dc98cc",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:20.282986+00:00",
+          "finished_at": "2026-12-13T12:30:20.362248+00:00",
+          "request_id": "876fecae-73e7-4629-b0be-392bf2052989",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "batch",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:20.362858+00:00",
+          "finished_at": "2026-12-13T12:30:20.675806+00:00",
+          "request_id": "d1a4ad49-f5f2-4861-86f6-bc9040a0de97",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:20.362517+00:00",
+          "finished_at": "2026-12-13T12:30:20.676924+00:00",
+          "request_id": "c24af6e1-fd68-4f6d-9480-88bc609ad867",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:20.362994+00:00",
+          "finished_at": "2026-12-13T12:30:20.674810+00:00",
+          "request_id": "d44a64aa-40ec-4123-bbe4-0019cafc01cb",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:20.362354+00:00",
+          "finished_at": "2026-12-13T12:30:20.677181+00:00",
+          "request_id": "d8851aa9-9ea5-431b-a51b-b485ba6efa11",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:20.677526+00:00",
+          "finished_at": "2026-12-13T12:30:20.951229+00:00",
+          "request_id": "96fc2963-e4ee-4a6c-b1c0-b12402a4bc19",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:20.677821+00:00",
+          "finished_at": "2026-12-13T12:30:20.950869+00:00",
+          "request_id": "7ad5c01c-2897-4d06-be21-98add1b08165",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:20.677671+00:00",
+          "finished_at": "2026-12-13T12:30:20.952072+00:00",
+          "request_id": "de9a5b2a-30af-4bf0-8d99-e534c9fe3e32",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:20.677328+00:00",
+          "finished_at": "2026-12-13T12:30:20.941128+00:00",
+          "request_id": "db236c25-8b89-45ef-b2d7-81ce47a213e1",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:20.952469+00:00",
+          "finished_at": "2026-12-13T12:30:21.211072+00:00",
+          "request_id": "74f19142-453e-431d-9ce8-85999ad436d4",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:20.952604+00:00",
+          "finished_at": "2026-12-13T12:30:21.232462+00:00",
+          "request_id": "7d98c56c-d1fa-4d6c-96c0-a3e1cf3a203e",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:20.952714+00:00",
+          "finished_at": "2026-12-13T12:30:21.211400+00:00",
+          "request_id": "a1cf1e74-3ced-4287-b670-42d75f4444ed",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:20.952283+00:00",
+          "finished_at": "2026-12-13T12:30:21.232484+00:00",
+          "request_id": "d13feb11-d18b-4ac1-bfc3-df37b9ee5ec2",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:21.233790+00:00",
+          "finished_at": "2026-12-13T12:30:21.584153+00:00",
+          "request_id": "d65837e9-f540-41fc-af0f-37be842e239d",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:21.232794+00:00",
+          "finished_at": "2026-12-13T12:30:21.584292+00:00",
+          "request_id": "1a9174b3-8556-49c6-8307-977e56c82a1a",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:21.232950+00:00",
+          "finished_at": "2026-12-13T12:30:21.583398+00:00",
+          "request_id": "838632b2-8b35-438e-b19a-e74295391a73",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:21.232609+00:00",
+          "finished_at": "2026-12-13T12:30:21.587937+00:00",
+          "request_id": "cb8973c2-c44e-470d-b362-bd49c87f736d",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:21.588383+00:00",
+          "finished_at": "2026-12-13T12:30:21.964935+00:00",
+          "request_id": "5d20d65e-de27-46f9-9a98-d434443d833f",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:21.589266+00:00",
+          "finished_at": "2026-12-13T12:30:21.966203+00:00",
+          "request_id": "22574ff2-0da2-450f-b7b6-871170632fc7",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:21.588924+00:00",
+          "finished_at": "2026-12-13T12:30:21.965467+00:00",
+          "request_id": "9b65035b-fe40-498b-bf85-327a35d91a50",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:21.588044+00:00",
+          "finished_at": "2026-12-13T12:30:21.892115+00:00",
+          "request_id": "97d36625-483c-4bd8-8d05-043a5e97b014",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        }
+      ],
+      "cpu_seconds": 3.105,
+      "rss_peak_mb": 302.0
+    },
+    {
+      "deployment_id": "isolated-sqlite-asgi",
+      "space_id": "985d61cf-fb87-45d3-a2e2-aaaef753efc2",
+      "pilot_id": "37885831-feae-4c24-aff7-73633ce71347",
+      "environment": "rehearsal",
+      "build_digest": "67b46a9d25c4fc86535a0fa1ea5904b1f519fa9f8515c6bd986bbcc811d4db19",
+      "run_id": "776a32fd-e489-4cb5-9d11-49e96928a99f",
+      "observations": [
+        {
+          "endpoint": "service-cases",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:21.967283+00:00",
+          "finished_at": "2026-12-13T12:30:22.025318+00:00",
+          "request_id": "8b68b6f3-b13e-4587-accd-b090a9e385e8",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:21.967797+00:00",
+          "finished_at": "2026-12-13T12:30:22.039464+00:00",
+          "request_id": "54ace14e-3232-4540-abbe-4c8fcf2f9f4f",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:21.967501+00:00",
+          "finished_at": "2026-12-13T12:30:22.032285+00:00",
+          "request_id": "6adf51e3-9cd5-47d8-8d09-8d30e7b3f638",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:21.967092+00:00",
+          "finished_at": "2026-12-13T12:30:22.037606+00:00",
+          "request_id": "8e1a38d1-a249-48c9-9391-b7bbf59c07e7",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:22.039732+00:00",
+          "finished_at": "2026-12-13T12:30:22.125183+00:00",
+          "request_id": "a6f6cfcc-564d-4aa6-aa25-1f8afc9fbb92",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:22.039876+00:00",
+          "finished_at": "2026-12-13T12:30:22.129084+00:00",
+          "request_id": "5c600b62-2521-492d-8605-d1238d5dc741",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:22.040285+00:00",
+          "finished_at": "2026-12-13T12:30:22.120178+00:00",
+          "request_id": "2a226337-a364-4e30-b21a-3c8b76471870",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:22.039590+00:00",
+          "finished_at": "2026-12-13T12:30:22.128582+00:00",
+          "request_id": "ebe851bc-c309-40b2-8ef7-7b7053849eb0",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:22.129524+00:00",
+          "finished_at": "2026-12-13T12:30:22.209139+00:00",
+          "request_id": "4b9bc1c5-8cd4-4700-9fc4-59c7f414332d",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:22.129638+00:00",
+          "finished_at": "2026-12-13T12:30:22.204660+00:00",
+          "request_id": "b8f29811-f973-41aa-86be-ebfc925f7e2b",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:22.129389+00:00",
+          "finished_at": "2026-12-13T12:30:22.203125+00:00",
+          "request_id": "a91f2871-3808-4543-9a41-20e4cf68317c",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:22.129196+00:00",
+          "finished_at": "2026-12-13T12:30:22.209652+00:00",
+          "request_id": "229635e1-0e3b-4d6e-88d1-a2e8261b8bc7",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:22.210757+00:00",
+          "finished_at": "2026-12-13T12:30:22.286805+00:00",
+          "request_id": "619edf7f-1859-4e6f-8fa7-d5f425268bd2",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:22.211324+00:00",
+          "finished_at": "2026-12-13T12:30:22.277314+00:00",
+          "request_id": "0fce9ee0-e631-4d41-8c1d-b35b8f6032dc",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:22.211591+00:00",
+          "finished_at": "2026-12-13T12:30:22.285662+00:00",
+          "request_id": "6d055ca9-7a8a-4445-a9c9-d9b5422130ad",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:22.209805+00:00",
+          "finished_at": "2026-12-13T12:30:22.284550+00:00",
+          "request_id": "d52b511a-9cdb-4002-ab7a-07186059c811",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:22.287317+00:00",
+          "finished_at": "2026-12-13T12:30:22.385676+00:00",
+          "request_id": "755e9294-3fd4-4e53-9145-eaeb022ac3dc",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:22.287569+00:00",
+          "finished_at": "2026-12-13T12:30:22.385511+00:00",
+          "request_id": "863e687c-ce43-4b25-9aa9-8865e3ee26ae",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:22.287462+00:00",
+          "finished_at": "2026-12-13T12:30:22.385924+00:00",
+          "request_id": "0cb0d6f3-9814-42ee-86be-1c228993b02f",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "service-cases",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:22.287084+00:00",
+          "finished_at": "2026-12-13T12:30:22.386067+00:00",
+          "request_id": "89a240fa-f584-45e6-ac42-3b7a55f4de20",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:22.387540+00:00",
+          "finished_at": "2026-12-13T12:30:22.500544+00:00",
+          "request_id": "188a61f9-48ec-4eaf-9b90-ce542fdb8b94",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:22.388160+00:00",
+          "finished_at": "2026-12-13T12:30:22.499558+00:00",
+          "request_id": "6c68b60a-f475-4017-bd9d-ae048a5ec613",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:22.387216+00:00",
+          "finished_at": "2026-12-13T12:30:22.501804+00:00",
+          "request_id": "53a6b19e-7dbb-45f1-8eed-0a4eb1e62d16",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:22.386694+00:00",
+          "finished_at": "2026-12-13T12:30:22.504534+00:00",
+          "request_id": "9887be40-d5c1-442e-8cb2-c126a3367c5b",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:22.504832+00:00",
+          "finished_at": "2026-12-13T12:30:22.617030+00:00",
+          "request_id": "7e656ac1-4222-4a6e-9086-75ab9eab0a95",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:22.505021+00:00",
+          "finished_at": "2026-12-13T12:30:22.614089+00:00",
+          "request_id": "6aa34e9e-e4f9-418f-b42e-bf31846caaf3",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:22.505145+00:00",
+          "finished_at": "2026-12-13T12:30:22.617437+00:00",
+          "request_id": "38d86044-7a60-4a17-b099-c62f4b09fc5a",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:22.504649+00:00",
+          "finished_at": "2026-12-13T12:30:22.616782+00:00",
+          "request_id": "f94762bf-5ee8-474c-a771-096ac4d92230",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:22.618134+00:00",
+          "finished_at": "2026-12-13T12:30:22.732242+00:00",
+          "request_id": "d04505af-f0ea-4f20-b592-08c0cdff7375",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:22.617894+00:00",
+          "finished_at": "2026-12-13T12:30:22.731114+00:00",
+          "request_id": "3b3e3f9d-a017-4b25-927b-cb71bc76367e",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:22.617789+00:00",
+          "finished_at": "2026-12-13T12:30:22.732027+00:00",
+          "request_id": "039acf37-d4f2-48f6-9a3e-dc59ab822e89",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:22.617551+00:00",
+          "finished_at": "2026-12-13T12:30:22.727706+00:00",
+          "request_id": "6685b618-e265-4faa-ad7e-a7cffd3a9821",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:22.732541+00:00",
+          "finished_at": "2026-12-13T12:30:22.854777+00:00",
+          "request_id": "e89c2b2f-75b1-47cf-aec0-6367dad510a0",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:22.732907+00:00",
+          "finished_at": "2026-12-13T12:30:22.858763+00:00",
+          "request_id": "0c9df02b-3016-4ba1-bca9-d6d3c279dd0d",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:22.733189+00:00",
+          "finished_at": "2026-12-13T12:30:22.859955+00:00",
+          "request_id": "6efbda24-e7bd-4a23-91c9-076af1e9cafa",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:22.732398+00:00",
+          "finished_at": "2026-12-13T12:30:22.828976+00:00",
+          "request_id": "4ff84b2e-f2bb-44db-b3ee-504bdd99be94",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:22.860422+00:00",
+          "finished_at": "2026-12-13T12:30:22.973258+00:00",
+          "request_id": "e52350cd-342c-4ca5-878d-ce660b383898",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:22.860517+00:00",
+          "finished_at": "2026-12-13T12:30:22.972998+00:00",
+          "request_id": "65cd752d-f6bd-4890-8cb5-e83894040602",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:22.860768+00:00",
+          "finished_at": "2026-12-13T12:30:22.967476+00:00",
+          "request_id": "fa143888-445e-4bb9-bc6e-658c42c4d502",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "quality",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:22.860088+00:00",
+          "finished_at": "2026-12-13T12:30:22.967307+00:00",
+          "request_id": "a983447d-18d4-498d-994a-47c0846efffd",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:22.973598+00:00",
+          "finished_at": "2026-12-13T12:30:23.033799+00:00",
+          "request_id": "9334958b-f3e4-470e-ba71-fc56d9bf3ea6",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:22.974654+00:00",
+          "finished_at": "2026-12-13T12:30:23.033553+00:00",
+          "request_id": "6e5c777d-d8a9-4a36-84bd-cb1df4823b0d",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:22.973933+00:00",
+          "finished_at": "2026-12-13T12:30:23.036811+00:00",
+          "request_id": "ec5fa625-6210-48c5-9524-f94883757328",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:22.973411+00:00",
+          "finished_at": "2026-12-13T12:30:23.033110+00:00",
+          "request_id": "b6cccec5-3240-4a09-bcc4-03f96b9bde3d",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:23.037269+00:00",
+          "finished_at": "2026-12-13T12:30:23.100746+00:00",
+          "request_id": "6c9f4d27-286b-4727-aa9e-fb21a90f6c73",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:23.037769+00:00",
+          "finished_at": "2026-12-13T12:30:23.101321+00:00",
+          "request_id": "0dcf0f76-1656-4a01-8425-a78a060ac0e0",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:23.037430+00:00",
+          "finished_at": "2026-12-13T12:30:23.099413+00:00",
+          "request_id": "e9544c93-4f5a-431f-a48f-ca2072a6f450",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:23.036943+00:00",
+          "finished_at": "2026-12-13T12:30:23.100641+00:00",
+          "request_id": "a1a822ae-3c07-4019-90d1-3ee3a41fd06d",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:23.101708+00:00",
+          "finished_at": "2026-12-13T12:30:23.150950+00:00",
+          "request_id": "0552162f-e4ea-4186-9599-5433597f06cc",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:23.102116+00:00",
+          "finished_at": "2026-12-13T12:30:23.151349+00:00",
+          "request_id": "fc39f607-dc18-4a7a-a5c7-49f62ef1a697",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:23.101846+00:00",
+          "finished_at": "2026-12-13T12:30:23.152097+00:00",
+          "request_id": "af470750-4fd8-4456-982f-ab3fe528aa26",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:23.101428+00:00",
+          "finished_at": "2026-12-13T12:30:23.151662+00:00",
+          "request_id": "2e8397d7-9081-49d2-9278-ccab05126ff2",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:23.152485+00:00",
+          "finished_at": "2026-12-13T12:30:23.216660+00:00",
+          "request_id": "4fc79d6e-ea0c-406f-96f8-49b1e32cf379",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:23.153258+00:00",
+          "finished_at": "2026-12-13T12:30:23.209556+00:00",
+          "request_id": "ce2d49ec-6baa-4532-81f2-e5b3662e6311",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:23.152600+00:00",
+          "finished_at": "2026-12-13T12:30:23.215832+00:00",
+          "request_id": "fac50a18-7c0a-4652-8c17-d77fb38b3dca",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:23.152310+00:00",
+          "finished_at": "2026-12-13T12:30:23.215592+00:00",
+          "request_id": "71567447-7304-468d-b5fb-4eb71c8657d1",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:23.217035+00:00",
+          "finished_at": "2026-12-13T12:30:23.271164+00:00",
+          "request_id": "d867413b-03fd-45ef-8731-80967ea58552",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:23.217437+00:00",
+          "finished_at": "2026-12-13T12:30:23.271824+00:00",
+          "request_id": "e97bb69f-5fd7-44bd-b9d5-1c81a44ba036",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:23.217715+00:00",
+          "finished_at": "2026-12-13T12:30:23.271486+00:00",
+          "request_id": "dbaf067f-264a-48bb-8543-5bd0ce3e22cc",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "search",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:23.216849+00:00",
+          "finished_at": "2026-12-13T12:30:23.269564+00:00",
+          "request_id": "7e46438d-9fde-4574-9d9f-12273cb01ccf",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:23.272152+00:00",
+          "finished_at": "2026-12-13T12:30:23.348438+00:00",
+          "request_id": "d53aa8b5-f77b-40b9-8352-8141d68f4c7c",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:23.272273+00:00",
+          "finished_at": "2026-12-13T12:30:23.355284+00:00",
+          "request_id": "9a4b1349-2a19-4599-90be-89ffbb93b433",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:23.272432+00:00",
+          "finished_at": "2026-12-13T12:30:23.343167+00:00",
+          "request_id": "c718b04b-8275-4022-9baf-59e2aff7908b",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:23.271936+00:00",
+          "finished_at": "2026-12-13T12:30:23.347881+00:00",
+          "request_id": "d8631396-8c9c-42fc-b3dd-f9dbd94f4131",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:23.355587+00:00",
+          "finished_at": "2026-12-13T12:30:23.453854+00:00",
+          "request_id": "052484a0-226e-42cb-b148-22c606486cee",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:23.355865+00:00",
+          "finished_at": "2026-12-13T12:30:23.439171+00:00",
+          "request_id": "3a0e6443-5765-439e-9874-13b971ea1e10",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:23.355677+00:00",
+          "finished_at": "2026-12-13T12:30:23.447811+00:00",
+          "request_id": "6d1e7857-e120-4dbb-aa05-2074afa27c55",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:23.355411+00:00",
+          "finished_at": "2026-12-13T12:30:23.453699+00:00",
+          "request_id": "56e2a55e-c75a-4e48-95f8-816706d954a2",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:23.454411+00:00",
+          "finished_at": "2026-12-13T12:30:23.515144+00:00",
+          "request_id": "1ec4729c-24e4-49f8-ace7-a8289309253b",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:23.454260+00:00",
+          "finished_at": "2026-12-13T12:30:23.523191+00:00",
+          "request_id": "d596bc11-54b9-4f6d-a691-be9d458d265f",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:23.454150+00:00",
+          "finished_at": "2026-12-13T12:30:23.524114+00:00",
+          "request_id": "6b3ebaa6-4e76-4540-94de-07bbf332d0b5",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:23.453960+00:00",
+          "finished_at": "2026-12-13T12:30:23.517672+00:00",
+          "request_id": "4cda8104-9647-487e-9312-ffb5676979da",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:23.524686+00:00",
+          "finished_at": "2026-12-13T12:30:23.584228+00:00",
+          "request_id": "29788b3e-95a6-4851-ba4b-4e6fd5fbee7c",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:23.524459+00:00",
+          "finished_at": "2026-12-13T12:30:23.587129+00:00",
+          "request_id": "119cdf9f-e323-45c2-b517-60b818b004ea",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:23.524354+00:00",
+          "finished_at": "2026-12-13T12:30:23.574539+00:00",
+          "request_id": "ec19ea8c-a731-4ced-bb36-fde78b186cae",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:23.524214+00:00",
+          "finished_at": "2026-12-13T12:30:23.584332+00:00",
+          "request_id": "8e3851ca-fc9f-4ce7-adbf-d549c9352ce8",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:23.587471+00:00",
+          "finished_at": "2026-12-13T12:30:23.673653+00:00",
+          "request_id": "cee7a543-9ff1-4b94-b8cf-3f831481c20f",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:23.587593+00:00",
+          "finished_at": "2026-12-13T12:30:23.655839+00:00",
+          "request_id": "eb7afff9-4130-4b19-930d-4db41821ae4d",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:23.587796+00:00",
+          "finished_at": "2026-12-13T12:30:23.671483+00:00",
+          "request_id": "56936a43-cefa-4f29-81ec-4e4881825e7e",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "mixed",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:23.587304+00:00",
+          "finished_at": "2026-12-13T12:30:23.673431+00:00",
+          "request_id": "5c45c9ca-3b89-4f2a-b6e3-7d779fa21d0a",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 0
+        },
+        {
+          "endpoint": "batch",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:23.673952+00:00",
+          "finished_at": "2026-12-13T12:30:23.989327+00:00",
+          "request_id": "0a3d92ca-9c5f-486e-b867-ea1fe416d9e4",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:23.674293+00:00",
+          "finished_at": "2026-12-13T12:30:23.963634+00:00",
+          "request_id": "be84e77e-a2d1-4020-8239-483b3ddd7509",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:23.674075+00:00",
+          "finished_at": "2026-12-13T12:30:23.990118+00:00",
+          "request_id": "f8c8f98a-73c8-445a-8dc6-1376fffad6d5",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:23.673790+00:00",
+          "finished_at": "2026-12-13T12:30:23.988793+00:00",
+          "request_id": "f242a95e-c3d3-4ca6-96e7-1c79eb9fa538",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:23.991053+00:00",
+          "finished_at": "2026-12-13T12:30:24.300581+00:00",
+          "request_id": "b983bc67-c34a-4496-9e27-4b4e5bf30c3d",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:23.990460+00:00",
+          "finished_at": "2026-12-13T12:30:24.277750+00:00",
+          "request_id": "0e24a886-44e0-4501-866e-b1f3799e6c17",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:23.990671+00:00",
+          "finished_at": "2026-12-13T12:30:24.291229+00:00",
+          "request_id": "6079dbe6-4a15-4be6-b622-0b19ded755d5",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:23.990269+00:00",
+          "finished_at": "2026-12-13T12:30:24.293652+00:00",
+          "request_id": "117aa139-40f1-45f4-ae87-4b24bff74f83",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:24.301055+00:00",
+          "finished_at": "2026-12-13T12:30:24.734609+00:00",
+          "request_id": "ae3b1533-d3fd-4f7f-91f5-f5afe9b72011",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:24.301404+00:00",
+          "finished_at": "2026-12-13T12:30:24.729353+00:00",
+          "request_id": "b8d63f45-033e-4910-9158-303d8e7e3d6c",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:24.301253+00:00",
+          "finished_at": "2026-12-13T12:30:24.738698+00:00",
+          "request_id": "720110a6-b603-4806-9335-ae1d152dadd5",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:24.300806+00:00",
+          "finished_at": "2026-12-13T12:30:24.733653+00:00",
+          "request_id": "2d0a2779-6550-412b-ac3e-fb026ef44304",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:24.738982+00:00",
+          "finished_at": "2026-12-13T12:30:25.088268+00:00",
+          "request_id": "c5ae206b-0ec6-44cd-b13e-ab0281386961",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:24.739330+00:00",
+          "finished_at": "2026-12-13T12:30:25.089471+00:00",
+          "request_id": "1907aadf-d1c9-45b5-933c-bfb697e83673",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:24.739147+00:00",
+          "finished_at": "2026-12-13T12:30:25.088695+00:00",
+          "request_id": "0230ca0d-9f7e-419b-9791-faba2fe445f7",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:24.738799+00:00",
+          "finished_at": "2026-12-13T12:30:25.074304+00:00",
+          "request_id": "a0933e6c-e30a-4eb0-ae43-7d234b2d3930",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "admin",
+          "started_at": "2026-12-13T12:30:25.089762+00:00",
+          "finished_at": "2026-12-13T12:30:25.406118+00:00",
+          "request_id": "415b33c3-c785-467a-8c46-f08df7be483b",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "editor",
+          "started_at": "2026-12-13T12:30:25.090213+00:00",
+          "finished_at": "2026-12-13T12:30:25.405493+00:00",
+          "request_id": "07e19783-a7fa-498f-9200-734a2d8c5f01",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "delivery",
+          "started_at": "2026-12-13T12:30:25.090027+00:00",
+          "finished_at": "2026-12-13T12:30:25.392027+00:00",
+          "request_id": "d12467bc-9ff0-45b6-b644-2b892e6afd01",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        },
+        {
+          "endpoint": "batch",
+          "reader": "service",
+          "started_at": "2026-12-13T12:30:25.089582+00:00",
+          "finished_at": "2026-12-13T12:30:25.390340+00:00",
+          "request_id": "5bc1335d-7ebe-4bde-947e-57ca36343f22",
+          "status_code": 200,
+          "scope_and_content_verified": true,
+          "file_count": 2
+        }
+      ],
+      "cpu_seconds": 3.432,
+      "rss_peak_mb": 302.8
+    }
+  ],
+  "recovery": {
+    "deployment_id": "isolated-sqlite-asgi",
+    "space_id": "985d61cf-fb87-45d3-a2e2-aaaef753efc2",
+    "pilot_id": "37885831-feae-4c24-aff7-73633ce71347",
+    "environment": "rehearsal",
+    "build_digest": "67b46a9d25c4fc86535a0fa1ea5904b1f519fa9f8515c6bd986bbcc811d4db19",
+    "backup_at": "2026-12-13T12:30:25.421354+00:00",
+    "last_consistent_at": "2026-12-13T12:30:25.421354+00:00",
+    "started_at": "2026-12-13T12:30:25.422431+00:00",
+    "verified_at": "2026-12-13T12:30:25.699587+00:00",
+    "acl_applied": true,
+    "no_manifest_blocked": true,
+    "digests_match": true,
+    "revision_match": true,
+    "readable": 2,
+    "revoked_visible": 0,
+    "pending": 1,
+    "resends": 0,
+    "file_sha256": {
+      "docx": "aaa31c6a78dfeb751bda54a92c74dd6772e3c5e9c4deab9d936c0402a6bbf315",
+      "pdf": "3bd7928267f2d191483ea11554d3d3e0acb9e91be1b264bc492448eea947dc65"
+    }
+  }
+}

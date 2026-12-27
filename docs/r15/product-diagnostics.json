@@ -1,0 +1,44 @@
+{
+  "scope": "Synthetic loopback only. Counts from server log lines, not distinct requests unless stated. No original logs retained here.",
+  "original_searcher_sha256": "8a228fd76d070d04ebda73d2cf8001da1507fa438477fb5221f98bef6536b3af",
+  "sandbox_searcher_sha256": "61f1469c5b9f0f423fe5a09ac97c87c7c5b735e297a3ba5e8e75953ec89a4d09",
+  "redis_original": {
+    "exercises": [
+      "product-queue"
+    ],
+    "path_search_log_lines": 44,
+    "search_text_null_errors": 27,
+    "json_decode_errors": 0,
+    "mmr_missing_metadata_lines": 17,
+    "fast_degradation_warnings": 0,
+    "checked_per_exercise": [
+      44
+    ]
+  },
+  "redis_temporary_patch": {
+    "exercises": [
+      "product-patched",
+      "holdout/product-patched",
+      "postfix-queue"
+    ],
+    "path_search_log_lines": 141,
+    "search_text_null_errors": 0,
+    "json_decode_errors": 2,
+    "mmr_missing_metadata_lines": 137,
+    "fast_degradation_warnings": 0,
+    "checked_per_exercise": [
+      44,
+      49,
+      44
+    ]
+  },
+  "redis_off": {
+    "exercises": [],
+    "path_search_log_lines": 354,
+    "search_text_null_errors": 0,
+    "json_decode_errors": 0,
+    "mmr_missing_metadata_lines": 177,
+    "fast_degradation_warnings": 177,
+    "note": "Mixed diagnostics across Redis-disabled runs. Counts of warning lines only."
+  }
+}

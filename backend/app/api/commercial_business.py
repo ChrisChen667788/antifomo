@@ -88,7 +88,9 @@ def assessments(opportunity_id: UUID, db: Session = Depends(get_db), principal: 
 
 @router.post('/opportunities/{opportunity_id}/assessments', status_code=201)
 def assess(opportunity_id: UUID, payload: AssessmentCreate, request: Request, db: Session = Depends(get_db), principal: Principal = Depends(current_principal)):
-    callback = getattr(request.app.state, 'commercial_assessment_memory_recall', None)
+    # Never retain a method bound to a previous (possibly disabled) connector.
+    runtime = getattr(request.app.state, 'commercial_memory_runtime', None)
+    callback = getattr(runtime, 'assessment_memory_recall', None)
     return service.create_assessment(db, principal, opportunity_id, payload, memory_recall=callback)
 
 
@@ -110,3 +112,16 @@ def deadline(opportunity_id: UUID, payload: DeadlineCreate, db: Session = Depend
 @router.get('/today')
 def today(space_id: UUID, db: Session = Depends(get_db), principal: Principal = Depends(current_principal)):
     return service.today(db, principal, space_id)
+
+
+from app.services import commercial_crm_match
+
+
+@router.post('/opportunities/{opportunity_id}/crm-match/query')
+def crm_candidates(opportunity_id: UUID,request: Request,db:Session=Depends(get_db),principal:Principal=Depends(current_principal)):
+    return commercial_crm_match.query(db,principal,opportunity_id,getattr(request.app.state,"crm_read_adapter",None))
+
+
+@router.post('/opportunities/{opportunity_id}/crm-match/decision')
+def crm_decision(opportunity_id:UUID,payload:commercial_crm_match.Decision,request: Request,db:Session=Depends(get_db),principal:Principal=Depends(current_principal)):
+    return commercial_crm_match.decide(db,principal,opportunity_id,payload,getattr(request.app.state,"crm_read_adapter",None))

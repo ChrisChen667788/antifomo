@@ -1,0 +1,32 @@
+{
+  "checks": [
+    "queue",
+    "detail",
+    "detail-mobile",
+    "queue-mobile",
+    "qualify-mobile"
+  ],
+  "errors": [],
+  "widths": [
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      390,
+      390
+    ],
+    [
+      390,
+      390
+    ],
+    [
+      390,
+      390
+    ]
+  ]
+}

@@ -225,6 +225,8 @@ export function ResearchCompareMatrix({
   const router = useRouter();
   const { t } = useAppPreferences();
   const [entries, setEntries] = useState<ApiKnowledgeEntry[]>([]);
+  const [listError, setListError] = useState(false);
+  const [reload, retry] = useState(0);
   const [loadedQuery, setLoadedQuery] = useState<string | null>(null);
   const [query, setQuery] = useState(initialQuery);
   const [regionFilter, setRegionFilter] = useState(initialRegion);
@@ -248,10 +250,12 @@ export function ResearchCompareMatrix({
     })
       .then((response) => {
         if (!active) return;
+        setListError(false);
         setEntries(sortEntries(response.items || []));
       })
       .catch(() => {
         if (!active) return;
+        setListError(true);
         setEntries([]);
       })
       .finally(() => {
@@ -261,7 +265,7 @@ export function ResearchCompareMatrix({
     return () => {
       active = false;
     };
-  }, [initialQuery]);
+  }, [initialQuery, reload]);
 
   useEffect(() => {
     let active = true;
@@ -656,19 +660,13 @@ export function ResearchCompareMatrix({
 
       <section className="af-glass rounded-[34px] p-5 md:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="max-w-3xl">
-            <p className="af-kicker">{t("research.compareKicker", "对比矩阵")}</p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-[var(--af-text-primary)] md:text-[2rem]">
-              {t("research.compareTitle", "甲方 / 中标方 / 竞品 / 伙伴 对比矩阵")}
-            </h2>
-            <p className="mt-3 text-sm leading-6 text-[var(--af-text-tertiary)] md:text-[15px]">
-              {t(
-                "research.compareDesc",
-                "比较客户、项目、竞品和合作线索。",
-              )}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
+          <h2 className="text-base font-semibold" aria-live="polite">
+            {loading ? t("common.loading", "加载中") : listError && !snapshotDetail
+              ? t("research.compareUnavailable", "研报读取失败")
+              : t("research.compareMatches", "符合条件") + " · " + visibleRows.length + " / " + rows.length}
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            {visibleRows.length > 0 && <>
             <button
               type="button"
               onClick={() => void handleSaveSnapshot()}
@@ -713,6 +711,7 @@ export function ResearchCompareMatrix({
             >
               {t("research.compareExportExecBrief", "导出简报")}
             </button>
+            </>}
             <Link href="/research" className="af-btn af-btn-secondary border px-4 py-2">
               {t("research.compareBack", "返回商机情报中心")}
             </Link>
@@ -723,16 +722,19 @@ export function ResearchCompareMatrix({
             导出文件会使用当前展示的结果。
           </div>
         ) : null}
-        <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+        {rows.length > 0 && <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {roleStats.map((item) => (
-            <div key={item.role} className="rounded-[24px] border border-[var(--af-border-subtle)] bg-[var(--af-surface-elevated)] p-4 shadow-[var(--af-shadow-soft)]">
-              <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[var(--af-text-tertiary)]">{item.role}</p>
-              <p className="mt-3 text-3xl font-semibold tracking-[-0.05em] text-[var(--af-text-primary)]">{item.count}</p>
-            </div>
+            <button key={item.role} type="button"
+              className="af-btn af-btn-secondary flex items-center justify-between gap-2 border px-3 py-2 tabular-nums aria-pressed:ring-2"
+              aria-pressed={roleFilter === item.role}
+              onClick={() => setRoleFilter(roleFilter === item.role ? "all" : item.role as CompareRoleFilter)}>
+              <span>{item.role}</span><b>{item.count}</b>
+            </button>
           ))}
-        </div>
-
-        <div className="mt-5 grid grid-cols-1 gap-4 xl:grid-cols-[1.05fr,0.95fr]">
+        </div>}
+        <details className="mt-3 border-t border-[var(--af-border-subtle)]">
+          <summary className="cursor-pointer py-3 text-sm font-medium">{t("research.compareQuality", "查看研报质量与评估依据")}</summary>
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           <article className="rounded-[26px] border border-[var(--af-border-subtle)] bg-[var(--af-surface-elevated)] p-5 shadow-[var(--af-shadow-soft)]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -811,27 +813,30 @@ export function ResearchCompareMatrix({
             )}
           </article>
         </div>
+        </details>
       </section>
 
       <section className="af-glass rounded-[30px] p-5">
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1.4fr),repeat(3,minmax(0,0.8fr))]">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex items-center gap-2 rounded-[20px] border border-[var(--af-border-subtle)] bg-[var(--af-surface-elevated)] px-3 py-2 shadow-[var(--af-shadow-soft)]">
             <AppIcon name="search" className="h-4 w-4 text-[var(--af-text-tertiary)]" />
             <input
+              type="search"
+              aria-label={t("research.compareSearch", "搜索对比对象")}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder={t("research.compareSearchPlaceholder", "搜索公司名、甲方、竞品、伙伴...")}
               className="min-w-0 flex-1 bg-transparent text-sm text-[var(--af-text-secondary)] outline-none placeholder:text-[var(--af-text-tertiary)]"
             />
           </div>
-          <select value={roleFilter} onChange={(event) => setRoleFilter(event.target.value as CompareRoleFilter)} className="af-input bg-[var(--af-surface-elevated)]">
+          <select aria-label={t("research.compareRoleFilter", "按角色筛选")} value={roleFilter} onChange={(event) => setRoleFilter(event.target.value as CompareRoleFilter)} className="af-input bg-[var(--af-surface-elevated)]">
             <option value="all">{t("research.compareRoleAll", "全部角色")}</option>
             <option value="甲方">甲方</option>
             <option value="中标方">中标方</option>
             <option value="竞品">竞品</option>
             <option value="伙伴">伙伴</option>
           </select>
-          <select value={regionFilter} onChange={(event) => setRegionFilter(event.target.value)} className="af-input bg-[var(--af-surface-elevated)]">
+          <select aria-label={t("research.compareRegionFilter", "按区域筛选")} value={regionFilter} onChange={(event) => setRegionFilter(event.target.value)} className="af-input bg-[var(--af-surface-elevated)]">
             <option value="">{t("research.centerRegionAll", "全部区域")}</option>
             {regionOptions.filter(Boolean).map((option) => (
               <option key={option} value={option}>
@@ -839,7 +844,7 @@ export function ResearchCompareMatrix({
               </option>
             ))}
           </select>
-          <select value={industryFilter} onChange={(event) => setIndustryFilter(event.target.value)} className="af-input bg-[var(--af-surface-elevated)]">
+          <select aria-label={t("research.compareIndustryFilter", "按行业筛选")} value={industryFilter} onChange={(event) => setIndustryFilter(event.target.value)} className="af-input bg-[var(--af-surface-elevated)]">
             <option value="">{t("research.centerIndustryAll", "全部行业")}</option>
             {industryOptions.filter(Boolean).map((option) => (
               <option key={option} value={option}>
@@ -848,6 +853,14 @@ export function ResearchCompareMatrix({
             ))}
           </select>
         </div>
+        {(query || roleFilter !== "all" || regionFilter || industryFilter) && (
+          <button type="button" className="af-btn af-btn-secondary mt-3 border px-3 py-2" onClick={()=>{
+            setRoleFilter("all");
+            setRegionFilter("");
+            setIndustryFilter("");
+            setQuery("");
+          }}>{t("research.resetFilters", "清除当前筛选")}</button>
+        )}
         {statusNotice ? (
           <p className={`mt-3 text-sm ${statusTone === "error" ? "text-[var(--af-danger)]" : "text-[var(--af-success)]"}`}>{statusNotice}</p>
         ) : null}
@@ -862,7 +875,18 @@ export function ResearchCompareMatrix({
 
       {!loading && visibleRows.length === 0 ? (
         <section className="af-glass rounded-[30px] p-5 text-sm text-[var(--af-text-tertiary)]">
-          {t("research.compareEmpty", "当前没有可用于对比的实体线索。")}
+          {listError && !snapshotDetail ? (
+            <div role="alert">
+              <p>{t("research.compareRetryHelp", "未能读取研报，请检查连接或访问权限后重试。")}</p>
+              <button className="af-btn af-btn-primary mt-3 px-4 py-2" type="button" onClick={() => { setLoadedQuery(null); retry(n=>n+1); }}>
+                {t("common.retry", "重试")}
+              </button>
+            </div>
+          ) : rows.length > 0
+            ? t("research.compareFilteredEmpty", "没有符合筛选条件的对象，请放宽筛选条件。")
+            : <div role="status">
+                <p>{t("research.compareEmpty", "当前没有可用于对比的实体线索。")}</p>
+              </div>}
         </section>
       ) : null}
 

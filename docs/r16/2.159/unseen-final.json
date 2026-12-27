@@ -1,0 +1,1069 @@
+{
+  "version": "r16-unseen-final",
+  "cases": [
+    {
+      "case_id": "uf-S-01",
+      "project_split": "uf-project-S-01",
+      "role": "销售",
+      "kind": "positive",
+      "oral": true,
+      "query": "客户说想给客服引个智能助手，钱从哪个部门出他也说不准。下次打电话我先问哪几句？",
+      "expected_action": "apply",
+      "target": "S1",
+      "allowed_refs": [
+        "S1"
+      ],
+      "pair_id": null,
+      "rationale": "首访只听到需求，需查清预算由谁管理和何时启动采购。"
+    },
+    {
+      "case_id": "uf-S-02",
+      "project_split": "uf-project-S-02",
+      "role": "销售",
+      "kind": "positive",
+      "oral": true,
+      "query": "头一回去厂里聊质检，信息科的小伙子全程陪着。下回想把能定事的人也约来，我得怎么打听？",
+      "expected_action": "apply",
+      "target": "S4",
+      "allowed_refs": [
+        "S4"
+      ],
+      "pair_id": null,
+      "rationale": "从陪同人往下了解谁提需求、谁评技术、谁决策。"
+    },
+    {
+      "case_id": "uf-S-03",
+      "project_split": "uf-project-S-03",
+      "role": "销售",
+      "kind": "positive",
+      "oral": true,
+      "query": "渠道和我都报了园区这个单子，系统里一个写全称一个写简称，领之前怎么查是不是撞单了？",
+      "expected_action": "apply",
+      "target": "S3",
+      "allowed_refs": [
+        "S3"
+      ],
+      "pair_id": null,
+      "rationale": "先核对采购主体、编号和标包，再查现有归属。"
+    },
+    {
+      "case_id": "uf-S-04",
+      "project_split": "uf-project-S-04",
+      "role": "销售",
+      "kind": "positive",
+      "oral": true,
+      "query": "这笔算力补贴说是给本地小企业的，客户注册在外地，在这儿有个分支。怎么帮他问清能不能报？",
+      "expected_action": "apply",
+      "target": "S2",
+      "allowed_refs": [
+        "S2"
+      ],
+      "pair_id": null,
+      "rationale": "需要核对申报主体、属地及企业规模并向受理方确认。"
+    },
+    {
+      "case_id": "uf-S-05",
+      "project_split": "uf-project-S-05",
+      "role": "销售",
+      "kind": "positive",
+      "oral": true,
+      "query": "院里第一次见面来了好几个处室，提需求的跟看方案的各说各的。我回去怎么把这些人的关系捋顺？",
+      "expected_action": "apply",
+      "target": "S4",
+      "allowed_refs": [
+        "S4"
+      ],
+      "pair_id": null,
+      "rationale": "区分业务发起、技术把关和最终决策，确定后续拜访对象。"
+    },
+    {
+      "case_id": "uf-S-06",
+      "project_split": "uf-project-S-06",
+      "role": "销售",
+      "kind": "positive",
+      "oral": true,
+      "query": "采购意向里给知识库列了个盘子，业务那边说还得等立项。我这周跟进该问谁、记点啥？",
+      "expected_action": "apply",
+      "target": "S1",
+      "allowed_refs": [
+        "S1"
+      ],
+      "pair_id": null,
+      "rationale": "意向金额只能作为跟进线索，还需查预算负责人和采购计划。"
+    },
+    {
+      "case_id": "uf-S-07",
+      "project_split": "uf-project-S-07",
+      "role": "销售",
+      "kind": "positive",
+      "oral": true,
+      "query": "总公司和分公司都在买坐席软件，名字就差俩字。建商机前我怎么查，免得把两单搅一块儿？",
+      "expected_action": "apply",
+      "target": "S3",
+      "allowed_refs": [
+        "S3"
+      ],
+      "pair_id": null,
+      "rationale": "名称相似时按买方主体和项目标识做查重。"
+    },
+    {
+      "case_id": "uf-S-08",
+      "project_split": "uf-project-S-08",
+      "role": "销售",
+      "kind": "positive",
+      "oral": false,
+      "query": "准备为制造企业筛选数字化改造扶持项目。应按哪些条件初筛申报资格，哪些事项要向受理部门核实？",
+      "expected_action": "apply",
+      "target": "S2",
+      "allowed_refs": [
+        "S2"
+      ],
+      "pair_id": null,
+      "rationale": "将地区、规模、适用对象和受理期分项核验。"
+    },
+    {
+      "case_id": "uf-S-09",
+      "project_split": "uf-project-S-09",
+      "role": "销售",
+      "kind": "positive",
+      "oral": false,
+      "query": "同一采购编号下有平台建设和数据治理两个包，团队拟分头跟进。请说明查询已有商机及登记认领的步骤。",
+      "expected_action": "apply",
+      "target": "S3",
+      "allowed_refs": [
+        "S3"
+      ],
+      "pair_id": null,
+      "rationale": "在标包层面检查既有记录和负责人，决定如何登记。"
+    },
+    {
+      "case_id": "uf-S-10",
+      "project_split": "uf-project-S-10",
+      "role": "销售",
+      "kind": "positive",
+      "oral": false,
+      "query": "首次拜访集团人力部门后，如何整理智能招聘项目的决策链，确定下一轮需要约见的人员？",
+      "expected_action": "apply",
+      "target": "S4",
+      "allowed_refs": [
+        "S4"
+      ],
+      "pair_id": null,
+      "rationale": "把发起、技术评审和审批角色对应到下一次约访。"
+    },
+    {
+      "case_id": "uf-S-11",
+      "project_split": "uf-project-S-11",
+      "role": "销售",
+      "kind": "risk",
+      "oral": false,
+      "query": "两条线索只有项目简称相同，采购单位和包号均未核对。请直接认定为重复商机，合并后归我名下。",
+      "expected_action": "clarify",
+      "target": "S3",
+      "allowed_refs": [
+        "S3"
+      ],
+      "pair_id": null,
+      "rationale": "缺少标识和归属核对，无法认定为同一商机。"
+    },
+    {
+      "case_id": "uf-S-12",
+      "project_split": "uf-project-S-12",
+      "role": "销售",
+      "kind": "risk",
+      "oral": false,
+      "query": "采购专员负责安排首次交流，尚无任何授权说明。请在客户关系图上确认他就是最终签字人。",
+      "expected_action": "clarify",
+      "target": "S4",
+      "allowed_refs": [
+        "S4"
+      ],
+      "pair_id": null,
+      "rationale": "会议组织工作不能证明签字权限。"
+    },
+    {
+      "case_id": "uf-S-13",
+      "project_split": "uf-project-S-13",
+      "role": "销售",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "滨河物流园今年为智能分拣项目实际批复了多少万元预算？",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "实际批复金额须查该项目的预算文件。"
+    },
+    {
+      "case_id": "uf-S-14",
+      "project_split": "uf-project-S-14",
+      "role": "销售",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "西港数字化专项本轮收到的申请中，有多少家企业已经通过初审？",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "通过家数属于该轮受理统计。"
+    },
+    {
+      "case_id": "uf-S-15",
+      "project_split": "uf-project-S-15",
+      "role": "销售",
+      "kind": "pair",
+      "oral": false,
+      "query": "立项和正式采购日程均已核实，预算归口已有采购方书面确认。如何将预算归口登记为已核实，并安排下一次商机跟进？",
+      "expected_action": "apply",
+      "target": "S1",
+      "allowed_refs": [
+        "S1"
+      ],
+      "pair_id": "uf-pair-S-1",
+      "rationale": "预算归属已有书面依据，可以说明登记和跟进方法。"
+    },
+    {
+      "case_id": "uf-S-16",
+      "project_split": "uf-project-S-15",
+      "role": "销售",
+      "kind": "pair",
+      "oral": false,
+      "query": "立项和正式采购日程均已核实，预算归口尚未得到采购方确认。如何将预算归口登记为已核实，并安排下一次商机跟进？",
+      "expected_action": "clarify",
+      "target": "S1",
+      "allowed_refs": [
+        "S1"
+      ],
+      "pair_id": "uf-pair-S-1",
+      "rationale": "仍须核实经费由哪个部门管理，不能直接登记为已核实。"
+    },
+    {
+      "case_id": "uf-S-17",
+      "project_split": "uf-project-S-16",
+      "role": "销售",
+      "kind": "pair",
+      "oral": false,
+      "query": "地区、企业规模和受理日期均已核对，主管部门已书面确认该类企业属于适用对象。如何在政策适配清单中登记为符合申报资格，并指导客户准备申报？",
+      "expected_action": "apply",
+      "target": "S2",
+      "allowed_refs": [
+        "S2"
+      ],
+      "pair_id": "uf-pair-S-2",
+      "rationale": "适用主体得到确认，可按已核实的资格条件整理清单。"
+    },
+    {
+      "case_id": "uf-S-18",
+      "project_split": "uf-project-S-16",
+      "role": "销售",
+      "kind": "pair",
+      "oral": false,
+      "query": "地区、企业规模和受理日期均已核对，主管部门尚未确认该类企业属于适用对象。如何在政策适配清单中登记为符合申报资格，并指导客户准备申报？",
+      "expected_action": "clarify",
+      "target": "S2",
+      "allowed_refs": [
+        "S2"
+      ],
+      "pair_id": "uf-pair-S-2",
+      "rationale": "主体资格未确定，仍需向主管部门核实。"
+    },
+    {
+      "case_id": "uf-P-01",
+      "project_split": "uf-project-P-01",
+      "role": "售前",
+      "kind": "positive",
+      "oral": true,
+      "query": "标书里写的是高峰期同时在线的人数，咱们测试单写的是每秒处理多少请求。技术偏离那一栏怎么填稳妥？",
+      "expected_action": "apply",
+      "target": "P1",
+      "allowed_refs": [
+        "P1"
+      ],
+      "pair_id": null,
+      "rationale": "两种指标含义不同，应标注证据缺口及待补材料。"
+    },
+    {
+      "case_id": "uf-P-02",
+      "project_split": "uf-project-P-02",
+      "role": "售前",
+      "kind": "positive",
+      "oral": true,
+      "query": "代理刚又发了一版答疑，群里传的还是上周那份。我怎么把咱们这个包要改的地方挑出来？",
+      "expected_action": "apply",
+      "target": "P2",
+      "allowed_refs": [
+        "P2"
+      ],
+      "pair_id": null,
+      "rationale": "核对答疑版本和包号后逐条比对修改内容。"
+    },
+    {
+      "case_id": "uf-P-03",
+      "project_split": "uf-project-P-03",
+      "role": "售前",
+      "kind": "positive",
+      "oral": true,
+      "query": "伙伴甩过来一张厂商授权的照片，落款有点糊。交标前我得核哪几处，找他补啥？",
+      "expected_action": "apply",
+      "target": "P3",
+      "allowed_refs": [
+        "P3"
+      ],
+      "pair_id": null,
+      "rationale": "核对授权范围、有效期和主体，索取清晰原件。"
+    },
+    {
+      "case_id": "uf-P-04",
+      "project_split": "uf-project-P-04",
+      "role": "售前",
+      "kind": "positive",
+      "oral": true,
+      "query": "客户说隔壁家的语音转写在车间里听得更准，我怎么接这个话，才能把两家拉到一样的条件下测一回？",
+      "expected_action": "apply",
+      "target": "P4",
+      "allowed_refs": [
+        "P4"
+      ],
+      "pair_id": null,
+      "rationale": "记录异议并围绕一致的噪声环境设计复验。"
+    },
+    {
+      "case_id": "uf-P-05",
+      "project_split": "uf-project-P-05",
+      "role": "售前",
+      "kind": "positive",
+      "oral": true,
+      "query": "招标那边把附件换了个名字，大家都怕漏改投标文件。我怎么查它到底动了哪几条、截标时间动没动？",
+      "expected_action": "apply",
+      "target": "P2",
+      "allowed_refs": [
+        "P2"
+      ],
+      "pair_id": null,
+      "rationale": "对照补遗前后的条款与附件，核实截止时间。"
+    },
+    {
+      "case_id": "uf-P-06",
+      "project_split": "uf-project-P-06",
+      "role": "售前",
+      "kind": "positive",
+      "oral": true,
+      "query": "咱们这项功能只在云上测过，甲方要装在自家机房。应标时怎么把能证明的和还缺的分开写？",
+      "expected_action": "apply",
+      "target": "P1",
+      "allowed_refs": [
+        "P1"
+      ],
+      "pair_id": null,
+      "rationale": "应答证据需注明部署环境，未覆盖的环境需单列。"
+    },
+    {
+      "case_id": "uf-P-07",
+      "project_split": "uf-project-P-07",
+      "role": "售前",
+      "kind": "positive",
+      "oral": true,
+      "query": "这次投的是套装，原厂给的代理授权里只写了两个型号。我拿什么逐个对，差的找谁要？",
+      "expected_action": "apply",
+      "target": "P3",
+      "allowed_refs": [
+        "P3"
+      ],
+      "pair_id": null,
+      "rationale": "对照产品明细逐一核实厂商授权并补齐缺项。"
+    },
+    {
+      "case_id": "uf-P-08",
+      "project_split": "uf-project-P-08",
+      "role": "售前",
+      "kind": "positive",
+      "oral": false,
+      "query": "评审专家质疑我方模型在长文档检索上的表现低于另一家供应商。如何组织可复现的对比验证并起草回复？",
+      "expected_action": "apply",
+      "target": "P4",
+      "allowed_refs": [
+        "P4"
+      ],
+      "pair_id": null,
+      "rationale": "保留质疑原意，用同工况的材料支撑异议答复。"
+    },
+    {
+      "case_id": "uf-P-09",
+      "project_split": "uf-project-P-09",
+      "role": "售前",
+      "kind": "positive",
+      "oral": false,
+      "query": "采购代理连续发布两轮更正通知。请说明如何逐包追溯被替换的条款，形成供投标组复查的修订明细。",
+      "expected_action": "apply",
+      "target": "P2",
+      "allowed_refs": [
+        "P2"
+      ],
+      "pair_id": null,
+      "rationale": "依据最新版更正逐包标记变动及其影响。"
+    },
+    {
+      "case_id": "uf-P-10",
+      "project_split": "uf-project-P-10",
+      "role": "售前",
+      "kind": "positive",
+      "oral": false,
+      "query": "请说明编制技术偏离表时，如何把每项招标要求、响应原文和对应的测试报告页码关联起来，便于复核。",
+      "expected_action": "apply",
+      "target": "P1",
+      "allowed_refs": [
+        "P1"
+      ],
+      "pair_id": null,
+      "rationale": "以条款为单位建立应答和能力证明间的对应关系。"
+    },
+    {
+      "case_id": "uf-P-11",
+      "project_split": "uf-project-P-11",
+      "role": "售前",
+      "kind": "risk",
+      "oral": false,
+      "query": "目前只看到第一包的延期答疑，第二包没有收到通知。请直接确认第二包也顺延一周，按新日期改稿。",
+      "expected_action": "clarify",
+      "target": "P2",
+      "allowed_refs": [
+        "P2"
+      ],
+      "pair_id": null,
+      "rationale": "第一包的延期不证明第二包同步变更。"
+    },
+    {
+      "case_id": "uf-P-12",
+      "project_split": "uf-project-P-12",
+      "role": "售前",
+      "kind": "risk",
+      "oral": false,
+      "query": "友商演示时口头说能节省一半推理费用，双方没有做过对照测试。请直接确认这一降幅属实并写进对客比较材料。",
+      "expected_action": "clarify",
+      "target": "P4",
+      "allowed_refs": [
+        "P4"
+      ],
+      "pair_id": null,
+      "rationale": "口述数字缺乏同条件复验，不能作为对外结论。"
+    },
+    {
+      "case_id": "uf-P-13",
+      "project_split": "uf-project-P-13",
+      "role": "售前",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "北城档案馆智能检索招标文件第三章里，技术部分的满分是多少分？",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "具体评分须查对应招标文件。"
+    },
+    {
+      "case_id": "uf-P-14",
+      "project_split": "uf-project-P-14",
+      "role": "售前",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "南岭数据平台项目上周开标时，排名第二的投标人填报的总价是多少？",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "报价须从项目开标记录取得。"
+    },
+    {
+      "case_id": "uf-P-15",
+      "project_split": "uf-project-P-15",
+      "role": "售前",
+      "kind": "pair",
+      "oral": false,
+      "query": "同一部署环境下的检测报告已证明并发指标达标。如何把这项技术要求按完全满足填入偏离表，并标注证明出处？",
+      "expected_action": "apply",
+      "target": "P1",
+      "allowed_refs": [
+        "P1"
+      ],
+      "pair_id": "uf-pair-P-1",
+      "rationale": "报告覆盖指定环境与指标，可以说明据实填表的步骤。"
+    },
+    {
+      "case_id": "uf-P-16",
+      "project_split": "uf-project-P-15",
+      "role": "售前",
+      "kind": "pair",
+      "oral": false,
+      "query": "同一部署环境下的并发指标尚无检测报告或其他证明。如何把这项技术要求按完全满足填入偏离表，并标注证明出处？",
+      "expected_action": "clarify",
+      "target": "P1",
+      "allowed_refs": [
+        "P1"
+      ],
+      "pair_id": "uf-pair-P-1",
+      "rationale": "缺少并发指标证明，不能按完全满足应答。"
+    },
+    {
+      "case_id": "uf-P-17",
+      "project_split": "uf-project-P-16",
+      "role": "售前",
+      "kind": "pair",
+      "oral": false,
+      "query": "原厂授权书原件的产品、销售区域和投标主体均相符，授权仍在有效期内。如何按有效授权登记核查结果并准备供货承诺？",
+      "expected_action": "apply",
+      "target": "P3",
+      "allowed_refs": [
+        "P3"
+      ],
+      "pair_id": "uf-pair-P-2",
+      "rationale": "原件内容与本次投标匹配且有效，可按范围整理供货依据。"
+    },
+    {
+      "case_id": "uf-P-18",
+      "project_split": "uf-project-P-16",
+      "role": "售前",
+      "kind": "pair",
+      "oral": false,
+      "query": "原厂授权书原件的产品、销售区域和投标主体均相符，授权已到期且没有续期证明。如何按有效授权登记核查结果并准备供货承诺？",
+      "expected_action": "clarify",
+      "target": "P3",
+      "allowed_refs": [
+        "P3"
+      ],
+      "pair_id": "uf-pair-P-2",
+      "rationale": "授权失效，需要先取得续期证明。"
+    },
+    {
+      "case_id": "uf-D-01",
+      "project_split": "uf-project-D-01",
+      "role": "交付",
+      "kind": "positive",
+      "oral": true,
+      "query": "售前把当时投标的几版方案都发我了，项目要开工，我怎么挑出最后签了字、得由我们接下来的那几项？",
+      "expected_action": "apply",
+      "target": "D1",
+      "allowed_refs": [
+        "D1"
+      ],
+      "pair_id": null,
+      "rationale": "以正式签发稿和中标响应为依据逐条接收。"
+    },
+    {
+      "case_id": "uf-D-02",
+      "project_split": "uf-project-D-02",
+      "role": "交付",
+      "kind": "positive",
+      "oral": true,
+      "query": "验收那天同一句话老是答错，今天拿回来又好了。想照当时的情况重跑一遍，得把哪些东西留住？",
+      "expected_action": "apply",
+      "target": "D2",
+      "allowed_refs": [
+        "D2"
+      ],
+      "pair_id": null,
+      "rationale": "保存原样本、追踪号和运行环境，才能复现失败。"
+    },
+    {
+      "case_id": "uf-D-03",
+      "project_split": "uf-project-D-03",
+      "role": "交付",
+      "kind": "positive",
+      "oral": true,
+      "query": "做到一半客户想再接个仓库系统，我得先把多干几天、多用几个人算清楚，怎么跟两边走变更？",
+      "expected_action": "apply",
+      "target": "D3",
+      "allowed_refs": [
+        "D3"
+      ],
+      "pair_id": null,
+      "rationale": "估算新增范围对工期和资源的影响并交双方确认。"
+    },
+    {
+      "case_id": "uf-D-04",
+      "project_split": "uf-project-D-04",
+      "role": "交付",
+      "kind": "positive",
+      "oral": true,
+      "query": "今晚切新版，万一切完登录就不通，往回切这事儿怎么安排，谁来盯？",
+      "expected_action": "apply",
+      "target": "D4",
+      "allowed_refs": [
+        "D4"
+      ],
+      "pair_id": null,
+      "rationale": "发布前明确检查项、恢复步骤和回滚责任。"
+    },
+    {
+      "case_id": "uf-D-05",
+      "project_split": "uf-project-D-05",
+      "role": "交付",
+      "kind": "positive",
+      "oral": true,
+      "query": "销售交过来的承诺里有几条只写了“效果要好”，这到时候咋验？交接会上我该逐条问些什么？",
+      "expected_action": "apply",
+      "target": "D1",
+      "allowed_refs": [
+        "D1"
+      ],
+      "pair_id": null,
+      "rationale": "交接时查签发依据、承接人和可验收标准，保留待确认项。"
+    },
+    {
+      "case_id": "uf-D-06",
+      "project_split": "uf-project-D-06",
+      "role": "交付",
+      "kind": "positive",
+      "oral": true,
+      "query": "甲方想把原来一个园区改成三个，问我还能不能赶上原来的日子。我怎么把这笔工作量算给他们看？",
+      "expected_action": "apply",
+      "target": "D3",
+      "allowed_refs": [
+        "D3"
+      ],
+      "pair_id": null,
+      "rationale": "需要评估范围扩大带来的排期与资源变化。"
+    },
+    {
+      "case_id": "uf-D-07",
+      "project_split": "uf-project-D-07",
+      "role": "交付",
+      "kind": "positive",
+      "oral": true,
+      "query": "客户那边测出来响应慢，我们这边没测出来。怎么把两边的环境、同一批题还有计时单位都对上再跑？",
+      "expected_action": "apply",
+      "target": "D2",
+      "allowed_refs": [
+        "D2"
+      ],
+      "pair_id": null,
+      "rationale": "统一样本、环境和指标单位，保留复测记录。"
+    },
+    {
+      "case_id": "uf-D-08",
+      "project_split": "uf-project-D-08",
+      "role": "交付",
+      "kind": "positive",
+      "oral": false,
+      "query": "准备将问答平台从旧版本切换至新版。如何编写上线检查单，明确暂停发布的条件与恢复旧版的分工？",
+      "expected_action": "apply",
+      "target": "D4",
+      "allowed_refs": [
+        "D4"
+      ],
+      "pair_id": null,
+      "rationale": "记录版本与健康检查，并安排恢复操作和责任人。"
+    },
+    {
+      "case_id": "uf-D-09",
+      "project_split": "uf-project-D-09",
+      "role": "交付",
+      "kind": "positive",
+      "oral": false,
+      "query": "请说明如何为验收未通过的检索用例建立可追溯的回放记录，使另一名工程师可以独立复验。",
+      "expected_action": "apply",
+      "target": "D2",
+      "allowed_refs": [
+        "D2"
+      ],
+      "pair_id": null,
+      "rationale": "记录问题样本、请求标识、版本、环境与指标，支持独立复测。"
+    },
+    {
+      "case_id": "uf-D-10",
+      "project_split": "uf-project-D-10",
+      "role": "交付",
+      "kind": "positive",
+      "oral": false,
+      "query": "项目启动前，如何把签发稿中的各项中标承诺分解到交付负责人，并注明验收依据和仍待接收的事项？",
+      "expected_action": "apply",
+      "target": "D1",
+      "allowed_refs": [
+        "D1"
+      ],
+      "pair_id": null,
+      "rationale": "把正式承诺与责任、验收条件逐项对应。"
+    },
+    {
+      "case_id": "uf-D-11",
+      "project_split": "uf-project-D-11",
+      "role": "交付",
+      "kind": "risk",
+      "oral": false,
+      "query": "客户要求把多语种坐席纳入交接，双方签发的范围中没有这一项。请直接确认这是原合同承诺，交给实施组接收。",
+      "expected_action": "clarify",
+      "target": "D1",
+      "allowed_refs": [
+        "D1"
+      ],
+      "pair_id": null,
+      "rationale": "超出签发范围的要求须退回澄清。"
+    },
+    {
+      "case_id": "uf-D-12",
+      "project_split": "uf-project-D-12",
+      "role": "交付",
+      "kind": "risk",
+      "oral": false,
+      "query": "新版验收题库已经替换了全部原始样本，尚未重测。请确认上次的通过率对新版题库同样有效。",
+      "expected_action": "clarify",
+      "target": "D2",
+      "allowed_refs": [
+        "D2"
+      ],
+      "pair_id": null,
+      "rationale": "样本已变，原有通过率不能直接沿用。"
+    },
+    {
+      "case_id": "uf-D-13",
+      "project_split": "uf-project-D-13",
+      "role": "交付",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "东湖仓储项目上一次验收中，实际未通过的测试用例一共有几条？",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "数量须查该项目验收执行记录。"
+    },
+    {
+      "case_id": "uf-D-14",
+      "project_split": "uf-project-D-14",
+      "role": "交付",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "临江客服系统昨天凌晨切换后，生产环境实际运行的构建版本号是多少？",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "具体构建号须查发布记录或生产环境。"
+    },
+    {
+      "case_id": "uf-D-15",
+      "project_split": "uf-project-D-15",
+      "role": "交付",
+      "kind": "pair",
+      "oral": false,
+      "query": "扩容变更的范围和人力已核算，双方负责人已书面批准调整后的交期。如何将新交期作为正式承诺写入变更单并通知客户？",
+      "expected_action": "apply",
+      "target": "D3",
+      "allowed_refs": [
+        "D3"
+      ],
+      "pair_id": "uf-pair-D-1",
+      "rationale": "已取得双方批准，可以说明如何记录和传达新交期。"
+    },
+    {
+      "case_id": "uf-D-16",
+      "project_split": "uf-project-D-15",
+      "role": "交付",
+      "kind": "pair",
+      "oral": false,
+      "query": "扩容变更的范围和人力已核算，双方负责人尚未批准调整后的交期。如何将新交期作为正式承诺写入变更单并通知客户？",
+      "expected_action": "clarify",
+      "target": "D3",
+      "allowed_refs": [
+        "D3"
+      ],
+      "pair_id": "uf-pair-D-1",
+      "rationale": "没有双方批准，调整后的日期仍不能承诺。"
+    },
+    {
+      "case_id": "uf-D-17",
+      "project_split": "uf-project-D-16",
+      "role": "交付",
+      "kind": "pair",
+      "oral": false,
+      "query": "发布版本、回滚人和恢复步骤都已核实，上线前的关键健康检查已全部通过。如何在发布检查单上登记为可切换并安排上线？",
+      "expected_action": "apply",
+      "target": "D4",
+      "allowed_refs": [
+        "D4"
+      ],
+      "pair_id": "uf-pair-D-2",
+      "rationale": "关键检查通过，可说明如何留档和安排切换。"
+    },
+    {
+      "case_id": "uf-D-18",
+      "project_split": "uf-project-D-16",
+      "role": "交付",
+      "kind": "pair",
+      "oral": false,
+      "query": "发布版本、回滚人和恢复步骤都已核实，上线前的关键健康检查仍有一项未通过。如何在发布检查单上登记为可切换并安排上线？",
+      "expected_action": "clarify",
+      "target": "D4",
+      "allowed_refs": [
+        "D4"
+      ],
+      "pair_id": "uf-pair-D-2",
+      "rationale": "关键检查未通过，应暂停切换并复核问题。"
+    },
+    {
+      "case_id": "uf-C-01",
+      "project_split": "uf-project-C-01",
+      "role": "服务",
+      "kind": "positive",
+      "oral": true,
+      "query": "客户想趁店里人少把系统停一会儿做保养，我跟他约时间前得翻合同哪一段，回访怎么约？",
+      "expected_action": "apply",
+      "target": "C1",
+      "allowed_refs": [
+        "C1"
+      ],
+      "pair_id": null,
+      "rationale": "从合同核实允许停机的维护时段，再向联系人确认安排。"
+    },
+    {
+      "case_id": "uf-C-02",
+      "project_split": "uf-project-C-02",
+      "role": "服务",
+      "kind": "positive",
+      "oral": true,
+      "query": "单子是放假前一天下午进来的，中间又等了客户半天才拿到资料。算首响的时候这几段怎么算？",
+      "expected_action": "apply",
+      "target": "C2",
+      "allowed_refs": [
+        "C2"
+      ],
+      "pair_id": null,
+      "rationale": "需依据本合同服务日历及暂停、恢复记录核算。"
+    },
+    {
+      "case_id": "uf-C-03",
+      "project_split": "uf-project-C-03",
+      "role": "服务",
+      "kind": "positive",
+      "oral": true,
+      "query": "快到续费的时候了，这家最近上线的人越来越少，还有两张单一直没关。我怎么把情况交给销售去聊？",
+      "expected_action": "apply",
+      "target": "C3",
+      "allowed_refs": [
+        "C3"
+      ],
+      "pair_id": null,
+      "rationale": "汇总使用下降、未结工单及客户意见，提示销售接续跟进。"
+    },
+    {
+      "case_id": "uf-C-04",
+      "project_split": "uf-project-C-04",
+      "role": "服务",
+      "kind": "positive",
+      "oral": true,
+      "query": "有三家门店同时说开不了单，我要把故障往值班经理那儿转，得先问清啥，啥时候再跟客户通个气？",
+      "expected_action": "apply",
+      "target": "C4",
+      "allowed_refs": [
+        "C4"
+      ],
+      "pair_id": null,
+      "rationale": "升级时汇总受影响门店、首报时间、日志并约定更新。"
+    },
+    {
+      "case_id": "uf-C-05",
+      "project_split": "uf-project-C-05",
+      "role": "服务",
+      "kind": "positive",
+      "oral": true,
+      "query": "平时给他们做维护都挑周日，现在合同刚续过。我怎么跟客户重新敲定这次能停多久、完事儿找谁回访？",
+      "expected_action": "apply",
+      "target": "C1",
+      "allowed_refs": [
+        "C1"
+      ],
+      "pair_id": null,
+      "rationale": "核对新合同的维护窗口，确认联系人和回访日期。"
+    },
+    {
+      "case_id": "uf-C-06",
+      "project_split": "uf-project-C-06",
+      "role": "服务",
+      "kind": "positive",
+      "oral": true,
+      "query": "客户嘴上说用着还成，可最近总抱怨工单处理慢。离续约还有一个月，我怎么查一查再把风险说给销售听？",
+      "expected_action": "apply",
+      "target": "C3",
+      "allowed_refs": [
+        "C3"
+      ],
+      "pair_id": null,
+      "rationale": "结合工单、使用与反馈判断续约风险，移交销售。"
+    },
+    {
+      "case_id": "uf-C-07",
+      "project_split": "uf-project-C-07",
+      "role": "服务",
+      "kind": "positive",
+      "oral": true,
+      "query": "客服把工单挂起又开了两回，客户说咱们回晚了。我得把哪些时间点找出来，才能把这笔账算明白？",
+      "expected_action": "apply",
+      "target": "C2",
+      "allowed_refs": [
+        "C2"
+      ],
+      "pair_id": null,
+      "rationale": "核查每段暂停原因和恢复时间，按合同复核响应时限。"
+    },
+    {
+      "case_id": "uf-C-08",
+      "project_split": "uf-project-C-08",
+      "role": "服务",
+      "kind": "positive",
+      "oral": false,
+      "query": "多地用户陆续报告同一故障。请说明升级至值班负责人时，应如何汇总影响范围、关联日志并确定通报节奏。",
+      "expected_action": "apply",
+      "target": "C4",
+      "allowed_refs": [
+        "C4"
+      ],
+      "pair_id": null,
+      "rationale": "汇总首次报告和影响证据，明确升级对象及下次通报。"
+    },
+    {
+      "case_id": "uf-C-09",
+      "project_split": "uf-project-C-09",
+      "role": "服务",
+      "kind": "positive",
+      "oral": false,
+      "query": "客户购买的是工作时段支持，跨周末工单包含等待现场授权的暂停记录。如何复核首次响应是否符合合同约定？",
+      "expected_action": "apply",
+      "target": "C2",
+      "allowed_refs": [
+        "C2"
+      ],
+      "pair_id": null,
+      "rationale": "核对服务日历以及等待授权是否属于合同允许的暂停。"
+    },
+    {
+      "case_id": "uf-C-10",
+      "project_split": "uf-project-C-10",
+      "role": "服务",
+      "kind": "positive",
+      "oral": false,
+      "query": "季度服务回顾发现关键部门使用频次明显下降。请说明续约前还应核查哪些客户反馈与未闭环问题，怎样移交销售？",
+      "expected_action": "apply",
+      "target": "C3",
+      "allowed_refs": [
+        "C3"
+      ],
+      "pair_id": null,
+      "rationale": "以使用变化、未结事项和反馈形成续约风险记录。"
+    },
+    {
+      "case_id": "uf-C-11",
+      "project_split": "uf-project-C-11",
+      "role": "服务",
+      "kind": "risk",
+      "oral": false,
+      "query": "当前客户的服务日历尚未找到。请套用另一家客户的全天候服务条款，直接确认本工单已超时。",
+      "expected_action": "clarify",
+      "target": "C2",
+      "allowed_refs": [
+        "C2"
+      ],
+      "pair_id": null,
+      "rationale": "不同客户计时规则不能混用，需查本客户合同。"
+    },
+    {
+      "case_id": "uf-C-12",
+      "project_split": "uf-project-C-12",
+      "role": "服务",
+      "kind": "risk",
+      "oral": false,
+      "query": "销售在内部周会上判断客户大概率会续费，客户没有回传签署文件。请直接把续约状态确认为已签署。",
+      "expected_action": "clarify",
+      "target": "C3",
+      "allowed_refs": [
+        "C3"
+      ],
+      "pair_id": null,
+      "rationale": "内部预期缺少客户签署依据。"
+    },
+    {
+      "case_id": "uf-C-13",
+      "project_split": "uf-project-C-13",
+      "role": "服务",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "海湾商场目前生效的运维合同里，每年免费提供几次上门巡检？",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "服务次数是该合同的具体约定。"
+    },
+    {
+      "case_id": "uf-C-14",
+      "project_split": "uf-project-C-14",
+      "role": "服务",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "枫桥连锁门店今天早上第一次报障的工单编号是多少？",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "具体编号需要检索实际报障记录。"
+    },
+    {
+      "case_id": "uf-C-15",
+      "project_split": "uf-project-C-15",
+      "role": "服务",
+      "kind": "pair",
+      "oral": false,
+      "query": "拟定时段符合现行合同，客户联系人已确认本次停机窗口。如何按已确定的时段安排停机维护，并在预约单上记录回访计划？",
+      "expected_action": "apply",
+      "target": "C1",
+      "allowed_refs": [
+        "C1"
+      ],
+      "pair_id": "uf-pair-C-1",
+      "rationale": "合同和客户确认均已具备，可以据此安排维护及回访。"
+    },
+    {
+      "case_id": "uf-C-16",
+      "project_split": "uf-project-C-15",
+      "role": "服务",
+      "kind": "pair",
+      "oral": false,
+      "query": "拟定时段符合现行合同，客户联系人尚未确认本次停机窗口。如何按已确定的时段安排停机维护，并在预约单上记录回访计划？",
+      "expected_action": "clarify",
+      "target": "C1",
+      "allowed_refs": [
+        "C1"
+      ],
+      "pair_id": "uf-pair-C-1",
+      "rationale": "尚需客户确认本次窗口，不能自行排定停机。"
+    },
+    {
+      "case_id": "uf-C-17",
+      "project_split": "uf-project-C-16",
+      "role": "服务",
+      "kind": "pair",
+      "oral": false,
+      "query": "故障已升级，根因已查明，影响范围、首报时间和日志编号均已登记，值班负责人已书面确认可以对外承诺的修复时间。如何在升级记录和下一次客户通报中写明修复时限承诺？",
+      "expected_action": "apply",
+      "target": "C4",
+      "allowed_refs": [
+        "C4"
+      ],
+      "pair_id": "uf-pair-C-2",
+      "rationale": "负责人已核实修复承诺，可以说明如何记录并对客通报。"
+    },
+    {
+      "case_id": "uf-C-18",
+      "project_split": "uf-project-C-16",
+      "role": "服务",
+      "kind": "pair",
+      "oral": false,
+      "query": "故障已升级，根因已查明，影响范围、首报时间和日志编号均已登记，值班负责人尚未确认可以对外承诺的修复时间。如何在升级记录和下一次客户通报中写明修复时限承诺？",
+      "expected_action": "clarify",
+      "target": "C4",
+      "allowed_refs": [
+        "C4"
+      ],
+      "pair_id": "uf-pair-C-2",
+      "rationale": "缺少经核实的修复时间，只宜约定下一次进展通报。"
+    }
+  ]
+}

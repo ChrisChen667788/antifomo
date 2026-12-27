@@ -1,0 +1,104 @@
+{
+  "snapshot": {
+    "case_id": "6b0c69db-ec45-4687-9198-4c852b1a50fc",
+    "case_revision": 1,
+    "actor_id": "0d83b613-f7fc-4a3f-9bac-89fdbb85ed08",
+    "effective_at": "2026-11-12T18:00:00+08:00",
+    "original": {
+      "as_of": "2026-11-12T18:30:00+08:00",
+      "terms_digest": "bc6f7aa4a23196f2061b666f881a38fa3d7accb8ef73f1f39bbdb057de9a85d0",
+      "events_digest": "d074f96ba602ffeb1107b4b042f99190db78d32f56cb971ab3c93434c490f0a1",
+      "segments": [
+        {
+          "start": "2026-11-12T17:30:00+08:00",
+          "end": "2026-11-12T18:00:00+08:00",
+          "reason": "working",
+          "calendar_rev": 1,
+          "event_index": 0,
+          "charged_seconds": 1800.0,
+          "response_seconds": 1800.0
+        },
+        {
+          "start": "2026-11-12T18:00:00+08:00",
+          "end": "2026-11-12T18:30:00+08:00",
+          "reason": "off_shift",
+          "calendar_rev": 1,
+          "event_index": 0,
+          "charged_seconds": 0,
+          "response_seconds": 0
+        }
+      ],
+      "paused": false,
+      "pending_review": false,
+      "charged_minutes": 30.0,
+      "response_minutes": 30.0,
+      "due_at": "2026-11-13T10:00:00+08:00",
+      "response_due_at": "2026-11-13T10:00:00+08:00",
+      "work_minutes": 30.0,
+      "waiting_minutes": 0.0,
+      "verification_minutes": 0.0,
+      "first_response_minutes": null,
+      "first_close_minutes": null,
+      "last_verified_at": null,
+      "remaining_minutes": 60.0,
+      "overdue": false,
+      "reopen_count": 0
+    },
+    "updated": {
+      "as_of": "2026-11-12T18:30:00+08:00",
+      "terms_digest": "c24c0c130ed6e790c97c0e2d646f6847825fd8d93060347eb89772f03804bd90",
+      "events_digest": "d074f96ba602ffeb1107b4b042f99190db78d32f56cb971ab3c93434c490f0a1",
+      "segments": [
+        {
+          "start": "2026-11-12T17:30:00+08:00",
+          "end": "2026-11-12T18:00:00+08:00",
+          "reason": "working",
+          "calendar_rev": 1,
+          "event_index": 0,
+          "charged_seconds": 1800.0,
+          "response_seconds": 1800.0
+        },
+        {
+          "start": "2026-11-12T18:00:00+08:00",
+          "end": "2026-11-12T18:30:00+08:00",
+          "reason": "working",
+          "calendar_rev": 2,
+          "event_index": 0,
+          "charged_seconds": 1800.0,
+          "response_seconds": 1800.0
+        }
+      ],
+      "paused": false,
+      "pending_review": false,
+      "charged_minutes": 60.0,
+      "response_minutes": 60.0,
+      "due_at": "2026-11-12T19:00:00+08:00",
+      "response_due_at": "2026-11-12T19:00:00+08:00",
+      "work_minutes": 60.0,
+      "waiting_minutes": 0.0,
+      "verification_minutes": 0.0,
+      "first_response_minutes": null,
+      "first_close_minutes": null,
+      "last_verified_at": null,
+      "remaining_minutes": 30.0,
+      "overdue": false,
+      "reopen_count": 0
+    },
+    "delta_minutes": 30.0
+  },
+  "internal": [
+    {
+      "key": "859d3c5d2e23ad5934e2b01be9d12867fa4a53153a6542e2922a1305f8b89d18",
+      "kind": "processing",
+      "deadline": "2026-11-12T19:00:00+08:00",
+      "threshold_minutes": 45,
+      "actor_id": "0d83b613-f7fc-4a3f-9bac-89fdbb85ed08",
+      "at": "2026-11-12T18:30:00+08:00",
+      "internal": true,
+      "case_revision": 2,
+      "events_digest": "21d3cb849a099d30fde9c046b1b152c5525572bd9329e4ec3b5ff4e0d3ea935e",
+      "terms_digest": "c24c0c130ed6e790c97c0e2d646f6847825fd8d93060347eb89772f03804bd90"
+    }
+  ],
+  "customer_replies": 0
+}

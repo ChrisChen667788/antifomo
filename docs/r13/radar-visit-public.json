@@ -1,0 +1,145 @@
+{
+  "evaluated_at": "2026-12-11T08:27:27.116612+00:00",
+  "business_clock": "2026-12-11T15:45:18+08:00",
+  "scope": "fixed public notice URLs; bodies reloaded; synthetic load trial is separate",
+  "notices": [
+    {
+      "source": "ccgp-central",
+      "title": "广东省广前糖业发展有限公司垃圾收运、处理服务项目（2027年）公开招标公告",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261211_27862591.htm",
+      "body_sha256": "d7b1fcb3cbea6c9b4289f1d1b6543e5523fe99a3ec9de356c52586baff09e18a",
+      "filtered": null,
+      "stage": null,
+      "disposition": null
+    },
+    {
+      "source": "ccgp-central",
+      "title": "中国农业科学院蜜蜂研究所农业农村部蜂产品加工技术科研试验基地建设项目（进口仪器）(三次）公开招标公告",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261211_27862545.htm",
+      "body_sha256": "7532ea9f07ffeab4dfb006abb3dd77c1ad9eb44e8bc7ca03fe546d824eb0e2b1",
+      "filtered": null,
+      "stage": null,
+      "disposition": null
+    },
+    {
+      "source": "ccgp-central",
+      "title": "中国科学院脑科学与智能技术卓越创新中心动物房洗消设备公开招标公告",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261211_27862442.htm",
+      "body_sha256": "13636ca7c459603abdbaa907d3437b8ca27e5992e4f8092345c3c53df833d3e9",
+      "filtered": null,
+      "stage": null,
+      "disposition": null
+    },
+    {
+      "source": "ccgp-central",
+      "title": "中国科学院脑科学与智能技术卓越创新中心啮齿类动物智能饲养系统公开招标公告",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261211_27862429.htm",
+      "body_sha256": "7a8df579e87673dd1276437b3cb25fa04e05d7281c8dd1724048cc59b7ff04cf",
+      "filtered": null,
+      "stage": null,
+      "disposition": null
+    },
+    {
+      "source": "gov-policy",
+      "title": "中共中央办公厅 国务院办公厅关于深入推进基础教育高质量发展的意见_最新政策_中国政府网",
+      "url": "https://www.gov.cn/zhengce/202612/content_7087837.htm",
+      "body_sha256": "f10b2788e868273abf8816677383a4879e364cf7a664419ad98824f005b8f609",
+      "filtered": null,
+      "stage": "policy",
+      "disposition": "policy_watch"
+    },
+    {
+      "source": "gov-policy",
+      "title": "跨境赌博防治条例_公安_中国政府网",
+      "url": "https://www.gov.cn/zhengce/content/202611/content_7087643.htm",
+      "body_sha256": "0800191eb2469b4ca755e93ebccbbb92203ab981071a0af36a470c142320519e",
+      "filtered": null,
+      "stage": null,
+      "disposition": null
+    },
+    {
+      "source": "gov-policy",
+      "title": "中共中央印发《中国共产党地方委员会工作条例》_最新政策_中国政府网",
+      "url": "https://www.gov.cn/zhengce/202611/content_7086080.htm",
+      "body_sha256": "b7f5d7ca55781894939d0fd99692b51753b69dcbb7010700df7827b0a09d9f4a",
+      "filtered": null,
+      "stage": null,
+      "disposition": null
+    },
+    {
+      "source": "shenzhen-hsa",
+      "title": "2027年度宝安分局办公场所物业服务询价公告_深圳市医疗保障局",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13106457.html",
+      "body_sha256": "f53f197c911c89dfdeb8354f1bb3a3c2f9c66cdfc3506ff3870990702e292e64",
+      "filtered": null,
+      "stage": null,
+      "disposition": null
+    },
+    {
+      "source": "shenzhen-hsa",
+      "title": "防火墙设备采购项目询价公告_深圳市医疗保障局",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13095668.html",
+      "body_sha256": "05eb30115ddb74a8f02375f20fd20873ff78b9f24cb7af226f647ee3bc1e51f3",
+      "filtered": null,
+      "stage": null,
+      "disposition": null
+    },
+    {
+      "source": "shenzhen-hsa",
+      "title": "深圳市医疗保障局真实世界药品综合价值评价数智化平台开发项目（2026年）设计咨询服务询价公告_深圳市医疗保障局",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13092187.html",
+      "body_sha256": "4db66770b814bc3602b14ae9390a080d597792abbfc80aba927f3ba0e8c6d8dc",
+      "filtered": null,
+      "stage": "invitation",
+      "disposition": "archived"
+    },
+    {
+      "source": "shenzhen-hsa",
+      "title": "深圳市医疗保障局真实世界药品综合价值评价数智化平台开发项目（2026年）监理服务询价公告_深圳市医疗保障局",
+      "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13084548.html",
+      "body_sha256": "1a701ef75e746bd5c5e71e696ba06aefd469e1444c5e2c1e2098ba528cd0f42f",
+      "filtered": {
+        "reason": "excluded_title",
+        "word": "监理"
+      },
+      "stage": null,
+      "disposition": null
+    }
+  ],
+  "wide_keyword_controls": [
+    {
+      "title": "中国科学院脑科学与智能技术卓越创新中心动物房洗消设备公开招标公告",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261211_27862442.htm",
+      "disposition": "manual_review",
+      "stage": "invitation",
+      "term_locations": [
+        {
+          "term": "智能",
+          "fields": [
+            "purchaser"
+          ]
+        }
+      ],
+      "fit": "hardware_scope_review",
+      "purchaser": "中国科学院脑科学与智能技术卓越创新中心"
+    },
+    {
+      "title": "中国科学院脑科学与智能技术卓越创新中心啮齿类动物智能饲养系统公开招标公告",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261211_27862429.htm",
+      "disposition": "manual_review",
+      "stage": "invitation",
+      "term_locations": [
+        {
+          "term": "智能",
+          "fields": [
+            "purchaser",
+            "title",
+            "body"
+          ]
+        }
+      ],
+      "fit": "scope_unconfirmed",
+      "purchaser": "中国科学院脑科学与智能技术卓越创新中心"
+    }
+  ]
+}

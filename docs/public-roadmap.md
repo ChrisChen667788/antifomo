@@ -4,9 +4,18 @@
 
 [已交付的重要更新](../CHANGELOG.md) · [当前能力和证据口径](../docs/current-product-status.md) · [历史规划归档](../docs/public-roadmap.archive.md)
 
-## 当前重点 · 界面与任务连续性
+## 商业工作台的下一阶段
 
-下一轮继续以复杂业务页能否独立完成任务为准，暂不扩展新的业务功能。[本轮验收和复测入口](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/r32/README.md)
+[200 项候选版本与验证记录](next/README.md)从商业化团队的一笔业务出发。销售找回临期标包，售前能定位未核证据，经理可提前判断会签缺人，交付和服务能核对接班、责任与续约依据。
+
+- [2.x 兼容迭代](next/v2.md)已进入本地实现和隔离验证。使用版本计划号，未单独发布。
+- [3.x 招采和证据](next/v3.md)已在隔离库验证[来源映射](next/reference-preview.md)和[独立复核的回退及恢复](next/reference-switch.md)。现有 2.x 仍负责正式办理。
+- [4.x 本机推理与岗位经验](next/v4.md)和[5.x 组织协同与外部系统](next/v5.md)按跨版本契约变化规划。保留 LangGraph，本地能力独立运行，MemOS 可选。
+- [中英条款核对](next/local.md)可不用模型。试验结果和启用条件单列，不以模型输出替代业务审批。
+
+## 持续验收 · 界面与任务连续性
+
+每轮验证复杂业务页能否独立完成任务。[本轮验收和复测入口](../docs/r32/README.md)
 
 | 要验证的任务 | 下一步如何判断 |
 | --- | --- |
@@ -14,6 +23,6 @@
 | 用读屏软件完成跨页操作 | 在真实设备记录名称、状态、错误消息的朗读和回焦。区分系统焦点与实际发声 |
 | 新人独立接单与交付 | 相同素材、权限、目标及起始状态，记录完成率、用时中位数、错误操作和二次学习成本 |
 
-[外部产品对照与局限](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/r32/comparison.md)。脚本回放和官网预览无法替代付费环境同题试用。完成复验后再排定后续功能版本，保留本地优先和外接记忆可关闭的原则。
+[外部产品对照与局限](../docs/r32/comparison.md)。脚本回放和官网预览无法替代付费环境同题试用。真人和设备证据与隔离测试分别记录。
 
-**Next focus.** Validate touch, system text sizes, spoken feedback and the handoff between roles before scheduling further features. Past planning documents reflect their original dates.
+**Next focus.** Validate touch, system text sizes, spoken feedback and the handoff between roles alongside each candidate release. Past planning documents reflect their original dates.

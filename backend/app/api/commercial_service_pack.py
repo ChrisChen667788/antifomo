@@ -22,6 +22,7 @@ from app.services.commercial_service_pack import (
     render_word,
     sections,
 )
+from app.services.commercial_pdf_preview import PreviewUnavailable, render_pdf
 from app.services.commercial_signal_evidence import attachment_source, file_visible, url_in_scope
 
 router = APIRouter(
@@ -205,7 +206,7 @@ def export(
     oid: UUID,
     pack_id: UUID,
     revision: Annotated[int, Query(ge=1)],
-    format: Literal["markdown", "docx"],
+    format: Literal["markdown", "docx", "pdf"],
     db: DB,
     actor: Actor,
     document: DocumentKind = "full",
@@ -230,9 +231,18 @@ def export(
         blocks = deliverable_sections(document, snapshot, state.data, snapshot_digest)
         checksum = digest({"document": document, "revision": revision, "title": title, "sections": blocks})
         prefix = document
-    if format == "docx":
+    if format in ("pdf", "docx"):
         body = render_word(title, revision, checksum, blocks)
         mime, ext = "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx"
+        if format == "pdf":
+            try:
+                body = render_pdf(body)
+            except PreviewUnavailable as exc:
+                raise HTTPException(
+                    503, {"code": "commercial_pdf_unavailable", "reason": str(exc)},
+                    headers={"Retry-After": "3"} if str(exc) == "preview_busy" else None,
+                ) from exc
+            mime, ext = "application/pdf", "pdf"
     else:
         body = render_markdown(title, revision, checksum, blocks)
         mime, ext = "text/markdown; charset=utf-8", "md"
@@ -246,3 +256,36 @@ def export(
             "Cache-Control": "no-store",
         },
     )
+
+
+class PreviewJob(StrictModel):
+    request_id: UUID
+    revision: int = Field(ge=1)
+    document: DocumentKind = "full"
+
+
+@router.post("/{pack_id}/pdf-jobs", status_code=202)
+def enqueue_pdf(oid: UUID, pack_id: UUID, payload: PreviewJob, db: DB, actor: Actor, response: Response):
+    from app.services.commercial_pdf_queue import submit
+    response.headers["Cache-Control"] = "private, no-store"
+    return submit(db, actor, oid, pack_id, payload)
+
+
+@router.get("/{pack_id}/pdf-jobs/{tid}")
+def job_status(oid: UUID, pack_id: UUID, tid: UUID, db: DB, actor: Actor, response: Response):
+    from app.services.commercial_pdf_queue import inspect_ticket
+    response.headers["Cache-Control"] = "private, no-store"
+    return inspect_ticket(db, actor, oid, pack_id, tid)
+
+
+@router.post("/{pack_id}/pdf-jobs/{tid}/cancel")
+def cancel_pdf(oid: UUID, pack_id: UUID, tid: UUID, db: DB, actor: Actor, response: Response):
+    from app.services.commercial_pdf_queue import inspect_ticket
+    response.headers["Cache-Control"] = "private, no-store"
+    return inspect_ticket(db, actor, oid, pack_id, tid, "cancel")
+
+
+@router.get("/{pack_id}/pdf-jobs/{tid}/file")
+def get_pdf(oid: UUID, pack_id: UUID, tid: UUID, db: DB, actor: Actor):
+    from app.services.commercial_pdf_queue import inspect_ticket
+    return inspect_ticket(db, actor, oid, pack_id, tid, "file")

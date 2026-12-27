@@ -32,6 +32,11 @@ class ReconciliationGrant(BaseModel):
     inspected_remote_ids: tuple[str, ...] = Field(default=(), max_length=100)
     graph_evidence_ref: str = Field(default="", max_length=240)
     vector_evidence_ref: str = Field(default="", max_length=240)
+    graph_absent: bool = Field(False, strict=True)
+    vector_absent: bool = Field(False, strict=True)
+    control_evidence_ref: str = Field(default="",max_length=240)
+    control_id: str = Field(default="",max_length=128,pattern=r"^[A-Za-z0-9._:-]*$")
+    control_intact: bool = Field(False, strict=True)
     expires_at: datetime
 
     @model_validator(mode="after")
@@ -53,11 +58,16 @@ class MemoryRuntimeConfiguration(BaseModel):
 
     @model_validator(mode="after")
     def validate_unique_bindings(self):
-        keys, scopes = set(), set()
+        keys, scopes, targets = set(), set(), set()
         for setting in self.bindings:
             scope = (setting.provider, setting.space_id, setting.project_id, setting.owner_user_id)
             if setting.binding_key in keys or scope in scopes:
                 raise ValueError("Duplicate memory binding key or scope.")
+            if setting.provider == "memos" and setting.enabled:
+                target = (setting.base_url.rstrip("/").casefold(), setting.cube_id)
+                if target in targets:
+                    raise ValueError("A MemOS target cannot be shared across scopes.")
+                targets.add(target)
             keys.add(setting.binding_key)
             scopes.add(scope)
         return self
@@ -101,6 +111,20 @@ def load_memory_runtime(config_path: str | Path | None = None, *, source_guard: 
     except (OSError, ValueError, TypeError):
         raise MemoryConfigurationError("invalid_memory_server_configuration") from None
 
+    def proof_for(grant):
+        return MemOSAbsenceProof(grant.memory_id,grant.binding_key,grant.operation_key,grant.inspected_remote_ids,
+            grant.graph_evidence_ref,grant.vector_evidence_ref,grant.graph_absent,grant.vector_absent,
+            grant.control_evidence_ref,grant.control_id,grant.control_intact)
+
+    def inspection(receipt):
+        # Display a single exact grant, never combine partial proofs across operations.
+        for grant in configuration.reconciliation_grants:
+            if (grant.confirmed_absent and grant.memory_id==receipt.memory_id and grant.binding_key==receipt.binding_key
+                and grant.operation_key==receipt.operation_key and grant.expires_at.astimezone(UTC)>datetime.now(UTC)
+                and set(grant.inspected_remote_ids)==set(receipt.remote_ids or [])):
+                return proof_for(grant).checks()
+        return {"graph":False,"vector":False,"control":False}
+
     def reconciliation_guard(db, principal, scope, receipt, proof_ref, remote_ids, confirmed_absent):
         current = datetime.now(UTC)
         for grant in configuration.reconciliation_grants:
@@ -112,10 +136,7 @@ def load_memory_runtime(config_path: str | Path | None = None, *, source_guard: 
             ):
                 continue
             if confirmed_absent and receipt.provider == "memos":
-                proof = MemOSAbsenceProof(
-                    grant.memory_id, grant.binding_key, grant.operation_key, grant.inspected_remote_ids,
-                    grant.graph_evidence_ref, grant.vector_evidence_ref,
-                )
+                proof = proof_for(grant)
                 if proof.covers(receipt):
                     return proof
             else:
@@ -124,4 +145,4 @@ def load_memory_runtime(config_path: str | Path | None = None, *, source_guard: 
 
     return CommercialMemoryRuntime(source_guard=source_guard, source_subject_allowed=source_subject_allowed,
         bindings=configuration.bindings, opportunity_projects=tuple(configuration.opportunity_projects.items()),
-        reconciliation_guard=reconciliation_guard if configuration.reconciliation_grants else None)
+        inspection=inspection, reconciliation_guard=reconciliation_guard if configuration.reconciliation_grants else None)

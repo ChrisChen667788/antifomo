@@ -3,24 +3,28 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
+from app.services import commercial_method_copy as methods
+from app.schemas.commercial_skill_use import TaskFeedback
 from app.models.commercial_memory_entities import CommercialMemoryReceipt, CommercialMemoryRecord
 from app.schemas.commercial_memory import (MemoryApprovalRequest, MemoryCandidateCreate, MemoryFeedbackRequest,
     MemoryRecallRequest, MemoryReconcileRequest, MemoryRevokeRequest, MemoryScope)
 from app.services.commercial_identity import Principal, current_principal
 from app.services.commercial_memory import MemoryBoundaryError, receipt_status
+from app.services.commercial_connector_health import observe
 from app.services.commercial_memory_bridge import (CommercialMemoryRuntime, memory_record_out,
     submit_memory_review, visible_record, visible_records)
 
 router = APIRouter(prefix="/api/commercial/spaces/{space_id}/memories", tags=["commercial-memory"])
 
 
-def memory_context(request: Request, space_id: UUID, project_id: UUID | None = None,
+def memory_context(request: Request, response: Response, space_id: UUID, project_id: UUID | None = None,
                    db: Session = Depends(get_db), principal: Principal = Depends(current_principal)):
+    response.headers["Cache-Control"] = "private, no-store"
     runtime = getattr(request.app.state, "commercial_memory_runtime", None)
     if runtime is None:
         runtime = CommercialMemoryRuntime()
@@ -44,9 +48,36 @@ def receipt_out(receipt):
         return {"status": "not_published", "remote_id_count": 0, "retrieval_readiness": "not_verified"}
     return {"id": str(receipt.id), "memory_id": str(receipt.memory_id), "provider": receipt.provider,
             "binding_key": receipt.binding_key, "operation_key": receipt.operation_key,
-            "status": receipt_status(receipt), "cross_store_absence_verified": receipt.provider == "memos" and receipt.status == "deleted_verified", "remote_id_count": len(receipt.remote_ids),
+            "status": receipt_status(receipt), "cross_store_absence_verified": receipt.provider == "memos" and receipt.status == "deleted_control_verified", "remote_id_count": len(receipt.remote_ids),
             "last_error_code": ("memos_legacy_deletion_unverified" if receipt.provider == "memos" and receipt.status == "deleted" else receipt.last_error_code), "reconciliation_ref": receipt.reconciliation_ref,
             "retrieval_readiness": "not_verified", "created_at": receipt.created_at, "updated_at": receipt.updated_at}
+
+
+def method_access(ctx):
+    db, actor, scope, *_ = ctx
+    if scope.project_id:
+        raise HTTPException(403, "只允许在明确的团队范围内整理方法")
+    return db, actor, scope.space_id
+
+
+@router.get("/methods")
+def method_list(review: bool = False, ctx=Depends(memory_context)):
+    return methods.listing(*method_access(ctx), review)
+
+
+@router.post("/methods")
+def method_offer(payload: methods.Offer, ctx=Depends(memory_context)):
+    return methods.offer(*method_access(ctx), payload)
+
+
+@router.post("/methods/use")
+def method_apply(payload: methods.Use, ctx=Depends(memory_context)):
+    return methods.use(*method_access(ctx), payload)
+
+
+@router.post("/methods/{copy_id}/audit")
+def method_review(copy_id: UUID, payload: methods.Audit, ctx=Depends(memory_context)):
+    return methods.audit(*method_access(ctx), copy_id, payload)
 
 
 @router.get("")
@@ -69,13 +100,19 @@ def memory_configuration(ctx=Depends(memory_context)):
 def propose_memory(payload: MemoryCandidateCreate, ctx=Depends(memory_context)):
     db, principal, scope, service, _ = ctx
     record = invoke(service.propose, db=db, scope=scope, principal=principal, request=payload)
-    return memory_record_out(record)
+    return memory_record_out(visible_record(db, service, scope, principal, record.id))
 
 
 @router.post("/recall")
 def recall_memories(payload: MemoryRecallRequest, ctx=Depends(memory_context)):
     db, principal, scope, service, _ = ctx
-    return invoke(service.recall, db=db, scope=scope, principal=principal, **payload.model_dump())
+    with observe(db, scope, local=not payload.use_providers):
+        result = invoke(service.recall, db=db, scope=scope, principal=principal,
+                        **payload.model_dump(exclude={"task_ref"}))
+    if payload.task_ref:
+        from app.services.commercial_skill_use import trace_lookup
+        result.lookup_id = UUID(trace_lookup(db, principal, scope, payload.task_ref.strip(), result))
+    return result
 
 
 @router.get("/revoked-projections")
@@ -109,13 +146,14 @@ def approve_memory(memory_id: UUID, payload: MemoryApprovalRequest, ctx=Depends(
     db, principal, scope, service, _ = ctx
     record = invoke(service.approve, db=db, scope=scope, principal=principal, memory_id=memory_id,
         expected_digest=payload.expected_digest, expected_revision=payload.expected_revision, review_ref=str(payload.review_id))
-    return memory_record_out(record)
+    return memory_record_out(visible_record(db, service, scope, principal, record.id))
 
 
 @router.post("/{memory_id}/publish")
 def publish_memory(memory_id: UUID, ctx=Depends(memory_context)):
     db, principal, scope, service, _ = ctx
-    return receipt_out(invoke(service.publish, db=db, scope=scope, principal=principal, memory_id=memory_id))
+    with observe(db,scope):
+        return receipt_out(invoke(service.publish, db=db, scope=scope, principal=principal, memory_id=memory_id))
 
 
 @router.post("/{memory_id}/revoke")
@@ -126,8 +164,11 @@ def revoke_memory(memory_id: UUID, payload: MemoryRevokeRequest, ctx=Depends(mem
 
 
 @router.post("/{memory_id}/feedback", status_code=201)
-def memory_feedback(memory_id: UUID, payload: MemoryFeedbackRequest, ctx=Depends(memory_context)):
+def memory_feedback(memory_id: UUID, payload: TaskFeedback | MemoryFeedbackRequest, ctx=Depends(memory_context)):
     db, principal, scope, service, _ = ctx
+    if isinstance(payload, TaskFeedback):
+        from app.services.commercial_skill_use import feedback
+        return feedback(db, principal, scope, memory_id, payload)
     result = invoke(service.feedback, db=db, scope=scope, principal=principal, memory_id=memory_id, **payload.model_dump())
     return {"id": str(result.id), "memory_id": str(result.memory_id), "outcome": result.outcome, "task_ref": result.task_ref}
 

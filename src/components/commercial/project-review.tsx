@@ -1,4 +1,6 @@
 "use client";
+import { DealCouncil } from "./deal-council";
+import { BoundQuestion, PocStart, type Binding } from "./poc-start";
 import { AdviceRuns } from "./r8-advice-runs";
 import { useEffect, useState } from "react";
 import { intelligenceApi, IntelligenceSignal } from "@/lib/api/intelligence";
@@ -9,6 +11,8 @@ import { ProjectProps } from "./project-tools";
 import { ProjectForm, ProjectField } from "./project-form";
 import { useCommercialAction, useIdempotency } from "./use-commercial-action";
 import { canEdit, canReview, Field, fieldClass, Notice, Panel } from "./ui";
+import { VisitCardEvidence } from "./opportunity-first-visit";
+import { Disclosure } from "./r8-radar-ui";
 import { FirstVisitSheet } from "./first-visit-sheet";
 import { useCommercialRedesign } from "./workbench-edition";
 import { CoachingClause } from "./r7-radar";
@@ -34,7 +38,7 @@ const choices: Record<string, string> = {
   defer: "暂缓",
   decline: "不采纳",
 };
-interface ReviewData {
+interface ReviewData extends Binding {
   question: string;
   requested_roles: string[];
   independent_round?: boolean;
@@ -391,6 +395,7 @@ export function ProjectReview(props: ReviewProps) {
   if (redesign && mode === "coaching" && nav.route.bidId && nav.route.rowId) return <>
     <FirstVisitSheet key={[props.token,props.space.space_id,props.opportunity.id,nav.route.bidId,nav.route.rowId].join("/")}
       {...props} bidId={nav.route.bidId} rowId={nav.route.rowId}/>
+    <Disclosure title="六卡与行动依据"><VisitCardEvidence {...props}/></Disclosure>
     <details onToggle={event => setPractice(event.currentTarget.open)}>
       <summary>演练与历史复盘</summary>
       {practice && <DedicatedCoach {...props}/>}
@@ -399,7 +404,7 @@ export function ProjectReview(props: ReviewProps) {
   if(mode==="coaching")return <DedicatedCoach key={[props.token,props.space.space_id,props.opportunity.id,nav.route.bidId,nav.route.rowId].join("/")} {...props}/>;
   return (
     <><ProjectReviewView
-      key={[props.token, props.space.space_id, props.opportunity.id, props.persona].join("/")}
+      key={JSON.stringify([props.token, props.space.space_id, props.space.role, props.userId, props.opportunity.id, props.opportunity.revision, props.persona])}
       {...props}
     /><AdviceRuns {...props}/></>
   );
@@ -407,7 +412,7 @@ export function ProjectReview(props: ReviewProps) {
 
 function ProjectReviewView(props: ReviewProps) {
   const { token, space, opportunity: o, assignees } = props;
-  const {modern}=useWorkspaceNavigation();
+  const {modern,route}=useWorkspaceNavigation();
   const base = projectPath(o.id) + "/decision-reviews";
   const [rows, setRows] = useState<Review[]>([]),
     [id, setId] = useState(""),
@@ -426,6 +431,7 @@ function ProjectReviewView(props: ReviewProps) {
     }>[]
   >([]);
   const [versions, setVersions] = useState<{ id: string; revision: number }[]>([]);
+  const [versionAfter, setVersionAfter] = useState<string | null>(null);
   const { perform, busy, error, message, setMessage } = useCommercialAction(props),
     idem = useIdempotency();
   const row = rows.find((r) => r.id === id) ?? rows[0];
@@ -436,7 +442,7 @@ function ProjectReviewView(props: ReviewProps) {
       Promise.all([
         commercialRequest<{ items: Review[] }>(base, token),
         projectApi.meetings(token, o.id),
-        projectApi.playbooks(token, o.id),
+        projectApi.playbooks(token, o.id, {}),
         commercialRequest<{ items: typeof drafts }>(projectPath(o.id) + "/decision-drafts", token),
         intelligenceApi.signal(token, o.signal_id),
         libraryApi.list(token, "knowledge-entries", space.space_id, o.id, ""),
@@ -447,6 +453,7 @@ function ProjectReviewView(props: ReviewProps) {
         setRows(res.value[0].items);
         setMeetings(res.value[1].items);
         setVersions(res.value[2].items);
+        setVersionAfter(res.value[2].next_cursor ?? null);
         setDrafts(res.value[3].items);
         setSource(res.value[4]);
         setAnswers(res.value[5].items.filter((a) => a.usable));
@@ -456,6 +463,7 @@ function ProjectReviewView(props: ReviewProps) {
         setSource(null);
         setAnswers([]);
         setVersions([]);
+        setVersionAfter(null);
         setMeetings([]);
       }
     });
@@ -463,6 +471,17 @@ function ProjectReviewView(props: ReviewProps) {
       active = false;
     };
   }, [perform, base, token, o.id, o.signal_id, space.space_id, refresh]);
+  async function moreVersions() {
+    if (!versionAfter) return;
+    const res = await perform(() => projectApi.playbooks(token, o.id, {after: versionAfter}));
+    if (!res) {
+      setVersions([]);
+      setVersionAfter(null);
+      return;
+    }
+    setVersions(current => [...current, ...res.value.items.filter(item => !current.some(v => v.id === item.id))]);
+    setVersionAfter(res.value.next_cursor ?? null);
+  }
   function update(item: Review) {
     setRows((prev) => [item, ...prev.filter((x) => x.id !== item.id)]);
     setId(item.id);
@@ -487,8 +506,9 @@ function ProjectReviewView(props: ReviewProps) {
         </button>
         <Notice error={error} message={message} />
         {editable && (
-          <details>
+          <details open={route.verificationId ? true : undefined}>
             <summary>提出议题</summary>
+            <BoundQuestion key={route.verificationId} props={props} source={route.verificationId} open={fields=>write(base,fields)}/>
             <label className="my-2 block">
               <input
                 type="checkbox"
@@ -512,6 +532,7 @@ function ProjectReviewView(props: ReviewProps) {
                 </label>
               ))}
             </fieldset>
+            {versionAfter && <button type="button" className="cu-button cu-button-secondary" disabled={busy} onClick={()=>void moreVersions()}>查找更早的行动版本</button>}
             <ProjectForm
               busy={busy || !roles.length || (independent && roles.length < 2)}
               submit="发起会审"
@@ -533,15 +554,19 @@ function ProjectReviewView(props: ReviewProps) {
                   options: versions.map((v) => [v.id, "第 " + v.revision + " 版"]),
                 },
               ]}
-              send={async (fields) =>
-                write(base, {
+              send={async (fields) => {
+                if (fields.base_playbook_id && !versions.some(v => v.id === fields.base_playbook_id)) {
+                  setMessage("行动依据已失效，请刷新后重新选择。");
+                  return false;
+                }
+                return write(base, {
                   question: fields.question,
                   requested_roles: roles,
                   ...(independent ? { independent_round: true } : {}),
                   ...(fields.decision_owner_id ? { decision_owner_id: fields.decision_owner_id } : {}),
                   ...(fields.base_playbook_id ? { base_playbook_id: fields.base_playbook_id } : {}),
-                })
-              }
+                });
+              }}
             />
           </details>
         )}
@@ -562,6 +587,10 @@ function ProjectReviewView(props: ReviewProps) {
               {row.data.requested_roles.map((k) => roleLabels[k] ?? k).join("、")} · 决策人{" "}
               {assignees.find((m) => m.user_id === row.data.decision_owner_id)?.name ?? "已指定"}
             </p>
+            {row.data.council && <DealCouncil plan={row.data.council}/>}
+            {row.data.basis && <><p>{row.data.review_preview}</p><strong>{row.data.prohibition}</strong>
+              <p>已收 {row.data.opinion_count} / 4 份 · 内部裁决不等同实测或签发</p>
+              {editable && row.data.decision?.choice==="adopt" && <PocStart props={props} review={row}/>}</>}
             {row.data.waiting_for_opinions && <p>正在收集独立意见。各岗提交后可查看完整讨论。</p>}
             {!!row.data.withheld_opinions && <p>部分岗位意见引用了超出你当前可读范围的资料。</p>}
             {row.data.opinions.length > 0 && (

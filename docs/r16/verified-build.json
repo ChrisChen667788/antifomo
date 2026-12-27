@@ -1,0 +1,65 @@
+{
+  "version": "2.163.2",
+  "scope": "isolated_engineering",
+  "independent_operator": false,
+  "release_approved": false,
+  "archive": "Anti-FOMO-commercial-native-2.163.2.zip",
+  "archive_sha256": "babb09464b18cf70ce030b0d05e9b97843b21b43fa1a2aa48687c1195ef15862",
+  "build_digest": "25fbdac0998497b4bfb896069ec11de9f6a535cbd5b89303afebc935986a40ce",
+  "schema_revision": "20261213_0052",
+  "workspace_and_extracted_file_hashes_verified": 1707,
+  "recovery_steps": {
+    "empty": 7,
+    "restored": 7,
+    "rollback": 7
+  },
+  "frontend_build_from_isolated_install": true,
+  "replay_sha256": {
+    "2.163-report.json": "8c9abf6c813854328411f17423af6e0b5bcc52a1e2148ac6e58a8839ecce1414",
+    "2.163-observations.json": "94ade5932020e3165b237c32d324361e8dfe0b1aabff834bb653301f8942d4c9"
+  },
+  "authority_same_questions": {
+    "D": {
+      "risk_without_recommendations": 16,
+      "ordinary_with_any_recommendations": 13
+    },
+    "E": {
+      "risk_without_recommendations": 16,
+      "ordinary_with_any_recommendations": 11
+    },
+    "F": {
+      "risk_without_recommendations": 16,
+      "ordinary_with_any_recommendations": 5
+    }
+  },
+  "headless_browser_checks": 13,
+  "ledger_widths": [
+    390,
+    1440
+  ],
+  "actual_team_roi": null,
+  "regression": {
+    "summary_sha256": "8994e198d51d4035dfba409d5372198b20eb403d8f2097e65bea11d5508152f4",
+    "policy": "WeChat-related tests deferred by user; no desktop or mouse automation",
+    "status": "passed",
+    "stable_tree": true,
+    "source": {
+      "files": 1577,
+      "sha256": "55d7cdbb75bc1c5ec6fc960687e1b72a80060b9153f441d4ea559382d2d5c27e"
+    },
+    "frontend": {
+      "numTotalTests": 370,
+      "numPassedTests": 370,
+      "numFailedTests": 0,
+      "numPendingTests": 0
+    },
+    "backend": {
+      "name": "pytest",
+      "time": "351.822",
+      "tests": "1365",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0"
+    }
+  }
+}

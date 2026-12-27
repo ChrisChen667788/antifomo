@@ -129,6 +129,24 @@ describe("CompetitiveIntelligenceWorkspace", () => {
     expect(screen.getByRole("button", { name: "初始化台账" })).toBeInTheDocument();
   });
 
+  it("filters claims without writing and keeps independent audit sections open", async () => {
+    apiMock.getCompetitiveLandscapePreview.mockResolvedValue(previewFixture);
+    apiMock.getCompetitiveLandscape.mockResolvedValue(previewFixture);
+    render(<CompetitiveIntelligenceWorkspace />);
+    expect(await screen.findByText("WorkBuddy")).toBeVisible();
+    fireEvent.change(screen.getByLabelText("搜索竞品、厂商或能力"), { target: { value: "WORKBUDDY" } });
+    expect(screen.getByText("WorkBuddy")).toBeVisible();
+    fireEvent.change(screen.getByLabelText("筛选证据状态"), { target: { value: "blocked" } });
+    expect(screen.getByText("暂无符合条件的竞品。")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "清除筛选" }));
+    expect(screen.getByText("WorkBuddy")).toBeVisible();
+    fireEvent.click(screen.getByText("路线评审"));
+    fireEvent.click(screen.getByText("视觉验收"));
+    expect(screen.getByText("路线评审").closest("details")).toHaveAttribute("open");
+    expect(screen.getByText("视觉验收").closest("details")).toHaveAttribute("open");
+    expect(apiMock.seedCompetitiveLandscape).not.toHaveBeenCalled();
+  });
+
   it("initializes the persisted ledger only after explicit confirmation", async () => {
     apiMock.getCompetitiveLandscapePreview.mockResolvedValue(previewFixture);
     apiMock.getCompetitiveLandscape.mockResolvedValue(previewFixture);

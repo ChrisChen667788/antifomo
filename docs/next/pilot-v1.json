@@ -1,0 +1,584 @@
+{
+  "synthetic": true,
+  "suite": "pilot-v1",
+  "count": 16,
+  "model_requested": true,
+  "model_usable": 2,
+  "median_generation_ms": 19717.0,
+  "rules": {
+    "tp": 15,
+    "fp": 4,
+    "fn": 11,
+    "precision": 0.789,
+    "recall": 0.577
+  },
+  "combined": {
+    "tp": 15,
+    "fp": 4,
+    "fn": 11,
+    "precision": 0.789,
+    "recall": 0.577
+  },
+  "samples": [
+    {
+      "id": "zh-pay",
+      "elapsed_ms": 45379,
+      "mode": "rules",
+      "reason": "timeout",
+      "rules": {
+        "correct": [],
+        "extra": [],
+        "missed": [
+          [
+            1,
+            "payment"
+          ],
+          [
+            2,
+            "payment"
+          ]
+        ]
+      },
+      "combined": {
+        "correct": [],
+        "extra": [],
+        "missed": [
+          [
+            1,
+            "payment"
+          ],
+          [
+            2,
+            "payment"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "en-pay",
+      "elapsed_ms": 45368,
+      "mode": "rules",
+      "reason": "timeout",
+      "rules": {
+        "correct": [
+          [
+            2,
+            "payment"
+          ]
+        ],
+        "extra": [],
+        "missed": [
+          [
+            1,
+            "payment"
+          ]
+        ]
+      },
+      "combined": {
+        "correct": [
+          [
+            2,
+            "payment"
+          ]
+        ],
+        "extra": [],
+        "missed": [
+          [
+            1,
+            "payment"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "zh-schedule",
+      "elapsed_ms": 48907,
+      "mode": "rules",
+      "reason": "timeout",
+      "rules": {
+        "correct": [
+          [
+            2,
+            "liability"
+          ]
+        ],
+        "extra": [],
+        "missed": [
+          [
+            1,
+            "schedule"
+          ]
+        ]
+      },
+      "combined": {
+        "correct": [
+          [
+            2,
+            "liability"
+          ]
+        ],
+        "extra": [],
+        "missed": [
+          [
+            1,
+            "schedule"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "en-schedule",
+      "elapsed_ms": 45566,
+      "mode": "rules",
+      "reason": "timeout",
+      "rules": {
+        "correct": [
+          [
+            2,
+            "liability"
+          ]
+        ],
+        "extra": [],
+        "missed": [
+          [
+            1,
+            "schedule"
+          ]
+        ]
+      },
+      "combined": {
+        "correct": [
+          [
+            2,
+            "liability"
+          ]
+        ],
+        "extra": [],
+        "missed": [
+          [
+            1,
+            "schedule"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "zh-ownership",
+      "elapsed_ms": 45511,
+      "mode": "rules",
+      "reason": "timeout",
+      "rules": {
+        "correct": [
+          [
+            2,
+            "scope"
+          ]
+        ],
+        "extra": [],
+        "missed": [
+          [
+            1,
+            "scope"
+          ]
+        ]
+      },
+      "combined": {
+        "correct": [
+          [
+            2,
+            "scope"
+          ]
+        ],
+        "extra": [],
+        "missed": [
+          [
+            1,
+            "scope"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "en-ownership",
+      "elapsed_ms": 45073,
+      "mode": "rules",
+      "reason": "timeout",
+      "rules": {
+        "correct": [
+          [
+            1,
+            "scope"
+          ]
+        ],
+        "extra": [],
+        "missed": [
+          [
+            2,
+            "scope"
+          ]
+        ]
+      },
+      "combined": {
+        "correct": [
+          [
+            1,
+            "scope"
+          ]
+        ],
+        "extra": [],
+        "missed": [
+          [
+            2,
+            "scope"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "zh-service",
+      "elapsed_ms": 37844,
+      "mode": "local",
+      "reason": "",
+      "model": "qwen3.5:0.8b",
+      "generation_ms": 37820,
+      "rules": {
+        "correct": [
+          [
+            1,
+            "service"
+          ]
+        ],
+        "extra": [],
+        "missed": [
+          [
+            2,
+            "service"
+          ]
+        ]
+      },
+      "combined": {
+        "correct": [
+          [
+            1,
+            "service"
+          ]
+        ],
+        "extra": [],
+        "missed": [
+          [
+            2,
+            "service"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "en-service",
+      "elapsed_ms": 10048,
+      "mode": "rules",
+      "reason": "invalid",
+      "rules": {
+        "correct": [
+          [
+            1,
+            "service"
+          ]
+        ],
+        "extra": [],
+        "missed": [
+          [
+            2,
+            "service"
+          ]
+        ]
+      },
+      "combined": {
+        "correct": [
+          [
+            1,
+            "service"
+          ]
+        ],
+        "extra": [],
+        "missed": [
+          [
+            2,
+            "service"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "zh-accept",
+      "elapsed_ms": 45033,
+      "mode": "rules",
+      "reason": "timeout",
+      "rules": {
+        "correct": [
+          [
+            1,
+            "acceptance"
+          ],
+          [
+            2,
+            "acceptance"
+          ],
+          [
+            2,
+            "payment"
+          ]
+        ],
+        "extra": [],
+        "missed": []
+      },
+      "combined": {
+        "correct": [
+          [
+            1,
+            "acceptance"
+          ],
+          [
+            2,
+            "acceptance"
+          ],
+          [
+            2,
+            "payment"
+          ]
+        ],
+        "extra": [],
+        "missed": []
+      }
+    },
+    {
+      "id": "en-accept",
+      "elapsed_ms": 26566,
+      "mode": "rules",
+      "reason": "invalid",
+      "rules": {
+        "correct": [
+          [
+            1,
+            "acceptance"
+          ],
+          [
+            2,
+            "acceptance"
+          ],
+          [
+            2,
+            "payment"
+          ]
+        ],
+        "extra": [],
+        "missed": []
+      },
+      "combined": {
+        "correct": [
+          [
+            1,
+            "acceptance"
+          ],
+          [
+            2,
+            "acceptance"
+          ],
+          [
+            2,
+            "payment"
+          ]
+        ],
+        "extra": [],
+        "missed": []
+      }
+    },
+    {
+      "id": "zh-cap",
+      "elapsed_ms": 2190,
+      "mode": "rules",
+      "reason": "invalid",
+      "rules": {
+        "correct": [
+          [
+            1,
+            "liability"
+          ]
+        ],
+        "extra": [],
+        "missed": [
+          [
+            2,
+            "liability"
+          ]
+        ]
+      },
+      "combined": {
+        "correct": [
+          [
+            1,
+            "liability"
+          ]
+        ],
+        "extra": [],
+        "missed": [
+          [
+            2,
+            "liability"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "en-cap",
+      "elapsed_ms": 2609,
+      "mode": "rules",
+      "reason": "invalid",
+      "rules": {
+        "correct": [
+          [
+            1,
+            "liability"
+          ]
+        ],
+        "extra": [],
+        "missed": [
+          [
+            2,
+            "liability"
+          ]
+        ]
+      },
+      "combined": {
+        "correct": [
+          [
+            1,
+            "liability"
+          ]
+        ],
+        "extra": [],
+        "missed": [
+          [
+            2,
+            "liability"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "zh-noise",
+      "elapsed_ms": 4889,
+      "mode": "rules",
+      "reason": "invalid",
+      "rules": {
+        "correct": [],
+        "extra": [],
+        "missed": []
+      },
+      "combined": {
+        "correct": [],
+        "extra": [],
+        "missed": []
+      }
+    },
+    {
+      "id": "en-noise",
+      "elapsed_ms": 2619,
+      "mode": "rules",
+      "reason": "invalid",
+      "rules": {
+        "correct": [],
+        "extra": [],
+        "missed": []
+      },
+      "combined": {
+        "correct": [],
+        "extra": [],
+        "missed": []
+      }
+    },
+    {
+      "id": "zh-similar",
+      "elapsed_ms": 1631,
+      "mode": "local",
+      "reason": "",
+      "model": "qwen3.5:0.8b",
+      "generation_ms": 1614,
+      "rules": {
+        "correct": [],
+        "extra": [
+          [
+            1,
+            "schedule"
+          ],
+          [
+            2,
+            "payment"
+          ]
+        ],
+        "missed": []
+      },
+      "combined": {
+        "correct": [],
+        "extra": [
+          [
+            1,
+            "schedule"
+          ],
+          [
+            2,
+            "payment"
+          ]
+        ],
+        "missed": []
+      }
+    },
+    {
+      "id": "en-similar",
+      "elapsed_ms": 2957,
+      "mode": "rules",
+      "reason": "invalid",
+      "rules": {
+        "correct": [],
+        "extra": [
+          [
+            1,
+            "service"
+          ],
+          [
+            2,
+            "payment"
+          ]
+        ],
+        "missed": []
+      },
+      "combined": {
+        "correct": [],
+        "extra": [
+          [
+            1,
+            "service"
+          ],
+          [
+            2,
+            "payment"
+          ]
+        ],
+        "missed": []
+      }
+    }
+  ],
+  "screen": {
+    "decision": "keep_rules",
+    "reasons": [
+      "incomplete_model_coverage",
+      "no_incremental_recall",
+      "latency_above_15s",
+      "zh_no_gain",
+      "en_no_gain"
+    ],
+    "fallbacks": {
+      "timeout": 7,
+      "invalid": 7
+    }
+  }
+}

@@ -16,7 +16,7 @@ const gaps: Record<string,string> = {current_lot_requires_review:"当前可读�
 const keys = Object.keys(dimensions) as Dimension[];
 const blank = {industries:"",regions:"",capabilities:"",qualifications:""};
 
-export function RadarOperations(props: IntelligenceProps & {openSource:(id:string)=>void;mode?:"settings"|"operations"|"changes";initialRevision?:string}) {
+export function RadarOperations(props: IntelligenceProps & {openSource:(id:string)=>void;mode?:"settings"|"operations"|"changes";openInbox?:()=>void;initialRevision?:string}) {
   const {token, space, openSource} = props;
   const {perform,busy,error,message,setMessage} = useCommercialAction(props);
   const [data,setData] = useState<RadarDashboard|null>(null);

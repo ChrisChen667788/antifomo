@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useState, useRef } from "react";
+import { PackPdfQueue, exportDocuments, type ExportDocument } from "./pack-pdf-queue";
 import {
   CommercialApiError,
   commercialRequest,
@@ -369,25 +370,18 @@ export function PocWorkspace({
     </Panel>
   );
 }
-const exportDocuments = {
-  full: "完整移交包",
-  solution: "方案说明",
-  poc: "POC 验证报告",
-  acceptance: "验收报告",
-  operations: "运维移交手册",
-};
-type ExportDocument = keyof typeof exportDocuments;
-
-export function ServicePacks({
-  context,
-  onSave,
-  onSourceRevoked,
-  ...props
-}: ProjectProps & {
+type ServicePackProps=ProjectProps & {
   context: DeliveryContext;
   onSave: (p: Pack) => void;
   onSourceRevoked: (id: string) => void;
-}) {
+};
+
+export function ServicePacks(props:ServicePackProps) {
+  const {token,space,userId,opportunity}=props;
+  return <ScopedPacks key={JSON.stringify([token,space.space_id,space.role,userId,opportunity.id])} {...props}/>;
+}
+
+function ScopedPacks({ context,onSave,onSourceRevoked,...props }:ServicePackProps) {
   const { space, token, opportunity: o, assignees } = props,
     base = projectPath(o.id) + "/service-packs";
   const [purpose, setPurpose] = useState("internal"),
@@ -401,6 +395,16 @@ export function ServicePacks({
   const [documents, setDocuments] = useState<Record<string, ExportDocument>>(
     {},
   );
+  const [failedPreview, setFailedPreview] = useState({ scope: "", busy: false });
+  const revoked=useRef(new Set<string>());
+  const [removed, setRemoved]=useState<string[]>([]);
+  function withdraw(id:string){
+    if(revoked.current.has(id))return;
+    revoked.current.add(id);
+    setRemoved(ids=>[...ids,id]);
+    setError("移交包的来源权限已变化，已撤下该包的取件入口。");
+    onSourceRevoked(id);
+  }
   const [revisions, setRevisions] = useState<Record<string, number>>({});
   const frozen = context.projects.flatMap((d) =>
     Object.entries(d.data.freezes ?? {})
@@ -455,9 +459,10 @@ export function ServicePacks({
     }
     return !!res;
   }
-  async function download(p: Pack, format: string) {
-    const revision = revisions[p.id] || p.revision;
-    const documentKind = documents[p.id] ?? "full";
+  async function download(p: Pack, format: string,
+    revision = revisions[p.id] || p.revision,
+    documentKind:ExportDocument = documents[p.id] ?? "full") {
+    if(revoked.current.has(p.id))return;
     const params = new URLSearchParams({
       revision: String(revision),
       format,
@@ -474,17 +479,25 @@ export function ServicePacks({
           digest: response.headers.get("X-Content-Digest"),
         };
       } catch (error) {
+        if (error instanceof CommercialApiError && error.code === "commercial_pdf_unavailable") {
+          const detail = error.detail;
+          setFailedPreview({
+            scope: JSON.stringify([p.id, revision, documentKind]),
+            busy: typeof detail === "object" && detail !== null && "reason" in detail && detail.reason === "preview_busy",
+          });
+        }
         if (
           error instanceof CommercialApiError &&
           error.status === 403 &&
           error.code === "commercial_service_pack_source_revoked"
         ) {
-          onSourceRevoked(p.id);
+          withdraw(p.id);
         }
         throw error;
       }
     });
-    if (!res) return;
+    if (!res || revoked.current.has(p.id)) return;
+    if (format === "pdf") setFailedPreview({ scope: "", busy: false });
     const href = URL.createObjectURL(res.value.bytes);
     const a = document.createElement("a");
     a.href = href;
@@ -495,7 +508,7 @@ export function ServicePacks({
       "-r" +
       revision +
       "." +
-      (format === "markdown" ? "md" : "docx");
+      (format === "markdown" ? "md" : format);
     a.click();
     setTimeout(() => URL.revokeObjectURL(href), 1000);
     setMessage(
@@ -669,7 +682,7 @@ export function ServicePacks({
           />
         </details>
       )}
-      {context.packs.map((p) => (
+      {context.packs.filter(p=>!removed.includes(p.id)).map((p) => (
         <article
           key={p.id + ":" + p.revision}
           className="mt-4 border-t border-slate-200 pt-3"
@@ -759,16 +772,32 @@ export function ServicePacks({
               ))}
             </select>
           </Field>
-          {["markdown", "docx"].map((f) => (
+          {failedPreview.scope === JSON.stringify([p.id, revisions[p.id] || p.revision, documents[p.id] ?? "full"]) && (
+            <p role="status">
+              {failedPreview.busy ? "PDF 生成繁忙，请稍后重试。" : "PDF 暂时无法生成或通过中文校验。"}
+              可下载同版本 Word，或重新生成 PDF。
+            </p>
+          )}
+          {["markdown", "docx", "pdf"].map((f) => (
             <button
               key={f}
               disabled={busy}
               className={secondaryClass}
               onClick={() => void download(p, f)}
             >
-              导出 {f === "markdown" ? "Markdown" : "Word"}
+              {f === "pdf" ? "生成 PDF" : f === "markdown" ? "导出 Markdown" : "导出 Word"}
             </button>
           ))}
+          <PackPdfQueue
+            endpoint={base + "/" + encodeURIComponent(p.id) + "/pdf-jobs"}
+            token={token} packId={p.id} busy={busy}
+            revision={revisions[p.id] || p.revision}
+            kind={documents[p.id] ?? "full"}
+            word={(revision,kind)=>void download(p,"docx",revision,kind)}
+            revoke={()=>withdraw(p.id)}
+            expired={props.onExpired}
+            forbidden={props.onForbidden}
+          />
         </article>
       ))}
     </Panel>

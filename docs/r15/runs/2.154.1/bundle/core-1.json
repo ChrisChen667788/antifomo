@@ -1,0 +1,33 @@
+{
+  "deployment_id": "isolated-sqlite-asgi",
+  "space_id": "985d61cf-fb87-45d3-a2e2-aaaef753efc2",
+  "pilot_id": "37885831-feae-4c24-aff7-73633ce71347",
+  "environment": "rehearsal",
+  "reviewed_by": "synthetic",
+  "registered_at": "2026-12-13T12:30:14.962638+00:00",
+  "measured_at": "2026-12-13T12:30:16.036595+00:00",
+  "requested_concurrency": 4,
+  "requests_per_endpoint": 20,
+  "budget_p95_ms": 500,
+  "requests": 40,
+  "concurrency": 4,
+  "p95_ms": 127.544,
+  "unexpected_failures": 0,
+  "status": "passed",
+  "endpoints": {
+    "service-cases": {
+      "requests": 20,
+      "concurrency": 4,
+      "p95_ms": 105.504,
+      "unexpected_failures": 0,
+      "passed": true
+    },
+    "quality": {
+      "requests": 20,
+      "concurrency": 4,
+      "p95_ms": 127.544,
+      "unexpected_failures": 0,
+      "passed": true
+    }
+  }
+}

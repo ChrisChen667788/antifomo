@@ -1,0 +1,79 @@
+{
+  "environment": "temporary SQLite, FastAPI TestClient, sequential GETs, one run alongside other work",
+  "seed": {
+    "live": 80,
+    "private_account_source": 10,
+    "expired": 10
+  },
+  "requester": {
+    "unique": 100,
+    "missing": 0,
+    "duplicates": 0,
+    "unexpected": 0,
+    "pages": [
+      {
+        "page": 1,
+        "rows": 20,
+        "ms": 116.8,
+        "selects": 411
+      },
+      {
+        "page": 2,
+        "rows": 20,
+        "ms": 169.5,
+        "selects": 671
+      },
+      {
+        "page": 3,
+        "rows": 20,
+        "ms": 195.5,
+        "selects": 931
+      },
+      {
+        "page": 4,
+        "rows": 20,
+        "ms": 290.3,
+        "selects": 1178
+      },
+      {
+        "page": 5,
+        "rows": 20,
+        "ms": 305.5,
+        "selects": 1308
+      }
+    ]
+  },
+  "sa": {
+    "unique": 80,
+    "missing": 0,
+    "duplicates": 0,
+    "unexpected": 0,
+    "pages": [
+      {
+        "page": 1,
+        "rows": 20,
+        "ms": 91.9,
+        "selects": 424
+      },
+      {
+        "page": 2,
+        "rows": 20,
+        "ms": 138.3,
+        "selects": 744
+      },
+      {
+        "page": 3,
+        "rows": 20,
+        "ms": 224.1,
+        "selects": 1064
+      },
+      {
+        "page": 4,
+        "rows": 20,
+        "ms": 313.1,
+        "selects": 1368
+      }
+    ]
+  },
+  "other_space_http": 403
+}

@@ -2,7 +2,7 @@
 
 import base64
 
-pytest_plugins = ["test_r5_commercial_journey"]
+from test_r5_commercial_journey import team as team  # noqa: F401
 
 
 def create_material(team, kind, text):

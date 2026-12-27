@@ -1,0 +1,129 @@
+{
+  "started": "2026-12-13T04:08:14.728Z",
+  "environment": "headless Chrome, isolated SQLite, authenticated loopback only",
+  "roles": {
+    "sa": {
+      "viewport": 1440,
+      "width": 1440,
+      "selected_scope": "团队已审阅经验",
+      "provider_disabled": true,
+      "project_lookup": true
+    },
+    "sales": {
+      "viewport": 1440,
+      "width": 1440,
+      "selected_scope": "团队已审阅经验",
+      "provider_disabled": true,
+      "project_lookup": true
+    },
+    "owner": {
+      "direct_to_review_queue": true,
+      "experience_review_status": 200
+    },
+    "delivery": {
+      "viewport": 1440,
+      "width": 1440,
+      "selected_scope": "团队已审阅经验",
+      "provider_disabled": true,
+      "project_lookup": true
+    },
+    "service": {
+      "viewport": 390,
+      "width": 390,
+      "selected_scope": "团队已审阅经验",
+      "provider_disabled": true,
+      "project_lookup": true,
+      "result_width": 390
+    }
+  },
+  "operations": [
+    {
+      "label": "保存为经验候选",
+      "status": 201,
+      "inProject": true
+    },
+    {
+      "label": "发起经验审阅",
+      "status": 201,
+      "inProject": true
+    },
+    {
+      "label": "检索当前有权使用的经验",
+      "status": 200,
+      "inProject": true
+    },
+    {
+      "label": "接受",
+      "status": 200,
+      "inProject": false
+    },
+    {
+      "label": "依据有效审阅批准本地经验",
+      "status": 200,
+      "inProject": true
+    },
+    {
+      "label": "检索当前有权使用的经验",
+      "status": 200,
+      "inProject": true
+    },
+    {
+      "label": "检索当前有权使用的经验",
+      "status": 200,
+      "inProject": true
+    },
+    {
+      "label": "撤销本地使用资格",
+      "status": 200,
+      "inProject": true
+    },
+    {
+      "label": "检索当前有权使用的经验",
+      "status": 200,
+      "inProject": true
+    }
+  ],
+  "failures": [],
+  "web": "production",
+  "sources": {
+    "added": 105,
+    "pageSize": 100,
+    "inRecent": false,
+    "selectedFrom": [
+      "合成仓储样本核验公告"
+    ]
+  },
+  "browser": "Chrome/158.0.8127.108",
+  "incomplete_blocked": true,
+  "scope_in_new_project_card": "project",
+  "pending_hits": 0,
+  "candidate_detail_source_links": 1,
+  "review": {
+    "contains_steps": true,
+    "empty_sections": 0,
+    "linked_source_count": 1,
+    "can_accept": true,
+    "exact_source": true
+  },
+  "distinct_reviewer": true,
+  "publish_disabled": true,
+  "handoff": {
+    "body_correct": true,
+    "source_links": 1,
+    "actions": 1,
+    "ref_count": 1,
+    "mode": "local_lexical",
+    "detail_link_after_switch_and_select": true
+  },
+  "open_before_revalidation": true,
+  "after_revoke": {
+    "check_delay_ms": 1600,
+    "brought_to_front": true,
+    "previously_loaded_visible": false,
+    "detail_link_present": false,
+    "tab_switch_revalidated": true,
+    "repeat_search_empty": true,
+    "manual_refresh_cleared": true
+  },
+  "finished": "2026-12-13T04:09:10.302Z"
+}

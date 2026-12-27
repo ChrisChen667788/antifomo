@@ -1,0 +1,57 @@
+{
+  "year": 2026,
+  "windows": [
+    "01-01",
+    "03-08",
+    "03-29",
+    "04-05",
+    "10-04",
+    "10-25",
+    "11-01",
+    "12-31"
+  ],
+  "hours": 392,
+  "comparisons": 4312,
+  "coverage": {
+    "Europe/London": [
+      "UTC+00:00",
+      "UTC+01:00"
+    ],
+    "Asia/Singapore": [
+      "UTC+08:00"
+    ],
+    "Asia/Tokyo": [
+      "UTC+09:00"
+    ],
+    "Asia/Kolkata": [
+      "UTC+05:30"
+    ],
+    "Asia/Dubai": [
+      "UTC+04:00"
+    ],
+    "Europe/Paris": [
+      "UTC+01:00",
+      "UTC+02:00"
+    ],
+    "Europe/Berlin": [
+      "UTC+01:00",
+      "UTC+02:00"
+    ],
+    "America/New_York": [
+      "UTC-04:00",
+      "UTC-05:00"
+    ],
+    "America/Los_Angeles": [
+      "UTC-07:00",
+      "UTC-08:00"
+    ],
+    "Australia/Sydney": [
+      "UTC+10:00",
+      "UTC+11:00"
+    ],
+    "UTC": [
+      "UTC+00:00"
+    ]
+  },
+  "sha256": "4499965e6e24de280f38339546d74d292c124c78d16e216476ec048fe3c769ad"
+}

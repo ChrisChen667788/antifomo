@@ -54,6 +54,15 @@ export function SavedList({ items, dataSourceState }: SavedListProps) {
     return filtered;
   }, [items, tagFilter, sortMode]);
 
+  if (dataSourceState === "unavailable") {
+    return (
+      <section className="af-glass flex flex-wrap items-center gap-4 p-4">
+        <DataSourceStateBadge state={dataSourceState} className="min-w-0 flex-[1_1_16rem]" />
+        <a className="af-btn af-btn-secondary" href="/saved">{t("common.retry", "重试")}</a>
+      </section>
+    );
+  }
+
   return (
     <div className="space-y-4">
       <div className="af-glass flex flex-wrap items-center gap-3 rounded-3xl p-4">
@@ -63,6 +72,7 @@ export function SavedList({ items, dataSourceState }: SavedListProps) {
             <button
               key={option}
               type="button"
+              aria-pressed={tagFilter === option}
               onClick={() => setTagFilter(option)}
               className={`af-btn px-3 py-1.5 ${
                 tagFilter === option
@@ -75,9 +85,10 @@ export function SavedList({ items, dataSourceState }: SavedListProps) {
           ))}
         </div>
 
-        <div className="ml-auto flex items-center gap-2">
-          <span className="text-sm text-slate-500">{t("saved.sort", "排序")}：</span>
+        <div className="ml-auto flex min-w-0 max-w-full items-center gap-2">
+          <span className="shrink-0 whitespace-nowrap text-sm text-slate-500">{t("saved.sort", "排序")}：</span>
           <select
+            aria-label={t("saved.sort", "排序")}
             value={sortMode}
             onChange={(event) => setSortMode(event.target.value as SortMode)}
             className="af-input w-28 py-1.5 text-sm"
@@ -137,9 +148,14 @@ export function SavedList({ items, dataSourceState }: SavedListProps) {
           </article>
         ))}
 
-        {result.length === 0 ? (
-          <div className="af-glass rounded-3xl p-6 text-sm text-slate-500">
-            {t("saved.empty", "当前筛选条件下暂无收藏内容。")}
+        {result.length === 0 && dataSourceState !== "empty" ? (
+          <div className="af-glass flex flex-wrap items-center justify-between gap-3 p-4 text-sm text-slate-500">
+            <span role="status">{t("saved.empty", "当前筛选条件下暂无收藏内容。")}</span>
+            {tagFilter !== "all" && (
+              <button type="button" className="af-btn af-btn-secondary" onClick={() => setTagFilter("all")}>
+                {t("research.centerClearFilters", "清空筛选")}
+              </button>
+            )}
           </div>
         ) : null}
       </div>

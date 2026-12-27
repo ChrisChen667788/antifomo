@@ -16,6 +16,8 @@ import { useWorkspaceUnsaved } from "./workspace-navigation";
 import { useIdempotency } from "./use-commercial-action";
 import { Disclosure, useAuthorizedRead, post } from "./r8-radar-ui";
 
+import { PackageFollowup, ResearchRevisions } from "./r9-intake";
+
 type Pin = { signal_id: string; revision_id: string; span_id: string };
 interface Source extends Pin {
   title: string;
@@ -24,6 +26,7 @@ interface Source extends Pin {
   quote: string;
 }
 interface Claim extends Partial<Pin> {
+  claim_id?: string;
   statement: string;
 }
 interface Brief {
@@ -218,12 +221,13 @@ function BriefEditor({
                     i,
                     s
                       ? {
+                          claim_id: c.claim_id,
                           statement: c.statement,
                           signal_id: s.signal_id,
                           revision_id: s.revision_id,
                           span_id: s.span_id,
                         }
-                      : { statement: c.statement },
+                      : { claim_id: c.claim_id, statement: c.statement },
                   );
                 }}
               >
@@ -304,6 +308,16 @@ function BriefEditor({
             </div>
           </div>
         )}
+      <ResearchRevisions
+        {...props}
+        path={path}
+        state={state}
+        reload={reload}
+        draftDirty={
+          JSON.stringify([title, claims]) !== savedForm ||
+          Boolean(reason.trim())
+        }
+      />
       {initial?.status === "approved" && (
         <button
           className={secondaryClass}
@@ -395,6 +409,7 @@ function ImpactList(props: ProjectProps) {
             : "当前可读公告中，没有可确认属于本商机标包的更正义务。"}
         </p>
       )}
+      {read.data && <PackageFollowup {...props} path={path} key={read.basis} />}
       {read.data?.items.map((r) => (
         <div key={r.impact_key} className="border-b py-2">
           <button

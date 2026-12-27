@@ -6,7 +6,7 @@ export default function StudioPage() {
   return (
     <PageShell
       title="Decision Studio"
-      description="证据绑定的 Notebook、正式文档、Claim Graph、治理与多形态决策工作台。"
+      description="整理项目资料，核对每条结论的来源，再生成交付文档。"
     >
       <DecisionStudioWorkspace />
     </PageShell>

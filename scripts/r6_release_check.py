@@ -16,6 +16,7 @@ def main():
     parser.add_argument("--receipt", type=Path, required=True, help="Output file for the check:commercial receipt")
     args = parser.parse_args()
     env = dict(os.environ, COMMERCIAL_CHECK_OUTPUT=str(args.receipt.resolve()), NEXT_TELEMETRY_DISABLED="1",
+               ANTIFOMO_TEST_PG_BIN=str(args.pg_bin.resolve()),
                LLM_PROVIDER="mock", STRATEGY_LLM_PROVIDER="mock", WECHAT_AGENT_AUTO_START="false")
 
     def check(url, _restore):

@@ -1,0 +1,154 @@
+{
+  "scope": "fresh isolated synthetic cube",
+  "cube": "offline-5b70ea1a-8485-4028-b467-4f8d7afd8f52",
+  "source_record_id": "97e7047b-27da-4674-90c2-1d6a137a86df",
+  "marker": "LANTERN-CE8C6F44",
+  "input": "Synthetic procurement: the Lantern supplier needs a delivery signoff witness. Its acceptance evidence code is LANTERN-CE8C6F44.",
+  "binding_timeout_seconds": 60.0,
+  "health": {
+    "status": "healthy",
+    "service": "memos",
+    "version": "1.0.1"
+  },
+  "add_mode": "fast",
+  "search_mode": "fine",
+  "calls": [
+    {
+      "path": "/product/add",
+      "code": 200,
+      "wall_seconds": 0.474,
+      "records": [
+        {
+          "memory": "user: [12:08 PM on 13 December, 2026]: Synthetic procurement: the Lantern supplier needs a delivery signoff witness. Its acceptance evidence code is LANTERN-CE8C6F44.\n",
+          "memory_id": "c33e1971-26ab-4f5e-a579-f348132c686a",
+          "memory_type": "UserMemory",
+          "cube_id": "offline-5b70ea1a-8485-4028-b467-4f8d7afd8f52"
+        }
+      ]
+    },
+    {
+      "path": "/product/search",
+      "code": 200,
+      "wall_seconds": 5.374,
+      "text_mem": [
+        {
+          "cube": "offline-5b70ea1a-8485-4028-b467-4f8d7afd8f52",
+          "ids": [
+            "f39aea2e-eefd-479d-9232-5f0033346285",
+            "2a82042d-b781-4044-83d8-99430eb0e077"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/product/search",
+      "code": 200,
+      "wall_seconds": 2.724,
+      "text_mem": []
+    },
+    {
+      "path": "/product/delete_memory",
+      "code": 200,
+      "wall_seconds": 0.053,
+      "status": "success"
+    },
+    {
+      "path": "/product/search",
+      "code": 200,
+      "wall_seconds": 4.029,
+      "text_mem": []
+    },
+    {
+      "path": "/product/add",
+      "code": 200,
+      "wall_seconds": 0.457,
+      "records": [
+        {
+          "memory": "user: [12:08 PM on 13 December, 2026]: Synthetic procurement control: the Orchid customer needs a signed training checklist. Its reference is ORCHID-D593C85F.\n",
+          "memory_id": "197b87d5-d7b2-427a-80ed-cd7d615b2a0a",
+          "memory_type": "UserMemory",
+          "cube_id": "offline-5b70ea1a-8485-4028-b467-4f8d7afd8f52"
+        }
+      ]
+    },
+    {
+      "path": "/product/search",
+      "code": 200,
+      "wall_seconds": 5.351,
+      "text_mem": [
+        {
+          "cube": "offline-5b70ea1a-8485-4028-b467-4f8d7afd8f52",
+          "ids": [
+            "be637d61-d68e-4b6c-94c7-1831a62e741e"
+          ]
+        }
+      ]
+    }
+  ],
+  "own_receipt_ids": [
+    "c33e1971-26ab-4f5e-a579-f348132c686a"
+  ],
+  "before_delete": {
+    "product_get_memory_by_ids_count": 0,
+    "neo4j_matching_ids": [
+      "c33e1971-26ab-4f5e-a579-f348132c686a"
+    ],
+    "qdrant_points": [
+      {
+        "id": "c33e1971-26ab-4f5e-a579-f348132c686a",
+        "points_to_test_cube": true,
+        "vector_dimensions": 1024,
+        "payload_text_length": 167,
+        "payload_contains_test_marker": true,
+        "payload_text_sha256": "c6cb2babbf1dcba6c5f21860193007973671311c2da47c595e3d9c3c52b00535"
+      }
+    ]
+  },
+  "recall_before": [
+    "f39aea2e-eefd-479d-9232-5f0033346285",
+    "2a82042d-b781-4044-83d8-99430eb0e077"
+  ],
+  "empty_cube_recall": [],
+  "binding_delete_result": true,
+  "recall_after": [],
+  "after_delete": {
+    "product_get_memory_by_ids_count": 0,
+    "neo4j_matching_ids": [],
+    "qdrant_points": [
+      {
+        "id": "c33e1971-26ab-4f5e-a579-f348132c686a",
+        "points_to_test_cube": true,
+        "vector_dimensions": 1024,
+        "payload_text_length": 167,
+        "payload_contains_test_marker": true,
+        "payload_text_sha256": "c6cb2babbf1dcba6c5f21860193007973671311c2da47c595e3d9c3c52b00535"
+      }
+    ]
+  },
+  "isolated_operator_cleanup": {
+    "control_receipt_ids": [
+      "197b87d5-d7b2-427a-80ed-cd7d615b2a0a"
+    ],
+    "control_before": {
+      "product_get_memory_by_ids_count": 0,
+      "neo4j_matching_ids": [
+        "197b87d5-d7b2-427a-80ed-cd7d615b2a0a"
+      ],
+      "qdrant_points": [
+        {
+          "id": "197b87d5-d7b2-427a-80ed-cd7d615b2a0a",
+          "points_to_test_cube": true,
+          "vector_dimensions": 1024,
+          "payload_text_length": 159,
+          "payload_contains_test_marker": true,
+          "payload_text_sha256": "cdac8cd57c38d373dd0db8785b00bdebaf31ceccfbabbb5921c82cb674bc2320"
+        }
+      ]
+    },
+    "control_recall_before": [
+      "be637d61-d68e-4b6c-94c7-1831a62e741e"
+    ]
+  },
+  "error_type": "ValueError",
+  "error": "Positive control must be present and searchable before the isolated cleanup"
+}

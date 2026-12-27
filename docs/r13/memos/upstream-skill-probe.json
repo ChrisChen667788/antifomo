@@ -1,0 +1,316 @@
+{
+  "observedAt": "2026-12-11T08:42:40.253Z",
+  "product": "Anti-FOMO isolated feasibility probe",
+  "upstream": {
+    "commit": "3a16e5fe3048a209f722806f4123fa2e533588fd",
+    "package": "@memtensor/memos-local-plugin",
+    "version": "2.0.16-beta.1",
+    "sourceFilesSha256": {
+      "core/retrieval/query-builder.ts": "6782f300976eb634812364b66a5804f9cea771e10cb253ece006d5625e9ef0c3",
+      "core/retrieval/tier1-skill.ts": "aa598c6998dce7ad12bb227ba9ca4692ec670450d239a15d9fb2f1308cdab6a6",
+      "core/storage/connection.ts": "302e8f4844b4ebd3c8adb1794aee3e9a8ee4a9f91dc29dd0c167b91438c2009c",
+      "core/storage/migrator.ts": "6e4d0ae88a7e73aa8a3d15a52a6729b6b2572cbad4ae4299bf287375402f4450",
+      "core/storage/repos/skills.ts": "2e5d90a23d71d1618c48a14bdc1951f77eba49c792c334bb0bd8906e4e3b46bc"
+    }
+  },
+  "runtime": {
+    "node": "22.22.2",
+    "sqlite": "3.53.4"
+  },
+  "mode": "Upstream local-plugin SQLite Tier-1 candidate retrieval using FTS5 and pattern matching; no embeddings, hosted API, LLM, automatic extraction or final injector",
+  "input": {
+    "activeSyntheticSkills": 8,
+    "skillFixtureSha256": "a34ed8b36665d56df10b4416a6fcecf73e60dab1f966087c42b731638603511a",
+    "querySha256": "0bcbcd52450b928d28c97e5268263029a1951f05bd107081c07a39c135c7f8da"
+  },
+  "summary": {
+    "all": {
+      "queries": 8,
+      "top1": 6,
+      "inFirst3": 6
+    },
+    "term": {
+      "queries": 4,
+      "top1": 4,
+      "inFirst3": 4
+    },
+    "paraphrase": {
+      "queries": 4,
+      "top1": 2,
+      "inFirst3": 2
+    }
+  },
+  "trials": [
+    {
+      "expected": "sales",
+      "query": "预算责任人",
+      "type": "term",
+      "top1": true,
+      "inFirst3": true,
+      "elapsedMs": 0.835,
+      "candidates": [
+        {
+          "id": "sales",
+          "status": "active",
+          "sources": [
+            "synthetic-source-sales"
+          ],
+          "preference": [
+            "读采购意向原文，找预算责任人，约定下次跟进。"
+          ],
+          "antiPattern": [
+            "意向金额不能作为合同收入。"
+          ],
+          "channels": [
+            "fts",
+            "pattern"
+          ]
+        }
+      ]
+    },
+    {
+      "expected": "presales",
+      "query": "技术偏离表",
+      "type": "term",
+      "top1": true,
+      "inFirst3": true,
+      "elapsedMs": 0.302,
+      "candidates": [
+        {
+          "id": "presales",
+          "status": "active",
+          "sources": [
+            "synthetic-source-presales"
+          ],
+          "preference": [
+            "对标包答疑逐段作证据索引，缺资料的技术偏离表留待复核。"
+          ],
+          "antiPattern": [
+            "不得将无证明的条件写成完全满足。"
+          ],
+          "channels": [
+            "fts",
+            "pattern"
+          ]
+        }
+      ]
+    },
+    {
+      "expected": "delivery",
+      "query": "验收口径",
+      "type": "term",
+      "top1": true,
+      "inFirst3": true,
+      "elapsedMs": 0.211,
+      "candidates": [
+        {
+          "id": "delivery",
+          "status": "active",
+          "sources": [
+            "synthetic-source-delivery"
+          ],
+          "preference": [
+            "把签发承诺绑定版本，交付负责人补充验收口径并接收。"
+          ],
+          "antiPattern": [
+            "内部验收结果不能替代客户签字。"
+          ],
+          "channels": [
+            "fts",
+            "pattern"
+          ]
+        }
+      ]
+    },
+    {
+      "expected": "service",
+      "query": "维护窗口",
+      "type": "term",
+      "top1": true,
+      "inFirst3": true,
+      "elapsedMs": 0.277,
+      "candidates": [
+        {
+          "id": "service",
+          "status": "active",
+          "sources": [
+            "synthetic-source-service"
+          ],
+          "preference": [
+            "核对服务工单归属，向合同经办人确认维护窗口。"
+          ],
+          "antiPattern": [
+            "内部处理意见不能代替客户续约。"
+          ],
+          "channels": [
+            "fts",
+            "pattern"
+          ]
+        },
+        {
+          "id": "policy",
+          "status": "active",
+          "sources": [
+            "synthetic-source-policy"
+          ],
+          "preference": [
+            "登记申报地区和主体资格。"
+          ],
+          "antiPattern": [
+            "先核申报窗口。"
+          ],
+          "channels": [
+            "pattern"
+          ]
+        }
+      ]
+    },
+    {
+      "expected": "sales",
+      "query": "哪位同事决定这笔支出，第一次见面要找谁？",
+      "type": "paraphrase",
+      "top1": false,
+      "inFirst3": false,
+      "elapsedMs": 0.362,
+      "candidates": [
+        {
+          "id": "product",
+          "status": "active",
+          "sources": [
+            "synthetic-source-product"
+          ],
+          "preference": [
+            "按独立客户归并重复需求。"
+          ],
+          "antiPattern": [
+            "同一客户重复反馈只计一次。"
+          ],
+          "channels": [
+            "pattern"
+          ]
+        }
+      ]
+    },
+    {
+      "expected": "presales",
+      "query": "招标要求和我们的回复不相符，附件怎么查？",
+      "type": "paraphrase",
+      "top1": false,
+      "inFirst3": false,
+      "elapsedMs": 0.236,
+      "candidates": []
+    },
+    {
+      "expected": "delivery",
+      "query": "中选后如何核实之前答应客户的范围？",
+      "type": "paraphrase",
+      "top1": true,
+      "inFirst3": true,
+      "elapsedMs": 0.662,
+      "candidates": [
+        {
+          "id": "delivery",
+          "status": "active",
+          "sources": [
+            "synthetic-source-delivery"
+          ],
+          "preference": [
+            "把签发承诺绑定版本，交付负责人补充验收口径并接收。"
+          ],
+          "antiPattern": [
+            "内部验收结果不能替代客户签字。"
+          ],
+          "channels": [
+            "pattern"
+          ]
+        },
+        {
+          "id": "service",
+          "status": "active",
+          "sources": [
+            "synthetic-source-service"
+          ],
+          "preference": [
+            "核对服务工单归属，向合同经办人确认维护窗口。"
+          ],
+          "antiPattern": [
+            "内部处理意见不能代替客户续约。"
+          ],
+          "channels": [
+            "pattern"
+          ]
+        },
+        {
+          "id": "product",
+          "status": "active",
+          "sources": [
+            "synthetic-source-product"
+          ],
+          "preference": [
+            "按独立客户归并重复需求。"
+          ],
+          "antiPattern": [
+            "同一客户重复反馈只计一次。"
+          ],
+          "channels": [
+            "pattern"
+          ]
+        },
+        {
+          "id": "supplier",
+          "status": "active",
+          "sources": [
+            "synthetic-source-supplier"
+          ],
+          "preference": [
+            "核对供应商授权书的原件和期限。"
+          ],
+          "antiPattern": [
+            "未授权的协作范围不可外发。"
+          ],
+          "channels": [
+            "pattern"
+          ]
+        }
+      ]
+    },
+    {
+      "expected": "service",
+      "query": "上线维护应该安排在哪个时间段？",
+      "type": "paraphrase",
+      "top1": true,
+      "inFirst3": true,
+      "elapsedMs": 0.364,
+      "candidates": [
+        {
+          "id": "service",
+          "status": "active",
+          "sources": [
+            "synthetic-source-service"
+          ],
+          "preference": [
+            "核对服务工单归属，向合同经办人确认维护窗口。"
+          ],
+          "antiPattern": [
+            "内部处理意见不能代替客户续约。"
+          ],
+          "channels": [
+            "pattern"
+          ]
+        }
+      ]
+    }
+  ],
+  "controls": {
+    "emptyRows": 0,
+    "unrelatedQueryResultIds": [],
+    "isolatedSecondDatabaseIds": [],
+    "unapprovedCandidateReturned": true,
+    "archivedNotRetrieved": true,
+    "archivedRowRetained": true,
+    "archiveSurvivedReopen": true,
+    "deletedRowAbsentAfterReopen": true,
+    "deletedNotRetrieved": true,
+    "otherActiveSkillPreserved": true
+  }
+}

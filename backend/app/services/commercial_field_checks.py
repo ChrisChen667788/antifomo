@@ -74,6 +74,8 @@ def _context(db, actor, opp, kind, rid, clause):
         _, version = records.lookup(db, actor, opp.space_id, "policy_check", rid, opp.id)
         data = version.data
         criterion = next((c for c in data["criteria"] if c["dimension"] == clause), None)
+        from app.services.commercial_policy_checks import validate_evidence
+        validate_evidence(db,actor,opp,data)
         if not criterion:
             raise HTTPException(404, "政策核对维度不存在")
         business._signal(db, actor, UUID(data["signal_id"]), opp.space_id)

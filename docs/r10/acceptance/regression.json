@@ -1,0 +1,23 @@
+{
+  "environment": "Local Python 3.11, offline and isolated API/database tests",
+  "time": "2026-11-28T15:28:00.559515+08:00",
+  "elapsed_seconds": 46.613,
+  "tests": 161,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "suites": {
+    "tests.test_commercial_track_candidates": 14,
+    "tests.test_commercial_track_discovery": 13,
+    "tests.test_commercial_track_handoff": 7,
+    "tests.test_commercial_track_pilot": 2,
+    "tests.test_r10_public_source_pilot": 5,
+    "tests.test_commercial_intelligence": 66,
+    "tests.test_commercial_source_parsers": 35,
+    "tests.test_commercial_source_registry_pagination": 1,
+    "tests.test_commercial_r8_radar": 3,
+    "tests.test_commercial_r9_intake": 3,
+    "tests.test_commercial_signal_evidence": 5,
+    "tests.test_r5_commercial_journey": 7
+  }
+}

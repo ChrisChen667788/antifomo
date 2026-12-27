@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Anti-FOMO · 2.252.2 项目协同实录</title>
+<style>
+*{box-sizing:border-box} body{margin:0;color:light-dark(#192841,#e7edf7);background:light-dark(#f5f7fb,#131721);font:15px/1.6 system-ui,sans-serif;--line:light-dark(#dce3ed,#414a5e);--muted:light-dark(#475775,#bbcae4);--blue:light-dark(#184fc4,#99bbff);--paper:light-dark(white,#1b202c)}
+header,footer,.bar,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,footer{padding:16px 3vw;background:var(--paper);border-bottom:1px solid var(--line)}
+header strong{font-size:21px;letter-spacing:-.6px}header span{color:var(--muted);font-size:13px}
+button,select{min-height:38px;border-radius:7px;color:inherit;background:var(--paper);font:inherit;border:1px solid var(--line);padding:5px 12px;cursor:pointer}button:hover,button[aria-current=true]{color:var(--blue);background:light-dark(#e7efff,#263855)}
+button[aria-current=true]{font-weight:620}button:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#locale{margin-left:auto}main{padding:24px 3vw;display:grid;grid-template-columns:225px minmax(0,1fr);gap:2.5vw;max-width:1760px;margin:auto}nav{display:grid;align-content:start;gap:3px}nav button{display:flex;text-align:left;gap:12px;align-items:center;border:0;background:none;font-size:14px;line-height:1.25}nav button span{font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted)}
+h1{margin:0;letter-spacing:-.03em;font-size:clamp(21px,2vw,30px)}.actions{margin-left:auto}.bar{justify-content:space-between}p{color:var(--muted);margin:8px 0 15px}#counter{font-variant-numeric:tabular-nums}select{max-width:100%;display:none}
+#open{padding:0;border-radius:10px;overflow:hidden;cursor:zoom-in;width:100%;display:grid;place-items:center;background:light-dark(#edf1f8,#242a37)}#capture{display:block;max-height:calc(100vh - 250px);object-fit:contain;max-width:100%}footer{color:var(--muted);border-block:1px solid var(--line);font-size:13px}
+dialog{padding:0;border:none;background:var(--paper);max-height:95dvh;max-width:98vw;overflow:auto}dialog::backdrop{background:#101426c7}#close{position:fixed;right:3vw;top:3vh;z-index:1}#full{display:block;max-width:none}
+@media(max-width:850px){main{display:block;padding-top:14px}nav{display:none}select{display:block;width:100%;margin-bottom:14px}#capture{max-height:68vh}header strong{font-size:18px}.actions{margin-left:0}header,footer{padding:12px}.bar{gap:5px}button{min-height:42px}header span{font-size:12px}}
+</style>
+<header><strong>Anti-FOMO</strong><span>2.252.2　/　<span id="kind"></span></span><button id="locale">English</button></header>
+<main>
+<nav id="menu" aria-label="Screens"></nav>
+<section>
+<select id="picker" aria-label="Screens"></select>
+<div class="bar"><h1 id="title" aria-live="polite"></h1><div class="actions"><span id="counter"></span><button id="prev">←</button><button id="next">→</button></div></div>
+<p id="detail"></p>
+<button id="open"><img id="capture" alt=""></button>
+</section></main>
+<dialog id="viewer" aria-label="Original screenshot"><button id="close">✕</button><img id="full" alt=""></dialog>
+<footer id="foot"></footer>
+<script>
+const embedded = {};
+const items=[
+["project","项目协同","Project desk","同一条商机下依次核实证据、安排售前、评审承诺并交接。","Stay in one opportunity from the first evidence check through staffing, review and handoff."],
+["login","英文登录","English sign-in","选择 English，登录后直接进入项目协同。","Choose English before signing in to enter the project desk."],
+["opportunities","商机队列","Opportunity queue","按客户、商机、标包或下一步筛选。只剩一条时按回车即可打开。","Filter by account, opportunity, lot or next step. Press Enter to open a single match."],
+["project-zh","保留草稿","Switch language","输入英文跟进说明后切换成中文，保留同一个草稿。","The unsaved follow-up survives a switch to Chinese."],
+["intake","新建商机","Open a lead","从已授权来源建立合成客户和新加坡服务台试点商机。","Create a synthetic account and Singapore service pilot from an authorised source."],
+["evidence","项目原文","Evidence and bids","核对标包和原文，客户尚未确认的事项留空。","Review the original text and lots. Leave unsupported findings unconfirmed."],
+["discovery","推进阶段","Advance the stage","选择原文并记录变更理由。当前负责人确认后进入需求发现。","The owner selects a quote and records the reason for moving to Discovery."],
+["first-visit","首访核实","First visit","确认一次人工审核耗时三天，再摘录成功指标。两项已核实，可以查排班。","Two excerpts support the business impact and success measure. The team can check presales availability."],
+["organisation-dark","组织与岗位","Teams and roles","系统深色模式。进入组织配置，核对部门、有效岗位和售前班次。","Dark theme. Review departments, active jobs and presales shifts."],
+["staffing","项目分工","Project staffing","查看这个项目里谁能承担哪项工作，按实际岗位安排代班。","Review which responsibilities are active on this project before assigning cover."],
+["restricted","无业务岗","Role required","当前为产品岗。即使拥有空间管理权，进入会签也会被拒。","A workspace owner with only a product role cannot open the commercial review."],
+["assigned","项目授权","Project grant","为该项目增加销售岗位后，复核实际生效的职责。","Grant sales responsibility for this project and check the resulting jobs."],
+["terms","非标条款","Exception terms","同一账号获授权后进入会签页面。报价和范围需经多人独立复核。","The same user can now prepare the terms. An offer still requires independent reviews."],
+["singapore","新加坡配置","Singapore","显示市场核对事项与 SGD 参考币种，项目原始报价不换汇。","Review the Singapore checklist and currency. The original quote keeps its currency."],
+["britain","英国与伙伴","UK and partners","英国入口按公开采购过程编号核对公告。该截图只切换配置，实抓样本另有记录。","Choose a market and check a UK procurement by OCID. Public sample checks were run separately."],
+["lessons","岗位经验","Lessons","核对同岗反馈与本地操作卡。没有当前交接或退回记录时不能提交效果。","Review local playbooks. Recording outcomes requires a handoff or a return."],
+["transfer","双语交接","Bilingual handoff","同一时刻对照两地时间。内部跟进提醒与截标时间分开核对。","Verify both local times. Follow-up dates and bid deadlines have separate meanings."],
+["handoff-dark-mobile","移动交班","Mobile handoff","390 像素深色视口。切换项目时再展开队列。","390 px dark viewport. Expand the queue only when switching projects."]
+];
+const $=id=>document.getElementById(id);
+let pos=0,lang=0;
+const pick=(zh,en)=>lang?en:zh;
+const num=n=>String(n+1).padStart(2,"0");
+function display(n){
+ pos=(n+items.length)%items.length;
+ const row=items[pos];
+ $("title").textContent=row[1+lang];
+ $("detail").textContent=row[3+lang];
+ $("counter").textContent=num(pos)+" / "+items.length;
+ const src="global/"+row[0]+".png";
+ $("capture").src=embedded[src]||src;
+ $("capture").alt=row[1+lang];
+ $("picker").value=String(pos);
+ Array.from($("menu").children).forEach((b,i)=>b.setAttribute("aria-current",i===pos?"true":"false"));
+ if($("viewer").open)zoom();
+}
+function build(){
+ document.documentElement.lang=pick("zh-CN","en");
+ $("menu").replaceChildren();$("picker").replaceChildren();
+ $("kind").textContent=pick("项目协同实录","Project walkthrough");
+ $("locale").textContent=pick("English","简体中文");
+ $("foot").textContent=pick("合成项目与临时账号　·　真实页面截图　·　方向键翻页，点击截图查看原始尺寸，Esc 关闭","Synthetic projects and temporary accounts · Actual UI screenshots · Arrow keys to browse, click to view original size, Esc to close");
+ for(const [id,cn,en] of [["prev","上一页","Previous"],["next","下一页","Next"],["open","查看原图","Original size"],["close","关闭","Close"]])$(id).setAttribute("aria-label",pick(cn,en));
+ items.forEach((r,i)=>{
+  const b=document.createElement("button"),span=document.createElement("span");
+  span.textContent=num(i);b.append(span,r[1+lang]);b.onclick=()=>display(i);
+  $("menu").append(b);
+  $("picker").add(new Option(num(i)+"　"+r[1+lang],i));
+ });
+ display(pos)
+}
+function zoom(){
+ $("full").src=$("capture").src;$("full").alt=$("capture").alt;
+ if(!$("viewer").open)$("viewer").showModal();
+ $("viewer").scrollTo(0,0)
+}
+$("open").onclick=zoom;$("close").onclick=()=>$("viewer").close();
+$("locale").onclick=()=>{lang=1-lang;build()};
+$("picker").onchange=e=>display(Number(e.target.value));
+$("prev").onclick=()=>display(pos-1);$("next").onclick=()=>display(pos+1);
+document.addEventListener("keydown",e=>{if(e.target.tagName==="SELECT"||$("viewer").open)return;if(e.key==="ArrowLeft")display(pos-1);if(e.key==="ArrowRight")display(pos+1)});
+build()
+</script>
+</html>

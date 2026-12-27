@@ -15,6 +15,13 @@ class AttachmentImport(Strict):
     expected_version: int = Field(ge=0)
 
 
+class AttachmentCapture(Strict):
+    revision_id: UUID
+    url: str = Field(min_length=1, max_length=2000)
+    page_no: int | None = Field(default=None, ge=1, le=200)
+    expected_version: int = Field(ge=0)
+
+
 class DuplicateChoice(Strict):
     other_signal_id: UUID
     decision: Literal["merged", "separate"]

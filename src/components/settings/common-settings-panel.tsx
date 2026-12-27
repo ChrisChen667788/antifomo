@@ -77,6 +77,7 @@ export function CommonSettingsPanel() {
               <button
                 key={option}
                 type="button"
+                aria-pressed={preferences.themeMode === option}
                 onClick={() => updatePreferences({ themeMode: option })}
                 className={`af-btn px-3 py-1.5 ${
                   preferences.themeMode === option ? "af-btn-primary" : "af-btn-secondary"

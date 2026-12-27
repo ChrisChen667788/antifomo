@@ -1,0 +1,36 @@
+{
+  "server": "postgres (PostgreSQL) 16.15",
+  "passed": [
+    "test_trial_identifies_changed_documents_rechecks_evidence_and_publishes",
+    "test_real_run_window_comparison_filters_old_sensitive_receipts",
+    "test_277_278_counterevidence_and_buyer_interview",
+    "test_279_280_tradeoffs_and_rebuttal_signoff",
+    "test_281_282_go_gates_and_deadline_sequence",
+    "test_283_284_clarification_ranking_and_exchange_floor",
+    "test_285_286_sealed_forecasts_and_crm_result",
+    "test_acceptance_lot_to_field_lesson",
+    "test_subscription_archive_exports_only_current_authorized_operating_configuration"
+  ],
+  "elapsed_seconds": {
+    "coverage": 0.4,
+    "coverage-runs": 0.297,
+    "hypothesis": 0.904,
+    "options": 0.867,
+    "bid": 1.569,
+    "exchange": 0.972,
+    "forecast": 0.861,
+    "acceptance": 18.996,
+    "archive": 0.259
+  },
+  "migration_revision": "20261201_0049",
+  "db": "disposable PostgreSQL",
+  "complete": true,
+  "synthetic": true,
+  "signed_in_roles": [
+    "admin",
+    "editor",
+    "external",
+    "delivery",
+    "service"
+  ]
+}

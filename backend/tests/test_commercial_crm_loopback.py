@@ -45,8 +45,12 @@ class Ledger:
                 (payload["value"], payload["external_id"], payload["expected_revision"]),
             ).rowcount
             receipt = {
-                key: payload[key] for key in ("request_id", "space_id", "external_id", "field", "value")
+                key: payload[key] for key in ("request_id", "space_id", "external_id", "field", "value", "expected_revision")
             }
+            if not advanced:
+                current=db.execute("SELECT status,revision FROM tickets WHERE id=?", (payload["external_id"],)).fetchone()
+                if current:
+                    receipt.update(current_status=current[0],current_revision=str(current[1]))
             receipt.update(receipt_id="ledger-" + request * 5, status="applied" if advanced else "rejected")
             db.execute("INSERT INTO requests VALUES (?,?)", (request, json.dumps(receipt)))
             return receipt
@@ -101,6 +105,10 @@ def server(ledger, *, delay_first=False):
 
 
 class LoopbackAdapter:
+    system="fixture"
+    environment="loopback"
+    conditional_update=True
+    request_lookup=True
     def __init__(self, port, space):
         self.port = port
         self.space = space

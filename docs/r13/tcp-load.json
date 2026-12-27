@@ -1,0 +1,127 @@
+{
+  "checked_at": "2026-12-11T16:29:17+08:00",
+  "transport": "actual HTTP/1.1 via loopback TCP, 1 uvicorn worker and shared host; warmed connections; no request retries",
+  "database": "PostgreSQL 16.15",
+  "seed": "One synthetic won opportunity, one meeting, one independently accepted and frozen delivery item, one service case. Initial identities and pre-win fixture stage seeded in scratch database; business data entered via HTTP.",
+  "actors": [
+    "sales team owner",
+    "presales editor",
+    "service reviewer"
+  ],
+  "warmup_reads": 3,
+  "load_requests": 180,
+  "load_wall_seconds": 4.267,
+  "percentile": "nearest rank of client elapsed time including parsed JSON and result ID checks",
+  "levels": [
+    {
+      "concurrency": 1,
+      "requests": 60,
+      "seconds": 1.74,
+      "requests_per_second": 34.49,
+      "mismatches_or_errors": 0,
+      "routes": {
+        "opportunity": {
+          "count": 20,
+          "match": 20,
+          "http": {
+            "200": 20
+          },
+          "p50_ms": 19.49,
+          "p95_ms": 22.5
+        },
+        "meetings": {
+          "count": 20,
+          "match": 20,
+          "http": {
+            "200": 20
+          },
+          "p50_ms": 14.74,
+          "p95_ms": 15.17
+        },
+        "service_cases": {
+          "count": 20,
+          "match": 20,
+          "http": {
+            "200": 20
+          },
+          "p50_ms": 51.92,
+          "p95_ms": 56.62
+        }
+      }
+    },
+    {
+      "concurrency": 4,
+      "requests": 60,
+      "seconds": 1.217,
+      "requests_per_second": 49.28,
+      "mismatches_or_errors": 0,
+      "routes": {
+        "opportunity": {
+          "count": 20,
+          "match": 20,
+          "http": {
+            "200": 20
+          },
+          "p50_ms": 55.46,
+          "p95_ms": 63.82
+        },
+        "meetings": {
+          "count": 20,
+          "match": 20,
+          "http": {
+            "200": 20
+          },
+          "p50_ms": 40.79,
+          "p95_ms": 43.65
+        },
+        "service_cases": {
+          "count": 20,
+          "match": 20,
+          "http": {
+            "200": 20
+          },
+          "p50_ms": 140.56,
+          "p95_ms": 151.58
+        }
+      }
+    },
+    {
+      "concurrency": 10,
+      "requests": 60,
+      "seconds": 1.31,
+      "requests_per_second": 45.79,
+      "mismatches_or_errors": 0,
+      "routes": {
+        "opportunity": {
+          "count": 20,
+          "match": 20,
+          "http": {
+            "200": 20
+          },
+          "p50_ms": 142.0,
+          "p95_ms": 223.4
+        },
+        "meetings": {
+          "count": 20,
+          "match": 20,
+          "http": {
+            "200": 20
+          },
+          "p50_ms": 103.65,
+          "p95_ms": 201.55
+        },
+        "service_cases": {
+          "count": 20,
+          "match": 20,
+          "http": {
+            "200": 20
+          },
+          "p50_ms": 357.73,
+          "p95_ms": 462.04
+        }
+      }
+    }
+  ],
+  "own_database_dropped": true,
+  "own_server_stopped": true
+}

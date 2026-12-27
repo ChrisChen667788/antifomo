@@ -1,0 +1,30 @@
+{
+  "mode": "isolated_headless",
+  "checks": [
+    {
+      "tool": "service",
+      "width": 1440,
+      "check": "未匹配正式合同",
+      "overflow": 0
+    },
+    {
+      "tool": "service",
+      "width": 390,
+      "check": "未匹配正式合同",
+      "overflow": 0
+    },
+    {
+      "tool": "review",
+      "width": 1440,
+      "check": "从核实单发起客户验证会审",
+      "overflow": 0
+    },
+    {
+      "tool": "review",
+      "width": 390,
+      "check": "从核实单发起客户验证会审",
+      "overflow": 0
+    }
+  ],
+  "errors": []
+}

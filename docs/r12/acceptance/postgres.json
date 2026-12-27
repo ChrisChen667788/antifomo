@@ -1,0 +1,30 @@
+{
+  "server": "postgres (PostgreSQL) 16.15",
+  "passed": [
+    "test_title_exclusion_trial_publication_and_legacy_editor",
+    "test_resumable_real_rounds_with_independent_stratified_review",
+    "test_recover_preallocated_round_without_touching_live_lease_or_losing_terminal_receipt",
+    "test_clause_gap_clarification_paragraphs_order_and_signed_bytes",
+    "test_withdrawn_knowledge_seals_old_book_and_restarts_from_authorized_package",
+    "journey"
+  ],
+  "elapsed_seconds": {
+    "title-scope": 0.33,
+    "cycle": 3.807,
+    "cycle-recovery": 0.43,
+    "response-book": 19.021,
+    "response-recovery": 12.901,
+    "success": 46.009
+  },
+  "migration_revision": "20261201_0049",
+  "db": "disposable PostgreSQL",
+  "complete": true,
+  "synthetic": true,
+  "signed_in_roles": [
+    "admin",
+    "editor",
+    "external",
+    "delivery",
+    "service"
+  ]
+}

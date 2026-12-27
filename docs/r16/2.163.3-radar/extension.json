@@ -1,0 +1,305 @@
+{
+  "sources": [
+    {
+      "batch": "sixth",
+      "source": "ccgp-central",
+      "listing": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/index_5.htm",
+      "expected": 20,
+      "read": 16,
+      "state": "bounded_sample",
+      "end": "2026-12-16T06:23:33+00:00"
+    },
+    {
+      "batch": "sixth",
+      "source": "ccgp-local",
+      "listing": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/index_5.htm",
+      "expected": 20,
+      "read": 16,
+      "state": "bounded_sample",
+      "end": "2026-12-16T06:23:33+00:00"
+    }
+  ],
+  "request_count": 45,
+  "unique_extra_rows": [
+    {
+      "batch": "sixth",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261215_27881416.htm",
+      "sha256": "bde86432d116b89dd599e7cceefa7ce7e34c65b59d9c82de6927a60489323394",
+      "observed": "2026-12-16T06:23:19+00:00",
+      "old": [],
+      "old_status": [],
+      "new": [],
+      "new_status": [],
+      "verdict": "invalid"
+    },
+    {
+      "batch": "sixth",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261215_27881425.htm",
+      "sha256": "6f7f3a1775649504b5729061aa93d6c0dbf87a501d939a20e68e408c7b46e15f",
+      "observed": "2026-12-16T06:23:20+00:00",
+      "old": [],
+      "old_status": [],
+      "new": [],
+      "new_status": [],
+      "verdict": "invalid"
+    },
+    {
+      "batch": "sixth",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261215_27881421.htm",
+      "sha256": "606d18086eeef5bf8eb293fd8fefce63efa75eac4fa42d4efe546c672b601b2a",
+      "observed": "2026-12-16T06:23:20+00:00",
+      "old": [],
+      "old_status": [],
+      "new": [],
+      "new_status": [],
+      "verdict": "invalid"
+    },
+    {
+      "batch": "sixth",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261215_27881423.htm",
+      "sha256": "095893a92b1eafdfc12a2554594a3a6b8e2eb74df3e8fd482fede1aaaf35e631",
+      "observed": "2026-12-16T06:23:21+00:00",
+      "old": [],
+      "old_status": [],
+      "new": [],
+      "new_status": [],
+      "verdict": "invalid"
+    },
+    {
+      "batch": "sixth",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261215_27881418.htm",
+      "sha256": "080b3bd698f22b35bce4f50be70a8c950e159d24a112b3896148bfcdae8989ab",
+      "observed": "2026-12-16T06:23:21+00:00",
+      "old": [],
+      "old_status": [],
+      "new": [],
+      "new_status": [],
+      "verdict": "invalid"
+    },
+    {
+      "batch": "sixth",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261215_27882143.htm",
+      "sha256": "47d765ed8d0744236d117e98b215b8af3e7b4e4827011d8efe30d4e71cab28d8",
+      "observed": "2026-12-16T06:23:21+00:00",
+      "old": [],
+      "old_status": [],
+      "new": [],
+      "new_status": [],
+      "verdict": "invalid"
+    },
+    {
+      "batch": "sixth",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261215_27881342.htm",
+      "sha256": "931ad3b1a128a86d6a7126b37b633729039a7be3e27d7964aac5b17f89dc5de6",
+      "observed": "2026-12-16T06:23:22+00:00",
+      "old": [],
+      "old_status": [],
+      "new": [],
+      "new_status": [],
+      "verdict": "invalid"
+    },
+    {
+      "batch": "sixth",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261215_27881258.htm",
+      "sha256": "740ebf46c1a303d0096d23cc610f4fc0366e7787c6671e91c1e79dd852ef86ab",
+      "observed": "2026-12-16T06:23:22+00:00",
+      "old": [],
+      "old_status": [],
+      "new": [],
+      "new_status": [],
+      "verdict": "invalid"
+    },
+    {
+      "batch": "sixth",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261215_27881265.htm",
+      "sha256": "dc1be91510290e9a039193072a1a192aff7f71f2fab3f64c63b5a7ac830677ae",
+      "observed": "2026-12-16T06:23:23+00:00",
+      "old": [],
+      "old_status": [],
+      "new": [],
+      "new_status": [],
+      "verdict": "invalid"
+    },
+    {
+      "batch": "sixth",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261215_27881227.htm",
+      "sha256": "351f18ef3aa80bf7ee8e1bc19cd6cf99e621890419f76332bfae4001fc281e4b",
+      "observed": "2026-12-16T06:23:23+00:00",
+      "old": [],
+      "old_status": [],
+      "new": [],
+      "new_status": [],
+      "verdict": "invalid"
+    },
+    {
+      "batch": "sixth",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261215_27881231.htm",
+      "sha256": "695a568518e54775273b3d8b13e470bdf7538b9ab921e0a359f959f6f476022d",
+      "observed": "2026-12-16T06:23:23+00:00",
+      "old": [],
+      "old_status": [],
+      "new": [],
+      "new_status": [],
+      "verdict": "invalid"
+    },
+    {
+      "batch": "sixth",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261215_27881183.htm",
+      "sha256": "852f96c50be3ca9c58c0616fed8305c81577a631dcfa5921f1b5235b8fb3229d",
+      "observed": "2026-12-16T06:23:24+00:00",
+      "old": [],
+      "old_status": [],
+      "new": [],
+      "new_status": [],
+      "verdict": "invalid"
+    },
+    {
+      "batch": "sixth",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261215_27881179.htm",
+      "sha256": "17fe3eb7492b71c5ba0f159e630141afd8081b917f2510e5a148a424f2b9f8f1",
+      "observed": "2026-12-16T06:23:24+00:00",
+      "old": [],
+      "old_status": [],
+      "new": [],
+      "new_status": [],
+      "verdict": "invalid"
+    },
+    {
+      "batch": "sixth",
+      "url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261215_27881138.htm",
+      "sha256": "d83cb4bfc538afbf342a2e6803f4458b266c9a88d3d175dc9c24b53e452fe186",
+      "observed": "2026-12-16T06:23:25+00:00",
+      "old": [],
+      "old_status": [],
+      "new": [
+        "平台软件"
+      ],
+      "new_status": [
+        "manual_review"
+      ],
+      "verdict": "valid"
+    },
+    {
+      "batch": "sixth",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261216_27886956.htm",
+      "sha256": "27d65c4dc61d4ecceb470830a68b89b6f5991f11363bec35933afc227d8e0780",
+      "observed": "2026-12-16T06:23:31+00:00",
+      "old": [],
+      "old_status": [],
+      "new": [],
+      "new_status": [],
+      "verdict": "invalid"
+    },
+    {
+      "batch": "sixth",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261216_27886931.htm",
+      "sha256": "3117653f61c6a27de213df001600afa5d1d51434c4c25c320a43ec4e0a8f37d9",
+      "observed": "2026-12-16T06:23:31+00:00",
+      "old": [],
+      "old_status": [],
+      "new": [],
+      "new_status": [],
+      "verdict": "uncertain"
+    },
+    {
+      "batch": "sixth",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261216_27886911.htm",
+      "sha256": "b0a3e8f29ccf71aea064c890a00caa0b41d3777e5a0e640ec6f317d2ec8806d1",
+      "observed": "2026-12-16T06:23:32+00:00",
+      "old": [],
+      "old_status": [],
+      "new": [],
+      "new_status": [],
+      "verdict": "valid"
+    },
+    {
+      "batch": "sixth",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261216_27886878.htm",
+      "sha256": "bb55761406af2a303e74a481b13ef8564af7d9cbbecbae6cfaee3e597369b7bc",
+      "observed": "2026-12-16T06:23:32+00:00",
+      "old": [],
+      "old_status": [],
+      "new": [],
+      "new_status": [],
+      "verdict": "invalid"
+    },
+    {
+      "batch": "sixth",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261216_27886869.htm",
+      "sha256": "8a534c92d1200bca3bb53067ea84cef1a27c27254b65629a7635de129a06bf72",
+      "observed": "2026-12-16T06:23:32+00:00",
+      "old": [],
+      "old_status": [],
+      "new": [],
+      "new_status": [],
+      "verdict": "invalid"
+    },
+    {
+      "batch": "sixth",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261216_27886872.htm",
+      "sha256": "c3ebb696867ae79a96a21b87dccc1305bd9e1a02f4b30f754c45faab3dac2150",
+      "observed": "2026-12-16T06:23:33+00:00",
+      "old": [],
+      "old_status": [],
+      "new": [],
+      "new_status": [],
+      "verdict": "invalid"
+    },
+    {
+      "batch": "sixth",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261216_27886862.htm",
+      "sha256": "e34360471762151403b8289bb5815c0d4888c510ebf7658ad9cc4eaca849e516",
+      "observed": "2026-12-16T06:23:33+00:00",
+      "old": [],
+      "old_status": [],
+      "new": [],
+      "new_status": [],
+      "verdict": "invalid"
+    },
+    {
+      "batch": "sixth",
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261216_27886860.htm",
+      "sha256": "4a624aef43773232e4a0381589589fc912bd4d00fc2d60e072ea0e96349d5869",
+      "observed": "2026-12-16T06:23:33+00:00",
+      "old": [],
+      "old_status": [],
+      "new": [],
+      "new_status": [],
+      "verdict": "valid"
+    }
+  ],
+  "overlap": [
+    "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261215_27881625.htm",
+    "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202612/t20261215_27881617.htm",
+    "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261216_27887060.htm",
+    "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261216_27887017.htm",
+    "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261216_27887008.htm",
+    "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261216_27887010.htm",
+    "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261216_27887034.htm",
+    "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261216_27886989.htm",
+    "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261216_27886975.htm",
+    "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261216_27886948.htm"
+  ],
+  "infrastructure_hits_on_all": [
+    {
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261216_27886911.htm",
+      "words": [
+        "数字化建设",
+        "数字档案"
+      ],
+      "status": [
+        "verify_deadline"
+      ]
+    },
+    {
+      "url": "https://www.ccgp.gov.cn/cggg/dfgg/gkzb/202612/t20261216_27886860.htm",
+      "words": [
+        "虚拟化软件"
+      ],
+      "status": [
+        "manual_review"
+      ]
+    }
+  ],
+  "additional_profile_sha256": "b291d710ffb6e1e67d88204fe4363ebcdca2420fb3095e7edf52a04d17477344"
+}

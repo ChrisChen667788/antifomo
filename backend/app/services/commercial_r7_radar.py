@@ -20,6 +20,7 @@ from app.services import commercial_intelligence as intel
 from app.services import commercial_work_record as records
 from app.services import commercial_pilot as pilot
 from app.services import commercial_knowledge as kb
+from app.services import commercial_policy_followup as followup
 from app.services.commercial_meeting_guide import effective_submission
 from app.services.commercial_runtime import digest
 
@@ -43,6 +44,13 @@ def writable(db, sid):
 
 
 def readable_revision(db, actor, sid, signal_id, revision_id):
+    from app.services.commercial_list_scope import current
+
+    window = current(db, actor)
+    key = UUID(str(signal_id))
+    if window is not None and sid == window.opp.space_id and key in window.revisions:
+        if str(window.revisions[key][1]) == str(revision_id):
+            return intel.column_url(window.payload(key)["url"], window.grants[window.revisions[key][0]])
     signal = intel.signal_for(db, actor, UUID(signal_id), check_current_url=False)
     source = period_source(db, actor, sid, signal.source_id)
     payload = db.scalar(
@@ -89,9 +97,12 @@ def archive_item(db, actor, space_id, row, item):
             for url in data["expected_urls"]:
                 intel.column_url(url, source.config)
         elif row.kind == POLICY:
+            if data.get("followup"):
+                followup.readable(db,actor,business._opportunity(db,actor,row.opportunity_id),data["followup"])
             checks = policy_options(db, actor, row.opportunity_id)["items"]
             if not any(
                 c["check_id"] == data["check_id"]
+                and c["check_revision"] == data.get("check_revision",1)
                 and c["revision_id"] == data["source_revision"]
                 and c["signal_id"] == data["signal_id"]
                 for c in checks
@@ -104,7 +115,7 @@ def archive_item(db, actor, space_id, row, item):
             historical = bids.record(
                 db, actor, opp, UUID(data["bid_id"]), data["bid_revision"]
             )
-            safe = bids.safe(db, actor, opp, records.output(*historical), strict=True)
+            safe = bids.safe(db, actor, opp, records.output(*historical), strict=True, archive_only=True)
             bid_scope(db, actor, opp, safe["data"])
             decision_refs(db, actor, space_id, data.get("clock_refs"))
         else:
@@ -117,36 +128,57 @@ def archive_item(db, actor, space_id, row, item):
 
 
 def coverage_result(db, actor, sid, item):
+    from app.services.commercial_manifest import reconcile
+    from app.services.commercial_manifest_audit import audit_manifest
+    from app.services.commercial_notice_fields import notice_instant
+
     data = item["data"]
     source = period_source(db, actor, sid, UUID(data["source_id"]))
     urls = [intel.column_url(url, source.config) for url in data["expected_urls"]]
     rev = IntelligenceSignalRevision
-    seen = {}
+    seen, latest = {}, {}
     matches = db.execute(
         select(
-            rev.payload, rev.revision_id, CollectorDocumentRevision.diagnostics_payload
+            rev.payload, rev.revision_id, CollectorDocumentRevision.diagnostics_payload,
+            CollectorDocumentRevision.normalized_sha256
         )
         .join(IntelligenceSignal, IntelligenceSignal.id == rev.signal_id)
         .join(
             CollectorDocumentRevision, CollectorDocumentRevision.id == rev.revision_id
         )
         .where(
+            IntelligenceSignal.space_id == sid,
             IntelligenceSignal.source_id == source.id,
             rev.payload["url"].as_string().in_(urls),
         )
         .order_by(rev.created_at, rev.version)
     )
-    for payload, revision_id, diagnostics in matches:
+    for payload, revision_id, diagnostics, digest in matches:
         captured = datetime.fromisoformat(payload["fetched_at"])
         if captured.utcoffset() is None:
             continue
         capture_day = captured.astimezone(BEIJING).date().isoformat()
+        if capture_day < data["start"] or (diagnostics or {}).get("source_config_revision") != data["source_revision"]:
+            continue
+        category = payload.get("notice_kind")
+        if category not in {"intention", "invitation"}:
+            category = "policy" if source.config["kind"] == "policy" else "unknown"
+        deadline = (payload.get("facts") or {}).get("deadline") or {}
+        due = notice_instant(deadline.get("value") or "") if deadline.get("status") == "supported" else None
+        expired = bool(due and due < datetime.now(BEIJING))
+        event = intel.event_label(payload)
+        if payload["url"] not in latest or captured.timestamp() >= latest[payload["url"]][0]:
+            latest[payload["url"]] = (
+                captured.timestamp(), (digest, payload["title"]), revision_id,
+                captured.isoformat(), expired or event == "termination", event,
+            )
         # The denominator belongs to the operator's manifest. Only first capture per URL counts.
         if payload["url"] not in seen or captured < seen[payload["url"]][0]:
             seen[payload["url"]] = (
                 captured,
                 {
                     "status": "late" if capture_day > data["end"] else "covered",
+                    "category": category, "expired": expired,
                     "captured_at": captured.isoformat(),
                     "revision_id": str(revision_id),
                     "method": (diagnostics or {}).get("capture_method", "unknown"),
@@ -156,7 +188,11 @@ def coverage_result(db, actor, sid, item):
         {"url": url, **(seen[url][1] if url in seen else {"status": "missing"})}
         for url in urls
     ]
+    for row in rows:
+        if row["url"] in latest:
+            row["expired"] = latest[row["url"]][4]
     covered = sum(r["status"] == "covered" for r in rows)
+    receipt = reconcile(db, actor, source, item, rows)
     return {
         **item,
         "source_name": source.name,
@@ -166,7 +202,9 @@ def coverage_result(db, actor, sid, item):
         "late": sum(r["status"] == "late" for r in rows),
         "missing": sum(r["status"] == "missing" for r in rows),
         "period_closed": datetime.now(BEIJING).date().isoformat() > data["end"],
-        "coverage_ratio": covered / len(rows) if rows else None,
+        "coverage_ratio": covered / len(rows) if rows and data.get("manifest_complete", True) else None,
+        **receipt,
+        "audit": audit_manifest(source, data, rows, latest),
     }
 
 
@@ -217,13 +255,13 @@ def policy_options(db, actor, oid):
 
     # The policy view rechecks both source authorization and separately published amendments.
     checks = listing(oid, db, actor)["items"]
+    opp = business._opportunity(db, actor, oid)
     saved = {
         r["data"]["check_id"]: r
         for r in records.documents(
-            db, actor, business._opportunity(db, actor, oid).space_id, POLICY, oid
+            db, actor, opp.space_id, POLICY, oid
         )
     }
-    today = datetime.now(BEIJING).date()
     results = []
     for check in checks:
         data = check["data"]
@@ -239,32 +277,28 @@ def policy_options(db, actor, oid):
             if exc.status_code not in {403, 404, 422}:
                 raise
             continue
-        states = {c["state"] for c in data["criteria"]}
-        if check["needs_source_review"]:
-            status = "recheck"
-        elif data.get("window_end") and date.fromisoformat(data["window_end"]) < today:
-            status = "closed"
-        elif "failed" in states:
-            status = "ineligible"
-        elif (
-            "unknown" in states
-            or not data.get("window_start")
-            or not data.get("window_end")
-            or date.fromisoformat(data["window_start"]) > today
-        ):
-            status = "investigate"
-        else:
-            status = "eligible"
+        status = check["status"]
         decision = saved.get(check["id"])
         decision_revision = decision["revision"] if decision else 0
+        if decision and decision["data"].get("followup"):
+            try:
+                followup.readable(db,actor,opp,decision["data"]["followup"])
+            except HTTPException as exc:
+                if exc.status_code not in (403,404,409,422):
+                    raise
+                decision=None
+                status="recheck"
         if decision and (
-            decision["data"]["source_revision"] != data["revision_id"]
+            decision["data"].get("check_revision",1)!=check["revision"]
+            or decision["data"]["source_revision"] != data["revision_id"]
             or decision["data"]["signal_id"] != data["signal_id"]
         ):
             decision = None
         results.append(
             {
                 "check_id": check["id"],
+                "check_revision":check["revision"],
+                **{key:data.get(key) for key in ("applicant_id","applicant_revision","window_tz","window_end_time","valid_until")},
                 "subject": data["subject"],
                 "title": data["policy_title"],
                 "source_url": policy_url,
@@ -286,11 +320,12 @@ def policy_options(db, actor, oid):
                 ),
             }
         )
-    return {"items": results}
+    return {"items":results,"due":followup.due_summary(results,actor)}
 
 
 def save_policy(db, actor, oid, cmd):
-    opp = business._opportunity(db, actor, oid, "reviewer")
+    from app.services.commercial_playbook import locked_opp
+    opp = locked_opp(db,actor,oid)
     writable(db, opp.space_id)
     business._owner(db, actor, opp.space_id, cmd.owner_id)
     option = next(
@@ -305,11 +340,29 @@ def save_policy(db, actor, oid, cmd):
         raise HTTPException(404, "当前项目没有可读的政策核对记录")
     if cmd.disposition == "pursue" and option["status"] != "eligible":
         raise HTTPException(409, "申报资格、窗口或政策版本尚未满足推进条件")
-    data = cmd.model_dump(mode="json", exclude={"expected_revision", "idempotency_key"})
+    if cmd.check_revision is not None and cmd.check_revision!=option["check_revision"]:
+        raise HTTPException(409,"核对版本已变化，请刷新")
+    prior=(option["decision"] or {}).get("data",{}).get("followup")
+    signature=digest(cmd.model_dump(mode="json",exclude={"idempotency_key","expected_revision"}))
+    if cmd.step=="assign" and prior and prior.get("dispatch_hash")==signature:
+        return policy_options(db,actor,oid)
+    data = cmd.model_dump(mode="json", include={"owner_id","disposition","check_id","next_step","step"})
+    def build(_,old):
+        if cmd.step=="review":
+            if old.get("followup") and old.get("check_revision")==option["check_revision"]:
+                raise HTTPException(409,"已有回访任务，请在任务中办理")
+        else:
+            ticket=followup.handoff(db,actor,opp,cmd,option,old)
+            if cmd.step=="assign":
+                ticket["dispatch_hash"]=signature
+            data["followup"]=ticket
+        return data
     data.update(
         signal_id=option["signal_id"],
         source_revision=option["revision_id"],
         status_at_review=option["status"],
+        check_revision=option["check_revision"],
+        applicant_id=option["applicant_id"],
     )
     records.write(
         db,
@@ -320,7 +373,7 @@ def save_policy(db, actor, oid, cmd):
         object_key=str(cmd.check_id),
         command=cmd,
         expected=cmd.expected_revision,
-        create_data=lambda *_: data,
+        create_data=build,
     )
     return policy_options(db, actor, oid)
 

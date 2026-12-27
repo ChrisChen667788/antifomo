@@ -32,6 +32,8 @@ def list_runs(space_id: UUID, db: Session = Depends(get_db), principal: Principa
 
 @router.post("", status_code=201)
 def new_run(payload: CommercialRunCreate, db: Session = Depends(get_db), principal: Principal = Depends(current_principal)):
+    if payload.workflow_key == "radar.track" or (payload.workflow_key == "intelligence.source" and "track_cursor" in payload.input_payload):
+        raise HTTPException(422, detail={"code": "use_track_subscription_endpoint"})
     return _invoke(lambda: service.serialize_run(db, service.create_run(db, principal=principal, request=payload)))
 
 

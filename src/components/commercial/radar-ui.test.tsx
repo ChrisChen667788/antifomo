@@ -47,3 +47,56 @@ describe("radar split-view reading and empty states", () => {
     expect(screen.queryByRole("button", { name: "记录反馈" })).not.toBeInTheDocument();
   });
 });
+
+it("summarizes the initial field register and exposes the technical names only on demand",async()=>{
+ const first={...examples[0],changed_fields:["agency","issued_date","first_notice_date","correction_date","deposit_deadline"]};
+ render(<IntelligencePanel api={apiWith([first])} token="synthetic" space={space} {...auth}/>);
+ const start=await screen.findByText("首次收录");
+ expect(screen.getByText("agency")).not.toBeVisible();
+ fireEvent.click(start);
+ expect(screen.getByText("agency")).toBeVisible();
+ expect(screen.getByText("采购代理机构")).toBeVisible();
+ expect(screen.getByText("保证金缴纳截止时间")).toBeVisible();
+});
+it("searches by full-width project or package identifiers and moves focus without selecting",async()=>{
+ const mixed=examples.map(item=>({...item,project:{...item.project,number:"q-55",package_number:"07"}}));
+ render(<IntelligencePanel api={apiWith(mixed)} token="synthetic" space={space} {...auth}/>);
+ const search=screen.getByLabelText("筛选事件或主体");
+ await screen.findByText("2 条可读事件");
+ fireEvent.change(search,{target:{value:"Ｑ-55 ０７"}});
+ const list=screen.getByRole("region",{name:"情报事件列表"});
+ const procurement=within(list).getByRole("button",{name:/合成采购公告/});
+ const policy=within(list).getByRole("button",{name:/合成政策通知/});
+ fireEvent.keyDown(search,{key:"ArrowDown"});
+ expect(procurement).toHaveFocus();
+ fireEvent.keyDown(procurement,{key:"ArrowDown"});
+ expect(policy).toHaveFocus();
+ expect(procurement).toHaveAttribute("aria-pressed","true");
+ fireEvent.keyDown(policy,{key:"Escape"});
+ expect(search).toHaveFocus();
+ fireEvent.click(screen.getByText("清除筛选"));
+ expect(search).toHaveValue("");
+});
+it("moves across radar functions without opening a background workflow on focus",()=>{
+ render(<IntelligencePanel api={{signals:()=>new Promise(()=>{})} as unknown as IntelligenceApi} teamRadar token="synthetic" space={space} {...auth}/>);
+ const nav=within(screen.getByRole("navigation",{name:"情报功能"}));
+ const inbox=nav.getByRole("button",{name:"雷达收件箱"});
+ fireEvent.keyDown(inbox,{key:"ArrowRight"});
+ expect(nav.getByRole("button",{name:"信号检索"})).toHaveFocus();
+ expect(inbox).toHaveAttribute("aria-pressed","true");
+});
+
+it("returns from the compact reader to the selected row and preserves the search", async () => {
+  render(<IntelligencePanel api={apiWith(examples)} token="synthetic" space={space} {...auth} />);
+  const search = screen.getByLabelText("筛选事件或主体");
+  fireEvent.change(search, { target: { value: "政策" } });
+  const row = await screen.findByRole("button", { name: /合成政策通知/ });
+  fireEvent.click(row);
+  expect(row.closest("[data-reading]")).toHaveAttribute("data-reading", "true");
+  fireEvent.click(screen.getByText("返回事件列表"));
+  expect(row.closest("[data-reading]")).toHaveAttribute("data-reading", "false");
+  expect(search).toHaveValue("政策");
+  expect(row).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(row);
+  expect(row.closest("[data-reading]")).toHaveAttribute("data-reading", "true");
+});

@@ -1,0 +1,35 @@
+{
+  "checked_at": "2026-12-11T15:46:39+08:00",
+  "source": "639e1c3",
+  "dataset": "one synthetic opportunity, migrated temporary SQLite, no external submission",
+  "source_to_renewal_same_opportunity_id": "62499bc8-79e2-490e-b2b1-31d1e1be7bdf",
+  "visit_read_back_by_second_account": "78bb37e4-ba6d-4a88-b4f3-7806f1bcdb48",
+  "role_questions": {
+    "sales": 3,
+    "presales": 3,
+    "distinct": true
+  },
+  "signed_markdown_bytes": 223,
+  "signed_markdown_sha256": "30117f19bc411ae5f3e8e50a1c2c8fa936fb0092e3dd7ad950ea5ffe1381861c",
+  "stage_readbacks": [
+    "discovery",
+    "qualified",
+    "solution",
+    "proposal",
+    "won"
+  ],
+  "delivery_id": "c343588a-5c3c-439b-a69c-b43f84c12e08",
+  "delivery_items_before_explicit_handoff": 0,
+  "delivery_items_after_explicit_handoff": 1,
+  "delivery_frozen_revision": 5,
+  "service_handoff": {
+    "id": "abfde9be-c9bd-4db7-9fe1-8cb93d44c991",
+    "revisions": 40,
+    "outcome": "adjust",
+    "stage": "completed"
+  },
+  "internal_choice": "adjust",
+  "real_customers": 0,
+  "human_participants": 0,
+  "measured_labour_cost": null
+}

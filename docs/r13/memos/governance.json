@@ -1,0 +1,69 @@
+{
+  "checked_at": "2026-12-11T16:42:54+08:00",
+  "scope": "Anti-FOMO authenticated HTTP API on isolated migrated SQLite, separate synthetic roles. Role workflow used local lexical retrieval with no provider configured. The other memory regression tests include in-process doubles and a loopback mock HTTP server.",
+  "cases": "backend/tests/test_commercial_memory_role_workflows.py",
+  "roles": {
+    "sales": "r5.admin (owner)",
+    "presales": "r5.editor (editor)",
+    "delivery": "trial.delivery (editor)",
+    "service": "trial.service (reviewer)"
+  },
+  "normal_path": {
+    "proposed_procedures": 4,
+    "approved_by_a_different_account": 4,
+    "pending_recall_hits_for_own_procedure": 0,
+    "all_records_available_for_each_query": 4,
+    "one_role_query_per_user": 4,
+    "top1_correct": 4,
+    "queries": [
+      "采购人项目预算归口",
+      "能力证明缺件",
+      "追踪号回放验收样本",
+      "合同日历未决工单"
+    ],
+    "returned_current_source_digest_revision_and_id": 4,
+    "unrelated_query_hits": 0,
+    "cross_project_hits": 0,
+    "read_in_other_space_http": 403,
+    "publish_without_binding_http": 409,
+    "after_revocation": "hidden in list, detail and recall",
+    "after_simulated_expiry": "hidden in list, detail and recall",
+    "read_by_other_authorized_role_in_same_project": true
+  },
+  "column_narrowing": {
+    "material": "synthetic approved procedure, retained unchanged document edition; registered column narrowed via standard API",
+    "space_shared_before_fix": {
+      "direct_signal_http": 403,
+      "memory_detail_http": 200
+    },
+    "after_fix": {
+      "direct_signal_http": 403,
+      "memory_detail_http": 404,
+      "in_list": false,
+      "in_recall": false
+    },
+    "code": "backend/app/services/commercial_intelligence.py::source_subject_allowed"
+  },
+  "role_workflow_real_people": 0,
+  "role_workflow_memos_network_requests": 0,
+  "memos_incremental_quality": null,
+  "role_specific_acl_or_purpose_field": false,
+  "automatic_script_execution": false,
+  "regression": {
+    "memory": {
+      "tests": 37,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "seconds": 14.234
+    },
+    "source_and_connector": {
+      "tests": 76,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "seconds": 17.047
+    }
+  },
+  "reproduce": "From backend, with DATABASE_URL=sqlite:// WECHAT_AGENT_AUTO_START=false PENDING_ITEM_RECOVERY_ENABLED=false RESEARCH_JOB_WORKER_ENABLED=false, run .venv311/bin/python -m pytest -q tests/test_commercial_memory*.py tests/test_commercial_closed_loop.py tests/test_commercial_connectors.py tests/test_commercial_intelligence.py tests/test_commercial_signal_evidence.py"
+}

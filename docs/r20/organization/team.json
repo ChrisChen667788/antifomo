@@ -1,0 +1,62 @@
+{
+  "environment": "temporary SQLite, FastAPI TestClient, sequential GETs, one run alongside other work",
+  "seed": {
+    "live": 80,
+    "private_account_source": 10,
+    "expired": 10
+  },
+  "live_requesters": 10,
+  "requester": {
+    "unique": 28,
+    "missing": 0,
+    "duplicates": 0,
+    "unexpected": 0,
+    "pages": [
+      {
+        "page": 1,
+        "rows": 20,
+        "ms": 110.9,
+        "selects": 218
+      },
+      {
+        "page": 2,
+        "rows": 8,
+        "ms": 151.5,
+        "selects": 288
+      }
+    ]
+  },
+  "sa": {
+    "unique": 80,
+    "missing": 0,
+    "duplicates": 0,
+    "unexpected": 0,
+    "pages": [
+      {
+        "page": 1,
+        "rows": 20,
+        "ms": 218.3,
+        "selects": 358
+      },
+      {
+        "page": 2,
+        "rows": 20,
+        "ms": 292.5,
+        "selects": 558
+      },
+      {
+        "page": 3,
+        "rows": 20,
+        "ms": 413.8,
+        "selects": 758
+      },
+      {
+        "page": 4,
+        "rows": 20,
+        "ms": 440.2,
+        "selects": 948
+      }
+    ]
+  },
+  "other_space_http": 403
+}

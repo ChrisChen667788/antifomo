@@ -42,6 +42,9 @@ def objection_view(db, actor, opp, row):
     if data["entry_id"]:
         try:
             basis = usable_claim(db, actor, opp, UUID(data["entry_id"]), data["entry_revision"])
+            if data.get("bid_focus"):
+                from app.services.commercial_bid_compete import check_focus
+                check_focus(db, actor, opp, data["bid_focus"], basis)
         except HTTPException as exc:
             if exc.status_code not in (403, 404, 409, 422):
                 raise
@@ -59,9 +62,19 @@ def save_objection(db, actor, opp, cmd, row_id=None):
         object_key = records.new_object_key(opp.id, actor, cmd.idempotency_key)
 
     def apply(_id, _old):
+        values = cmd.model_dump(mode="json", exclude={"idempotency_key", "expected_revision"})
+        if _old and _old.get("bid_focus"):
+            if _old["entry_id"] != values.get("entry_id") or _old["entry_revision"] != values.get("entry_revision"):
+                raise HTTPException(409, "本次核查必须保留原始依据，换版请重新登记。")
+            values["bid_focus"] = _old["bid_focus"]
         if cmd.entry_id:
-            usable_claim(db, actor, opp, cmd.entry_id, cmd.entry_revision)
-        return cmd.model_dump(mode="json", exclude={"idempotency_key", "expected_revision"})
+            claim = usable_claim(db, actor, opp, cmd.entry_id, cmd.entry_revision)
+            if values.get("bid_focus"):
+                from app.services.commercial_bid_compete import check_focus
+                check_focus(db, actor, opp, values["bid_focus"], claim, saving=True)
+        if not values.get("bid_focus"):
+            values.pop("bid_focus", None)
+        return values
 
     row = records.write(
         db,

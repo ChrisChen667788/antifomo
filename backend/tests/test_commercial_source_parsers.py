@@ -74,7 +74,8 @@ def test_site_pipeline_uses_bounded_existing_transport(ctx, profile, http_status
     else:
         assert signals and len(visited) == 4
         assert all('合成' in s['title'] for s in signals)
-        assert all(s['parser_version'] == f'commercial-{key}-static-v1+{service.PARSER_VERSION}' for s in signals)
+        revision = 2 if key in ("ccgp", "shenzhen_hsa") else 1
+        assert all(s['parser_version'] == f'commercial-{key}-static-v{revision}+{service.PARSER_VERSION}' for s in signals)
 
 
 def test_site_template_cannot_be_assigned_to_an_arbitrary_host(ctx):

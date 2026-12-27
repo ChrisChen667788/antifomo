@@ -1,0 +1,190 @@
+.box {
+  border: 1px solid var(--work-border);
+  color: var(--work-text);
+  background: var(--work-surface);
+  border-radius: 9px;
+  min-width: 0;
+  font-size: 14px;
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+.box :is(button, select, pre):focus-visible {
+  outline: 2px solid var(--work-focus);
+  outline-offset: 2px;
+}
+.box .expand,
+.box .copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  font-size: 14px;
+  font-weight: 550;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.box .expand {
+  width: 100%;
+  padding: 8px 14px;
+  color: var(--work-text);
+  background: transparent;
+  text-align: left;
+}
+.box .expand:hover {
+  background: var(--work-inset);
+}
+.expand svg:first-child {
+  color: var(--work-accent);
+}
+.hint {
+  flex: 1;
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--work-muted);
+}
+.expand svg:last-child {
+  transform: rotate(90deg);
+  margin-left: auto;
+}
+.expand[aria-expanded="true"] svg:last-child {
+  transform: rotate(-90deg);
+}
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 4px 14px 14px;
+  gap: 14px;
+}
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.8fr);
+  gap: 12px;
+}
+.filters label {
+  display: grid;
+  gap: 4px;
+  color: var(--work-muted);
+  font-size: 13px;
+  min-width: 0;
+}
+.filters select {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  border: 1px solid var(--work-border-strong);
+  border-radius: 6px;
+  background: var(--work-surface);
+  color: var(--work-text);
+  padding: 5px 8px;
+  font-size: 14px;
+  text-overflow: ellipsis;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 12px;
+  border-radius: 7px;
+  background: var(--work-selected);
+  font-variant-numeric: tabular-nums;
+}
+.pair div + div {
+  padding-left: 18px;
+  border-left: 1px solid var(--work-border-strong);
+}
+.pair span {
+  display: block;
+  font-size: 13px;
+  color: var(--work-body);
+}
+.pair strong {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--work-text);
+  line-height: 1.5;
+}
+.pair div + div strong {
+  color: var(--work-accent);
+}
+.pair small {
+  display: block;
+  font-size: 13px;
+  color: var(--work-muted);
+}
+.pair bdi {
+  white-space: nowrap;
+  display: inline-block;
+}
+.pair em {
+  font-size: 12px;
+  margin-inline-start: 6px;
+  font-weight: 500;
+  font-style: normal;
+  color: var(--work-warning);
+  background: var(--work-warning-bg);
+  border-radius: 4px;
+  padding: 2px 4px;
+}
+.panel pre {
+  white-space: pre-wrap;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  line-height: 1.65;
+  margin: 0;
+  color: var(--work-text);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--work-border);
+  padding-top: 12px;
+}
+.row span {
+  flex: 1 1 16rem;
+  font-size: 13px;
+  color: var(--work-muted);
+}
+.row .copy {
+  min-height: 36px;
+  border-radius: 6px;
+  color: var(--work-on-accent);
+  background: var(--work-accent-fill);
+  padding-inline: 12px;
+}
+.row .copy:hover {
+  background: var(--work-accent-hover);
+}
+@container (max-width: 555px) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .filters label:first-child {
+    grid-column: 1/-1;
+  }
+  .filters select,
+  .box .copy {
+    min-height: 44px;
+  }
+  .pair div + div {
+    padding-left: 10px;
+  }
+  .pair strong {
+    font-size: 20px;
+  }
+  .pair bdi {
+    display: block;
+  }
+  .pair small {
+    font-size: 12px;
+  }
+}
+@container (max-width: 330px) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hint {
+    display: none;
+  }
+}

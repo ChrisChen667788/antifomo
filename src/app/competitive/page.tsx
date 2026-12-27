@@ -4,8 +4,8 @@ import { PageShell } from "@/components/layout/page-shell";
 export default function CompetitiveIntelligencePage() {
   return (
     <PageShell
-      title="竞品能力证据台账"
-      description="用官方来源、时效和明确的产品决策边界审查后续版本机会。"
+      title="竞品策略"
+      description="核对竞品声明、来源时效与验证记录，评估下一步产品决策。"
     >
       <CompetitiveIntelligenceWorkspace />
     </PageShell>

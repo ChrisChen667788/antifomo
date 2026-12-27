@@ -107,7 +107,7 @@ class AssessmentCreate(StrictModel):
     one_off: bool = False
     facts: dict[str, Finding] = Field(default_factory=dict)
     capability_review_id: UUID | None = None
-    memory_mode: Literal['none', 'memmy', 'memos', 'both'] = 'none'
+    memory_mode: Literal['none', 'local', 'memmy', 'memos', 'both'] = 'local'
 
     @model_validator(mode='after')
     def known_facts(self):

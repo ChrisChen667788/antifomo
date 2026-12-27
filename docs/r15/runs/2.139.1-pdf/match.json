@@ -1,0 +1,34 @@
+{
+  "poc": {
+    "count": 3,
+    "word_and_pdf_matching_digests": [
+      "9de1552fda61554d9dff3b0aeddb0f74934945e41974e0c3e5908f54b13b18de",
+      "e9c610776d4d51bd9c7dfe0a3e7b3f0a260cf593e470ac9dfacde883f940ea10",
+      "f618e782f7a8150ee52e383eb638f7a46035a554b58614918eed829fe9ee2e34"
+    ]
+  },
+  "acceptance": {
+    "count": 3,
+    "word_and_pdf_matching_digests": [
+      "4a286b99605b93228f03f7bee0525a140a993f05440df0b4c57f66d0cd4acea1",
+      "9de1552fda61554d9dff3b0aeddb0f74934945e41974e0c3e5908f54b13b18de",
+      "e9c610776d4d51bd9c7dfe0a3e7b3f0a260cf593e470ac9dfacde883f940ea10"
+    ]
+  },
+  "operations": {
+    "count": 3,
+    "word_and_pdf_matching_digests": [
+      "510ca1bf7e67320520d57389f31bbb4469bfe0d7edb924cdb6ec0078407a000c",
+      "9de1552fda61554d9dff3b0aeddb0f74934945e41974e0c3e5908f54b13b18de",
+      "e9c610776d4d51bd9c7dfe0a3e7b3f0a260cf593e470ac9dfacde883f940ea10"
+    ]
+  },
+  "solution": {
+    "count": 3,
+    "word_and_pdf_matching_digests": [
+      "459b4e5c27995f22057d31228d065cc5fc275a494c7aebc75accf02596fb25c3",
+      "9de1552fda61554d9dff3b0aeddb0f74934945e41974e0c3e5908f54b13b18de",
+      "e9c610776d4d51bd9c7dfe0a3e7b3f0a260cf593e470ac9dfacde883f940ea10"
+    ]
+  }
+}

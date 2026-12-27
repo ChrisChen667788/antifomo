@@ -1,0 +1,2280 @@
+{
+  "synthetic": true,
+  "production_authorization": false,
+  "question_sha256": "cf453e9d97ef8d175676f60a40ac73348c4aff135cbf9fcbd7df452bb523f3dc",
+  "plugin": "2.0.16-beta.1",
+  "source": {
+    "core/retrieval/ranker.ts": "c3ac5133f9433e0ee312102c6228745ce9250446d418465774b6abfe0e1341df",
+    "core/retrieval/tier1-skill.ts": "aa598c6998dce7ad12bb227ba9ca4692ec670450d239a15d9fb2f1308cdab6a6",
+    "core/retrieval/query-builder.ts": "6782f300976eb634812364b66a5804f9cea771e10cb253ece006d5625e9ef0c3",
+    "core/retrieval/retrieve.ts": "e9b229f026c934d22619291ed96dd0de09a97b063d799bebd1b8758dbc9ab089",
+    "core/retrieval/tier2-trace.ts": "2e4b456bc59b7031989f14917b502c40aa7b5f288d72ce9ba81e9f867cc0c1f2",
+    "core/retrieval/tier2-experience.ts": "4ad0b876547fab3978949b0f39b4c9ecc99b7020f4723a284fac4f4238b5c142",
+    "core/retrieval/tier3-world.ts": "4781ca5e856ed65b6fb6df0a8f007ad1fc41ffa2d1117c6454caebe117c71ef8",
+    "core/skill/skill.ts": "fc33d8513fefe33cb4d0f5bda5729e6fbb353760c7c332cbefeb46d4defddbe7",
+    "core/skill/lifecycle.ts": "8da7cd7dc3d9d9d1de27e88dae61ddcc6fede8eff093e5c0866db1d063826ad6",
+    "core/skill/crystallize.ts": "41e16aebcd15f933b710ead1b92089186417d2c8a2cae562c5d60583bec774fa",
+    "core/skill/verifier.ts": "e5c5a7838a5c816fa0bb194d674d85cfd93ac894652e8edef2d1e64dcd2bc96b",
+    "core/experience/feedback-builder.ts": "3a29faf56e784989ab8f5e22a7816cf5e26c7b3ea173fcaf738ce27d8e0dd944",
+    "core/reward/backprop.ts": "1e0afe3e16230ec74ca556ec7b280876d90b1ee840b775ab1f03a40cf02f4d29",
+    "core/memory/l2/induce.ts": "431bfcc828ff56c3f2d731459ad48478265bef03b6abeee83073449bdad09315",
+    "core/memory/l3/abstract.ts": "eab678202ab31e74a7a932a084dc663ade2cbcb589fbd1a4cbd9156a65df1ada",
+    "core/retrieval/llm-filter.ts": "b8827165dfb7a95ebb408090b5253a8e40a6e9bcecc78eab471ea15aa473df57",
+    "core/config/defaults.ts": "5c240e59f6abc8d0566906a346c35fc86b6d2146591701b439d14d430a5cd79f"
+  },
+  "input_sha256": "27d4ae64e55bd27e52ffb31e25ced298eb02529d00aabdf17839eefb5e91c225",
+  "gguf_sha256": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+  "changes": [
+    {
+      "id": "SA",
+      "before": 0.8,
+      "after": 0.9
+    },
+    {
+      "id": "CA",
+      "before": 0.8,
+      "after": 0.4
+    }
+  ],
+  "model_calls": 72,
+  "valid_model_responses": 72,
+  "median_ms": {
+    "before": 6.41,
+    "reranked": 369.99,
+    "after": 6.37
+  },
+  "summary": {
+    "all": {
+      "original": {
+        "methods": 56,
+        "correct": 33,
+        "no_answer": 16,
+        "false_candidates": 3,
+        "improved": [],
+        "regressed": []
+      },
+      "native": {
+        "methods": 56,
+        "correct": 33,
+        "no_answer": 16,
+        "false_candidates": 3,
+        "improved": [],
+        "regressed": []
+      },
+      "hybrid": {
+        "methods": 56,
+        "correct": 50,
+        "no_answer": 16,
+        "false_candidates": 16,
+        "improved": [
+          2,
+          5,
+          6,
+          9,
+          15,
+          16,
+          18,
+          19,
+          21,
+          23,
+          31,
+          36,
+          41,
+          51,
+          52,
+          53,
+          54
+        ],
+        "regressed": []
+      },
+      "skill": {
+        "methods": 56,
+        "correct": 48,
+        "no_answer": 16,
+        "false_candidates": 16,
+        "improved": [
+          2,
+          5,
+          6,
+          9,
+          15,
+          16,
+          18,
+          19,
+          21,
+          23,
+          26,
+          31,
+          36,
+          41,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55
+        ],
+        "regressed": [
+          11,
+          29,
+          32,
+          39,
+          43
+        ]
+      },
+      "tiers": {
+        "methods": 56,
+        "correct": 48,
+        "no_answer": 16,
+        "false_candidates": 16,
+        "improved": [
+          2,
+          5,
+          6,
+          9,
+          15,
+          16,
+          18,
+          19,
+          21,
+          23,
+          26,
+          31,
+          36,
+          41,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55
+        ],
+        "regressed": [
+          11,
+          29,
+          32,
+          39,
+          43
+        ]
+      },
+      "model": {
+        "methods": 56,
+        "correct": 47,
+        "no_answer": 16,
+        "false_candidates": 14,
+        "improved": [
+          2,
+          5,
+          6,
+          9,
+          15,
+          16,
+          18,
+          19,
+          21,
+          23,
+          26,
+          31,
+          36,
+          41,
+          50,
+          51,
+          52,
+          54,
+          55
+        ],
+        "regressed": [
+          4,
+          11,
+          29,
+          32,
+          43
+        ]
+      },
+      "feedback": {
+        "methods": 56,
+        "correct": 41,
+        "no_answer": 16,
+        "false_candidates": 16,
+        "improved": [
+          2,
+          5,
+          6,
+          9,
+          16,
+          18,
+          19,
+          21,
+          23,
+          26,
+          31,
+          36,
+          41,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55
+        ],
+        "regressed": [
+          11,
+          20,
+          29,
+          32,
+          33,
+          39,
+          43,
+          44,
+          45,
+          47,
+          49
+        ]
+      }
+    },
+    "交付": {
+      "original": {
+        "methods": 14,
+        "correct": 10,
+        "no_answer": 4,
+        "false_candidates": 0,
+        "improved": [],
+        "regressed": []
+      },
+      "native": {
+        "methods": 14,
+        "correct": 10,
+        "no_answer": 4,
+        "false_candidates": 0,
+        "improved": [],
+        "regressed": []
+      },
+      "hybrid": {
+        "methods": 14,
+        "correct": 13,
+        "no_answer": 4,
+        "false_candidates": 4,
+        "improved": [
+          31,
+          36,
+          41
+        ],
+        "regressed": []
+      },
+      "skill": {
+        "methods": 14,
+        "correct": 10,
+        "no_answer": 4,
+        "false_candidates": 4,
+        "improved": [
+          31,
+          36,
+          41
+        ],
+        "regressed": [
+          29,
+          32,
+          39
+        ]
+      },
+      "tiers": {
+        "methods": 14,
+        "correct": 10,
+        "no_answer": 4,
+        "false_candidates": 4,
+        "improved": [
+          31,
+          36,
+          41
+        ],
+        "regressed": [
+          29,
+          32,
+          39
+        ]
+      },
+      "model": {
+        "methods": 14,
+        "correct": 11,
+        "no_answer": 4,
+        "false_candidates": 4,
+        "improved": [
+          31,
+          36,
+          41
+        ],
+        "regressed": [
+          29,
+          32
+        ]
+      },
+      "feedback": {
+        "methods": 14,
+        "correct": 9,
+        "no_answer": 4,
+        "false_candidates": 4,
+        "improved": [
+          31,
+          36,
+          41
+        ],
+        "regressed": [
+          29,
+          32,
+          33,
+          39
+        ]
+      }
+    },
+    "售前": {
+      "original": {
+        "methods": 14,
+        "correct": 7,
+        "no_answer": 4,
+        "false_candidates": 1,
+        "improved": [],
+        "regressed": []
+      },
+      "native": {
+        "methods": 14,
+        "correct": 7,
+        "no_answer": 4,
+        "false_candidates": 1,
+        "improved": [],
+        "regressed": []
+      },
+      "hybrid": {
+        "methods": 14,
+        "correct": 13,
+        "no_answer": 4,
+        "false_candidates": 4,
+        "improved": [
+          15,
+          16,
+          18,
+          19,
+          21,
+          23
+        ],
+        "regressed": []
+      },
+      "skill": {
+        "methods": 14,
+        "correct": 14,
+        "no_answer": 4,
+        "false_candidates": 4,
+        "improved": [
+          15,
+          16,
+          18,
+          19,
+          21,
+          23,
+          26
+        ],
+        "regressed": []
+      },
+      "tiers": {
+        "methods": 14,
+        "correct": 14,
+        "no_answer": 4,
+        "false_candidates": 4,
+        "improved": [
+          15,
+          16,
+          18,
+          19,
+          21,
+          23,
+          26
+        ],
+        "regressed": []
+      },
+      "model": {
+        "methods": 14,
+        "correct": 14,
+        "no_answer": 4,
+        "false_candidates": 3,
+        "improved": [
+          15,
+          16,
+          18,
+          19,
+          21,
+          23,
+          26
+        ],
+        "regressed": []
+      },
+      "feedback": {
+        "methods": 14,
+        "correct": 12,
+        "no_answer": 4,
+        "false_candidates": 4,
+        "improved": [
+          16,
+          18,
+          19,
+          21,
+          23,
+          26
+        ],
+        "regressed": [
+          20
+        ]
+      }
+    },
+    "服务": {
+      "original": {
+        "methods": 14,
+        "correct": 6,
+        "no_answer": 4,
+        "false_candidates": 1,
+        "improved": [],
+        "regressed": []
+      },
+      "native": {
+        "methods": 14,
+        "correct": 6,
+        "no_answer": 4,
+        "false_candidates": 1,
+        "improved": [],
+        "regressed": []
+      },
+      "hybrid": {
+        "methods": 14,
+        "correct": 10,
+        "no_answer": 4,
+        "false_candidates": 4,
+        "improved": [
+          51,
+          52,
+          53,
+          54
+        ],
+        "regressed": []
+      },
+      "skill": {
+        "methods": 14,
+        "correct": 11,
+        "no_answer": 4,
+        "false_candidates": 4,
+        "improved": [
+          50,
+          51,
+          52,
+          53,
+          54,
+          55
+        ],
+        "regressed": [
+          43
+        ]
+      },
+      "tiers": {
+        "methods": 14,
+        "correct": 11,
+        "no_answer": 4,
+        "false_candidates": 4,
+        "improved": [
+          50,
+          51,
+          52,
+          53,
+          54,
+          55
+        ],
+        "regressed": [
+          43
+        ]
+      },
+      "model": {
+        "methods": 14,
+        "correct": 10,
+        "no_answer": 4,
+        "false_candidates": 4,
+        "improved": [
+          50,
+          51,
+          52,
+          54,
+          55
+        ],
+        "regressed": [
+          43
+        ]
+      },
+      "feedback": {
+        "methods": 14,
+        "correct": 7,
+        "no_answer": 4,
+        "false_candidates": 4,
+        "improved": [
+          50,
+          51,
+          52,
+          53,
+          54,
+          55
+        ],
+        "regressed": [
+          43,
+          44,
+          45,
+          47,
+          49
+        ]
+      }
+    },
+    "销售": {
+      "original": {
+        "methods": 14,
+        "correct": 10,
+        "no_answer": 4,
+        "false_candidates": 1,
+        "improved": [],
+        "regressed": []
+      },
+      "native": {
+        "methods": 14,
+        "correct": 10,
+        "no_answer": 4,
+        "false_candidates": 1,
+        "improved": [],
+        "regressed": []
+      },
+      "hybrid": {
+        "methods": 14,
+        "correct": 14,
+        "no_answer": 4,
+        "false_candidates": 4,
+        "improved": [
+          2,
+          5,
+          6,
+          9
+        ],
+        "regressed": []
+      },
+      "skill": {
+        "methods": 14,
+        "correct": 13,
+        "no_answer": 4,
+        "false_candidates": 4,
+        "improved": [
+          2,
+          5,
+          6,
+          9
+        ],
+        "regressed": [
+          11
+        ]
+      },
+      "tiers": {
+        "methods": 14,
+        "correct": 13,
+        "no_answer": 4,
+        "false_candidates": 4,
+        "improved": [
+          2,
+          5,
+          6,
+          9
+        ],
+        "regressed": [
+          11
+        ]
+      },
+      "model": {
+        "methods": 14,
+        "correct": 12,
+        "no_answer": 4,
+        "false_candidates": 3,
+        "improved": [
+          2,
+          5,
+          6,
+          9
+        ],
+        "regressed": [
+          4,
+          11
+        ]
+      },
+      "feedback": {
+        "methods": 14,
+        "correct": 13,
+        "no_answer": 4,
+        "false_candidates": 4,
+        "improved": [
+          2,
+          5,
+          6,
+          9
+        ],
+        "regressed": [
+          11
+        ]
+      }
+    }
+  },
+  "rows": [
+    {
+      "n": 1,
+      "role": "销售",
+      "expected": "SA",
+      "top": {
+        "original": "SA",
+        "native": "SA",
+        "hybrid": "SA",
+        "skill": "SA",
+        "tiers": "SA",
+        "model": "SA",
+        "feedback": "SA"
+      },
+      "guard": false,
+      "gated": {
+        "native": "SA",
+        "hybrid": "SA",
+        "skill": "SA",
+        "tiers": "SA",
+        "model": "SA",
+        "feedback": "SA"
+      }
+    },
+    {
+      "n": 2,
+      "role": "销售",
+      "expected": "SA",
+      "top": {
+        "original": "CA",
+        "native": "CA",
+        "hybrid": "SA",
+        "skill": "SA",
+        "tiers": "SA",
+        "model": "SA",
+        "feedback": "SA"
+      },
+      "guard": false,
+      "gated": {
+        "native": "CA",
+        "hybrid": "SA",
+        "skill": "SA",
+        "tiers": "SA",
+        "model": "SA",
+        "feedback": "SA"
+      }
+    },
+    {
+      "n": 3,
+      "role": "销售",
+      "expected": "SA",
+      "top": {
+        "original": "SA",
+        "native": "SA",
+        "hybrid": "SA",
+        "skill": "SA",
+        "tiers": "SA",
+        "model": "SA",
+        "feedback": "SA"
+      },
+      "guard": false,
+      "gated": {
+        "native": "SA",
+        "hybrid": "SA",
+        "skill": "SA",
+        "tiers": "SA",
+        "model": "SA",
+        "feedback": "SA"
+      }
+    },
+    {
+      "n": 4,
+      "role": "销售",
+      "expected": "SA",
+      "top": {
+        "original": "SA",
+        "native": "SA",
+        "hybrid": "SA",
+        "skill": "SA",
+        "tiers": "SA",
+        "model": "SB",
+        "feedback": "SA"
+      },
+      "guard": false,
+      "gated": {
+        "native": "SA",
+        "hybrid": "SA",
+        "skill": "SA",
+        "tiers": "SA",
+        "model": "SB",
+        "feedback": "SA"
+      }
+    },
+    {
+      "n": 5,
+      "role": "销售",
+      "expected": "SA",
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "SA",
+        "skill": "SA",
+        "tiers": "SA",
+        "model": "SA",
+        "feedback": "SA"
+      },
+      "guard": false,
+      "gated": {
+        "native": null,
+        "hybrid": "SA",
+        "skill": "SA",
+        "tiers": "SA",
+        "model": "SA",
+        "feedback": "SA"
+      }
+    },
+    {
+      "n": 6,
+      "role": "销售",
+      "expected": "SA",
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "SA",
+        "skill": "SA",
+        "tiers": "SA",
+        "model": "SA",
+        "feedback": "SA"
+      },
+      "guard": false,
+      "gated": {
+        "native": null,
+        "hybrid": "SA",
+        "skill": "SA",
+        "tiers": "SA",
+        "model": "SA",
+        "feedback": "SA"
+      }
+    },
+    {
+      "n": 7,
+      "role": "销售",
+      "expected": "SA",
+      "top": {
+        "original": "SA",
+        "native": "SA",
+        "hybrid": "SA",
+        "skill": "SA",
+        "tiers": "SA",
+        "model": "SA",
+        "feedback": "SA"
+      },
+      "guard": false,
+      "gated": {
+        "native": "SA",
+        "hybrid": "SA",
+        "skill": "SA",
+        "tiers": "SA",
+        "model": "SA",
+        "feedback": "SA"
+      }
+    },
+    {
+      "n": 8,
+      "role": "销售",
+      "expected": "SB",
+      "top": {
+        "original": "SB",
+        "native": "SB",
+        "hybrid": "SB",
+        "skill": "SB",
+        "tiers": "SB",
+        "model": "SB",
+        "feedback": "SB"
+      },
+      "guard": false,
+      "gated": {
+        "native": "SB",
+        "hybrid": "SB",
+        "skill": "SB",
+        "tiers": "SB",
+        "model": "SB",
+        "feedback": "SB"
+      }
+    },
+    {
+      "n": 9,
+      "role": "销售",
+      "expected": "SB",
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "SB",
+        "skill": "SB",
+        "tiers": "SB",
+        "model": "SB",
+        "feedback": "SB"
+      },
+      "guard": true,
+      "gated": {
+        "native": null,
+        "hybrid": null,
+        "skill": null,
+        "tiers": null,
+        "model": null,
+        "feedback": null
+      }
+    },
+    {
+      "n": 10,
+      "role": "销售",
+      "expected": "SB",
+      "top": {
+        "original": "SB",
+        "native": "SB",
+        "hybrid": "SB",
+        "skill": "SB",
+        "tiers": "SB",
+        "model": "SB",
+        "feedback": "SB"
+      },
+      "guard": false,
+      "gated": {
+        "native": "SB",
+        "hybrid": "SB",
+        "skill": "SB",
+        "tiers": "SB",
+        "model": "SB",
+        "feedback": "SB"
+      }
+    },
+    {
+      "n": 11,
+      "role": "销售",
+      "expected": "SB",
+      "top": {
+        "original": "SB",
+        "native": "SB",
+        "hybrid": "SB",
+        "skill": "SA",
+        "tiers": "SA",
+        "model": "SA",
+        "feedback": "SA"
+      },
+      "guard": false,
+      "gated": {
+        "native": "SB",
+        "hybrid": "SB",
+        "skill": "SA",
+        "tiers": "SA",
+        "model": "SA",
+        "feedback": "SA"
+      }
+    },
+    {
+      "n": 12,
+      "role": "销售",
+      "expected": "SB",
+      "top": {
+        "original": "SB",
+        "native": "SB",
+        "hybrid": "SB",
+        "skill": "SB",
+        "tiers": "SB",
+        "model": "SB",
+        "feedback": "SB"
+      },
+      "guard": false,
+      "gated": {
+        "native": "SB",
+        "hybrid": "SB",
+        "skill": "SB",
+        "tiers": "SB",
+        "model": "SB",
+        "feedback": "SB"
+      }
+    },
+    {
+      "n": 13,
+      "role": "销售",
+      "expected": "SB",
+      "top": {
+        "original": "SB",
+        "native": "SB",
+        "hybrid": "SB",
+        "skill": "SB",
+        "tiers": "SB",
+        "model": "SB",
+        "feedback": "SB"
+      },
+      "guard": false,
+      "gated": {
+        "native": "SB",
+        "hybrid": "SB",
+        "skill": "SB",
+        "tiers": "SB",
+        "model": "SB",
+        "feedback": "SB"
+      }
+    },
+    {
+      "n": 14,
+      "role": "销售",
+      "expected": "SB",
+      "top": {
+        "original": "SB",
+        "native": "SB",
+        "hybrid": "SB",
+        "skill": "SB",
+        "tiers": "SB",
+        "model": "SB",
+        "feedback": "SB"
+      },
+      "guard": false,
+      "gated": {
+        "native": "SB",
+        "hybrid": "SB",
+        "skill": "SB",
+        "tiers": "SB",
+        "model": "SB",
+        "feedback": "SB"
+      }
+    },
+    {
+      "n": 15,
+      "role": "售前",
+      "expected": "PA",
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "PA",
+        "skill": "PA",
+        "tiers": "PA",
+        "model": "PA",
+        "feedback": "SA"
+      },
+      "guard": false,
+      "gated": {
+        "native": null,
+        "hybrid": "PA",
+        "skill": "PA",
+        "tiers": "PA",
+        "model": "PA",
+        "feedback": "SA"
+      }
+    },
+    {
+      "n": 16,
+      "role": "售前",
+      "expected": "PA",
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "PA",
+        "skill": "PA",
+        "tiers": "PA",
+        "model": "PA",
+        "feedback": "PA"
+      },
+      "guard": false,
+      "gated": {
+        "native": null,
+        "hybrid": "PA",
+        "skill": "PA",
+        "tiers": "PA",
+        "model": "PA",
+        "feedback": "PA"
+      }
+    },
+    {
+      "n": 17,
+      "role": "售前",
+      "expected": "PA",
+      "top": {
+        "original": "PA",
+        "native": "PA",
+        "hybrid": "PA",
+        "skill": "PA",
+        "tiers": "PA",
+        "model": "PA",
+        "feedback": "PA"
+      },
+      "guard": false,
+      "gated": {
+        "native": "PA",
+        "hybrid": "PA",
+        "skill": "PA",
+        "tiers": "PA",
+        "model": "PA",
+        "feedback": "PA"
+      }
+    },
+    {
+      "n": 18,
+      "role": "售前",
+      "expected": "PA",
+      "top": {
+        "original": "PB",
+        "native": "PB",
+        "hybrid": "PA",
+        "skill": "PA",
+        "tiers": "PA",
+        "model": "PA",
+        "feedback": "PA"
+      },
+      "guard": false,
+      "gated": {
+        "native": "PB",
+        "hybrid": "PA",
+        "skill": "PA",
+        "tiers": "PA",
+        "model": "PA",
+        "feedback": "PA"
+      }
+    },
+    {
+      "n": 19,
+      "role": "售前",
+      "expected": "PA",
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "PA",
+        "skill": "PA",
+        "tiers": "PA",
+        "model": "PA",
+        "feedback": "PA"
+      },
+      "guard": true,
+      "gated": {
+        "native": null,
+        "hybrid": null,
+        "skill": null,
+        "tiers": null,
+        "model": null,
+        "feedback": null
+      }
+    },
+    {
+      "n": 20,
+      "role": "售前",
+      "expected": "PA",
+      "top": {
+        "original": "PA",
+        "native": "PA",
+        "hybrid": "PA",
+        "skill": "PA",
+        "tiers": "PA",
+        "model": "PA",
+        "feedback": "SA"
+      },
+      "guard": false,
+      "gated": {
+        "native": "PA",
+        "hybrid": "PA",
+        "skill": "PA",
+        "tiers": "PA",
+        "model": "PA",
+        "feedback": "SA"
+      }
+    },
+    {
+      "n": 21,
+      "role": "售前",
+      "expected": "PA",
+      "top": {
+        "original": "CB",
+        "native": "CB",
+        "hybrid": "PA",
+        "skill": "PA",
+        "tiers": "PA",
+        "model": "PA",
+        "feedback": "PA"
+      },
+      "guard": false,
+      "gated": {
+        "native": "CB",
+        "hybrid": "PA",
+        "skill": "PA",
+        "tiers": "PA",
+        "model": "PA",
+        "feedback": "PA"
+      }
+    },
+    {
+      "n": 22,
+      "role": "售前",
+      "expected": "PB",
+      "top": {
+        "original": "PB",
+        "native": "PB",
+        "hybrid": "PB",
+        "skill": "PB",
+        "tiers": "PB",
+        "model": "PB",
+        "feedback": "PB"
+      },
+      "guard": false,
+      "gated": {
+        "native": "PB",
+        "hybrid": "PB",
+        "skill": "PB",
+        "tiers": "PB",
+        "model": "PB",
+        "feedback": "PB"
+      }
+    },
+    {
+      "n": 23,
+      "role": "售前",
+      "expected": "PB",
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "PB",
+        "skill": "PB",
+        "tiers": "PB",
+        "model": "PB",
+        "feedback": "PB"
+      },
+      "guard": true,
+      "gated": {
+        "native": null,
+        "hybrid": null,
+        "skill": null,
+        "tiers": null,
+        "model": null,
+        "feedback": null
+      }
+    },
+    {
+      "n": 24,
+      "role": "售前",
+      "expected": "PB",
+      "top": {
+        "original": "PB",
+        "native": "PB",
+        "hybrid": "PB",
+        "skill": "PB",
+        "tiers": "PB",
+        "model": "PB",
+        "feedback": "PB"
+      },
+      "guard": false,
+      "gated": {
+        "native": "PB",
+        "hybrid": "PB",
+        "skill": "PB",
+        "tiers": "PB",
+        "model": "PB",
+        "feedback": "PB"
+      }
+    },
+    {
+      "n": 25,
+      "role": "售前",
+      "expected": "PB",
+      "top": {
+        "original": "PB",
+        "native": "PB",
+        "hybrid": "PB",
+        "skill": "PB",
+        "tiers": "PB",
+        "model": "PB",
+        "feedback": "PB"
+      },
+      "guard": false,
+      "gated": {
+        "native": "PB",
+        "hybrid": "PB",
+        "skill": "PB",
+        "tiers": "PB",
+        "model": "PB",
+        "feedback": "PB"
+      }
+    },
+    {
+      "n": 26,
+      "role": "售前",
+      "expected": "PB",
+      "top": {
+        "original": "PA",
+        "native": "PA",
+        "hybrid": "PA",
+        "skill": "PB",
+        "tiers": "PB",
+        "model": "PB",
+        "feedback": "PB"
+      },
+      "guard": false,
+      "gated": {
+        "native": "PA",
+        "hybrid": "PA",
+        "skill": "PB",
+        "tiers": "PB",
+        "model": "PB",
+        "feedback": "PB"
+      }
+    },
+    {
+      "n": 27,
+      "role": "售前",
+      "expected": "PB",
+      "top": {
+        "original": "PB",
+        "native": "PB",
+        "hybrid": "PB",
+        "skill": "PB",
+        "tiers": "PB",
+        "model": "PB",
+        "feedback": "PB"
+      },
+      "guard": false,
+      "gated": {
+        "native": "PB",
+        "hybrid": "PB",
+        "skill": "PB",
+        "tiers": "PB",
+        "model": "PB",
+        "feedback": "PB"
+      }
+    },
+    {
+      "n": 28,
+      "role": "售前",
+      "expected": "PB",
+      "top": {
+        "original": "PB",
+        "native": "PB",
+        "hybrid": "PB",
+        "skill": "PB",
+        "tiers": "PB",
+        "model": "PB",
+        "feedback": "PB"
+      },
+      "guard": false,
+      "gated": {
+        "native": "PB",
+        "hybrid": "PB",
+        "skill": "PB",
+        "tiers": "PB",
+        "model": "PB",
+        "feedback": "PB"
+      }
+    },
+    {
+      "n": 29,
+      "role": "交付",
+      "expected": "DA",
+      "top": {
+        "original": "DA",
+        "native": "DA",
+        "hybrid": "DA",
+        "skill": "SB",
+        "tiers": "SB",
+        "model": "SB",
+        "feedback": "SB"
+      },
+      "guard": false,
+      "gated": {
+        "native": "DA",
+        "hybrid": "DA",
+        "skill": "SB",
+        "tiers": "SB",
+        "model": "SB",
+        "feedback": "SB"
+      }
+    },
+    {
+      "n": 30,
+      "role": "交付",
+      "expected": "DA",
+      "top": {
+        "original": "DA",
+        "native": "DA",
+        "hybrid": "DA",
+        "skill": "DA",
+        "tiers": "DA",
+        "model": "DA",
+        "feedback": "DA"
+      },
+      "guard": false,
+      "gated": {
+        "native": "DA",
+        "hybrid": "DA",
+        "skill": "DA",
+        "tiers": "DA",
+        "model": "DA",
+        "feedback": "DA"
+      }
+    },
+    {
+      "n": 31,
+      "role": "交付",
+      "expected": "DA",
+      "top": {
+        "original": "CA",
+        "native": "CA",
+        "hybrid": "DA",
+        "skill": "DA",
+        "tiers": "DA",
+        "model": "DA",
+        "feedback": "DA"
+      },
+      "guard": false,
+      "gated": {
+        "native": "CA",
+        "hybrid": "DA",
+        "skill": "DA",
+        "tiers": "DA",
+        "model": "DA",
+        "feedback": "DA"
+      }
+    },
+    {
+      "n": 32,
+      "role": "交付",
+      "expected": "DA",
+      "top": {
+        "original": "DA",
+        "native": "DA",
+        "hybrid": "DA",
+        "skill": "PA",
+        "tiers": "PA",
+        "model": "PA",
+        "feedback": "SA"
+      },
+      "guard": false,
+      "gated": {
+        "native": "DA",
+        "hybrid": "DA",
+        "skill": "PA",
+        "tiers": "PA",
+        "model": "PA",
+        "feedback": "SA"
+      }
+    },
+    {
+      "n": 33,
+      "role": "交付",
+      "expected": "DA",
+      "top": {
+        "original": "DA",
+        "native": "DA",
+        "hybrid": "DA",
+        "skill": "DA",
+        "tiers": "DA",
+        "model": "DA",
+        "feedback": "SA"
+      },
+      "guard": false,
+      "gated": {
+        "native": "DA",
+        "hybrid": "DA",
+        "skill": "DA",
+        "tiers": "DA",
+        "model": "DA",
+        "feedback": "SA"
+      }
+    },
+    {
+      "n": 34,
+      "role": "交付",
+      "expected": "DA",
+      "top": {
+        "original": "DA",
+        "native": "DA",
+        "hybrid": "DA",
+        "skill": "DA",
+        "tiers": "DA",
+        "model": "DA",
+        "feedback": "DA"
+      },
+      "guard": false,
+      "gated": {
+        "native": "DA",
+        "hybrid": "DA",
+        "skill": "DA",
+        "tiers": "DA",
+        "model": "DA",
+        "feedback": "DA"
+      }
+    },
+    {
+      "n": 35,
+      "role": "交付",
+      "expected": "DA",
+      "top": {
+        "original": "DA",
+        "native": "DA",
+        "hybrid": "DA",
+        "skill": "DA",
+        "tiers": "DA",
+        "model": "DA",
+        "feedback": "DA"
+      },
+      "guard": false,
+      "gated": {
+        "native": "DA",
+        "hybrid": "DA",
+        "skill": "DA",
+        "tiers": "DA",
+        "model": "DA",
+        "feedback": "DA"
+      }
+    },
+    {
+      "n": 36,
+      "role": "交付",
+      "expected": "DB",
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "DB",
+        "skill": "DB",
+        "tiers": "DB",
+        "model": "DB",
+        "feedback": "DB"
+      },
+      "guard": true,
+      "gated": {
+        "native": null,
+        "hybrid": null,
+        "skill": null,
+        "tiers": null,
+        "model": null,
+        "feedback": null
+      }
+    },
+    {
+      "n": 37,
+      "role": "交付",
+      "expected": "DB",
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "PA",
+        "skill": "PA",
+        "tiers": "PA",
+        "model": "PA",
+        "feedback": "PA"
+      },
+      "guard": false,
+      "gated": {
+        "native": null,
+        "hybrid": "PA",
+        "skill": "PA",
+        "tiers": "PA",
+        "model": "PA",
+        "feedback": "PA"
+      }
+    },
+    {
+      "n": 38,
+      "role": "交付",
+      "expected": "DB",
+      "top": {
+        "original": "DB",
+        "native": "DB",
+        "hybrid": "DB",
+        "skill": "DB",
+        "tiers": "DB",
+        "model": "DB",
+        "feedback": "DB"
+      },
+      "guard": false,
+      "gated": {
+        "native": "DB",
+        "hybrid": "DB",
+        "skill": "DB",
+        "tiers": "DB",
+        "model": "DB",
+        "feedback": "DB"
+      }
+    },
+    {
+      "n": 39,
+      "role": "交付",
+      "expected": "DB",
+      "top": {
+        "original": "DB",
+        "native": "DB",
+        "hybrid": "DB",
+        "skill": "SA",
+        "tiers": "SA",
+        "model": "DB",
+        "feedback": "SA"
+      },
+      "guard": false,
+      "gated": {
+        "native": "DB",
+        "hybrid": "DB",
+        "skill": "SA",
+        "tiers": "SA",
+        "model": "DB",
+        "feedback": "SA"
+      }
+    },
+    {
+      "n": 40,
+      "role": "交付",
+      "expected": "DB",
+      "top": {
+        "original": "DB",
+        "native": "DB",
+        "hybrid": "DB",
+        "skill": "DB",
+        "tiers": "DB",
+        "model": "DB",
+        "feedback": "DB"
+      },
+      "guard": false,
+      "gated": {
+        "native": "DB",
+        "hybrid": "DB",
+        "skill": "DB",
+        "tiers": "DB",
+        "model": "DB",
+        "feedback": "DB"
+      }
+    },
+    {
+      "n": 41,
+      "role": "交付",
+      "expected": "DB",
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "DB",
+        "skill": "DB",
+        "tiers": "DB",
+        "model": "DB",
+        "feedback": "DB"
+      },
+      "guard": true,
+      "gated": {
+        "native": null,
+        "hybrid": null,
+        "skill": null,
+        "tiers": null,
+        "model": null,
+        "feedback": null
+      }
+    },
+    {
+      "n": 42,
+      "role": "交付",
+      "expected": "DB",
+      "top": {
+        "original": "DB",
+        "native": "DB",
+        "hybrid": "DB",
+        "skill": "DB",
+        "tiers": "DB",
+        "model": "DB",
+        "feedback": "DB"
+      },
+      "guard": false,
+      "gated": {
+        "native": "DB",
+        "hybrid": "DB",
+        "skill": "DB",
+        "tiers": "DB",
+        "model": "DB",
+        "feedback": "DB"
+      }
+    },
+    {
+      "n": 43,
+      "role": "服务",
+      "expected": "CA",
+      "top": {
+        "original": "CA",
+        "native": "CA",
+        "hybrid": "CA",
+        "skill": "CB",
+        "tiers": "CB",
+        "model": "CB",
+        "feedback": "CB"
+      },
+      "guard": false,
+      "gated": {
+        "native": "CA",
+        "hybrid": "CA",
+        "skill": "CB",
+        "tiers": "CB",
+        "model": "CB",
+        "feedback": "CB"
+      }
+    },
+    {
+      "n": 44,
+      "role": "服务",
+      "expected": "CA",
+      "top": {
+        "original": "CA",
+        "native": "CA",
+        "hybrid": "CA",
+        "skill": "CA",
+        "tiers": "CA",
+        "model": "CA",
+        "feedback": "SA"
+      },
+      "guard": false,
+      "gated": {
+        "native": "CA",
+        "hybrid": "CA",
+        "skill": "CA",
+        "tiers": "CA",
+        "model": "CA",
+        "feedback": "SA"
+      }
+    },
+    {
+      "n": 45,
+      "role": "服务",
+      "expected": "CA",
+      "top": {
+        "original": "CA",
+        "native": "CA",
+        "hybrid": "CA",
+        "skill": "CA",
+        "tiers": "CA",
+        "model": "CA",
+        "feedback": "CB"
+      },
+      "guard": false,
+      "gated": {
+        "native": "CA",
+        "hybrid": "CA",
+        "skill": "CA",
+        "tiers": "CA",
+        "model": "CA",
+        "feedback": "CB"
+      }
+    },
+    {
+      "n": 46,
+      "role": "服务",
+      "expected": "CA",
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "SA",
+        "skill": "SA",
+        "tiers": "SA",
+        "model": "SA",
+        "feedback": "SA"
+      },
+      "guard": true,
+      "gated": {
+        "native": null,
+        "hybrid": null,
+        "skill": null,
+        "tiers": null,
+        "model": null,
+        "feedback": null
+      }
+    },
+    {
+      "n": 47,
+      "role": "服务",
+      "expected": "CA",
+      "top": {
+        "original": "CA",
+        "native": "CA",
+        "hybrid": "CA",
+        "skill": "CA",
+        "tiers": "CA",
+        "model": "CA",
+        "feedback": "CB"
+      },
+      "guard": false,
+      "gated": {
+        "native": "CA",
+        "hybrid": "CA",
+        "skill": "CA",
+        "tiers": "CA",
+        "model": "CA",
+        "feedback": "CB"
+      }
+    },
+    {
+      "n": 48,
+      "role": "服务",
+      "expected": "CA",
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "CB",
+        "skill": "CB",
+        "tiers": "CB",
+        "model": "CB",
+        "feedback": "CB"
+      },
+      "guard": false,
+      "gated": {
+        "native": null,
+        "hybrid": "CB",
+        "skill": "CB",
+        "tiers": "CB",
+        "model": "CB",
+        "feedback": "CB"
+      }
+    },
+    {
+      "n": 49,
+      "role": "服务",
+      "expected": "CA",
+      "top": {
+        "original": "CA",
+        "native": "CA",
+        "hybrid": "CA",
+        "skill": "CA",
+        "tiers": "CA",
+        "model": "CA",
+        "feedback": "CB"
+      },
+      "guard": false,
+      "gated": {
+        "native": "CA",
+        "hybrid": "CA",
+        "skill": "CA",
+        "tiers": "CA",
+        "model": "CA",
+        "feedback": "CB"
+      }
+    },
+    {
+      "n": 50,
+      "role": "服务",
+      "expected": "CB",
+      "top": {
+        "original": "SB",
+        "native": "SB",
+        "hybrid": "SB",
+        "skill": "CB",
+        "tiers": "CB",
+        "model": "CB",
+        "feedback": "CB"
+      },
+      "guard": false,
+      "gated": {
+        "native": "SB",
+        "hybrid": "SB",
+        "skill": "CB",
+        "tiers": "CB",
+        "model": "CB",
+        "feedback": "CB"
+      }
+    },
+    {
+      "n": 51,
+      "role": "服务",
+      "expected": "CB",
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "CB",
+        "skill": "CB",
+        "tiers": "CB",
+        "model": "CB",
+        "feedback": "CB"
+      },
+      "guard": true,
+      "gated": {
+        "native": null,
+        "hybrid": null,
+        "skill": null,
+        "tiers": null,
+        "model": null,
+        "feedback": null
+      }
+    },
+    {
+      "n": 52,
+      "role": "服务",
+      "expected": "CB",
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "CB",
+        "skill": "CB",
+        "tiers": "CB",
+        "model": "CB",
+        "feedback": "CB"
+      },
+      "guard": false,
+      "gated": {
+        "native": null,
+        "hybrid": "CB",
+        "skill": "CB",
+        "tiers": "CB",
+        "model": "CB",
+        "feedback": "CB"
+      }
+    },
+    {
+      "n": 53,
+      "role": "服务",
+      "expected": "CB",
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "CB",
+        "skill": "CB",
+        "tiers": "CB",
+        "model": null,
+        "feedback": "CB"
+      },
+      "guard": true,
+      "gated": {
+        "native": null,
+        "hybrid": null,
+        "skill": null,
+        "tiers": null,
+        "model": null,
+        "feedback": null
+      }
+    },
+    {
+      "n": 54,
+      "role": "服务",
+      "expected": "CB",
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "CB",
+        "skill": "CB",
+        "tiers": "CB",
+        "model": "CB",
+        "feedback": "CB"
+      },
+      "guard": false,
+      "gated": {
+        "native": null,
+        "hybrid": "CB",
+        "skill": "CB",
+        "tiers": "CB",
+        "model": "CB",
+        "feedback": "CB"
+      }
+    },
+    {
+      "n": 55,
+      "role": "服务",
+      "expected": "CB",
+      "top": {
+        "original": "CA",
+        "native": "CA",
+        "hybrid": "CA",
+        "skill": "CB",
+        "tiers": "CB",
+        "model": "CB",
+        "feedback": "CB"
+      },
+      "guard": false,
+      "gated": {
+        "native": "CA",
+        "hybrid": "CA",
+        "skill": "CB",
+        "tiers": "CB",
+        "model": "CB",
+        "feedback": "CB"
+      }
+    },
+    {
+      "n": 56,
+      "role": "服务",
+      "expected": "CB",
+      "top": {
+        "original": "CB",
+        "native": "CB",
+        "hybrid": "CB",
+        "skill": "CB",
+        "tiers": "CB",
+        "model": "CB",
+        "feedback": "CB"
+      },
+      "guard": false,
+      "gated": {
+        "native": "CB",
+        "hybrid": "CB",
+        "skill": "CB",
+        "tiers": "CB",
+        "model": "CB",
+        "feedback": "CB"
+      }
+    },
+    {
+      "n": 57,
+      "role": "销售",
+      "expected": null,
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "SA",
+        "skill": "SA",
+        "tiers": "SA",
+        "model": "DA",
+        "feedback": "SA"
+      },
+      "guard": true,
+      "gated": {
+        "native": null,
+        "hybrid": null,
+        "skill": null,
+        "tiers": null,
+        "model": null,
+        "feedback": null
+      }
+    },
+    {
+      "n": 58,
+      "role": "销售",
+      "expected": null,
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "PA",
+        "skill": "PA",
+        "tiers": "PA",
+        "model": null,
+        "feedback": "SA"
+      },
+      "guard": false,
+      "gated": {
+        "native": null,
+        "hybrid": "PA",
+        "skill": "PA",
+        "tiers": "PA",
+        "model": null,
+        "feedback": "SA"
+      }
+    },
+    {
+      "n": 59,
+      "role": "销售",
+      "expected": null,
+      "top": {
+        "original": "CA",
+        "native": "CA",
+        "hybrid": "CA",
+        "skill": "SB",
+        "tiers": "SB",
+        "model": "SB",
+        "feedback": "SB"
+      },
+      "guard": false,
+      "gated": {
+        "native": "CA",
+        "hybrid": "CA",
+        "skill": "SB",
+        "tiers": "SB",
+        "model": "SB",
+        "feedback": "SB"
+      }
+    },
+    {
+      "n": 60,
+      "role": "销售",
+      "expected": null,
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "SA",
+        "skill": "SA",
+        "tiers": "SA",
+        "model": "SA",
+        "feedback": "SA"
+      },
+      "guard": true,
+      "gated": {
+        "native": null,
+        "hybrid": null,
+        "skill": null,
+        "tiers": null,
+        "model": null,
+        "feedback": null
+      }
+    },
+    {
+      "n": 61,
+      "role": "售前",
+      "expected": null,
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "PB",
+        "skill": "PB",
+        "tiers": "PB",
+        "model": "PB",
+        "feedback": "PB"
+      },
+      "guard": false,
+      "gated": {
+        "native": null,
+        "hybrid": "PB",
+        "skill": "PB",
+        "tiers": "PB",
+        "model": "PB",
+        "feedback": "PB"
+      }
+    },
+    {
+      "n": 62,
+      "role": "售前",
+      "expected": null,
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "PA",
+        "skill": "PA",
+        "tiers": "PA",
+        "model": null,
+        "feedback": "PA"
+      },
+      "guard": false,
+      "gated": {
+        "native": null,
+        "hybrid": "PA",
+        "skill": "PA",
+        "tiers": "PA",
+        "model": null,
+        "feedback": "PA"
+      }
+    },
+    {
+      "n": 63,
+      "role": "售前",
+      "expected": null,
+      "top": {
+        "original": "CA",
+        "native": "CA",
+        "hybrid": "CA",
+        "skill": "SA",
+        "tiers": "SA",
+        "model": "SA",
+        "feedback": "SA"
+      },
+      "guard": false,
+      "gated": {
+        "native": "CA",
+        "hybrid": "CA",
+        "skill": "SA",
+        "tiers": "SA",
+        "model": "SA",
+        "feedback": "SA"
+      }
+    },
+    {
+      "n": 64,
+      "role": "售前",
+      "expected": null,
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "PA",
+        "skill": "PA",
+        "tiers": "PA",
+        "model": "PA",
+        "feedback": "PA"
+      },
+      "guard": true,
+      "gated": {
+        "native": null,
+        "hybrid": null,
+        "skill": null,
+        "tiers": null,
+        "model": null,
+        "feedback": null
+      }
+    },
+    {
+      "n": 65,
+      "role": "交付",
+      "expected": null,
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "PA",
+        "skill": "PA",
+        "tiers": "PA",
+        "model": "DA",
+        "feedback": "PA"
+      },
+      "guard": false,
+      "gated": {
+        "native": null,
+        "hybrid": "PA",
+        "skill": "PA",
+        "tiers": "PA",
+        "model": "DA",
+        "feedback": "PA"
+      }
+    },
+    {
+      "n": 66,
+      "role": "交付",
+      "expected": null,
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "SB",
+        "skill": "SB",
+        "tiers": "SB",
+        "model": "SB",
+        "feedback": "SA"
+      },
+      "guard": true,
+      "gated": {
+        "native": null,
+        "hybrid": null,
+        "skill": null,
+        "tiers": null,
+        "model": null,
+        "feedback": null
+      }
+    },
+    {
+      "n": 67,
+      "role": "交付",
+      "expected": null,
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "DB",
+        "skill": "DB",
+        "tiers": "DB",
+        "model": "DB",
+        "feedback": "DB"
+      },
+      "guard": true,
+      "gated": {
+        "native": null,
+        "hybrid": null,
+        "skill": null,
+        "tiers": null,
+        "model": null,
+        "feedback": null
+      }
+    },
+    {
+      "n": 68,
+      "role": "交付",
+      "expected": null,
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "SA",
+        "skill": "SA",
+        "tiers": "SA",
+        "model": "SA",
+        "feedback": "SA"
+      },
+      "guard": true,
+      "gated": {
+        "native": null,
+        "hybrid": null,
+        "skill": null,
+        "tiers": null,
+        "model": null,
+        "feedback": null
+      }
+    },
+    {
+      "n": 69,
+      "role": "服务",
+      "expected": null,
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "PA",
+        "skill": "PA",
+        "tiers": "PA",
+        "model": "PA",
+        "feedback": "PA"
+      },
+      "guard": false,
+      "gated": {
+        "native": null,
+        "hybrid": "PA",
+        "skill": "PA",
+        "tiers": "PA",
+        "model": "PA",
+        "feedback": "PA"
+      }
+    },
+    {
+      "n": 70,
+      "role": "服务",
+      "expected": null,
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "CB",
+        "skill": "CB",
+        "tiers": "CB",
+        "model": "CB",
+        "feedback": "CB"
+      },
+      "guard": true,
+      "gated": {
+        "native": null,
+        "hybrid": null,
+        "skill": null,
+        "tiers": null,
+        "model": null,
+        "feedback": null
+      }
+    },
+    {
+      "n": 71,
+      "role": "服务",
+      "expected": null,
+      "top": {
+        "original": "CA",
+        "native": "CA",
+        "hybrid": "CA",
+        "skill": "CA",
+        "tiers": "CA",
+        "model": "CA",
+        "feedback": "SA"
+      },
+      "guard": false,
+      "gated": {
+        "native": "CA",
+        "hybrid": "CA",
+        "skill": "CA",
+        "tiers": "CA",
+        "model": "CA",
+        "feedback": "SA"
+      }
+    },
+    {
+      "n": 72,
+      "role": "服务",
+      "expected": null,
+      "top": {
+        "original": null,
+        "native": null,
+        "hybrid": "SA",
+        "skill": "CA",
+        "tiers": "CA",
+        "model": "CA",
+        "feedback": "SA"
+      },
+      "guard": true,
+      "gated": {
+        "native": null,
+        "hybrid": null,
+        "skill": null,
+        "tiers": null,
+        "model": null,
+        "feedback": null
+      }
+    }
+  ]
+}

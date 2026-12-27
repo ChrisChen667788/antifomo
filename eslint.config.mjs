@@ -21,6 +21,8 @@ const eslintConfig = defineConfig([
     ".next-*/**",
     ".next-screenshots/**",
     "out/**",
+    // Local trial and media artifacts are untracked. Source scripts remain linted.
+    "output/**",
     "build/**",
     "backend/.venv*/**",
     // Vendored animation runtime; authored marketing scripts remain linted.

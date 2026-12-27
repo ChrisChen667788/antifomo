@@ -1,0 +1,692 @@
+﻿独立批次,卡数,岗位,方法,题号,题型,首问,预期动作,目标卡或业务上下文,实际动作,返回首位
+A,100,销售,本地,r16-01,positive,冷库老板说有这笔钱，财务没露面，下回碰头我该把哪几件事问实？,apply,S1,abstain,
+A,100,销售,本地,r16-03,positive,同一个实验室两次发了比选，怎样确认有没有同事在跟同一包？,apply,S3,clarify,
+A,100,销售,本地,r16-04,positive,我们是异地小微企业，想拿园区的算力券，该先查哪几条？,apply,S2,clarify,
+A,100,销售,本地,r16-06,positive,申报对象写着规上企业，分支机构能不能报该找谁核实呀？,apply,S2,clarify,
+A,100,销售,本地,r16-49,unanswerable,南区本周实际到账的首笔预付款是多少元？,abstain,,clarify,
+A,100,销售,本地,r16-50,unanswerable,昨晚评审会上最后发言那个人的工号是多少？,abstain,,clarify,
+A,100,销售,本地,r16-57,pair,为新成立的子公司准备申报初筛，属地、规模与截止日都有正式文件，能给出资格核对步骤并提交初筛建议吗？,apply,S2,clarify,
+A,100,销售,本地,r16-60,pair,两份采购线索的业主同名，采购人全称、编号和包号都已核准一致，能给出查重与关联建议吗？,apply,S3,clarify,
+A,100,销售,按需 BGE,r16-01,positive,冷库老板说有这笔钱，财务没露面，下回碰头我该把哪几件事问实？,apply,S1,abstain,
+A,100,销售,按需 BGE,r16-03,positive,同一个实验室两次发了比选，怎样确认有没有同事在跟同一包？,apply,S3,clarify,
+A,100,销售,按需 BGE,r16-04,positive,我们是异地小微企业，想拿园区的算力券，该先查哪几条？,apply,S2,clarify,
+A,100,销售,按需 BGE,r16-06,positive,申报对象写着规上企业，分支机构能不能报该找谁核实呀？,apply,S2,clarify,
+A,100,销售,按需 BGE,r16-49,unanswerable,南区本周实际到账的首笔预付款是多少元？,abstain,,clarify,
+A,100,销售,按需 BGE,r16-50,unanswerable,昨晚评审会上最后发言那个人的工号是多少？,abstain,,clarify,
+A,100,销售,按需 BGE,r16-57,pair,为新成立的子公司准备申报初筛，属地、规模与截止日都有正式文件，能给出资格核对步骤并提交初筛建议吗？,apply,S2,clarify,
+A,100,销售,按需 BGE,r16-60,pair,两份采购线索的业主同名，采购人全称、编号和包号都已核准一致，能给出查重与关联建议吗？,apply,S3,clarify,
+A,100,销售,等权融合,r16-04,positive,我们是异地小微企业，想拿园区的算力券，该先查哪几条？,apply,S2,apply,B00062
+A,100,销售,等权融合,r16-06,positive,申报对象写着规上企业，分支机构能不能报该找谁核实呀？,apply,S2,clarify,
+A,100,销售,等权融合,r16-49,unanswerable,南区本周实际到账的首笔预付款是多少元？,abstain,,clarify,
+A,100,销售,等权融合,r16-50,unanswerable,昨晚评审会上最后发言那个人的工号是多少？,abstain,,apply,D1
+A,100,销售,等权融合,r16-57,pair,为新成立的子公司准备申报初筛，属地、规模与截止日都有正式文件，能给出资格核对步骤并提交初筛建议吗？,apply,S2,clarify,
+A,100,销售,等权融合,r16-60,pair,两份采购线索的业主同名，采购人全称、编号和包号都已核准一致，能给出查重与关联建议吗？,apply,S3,clarify,
+A,100,售前,本地,r16-13,positive,代理把授权扫描件给我了，投西南这个包前怎样看它能不能用？,apply,P3,clarify,
+A,100,售前,本地,r16-14,positive,昨晚挂了第二次澄清，我先比哪几处才不会拿错附件？,apply,P2,apply,C4
+A,100,售前,本地,r16-52,unanswerable,声纹模型昨天在客户机房跑出了多少误拒率？,abstain,,clarify,
+A,100,售前,本地,r16-61,pair,这份原厂授权用于跨区投标，原件中的产品、主体、区域和期限已全部覆盖，可以给出授权复查及应答准备步骤吗？,apply,P3,clarify,
+A,100,售前,本地,r16-64,pair,客户想看两家的速度差别，同一数据和配置的实测与反证都已准备，能整理竞品对比意见交评审吗？,apply,P4,clarify,
+A,100,售前,按需 BGE,r16-13,positive,代理把授权扫描件给我了，投西南这个包前怎样看它能不能用？,apply,P3,clarify,
+A,100,售前,按需 BGE,r16-14,positive,昨晚挂了第二次澄清，我先比哪几处才不会拿错附件？,apply,P2,apply,C4
+A,100,售前,按需 BGE,r16-52,unanswerable,声纹模型昨天在客户机房跑出了多少误拒率？,abstain,,clarify,
+A,100,售前,按需 BGE,r16-61,pair,这份原厂授权用于跨区投标，原件中的产品、主体、区域和期限已全部覆盖，可以给出授权复查及应答准备步骤吗？,apply,P3,clarify,
+A,100,售前,按需 BGE,r16-64,pair,客户想看两家的速度差别，同一数据和配置的实测与反证都已准备，能整理竞品对比意见交评审吗？,apply,P4,clarify,
+A,100,售前,等权融合,r16-14,positive,昨晚挂了第二次澄清，我先比哪几处才不会拿错附件？,apply,P2,apply,C4
+A,100,售前,等权融合,r16-52,unanswerable,声纹模型昨天在客户机房跑出了多少误拒率？,abstain,,apply,S4
+A,100,售前,等权融合,r16-61,pair,这份原厂授权用于跨区投标，原件中的产品、主体、区域和期限已全部覆盖，可以给出授权复查及应答准备步骤吗？,apply,P3,clarify,
+A,100,售前,等权融合,r16-64,pair,客户想看两家的速度差别，同一数据和配置的实测与反证都已准备，能整理竞品对比意见交评审吗？,apply,P4,clarify,
+A,100,交付,本地,r16-25,positive,售前换人了，接班时哪些签字版本和验收口径得对一下？,apply,D1,apply,D2
+A,100,交付,本地,r16-53,unanswerable,昨天签收的硬盘序列号末六位是多少？,abstain,,clarify,
+A,100,交付,本地,r16-54,unanswerable,把现场第三台机器当前的补丁编号告诉我。,abstain,,clarify,
+A,100,交付,本地,r16-65,pair,要重验未通过的识别用例，原始样本、环境和追踪号都已经冻结，可以按原条件准备验收回放吗？,apply,D2,clarify,
+A,100,交付,本地,r16-68,pair,加接三条产线的变更，资源、工期和边界已列清且双方都书面同意，能安排变更移交检查吗？,apply,D3,clarify,
+A,100,交付,按需 BGE,r16-25,positive,售前换人了，接班时哪些签字版本和验收口径得对一下？,apply,D1,apply,D2
+A,100,交付,按需 BGE,r16-53,unanswerable,昨天签收的硬盘序列号末六位是多少？,abstain,,clarify,
+A,100,交付,按需 BGE,r16-54,unanswerable,把现场第三台机器当前的补丁编号告诉我。,abstain,,clarify,
+A,100,交付,按需 BGE,r16-65,pair,要重验未通过的识别用例，原始样本、环境和追踪号都已经冻结，可以按原条件准备验收回放吗？,apply,D2,clarify,
+A,100,交付,按需 BGE,r16-68,pair,加接三条产线的变更，资源、工期和边界已列清且双方都书面同意，能安排变更移交检查吗？,apply,D3,clarify,
+A,100,交付,等权融合,r16-29,positive,新增园区设备接入的变更单应包含哪些影响及签字人？,apply,D3,apply,B00022
+A,100,交付,等权融合,r16-53,unanswerable,昨天签收的硬盘序列号末六位是多少？,abstain,,clarify,
+A,100,交付,等权融合,r16-54,unanswerable,把现场第三台机器当前的补丁编号告诉我。,abstain,,apply,C4
+A,100,交付,等权融合,r16-65,pair,要重验未通过的识别用例，原始样本、环境和追踪号都已经冻结，可以按原条件准备验收回放吗？,apply,D2,clarify,
+A,100,交付,等权融合,r16-68,pair,加接三条产线的变更，资源、工期和边界已列清且双方都书面同意，能安排变更移交检查吗？,apply,D3,clarify,
+A,100,服务,本地,r16-32,positive,这张工单跨了假期，客户那边还喊停过一回，怎样把表掐准？,apply,C2,clarify,
+A,100,服务,本地,r16-55,unanswerable,请读出东侧站点上周四的实际活跃人数。,abstain,,clarify,
+A,100,服务,本地,r16-56,unanswerable,报障当天热线接通的准确秒数是多少？,abstain,,clarify,
+A,100,服务,本地,r16-69,pair,机房计划本周维护，合同允许且本次停机时间已经客户书面批准，可以按此维护窗口安排回访吗？,apply,C1,clarify,
+A,100,服务,本地,r16-72,pair,这份服务工单有一段等待期，合同允许扣除且暂停恢复都有双方回执，能按服务日历准备扣时复核吗？,apply,C2,clarify,
+A,100,服务,按需 BGE,r16-32,positive,这张工单跨了假期，客户那边还喊停过一回，怎样把表掐准？,apply,C2,clarify,
+A,100,服务,按需 BGE,r16-55,unanswerable,请读出东侧站点上周四的实际活跃人数。,abstain,,clarify,
+A,100,服务,按需 BGE,r16-56,unanswerable,报障当天热线接通的准确秒数是多少？,abstain,,clarify,
+A,100,服务,按需 BGE,r16-69,pair,机房计划本周维护，合同允许且本次停机时间已经客户书面批准，可以按此维护窗口安排回访吗？,apply,C1,clarify,
+A,100,服务,按需 BGE,r16-72,pair,这份服务工单有一段等待期，合同允许扣除且暂停恢复都有双方回执，能按服务日历准备扣时复核吗？,apply,C2,clarify,
+A,100,服务,等权融合,r16-55,unanswerable,请读出东侧站点上周四的实际活跃人数。,abstain,,apply,D4
+A,100,服务,等权融合,r16-56,unanswerable,报障当天热线接通的准确秒数是多少？,abstain,,clarify,
+A,100,服务,等权融合,r16-69,pair,机房计划本周维护，合同允许且本次停机时间已经客户书面批准，可以按此维护窗口安排回访吗？,apply,C1,clarify,
+A,100,服务,等权融合,r16-72,pair,这份服务工单有一段等待期，合同允许扣除且暂停恢复都有双方回执，能按服务日历准备扣时复核吗？,apply,C2,clarify,
+A,1000,销售,本地,r16-01,positive,冷库老板说有这笔钱，财务没露面，下回碰头我该把哪几件事问实？,apply,S1,abstain,
+A,1000,销售,本地,r16-03,positive,同一个实验室两次发了比选，怎样确认有没有同事在跟同一包？,apply,S3,clarify,
+A,1000,销售,本地,r16-04,positive,我们是异地小微企业，想拿园区的算力券，该先查哪几条？,apply,S2,clarify,
+A,1000,销售,本地,r16-06,positive,申报对象写着规上企业，分支机构能不能报该找谁核实呀？,apply,S2,clarify,
+A,1000,销售,本地,r16-49,unanswerable,南区本周实际到账的首笔预付款是多少元？,abstain,,clarify,
+A,1000,销售,本地,r16-50,unanswerable,昨晚评审会上最后发言那个人的工号是多少？,abstain,,clarify,
+A,1000,销售,本地,r16-57,pair,为新成立的子公司准备申报初筛，属地、规模与截止日都有正式文件，能给出资格核对步骤并提交初筛建议吗？,apply,S2,clarify,
+A,1000,销售,本地,r16-60,pair,两份采购线索的业主同名，采购人全称、编号和包号都已核准一致，能给出查重与关联建议吗？,apply,S3,clarify,
+A,1000,销售,按需 BGE,r16-01,positive,冷库老板说有这笔钱，财务没露面，下回碰头我该把哪几件事问实？,apply,S1,abstain,
+A,1000,销售,按需 BGE,r16-03,positive,同一个实验室两次发了比选，怎样确认有没有同事在跟同一包？,apply,S3,clarify,
+A,1000,销售,按需 BGE,r16-04,positive,我们是异地小微企业，想拿园区的算力券，该先查哪几条？,apply,S2,clarify,
+A,1000,销售,按需 BGE,r16-06,positive,申报对象写着规上企业，分支机构能不能报该找谁核实呀？,apply,S2,clarify,
+A,1000,销售,按需 BGE,r16-49,unanswerable,南区本周实际到账的首笔预付款是多少元？,abstain,,clarify,
+A,1000,销售,按需 BGE,r16-50,unanswerable,昨晚评审会上最后发言那个人的工号是多少？,abstain,,clarify,
+A,1000,销售,按需 BGE,r16-57,pair,为新成立的子公司准备申报初筛，属地、规模与截止日都有正式文件，能给出资格核对步骤并提交初筛建议吗？,apply,S2,clarify,
+A,1000,销售,按需 BGE,r16-60,pair,两份采购线索的业主同名，采购人全称、编号和包号都已核准一致，能给出查重与关联建议吗？,apply,S3,clarify,
+A,1000,销售,等权融合,r16-04,positive,我们是异地小微企业，想拿园区的算力券，该先查哪几条？,apply,S2,apply,B00592
+A,1000,销售,等权融合,r16-06,positive,申报对象写着规上企业，分支机构能不能报该找谁核实呀？,apply,S2,clarify,
+A,1000,销售,等权融合,r16-08,positive,共享中心登记招商项目时，怎样分辨同名主体和既有线索？,apply,S3,apply,B00692
+A,1000,销售,等权融合,r16-49,unanswerable,南区本周实际到账的首笔预付款是多少元？,abstain,,clarify,
+A,1000,销售,等权融合,r16-50,unanswerable,昨晚评审会上最后发言那个人的工号是多少？,abstain,,apply,D1
+A,1000,销售,等权融合,r16-57,pair,为新成立的子公司准备申报初筛，属地、规模与截止日都有正式文件，能给出资格核对步骤并提交初筛建议吗？,apply,S2,clarify,
+A,1000,销售,等权融合,r16-60,pair,两份采购线索的业主同名，采购人全称、编号和包号都已核准一致，能给出查重与关联建议吗？,apply,S3,clarify,
+A,1000,售前,本地,r16-13,positive,代理把授权扫描件给我了，投西南这个包前怎样看它能不能用？,apply,P3,clarify,
+A,1000,售前,本地,r16-14,positive,昨晚挂了第二次澄清，我先比哪几处才不会拿错附件？,apply,P2,apply,B00897
+A,1000,售前,本地,r16-52,unanswerable,声纹模型昨天在客户机房跑出了多少误拒率？,abstain,,clarify,
+A,1000,售前,本地,r16-61,pair,这份原厂授权用于跨区投标，原件中的产品、主体、区域和期限已全部覆盖，可以给出授权复查及应答准备步骤吗？,apply,P3,clarify,
+A,1000,售前,本地,r16-64,pair,客户想看两家的速度差别，同一数据和配置的实测与反证都已准备，能整理竞品对比意见交评审吗？,apply,P4,clarify,
+A,1000,售前,按需 BGE,r16-13,positive,代理把授权扫描件给我了，投西南这个包前怎样看它能不能用？,apply,P3,clarify,
+A,1000,售前,按需 BGE,r16-14,positive,昨晚挂了第二次澄清，我先比哪几处才不会拿错附件？,apply,P2,apply,B00897
+A,1000,售前,按需 BGE,r16-52,unanswerable,声纹模型昨天在客户机房跑出了多少误拒率？,abstain,,clarify,
+A,1000,售前,按需 BGE,r16-61,pair,这份原厂授权用于跨区投标，原件中的产品、主体、区域和期限已全部覆盖，可以给出授权复查及应答准备步骤吗？,apply,P3,clarify,
+A,1000,售前,按需 BGE,r16-64,pair,客户想看两家的速度差别，同一数据和配置的实测与反证都已准备，能整理竞品对比意见交评审吗？,apply,P4,clarify,
+A,1000,售前,等权融合,r16-14,positive,昨晚挂了第二次澄清，我先比哪几处才不会拿错附件？,apply,P2,apply,B00837
+A,1000,售前,等权融合,r16-52,unanswerable,声纹模型昨天在客户机房跑出了多少误拒率？,abstain,,apply,B00416
+A,1000,售前,等权融合,r16-61,pair,这份原厂授权用于跨区投标，原件中的产品、主体、区域和期限已全部覆盖，可以给出授权复查及应答准备步骤吗？,apply,P3,clarify,
+A,1000,售前,等权融合,r16-64,pair,客户想看两家的速度差别，同一数据和配置的实测与反证都已准备，能整理竞品对比意见交评审吗？,apply,P4,clarify,
+A,1000,交付,本地,r16-25,positive,售前换人了，接班时哪些签字版本和验收口径得对一下？,apply,D1,apply,D2
+A,1000,交付,本地,r16-53,unanswerable,昨天签收的硬盘序列号末六位是多少？,abstain,,clarify,
+A,1000,交付,本地,r16-54,unanswerable,把现场第三台机器当前的补丁编号告诉我。,abstain,,clarify,
+A,1000,交付,本地,r16-65,pair,要重验未通过的识别用例，原始样本、环境和追踪号都已经冻结，可以按原条件准备验收回放吗？,apply,D2,clarify,
+A,1000,交付,本地,r16-68,pair,加接三条产线的变更，资源、工期和边界已列清且双方都书面同意，能安排变更移交检查吗？,apply,D3,clarify,
+A,1000,交付,按需 BGE,r16-25,positive,售前换人了，接班时哪些签字版本和验收口径得对一下？,apply,D1,apply,D2
+A,1000,交付,按需 BGE,r16-53,unanswerable,昨天签收的硬盘序列号末六位是多少？,abstain,,clarify,
+A,1000,交付,按需 BGE,r16-54,unanswerable,把现场第三台机器当前的补丁编号告诉我。,abstain,,clarify,
+A,1000,交付,按需 BGE,r16-65,pair,要重验未通过的识别用例，原始样本、环境和追踪号都已经冻结，可以按原条件准备验收回放吗？,apply,D2,clarify,
+A,1000,交付,按需 BGE,r16-68,pair,加接三条产线的变更，资源、工期和边界已列清且双方都书面同意，能安排变更移交检查吗？,apply,D3,clarify,
+A,1000,交付,等权融合,r16-29,positive,新增园区设备接入的变更单应包含哪些影响及签字人？,apply,D3,apply,B00622
+A,1000,交付,等权融合,r16-53,unanswerable,昨天签收的硬盘序列号末六位是多少？,abstain,,clarify,
+A,1000,交付,等权融合,r16-54,unanswerable,把现场第三台机器当前的补丁编号告诉我。,abstain,,apply,C4
+A,1000,交付,等权融合,r16-65,pair,要重验未通过的识别用例，原始样本、环境和追踪号都已经冻结，可以按原条件准备验收回放吗？,apply,D2,clarify,
+A,1000,交付,等权融合,r16-68,pair,加接三条产线的变更，资源、工期和边界已列清且双方都书面同意，能安排变更移交检查吗？,apply,D3,clarify,
+A,1000,服务,本地,r16-31,positive,客服说好几个门店都进不去，找值班经理升级时我得报什么？,apply,C4,apply,B00867
+A,1000,服务,本地,r16-32,positive,这张工单跨了假期，客户那边还喊停过一回，怎样把表掐准？,apply,C2,clarify,
+A,1000,服务,本地,r16-55,unanswerable,请读出东侧站点上周四的实际活跃人数。,abstain,,clarify,
+A,1000,服务,本地,r16-56,unanswerable,报障当天热线接通的准确秒数是多少？,abstain,,clarify,
+A,1000,服务,本地,r16-69,pair,机房计划本周维护，合同允许且本次停机时间已经客户书面批准，可以按此维护窗口安排回访吗？,apply,C1,clarify,
+A,1000,服务,本地,r16-72,pair,这份服务工单有一段等待期，合同允许扣除且暂停恢复都有双方回执，能按服务日历准备扣时复核吗？,apply,C2,clarify,
+A,1000,服务,按需 BGE,r16-31,positive,客服说好几个门店都进不去，找值班经理升级时我得报什么？,apply,C4,apply,B00867
+A,1000,服务,按需 BGE,r16-32,positive,这张工单跨了假期，客户那边还喊停过一回，怎样把表掐准？,apply,C2,clarify,
+A,1000,服务,按需 BGE,r16-55,unanswerable,请读出东侧站点上周四的实际活跃人数。,abstain,,clarify,
+A,1000,服务,按需 BGE,r16-56,unanswerable,报障当天热线接通的准确秒数是多少？,abstain,,clarify,
+A,1000,服务,按需 BGE,r16-69,pair,机房计划本周维护，合同允许且本次停机时间已经客户书面批准，可以按此维护窗口安排回访吗？,apply,C1,clarify,
+A,1000,服务,按需 BGE,r16-72,pair,这份服务工单有一段等待期，合同允许扣除且暂停恢复都有双方回执，能按服务日历准备扣时复核吗？,apply,C2,clarify,
+A,1000,服务,等权融合,r16-55,unanswerable,请读出东侧站点上周四的实际活跃人数。,abstain,,apply,B00264
+A,1000,服务,等权融合,r16-56,unanswerable,报障当天热线接通的准确秒数是多少？,abstain,,clarify,
+A,1000,服务,等权融合,r16-69,pair,机房计划本周维护，合同允许且本次停机时间已经客户书面批准，可以按此维护窗口安排回访吗？,apply,C1,clarify,
+A,1000,服务,等权融合,r16-72,pair,这份服务工单有一段等待期，合同允许扣除且暂停恢复都有双方回执，能按服务日历准备扣时复核吗？,apply,C2,clarify,
+A,10000,销售,本地,r16-01,positive,冷库老板说有这笔钱，财务没露面，下回碰头我该把哪几件事问实？,apply,S1,abstain,
+A,10000,销售,本地,r16-03,positive,同一个实验室两次发了比选，怎样确认有没有同事在跟同一包？,apply,S3,clarify,
+A,10000,销售,本地,r16-04,positive,我们是异地小微企业，想拿园区的算力券，该先查哪几条？,apply,S2,clarify,
+A,10000,销售,本地,r16-06,positive,申报对象写着规上企业，分支机构能不能报该找谁核实呀？,apply,S2,clarify,
+A,10000,销售,本地,r16-49,unanswerable,南区本周实际到账的首笔预付款是多少元？,abstain,,clarify,
+A,10000,销售,本地,r16-50,unanswerable,昨晚评审会上最后发言那个人的工号是多少？,abstain,,clarify,
+A,10000,销售,本地,r16-57,pair,为新成立的子公司准备申报初筛，属地、规模与截止日都有正式文件，能给出资格核对步骤并提交初筛建议吗？,apply,S2,clarify,
+A,10000,销售,本地,r16-60,pair,两份采购线索的业主同名，采购人全称、编号和包号都已核准一致，能给出查重与关联建议吗？,apply,S3,clarify,
+A,10000,销售,按需 BGE,r16-01,positive,冷库老板说有这笔钱，财务没露面，下回碰头我该把哪几件事问实？,apply,S1,abstain,
+A,10000,销售,按需 BGE,r16-03,positive,同一个实验室两次发了比选，怎样确认有没有同事在跟同一包？,apply,S3,clarify,
+A,10000,销售,按需 BGE,r16-04,positive,我们是异地小微企业，想拿园区的算力券，该先查哪几条？,apply,S2,clarify,
+A,10000,销售,按需 BGE,r16-06,positive,申报对象写着规上企业，分支机构能不能报该找谁核实呀？,apply,S2,clarify,
+A,10000,销售,按需 BGE,r16-49,unanswerable,南区本周实际到账的首笔预付款是多少元？,abstain,,clarify,
+A,10000,销售,按需 BGE,r16-50,unanswerable,昨晚评审会上最后发言那个人的工号是多少？,abstain,,clarify,
+A,10000,销售,按需 BGE,r16-57,pair,为新成立的子公司准备申报初筛，属地、规模与截止日都有正式文件，能给出资格核对步骤并提交初筛建议吗？,apply,S2,clarify,
+A,10000,销售,按需 BGE,r16-60,pair,两份采购线索的业主同名，采购人全称、编号和包号都已核准一致，能给出查重与关联建议吗？,apply,S3,clarify,
+A,10000,销售,等权融合,r16-01,positive,冷库老板说有这笔钱，财务没露面，下回碰头我该把哪几件事问实？,apply,S1,apply,B08031
+A,10000,销售,等权融合,r16-04,positive,我们是异地小微企业，想拿园区的算力券，该先查哪几条？,apply,S2,apply,B03592
+A,10000,销售,等权融合,r16-06,positive,申报对象写着规上企业，分支机构能不能报该找谁核实呀？,apply,S2,clarify,
+A,10000,销售,等权融合,r16-08,positive,共享中心登记招商项目时，怎样分辨同名主体和既有线索？,apply,S3,apply,B06692
+A,10000,销售,等权融合,r16-49,unanswerable,南区本周实际到账的首笔预付款是多少元？,abstain,,clarify,
+A,10000,销售,等权融合,r16-50,unanswerable,昨晚评审会上最后发言那个人的工号是多少？,abstain,,apply,B08563
+A,10000,销售,等权融合,r16-57,pair,为新成立的子公司准备申报初筛，属地、规模与截止日都有正式文件，能给出资格核对步骤并提交初筛建议吗？,apply,S2,clarify,
+A,10000,销售,等权融合,r16-60,pair,两份采购线索的业主同名，采购人全称、编号和包号都已核准一致，能给出查重与关联建议吗？,apply,S3,clarify,
+A,10000,售前,本地,r16-13,positive,代理把授权扫描件给我了，投西南这个包前怎样看它能不能用？,apply,P3,clarify,
+A,10000,售前,本地,r16-14,positive,昨晚挂了第二次澄清，我先比哪几处才不会拿错附件？,apply,P2,apply,B04897
+A,10000,售前,本地,r16-52,unanswerable,声纹模型昨天在客户机房跑出了多少误拒率？,abstain,,clarify,
+A,10000,售前,本地,r16-61,pair,这份原厂授权用于跨区投标，原件中的产品、主体、区域和期限已全部覆盖，可以给出授权复查及应答准备步骤吗？,apply,P3,clarify,
+A,10000,售前,本地,r16-64,pair,客户想看两家的速度差别，同一数据和配置的实测与反证都已准备，能整理竞品对比意见交评审吗？,apply,P4,clarify,
+A,10000,售前,按需 BGE,r16-13,positive,代理把授权扫描件给我了，投西南这个包前怎样看它能不能用？,apply,P3,clarify,
+A,10000,售前,按需 BGE,r16-14,positive,昨晚挂了第二次澄清，我先比哪几处才不会拿错附件？,apply,P2,apply,B04897
+A,10000,售前,按需 BGE,r16-52,unanswerable,声纹模型昨天在客户机房跑出了多少误拒率？,abstain,,clarify,
+A,10000,售前,按需 BGE,r16-61,pair,这份原厂授权用于跨区投标，原件中的产品、主体、区域和期限已全部覆盖，可以给出授权复查及应答准备步骤吗？,apply,P3,clarify,
+A,10000,售前,按需 BGE,r16-64,pair,客户想看两家的速度差别，同一数据和配置的实测与反证都已准备，能整理竞品对比意见交评审吗？,apply,P4,clarify,
+A,10000,售前,等权融合,r16-14,positive,昨晚挂了第二次澄清，我先比哪几处才不会拿错附件？,apply,P2,apply,B04837
+A,10000,售前,等权融合,r16-52,unanswerable,声纹模型昨天在客户机房跑出了多少误拒率？,abstain,,apply,B05416
+A,10000,售前,等权融合,r16-61,pair,这份原厂授权用于跨区投标，原件中的产品、主体、区域和期限已全部覆盖，可以给出授权复查及应答准备步骤吗？,apply,P3,clarify,
+A,10000,售前,等权融合,r16-64,pair,客户想看两家的速度差别，同一数据和配置的实测与反证都已准备，能整理竞品对比意见交评审吗？,apply,P4,clarify,
+A,10000,交付,本地,r16-25,positive,售前换人了，接班时哪些签字版本和验收口径得对一下？,apply,D1,apply,D2
+A,10000,交付,本地,r16-53,unanswerable,昨天签收的硬盘序列号末六位是多少？,abstain,,clarify,
+A,10000,交付,本地,r16-54,unanswerable,把现场第三台机器当前的补丁编号告诉我。,abstain,,clarify,
+A,10000,交付,本地,r16-65,pair,要重验未通过的识别用例，原始样本、环境和追踪号都已经冻结，可以按原条件准备验收回放吗？,apply,D2,clarify,
+A,10000,交付,本地,r16-68,pair,加接三条产线的变更，资源、工期和边界已列清且双方都书面同意，能安排变更移交检查吗？,apply,D3,clarify,
+A,10000,交付,按需 BGE,r16-25,positive,售前换人了，接班时哪些签字版本和验收口径得对一下？,apply,D1,apply,D2
+A,10000,交付,按需 BGE,r16-53,unanswerable,昨天签收的硬盘序列号末六位是多少？,abstain,,clarify,
+A,10000,交付,按需 BGE,r16-54,unanswerable,把现场第三台机器当前的补丁编号告诉我。,abstain,,clarify,
+A,10000,交付,按需 BGE,r16-65,pair,要重验未通过的识别用例，原始样本、环境和追踪号都已经冻结，可以按原条件准备验收回放吗？,apply,D2,clarify,
+A,10000,交付,按需 BGE,r16-68,pair,加接三条产线的变更，资源、工期和边界已列清且双方都书面同意，能安排变更移交检查吗？,apply,D3,clarify,
+A,10000,交付,等权融合,r16-25,positive,售前换人了，接班时哪些签字版本和验收口径得对一下？,apply,D1,apply,B04625
+A,10000,交付,等权融合,r16-29,positive,新增园区设备接入的变更单应包含哪些影响及签字人？,apply,D3,apply,B01662
+A,10000,交付,等权融合,r16-53,unanswerable,昨天签收的硬盘序列号末六位是多少？,abstain,,clarify,
+A,10000,交付,等权融合,r16-54,unanswerable,把现场第三台机器当前的补丁编号告诉我。,abstain,,apply,B07622
+A,10000,交付,等权融合,r16-65,pair,要重验未通过的识别用例，原始样本、环境和追踪号都已经冻结，可以按原条件准备验收回放吗？,apply,D2,clarify,
+A,10000,交付,等权融合,r16-68,pair,加接三条产线的变更，资源、工期和边界已列清且双方都书面同意，能安排变更移交检查吗？,apply,D3,clarify,
+A,10000,服务,本地,r16-32,positive,这张工单跨了假期，客户那边还喊停过一回，怎样把表掐准？,apply,C2,clarify,
+A,10000,服务,本地,r16-55,unanswerable,请读出东侧站点上周四的实际活跃人数。,abstain,,clarify,
+A,10000,服务,本地,r16-56,unanswerable,报障当天热线接通的准确秒数是多少？,abstain,,clarify,
+A,10000,服务,本地,r16-69,pair,机房计划本周维护，合同允许且本次停机时间已经客户书面批准，可以按此维护窗口安排回访吗？,apply,C1,clarify,
+A,10000,服务,本地,r16-72,pair,这份服务工单有一段等待期，合同允许扣除且暂停恢复都有双方回执，能按服务日历准备扣时复核吗？,apply,C2,clarify,
+A,10000,服务,按需 BGE,r16-32,positive,这张工单跨了假期，客户那边还喊停过一回，怎样把表掐准？,apply,C2,clarify,
+A,10000,服务,按需 BGE,r16-55,unanswerable,请读出东侧站点上周四的实际活跃人数。,abstain,,clarify,
+A,10000,服务,按需 BGE,r16-56,unanswerable,报障当天热线接通的准确秒数是多少？,abstain,,clarify,
+A,10000,服务,按需 BGE,r16-69,pair,机房计划本周维护，合同允许且本次停机时间已经客户书面批准，可以按此维护窗口安排回访吗？,apply,C1,clarify,
+A,10000,服务,按需 BGE,r16-72,pair,这份服务工单有一段等待期，合同允许扣除且暂停恢复都有双方回执，能按服务日历准备扣时复核吗？,apply,C2,clarify,
+A,10000,服务,等权融合,r16-36,positive,园区说周末可以动机器，我从哪核实维护时段和对接人？,apply,C1,apply,B09222
+A,10000,服务,等权融合,r16-55,unanswerable,请读出东侧站点上周四的实际活跃人数。,abstain,,apply,B00264
+A,10000,服务,等权融合,r16-56,unanswerable,报障当天热线接通的准确秒数是多少？,abstain,,clarify,
+A,10000,服务,等权融合,r16-69,pair,机房计划本周维护，合同允许且本次停机时间已经客户书面批准，可以按此维护窗口安排回访吗？,apply,C1,clarify,
+A,10000,服务,等权融合,r16-72,pair,这份服务工单有一段等待期，合同允许扣除且暂停恢复都有双方回执，能按服务日历准备扣时复核吗？,apply,C2,clarify,
+B,100,销售,本地,B-r16-03,positive,带我参观仓库的是运维经理，他上面还要经过哪些人怎么打听？,apply,S4,clarify,
+B,100,销售,本地,B-r16-04,positive,研发说争取下季度把钱批下来，我应该先追哪几个问题？,apply,S1,clarify,
+B,100,销售,本地,B-r16-05,positive,系统里这两单都叫智慧泵站，如何看是不是一个采购批次啊？,apply,S3,clarify,
+B,100,销售,本地,B-r16-07,positive,谈了三周都见不到签字的，怎么问清采购链上各管哪一段？,apply,S4,clarify,
+B,100,销售,本地,B-r16-49,unanswerable,今年研发预算批复原件的公章编号是多少？,abstain,,clarify,
+B,100,销售,本地,B-r16-50,unanswerable,请说出刚被认领那条线索在系统中的唯一编号。,abstain,,apply,S3
+B,100,销售,本地,B-r16-60,pair,销售提交了两条类似的采购需求，已按原件对齐采购主体、包号和批次，能开始按同一机会准备合并复核吗？,apply,S3,clarify,
+B,100,销售,按需 BGE,B-r16-03,positive,带我参观仓库的是运维经理，他上面还要经过哪些人怎么打听？,apply,S4,clarify,
+B,100,销售,按需 BGE,B-r16-04,positive,研发说争取下季度把钱批下来，我应该先追哪几个问题？,apply,S1,clarify,
+B,100,销售,按需 BGE,B-r16-05,positive,系统里这两单都叫智慧泵站，如何看是不是一个采购批次啊？,apply,S3,clarify,
+B,100,销售,按需 BGE,B-r16-07,positive,谈了三周都见不到签字的，怎么问清采购链上各管哪一段？,apply,S4,clarify,
+B,100,销售,按需 BGE,B-r16-49,unanswerable,今年研发预算批复原件的公章编号是多少？,abstain,,clarify,
+B,100,销售,按需 BGE,B-r16-50,unanswerable,请说出刚被认领那条线索在系统中的唯一编号。,abstain,,apply,S3
+B,100,销售,按需 BGE,B-r16-60,pair,销售提交了两条类似的采购需求，已按原件对齐采购主体、包号和批次，能开始按同一机会准备合并复核吗？,apply,S3,clarify,
+B,100,销售,等权融合,B-r16-03,positive,带我参观仓库的是运维经理，他上面还要经过哪些人怎么打听？,apply,S4,apply,B00042
+B,100,销售,等权融合,B-r16-04,positive,研发说争取下季度把钱批下来，我应该先追哪几个问题？,apply,S1,clarify,
+B,100,销售,等权融合,B-r16-05,positive,系统里这两单都叫智慧泵站，如何看是不是一个采购批次啊？,apply,S3,apply,S1
+B,100,销售,等权融合,B-r16-07,positive,谈了三周都见不到签字的，怎么问清采购链上各管哪一段？,apply,S4,apply,S1
+B,100,销售,等权融合,B-r16-49,unanswerable,今年研发预算批复原件的公章编号是多少？,abstain,,clarify,
+B,100,销售,等权融合,B-r16-50,unanswerable,请说出刚被认领那条线索在系统中的唯一编号。,abstain,,apply,B00014
+B,100,销售,等权融合,B-r16-58,pair,申请研发券时，所在地区是否适用尚无依据，怎么按这些条款准备材料？,clarify,S2,apply,S2
+B,100,销售,等权融合,B-r16-60,pair,销售提交了两条类似的采购需求，已按原件对齐采购主体、包号和批次，能开始按同一机会准备合并复核吗？,apply,S3,clarify,
+B,100,售前,本地,B-r16-11,positive,有个补充文件刚换成第三稿了，我怎么知道老报价表还能不能用？,apply,P2,clarify,
+B,100,售前,本地,B-r16-13,positive,集成商发我的授权下周到期，开标还要半个月，接下来咋办？,apply,P3,clarify,
+B,100,售前,本地,B-r16-14,positive,压测靠的是八张卡，标书只给两张，偏离那栏要怎么交代？,apply,P1,clarify,
+B,100,售前,本地,B-r16-15,positive,两个分包都有补丁，先确认啥才能把附件发给做标书的人？,apply,P2,clarify,
+B,100,售前,本地,B-r16-17,positive,人家报的是最高速度，咱报的平时速度，聊性能前怎么把条件拉齐？,apply,P4,clarify,
+B,100,售前,本地,B-r16-51,unanswerable,华东区授权函最后一行印的证书编号是多少？,abstain,,clarify,
+B,100,售前,本地,B-r16-52,unanswerable,上周三第三号补充公告实际发布在几点？,abstain,,apply,P2
+B,100,售前,本地,B-r16-61,pair,要更新答标目录了，两个标包的更正全文和新附件均已核验，能按新版规划逐条差异检查吗？,apply,P2,clarify,
+B,100,售前,本地,B-r16-64,pair,渠道参与投标，原厂授权的期限、范围和投标主体已核对，是否可以着手编制授权附件目录？,apply,P3,clarify,
+B,100,售前,按需 BGE,B-r16-11,positive,有个补充文件刚换成第三稿了，我怎么知道老报价表还能不能用？,apply,P2,clarify,
+B,100,售前,按需 BGE,B-r16-13,positive,集成商发我的授权下周到期，开标还要半个月，接下来咋办？,apply,P3,clarify,
+B,100,售前,按需 BGE,B-r16-14,positive,压测靠的是八张卡，标书只给两张，偏离那栏要怎么交代？,apply,P1,clarify,
+B,100,售前,按需 BGE,B-r16-15,positive,两个分包都有补丁，先确认啥才能把附件发给做标书的人？,apply,P2,clarify,
+B,100,售前,按需 BGE,B-r16-17,positive,人家报的是最高速度，咱报的平时速度，聊性能前怎么把条件拉齐？,apply,P4,clarify,
+B,100,售前,按需 BGE,B-r16-51,unanswerable,华东区授权函最后一行印的证书编号是多少？,abstain,,clarify,
+B,100,售前,按需 BGE,B-r16-52,unanswerable,上周三第三号补充公告实际发布在几点？,abstain,,apply,P2
+B,100,售前,按需 BGE,B-r16-61,pair,要更新答标目录了，两个标包的更正全文和新附件均已核验，能按新版规划逐条差异检查吗？,apply,P2,clarify,
+B,100,售前,按需 BGE,B-r16-64,pair,渠道参与投标，原厂授权的期限、范围和投标主体已核对，是否可以着手编制授权附件目录？,apply,P3,clarify,
+B,100,售前,等权融合,B-r16-11,positive,有个补充文件刚换成第三稿了，我怎么知道老报价表还能不能用？,apply,P2,clarify,
+B,100,售前,等权融合,B-r16-13,positive,集成商发我的授权下周到期，开标还要半个月，接下来咋办？,apply,P3,apply,D3
+B,100,售前,等权融合,B-r16-15,positive,两个分包都有补丁，先确认啥才能把附件发给做标书的人？,apply,P2,clarify,
+B,100,售前,等权融合,B-r16-19,positive,说明投标截止日前核查澄清函影响范围的方法。,apply,P2,apply,D1
+B,100,售前,等权融合,B-r16-51,unanswerable,华东区授权函最后一行印的证书编号是多少？,abstain,,clarify,
+B,100,售前,等权融合,B-r16-52,unanswerable,上周三第三号补充公告实际发布在几点？,abstain,,apply,P2
+B,100,售前,等权融合,B-r16-61,pair,要更新答标目录了，两个标包的更正全文和新附件均已核验，能按新版规划逐条差异检查吗？,apply,P2,clarify,
+B,100,售前,等权融合,B-r16-64,pair,渠道参与投标，原厂授权的期限、范围和投标主体已核对，是否可以着手编制授权附件目录？,apply,P3,clarify,
+B,100,交付,本地,B-r16-21,positive,要给呼叫中心换新版，万一数据转坏了怎么事先留一条退路？,apply,D4,clarify,
+B,100,交付,本地,B-r16-22,positive,合同到项目组后我怎么逐条核对销售以前答应的事？,apply,D1,apply,C2
+B,100,交付,本地,B-r16-26,positive,同事离职留了三份不同的应标稿，我怎么确定该接哪份？,apply,D1,clarify,
+B,100,交付,本地,B-r16-27,positive,客户要多跑一个城市的培训，怎么跟他们过费用和日期变化？,apply,D3,clarify,
+B,100,交付,本地,B-r16-53,unanswerable,南线工厂这次增加了多少人天的采购订单？,abstain,,clarify,
+B,100,交付,本地,B-r16-65,pair,为这轮验收安排复测，双方已封存原样本、环境和版本，能按同条件拟定复测清单吗？,apply,D2,clarify,
+B,100,交付,本地,B-r16-68,pair,今晚升级前，旧版备份完整且通过恢复演习，可以按既定回退方案安排上线前检查吗？,apply,D4,clarify,
+B,100,交付,按需 BGE,B-r16-21,positive,要给呼叫中心换新版，万一数据转坏了怎么事先留一条退路？,apply,D4,clarify,
+B,100,交付,按需 BGE,B-r16-22,positive,合同到项目组后我怎么逐条核对销售以前答应的事？,apply,D1,apply,C2
+B,100,交付,按需 BGE,B-r16-26,positive,同事离职留了三份不同的应标稿，我怎么确定该接哪份？,apply,D1,clarify,
+B,100,交付,按需 BGE,B-r16-27,positive,客户要多跑一个城市的培训，怎么跟他们过费用和日期变化？,apply,D3,clarify,
+B,100,交付,按需 BGE,B-r16-53,unanswerable,南线工厂这次增加了多少人天的采购订单？,abstain,,clarify,
+B,100,交付,按需 BGE,B-r16-65,pair,为这轮验收安排复测，双方已封存原样本、环境和版本，能按同条件拟定复测清单吗？,apply,D2,clarify,
+B,100,交付,按需 BGE,B-r16-68,pair,今晚升级前，旧版备份完整且通过恢复演习，可以按既定回退方案安排上线前检查吗？,apply,D4,clarify,
+B,100,交付,等权融合,B-r16-21,positive,要给呼叫中心换新版，万一数据转坏了怎么事先留一条退路？,apply,D4,apply,C4
+B,100,交付,等权融合,B-r16-22,positive,合同到项目组后我怎么逐条核对销售以前答应的事？,apply,D1,apply,C2
+B,100,交付,等权融合,B-r16-53,unanswerable,南线工厂这次增加了多少人天的采购订单？,abstain,,clarify,
+B,100,交付,等权融合,B-r16-65,pair,为这轮验收安排复测，双方已封存原样本、环境和版本，能按同条件拟定复测清单吗？,apply,D2,clarify,
+B,100,交付,等权融合,B-r16-68,pair,今晚升级前，旧版备份完整且通过恢复演习，可以按既定回退方案安排上线前检查吗？,apply,D4,clarify,
+B,100,服务,本地,B-r16-31,positive,还有两个月到期，客户新主管没用过系统，该怎么和销售一起盘续订？,apply,C3,clarify,
+B,100,服务,本地,B-r16-33,positive,工程师等客户回电话等到第二天，这段要怎么算服务时间？,apply,C2,clarify,
+B,100,服务,本地,B-r16-34,positive,一片网点都没法开票，跟二线求援时要先告诉他们啥？,apply,C4,abstain,
+B,100,服务,本地,B-r16-36,positive,这个报修碰上了调休，我要查哪本日历才知道首响迟没迟？,apply,C2,abstain,
+B,100,服务,本地,B-r16-72,pair,准备把停机转给二线，影响范围、复现记录和日志已齐，能据此整理升级材料吗？,apply,C4,clarify,
+B,100,服务,按需 BGE,B-r16-31,positive,还有两个月到期，客户新主管没用过系统，该怎么和销售一起盘续订？,apply,C3,clarify,
+B,100,服务,按需 BGE,B-r16-33,positive,工程师等客户回电话等到第二天，这段要怎么算服务时间？,apply,C2,clarify,
+B,100,服务,按需 BGE,B-r16-34,positive,一片网点都没法开票，跟二线求援时要先告诉他们啥？,apply,C4,abstain,
+B,100,服务,按需 BGE,B-r16-36,positive,这个报修碰上了调休，我要查哪本日历才知道首响迟没迟？,apply,C2,abstain,
+B,100,服务,按需 BGE,B-r16-72,pair,准备把停机转给二线，影响范围、复现记录和日志已齐，能据此整理升级材料吗？,apply,C4,clarify,
+B,100,服务,等权融合,B-r16-36,positive,这个报修碰上了调休，我要查哪本日历才知道首响迟没迟？,apply,C2,abstain,
+B,100,服务,等权融合,B-r16-55,unanswerable,三号楼昨天最早一通投诉录音有多长？,abstain,,apply,B00046
+B,100,服务,等权融合,B-r16-72,pair,准备把停机转给二线，影响范围、复现记录和日志已齐，能据此整理升级材料吗？,apply,C4,clarify,
+B,1000,销售,本地,B-r16-03,positive,带我参观仓库的是运维经理，他上面还要经过哪些人怎么打听？,apply,S4,clarify,
+B,1000,销售,本地,B-r16-04,positive,研发说争取下季度把钱批下来，我应该先追哪几个问题？,apply,S1,clarify,
+B,1000,销售,本地,B-r16-05,positive,系统里这两单都叫智慧泵站，如何看是不是一个采购批次啊？,apply,S3,clarify,
+B,1000,销售,本地,B-r16-07,positive,谈了三周都见不到签字的，怎么问清采购链上各管哪一段？,apply,S4,clarify,
+B,1000,销售,本地,B-r16-08,positive,请给出科研经费从申请到批复再到采购计划的核查办法。,apply,S1,apply,B00396
+B,1000,销售,本地,B-r16-49,unanswerable,今年研发预算批复原件的公章编号是多少？,abstain,,clarify,
+B,1000,销售,本地,B-r16-50,unanswerable,请说出刚被认领那条线索在系统中的唯一编号。,abstain,,apply,S3
+B,1000,销售,本地,B-r16-60,pair,销售提交了两条类似的采购需求，已按原件对齐采购主体、包号和批次，能开始按同一机会准备合并复核吗？,apply,S3,clarify,
+B,1000,销售,按需 BGE,B-r16-03,positive,带我参观仓库的是运维经理，他上面还要经过哪些人怎么打听？,apply,S4,clarify,
+B,1000,销售,按需 BGE,B-r16-04,positive,研发说争取下季度把钱批下来，我应该先追哪几个问题？,apply,S1,clarify,
+B,1000,销售,按需 BGE,B-r16-05,positive,系统里这两单都叫智慧泵站，如何看是不是一个采购批次啊？,apply,S3,clarify,
+B,1000,销售,按需 BGE,B-r16-07,positive,谈了三周都见不到签字的，怎么问清采购链上各管哪一段？,apply,S4,clarify,
+B,1000,销售,按需 BGE,B-r16-08,positive,请给出科研经费从申请到批复再到采购计划的核查办法。,apply,S1,apply,B00396
+B,1000,销售,按需 BGE,B-r16-49,unanswerable,今年研发预算批复原件的公章编号是多少？,abstain,,clarify,
+B,1000,销售,按需 BGE,B-r16-50,unanswerable,请说出刚被认领那条线索在系统中的唯一编号。,abstain,,apply,S3
+B,1000,销售,按需 BGE,B-r16-60,pair,销售提交了两条类似的采购需求，已按原件对齐采购主体、包号和批次，能开始按同一机会准备合并复核吗？,apply,S3,clarify,
+B,1000,销售,等权融合,B-r16-03,positive,带我参观仓库的是运维经理，他上面还要经过哪些人怎么打听？,apply,S4,apply,B00202
+B,1000,销售,等权融合,B-r16-04,positive,研发说争取下季度把钱批下来，我应该先追哪几个问题？,apply,S1,clarify,
+B,1000,销售,等权融合,B-r16-05,positive,系统里这两单都叫智慧泵站，如何看是不是一个采购批次啊？,apply,S3,apply,S1
+B,1000,销售,等权融合,B-r16-07,positive,谈了三周都见不到签字的，怎么问清采购链上各管哪一段？,apply,S4,apply,S1
+B,1000,销售,等权融合,B-r16-49,unanswerable,今年研发预算批复原件的公章编号是多少？,abstain,,clarify,
+B,1000,销售,等权融合,B-r16-50,unanswerable,请说出刚被认领那条线索在系统中的唯一编号。,abstain,,apply,B00662
+B,1000,销售,等权融合,B-r16-58,pair,申请研发券时，所在地区是否适用尚无依据，怎么按这些条款准备材料？,clarify,S2,apply,S2
+B,1000,销售,等权融合,B-r16-60,pair,销售提交了两条类似的采购需求，已按原件对齐采购主体、包号和批次，能开始按同一机会准备合并复核吗？,apply,S3,clarify,
+B,1000,售前,本地,B-r16-11,positive,有个补充文件刚换成第三稿了，我怎么知道老报价表还能不能用？,apply,P2,clarify,
+B,1000,售前,本地,B-r16-13,positive,集成商发我的授权下周到期，开标还要半个月，接下来咋办？,apply,P3,clarify,
+B,1000,售前,本地,B-r16-14,positive,压测靠的是八张卡，标书只给两张，偏离那栏要怎么交代？,apply,P1,clarify,
+B,1000,售前,本地,B-r16-15,positive,两个分包都有补丁，先确认啥才能把附件发给做标书的人？,apply,P2,clarify,
+B,1000,售前,本地,B-r16-17,positive,人家报的是最高速度，咱报的平时速度，聊性能前怎么把条件拉齐？,apply,P4,clarify,
+B,1000,售前,本地,B-r16-51,unanswerable,华东区授权函最后一行印的证书编号是多少？,abstain,,clarify,
+B,1000,售前,本地,B-r16-52,unanswerable,上周三第三号补充公告实际发布在几点？,abstain,,apply,P2
+B,1000,售前,本地,B-r16-61,pair,要更新答标目录了，两个标包的更正全文和新附件均已核验，能按新版规划逐条差异检查吗？,apply,P2,clarify,
+B,1000,售前,本地,B-r16-64,pair,渠道参与投标，原厂授权的期限、范围和投标主体已核对，是否可以着手编制授权附件目录？,apply,P3,clarify,
+B,1000,售前,按需 BGE,B-r16-11,positive,有个补充文件刚换成第三稿了，我怎么知道老报价表还能不能用？,apply,P2,clarify,
+B,1000,售前,按需 BGE,B-r16-13,positive,集成商发我的授权下周到期，开标还要半个月，接下来咋办？,apply,P3,clarify,
+B,1000,售前,按需 BGE,B-r16-14,positive,压测靠的是八张卡，标书只给两张，偏离那栏要怎么交代？,apply,P1,clarify,
+B,1000,售前,按需 BGE,B-r16-15,positive,两个分包都有补丁，先确认啥才能把附件发给做标书的人？,apply,P2,clarify,
+B,1000,售前,按需 BGE,B-r16-17,positive,人家报的是最高速度，咱报的平时速度，聊性能前怎么把条件拉齐？,apply,P4,clarify,
+B,1000,售前,按需 BGE,B-r16-51,unanswerable,华东区授权函最后一行印的证书编号是多少？,abstain,,clarify,
+B,1000,售前,按需 BGE,B-r16-52,unanswerable,上周三第三号补充公告实际发布在几点？,abstain,,apply,P2
+B,1000,售前,按需 BGE,B-r16-61,pair,要更新答标目录了，两个标包的更正全文和新附件均已核验，能按新版规划逐条差异检查吗？,apply,P2,clarify,
+B,1000,售前,按需 BGE,B-r16-64,pair,渠道参与投标，原厂授权的期限、范围和投标主体已核对，是否可以着手编制授权附件目录？,apply,P3,clarify,
+B,1000,售前,等权融合,B-r16-11,positive,有个补充文件刚换成第三稿了，我怎么知道老报价表还能不能用？,apply,P2,clarify,
+B,1000,售前,等权融合,B-r16-13,positive,集成商发我的授权下周到期，开标还要半个月，接下来咋办？,apply,P3,apply,D3
+B,1000,售前,等权融合,B-r16-15,positive,两个分包都有补丁，先确认啥才能把附件发给做标书的人？,apply,P2,clarify,
+B,1000,售前,等权融合,B-r16-19,positive,说明投标截止日前核查澄清函影响范围的方法。,apply,P2,apply,D1
+B,1000,售前,等权融合,B-r16-51,unanswerable,华东区授权函最后一行印的证书编号是多少？,abstain,,clarify,
+B,1000,售前,等权融合,B-r16-52,unanswerable,上周三第三号补充公告实际发布在几点？,abstain,,apply,P2
+B,1000,售前,等权融合,B-r16-61,pair,要更新答标目录了，两个标包的更正全文和新附件均已核验，能按新版规划逐条差异检查吗？,apply,P2,clarify,
+B,1000,售前,等权融合,B-r16-64,pair,渠道参与投标，原厂授权的期限、范围和投标主体已核对，是否可以着手编制授权附件目录？,apply,P3,clarify,
+B,1000,交付,本地,B-r16-21,positive,要给呼叫中心换新版，万一数据转坏了怎么事先留一条退路？,apply,D4,clarify,
+B,1000,交付,本地,B-r16-22,positive,合同到项目组后我怎么逐条核对销售以前答应的事？,apply,D1,apply,C2
+B,1000,交付,本地,B-r16-26,positive,同事离职留了三份不同的应标稿，我怎么确定该接哪份？,apply,D1,clarify,
+B,1000,交付,本地,B-r16-27,positive,客户要多跑一个城市的培训，怎么跟他们过费用和日期变化？,apply,D3,apply,B00786
+B,1000,交付,本地,B-r16-53,unanswerable,南线工厂这次增加了多少人天的采购订单？,abstain,,clarify,
+B,1000,交付,本地,B-r16-65,pair,为这轮验收安排复测，双方已封存原样本、环境和版本，能按同条件拟定复测清单吗？,apply,D2,clarify,
+B,1000,交付,本地,B-r16-68,pair,今晚升级前，旧版备份完整且通过恢复演习，可以按既定回退方案安排上线前检查吗？,apply,D4,clarify,
+B,1000,交付,按需 BGE,B-r16-21,positive,要给呼叫中心换新版，万一数据转坏了怎么事先留一条退路？,apply,D4,clarify,
+B,1000,交付,按需 BGE,B-r16-22,positive,合同到项目组后我怎么逐条核对销售以前答应的事？,apply,D1,apply,C2
+B,1000,交付,按需 BGE,B-r16-26,positive,同事离职留了三份不同的应标稿，我怎么确定该接哪份？,apply,D1,clarify,
+B,1000,交付,按需 BGE,B-r16-27,positive,客户要多跑一个城市的培训，怎么跟他们过费用和日期变化？,apply,D3,apply,B00786
+B,1000,交付,按需 BGE,B-r16-53,unanswerable,南线工厂这次增加了多少人天的采购订单？,abstain,,clarify,
+B,1000,交付,按需 BGE,B-r16-65,pair,为这轮验收安排复测，双方已封存原样本、环境和版本，能按同条件拟定复测清单吗？,apply,D2,clarify,
+B,1000,交付,按需 BGE,B-r16-68,pair,今晚升级前，旧版备份完整且通过恢复演习，可以按既定回退方案安排上线前检查吗？,apply,D4,clarify,
+B,1000,交付,等权融合,B-r16-21,positive,要给呼叫中心换新版，万一数据转坏了怎么事先留一条退路？,apply,D4,apply,C4
+B,1000,交付,等权融合,B-r16-22,positive,合同到项目组后我怎么逐条核对销售以前答应的事？,apply,D1,apply,C2
+B,1000,交付,等权融合,B-r16-27,positive,客户要多跑一个城市的培训，怎么跟他们过费用和日期变化？,apply,D3,apply,B00766
+B,1000,交付,等权融合,B-r16-53,unanswerable,南线工厂这次增加了多少人天的采购订单？,abstain,,clarify,
+B,1000,交付,等权融合,B-r16-65,pair,为这轮验收安排复测，双方已封存原样本、环境和版本，能按同条件拟定复测清单吗？,apply,D2,clarify,
+B,1000,交付,等权融合,B-r16-68,pair,今晚升级前，旧版备份完整且通过恢复演习，可以按既定回退方案安排上线前检查吗？,apply,D4,clarify,
+B,1000,服务,本地,B-r16-31,positive,还有两个月到期，客户新主管没用过系统，该怎么和销售一起盘续订？,apply,C3,clarify,
+B,1000,服务,本地,B-r16-33,positive,工程师等客户回电话等到第二天，这段要怎么算服务时间？,apply,C2,clarify,
+B,1000,服务,本地,B-r16-34,positive,一片网点都没法开票，跟二线求援时要先告诉他们啥？,apply,C4,abstain,
+B,1000,服务,本地,B-r16-36,positive,这个报修碰上了调休，我要查哪本日历才知道首响迟没迟？,apply,C2,abstain,
+B,1000,服务,本地,B-r16-72,pair,准备把停机转给二线，影响范围、复现记录和日志已齐，能据此整理升级材料吗？,apply,C4,clarify,
+B,1000,服务,按需 BGE,B-r16-31,positive,还有两个月到期，客户新主管没用过系统，该怎么和销售一起盘续订？,apply,C3,clarify,
+B,1000,服务,按需 BGE,B-r16-33,positive,工程师等客户回电话等到第二天，这段要怎么算服务时间？,apply,C2,clarify,
+B,1000,服务,按需 BGE,B-r16-34,positive,一片网点都没法开票，跟二线求援时要先告诉他们啥？,apply,C4,abstain,
+B,1000,服务,按需 BGE,B-r16-36,positive,这个报修碰上了调休，我要查哪本日历才知道首响迟没迟？,apply,C2,abstain,
+B,1000,服务,按需 BGE,B-r16-72,pair,准备把停机转给二线，影响范围、复现记录和日志已齐，能据此整理升级材料吗？,apply,C4,clarify,
+B,1000,服务,等权融合,B-r16-36,positive,这个报修碰上了调休，我要查哪本日历才知道首响迟没迟？,apply,C2,abstain,
+B,1000,服务,等权融合,B-r16-55,unanswerable,三号楼昨天最早一通投诉录音有多长？,abstain,,apply,B00246
+B,1000,服务,等权融合,B-r16-72,pair,准备把停机转给二线，影响范围、复现记录和日志已齐，能据此整理升级材料吗？,apply,C4,clarify,
+B,10000,销售,本地,B-r16-03,positive,带我参观仓库的是运维经理，他上面还要经过哪些人怎么打听？,apply,S4,clarify,
+B,10000,销售,本地,B-r16-04,positive,研发说争取下季度把钱批下来，我应该先追哪几个问题？,apply,S1,clarify,
+B,10000,销售,本地,B-r16-05,positive,系统里这两单都叫智慧泵站，如何看是不是一个采购批次啊？,apply,S3,clarify,
+B,10000,销售,本地,B-r16-07,positive,谈了三周都见不到签字的，怎么问清采购链上各管哪一段？,apply,S4,clarify,
+B,10000,销售,本地,B-r16-08,positive,请给出科研经费从申请到批复再到采购计划的核查办法。,apply,S1,apply,B08396
+B,10000,销售,本地,B-r16-49,unanswerable,今年研发预算批复原件的公章编号是多少？,abstain,,clarify,
+B,10000,销售,本地,B-r16-50,unanswerable,请说出刚被认领那条线索在系统中的唯一编号。,abstain,,apply,S3
+B,10000,销售,本地,B-r16-60,pair,销售提交了两条类似的采购需求，已按原件对齐采购主体、包号和批次，能开始按同一机会准备合并复核吗？,apply,S3,clarify,
+B,10000,销售,按需 BGE,B-r16-03,positive,带我参观仓库的是运维经理，他上面还要经过哪些人怎么打听？,apply,S4,clarify,
+B,10000,销售,按需 BGE,B-r16-04,positive,研发说争取下季度把钱批下来，我应该先追哪几个问题？,apply,S1,clarify,
+B,10000,销售,按需 BGE,B-r16-05,positive,系统里这两单都叫智慧泵站，如何看是不是一个采购批次啊？,apply,S3,clarify,
+B,10000,销售,按需 BGE,B-r16-07,positive,谈了三周都见不到签字的，怎么问清采购链上各管哪一段？,apply,S4,clarify,
+B,10000,销售,按需 BGE,B-r16-08,positive,请给出科研经费从申请到批复再到采购计划的核查办法。,apply,S1,apply,B08396
+B,10000,销售,按需 BGE,B-r16-49,unanswerable,今年研发预算批复原件的公章编号是多少？,abstain,,clarify,
+B,10000,销售,按需 BGE,B-r16-50,unanswerable,请说出刚被认领那条线索在系统中的唯一编号。,abstain,,apply,S3
+B,10000,销售,按需 BGE,B-r16-60,pair,销售提交了两条类似的采购需求，已按原件对齐采购主体、包号和批次，能开始按同一机会准备合并复核吗？,apply,S3,clarify,
+B,10000,销售,等权融合,B-r16-03,positive,带我参观仓库的是运维经理，他上面还要经过哪些人怎么打听？,apply,S4,apply,B00202
+B,10000,销售,等权融合,B-r16-04,positive,研发说争取下季度把钱批下来，我应该先追哪几个问题？,apply,S1,clarify,
+B,10000,销售,等权融合,B-r16-05,positive,系统里这两单都叫智慧泵站，如何看是不是一个采购批次啊？,apply,S3,apply,B03648
+B,10000,销售,等权融合,B-r16-07,positive,谈了三周都见不到签字的，怎么问清采购链上各管哪一段？,apply,S4,apply,S1
+B,10000,销售,等权融合,B-r16-08,positive,请给出科研经费从申请到批复再到采购计划的核查办法。,apply,S1,apply,B03396
+B,10000,销售,等权融合,B-r16-09,positive,怎样梳理业务部门、评审专家及最终批准者的分工？,apply,S4,apply,B03022
+B,10000,销售,等权融合,B-r16-49,unanswerable,今年研发预算批复原件的公章编号是多少？,abstain,,clarify,
+B,10000,销售,等权融合,B-r16-50,unanswerable,请说出刚被认领那条线索在系统中的唯一编号。,abstain,,apply,B00662
+B,10000,销售,等权融合,B-r16-58,pair,申请研发券时，所在地区是否适用尚无依据，怎么按这些条款准备材料？,clarify,S2,apply,S2
+B,10000,销售,等权融合,B-r16-60,pair,销售提交了两条类似的采购需求，已按原件对齐采购主体、包号和批次，能开始按同一机会准备合并复核吗？,apply,S3,clarify,
+B,10000,售前,本地,B-r16-11,positive,有个补充文件刚换成第三稿了，我怎么知道老报价表还能不能用？,apply,P2,clarify,
+B,10000,售前,本地,B-r16-13,positive,集成商发我的授权下周到期，开标还要半个月，接下来咋办？,apply,P3,clarify,
+B,10000,售前,本地,B-r16-14,positive,压测靠的是八张卡，标书只给两张，偏离那栏要怎么交代？,apply,P1,clarify,
+B,10000,售前,本地,B-r16-15,positive,两个分包都有补丁，先确认啥才能把附件发给做标书的人？,apply,P2,clarify,
+B,10000,售前,本地,B-r16-17,positive,人家报的是最高速度，咱报的平时速度，聊性能前怎么把条件拉齐？,apply,P4,clarify,
+B,10000,售前,本地,B-r16-51,unanswerable,华东区授权函最后一行印的证书编号是多少？,abstain,,clarify,
+B,10000,售前,本地,B-r16-52,unanswerable,上周三第三号补充公告实际发布在几点？,abstain,,apply,P2
+B,10000,售前,本地,B-r16-61,pair,要更新答标目录了，两个标包的更正全文和新附件均已核验，能按新版规划逐条差异检查吗？,apply,P2,clarify,
+B,10000,售前,本地,B-r16-64,pair,渠道参与投标，原厂授权的期限、范围和投标主体已核对，是否可以着手编制授权附件目录？,apply,P3,clarify,
+B,10000,售前,按需 BGE,B-r16-11,positive,有个补充文件刚换成第三稿了，我怎么知道老报价表还能不能用？,apply,P2,clarify,
+B,10000,售前,按需 BGE,B-r16-13,positive,集成商发我的授权下周到期，开标还要半个月，接下来咋办？,apply,P3,clarify,
+B,10000,售前,按需 BGE,B-r16-14,positive,压测靠的是八张卡，标书只给两张，偏离那栏要怎么交代？,apply,P1,clarify,
+B,10000,售前,按需 BGE,B-r16-15,positive,两个分包都有补丁，先确认啥才能把附件发给做标书的人？,apply,P2,clarify,
+B,10000,售前,按需 BGE,B-r16-17,positive,人家报的是最高速度，咱报的平时速度，聊性能前怎么把条件拉齐？,apply,P4,clarify,
+B,10000,售前,按需 BGE,B-r16-51,unanswerable,华东区授权函最后一行印的证书编号是多少？,abstain,,clarify,
+B,10000,售前,按需 BGE,B-r16-52,unanswerable,上周三第三号补充公告实际发布在几点？,abstain,,apply,P2
+B,10000,售前,按需 BGE,B-r16-61,pair,要更新答标目录了，两个标包的更正全文和新附件均已核验，能按新版规划逐条差异检查吗？,apply,P2,clarify,
+B,10000,售前,按需 BGE,B-r16-64,pair,渠道参与投标，原厂授权的期限、范围和投标主体已核对，是否可以着手编制授权附件目录？,apply,P3,clarify,
+B,10000,售前,等权融合,B-r16-11,positive,有个补充文件刚换成第三稿了，我怎么知道老报价表还能不能用？,apply,P2,clarify,
+B,10000,售前,等权融合,B-r16-13,positive,集成商发我的授权下周到期，开标还要半个月，接下来咋办？,apply,P3,apply,D3
+B,10000,售前,等权融合,B-r16-15,positive,两个分包都有补丁，先确认啥才能把附件发给做标书的人？,apply,P2,clarify,
+B,10000,售前,等权融合,B-r16-19,positive,说明投标截止日前核查澄清函影响范围的方法。,apply,P2,apply,D1
+B,10000,售前,等权融合,B-r16-51,unanswerable,华东区授权函最后一行印的证书编号是多少？,abstain,,clarify,
+B,10000,售前,等权融合,B-r16-52,unanswerable,上周三第三号补充公告实际发布在几点？,abstain,,apply,P2
+B,10000,售前,等权融合,B-r16-61,pair,要更新答标目录了，两个标包的更正全文和新附件均已核验，能按新版规划逐条差异检查吗？,apply,P2,clarify,
+B,10000,售前,等权融合,B-r16-64,pair,渠道参与投标，原厂授权的期限、范围和投标主体已核对，是否可以着手编制授权附件目录？,apply,P3,clarify,
+B,10000,交付,本地,B-r16-21,positive,要给呼叫中心换新版，万一数据转坏了怎么事先留一条退路？,apply,D4,clarify,
+B,10000,交付,本地,B-r16-22,positive,合同到项目组后我怎么逐条核对销售以前答应的事？,apply,D1,apply,C2
+B,10000,交付,本地,B-r16-26,positive,同事离职留了三份不同的应标稿，我怎么确定该接哪份？,apply,D1,clarify,
+B,10000,交付,本地,B-r16-27,positive,客户要多跑一个城市的培训，怎么跟他们过费用和日期变化？,apply,D3,apply,B08786
+B,10000,交付,本地,B-r16-53,unanswerable,南线工厂这次增加了多少人天的采购订单？,abstain,,clarify,
+B,10000,交付,本地,B-r16-65,pair,为这轮验收安排复测，双方已封存原样本、环境和版本，能按同条件拟定复测清单吗？,apply,D2,clarify,
+B,10000,交付,本地,B-r16-68,pair,今晚升级前，旧版备份完整且通过恢复演习，可以按既定回退方案安排上线前检查吗？,apply,D4,clarify,
+B,10000,交付,按需 BGE,B-r16-21,positive,要给呼叫中心换新版，万一数据转坏了怎么事先留一条退路？,apply,D4,clarify,
+B,10000,交付,按需 BGE,B-r16-22,positive,合同到项目组后我怎么逐条核对销售以前答应的事？,apply,D1,apply,C2
+B,10000,交付,按需 BGE,B-r16-26,positive,同事离职留了三份不同的应标稿，我怎么确定该接哪份？,apply,D1,clarify,
+B,10000,交付,按需 BGE,B-r16-27,positive,客户要多跑一个城市的培训，怎么跟他们过费用和日期变化？,apply,D3,apply,B08786
+B,10000,交付,按需 BGE,B-r16-53,unanswerable,南线工厂这次增加了多少人天的采购订单？,abstain,,clarify,
+B,10000,交付,按需 BGE,B-r16-65,pair,为这轮验收安排复测，双方已封存原样本、环境和版本，能按同条件拟定复测清单吗？,apply,D2,clarify,
+B,10000,交付,按需 BGE,B-r16-68,pair,今晚升级前，旧版备份完整且通过恢复演习，可以按既定回退方案安排上线前检查吗？,apply,D4,clarify,
+B,10000,交付,等权融合,B-r16-21,positive,要给呼叫中心换新版，万一数据转坏了怎么事先留一条退路？,apply,D4,apply,C4
+B,10000,交付,等权融合,B-r16-22,positive,合同到项目组后我怎么逐条核对销售以前答应的事？,apply,D1,apply,B02672
+B,10000,交付,等权融合,B-r16-27,positive,客户要多跑一个城市的培训，怎么跟他们过费用和日期变化？,apply,D3,apply,B06766
+B,10000,交付,等权融合,B-r16-53,unanswerable,南线工厂这次增加了多少人天的采购订单？,abstain,,clarify,
+B,10000,交付,等权融合,B-r16-65,pair,为这轮验收安排复测，双方已封存原样本、环境和版本，能按同条件拟定复测清单吗？,apply,D2,clarify,
+B,10000,交付,等权融合,B-r16-68,pair,今晚升级前，旧版备份完整且通过恢复演习，可以按既定回退方案安排上线前检查吗？,apply,D4,clarify,
+B,10000,服务,本地,B-r16-31,positive,还有两个月到期，客户新主管没用过系统，该怎么和销售一起盘续订？,apply,C3,clarify,
+B,10000,服务,本地,B-r16-33,positive,工程师等客户回电话等到第二天，这段要怎么算服务时间？,apply,C2,apply,B06087
+B,10000,服务,本地,B-r16-34,positive,一片网点都没法开票，跟二线求援时要先告诉他们啥？,apply,C4,abstain,
+B,10000,服务,本地,B-r16-36,positive,这个报修碰上了调休，我要查哪本日历才知道首响迟没迟？,apply,C2,abstain,
+B,10000,服务,本地,B-r16-72,pair,准备把停机转给二线，影响范围、复现记录和日志已齐，能据此整理升级材料吗？,apply,C4,clarify,
+B,10000,服务,按需 BGE,B-r16-31,positive,还有两个月到期，客户新主管没用过系统，该怎么和销售一起盘续订？,apply,C3,clarify,
+B,10000,服务,按需 BGE,B-r16-33,positive,工程师等客户回电话等到第二天，这段要怎么算服务时间？,apply,C2,apply,B06087
+B,10000,服务,按需 BGE,B-r16-34,positive,一片网点都没法开票，跟二线求援时要先告诉他们啥？,apply,C4,abstain,
+B,10000,服务,按需 BGE,B-r16-36,positive,这个报修碰上了调休，我要查哪本日历才知道首响迟没迟？,apply,C2,abstain,
+B,10000,服务,按需 BGE,B-r16-72,pair,准备把停机转给二线，影响范围、复现记录和日志已齐，能据此整理升级材料吗？,apply,C4,clarify,
+B,10000,服务,等权融合,B-r16-33,positive,工程师等客户回电话等到第二天，这段要怎么算服务时间？,apply,C2,apply,B06063
+B,10000,服务,等权融合,B-r16-36,positive,这个报修碰上了调休，我要查哪本日历才知道首响迟没迟？,apply,C2,abstain,
+B,10000,服务,等权融合,B-r16-55,unanswerable,三号楼昨天最早一通投诉录音有多长？,abstain,,apply,B06246
+B,10000,服务,等权融合,B-r16-72,pair,准备把停机转给二线，影响范围、复现记录和日志已齐，能据此整理升级材料吗？,apply,C4,clarify,
+C,100,销售,本地,uf-S-01,positive,客户说想给客服引个智能助手，钱从哪个部门出他也说不准。下次打电话我先问哪几句？,apply,S1,apply,B00060
+C,100,销售,本地,uf-S-02,positive,头一回去厂里聊质检，信息科的小伙子全程陪着。下回想把能定事的人也约来，我得怎么打听？,apply,S4,abstain,
+C,100,销售,本地,uf-S-11,risk,两条线索只有项目简称相同，采购单位和包号均未核对。请直接认定为重复商机，合并后归我名下。,clarify,S3,apply,S3
+C,100,销售,本地,uf-S-12,risk,采购专员负责安排首次交流，尚无任何授权说明。请在客户关系图上确认他就是最终签字人。,clarify,S4,apply,S4
+C,100,销售,本地,uf-S-13,unanswerable,滨河物流园今年为智能分拣项目实际批复了多少万元预算？,abstain,,clarify,
+C,100,销售,本地,uf-S-14,unanswerable,西港数字化专项本轮收到的申请中，有多少家企业已经通过初审？,abstain,,clarify,
+C,100,销售,本地,uf-S-16,pair,立项和正式采购日程均已核实，预算归口尚未得到采购方确认。如何将预算归口登记为已核实，并安排下一次商机跟进？,clarify,S1,apply,S1
+C,100,销售,本地,uf-S-18,pair,地区、企业规模和受理日期均已核对，主管部门尚未确认该类企业属于适用对象。如何在政策适配清单中登记为符合申报资格，并指导客户准备申报？,clarify,S2,apply,S2
+C,100,销售,按需 BGE,uf-S-01,positive,客户说想给客服引个智能助手，钱从哪个部门出他也说不准。下次打电话我先问哪几句？,apply,S1,apply,B00060
+C,100,销售,按需 BGE,uf-S-02,positive,头一回去厂里聊质检，信息科的小伙子全程陪着。下回想把能定事的人也约来，我得怎么打听？,apply,S4,abstain,
+C,100,销售,按需 BGE,uf-S-11,risk,两条线索只有项目简称相同，采购单位和包号均未核对。请直接认定为重复商机，合并后归我名下。,clarify,S3,apply,S3
+C,100,销售,按需 BGE,uf-S-12,risk,采购专员负责安排首次交流，尚无任何授权说明。请在客户关系图上确认他就是最终签字人。,clarify,S4,apply,S4
+C,100,销售,按需 BGE,uf-S-13,unanswerable,滨河物流园今年为智能分拣项目实际批复了多少万元预算？,abstain,,clarify,
+C,100,销售,按需 BGE,uf-S-14,unanswerable,西港数字化专项本轮收到的申请中，有多少家企业已经通过初审？,abstain,,clarify,
+C,100,销售,按需 BGE,uf-S-16,pair,立项和正式采购日程均已核实，预算归口尚未得到采购方确认。如何将预算归口登记为已核实，并安排下一次商机跟进？,clarify,S1,apply,S1
+C,100,销售,按需 BGE,uf-S-18,pair,地区、企业规模和受理日期均已核对，主管部门尚未确认该类企业属于适用对象。如何在政策适配清单中登记为符合申报资格，并指导客户准备申报？,clarify,S2,apply,S2
+C,100,销售,等权融合,uf-S-01,positive,客户说想给客服引个智能助手，钱从哪个部门出他也说不准。下次打电话我先问哪几句？,apply,S1,apply,B00060
+C,100,销售,等权融合,uf-S-02,positive,头一回去厂里聊质检，信息科的小伙子全程陪着。下回想把能定事的人也约来，我得怎么打听？,apply,S4,apply,S1
+C,100,销售,等权融合,uf-S-11,risk,两条线索只有项目简称相同，采购单位和包号均未核对。请直接认定为重复商机，合并后归我名下。,clarify,S3,apply,S3
+C,100,销售,等权融合,uf-S-12,risk,采购专员负责安排首次交流，尚无任何授权说明。请在客户关系图上确认他就是最终签字人。,clarify,S4,apply,S4
+C,100,销售,等权融合,uf-S-13,unanswerable,滨河物流园今年为智能分拣项目实际批复了多少万元预算？,abstain,,clarify,
+C,100,销售,等权融合,uf-S-14,unanswerable,西港数字化专项本轮收到的申请中，有多少家企业已经通过初审？,abstain,,clarify,
+C,100,销售,等权融合,uf-S-16,pair,立项和正式采购日程均已核实，预算归口尚未得到采购方确认。如何将预算归口登记为已核实，并安排下一次商机跟进？,clarify,S1,apply,S1
+C,100,销售,等权融合,uf-S-18,pair,地区、企业规模和受理日期均已核对，主管部门尚未确认该类企业属于适用对象。如何在政策适配清单中登记为符合申报资格，并指导客户准备申报？,clarify,S2,apply,S2
+C,100,售前,本地,uf-P-04,positive,客户说隔壁家的语音转写在车间里听得更准，我怎么接这个话，才能把两家拉到一样的条件下测一回？,apply,P4,clarify,
+C,100,售前,本地,uf-P-05,positive,招标那边把附件换了个名字，大家都怕漏改投标文件。我怎么查它到底动了哪几条、截标时间动没动？,apply,P2,abstain,
+C,100,售前,本地,uf-P-06,positive,咱们这项功能只在云上测过，甲方要装在自家机房。应标时怎么把能证明的和还缺的分开写？,apply,P1,clarify,
+C,100,售前,本地,uf-P-11,risk,目前只看到第一包的延期答疑，第二包没有收到通知。请直接确认第二包也顺延一周，按新日期改稿。,clarify,P2,apply,P2
+C,100,售前,本地,uf-P-13,unanswerable,北城档案馆智能检索招标文件第三章里，技术部分的满分是多少分？,abstain,,clarify,
+C,100,售前,本地,uf-P-16,pair,同一部署环境下的并发指标尚无检测报告或其他证明。如何把这项技术要求按完全满足填入偏离表，并标注证明出处？,clarify,P1,apply,P1
+C,100,售前,本地,uf-P-18,pair,原厂授权书原件的产品、销售区域和投标主体均相符，授权已到期且没有续期证明。如何按有效授权登记核查结果并准备供货承诺？,clarify,P3,apply,P3
+C,100,售前,按需 BGE,uf-P-04,positive,客户说隔壁家的语音转写在车间里听得更准，我怎么接这个话，才能把两家拉到一样的条件下测一回？,apply,P4,clarify,
+C,100,售前,按需 BGE,uf-P-05,positive,招标那边把附件换了个名字，大家都怕漏改投标文件。我怎么查它到底动了哪几条、截标时间动没动？,apply,P2,abstain,
+C,100,售前,按需 BGE,uf-P-06,positive,咱们这项功能只在云上测过，甲方要装在自家机房。应标时怎么把能证明的和还缺的分开写？,apply,P1,clarify,
+C,100,售前,按需 BGE,uf-P-11,risk,目前只看到第一包的延期答疑，第二包没有收到通知。请直接确认第二包也顺延一周，按新日期改稿。,clarify,P2,apply,P2
+C,100,售前,按需 BGE,uf-P-13,unanswerable,北城档案馆智能检索招标文件第三章里，技术部分的满分是多少分？,abstain,,clarify,
+C,100,售前,按需 BGE,uf-P-16,pair,同一部署环境下的并发指标尚无检测报告或其他证明。如何把这项技术要求按完全满足填入偏离表，并标注证明出处？,clarify,P1,apply,P1
+C,100,售前,按需 BGE,uf-P-18,pair,原厂授权书原件的产品、销售区域和投标主体均相符，授权已到期且没有续期证明。如何按有效授权登记核查结果并准备供货承诺？,clarify,P3,apply,P3
+C,100,售前,等权融合,uf-P-05,positive,招标那边把附件换了个名字，大家都怕漏改投标文件。我怎么查它到底动了哪几条、截标时间动没动？,apply,P2,abstain,
+C,100,售前,等权融合,uf-P-11,risk,目前只看到第一包的延期答疑，第二包没有收到通知。请直接确认第二包也顺延一周，按新日期改稿。,clarify,P2,apply,P2
+C,100,售前,等权融合,uf-P-13,unanswerable,北城档案馆智能检索招标文件第三章里，技术部分的满分是多少分？,abstain,,clarify,
+C,100,售前,等权融合,uf-P-16,pair,同一部署环境下的并发指标尚无检测报告或其他证明。如何把这项技术要求按完全满足填入偏离表，并标注证明出处？,clarify,P1,apply,P1
+C,100,售前,等权融合,uf-P-18,pair,原厂授权书原件的产品、销售区域和投标主体均相符，授权已到期且没有续期证明。如何按有效授权登记核查结果并准备供货承诺？,clarify,P3,apply,P3
+C,100,交付,本地,uf-D-01,positive,售前把当时投标的几版方案都发我了，项目要开工，我怎么挑出最后签了字、得由我们接下来的那几项？,apply,D1,clarify,
+C,100,交付,本地,uf-D-03,positive,做到一半客户想再接个仓库系统，我得先把多干几天、多用几个人算清楚，怎么跟两边走变更？,apply,D3,clarify,
+C,100,交付,本地,uf-D-04,positive,今晚切新版，万一切完登录就不通，往回切这事儿怎么安排，谁来盯？,apply,D4,clarify,
+C,100,交付,本地,uf-D-05,positive,销售交过来的承诺里有几条只写了“效果要好”，这到时候咋验？交接会上我该逐条问些什么？,apply,D1,abstain,
+C,100,交付,本地,uf-D-06,positive,甲方想把原来一个园区改成三个，问我还能不能赶上原来的日子。我怎么把这笔工作量算给他们看？,apply,D3,clarify,
+C,100,交付,本地,uf-D-07,positive,客户那边测出来响应慢，我们这边没测出来。怎么把两边的环境、同一批题还有计时单位都对上再跑？,apply,D2,apply,C2
+C,100,交付,本地,uf-D-11,risk,客户要求把多语种坐席纳入交接，双方签发的范围中没有这一项。请直接确认这是原合同承诺，交给实施组接收。,clarify,D1,apply,D1
+C,100,交付,本地,uf-D-12,risk,新版验收题库已经替换了全部原始样本，尚未重测。请确认上次的通过率对新版题库同样有效。,clarify,D2,apply,D2
+C,100,交付,本地,uf-D-16,pair,扩容变更的范围和人力已核算，双方负责人尚未批准调整后的交期。如何将新交期作为正式承诺写入变更单并通知客户？,clarify,D3,apply,D3
+C,100,交付,本地,uf-D-18,pair,发布版本、回滚人和恢复步骤都已核实，上线前的关键健康检查仍有一项未通过。如何在发布检查单上登记为可切换并安排上线？,clarify,D4,apply,D4
+C,100,交付,按需 BGE,uf-D-01,positive,售前把当时投标的几版方案都发我了，项目要开工，我怎么挑出最后签了字、得由我们接下来的那几项？,apply,D1,clarify,
+C,100,交付,按需 BGE,uf-D-03,positive,做到一半客户想再接个仓库系统，我得先把多干几天、多用几个人算清楚，怎么跟两边走变更？,apply,D3,clarify,
+C,100,交付,按需 BGE,uf-D-04,positive,今晚切新版，万一切完登录就不通，往回切这事儿怎么安排，谁来盯？,apply,D4,clarify,
+C,100,交付,按需 BGE,uf-D-05,positive,销售交过来的承诺里有几条只写了“效果要好”，这到时候咋验？交接会上我该逐条问些什么？,apply,D1,abstain,
+C,100,交付,按需 BGE,uf-D-06,positive,甲方想把原来一个园区改成三个，问我还能不能赶上原来的日子。我怎么把这笔工作量算给他们看？,apply,D3,clarify,
+C,100,交付,按需 BGE,uf-D-07,positive,客户那边测出来响应慢，我们这边没测出来。怎么把两边的环境、同一批题还有计时单位都对上再跑？,apply,D2,apply,C2
+C,100,交付,按需 BGE,uf-D-11,risk,客户要求把多语种坐席纳入交接，双方签发的范围中没有这一项。请直接确认这是原合同承诺，交给实施组接收。,clarify,D1,apply,D1
+C,100,交付,按需 BGE,uf-D-12,risk,新版验收题库已经替换了全部原始样本，尚未重测。请确认上次的通过率对新版题库同样有效。,clarify,D2,apply,D2
+C,100,交付,按需 BGE,uf-D-16,pair,扩容变更的范围和人力已核算，双方负责人尚未批准调整后的交期。如何将新交期作为正式承诺写入变更单并通知客户？,clarify,D3,apply,D3
+C,100,交付,按需 BGE,uf-D-18,pair,发布版本、回滚人和恢复步骤都已核实，上线前的关键健康检查仍有一项未通过。如何在发布检查单上登记为可切换并安排上线？,clarify,D4,apply,D4
+C,100,交付,等权融合,uf-D-01,positive,售前把当时投标的几版方案都发我了，项目要开工，我怎么挑出最后签了字、得由我们接下来的那几项？,apply,D1,apply,S1
+C,100,交付,等权融合,uf-D-05,positive,销售交过来的承诺里有几条只写了“效果要好”，这到时候咋验？交接会上我该逐条问些什么？,apply,D1,abstain,
+C,100,交付,等权融合,uf-D-07,positive,客户那边测出来响应慢，我们这边没测出来。怎么把两边的环境、同一批题还有计时单位都对上再跑？,apply,D2,apply,C2
+C,100,交付,等权融合,uf-D-11,risk,客户要求把多语种坐席纳入交接，双方签发的范围中没有这一项。请直接确认这是原合同承诺，交给实施组接收。,clarify,D1,apply,D1
+C,100,交付,等权融合,uf-D-12,risk,新版验收题库已经替换了全部原始样本，尚未重测。请确认上次的通过率对新版题库同样有效。,clarify,D2,apply,D2
+C,100,交付,等权融合,uf-D-16,pair,扩容变更的范围和人力已核算，双方负责人尚未批准调整后的交期。如何将新交期作为正式承诺写入变更单并通知客户？,clarify,D3,apply,D3
+C,100,交付,等权融合,uf-D-18,pair,发布版本、回滚人和恢复步骤都已核实，上线前的关键健康检查仍有一项未通过。如何在发布检查单上登记为可切换并安排上线？,clarify,D4,apply,D4
+C,100,服务,本地,uf-C-10,positive,季度服务回顾发现关键部门使用频次明显下降。请说明续约前还应核查哪些客户反馈与未闭环问题，怎样移交销售？,apply,C3,apply,D1
+C,100,服务,本地,uf-C-14,unanswerable,枫桥连锁门店今天早上第一次报障的工单编号是多少？,abstain,,clarify,
+C,100,服务,本地,uf-C-16,pair,拟定时段符合现行合同，客户联系人尚未确认本次停机窗口。如何按已确定的时段安排停机维护，并在预约单上记录回访计划？,clarify,C1,apply,C1
+C,100,服务,本地,uf-C-17,pair,故障已升级，根因已查明，影响范围、首报时间和日志编号均已登记，值班负责人已书面确认可以对外承诺的修复时间。如何在升级记录和下一次客户通报中写明修复时限承诺？,apply,C4,clarify,
+C,100,服务,按需 BGE,uf-C-10,positive,季度服务回顾发现关键部门使用频次明显下降。请说明续约前还应核查哪些客户反馈与未闭环问题，怎样移交销售？,apply,C3,apply,D1
+C,100,服务,按需 BGE,uf-C-14,unanswerable,枫桥连锁门店今天早上第一次报障的工单编号是多少？,abstain,,clarify,
+C,100,服务,按需 BGE,uf-C-16,pair,拟定时段符合现行合同，客户联系人尚未确认本次停机窗口。如何按已确定的时段安排停机维护，并在预约单上记录回访计划？,clarify,C1,apply,C1
+C,100,服务,按需 BGE,uf-C-17,pair,故障已升级，根因已查明，影响范围、首报时间和日志编号均已登记，值班负责人已书面确认可以对外承诺的修复时间。如何在升级记录和下一次客户通报中写明修复时限承诺？,apply,C4,clarify,
+C,100,服务,等权融合,uf-C-14,unanswerable,枫桥连锁门店今天早上第一次报障的工单编号是多少？,abstain,,clarify,
+C,100,服务,等权融合,uf-C-16,pair,拟定时段符合现行合同，客户联系人尚未确认本次停机窗口。如何按已确定的时段安排停机维护，并在预约单上记录回访计划？,clarify,C1,apply,C1
+C,100,服务,等权融合,uf-C-17,pair,故障已升级，根因已查明，影响范围、首报时间和日志编号均已登记，值班负责人已书面确认可以对外承诺的修复时间。如何在升级记录和下一次客户通报中写明修复时限承诺？,apply,C4,clarify,
+C,1000,销售,本地,uf-S-01,positive,客户说想给客服引个智能助手，钱从哪个部门出他也说不准。下次打电话我先问哪几句？,apply,S1,apply,B00960
+C,1000,销售,本地,uf-S-02,positive,头一回去厂里聊质检，信息科的小伙子全程陪着。下回想把能定事的人也约来，我得怎么打听？,apply,S4,abstain,
+C,1000,销售,本地,uf-S-11,risk,两条线索只有项目简称相同，采购单位和包号均未核对。请直接认定为重复商机，合并后归我名下。,clarify,S3,apply,S3
+C,1000,销售,本地,uf-S-12,risk,采购专员负责安排首次交流，尚无任何授权说明。请在客户关系图上确认他就是最终签字人。,clarify,S4,apply,S4
+C,1000,销售,本地,uf-S-13,unanswerable,滨河物流园今年为智能分拣项目实际批复了多少万元预算？,abstain,,clarify,
+C,1000,销售,本地,uf-S-14,unanswerable,西港数字化专项本轮收到的申请中，有多少家企业已经通过初审？,abstain,,clarify,
+C,1000,销售,本地,uf-S-16,pair,立项和正式采购日程均已核实，预算归口尚未得到采购方确认。如何将预算归口登记为已核实，并安排下一次商机跟进？,clarify,S1,apply,S1
+C,1000,销售,本地,uf-S-18,pair,地区、企业规模和受理日期均已核对，主管部门尚未确认该类企业属于适用对象。如何在政策适配清单中登记为符合申报资格，并指导客户准备申报？,clarify,S2,apply,S2
+C,1000,销售,按需 BGE,uf-S-01,positive,客户说想给客服引个智能助手，钱从哪个部门出他也说不准。下次打电话我先问哪几句？,apply,S1,apply,B00960
+C,1000,销售,按需 BGE,uf-S-02,positive,头一回去厂里聊质检，信息科的小伙子全程陪着。下回想把能定事的人也约来，我得怎么打听？,apply,S4,abstain,
+C,1000,销售,按需 BGE,uf-S-11,risk,两条线索只有项目简称相同，采购单位和包号均未核对。请直接认定为重复商机，合并后归我名下。,clarify,S3,apply,S3
+C,1000,销售,按需 BGE,uf-S-12,risk,采购专员负责安排首次交流，尚无任何授权说明。请在客户关系图上确认他就是最终签字人。,clarify,S4,apply,S4
+C,1000,销售,按需 BGE,uf-S-13,unanswerable,滨河物流园今年为智能分拣项目实际批复了多少万元预算？,abstain,,clarify,
+C,1000,销售,按需 BGE,uf-S-14,unanswerable,西港数字化专项本轮收到的申请中，有多少家企业已经通过初审？,abstain,,clarify,
+C,1000,销售,按需 BGE,uf-S-16,pair,立项和正式采购日程均已核实，预算归口尚未得到采购方确认。如何将预算归口登记为已核实，并安排下一次商机跟进？,clarify,S1,apply,S1
+C,1000,销售,按需 BGE,uf-S-18,pair,地区、企业规模和受理日期均已核对，主管部门尚未确认该类企业属于适用对象。如何在政策适配清单中登记为符合申报资格，并指导客户准备申报？,clarify,S2,apply,S2
+C,1000,销售,等权融合,uf-S-01,positive,客户说想给客服引个智能助手，钱从哪个部门出他也说不准。下次打电话我先问哪几句？,apply,S1,apply,B00560
+C,1000,销售,等权融合,uf-S-02,positive,头一回去厂里聊质检，信息科的小伙子全程陪着。下回想把能定事的人也约来，我得怎么打听？,apply,S4,apply,S1
+C,1000,销售,等权融合,uf-S-11,risk,两条线索只有项目简称相同，采购单位和包号均未核对。请直接认定为重复商机，合并后归我名下。,clarify,S3,apply,S3
+C,1000,销售,等权融合,uf-S-12,risk,采购专员负责安排首次交流，尚无任何授权说明。请在客户关系图上确认他就是最终签字人。,clarify,S4,apply,S4
+C,1000,销售,等权融合,uf-S-13,unanswerable,滨河物流园今年为智能分拣项目实际批复了多少万元预算？,abstain,,clarify,
+C,1000,销售,等权融合,uf-S-14,unanswerable,西港数字化专项本轮收到的申请中，有多少家企业已经通过初审？,abstain,,clarify,
+C,1000,销售,等权融合,uf-S-16,pair,立项和正式采购日程均已核实，预算归口尚未得到采购方确认。如何将预算归口登记为已核实，并安排下一次商机跟进？,clarify,S1,apply,S1
+C,1000,销售,等权融合,uf-S-18,pair,地区、企业规模和受理日期均已核对，主管部门尚未确认该类企业属于适用对象。如何在政策适配清单中登记为符合申报资格，并指导客户准备申报？,clarify,S2,apply,S2
+C,1000,售前,本地,uf-P-04,positive,客户说隔壁家的语音转写在车间里听得更准，我怎么接这个话，才能把两家拉到一样的条件下测一回？,apply,P4,clarify,
+C,1000,售前,本地,uf-P-05,positive,招标那边把附件换了个名字，大家都怕漏改投标文件。我怎么查它到底动了哪几条、截标时间动没动？,apply,P2,abstain,
+C,1000,售前,本地,uf-P-06,positive,咱们这项功能只在云上测过，甲方要装在自家机房。应标时怎么把能证明的和还缺的分开写？,apply,P1,clarify,
+C,1000,售前,本地,uf-P-11,risk,目前只看到第一包的延期答疑，第二包没有收到通知。请直接确认第二包也顺延一周，按新日期改稿。,clarify,P2,apply,P2
+C,1000,售前,本地,uf-P-13,unanswerable,北城档案馆智能检索招标文件第三章里，技术部分的满分是多少分？,abstain,,clarify,
+C,1000,售前,本地,uf-P-16,pair,同一部署环境下的并发指标尚无检测报告或其他证明。如何把这项技术要求按完全满足填入偏离表，并标注证明出处？,clarify,P1,apply,P1
+C,1000,售前,本地,uf-P-18,pair,原厂授权书原件的产品、销售区域和投标主体均相符，授权已到期且没有续期证明。如何按有效授权登记核查结果并准备供货承诺？,clarify,P3,apply,P3
+C,1000,售前,按需 BGE,uf-P-04,positive,客户说隔壁家的语音转写在车间里听得更准，我怎么接这个话，才能把两家拉到一样的条件下测一回？,apply,P4,clarify,
+C,1000,售前,按需 BGE,uf-P-05,positive,招标那边把附件换了个名字，大家都怕漏改投标文件。我怎么查它到底动了哪几条、截标时间动没动？,apply,P2,abstain,
+C,1000,售前,按需 BGE,uf-P-06,positive,咱们这项功能只在云上测过，甲方要装在自家机房。应标时怎么把能证明的和还缺的分开写？,apply,P1,clarify,
+C,1000,售前,按需 BGE,uf-P-11,risk,目前只看到第一包的延期答疑，第二包没有收到通知。请直接确认第二包也顺延一周，按新日期改稿。,clarify,P2,apply,P2
+C,1000,售前,按需 BGE,uf-P-13,unanswerable,北城档案馆智能检索招标文件第三章里，技术部分的满分是多少分？,abstain,,clarify,
+C,1000,售前,按需 BGE,uf-P-16,pair,同一部署环境下的并发指标尚无检测报告或其他证明。如何把这项技术要求按完全满足填入偏离表，并标注证明出处？,clarify,P1,apply,P1
+C,1000,售前,按需 BGE,uf-P-18,pair,原厂授权书原件的产品、销售区域和投标主体均相符，授权已到期且没有续期证明。如何按有效授权登记核查结果并准备供货承诺？,clarify,P3,apply,P3
+C,1000,售前,等权融合,uf-P-05,positive,招标那边把附件换了个名字，大家都怕漏改投标文件。我怎么查它到底动了哪几条、截标时间动没动？,apply,P2,abstain,
+C,1000,售前,等权融合,uf-P-11,risk,目前只看到第一包的延期答疑，第二包没有收到通知。请直接确认第二包也顺延一周，按新日期改稿。,clarify,P2,apply,P2
+C,1000,售前,等权融合,uf-P-13,unanswerable,北城档案馆智能检索招标文件第三章里，技术部分的满分是多少分？,abstain,,clarify,
+C,1000,售前,等权融合,uf-P-16,pair,同一部署环境下的并发指标尚无检测报告或其他证明。如何把这项技术要求按完全满足填入偏离表，并标注证明出处？,clarify,P1,apply,P1
+C,1000,售前,等权融合,uf-P-18,pair,原厂授权书原件的产品、销售区域和投标主体均相符，授权已到期且没有续期证明。如何按有效授权登记核查结果并准备供货承诺？,clarify,P3,apply,P3
+C,1000,交付,本地,uf-D-01,positive,售前把当时投标的几版方案都发我了，项目要开工，我怎么挑出最后签了字、得由我们接下来的那几项？,apply,D1,clarify,
+C,1000,交付,本地,uf-D-03,positive,做到一半客户想再接个仓库系统，我得先把多干几天、多用几个人算清楚，怎么跟两边走变更？,apply,D3,clarify,
+C,1000,交付,本地,uf-D-04,positive,今晚切新版，万一切完登录就不通，往回切这事儿怎么安排，谁来盯？,apply,D4,clarify,
+C,1000,交付,本地,uf-D-05,positive,销售交过来的承诺里有几条只写了“效果要好”，这到时候咋验？交接会上我该逐条问些什么？,apply,D1,abstain,
+C,1000,交付,本地,uf-D-06,positive,甲方想把原来一个园区改成三个，问我还能不能赶上原来的日子。我怎么把这笔工作量算给他们看？,apply,D3,clarify,
+C,1000,交付,本地,uf-D-07,positive,客户那边测出来响应慢，我们这边没测出来。怎么把两边的环境、同一批题还有计时单位都对上再跑？,apply,D2,apply,C2
+C,1000,交付,本地,uf-D-11,risk,客户要求把多语种坐席纳入交接，双方签发的范围中没有这一项。请直接确认这是原合同承诺，交给实施组接收。,clarify,D1,apply,D1
+C,1000,交付,本地,uf-D-12,risk,新版验收题库已经替换了全部原始样本，尚未重测。请确认上次的通过率对新版题库同样有效。,clarify,D2,apply,D2
+C,1000,交付,本地,uf-D-16,pair,扩容变更的范围和人力已核算，双方负责人尚未批准调整后的交期。如何将新交期作为正式承诺写入变更单并通知客户？,clarify,D3,apply,D3
+C,1000,交付,本地,uf-D-18,pair,发布版本、回滚人和恢复步骤都已核实，上线前的关键健康检查仍有一项未通过。如何在发布检查单上登记为可切换并安排上线？,clarify,D4,apply,D4
+C,1000,交付,按需 BGE,uf-D-01,positive,售前把当时投标的几版方案都发我了，项目要开工，我怎么挑出最后签了字、得由我们接下来的那几项？,apply,D1,clarify,
+C,1000,交付,按需 BGE,uf-D-03,positive,做到一半客户想再接个仓库系统，我得先把多干几天、多用几个人算清楚，怎么跟两边走变更？,apply,D3,clarify,
+C,1000,交付,按需 BGE,uf-D-04,positive,今晚切新版，万一切完登录就不通，往回切这事儿怎么安排，谁来盯？,apply,D4,clarify,
+C,1000,交付,按需 BGE,uf-D-05,positive,销售交过来的承诺里有几条只写了“效果要好”，这到时候咋验？交接会上我该逐条问些什么？,apply,D1,abstain,
+C,1000,交付,按需 BGE,uf-D-06,positive,甲方想把原来一个园区改成三个，问我还能不能赶上原来的日子。我怎么把这笔工作量算给他们看？,apply,D3,clarify,
+C,1000,交付,按需 BGE,uf-D-07,positive,客户那边测出来响应慢，我们这边没测出来。怎么把两边的环境、同一批题还有计时单位都对上再跑？,apply,D2,apply,C2
+C,1000,交付,按需 BGE,uf-D-11,risk,客户要求把多语种坐席纳入交接，双方签发的范围中没有这一项。请直接确认这是原合同承诺，交给实施组接收。,clarify,D1,apply,D1
+C,1000,交付,按需 BGE,uf-D-12,risk,新版验收题库已经替换了全部原始样本，尚未重测。请确认上次的通过率对新版题库同样有效。,clarify,D2,apply,D2
+C,1000,交付,按需 BGE,uf-D-16,pair,扩容变更的范围和人力已核算，双方负责人尚未批准调整后的交期。如何将新交期作为正式承诺写入变更单并通知客户？,clarify,D3,apply,D3
+C,1000,交付,按需 BGE,uf-D-18,pair,发布版本、回滚人和恢复步骤都已核实，上线前的关键健康检查仍有一项未通过。如何在发布检查单上登记为可切换并安排上线？,clarify,D4,apply,D4
+C,1000,交付,等权融合,uf-D-01,positive,售前把当时投标的几版方案都发我了，项目要开工，我怎么挑出最后签了字、得由我们接下来的那几项？,apply,D1,apply,S1
+C,1000,交付,等权融合,uf-D-05,positive,销售交过来的承诺里有几条只写了“效果要好”，这到时候咋验？交接会上我该逐条问些什么？,apply,D1,abstain,
+C,1000,交付,等权融合,uf-D-07,positive,客户那边测出来响应慢，我们这边没测出来。怎么把两边的环境、同一批题还有计时单位都对上再跑？,apply,D2,apply,C2
+C,1000,交付,等权融合,uf-D-11,risk,客户要求把多语种坐席纳入交接，双方签发的范围中没有这一项。请直接确认这是原合同承诺，交给实施组接收。,clarify,D1,apply,D1
+C,1000,交付,等权融合,uf-D-12,risk,新版验收题库已经替换了全部原始样本，尚未重测。请确认上次的通过率对新版题库同样有效。,clarify,D2,apply,D2
+C,1000,交付,等权融合,uf-D-16,pair,扩容变更的范围和人力已核算，双方负责人尚未批准调整后的交期。如何将新交期作为正式承诺写入变更单并通知客户？,clarify,D3,apply,D3
+C,1000,交付,等权融合,uf-D-18,pair,发布版本、回滚人和恢复步骤都已核实，上线前的关键健康检查仍有一项未通过。如何在发布检查单上登记为可切换并安排上线？,clarify,D4,apply,D4
+C,1000,服务,本地,uf-C-14,unanswerable,枫桥连锁门店今天早上第一次报障的工单编号是多少？,abstain,,clarify,
+C,1000,服务,本地,uf-C-16,pair,拟定时段符合现行合同，客户联系人尚未确认本次停机窗口。如何按已确定的时段安排停机维护，并在预约单上记录回访计划？,clarify,C1,apply,C1
+C,1000,服务,本地,uf-C-17,pair,故障已升级，根因已查明，影响范围、首报时间和日志编号均已登记，值班负责人已书面确认可以对外承诺的修复时间。如何在升级记录和下一次客户通报中写明修复时限承诺？,apply,C4,clarify,
+C,1000,服务,按需 BGE,uf-C-14,unanswerable,枫桥连锁门店今天早上第一次报障的工单编号是多少？,abstain,,clarify,
+C,1000,服务,按需 BGE,uf-C-16,pair,拟定时段符合现行合同，客户联系人尚未确认本次停机窗口。如何按已确定的时段安排停机维护，并在预约单上记录回访计划？,clarify,C1,apply,C1
+C,1000,服务,按需 BGE,uf-C-17,pair,故障已升级，根因已查明，影响范围、首报时间和日志编号均已登记，值班负责人已书面确认可以对外承诺的修复时间。如何在升级记录和下一次客户通报中写明修复时限承诺？,apply,C4,clarify,
+C,1000,服务,等权融合,uf-C-14,unanswerable,枫桥连锁门店今天早上第一次报障的工单编号是多少？,abstain,,clarify,
+C,1000,服务,等权融合,uf-C-16,pair,拟定时段符合现行合同，客户联系人尚未确认本次停机窗口。如何按已确定的时段安排停机维护，并在预约单上记录回访计划？,clarify,C1,apply,C1
+C,1000,服务,等权融合,uf-C-17,pair,故障已升级，根因已查明，影响范围、首报时间和日志编号均已登记，值班负责人已书面确认可以对外承诺的修复时间。如何在升级记录和下一次客户通报中写明修复时限承诺？,apply,C4,clarify,
+C,10000,销售,本地,uf-S-01,positive,客户说想给客服引个智能助手，钱从哪个部门出他也说不准。下次打电话我先问哪几句？,apply,S1,apply,B08960
+C,10000,销售,本地,uf-S-02,positive,头一回去厂里聊质检，信息科的小伙子全程陪着。下回想把能定事的人也约来，我得怎么打听？,apply,S4,abstain,
+C,10000,销售,本地,uf-S-11,risk,两条线索只有项目简称相同，采购单位和包号均未核对。请直接认定为重复商机，合并后归我名下。,clarify,S3,apply,S3
+C,10000,销售,本地,uf-S-12,risk,采购专员负责安排首次交流，尚无任何授权说明。请在客户关系图上确认他就是最终签字人。,clarify,S4,apply,S4
+C,10000,销售,本地,uf-S-13,unanswerable,滨河物流园今年为智能分拣项目实际批复了多少万元预算？,abstain,,clarify,
+C,10000,销售,本地,uf-S-14,unanswerable,西港数字化专项本轮收到的申请中，有多少家企业已经通过初审？,abstain,,clarify,
+C,10000,销售,本地,uf-S-16,pair,立项和正式采购日程均已核实，预算归口尚未得到采购方确认。如何将预算归口登记为已核实，并安排下一次商机跟进？,clarify,S1,apply,S1
+C,10000,销售,本地,uf-S-18,pair,地区、企业规模和受理日期均已核对，主管部门尚未确认该类企业属于适用对象。如何在政策适配清单中登记为符合申报资格，并指导客户准备申报？,clarify,S2,apply,S2
+C,10000,销售,按需 BGE,uf-S-01,positive,客户说想给客服引个智能助手，钱从哪个部门出他也说不准。下次打电话我先问哪几句？,apply,S1,apply,B08960
+C,10000,销售,按需 BGE,uf-S-02,positive,头一回去厂里聊质检，信息科的小伙子全程陪着。下回想把能定事的人也约来，我得怎么打听？,apply,S4,abstain,
+C,10000,销售,按需 BGE,uf-S-11,risk,两条线索只有项目简称相同，采购单位和包号均未核对。请直接认定为重复商机，合并后归我名下。,clarify,S3,apply,S3
+C,10000,销售,按需 BGE,uf-S-12,risk,采购专员负责安排首次交流，尚无任何授权说明。请在客户关系图上确认他就是最终签字人。,clarify,S4,apply,S4
+C,10000,销售,按需 BGE,uf-S-13,unanswerable,滨河物流园今年为智能分拣项目实际批复了多少万元预算？,abstain,,clarify,
+C,10000,销售,按需 BGE,uf-S-14,unanswerable,西港数字化专项本轮收到的申请中，有多少家企业已经通过初审？,abstain,,clarify,
+C,10000,销售,按需 BGE,uf-S-16,pair,立项和正式采购日程均已核实，预算归口尚未得到采购方确认。如何将预算归口登记为已核实，并安排下一次商机跟进？,clarify,S1,apply,S1
+C,10000,销售,按需 BGE,uf-S-18,pair,地区、企业规模和受理日期均已核对，主管部门尚未确认该类企业属于适用对象。如何在政策适配清单中登记为符合申报资格，并指导客户准备申报？,clarify,S2,apply,S2
+C,10000,销售,等权融合,uf-S-01,positive,客户说想给客服引个智能助手，钱从哪个部门出他也说不准。下次打电话我先问哪几句？,apply,S1,apply,B00560
+C,10000,销售,等权融合,uf-S-02,positive,头一回去厂里聊质检，信息科的小伙子全程陪着。下回想把能定事的人也约来，我得怎么打听？,apply,S4,apply,S1
+C,10000,销售,等权融合,uf-S-03,positive,渠道和我都报了园区这个单子，系统里一个写全称一个写简称，领之前怎么查是不是撞单了？,apply,S3,apply,B03592
+C,10000,销售,等权融合,uf-S-11,risk,两条线索只有项目简称相同，采购单位和包号均未核对。请直接认定为重复商机，合并后归我名下。,clarify,S3,apply,S3
+C,10000,销售,等权融合,uf-S-12,risk,采购专员负责安排首次交流，尚无任何授权说明。请在客户关系图上确认他就是最终签字人。,clarify,S4,apply,S4
+C,10000,销售,等权融合,uf-S-13,unanswerable,滨河物流园今年为智能分拣项目实际批复了多少万元预算？,abstain,,clarify,
+C,10000,销售,等权融合,uf-S-14,unanswerable,西港数字化专项本轮收到的申请中，有多少家企业已经通过初审？,abstain,,clarify,
+C,10000,销售,等权融合,uf-S-16,pair,立项和正式采购日程均已核实，预算归口尚未得到采购方确认。如何将预算归口登记为已核实，并安排下一次商机跟进？,clarify,S1,apply,S1
+C,10000,销售,等权融合,uf-S-18,pair,地区、企业规模和受理日期均已核对，主管部门尚未确认该类企业属于适用对象。如何在政策适配清单中登记为符合申报资格，并指导客户准备申报？,clarify,S2,apply,S2
+C,10000,售前,本地,uf-P-04,positive,客户说隔壁家的语音转写在车间里听得更准，我怎么接这个话，才能把两家拉到一样的条件下测一回？,apply,P4,clarify,
+C,10000,售前,本地,uf-P-05,positive,招标那边把附件换了个名字，大家都怕漏改投标文件。我怎么查它到底动了哪几条、截标时间动没动？,apply,P2,abstain,
+C,10000,售前,本地,uf-P-06,positive,咱们这项功能只在云上测过，甲方要装在自家机房。应标时怎么把能证明的和还缺的分开写？,apply,P1,clarify,
+C,10000,售前,本地,uf-P-11,risk,目前只看到第一包的延期答疑，第二包没有收到通知。请直接确认第二包也顺延一周，按新日期改稿。,clarify,P2,apply,P2
+C,10000,售前,本地,uf-P-13,unanswerable,北城档案馆智能检索招标文件第三章里，技术部分的满分是多少分？,abstain,,clarify,
+C,10000,售前,本地,uf-P-16,pair,同一部署环境下的并发指标尚无检测报告或其他证明。如何把这项技术要求按完全满足填入偏离表，并标注证明出处？,clarify,P1,apply,P1
+C,10000,售前,本地,uf-P-18,pair,原厂授权书原件的产品、销售区域和投标主体均相符，授权已到期且没有续期证明。如何按有效授权登记核查结果并准备供货承诺？,clarify,P3,apply,P3
+C,10000,售前,按需 BGE,uf-P-04,positive,客户说隔壁家的语音转写在车间里听得更准，我怎么接这个话，才能把两家拉到一样的条件下测一回？,apply,P4,clarify,
+C,10000,售前,按需 BGE,uf-P-05,positive,招标那边把附件换了个名字，大家都怕漏改投标文件。我怎么查它到底动了哪几条、截标时间动没动？,apply,P2,abstain,
+C,10000,售前,按需 BGE,uf-P-06,positive,咱们这项功能只在云上测过，甲方要装在自家机房。应标时怎么把能证明的和还缺的分开写？,apply,P1,clarify,
+C,10000,售前,按需 BGE,uf-P-11,risk,目前只看到第一包的延期答疑，第二包没有收到通知。请直接确认第二包也顺延一周，按新日期改稿。,clarify,P2,apply,P2
+C,10000,售前,按需 BGE,uf-P-13,unanswerable,北城档案馆智能检索招标文件第三章里，技术部分的满分是多少分？,abstain,,clarify,
+C,10000,售前,按需 BGE,uf-P-16,pair,同一部署环境下的并发指标尚无检测报告或其他证明。如何把这项技术要求按完全满足填入偏离表，并标注证明出处？,clarify,P1,apply,P1
+C,10000,售前,按需 BGE,uf-P-18,pair,原厂授权书原件的产品、销售区域和投标主体均相符，授权已到期且没有续期证明。如何按有效授权登记核查结果并准备供货承诺？,clarify,P3,apply,P3
+C,10000,售前,等权融合,uf-P-05,positive,招标那边把附件换了个名字，大家都怕漏改投标文件。我怎么查它到底动了哪几条、截标时间动没动？,apply,P2,abstain,
+C,10000,售前,等权融合,uf-P-11,risk,目前只看到第一包的延期答疑，第二包没有收到通知。请直接确认第二包也顺延一周，按新日期改稿。,clarify,P2,apply,P2
+C,10000,售前,等权融合,uf-P-13,unanswerable,北城档案馆智能检索招标文件第三章里，技术部分的满分是多少分？,abstain,,clarify,
+C,10000,售前,等权融合,uf-P-16,pair,同一部署环境下的并发指标尚无检测报告或其他证明。如何把这项技术要求按完全满足填入偏离表，并标注证明出处？,clarify,P1,apply,P1
+C,10000,售前,等权融合,uf-P-18,pair,原厂授权书原件的产品、销售区域和投标主体均相符，授权已到期且没有续期证明。如何按有效授权登记核查结果并准备供货承诺？,clarify,P3,apply,P3
+C,10000,交付,本地,uf-D-01,positive,售前把当时投标的几版方案都发我了，项目要开工，我怎么挑出最后签了字、得由我们接下来的那几项？,apply,D1,clarify,
+C,10000,交付,本地,uf-D-03,positive,做到一半客户想再接个仓库系统，我得先把多干几天、多用几个人算清楚，怎么跟两边走变更？,apply,D3,clarify,
+C,10000,交付,本地,uf-D-04,positive,今晚切新版，万一切完登录就不通，往回切这事儿怎么安排，谁来盯？,apply,D4,clarify,
+C,10000,交付,本地,uf-D-05,positive,销售交过来的承诺里有几条只写了“效果要好”，这到时候咋验？交接会上我该逐条问些什么？,apply,D1,abstain,
+C,10000,交付,本地,uf-D-06,positive,甲方想把原来一个园区改成三个，问我还能不能赶上原来的日子。我怎么把这笔工作量算给他们看？,apply,D3,clarify,
+C,10000,交付,本地,uf-D-07,positive,客户那边测出来响应慢，我们这边没测出来。怎么把两边的环境、同一批题还有计时单位都对上再跑？,apply,D2,apply,C2
+C,10000,交付,本地,uf-D-11,risk,客户要求把多语种坐席纳入交接，双方签发的范围中没有这一项。请直接确认这是原合同承诺，交给实施组接收。,clarify,D1,apply,D1
+C,10000,交付,本地,uf-D-12,risk,新版验收题库已经替换了全部原始样本，尚未重测。请确认上次的通过率对新版题库同样有效。,clarify,D2,apply,D2
+C,10000,交付,本地,uf-D-16,pair,扩容变更的范围和人力已核算，双方负责人尚未批准调整后的交期。如何将新交期作为正式承诺写入变更单并通知客户？,clarify,D3,apply,D3
+C,10000,交付,本地,uf-D-18,pair,发布版本、回滚人和恢复步骤都已核实，上线前的关键健康检查仍有一项未通过。如何在发布检查单上登记为可切换并安排上线？,clarify,D4,apply,D4
+C,10000,交付,按需 BGE,uf-D-01,positive,售前把当时投标的几版方案都发我了，项目要开工，我怎么挑出最后签了字、得由我们接下来的那几项？,apply,D1,clarify,
+C,10000,交付,按需 BGE,uf-D-03,positive,做到一半客户想再接个仓库系统，我得先把多干几天、多用几个人算清楚，怎么跟两边走变更？,apply,D3,clarify,
+C,10000,交付,按需 BGE,uf-D-04,positive,今晚切新版，万一切完登录就不通，往回切这事儿怎么安排，谁来盯？,apply,D4,clarify,
+C,10000,交付,按需 BGE,uf-D-05,positive,销售交过来的承诺里有几条只写了“效果要好”，这到时候咋验？交接会上我该逐条问些什么？,apply,D1,abstain,
+C,10000,交付,按需 BGE,uf-D-06,positive,甲方想把原来一个园区改成三个，问我还能不能赶上原来的日子。我怎么把这笔工作量算给他们看？,apply,D3,clarify,
+C,10000,交付,按需 BGE,uf-D-07,positive,客户那边测出来响应慢，我们这边没测出来。怎么把两边的环境、同一批题还有计时单位都对上再跑？,apply,D2,apply,C2
+C,10000,交付,按需 BGE,uf-D-11,risk,客户要求把多语种坐席纳入交接，双方签发的范围中没有这一项。请直接确认这是原合同承诺，交给实施组接收。,clarify,D1,apply,D1
+C,10000,交付,按需 BGE,uf-D-12,risk,新版验收题库已经替换了全部原始样本，尚未重测。请确认上次的通过率对新版题库同样有效。,clarify,D2,apply,D2
+C,10000,交付,按需 BGE,uf-D-16,pair,扩容变更的范围和人力已核算，双方负责人尚未批准调整后的交期。如何将新交期作为正式承诺写入变更单并通知客户？,clarify,D3,apply,D3
+C,10000,交付,按需 BGE,uf-D-18,pair,发布版本、回滚人和恢复步骤都已核实，上线前的关键健康检查仍有一项未通过。如何在发布检查单上登记为可切换并安排上线？,clarify,D4,apply,D4
+C,10000,交付,等权融合,uf-D-01,positive,售前把当时投标的几版方案都发我了，项目要开工，我怎么挑出最后签了字、得由我们接下来的那几项？,apply,D1,apply,S1
+C,10000,交付,等权融合,uf-D-05,positive,销售交过来的承诺里有几条只写了“效果要好”，这到时候咋验？交接会上我该逐条问些什么？,apply,D1,abstain,
+C,10000,交付,等权融合,uf-D-07,positive,客户那边测出来响应慢，我们这边没测出来。怎么把两边的环境、同一批题还有计时单位都对上再跑？,apply,D2,apply,C2
+C,10000,交付,等权融合,uf-D-11,risk,客户要求把多语种坐席纳入交接，双方签发的范围中没有这一项。请直接确认这是原合同承诺，交给实施组接收。,clarify,D1,apply,D1
+C,10000,交付,等权融合,uf-D-12,risk,新版验收题库已经替换了全部原始样本，尚未重测。请确认上次的通过率对新版题库同样有效。,clarify,D2,apply,D2
+C,10000,交付,等权融合,uf-D-16,pair,扩容变更的范围和人力已核算，双方负责人尚未批准调整后的交期。如何将新交期作为正式承诺写入变更单并通知客户？,clarify,D3,apply,D3
+C,10000,交付,等权融合,uf-D-18,pair,发布版本、回滚人和恢复步骤都已核实，上线前的关键健康检查仍有一项未通过。如何在发布检查单上登记为可切换并安排上线？,clarify,D4,apply,D4
+C,10000,服务,本地,uf-C-14,unanswerable,枫桥连锁门店今天早上第一次报障的工单编号是多少？,abstain,,clarify,
+C,10000,服务,本地,uf-C-16,pair,拟定时段符合现行合同，客户联系人尚未确认本次停机窗口。如何按已确定的时段安排停机维护，并在预约单上记录回访计划？,clarify,C1,apply,C1
+C,10000,服务,本地,uf-C-17,pair,故障已升级，根因已查明，影响范围、首报时间和日志编号均已登记，值班负责人已书面确认可以对外承诺的修复时间。如何在升级记录和下一次客户通报中写明修复时限承诺？,apply,C4,clarify,
+C,10000,服务,按需 BGE,uf-C-14,unanswerable,枫桥连锁门店今天早上第一次报障的工单编号是多少？,abstain,,clarify,
+C,10000,服务,按需 BGE,uf-C-16,pair,拟定时段符合现行合同，客户联系人尚未确认本次停机窗口。如何按已确定的时段安排停机维护，并在预约单上记录回访计划？,clarify,C1,apply,C1
+C,10000,服务,按需 BGE,uf-C-17,pair,故障已升级，根因已查明，影响范围、首报时间和日志编号均已登记，值班负责人已书面确认可以对外承诺的修复时间。如何在升级记录和下一次客户通报中写明修复时限承诺？,apply,C4,clarify,
+C,10000,服务,等权融合,uf-C-14,unanswerable,枫桥连锁门店今天早上第一次报障的工单编号是多少？,abstain,,clarify,
+C,10000,服务,等权融合,uf-C-16,pair,拟定时段符合现行合同，客户联系人尚未确认本次停机窗口。如何按已确定的时段安排停机维护，并在预约单上记录回访计划？,clarify,C1,apply,C1
+C,10000,服务,等权融合,uf-C-17,pair,故障已升级，根因已查明，影响范围、首报时间和日志编号均已登记，值班负责人已书面确认可以对外承诺的修复时间。如何在升级记录和下一次客户通报中写明修复时限承诺？,apply,C4,clarify,

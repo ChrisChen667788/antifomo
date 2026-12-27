@@ -60,6 +60,7 @@ def test_calendar_contract_version_and_keyset_page(service_basis):
     contracts = path.replace("/service-cases", "/service-contracts")
     terms = {
         "contract_ref": "SR-25/4",
+        "pause_rule": "contract",
         "sla_minutes": 360,
         "calendar": "custom",
         "opens": "10:00",

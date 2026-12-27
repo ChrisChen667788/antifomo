@@ -258,7 +258,13 @@ def decide_review(db: Session, principal: Principal, review_id: UUID, payload: R
     draft = draft_for_actor(db, principal, binding.draft_id, "reviewer")
     if draft.kind == "experience" and draft.content.get("type") == "approved_experience_manifest_v1":
         from app.services.commercial_memory_bridge import assert_manifest_reviewer_access
-        assert_manifest_reviewer_access(db, principal, draft, memory_source_guard)
+        from app.services.commercial_skill_view import needs_second_reader, skill_fields
+        memory = assert_manifest_reviewer_access(db, principal, draft, memory_source_guard)
+        if memory and payload.decision == "approved" and needs_second_reader(memory):
+            if principal.user_id == memory.owner_user_id:
+                raise HTTPException(403, {"code": "independent_skill_review_required"})
+            if not skill_fields(memory.kind, memory.content):
+                raise HTTPException(409, {"code": "incomplete_role_skill"})
     if not _lineage_current(db, draft.space_id, draft.content, principal):
         raise HTTPException(409, "Draft sources changed; refresh evidence before deciding review")
     # Lock the draft version with a conditional update, which also serializes

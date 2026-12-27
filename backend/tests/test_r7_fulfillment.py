@@ -436,7 +436,7 @@ def test_2362_rescheduling_changes_only_the_visit_on_a_paused_case(service_basis
     call, ids, path, inp, _ = service_basis
     board = path.replace("service-cases", "fulfillment")
     contract = call("editor", "POST", path.replace("service-cases", "service-contracts"), {
-        "contract_ref": "暂停试验条款", "calendar": "24x7", "pause_while_waiting": True,
+        "contract_ref": "暂停试验条款", "calendar": "24x7", "pause_while_waiting": True, "pause_rule": "contract",
         "sla_minutes": 380, "expected_revision": 0, "idempotency_key": "2362-clock",
     })
     row = call("editor", "POST", path, {**inp, "contract": {"id": contract["id"], "revision": 1}})

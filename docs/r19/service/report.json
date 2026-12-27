@@ -1,0 +1,53 @@
+{
+  "checks": [
+    "2.236-shared",
+    "2.237-vacation",
+    "2.238-level",
+    "2.239-mobile",
+    "2.240-pairs",
+    "2.241-outcomes",
+    "2.242-review",
+    "2.243-summary"
+  ],
+  "errors": [],
+  "widths": [
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      390,
+      390
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ],
+    [
+      1440,
+      1440
+    ]
+  ],
+  "outcome": {
+    "paired": 3,
+    "credit": 19,
+    "server_recheck": true,
+    "identifiers_in_summary": false
+  }
+}

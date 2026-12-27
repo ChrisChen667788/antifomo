@@ -1,0 +1,75 @@
+{
+  "environment": "disposable signed-in team; public HTTP origins; no public index",
+  "status": "succeeded",
+  "coverage": "partial",
+  "error_code": null,
+  "terms": [
+    "知识图谱",
+    "知识库",
+    "数字化"
+  ],
+  "sources": [
+    {
+      "name": "深圳市医疗保障局 · 政府采购",
+      "entry_url": "https://hsa.sz.gov.cn/xwzx/zfcg/",
+      "status": "succeeded",
+      "error_code": null,
+      "elapsed_ms": 3120,
+      "captured": 4,
+      "documents": 4,
+      "bytes": 159212,
+      "review": [],
+      "pending_urls": 11
+    },
+    {
+      "name": "河北工业大学 · 采购公告",
+      "entry_url": "https://zbcg.hebut.edu.cn/cggg/",
+      "status": "succeeded",
+      "error_code": null,
+      "elapsed_ms": 1549,
+      "captured": 4,
+      "documents": 4,
+      "bytes": 106050,
+      "review": [],
+      "pending_urls": 16
+    },
+    {
+      "name": "中国政府采购网 · 中央招标",
+      "entry_url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/",
+      "status": "succeeded",
+      "error_code": null,
+      "elapsed_ms": 1003,
+      "captured": 4,
+      "documents": 4,
+      "bytes": 127592,
+      "review": [],
+      "pending_urls": 16
+    },
+    {
+      "name": "西藏自治区自然资源厅 · 公示公告",
+      "entry_url": "https://zrzyt.xizang.gov.cn/gk/gsgg/",
+      "status": "succeeded",
+      "error_code": null,
+      "elapsed_ms": 3082,
+      "captured": 4,
+      "documents": 4,
+      "bytes": 188952,
+      "review": [],
+      "pending_urls": 16
+    }
+  ],
+  "candidates": [
+    {
+      "title": "西藏自治区测绘院科技项目-“融合大模型和知识库的藏区多场景时空智能体建设 与应用技术研究”项目设备 采购比选公告_西藏自治区自然资源厅",
+      "url": "https://zrzyt.xizang.gov.cn/gk/gsgg/202611/t20261125_570567.html",
+      "stage": "invitation",
+      "disposition": "archived",
+      "deadline": "2026-11-27",
+      "matched_terms": [
+        "知识库"
+      ],
+      "readable_in_team_board": true
+    }
+  ],
+  "observed_at": "2026-11-30T16:40:13.867436+00:00"
+}

@@ -10,6 +10,7 @@ import {
   type ApiProductStrategyDecision,
   type ApiProductStrategyEvidenceStatus,
 } from "@/lib/api";
+import { ClassicSection } from "@/components/layout/classic-section";
 import { AppIcon } from "@/components/ui/app-icon";
 import { CompetitiveArtifactAcceptance } from "@/components/competitive-intelligence/competitive-artifact-acceptance";
 import { CompetitiveDecisionContextPackets } from "@/components/competitive-intelligence/competitive-decision-context-packets";
@@ -114,16 +115,23 @@ export function CompetitiveIntelligenceWorkspace() {
   };
 
   const persisted = isPersisted(snapshot);
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState<ApiProductStrategyEvidenceStatus | "all">("all");
+  const term = search.trim().toLowerCase();
+  const products = snapshot?.products.filter((product) =>
+    (status === "all" || product.evidence.status === status) &&
+    [product.product_name, product.vendor, product.source_title, product.vendor_claim, ...product.claimed_capabilities]
+      .some((text) => text.toLowerCase().includes(term)),
+  ) ?? [];
 
   return (
     <div className="space-y-5" data-testid="competitive-intelligence-workspace">
       <section className="rounded-[28px] border border-[var(--af-border-subtle)] bg-[var(--af-surface)] p-5 shadow-[var(--af-shadow-soft)]">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-3xl">
-            <p className="af-kicker">2.10.0 Development</p>
-            <h2 className="mt-2 text-2xl font-semibold text-[var(--af-text-primary)]">竞品能力证据台账</h2>
+            <h2 className="text-lg font-semibold text-[var(--af-text-primary)]">竞品能力证据台账</h2>
             <p className="mt-2 text-sm leading-6 text-[var(--af-text-secondary)]">
-              把官方产品声明、Anti-FOMO 的本地工程状态与发布门禁分开呈现；它用于审查后续路线，不会自动升级策略或发布状态。
+              对照厂商声明与本地实现，审核后续版本。初始化台账不会更改发布状态。
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -139,12 +147,12 @@ export function CompetitiveIntelligenceWorkspace() {
           </div>
         </div>
 
-        {loading ? <p className="mt-5 text-sm text-[var(--af-text-tertiary)]">正在读取竞品来源与拟议路线图...</p> : null}
-        {error ? <p className="mt-5 rounded-[16px] bg-rose-50 px-3 py-2 text-sm leading-6 text-rose-700">{error}</p> : null}
+        {loading ? <p role="status" className="mt-5 text-sm text-[var(--af-text-tertiary)]">正在读取竞品来源与拟议路线图...</p> : null}
+        {error ? <p role="alert" className="mt-5 rounded-[16px] bg-rose-50 px-3 py-2 text-sm leading-6 text-rose-700">{error}</p> : null}
 
         {snapshot ? (
           <>
-            <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+            <div data-summary-strip className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
               <Metric label="竞品范围" value={`${snapshot.products.length} 个`} />
               <Metric label="厂商声明记录" value={`${sourceSummary.vendorClaim} 条`} />
               <Metric label="拟议路线" value={`${snapshot.roadmap_cards.length} 项`} />
@@ -166,13 +174,43 @@ export function CompetitiveIntelligenceWorkspace() {
           <section className="rounded-[28px] border border-[var(--af-border-subtle)] bg-[var(--af-surface)] p-5 shadow-[var(--af-shadow-soft)]">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
               <div>
-                <p className="af-kicker">Source Matrix</p>
-                <h3 className="mt-2 text-lg font-semibold text-[var(--af-text-primary)]">官方能力观察</h3>
+                <h3 className="text-lg font-semibold text-[var(--af-text-primary)]">官方能力观察</h3>
               </div>
               <p className="text-xs text-[var(--af-text-tertiary)]">观察于 {formatDate(snapshot.observed_at)} · 到期 {formatDate(snapshot.expires_at)}</p>
             </div>
-            <div className="mt-4 grid gap-3 lg:grid-cols-2">
-              {snapshot.products.map((product) => (
+            <div data-source-search className="mt-4 flex flex-wrap items-center gap-2">
+              <input
+                type="search"
+                className="af-input min-w-0 flex-[1_1_16rem]"
+                aria-label="搜索竞品、厂商或能力"
+                placeholder="搜索竞品、厂商或能力"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+              <select
+                className="af-input max-w-full flex-[0_1_auto]"
+                aria-label="筛选证据状态"
+                value={status}
+                onChange={(event) => setStatus(event.target.value as typeof status)}
+              >
+                <option value="all">全部证据状态</option>
+                {Object.entries(evidenceLabels).map(([value, label]) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
+              </select>
+              {(search || status !== "all") && (
+                <button className="af-btn af-btn-secondary" type="button" onClick={() => {
+                  setSearch("");
+                  setStatus("all");
+                }}>清除筛选</button>
+              )}
+              <a className="af-btn af-btn-secondary" href="#competitive-reviews">前往评审与验收</a>
+            </div>
+            <p className="mt-3 text-sm text-[var(--af-text-secondary)]" role="status">
+              {products.length ? `显示 ${products.length} / ${snapshot.products.length} 个竞品` : "暂无符合条件的竞品。"}
+            </p>
+            <div className="mt-3 grid items-start gap-3 lg:grid-cols-2">
+              {products.map((product) => (
                 <article key={product.catalog_key} className="min-w-0 rounded-[22px] border border-[var(--af-border-subtle)] bg-[var(--af-surface-elevated)] p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -182,24 +220,32 @@ export function CompetitiveIntelligenceWorkspace() {
                     </div>
                     <span className={evidenceClasses[product.evidence.status]}>{evidenceLabels[product.evidence.status]}</span>
                   </div>
-                  <p className="mt-3 text-sm leading-6 text-[var(--af-text-secondary)]">{product.vendor_claim}</p>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {product.claimed_capabilities.map((capability) => (
-                      <span key={capability} className="rounded-full bg-[var(--af-surface-muted)] px-2 py-1 text-[11px] text-[var(--af-text-secondary)]">
-                        {capability}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="mt-4 grid gap-2 text-xs leading-5 text-[var(--af-text-secondary)] sm:grid-cols-2">
-                    <p className="rounded-[14px] bg-[var(--af-surface-muted)] px-3 py-2">
-                      <span className="font-semibold text-[var(--af-text-primary)]">本地工程：</span>{product.local_implementation.notes}
-                    </p>
-                    <p className="rounded-[14px] bg-[var(--af-surface-muted)] px-3 py-2">
-                      <span className="font-semibold text-[var(--af-text-primary)]">发布状态：</span>{product.local_release.notes}
-                    </p>
-                  </div>
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--af-text-tertiary)]">
-                    <a href={product.source_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-[var(--af-info)] hover:underline">
+                  <details className="mt-3">
+                    <summary
+                      className="text-sm font-medium text-[var(--af-info)]"
+                      aria-label={`查看声明与工程状态 · ${product.claimed_capabilities.length} 项能力 · ${product.product_name}`}
+                    >
+                      查看声明与工程状态 · {product.claimed_capabilities.length} 项能力
+                    </summary>
+                    <p className="mt-3 text-sm leading-6 text-[var(--af-text-secondary)]">{product.vendor_claim}</p>
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {product.claimed_capabilities.map((capability) => (
+                        <span key={capability} className="rounded-full bg-[var(--af-surface-muted)] px-2 py-1 text-[11px] text-[var(--af-text-secondary)]">
+                          {capability}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="mt-4 grid gap-2 text-xs leading-5 text-[var(--af-text-secondary)] sm:grid-cols-2">
+                      <p className="rounded-[14px] bg-[var(--af-surface-muted)] px-3 py-2">
+                        <span className="font-semibold text-[var(--af-text-primary)]">本地工程：</span>{product.local_implementation.notes}
+                      </p>
+                      <p className="rounded-[14px] bg-[var(--af-surface-muted)] px-3 py-2">
+                        <span className="font-semibold text-[var(--af-text-primary)]">发布状态：</span>{product.local_release.notes}
+                      </p>
+                    </div>
+                  </details>
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--af-text-tertiary)]">
+                    <a aria-label={`查看官方来源 · ${product.product_name}（新窗口）`} href={product.source_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-[var(--af-info)] hover:underline">
                       查看官方来源 <AppIcon name="external" className="h-3.5 w-3.5" />
                     </a>
                     <code title={product.source_digest}>{shortDigest(product.source_digest)}</code>
@@ -208,49 +254,68 @@ export function CompetitiveIntelligenceWorkspace() {
               ))}
             </div>
           </section>
-
-          <section className="rounded-[28px] border border-[var(--af-border-subtle)] bg-[var(--af-surface)] p-5 shadow-[var(--af-shadow-soft)]">
-            <div>
-              <p className="af-kicker">Decision Backlog</p>
-              <h3 className="mt-2 text-lg font-semibold text-[var(--af-text-primary)]">拟议后续版本</h3>
-              <p className="mt-2 text-sm leading-6 text-[var(--af-text-secondary)]">每张卡都保留决策依据、来源快照、模块目标与验收条件；缺少人工审批时仅能保持拟议状态。</p>
-            </div>
-            <div className="mt-4 space-y-3">
-              {snapshot.roadmap_cards.map((card) => (
-                <article key={card.card_key} className="rounded-[22px] border border-[var(--af-border-subtle)] bg-[var(--af-surface-elevated)] p-4">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <p className="text-xs text-[var(--af-text-tertiary)]">{card.card_key}</p>
-                      <h4 className="mt-1 text-base font-semibold text-[var(--af-text-primary)]">{card.title}</h4>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      <span className={decisionClasses[card.decision]}>{decisionLabels[card.decision]}</span>
-                      <span className="af-chip bg-slate-100 text-slate-700">{card.approval_status}</span>
-                    </div>
-                  </div>
-                  <div className="mt-3 grid gap-2 text-xs leading-5 text-[var(--af-text-secondary)] lg:grid-cols-3">
-                    <Info label="决策依据" value={card.rationale} />
-                    <Info label="来源状态" value={evidenceLabels[card.evidence.status]} />
-                    <Info label="发布影响" value={card.release_impact} />
-                  </div>
-                  <div className="mt-3 grid gap-3 lg:grid-cols-2">
-                    <Checklist title="验收条件" items={card.acceptance_criteria} />
-                    <Checklist title="模块目标" items={card.module_targets} />
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
         </>
       ) : null}
 
-      <CompetitiveDecisionContextPackets />
-      <CompetitiveArtifactAcceptance />
-      <CompetitiveOfficeEvidenceReceipts />
-      <CompetitiveVisualEvidence />
-      <CompetitiveHumanAcceptance />
-      <CompetitiveOperationsWorkbench />
-      <CompetitiveIterationProgram />
+      <section id="competitive-reviews" tabIndex={-1} className="space-y-2">
+        <h2 className="mb-3 text-lg font-semibold">评审与验收</h2>
+        {snapshot && (
+          <ClassicSection label="路线评审" hint={`${snapshot.roadmap_cards.length} 项拟议版本`}>
+            <section className="rounded-[28px] border border-[var(--af-border-subtle)] bg-[var(--af-surface)] p-5 shadow-[var(--af-shadow-soft)]">
+              <div>
+                  <h3 className="mt-2 text-lg font-semibold text-[var(--af-text-primary)]">拟议后续版本</h3>
+                <p className="mt-2 text-sm leading-6 text-[var(--af-text-secondary)]">每张卡都保留决策依据、来源快照、模块目标与验收条件；缺少人工审批时仅能保持拟议状态。</p>
+              </div>
+              <div className="mt-4 space-y-3">
+                {snapshot.roadmap_cards.map((card) => (
+                  <article key={card.card_key} className="rounded-[22px] border border-[var(--af-border-subtle)] bg-[var(--af-surface-elevated)] p-4">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <p className="text-xs text-[var(--af-text-tertiary)]">{card.card_key}</p>
+                        <h4 className="mt-1 text-base font-semibold text-[var(--af-text-primary)]">{card.title}</h4>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <span className={decisionClasses[card.decision]}>{decisionLabels[card.decision]}</span>
+                        <span className="af-chip bg-slate-100 text-slate-700">{card.approval_status}</span>
+                      </div>
+                    </div>
+                    <div className="mt-3 grid gap-2 text-xs leading-5 text-[var(--af-text-secondary)] lg:grid-cols-3">
+                      <Info label="决策依据" value={card.rationale} />
+                      <Info label="来源状态" value={evidenceLabels[card.evidence.status]} />
+                      <Info label="发布影响" value={card.release_impact} />
+                    </div>
+                    <div className="mt-3 grid gap-3 lg:grid-cols-2">
+                      <Checklist title="验收条件" items={card.acceptance_criteria} />
+                      <Checklist title="模块目标" items={card.module_targets} />
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          </ClassicSection>
+        )}
+        <ClassicSection label="决策材料" hint="上下文与来源依据">
+          <CompetitiveDecisionContextPackets />
+        </ClassicSection>
+        <ClassicSection label="工件验收" hint="核对修订差异">
+          <CompetitiveArtifactAcceptance />
+        </ClassicSection>
+        <ClassicSection label="Office 交付物" hint="证据收据">
+          <CompetitiveOfficeEvidenceReceipts />
+        </ClassicSection>
+        <ClassicSection label="视觉验收" hint="设计证据与修订">
+          <CompetitiveVisualEvidence />
+        </ClassicSection>
+        <ClassicSection label="人工验收" hint="具名意见与发布证据">
+          <CompetitiveHumanAcceptance />
+        </ClassicSection>
+        <ClassicSection label="执行与评测" hint="权限、重放与样本">
+          <CompetitiveOperationsWorkbench />
+        </ClassicSection>
+        <ClassicSection label="迭代跟踪" hint="版本与 Agent 能力">
+          <CompetitiveIterationProgram />
+        </ClassicSection>
+      </section>
     </div>
   );
 }

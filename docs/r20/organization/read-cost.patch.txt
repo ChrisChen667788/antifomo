@@ -1,0 +1,42 @@
+--- a/backend/app/services/commercial_pursuit.py
++++ b/backend/app/services/commercial_pursuit.py
+@@ -202,0 +203,13 @@
++def _inbox_basis(db, actor, window):
++    # project_list verified every current URL and remembers the source policies.
++    # Its exit guard will re-read the project, source grants and revision pins.
++    key = window.opp.signal_id
++    if window.signals <= window.revisions.keys():
++        return str(window.revisions[key][1]), all(
++            window.grants[window.revisions[sid][0]].get("audience") == "space"
++            for sid in window.signals
++        )
++    # Old adapters without a complete edition join require the original checks.
++    return intel.get_signal(db, actor, key)["revision_id"], shared_sources(db, window.opp)
++
++
+@@ -250,0 +264 @@
++    requesters = set()
+@@ -264 +278 @@
+-                signal = intel.get_signal(db, actor, window.opp.signal_id)
++                pin, shared = _inbox_basis(db, actor, window)
+@@ -266 +280 @@
+-                    current["signal_revision"] != signal["revision_id"]
++                    current["signal_revision"] != pin
+@@ -268 +282 @@
+-                    or not shared_sources(db, window.opp)
++                    or not shared
+@@ -272 +286 @@
+-                if not mine:
++                if not mine and current["requester"] not in requesters:
+@@ -273,0 +288 @@
++                    requesters.add(current["requester"])
+@@ -299,0 +315,9 @@
++    # Only the workspace membership check is shared between items. Recheck
++    # each positive result before returning anything, including the more flag.
++    for requester in requesters:
++        try:
++            business._owner(db, actor, sid, UUID(requester))
++        except HTTPException as exc:
++            if exc.status_code != 422:
++                raise
++            raise HTTPException(409, "申请人权限已变化，请刷新值班列表。") from exc

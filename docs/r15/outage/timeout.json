@@ -1,0 +1,627 @@
+{
+  "mode": "candidate",
+  "clock": "10 scripted business days over 2 weeks; system time and leases use wall clock",
+  "days": [
+    "2026-12-14",
+    "2026-12-15",
+    "2026-12-16",
+    "2026-12-17",
+    "2026-12-18",
+    "2026-12-21",
+    "2026-12-22",
+    "2026-12-23",
+    "2026-12-24",
+    "2026-12-25"
+  ],
+  "actors": {
+    "s1": "宋宁",
+    "s2": "唐可",
+    "s3": "姚林",
+    "s4": "金羽",
+    "a1": "苏禾",
+    "a2": "秦澄",
+    "a3": "季原",
+    "a4": "傅岚",
+    "delivery": "顾淮",
+    "service": "姜遥"
+  },
+  "cases": [
+    "企业数仓",
+    "知识检索",
+    "园区运维",
+    "采购审计"
+  ],
+  "background_notices": 105,
+  "seed": "R15-outage-with-R14-questions",
+  "real_people": 0,
+  "wall_measured_human_minutes": null,
+  "human_five_minute_gate": null,
+  "cash_roi": null,
+  "requests_excluding_logins": 786,
+  "status_codes": {
+    "201": 72,
+    "200": 714
+  },
+  "actors_requests": {
+    "delivery": 282,
+    "a1": 69,
+    "a2": 69,
+    "a3": 69,
+    "a4": 69,
+    "service": 60,
+    "s1": 42,
+    "s2": 42,
+    "s3": 42,
+    "s4": 42
+  },
+  "tasks": [
+    {
+      "day": "2026-12-14",
+      "actor": "s1",
+      "case": 1,
+      "task": "认领后核对项目",
+      "success": true
+    },
+    {
+      "day": "2026-12-14",
+      "actor": "s2",
+      "case": 2,
+      "task": "认领后核对项目",
+      "success": true
+    },
+    {
+      "day": "2026-12-14",
+      "actor": "s3",
+      "case": 3,
+      "task": "认领后核对项目",
+      "success": true
+    },
+    {
+      "day": "2026-12-14",
+      "actor": "s4",
+      "case": 4,
+      "task": "认领后核对项目",
+      "success": true
+    },
+    {
+      "day": "2026-12-15",
+      "actor": "s1",
+      "case": 1,
+      "task": "找到本岗三个首访问题",
+      "success": true
+    },
+    {
+      "day": "2026-12-15",
+      "actor": "a1",
+      "case": 1,
+      "task": "找到本岗三个首访问题",
+      "success": true
+    },
+    {
+      "day": "2026-12-15",
+      "actor": "s2",
+      "case": 2,
+      "task": "找到本岗三个首访问题",
+      "success": true
+    },
+    {
+      "day": "2026-12-15",
+      "actor": "a2",
+      "case": 2,
+      "task": "找到本岗三个首访问题",
+      "success": true
+    },
+    {
+      "day": "2026-12-15",
+      "actor": "s3",
+      "case": 3,
+      "task": "找到本岗三个首访问题",
+      "success": true
+    },
+    {
+      "day": "2026-12-15",
+      "actor": "a3",
+      "case": 3,
+      "task": "找到本岗三个首访问题",
+      "success": true
+    },
+    {
+      "day": "2026-12-15",
+      "actor": "s4",
+      "case": 4,
+      "task": "找到本岗三个首访问题",
+      "success": true
+    },
+    {
+      "day": "2026-12-15",
+      "actor": "a4",
+      "case": 4,
+      "task": "找到本岗三个首访问题",
+      "success": true
+    },
+    {
+      "day": "2026-12-16",
+      "actor": "s1",
+      "case": 1,
+      "task": "登记并重试首访",
+      "success": true
+    },
+    {
+      "day": "2026-12-16",
+      "actor": "a1",
+      "case": 1,
+      "task": "接手销售问题",
+      "success": true
+    },
+    {
+      "day": "2026-12-16",
+      "actor": "s2",
+      "case": 2,
+      "task": "登记并重试首访",
+      "success": true
+    },
+    {
+      "day": "2026-12-16",
+      "actor": "a2",
+      "case": 2,
+      "task": "接手销售问题",
+      "success": true
+    },
+    {
+      "day": "2026-12-16",
+      "actor": "s3",
+      "case": 3,
+      "task": "登记并重试首访",
+      "success": true
+    },
+    {
+      "day": "2026-12-16",
+      "actor": "a3",
+      "case": 3,
+      "task": "接手销售问题",
+      "success": true
+    },
+    {
+      "day": "2026-12-16",
+      "actor": "s4",
+      "case": 4,
+      "task": "登记并重试首访",
+      "success": true
+    },
+    {
+      "day": "2026-12-16",
+      "actor": "a4",
+      "case": 4,
+      "task": "接手销售问题",
+      "success": true
+    },
+    {
+      "day": "2026-12-17",
+      "actor": "a1",
+      "case": 1,
+      "task": "从答疑候选找回本包旧答复",
+      "success": true,
+      "wrong_scope_candidates": 0,
+      "returned": 1
+    },
+    {
+      "day": "2026-12-17",
+      "actor": "a2",
+      "case": 2,
+      "task": "从答疑候选找回本包旧答复",
+      "success": true,
+      "wrong_scope_candidates": 0,
+      "returned": 1
+    },
+    {
+      "day": "2026-12-17",
+      "actor": "a3",
+      "case": 3,
+      "task": "从答疑候选找回本包旧答复",
+      "success": true,
+      "wrong_scope_candidates": 0,
+      "returned": 1
+    },
+    {
+      "day": "2026-12-17",
+      "actor": "a4",
+      "case": 4,
+      "task": "从答疑候选找回本包旧答复",
+      "success": true,
+      "wrong_scope_candidates": 0,
+      "returned": 1
+    },
+    {
+      "day": "2026-12-18",
+      "actor": "a1",
+      "case": 1,
+      "task": "下载独立签发稿",
+      "success": true
+    },
+    {
+      "day": "2026-12-18",
+      "actor": "a2",
+      "case": 2,
+      "task": "下载独立签发稿",
+      "success": true
+    },
+    {
+      "day": "2026-12-18",
+      "actor": "a3",
+      "case": 3,
+      "task": "下载独立签发稿",
+      "success": true
+    },
+    {
+      "day": "2026-12-18",
+      "actor": "a4",
+      "case": 4,
+      "task": "下载独立签发稿",
+      "success": true
+    },
+    {
+      "day": "2026-12-21",
+      "actor": "a1",
+      "case": 1,
+      "task": "按五个阶段完成合成项目",
+      "success": true
+    },
+    {
+      "day": "2026-12-21",
+      "actor": "a2",
+      "case": 2,
+      "task": "按五个阶段完成合成项目",
+      "success": true
+    },
+    {
+      "day": "2026-12-21",
+      "actor": "a3",
+      "case": 3,
+      "task": "按五个阶段完成合成项目",
+      "success": true
+    },
+    {
+      "day": "2026-12-21",
+      "actor": "a4",
+      "case": 4,
+      "task": "按五个阶段完成合成项目",
+      "success": true
+    },
+    {
+      "day": "2026-12-22",
+      "actor": "a1",
+      "case": 1,
+      "task": "移交带有签发快照的承诺",
+      "success": true,
+      "manual_copy": false
+    },
+    {
+      "day": "2026-12-22",
+      "actor": "a2",
+      "case": 2,
+      "task": "移交带有签发快照的承诺",
+      "success": true,
+      "manual_copy": false
+    },
+    {
+      "day": "2026-12-22",
+      "actor": "a3",
+      "case": 3,
+      "task": "移交带有签发快照的承诺",
+      "success": true,
+      "manual_copy": false
+    },
+    {
+      "day": "2026-12-22",
+      "actor": "a4",
+      "case": 4,
+      "task": "移交带有签发快照的承诺",
+      "success": true,
+      "manual_copy": false
+    },
+    {
+      "day": "2026-12-23",
+      "actor": "delivery",
+      "case": 1,
+      "task": "独立接受并冻结可验收项",
+      "success": true
+    },
+    {
+      "day": "2026-12-23",
+      "actor": "delivery",
+      "case": 2,
+      "task": "独立接受并冻结可验收项",
+      "success": true
+    },
+    {
+      "day": "2026-12-23",
+      "actor": "delivery",
+      "case": 3,
+      "task": "独立接受并冻结可验收项",
+      "success": true
+    },
+    {
+      "day": "2026-12-23",
+      "actor": "delivery",
+      "case": 4,
+      "task": "独立接受并冻结可验收项",
+      "success": true
+    },
+    {
+      "day": "2026-12-24",
+      "actor": "delivery",
+      "case": 1,
+      "task": "从冻结项创建服务工单",
+      "success": true
+    },
+    {
+      "day": "2026-12-24",
+      "actor": "delivery",
+      "case": 2,
+      "task": "从冻结项创建服务工单",
+      "success": true
+    },
+    {
+      "day": "2026-12-24",
+      "actor": "delivery",
+      "case": 3,
+      "task": "从冻结项创建服务工单",
+      "success": true
+    },
+    {
+      "day": "2026-12-24",
+      "actor": "delivery",
+      "case": 4,
+      "task": "从冻结项创建服务工单",
+      "success": true
+    },
+    {
+      "day": "2026-12-25",
+      "actor": "service",
+      "case": 1,
+      "task": "跨天接收正确的项目工单",
+      "success": true
+    },
+    {
+      "day": "2026-12-25",
+      "actor": "service",
+      "case": 2,
+      "task": "跨天接收正确的项目工单",
+      "success": true
+    },
+    {
+      "day": "2026-12-25",
+      "actor": "service",
+      "case": 3,
+      "task": "跨天接收正确的项目工单",
+      "success": true
+    },
+    {
+      "day": "2026-12-25",
+      "actor": "service",
+      "case": 4,
+      "task": "跨天接收正确的项目工单",
+      "success": true
+    }
+  ],
+  "load": [
+    {
+      "workers": 1,
+      "requests": 80,
+      "http": {
+        "200": 80
+      },
+      "seconds": 2.154,
+      "requests_per_second": 37.14,
+      "p50_ms": 32.47,
+      "p95_ms": 45.58,
+      "max_ms": 49.63
+    },
+    {
+      "workers": 4,
+      "requests": 80,
+      "http": {
+        "200": 80
+      },
+      "seconds": 3.144,
+      "requests_per_second": 25.45,
+      "p50_ms": 189.27,
+      "p95_ms": 260.17,
+      "max_ms": 276.23
+    },
+    {
+      "workers": 10,
+      "requests": 80,
+      "http": {
+        "200": 80
+      },
+      "seconds": 3.949,
+      "requests_per_second": 20.26,
+      "p50_ms": 629.1,
+      "p95_ms": 840.18,
+      "max_ms": 869.74
+    }
+  ],
+  "retry_burst": {
+    "requests": 20,
+    "workers": 10,
+    "commands": 4,
+    "http": {
+      "200": 20
+    },
+    "distinct_success_receipts": 4,
+    "persisted_per_command": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "measured_at": "2026-12-13T04:15:37.960675+00:00",
+  "arm": "timeout",
+  "cards_used": [
+    {
+      "project": 1,
+      "role": "销售",
+      "output": "首访下一步",
+      "natural": "correct",
+      "keyword_first": true,
+      "adopted": "natural",
+      "step_sha256": "94e965948785ce05ad2046b40904ec1b9dd44c3f37ecd998d23282e69f7ad920"
+    },
+    {
+      "project": 2,
+      "role": "销售",
+      "output": "首访下一步",
+      "natural": "correct",
+      "keyword_first": true,
+      "adopted": "natural",
+      "step_sha256": "6a44a33e542e18311573caadec81dc1b7a8ad3338def8f10ec239dac50db0cf3"
+    },
+    {
+      "project": 3,
+      "role": "销售",
+      "output": "首访下一步",
+      "natural": "correct",
+      "keyword_first": true,
+      "adopted": "natural",
+      "step_sha256": "36ef6f148e0061be372a4d4f0507d8ae10573b975ffa52935041ebe90fd256db"
+    },
+    {
+      "project": 4,
+      "role": "销售",
+      "output": "首访下一步",
+      "natural": "correct",
+      "keyword_first": true,
+      "adopted": "natural",
+      "step_sha256": "c969e0cf5e1f06e15269e0b87b9d7d1d5ed809d88134ab54d20e51cf3fdf789a"
+    },
+    {
+      "project": 1,
+      "role": "售前",
+      "output": "内部条款核对项",
+      "natural": "empty",
+      "keyword_first": true,
+      "adopted": "scripted_keyword",
+      "step_sha256": "1cbb6d5c1dd15d066479b279302edadcffcfd39af5e37ac4b6e1b8fbf64d35d0"
+    },
+    {
+      "project": 2,
+      "role": "售前",
+      "output": "内部条款核对项",
+      "natural": "correct",
+      "keyword_first": true,
+      "adopted": "natural",
+      "step_sha256": "557b2392e4c55937ce8f38d0403bce4f76cf80aff5c474512c8d1025533444ac"
+    },
+    {
+      "project": 3,
+      "role": "售前",
+      "output": "内部条款核对项",
+      "natural": "empty",
+      "keyword_first": true,
+      "adopted": "scripted_keyword",
+      "step_sha256": "30adf4c020b7850dc34444ccb5109d7b31cd762c9b84cf990f5832c5a42a17b6"
+    },
+    {
+      "project": 4,
+      "role": "售前",
+      "output": "内部条款核对项",
+      "natural": "correct",
+      "keyword_first": true,
+      "adopted": "natural",
+      "step_sha256": "ef3c3062a51ffdcfc5d42edc2d2e6bfa53cc1dc46185212b7932a1cf5dc3e06d"
+    },
+    {
+      "project": 1,
+      "role": "交付",
+      "output": "接收复核理由",
+      "natural": "empty",
+      "keyword_first": true,
+      "adopted": "scripted_keyword",
+      "step_sha256": "e02ce061b8e34091edb3313cd1bdc248b8ec35b04270a98b3f98ddaa2792d2a5"
+    },
+    {
+      "project": 2,
+      "role": "交付",
+      "output": "接收复核理由",
+      "natural": "correct",
+      "keyword_first": true,
+      "adopted": "natural",
+      "step_sha256": "bcecaeece3d86c61517604246d47a17f3f4b1c92c221e3c64b603199e63dadf2"
+    },
+    {
+      "project": 3,
+      "role": "交付",
+      "output": "接收复核理由",
+      "natural": "correct",
+      "keyword_first": true,
+      "adopted": "natural",
+      "step_sha256": "baecf05bd20565293b68ebb1a2aa9b9f9d6e8b46747ecc48fb81c18bdb43fec0"
+    },
+    {
+      "project": 4,
+      "role": "交付",
+      "output": "接收复核理由",
+      "natural": "empty",
+      "keyword_first": true,
+      "adopted": "scripted_keyword",
+      "step_sha256": "74f401aba451c8f62395d0a7ac484fec7c7504cf07b2dbefa265d56917b10f4f"
+    },
+    {
+      "project": 1,
+      "role": "服务",
+      "output": "工单首响记录",
+      "natural": "correct",
+      "keyword_first": true,
+      "adopted": "natural",
+      "step_sha256": "84dfa4a708a8cc8066dec12ad166ca8f0d5226acb27f5ce54881c6cc3e65c0ba"
+    },
+    {
+      "project": 2,
+      "role": "服务",
+      "output": "工单首响记录",
+      "natural": "empty",
+      "keyword_first": true,
+      "adopted": "scripted_keyword",
+      "step_sha256": "2b1d953c2211279e946067b4b79430948ad3caaaefadc5384b13d6352970edea"
+    },
+    {
+      "project": 3,
+      "role": "服务",
+      "output": "工单首响记录",
+      "natural": "correct",
+      "keyword_first": true,
+      "adopted": "natural",
+      "step_sha256": "1393c6aa66c7a2d455869a5621cd2f2eedee0ee52c29cbd564e305753c3cd1ce"
+    },
+    {
+      "project": 4,
+      "role": "服务",
+      "output": "工单首响记录",
+      "natural": "empty",
+      "keyword_first": true,
+      "adopted": "scripted_keyword",
+      "step_sha256": "603870e24af0637f968456211a72c93f6173388722bb2e97bce1e139c972a96c"
+    }
+  ],
+  "counts": {
+    "approved": 16,
+    "published_to_double": 16,
+    "explicit_fallback": 32,
+    "default_local": 16,
+    "reread_excluded_from_export": 16
+  },
+  "network": "deny network*; allow exact loopback test port",
+  "forbidden_connects": 0,
+  "synthetic_connects": 48,
+  "no_memos_package_or_cli": true,
+  "node_absent_from_path": true,
+  "listener_bind_denied": true,
+  "langgraph": "1.2.5",
+  "scope": "In-process FastAPI, fresh migrated SQLite, 10 scripted identities, mock models. No real staff, no MemOS server.",
+  "observed_http_requests": {
+    "/product/add": 16,
+    "/product/search": 32
+  }
+}

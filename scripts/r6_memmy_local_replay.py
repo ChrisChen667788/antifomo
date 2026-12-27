@@ -38,7 +38,9 @@ def experiment(folder, app, runtime):
     config_path = folder / "config.json"
     database = folder / "memory.sqlite"
     model = {"provider": "openai_compatible", "vendor": "ollama", "endpoint": "http://127.0.0.1:11434/v1",
-             "model": "qwen3:0.6b", "apiKey": "synthetic-local", "enableThinking": False,
+             "model": "qwen3.5:0.8b", "apiKey": "synthetic-local", "enableThinking": False,
+             # Pass Ollama's OpenAI-compatible option explicitly for Qwen3.5.
+             "extraBody": {"reasoning_effort": "none"}, "temperature": 0,
              "maxTokens": 1100, "maxRetries": 0, "malformedRetries": 0}
     config = {"storage": {"sqlitePath": str(database), "token": token},
               "agentAccess": {"autoScanKnownAgents": False, "watchFileChanges": False},
@@ -126,7 +128,7 @@ def main():
     app = Path("/Applications/Memmy.app/Contents")
     runtime = app / "Resources/memory-runtime"
     report = {"memmy_runtime": json.loads((runtime / "memory-runtime.json").read_text())["version"],
-              "model": "qwen3:0.6b", "cases": 1, "source": "synthetic", "database": "temporary SQLite",
+              "model": "qwen3.5:0.8b", "cases": 1, "source": "synthetic", "database": "temporary SQLite",
               "public_network": False, "human_reviewers": 0, "billed_provider_calls": 0}
     with tempfile.TemporaryDirectory(prefix="af-memmy-", dir="/tmp") as folder:
         report.update(experiment(Path(folder).resolve(), app, runtime))

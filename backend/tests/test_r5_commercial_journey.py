@@ -1,26 +1,59 @@
 """R5 acceptance through the team HTTP interface, backed by a migrated scratch database."""
 
 import os
-from pathlib import Path
 import secrets
 import subprocess
 import sys
+from pathlib import Path
 
-from fastapi.testclient import TestClient
 import pytest
-from sqlalchemy import create_engine, event
-from sqlalchemy.orm import Session
-
 from app.core.config import get_settings
 from app.db.session import configure_sqlite_connection, get_db
 from app.main import app
 from app.models.entities import KnowledgeEntry
 from app.services.commercial_identity import bootstrap_identity
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, event
+from sqlalchemy.orm import Session
 
 
 @pytest.fixture
 def team(tmp_path, monkeypatch):
-    database_url = f"sqlite:///{tmp_path / 'r5.sqlite'}"
+    yield from migrated_team(f"sqlite:///{tmp_path / 'r5.sqlite'}", monkeypatch)
+
+
+def migrated_team(database_url, monkeypatch):
+    """Use a fresh database supplied by the fixture; no existing schema or actor is reused."""
+    if (
+        database_url.startswith("sqlite:////")
+        and os.environ.get("AF_TEST_CLONE_SCHEMA") == "1"
+    ):
+        import sqlite3
+
+        from sqlalchemy.engine import make_url
+
+        target = Path(make_url(database_url).database)
+        if target.exists():
+            raise ValueError("Only fresh databases may clone the empty test schema")
+        if not hasattr(migrated_team, "_template"):
+            # One process-local, empty Alembic schema. Never share accounts or application rows.
+            from tempfile import TemporaryDirectory
+
+            with TemporaryDirectory() as folder:
+                source = Path(folder) / "template.sqlite"
+                _upgrade("sqlite:///" + str(source))
+                with sqlite3.connect(source) as database:
+                    database.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+                database.close()
+                migrated_team._template = source.read_bytes()
+        with target.open("xb") as new:
+            new.write(migrated_team._template)
+    else:
+        _upgrade(database_url)
+    yield from _team_rows(database_url, monkeypatch)
+
+
+def _upgrade(database_url):
     backend = Path(__file__).resolve().parents[1]
     migration = subprocess.run(
         [sys.executable, "-m", "alembic", "upgrade", "head"],
@@ -31,8 +64,13 @@ def team(tmp_path, monkeypatch):
         timeout=120,
     )
     assert migration.returncode == 0, migration.stderr
-    engine = create_engine(database_url, connect_args={"check_same_thread": False})
-    event.listen(engine, "connect", configure_sqlite_connection)
+
+
+def _team_rows(database_url, monkeypatch):
+    sqlite = database_url.startswith("sqlite:")
+    engine = create_engine(database_url, connect_args={"check_same_thread": False} if sqlite else {})
+    if sqlite:
+        event.listen(engine, "connect", configure_sqlite_connection)
     monkeypatch.setattr(get_settings(), "commercial_team_mode", True)
     password = secrets.token_urlsafe(24)
     with Session(engine) as db:
@@ -187,10 +225,14 @@ def test_213_assignment_filters_cas_and_link_replay(team):
         "status": "assigned",
         "owner_id": ids["editor"],
         "reason": "核实范围",
-        "due_at": "2026-01-01T12:00:00Z",
+        "due_at": "2026-01-01T10:00:00+08:00",
     }
     result = request("admin", "POST", action, data)
     assert result.is_success, result.text
+    # Assignment response, persisted row and idempotent replay must agree on the instant.
+    assert result.json()["due_at"] in {"2026-01-01T02:00:00+00:00", "2026-01-01T02:00:00Z"}
+    assert request("editor", "GET", queue).json()["items"][0]["due_at"] == result.json()["due_at"]
+    assert request("admin", "POST", action, data).json() == result.json()
     assert request("editor", "GET", queue + "&view=mine").json()["items"][0]["owner_id"] == ids["editor"]
     assert request("admin", "GET", queue + "&view=mine").json()["items"] == []
     assert request("editor", "GET", queue + "&view=due").json()["items"][0]["status"] == "assigned"

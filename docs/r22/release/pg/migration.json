@@ -1,0 +1,23 @@
+{
+  "at_utc": "2026-12-26T00:11:49.257883+00:00",
+  "engine": "16.15",
+  "transport": "private unix socket, TCP disabled",
+  "test": "backend/tests/test_commercial_migrations.py::test_fresh_postgres_migration_when_explicitly_configured",
+  "test_sha256": "2ea7717bbd8006e79ed42217201527e1bdc5d96f0523c477d4ca76877c292299",
+  "status": "passed",
+  "passed": 1,
+  "tests": 1,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "initial_tables": 0,
+  "final_tables": 120,
+  "migration": "20261030_0045",
+  "required_tables": [
+    "collector_sources",
+    "commercial_graph_checkpoints",
+    "commercial_memory_records",
+    "commercial_opportunities",
+    "commercial_runs"
+  ]
+}

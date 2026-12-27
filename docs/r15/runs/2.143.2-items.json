@@ -1,0 +1,100 @@
+{
+  "runs": [
+    {
+      "run_id": "d5b69d99-9bd5-44e5-a3bf-3166a988c141",
+      "kind": "sample",
+      "parent_run": null,
+      "trace_id": "d5b69d99-9bd5-44e5-a3bf-3166a988c141",
+      "at": "2026-12-13T12:26:21.889737+00:00",
+      "author": "f449f09f-dbfd-4ae7-b599-9d8676c67acb",
+      "percent": 80.0,
+      "meets": false,
+      "basis_digest": "76f0f3875b95e90d8cccbb33b70d145b03df2d5e34c8db4fa7c01f5eeefc89b5",
+      "conditions_digest": "dd260c4dec7d88b46b4c97505b68d14c78ed6067074eb92e4c6a3455cc6274ee",
+      "tested": 10,
+      "passed": 8,
+      "proof": "日志 A 第3行",
+      "workflow_minutes": 9.0,
+      "minutes_saved": -1.0
+    },
+    {
+      "run_id": "0a2a6b04-6a7b-45e0-b223-f516e40f6642",
+      "kind": "retest",
+      "parent_run": "d5b69d99-9bd5-44e5-a3bf-3166a988c141",
+      "trace_id": "d5b69d99-9bd5-44e5-a3bf-3166a988c141",
+      "at": "2026-12-13T12:26:21.987774+00:00",
+      "author": "c950ffb2-307f-4f2f-8283-9f0ac15a4b23",
+      "percent": 90.0,
+      "meets": true,
+      "basis_digest": "76f0f3875b95e90d8cccbb33b70d145b03df2d5e34c8db4fa7c01f5eeefc89b5",
+      "conditions_digest": "dd260c4dec7d88b46b4c97505b68d14c78ed6067074eb92e4c6a3455cc6274ee",
+      "tested": 10,
+      "passed": 9,
+      "proof": "日志 B 第3行",
+      "workflow_minutes": 9.0,
+      "minutes_saved": -1.0
+    },
+    {
+      "run_id": "6428d268-ef62-4447-9486-06f5ac372e3a",
+      "kind": "verify_sample",
+      "parent_run": "0a2a6b04-6a7b-45e0-b223-f516e40f6642",
+      "trace_id": "d5b69d99-9bd5-44e5-a3bf-3166a988c141",
+      "at": "2026-12-13T12:26:22.189884+00:00",
+      "author": "344d90ac-3580-4d89-a059-32585d928c3a",
+      "percent": 90.0,
+      "meets": true,
+      "basis_digest": "76f0f3875b95e90d8cccbb33b70d145b03df2d5e34c8db4fa7c01f5eeefc89b5",
+      "conditions_digest": "dd260c4dec7d88b46b4c97505b68d14c78ed6067074eb92e4c6a3455cc6274ee",
+      "tested": 10,
+      "passed": 9,
+      "proof": "服务复验记录",
+      "workflow_minutes": 9.0,
+      "minutes_saved": -1.0
+    }
+  ],
+  "reassignment": {
+    "previous": "c950ffb2-307f-4f2f-8283-9f0ac15a4b23",
+    "to": "344d90ac-3580-4d89-a059-32585d928c3a",
+    "reason": "原复验人离岗",
+    "at": "2026-12-13T12:26:22.446715+00:00",
+    "actor_id": "f449f09f-dbfd-4ae7-b599-9d8676c67acb",
+    "run_id": "aa589d0c-664c-41aa-ae0b-e2e3995cbf92"
+  },
+  "current": {
+    "packet_digest": "67af44a498b4e1b37b78c6e205bc913d70da8004f36a8735e7aa394391f66c45",
+    "revision": 17,
+    "minimum_percent": 90,
+    "runs": [
+      {
+        "kind": "sample",
+        "tested": 10,
+        "passed": 10,
+        "percent": 100.0,
+        "meets": true
+      },
+      {
+        "kind": "verify_sample",
+        "tested": 10,
+        "passed": 9,
+        "percent": 90.0,
+        "meets": true
+      }
+    ]
+  },
+  "receipt": {
+    "attachment_id": "5262874b-9a72-4a90-995d-e68563e9306c",
+    "packet_digest": "67af44a498b4e1b37b78c6e205bc913d70da8004f36a8735e7aa394391f66c45",
+    "contact": "演练项目代表",
+    "received_on": "2026-12-13",
+    "decision": "accepted",
+    "locator": "档案演练-03",
+    "file_hash": "3b087aeb81ed49dbc202a4620727ede207709bd9c9c25d595fac4a37ead6fa0b",
+    "note": "接口修订后反馈",
+    "author": "c59fc88e-0c0e-485a-a880-f416cb0bb16f",
+    "checked": {
+      "reviewer": "c950ffb2-307f-4f2f-8283-9f0ac15a4b23",
+      "finding": "档案原件与本批对应",
+      "at": "2026-12-13T12:26:22.850405+00:00"
+    }
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "version": "2.252.2",
+  "scope": "new features in temporary install, local Mac, SQLite and simulated users",
+  "archive_sha256": "2a69f70fd3daabf2fcfc8e0d44e8e1ab2dc6c4c8771def97abc3e4172055de79",
+  "backend": [
+    {
+      "suite": "tests.test_r21_channels",
+      "name": "test_linked_process_preserves_identity_money_dates_scope"
+    },
+    {
+      "suite": "tests.test_r21_channels",
+      "name": "test_ambiguous_release_never_treated_as_actionable"
+    },
+    {
+      "suite": "tests.test_r21_channels",
+      "name": "test_queue_stages"
+    },
+    {
+      "suite": "tests.test_r21_channels",
+      "name": "test_queue_stages"
+    },
+    {
+      "suite": "tests.test_r21_channels",
+      "name": "test_queue_stages"
+    },
+    {
+      "suite": "tests.test_r21_channels",
+      "name": "test_queue_stages"
+    },
+    {
+      "suite": "tests.test_r21_channels",
+      "name": "test_queue_stages"
+    },
+    {
+      "suite": "tests.test_r21_channels",
+      "name": "test_different_lot_cutoffs"
+    },
+    {
+      "suite": "tests.test_r21_channels",
+      "name": "test_uk_link_rechecks_and_blocks_revoked_sources"
+    },
+    {
+      "suite": "tests.test_r21_channels",
+      "name": "test_invite_retry_and_competing_partners"
+    },
+    {
+      "suite": "tests.test_r21_channels",
+      "name": "test_registration_check_requires_legal_authority"
+    },
+    {
+      "suite": "tests.test_r21_channels",
+      "name": "test_registration_check_requires_legal_authority"
+    },
+    {
+      "suite": "tests.test_r21_channels",
+      "name": "test_expiry_and_minimisation"
+    },
+    {
+      "suite": "tests.test_r21_channels",
+      "name": "test_same_provider_reference_across_projects"
+    },
+    {
+      "suite": "tests.test_r21_channels",
+      "name": "test_unusual_public_lot_references_keep_history_without_disclosing_names"
+    },
+    {
+      "suite": "tests.test_r21_lesson_cards",
+      "name": "test_251_local_procedure_revocation_invalidates_project_and_downstream_count"
+    },
+    {
+      "suite": "tests.test_r21_lessons",
+      "name": "test_251_review_uses_live_roles_and_evidence"
+    },
+    {
+      "suite": "tests.test_r21_lessons",
+      "name": "test_251_next_project_only_receives_current_approved_role_totals"
+    },
+    {
+      "suite": "tests.test_r21_people",
+      "name": "test_team_tree_reparent_duplicate_stale_and_remove"
+    },
+    {
+      "suite": "tests.test_r21_people",
+      "name": "test_workspace_roles_project_deny_membership_generation"
+    },
+    {
+      "suite": "tests.test_r21_people",
+      "name": "test_substitute_scope_expiry_no_chain_and_no_source_bypass"
+    },
+    {
+      "suite": "tests.test_r21_people",
+      "name": "test_revoke_during_duty_blocks_inbox_claim_and_launch"
+    },
+    {
+      "suite": "tests.test_r21_people",
+      "name": "test_limit_job_to_project_members"
+    },
+    {
+      "suite": "tests.test_r21_people",
+      "name": "test_skill_zone_leave_capacity_rechecked_at_acceptance"
+    },
+    {
+      "suite": "tests.test_r21_people",
+      "name": "test_timeout_visible_and_dispatch_does_not_sign_for_another"
+    },
+    {
+      "suite": "tests.test_r21_people",
+      "name": "test_repeat_returns_reopen_and_escalate"
+    },
+    {
+      "suite": "tests.test_r21_people",
+      "name": "test_offers_in_duty_inbox_only_when_matched"
+    },
+    {
+      "suite": "tests.test_r21_promises",
+      "name": "test_249_selective_reapproval_and_issue_scope"
+    },
+    {
+      "suite": "tests.test_r21_promises",
+      "name": "test_249_scoped_roles_and_false_evidence"
+    },
+    {
+      "suite": "tests.test_r21_promises",
+      "name": "test_249_retry_return_and_expiry"
+    },
+    {
+      "suite": "tests.test_r21_promises",
+      "name": "test_249_changes_to_source_block_release"
+    },
+    {
+      "suite": "tests.test_r21_promises",
+      "name": "test_250_preflight_retains_owner_and_requires_targeted_repair"
+    },
+    {
+      "suite": "tests.test_r21_promises",
+      "name": "test_250_shift_reopen_and_receipts_replay"
+    },
+    {
+      "suite": "tests.test_r21_promises",
+      "name": "test_250_contract_amendment_is_not_retroactive"
+    }
+  ],
+  "front": {
+    "r21-channels.test.tsx": 4,
+    "r21-people.test.tsx": 7,
+    "r21-promises.test.tsx": 3,
+    "r21-work.test.tsx": 5
+  }
+}

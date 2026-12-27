@@ -1,17 +1,28 @@
 "use client";
-import { Fragment, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import type {
   Assignee,
   Opportunity,
   TodayWork,
 } from "@/lib/api/commercial-business";
-import { defaultQueueFilters, loadQueueFilters, saveQueueFilters, type QueueFilters } from "./queue-preferences";
+import {
+  defaultQueueFilters,
+  loadQueueFilters,
+  saveQueueFilters,
+  type QueueFilters,
+} from "./queue-preferences";
 import type { AuthBoundary } from "./use-commercial-action";
-import { useReturnState } from "./workspace-navigation";
+import { useReturnState, useWorkspaceNavigation } from "./workspace-navigation";
+import { UndoFilter, useFilterUndo } from "./filter-undo";
+import styles from "./queue-feedback.module.css";
 import { FollowupReasons } from "./followup-priority";
 import { stageLabels } from "./business-shared";
 import { Notice } from "./ui";
+import { isWorkQueueEmpty, WorkQueueEmpty } from "./work-queue-empty";
 import "./compact-work.css";
+import { CommercialIcon } from "./icons";
+import { workbenchMatch } from "./r20-launcher";
+import "./r20-queue.css";
 
 type Group = QueueFilters["view"];
 const pageSize = 25;
@@ -23,6 +34,7 @@ const groupLabels: Record<Group, string> = {
 };
 const dateOptions = {
   all: "全部日期",
+  today: "今天",
   week: "未来七日（含今天）",
   past: "已过跟进日",
   unknown: "日期待核",
@@ -46,14 +58,20 @@ const bjClock = new Intl.DateTimeFormat("zh-CN", {
 
 function knownDay(value?: string | null) {
   if (!value) return "";
-  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const parsed = new Date(value + "T00:00:00Z");
+    return Number.isFinite(parsed.valueOf()) &&
+      parsed.toISOString().startsWith(value)
+      ? value
+      : "";
+  }
   if (!/(?:[+-]\d{2}:?\d{2}|Z)$/i.test(value)) return "";
   const time = new Date(value);
   return Number.isNaN(time.valueOf()) ? "" : bjDay.format(time);
 }
 export function businessTime(value: string | null | undefined) {
   if (!value) return "日期待核";
-  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return knownDay(value) || "日期待核";
   return knownDay(value)
     ? bjClock.format(new Date(value))
     : value + "（时区待核）";
@@ -64,7 +82,9 @@ function compareDue(a: Opportunity, b: Opportunity) {
   return (
     Number(!dayA) - Number(!dayB) ||
     dayA.localeCompare(dayB) ||
-    (dayA && dayB ? Number(a.deadline!.length === 10) - Number(b.deadline!.length === 10) : 0) ||
+    (dayA && dayB
+      ? Number(a.deadline!.length === 10) - Number(b.deadline!.length === 10)
+      : 0) ||
     (dayA && dayB && a.deadline!.length > 10 && b.deadline!.length > 10
       ? Date.parse(a.deadline!) - Date.parse(b.deadline!)
       : 0) ||
@@ -87,22 +107,78 @@ type Props = AuthBoundary & {
 export function CompactWorkQueue(props: Props) {
   const { today, members, busy, error, refresh, onOpen, onNavigate, userId } =
     props;
-  const [filters, setFilters] = useReturnState("work-queue-filters", () => loadQueueFilters(props.spaceId, userId));
+  const { canLeave } = useWorkspaceNavigation();
+  const [filters, setFilters] = useReturnState("work-queue-filters", () =>
+    loadQueueFilters(props.spaceId, userId),
+  );
   const [page, setPage] = useReturnState("work-queue-page", 1);
+  const [search, setSearch] = useReturnState("queue-phrase", "");
+  const searchBox = useRef<HTMLInputElement>(null);
   const table = useRef<HTMLTableElement>(null);
+  const [manualRefresh, setManualRefresh] = useState<
+    "pending" | "done" | "failed"
+  >();
+  useEffect(() => {
+    if (!manualRefresh || manualRefresh === "pending") return;
+    const timer = window.setTimeout(() => setManualRefresh(undefined), 3500);
+    return () => window.clearTimeout(timer);
+  }, [manualRefresh]);
+  const refreshing = busy || manualRefresh === "pending";
+  const failed = !!error || manualRefresh === "failed";
+  const refreshed = !!today && manualRefresh === "done" && !failed && !busy;
+  async function refreshQueue() {
+    if (refreshing || !canLeave()) return;
+    setManualRefresh("pending");
+    try {
+      await refresh();
+      setManualRefresh("done");
+    } catch {
+      setManualRefresh("failed");
+    }
+  }
+  function find(value: string, clear = false) {
+    if (!canLeave()) return;
+    if (clear && search) {
+      undo.remember("搜索", signature("", filters, 1), {
+        search,
+        filters,
+        page: currentPage,
+      });
+      searchBox.current?.focus();
+    }
+    setSearch(value);
+    setPage(1);
+    setOpened("");
+  }
   function turnPage(target: number) {
+    if (!canLeave()) return;
+    setOpened("");
     setPage(target);
-    requestAnimationFrame(() => table.current?.querySelector<HTMLButtonElement>("tbody th button")?.focus());
+    requestAnimationFrame(() =>
+      table.current
+        ?.querySelector<HTMLButtonElement>("tbody th button")
+        ?.focus(),
+    );
   }
   const [opened, setOpened] = useReturnState("work-queue-explain", "");
   const ownerNames = useMemo(
     () => new Map(members.map((m) => [m.user_id, m.name])),
     [members],
   );
-  const {view: group, due, sort} = filters;
-  const owner = filters.owner === "mine" ? (userId ?? "") : ownerNames.has(filters.owner) ? filters.owner : "";
+  const { view: group, due, sort } = filters;
+  const owner =
+    filters.owner === "mine"
+      ? (userId ?? "")
+      : ownerNames.has(filters.owner)
+        ? filters.owner
+        : "";
   function updateFilters(changes: Partial<QueueFilters>) {
-    const next = {...filters, owner: owner === userId && owner ? "mine" : owner || "all", ...changes};
+    if (!canLeave()) return;
+    const next = {
+      ...filters,
+      owner: owner === userId && owner ? "mine" : owner || "all",
+      ...changes,
+    };
     setFilters(next);
     saveQueueFilters(props.spaceId, userId, next);
     setPage(1);
@@ -113,21 +189,54 @@ export function CompactWorkQueue(props: Props) {
     [today],
   );
   const [openedAt] = useState(() => Date.now());
-  const asOf = today?.as_of ? Date.parse(today.as_of) : openedAt;
+  const stamp = today?.as_of ? Date.parse(today.as_of) : openedAt;
+  const asOf = Number.isFinite(stamp) ? stamp : openedAt;
   const todayKey = bjDay.format(asOf),
     lastDay = bjDay.format(asOf + 6 * 86400000);
+  const source = useMemo(
+    () => (group === "all" ? ongoing : (today?.[group] ?? [])),
+    [group, ongoing, today],
+  );
+  const [expanded, setExpanded] = useReturnState("queue-more-filters", false);
+  const showLots = source.some((item) => item.queue_context?.package_number);
+  const matching = useMemo(
+    () =>
+      source.filter(
+        (item) =>
+          !search.trim() ||
+          workbenchMatch(
+            [
+              item.title,
+              item.queue_context?.account_name,
+              item.queue_context?.package_number,
+              item.next_action,
+              ownerNames.get(item.owner_id),
+              stageLabels[item.stage],
+              item.followup_priority?.qualification_gap,
+            ].join(" "),
+            search,
+          ),
+      ),
+    [search, source, ownerNames],
+  );
+  const ownerRows = owner
+    ? matching.filter((i) => i.owner_id === owner)
+    : matching;
   const rows = useMemo(() => {
-    const source = group === "all" ? ongoing : (today?.[group] ?? []);
-    const matches = source.filter((item) => {
+    const matches = matching.filter((item) => {
       if (owner && item.owner_id !== owner) return false;
       if (due === "all") return true;
       const day = knownDay(item.deadline);
       if (due === "unknown") return !day;
-      return Boolean(day && (due === "past" ? day < todayKey : day >= todayKey && day <= lastDay));
+      if (due === "today") return day === todayKey;
+      return Boolean(
+        day &&
+        (due === "past" ? day < todayKey : day >= todayKey && day <= lastDay),
+      );
     });
     // The API already orders each priority band. Date order spans both bands.
     return sort === "due" ? matches.sort(compareDue) : matches;
-  }, [group, ongoing, today, owner, due, todayKey, lastDay, sort]);
+  }, [matching, owner, due, todayKey, lastDay, sort]);
   const pages = Math.max(1, Math.ceil(rows.length / pageSize));
   const currentPage = Math.min(page, pages);
   const first = (currentPage - 1) * pageSize;
@@ -135,10 +244,54 @@ export function CompactWorkQueue(props: Props) {
   const tasks = (today?.assignments ?? []).filter(
     (t) => t.owner_id === userId && t.status === "open",
   );
-  const filtered = Boolean(owner || due !== "all" || sort !== "due");
-  const reset = () => {
-    updateFilters({...defaultQueueFilters, view: group});
-  };
+  const filtered = Boolean(
+    search.trim() || owner || due !== "all" || sort !== "due",
+  );
+  const showEmptyQueue =
+    !error && !filtered && group === "all" && isWorkQueueEmpty(today);
+  const signature = (q: string, f: QueueFilters, p: number) =>
+    JSON.stringify([q, f.view, f.due, f.sort, f.owner, p]);
+  const undo = useFilterUndo<{
+    search: string;
+    filters: QueueFilters;
+    page: number;
+  }>(
+    JSON.stringify([
+      props.spaceId,
+      userId,
+      props.canReview,
+      !!error,
+      members.map((m) => m.user_id),
+    ]),
+    signature(search, filters, currentPage),
+  );
+  function applyCriteria(q: string, next: QueueFilters, p: number) {
+    setSearch(q);
+    if (next !== filters) {
+      setFilters(next);
+      saveQueueFilters(props.spaceId, userId, next);
+    }
+    setPage(p);
+    // Restoring a view never reopens a dismissed editor or submits its data.
+    setOpened("");
+    searchBox.current?.focus();
+  }
+  function reset() {
+    if (!canLeave()) return;
+    const cleared = { ...defaultQueueFilters, view: group };
+    undo.remember("筛选", signature("", cleared, 1), {
+      search,
+      filters,
+      page: currentPage,
+    });
+    applyCriteria("", cleared, 1);
+  }
+  function restore() {
+    if (!undo.step || !canLeave()) return;
+    const previous = undo.step.previous;
+    undo.discard();
+    applyCriteria(previous.search, previous.filters, previous.page);
+  }
   return (
     <section className="cu-desk" aria-label="今日行动队列">
       <nav className="cu-desk-views cu-list-tabs" aria-label="选择工作队列">
@@ -147,20 +300,169 @@ export function CompactWorkQueue(props: Props) {
             key={k}
             aria-pressed={k === group}
             onClick={() => {
-              updateFilters({view: k});
+              updateFilters({ view: k });
             }}
           >
-            {groupLabels[k]}
+            {k === "closed" ? (
+              <>
+                <span className="af-wide-label">{groupLabels[k]}</span>
+                <span className="af-short-label">已结束</span>
+              </>
+            ) : (
+              groupLabels[k]
+            )}
             {today && (
               <span>{k === "all" ? ongoing.length : today[k].length}</span>
             )}
           </button>
         ))}
       </nav>
-      <div className="cu-desk-controls">
+      <div className="af-queue-strip">
+        <div className="af-queue-search">
+          <CommercialIcon name="search" size={19} />
+          <input
+            type="search"
+            ref={searchBox}
+            aria-label="搜索队列"
+            placeholder="搜客户、商机或事项"
+            autoComplete="off"
+            value={search}
+            onChange={(e) => find(e.target.value)}
+            onKeyDown={(e) => {
+              if (
+                e.nativeEvent.isComposing ||
+                e.altKey ||
+                e.metaKey ||
+                e.ctrlKey ||
+                e.shiftKey
+              )
+                return;
+              if (e.key === "ArrowDown" && visibleRows.length) {
+                e.preventDefault();
+                table.current
+                  ?.querySelector<HTMLButtonElement>(".cu-record-link")
+                  ?.focus();
+              }
+              if (e.key === "Escape" && search) {
+                e.preventDefault();
+                e.stopPropagation();
+                find("", true);
+              }
+              if (e.key === "Enter" && rows.length === 1) {
+                e.preventDefault();
+                onOpen(rows[0].id);
+              }
+            }}
+          />
+          {search && (
+            <button
+              type="button"
+              aria-label="清空搜索"
+              onClick={() => find("", true)}
+            >
+              <CommercialIcon name="close" size={16} />
+            </button>
+          )}
+        </div>
+        <div className="af-shortcuts" role="group" aria-label="常用筛选">
+          {userId && (
+            <button
+              aria-pressed={owner === userId}
+              onClick={() =>
+                updateFilters({ owner: owner === userId ? "all" : "mine" })
+              }
+            >
+              我负责
+              <span>
+                {matching.filter((i) => i.owner_id === userId).length}
+              </span>
+            </button>
+          )}
+          {group !== "closed" && (
+            <>
+              <button
+                aria-pressed={due === "today"}
+                onClick={() =>
+                  updateFilters({ due: due === "today" ? "all" : "today" })
+                }
+              >
+                今天跟进
+                <span>
+                  {
+                    ownerRows.filter((i) => knownDay(i.deadline) === todayKey)
+                      .length
+                  }
+                </span>
+              </button>
+              <button
+                aria-pressed={due === "past"}
+                onClick={() =>
+                  updateFilters({ due: due === "past" ? "all" : "past" })
+                }
+              >
+                已过期
+                <span>
+                  {
+                    ownerRows.filter((i) => {
+                      const d = knownDay(i.deadline);
+                      return d && d < todayKey;
+                    }).length
+                  }
+                </span>
+              </button>
+            </>
+          )}
+        </div>
+        <button
+          className="af-filter"
+          aria-controls="queue-controls"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          <CommercialIcon name="filter" size={19} />
+          筛选
+          {owner || due !== "all" || sort !== "due"
+            ? " · " +
+              [!!owner, due !== "all", sort !== "due"].filter(Boolean).length
+            : ""}
+        </button>
+        <button
+          className={"af-update " + styles.refresh}
+          aria-label="刷新今日工作"
+          title={failed ? "重试刷新今日工作" : "刷新今日工作"}
+          aria-disabled={refreshing}
+          aria-busy={refreshing}
+          data-success={refreshed || undefined}
+          onClick={refreshQueue}
+        >
+          <CommercialIcon name={refreshed ? "check" : "refresh"} size={18} />
+          <span>
+            {refreshing
+              ? "刷新中"
+              : failed
+                ? "重试"
+                : refreshed
+                  ? "已刷新"
+                  : "刷新"}
+          </span>
+        </button>
+      </div>
+      <div
+        id="queue-controls"
+        className="cu-desk-controls"
+        data-expanded={expanded}
+      >
         <label>
           商机主责
-          <select value={owner} onChange={(e) => updateFilters({owner: e.target.value === userId ? "mine" : e.target.value || "all"})}>
+          <select
+            value={owner}
+            onChange={(e) =>
+              updateFilters({
+                owner:
+                  e.target.value === userId ? "mine" : e.target.value || "all",
+              })
+            }
+          >
             <option value="">全部</option>
             {userId && <option value={userId}>本人</option>}
             {members
@@ -176,7 +478,9 @@ export function CompactWorkQueue(props: Props) {
           跟进日期
           <select
             value={due}
-            onChange={(e) => updateFilters({due: e.target.value as DateScope})}
+            onChange={(e) =>
+              updateFilters({ due: e.target.value as DateScope })
+            }
           >
             {Object.entries(dateOptions).map(([k, label]) => (
               <option key={k} value={k}>
@@ -189,7 +493,9 @@ export function CompactWorkQueue(props: Props) {
           排序
           <select
             value={sort}
-            onChange={(e) => updateFilters({sort: e.target.value as QueueFilters["sort"]})}
+            onChange={(e) =>
+              updateFilters({ sort: e.target.value as QueueFilters["sort"] })
+            }
           >
             <option value="due">跟进日期</option>
             <option value="priority">团队优先级</option>
@@ -200,20 +506,71 @@ export function CompactWorkQueue(props: Props) {
             清除筛选
           </button>
         )}
-        <small>{today ? rows.length + " 项 · " : ""}北京时间</small>
-        <button
-          className="cu-text-action"
-          disabled={busy}
-          onClick={() => void refresh()}
-        >
-          刷新今日工作
-        </button>
+        <small aria-live="polite">
+          {search.trim() && rows.length === 1 ? "回车打开 · " : ""}
+          {today ? rows.length + " 项 · " : ""}北京时间
+        </small>
       </div>
-      <Notice error={error} />
-      {!today && !error && <p role="status">正在读取当前空间的商机…</p>}
-      {today && !rows.length && (
+      {filtered && !expanded && (
+        <div className="r24-current-filters">
+          <span>
+            {[
+              owner === userId && owner ? "我负责" : ownerNames.get(owner),
+              due !== "all" && dateOptions[due],
+              sort === "priority" && "团队优先级",
+              rows.length + " 项",
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+          <button type="button" onClick={reset}>
+            重置条件
+          </button>
+        </div>
+      )}
+      {undo.step && (
+        <div className={styles.restore}>
+          <span>已清除{undo.step.label}</span>
+          <UndoFilter label={undo.step.label} restore={restore} />
+        </div>
+      )}
+      <span aria-live="polite" aria-atomic="true" className="sr-only">
+        {refreshing && today
+          ? "正在刷新工作队列"
+          : refreshed
+            ? "工作队列已刷新"
+            : undo.step
+              ? "已清除" + undo.step.label + "，可撤销。"
+              : ""}
+      </span>
+      <Notice
+        error={
+          error || (manualRefresh === "failed" ? "刷新失败，请重试。" : "")
+        }
+      />
+      {!today && !failed && (
+        <div className={styles.loading} role="status">
+          正在读取当前空间的商机…
+          <div aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+        </div>
+      )}
+      {showEmptyQueue && (
+        <WorkQueueEmpty
+          onOpenRadar={onNavigate && (() => onNavigate("intelligence"))}
+        />
+      )}
+      {today && !error && !showEmptyQueue && !rows.length && (
         <p role="status">
           {filtered ? "当前筛选没有匹配的商机。" : "当前视图没有可见商机。"}
+          {filtered && !expanded && (
+            <button type="button" className="af-clear-empty" onClick={reset}>
+              恢复全部条件
+            </button>
+          )}
           {onNavigate && !filtered && (
             <button
               className="cu-text-action"
@@ -225,11 +582,64 @@ export function CompactWorkQueue(props: Props) {
         </p>
       )}
       {rows.length > 0 && (
-        <table ref={table} className="cu-ledger" aria-label="商机工作队列">
+        <table
+          ref={table}
+          className="cu-ledger"
+          aria-busy={refreshing}
+          aria-label="商机工作队列"
+          onKeyDown={(e) => {
+            if (
+              e.altKey ||
+              e.metaKey ||
+              e.ctrlKey ||
+              e.shiftKey ||
+              e.nativeEvent.isComposing
+            )
+              return;
+            const target = e.target;
+            if (
+              !(target instanceof HTMLButtonElement) ||
+              !target.matches(".cu-record-link")
+            )
+              return;
+            if (e.key === "Escape") {
+              e.preventDefault();
+              e.stopPropagation();
+              searchBox.current?.focus();
+              return;
+            }
+            if (e.key === "PageDown" || e.key === "PageUp") {
+              const pageTarget = currentPage + (e.key === "PageDown" ? 1 : -1);
+              if (pageTarget >= 1 && pageTarget <= pages) {
+                e.preventDefault();
+                turnPage(pageTarget);
+              }
+              return;
+            }
+            const links = [
+              ...e.currentTarget.querySelectorAll<HTMLButtonElement>(
+                ".cu-record-link",
+              ),
+            ];
+            const current = links.indexOf(target);
+            const dest = (
+              {
+                ArrowUp: current - 1,
+                ArrowDown: current + 1,
+                Home: 0,
+                End: links.length - 1,
+              } as Record<string, number>
+            )[e.key];
+            if (typeof dest !== "number") return;
+            e.preventDefault();
+            if (dest < 0) searchBox.current?.focus();
+            else links[dest]?.focus();
+          }}
+        >
           <thead>
             <tr>
               <th scope="col">商机与客户</th>
-              <th scope="col">来源包号</th>
+              <th scope="col">{showLots ? "来源包号" : "阶段"}</th>
               <th scope="col">跟进事项</th>
               <th scope="col">商机主责</th>
               <th scope="col">跟进日期</th>
@@ -243,6 +653,9 @@ export function CompactWorkQueue(props: Props) {
                   <th scope="row">
                     <button
                       className="cu-record-link"
+                      aria-keyshortcuts={
+                        pages > 1 ? "PageDown PageUp" : undefined
+                      }
                       data-return-focus={"open-" + item.id}
                       onClick={() => onOpen(item.id)}
                     >
@@ -252,8 +665,14 @@ export function CompactWorkQueue(props: Props) {
                       {item.queue_context?.account_name || "客户主体待核"}
                     </small>
                   </th>
-                  <td data-label="来源包号">
-                    {item.queue_context?.package_number || "范围待核"}
+                  <td data-label={showLots ? "来源包号" : "阶段"}>
+                    {showLots ? (
+                      item.queue_context?.package_number || "范围待核"
+                    ) : (
+                      <span className="af-stage" data-stage={item.stage}>
+                        {stageLabels[item.stage]}
+                      </span>
+                    )}
                   </td>
                   <td
                     className="cu-queue-action"
@@ -266,15 +685,45 @@ export function CompactWorkQueue(props: Props) {
                     {item.followup_priority?.qualification_gap ||
                       item.next_action ||
                       "待商定"}
-                    <small>{stageLabels[item.stage]}</small>
+                    {showLots && <small>{stageLabels[item.stage]}</small>}
                   </td>
                   <td data-label="商机主责">
+                    <span
+                      className="af-owner"
+                      aria-hidden="true"
+                      data-mine={item.owner_id === userId}
+                    >
+                      {ownerNames.get(item.owner_id)?.slice(-1) ||
+                        (item.owner_id === userId ? "我" : "员")}
+                    </span>
                     {ownerNames.get(item.owner_id) ||
                       (item.owner_id === userId ? "本人" : "空间成员")}
                   </td>
                   <td data-label="跟进日期">
-                    <time dateTime={item.deadline ?? undefined}>
+                    <time
+                      dateTime={item.deadline ?? undefined}
+                      data-timing={
+                        group === "closed"
+                          ? undefined
+                          : !knownDay(item.deadline)
+                            ? "unknown"
+                            : knownDay(item.deadline) < todayKey
+                              ? "past"
+                              : knownDay(item.deadline) === todayKey
+                                ? "today"
+                                : "future"
+                      }
+                    >
                       {businessTime(item.deadline)}
+                      {group !== "closed" &&
+                        knownDay(item.deadline) &&
+                        knownDay(item.deadline) <= todayKey && (
+                          <small>
+                            {knownDay(item.deadline) === todayKey
+                              ? "今天跟进"
+                              : "已过跟进日"}
+                          </small>
+                        )}
                     </time>
                   </td>
                   <td data-label="办理">
@@ -284,9 +733,10 @@ export function CompactWorkQueue(props: Props) {
                         data-return-focus={"reason-" + item.id}
                         aria-expanded={opened === item.id}
                         aria-label={"跟进依据：" + item.title}
-                        onClick={() =>
-                          setOpened(opened === item.id ? "" : item.id)
-                        }
+                        onClick={() => {
+                          if (canLeave())
+                            setOpened(opened === item.id ? "" : item.id);
+                        }}
                       >
                         跟进依据
                       </button>
@@ -319,9 +769,26 @@ export function CompactWorkQueue(props: Props) {
       )}
       {pages > 1 && (
         <nav className="cu-queue-pages" aria-label="商机队列分页">
-          <span role="status" aria-live="polite">第 {first + 1}–{first + visibleRows.length} 项，共 {rows.length} 项 · 第 {currentPage}/{pages} 页</span>
-          <button type="button" className="cu-text-action" disabled={currentPage === 1} onClick={() => turnPage(currentPage - 1)}>上一页</button>
-          <button type="button" className="cu-text-action" disabled={currentPage === pages} onClick={() => turnPage(currentPage + 1)}>下一页</button>
+          <span role="status" aria-live="polite">
+            第 {first + 1}–{first + visibleRows.length} 项，共 {rows.length} 项
+            · 第 {currentPage}/{pages} 页
+          </span>
+          <button
+            type="button"
+            className="cu-text-action"
+            disabled={currentPage === 1}
+            onClick={() => turnPage(currentPage - 1)}
+          >
+            上一页
+          </button>
+          <button
+            type="button"
+            className="cu-text-action"
+            disabled={currentPage === pages}
+            onClick={() => turnPage(currentPage + 1)}
+          >
+            下一页
+          </button>
         </nav>
       )}
       {!!tasks.length && (

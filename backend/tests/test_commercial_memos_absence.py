@@ -108,6 +108,10 @@ def test_ack_and_old_receipts_require_independent_store_evidence(ctx, fake_http,
         install(graph_evidence_ref="graph-inspection", vector_evidence_ref="vector-inspection", inspected_remote_ids=["wrong"])
         assert api.post(mem + "/reconcile", json=proof).status_code == 403
         install(graph_evidence_ref="graph-inspection", vector_evidence_ref="vector-inspection")
+        assert api.post(mem + "/reconcile", json=proof).status_code == 403
+        install(graph_evidence_ref="graph-inspection", vector_evidence_ref="vector-inspection",
+                graph_absent=True, vector_absent=True, control_evidence_ref="control-inspection",
+                control_id="independent-object", control_intact=True)
         done = api.post(mem + "/reconcile", json=proof)
         assert done.is_success, done.text
         assert done.json()["status"] == ("cancelled" if legacy == "old_unknown_write_without_ids" else "deleted")

@@ -1,0 +1,245 @@
+{
+  "format": "synthetic",
+  "original": {
+    "package_key": "A",
+    "bid_id": "4436775e-1048-4920-9b74-1e4e66d24fc4",
+    "manual": false,
+    "terminated": false,
+    "rows": [
+      {
+        "criterion_id": "573b86c1-de84-48dd-a2f3-14e812ac5415",
+        "row_id": "70296778-ec36-4978-ad30-6604eec8d194",
+        "edition": 3,
+        "category": "hard_gate",
+        "reason": "verified",
+        "changed": false,
+        "current_quotes": [
+          "技术要求：必须提供第1项授权审计报告。"
+        ],
+        "sections": [
+          "b0171f97-c91f-4986-932f-1afcc66f6a4f"
+        ],
+        "proof_digest": "d16c3e6c4fe2ffadd50c2a5608227d45c4993762ca1d5d0ecd8fa23a817dd953",
+        "dependent_ids": [
+          "573b86c1-de84-48dd-a2f3-14e812ac5415",
+          "524f62a5-56c9-408f-afaa-a7c935b2af61"
+        ],
+        "owner_id": "94d5f1cf-f82e-47ca-aa9c-80f44a2cfa9a",
+        "reviewed_at": "2026-12-13T11:58:33.919623+00:00"
+      },
+      {
+        "criterion_id": "524f62a5-56c9-408f-afaa-a7c935b2af61",
+        "row_id": "02c20dd1-9fb8-41ca-875c-c8943deef90e",
+        "edition": 3,
+        "category": "hard_gate",
+        "reason": "verified",
+        "changed": false,
+        "current_quotes": [
+          "技术要求：必须提供第2项授权审计报告。"
+        ],
+        "sections": [
+          "fd661b68-04f5-4713-ada4-0819e21aada6"
+        ],
+        "proof_digest": "d16c3e6c4fe2ffadd50c2a5608227d45c4993762ca1d5d0ecd8fa23a817dd953",
+        "dependent_ids": [
+          "573b86c1-de84-48dd-a2f3-14e812ac5415",
+          "524f62a5-56c9-408f-afaa-a7c935b2af61"
+        ],
+        "owner_id": "94d5f1cf-f82e-47ca-aa9c-80f44a2cfa9a",
+        "reviewed_at": "2026-12-13T11:58:33.919644+00:00"
+      },
+      {
+        "criterion_id": "b3fb22a5-63d9-4c31-aa91-1a404128857a",
+        "row_id": "48f858ee-45dd-4065-aeac-8710edb70c27",
+        "edition": 3,
+        "category": "hard_gate",
+        "reason": "verified",
+        "changed": false,
+        "current_quotes": [
+          "技术要求：必须提供第3项授权审计报告。"
+        ],
+        "sections": [
+          "40c482c8-65b7-4c50-adfb-2a5ccad33beb"
+        ],
+        "proof_digest": "b387f5a9c0aa0f7c602f11ae655c5d710f93b73bbddc996246226265e5cff5b8",
+        "dependent_ids": [
+          "b3fb22a5-63d9-4c31-aa91-1a404128857a"
+        ],
+        "owner_id": "94d5f1cf-f82e-47ca-aa9c-80f44a2cfa9a",
+        "reviewed_at": "2026-12-13T11:58:33.919657+00:00"
+      }
+    ]
+  },
+  "pending": {
+    "package_key": "A",
+    "bid_id": "4436775e-1048-4920-9b74-1e4e66d24fc4",
+    "manual": false,
+    "terminated": false,
+    "rows": [
+      {
+        "criterion_id": "573b86c1-de84-48dd-a2f3-14e812ac5415",
+        "row_id": "70296778-ec36-4978-ad30-6604eec8d194",
+        "edition": 3,
+        "category": "hard_gate",
+        "reason": "proof_stale",
+        "changed": true,
+        "current_quotes": [
+          "技术要求：必须提供第1项授权审计报告。"
+        ],
+        "sections": [
+          "b0171f97-c91f-4986-932f-1afcc66f6a4f"
+        ],
+        "proof_digest": "d16c3e6c4fe2ffadd50c2a5608227d45c4993762ca1d5d0ecd8fa23a817dd953",
+        "dependent_ids": [
+          "573b86c1-de84-48dd-a2f3-14e812ac5415",
+          "524f62a5-56c9-408f-afaa-a7c935b2af61"
+        ],
+        "owner_id": "94d5f1cf-f82e-47ca-aa9c-80f44a2cfa9a",
+        "reviewed_at": "2026-12-13T11:58:33.919623+00:00"
+      },
+      {
+        "criterion_id": "524f62a5-56c9-408f-afaa-a7c935b2af61",
+        "row_id": "02c20dd1-9fb8-41ca-875c-c8943deef90e",
+        "edition": 3,
+        "category": "hard_gate",
+        "reason": "proof_stale",
+        "changed": true,
+        "current_quotes": [
+          "技术要求：必须提供第2项授权审计报告。"
+        ],
+        "sections": [
+          "fd661b68-04f5-4713-ada4-0819e21aada6"
+        ],
+        "proof_digest": "d16c3e6c4fe2ffadd50c2a5608227d45c4993762ca1d5d0ecd8fa23a817dd953",
+        "dependent_ids": [
+          "573b86c1-de84-48dd-a2f3-14e812ac5415",
+          "524f62a5-56c9-408f-afaa-a7c935b2af61"
+        ],
+        "owner_id": "94d5f1cf-f82e-47ca-aa9c-80f44a2cfa9a",
+        "reviewed_at": "2026-12-13T11:58:33.919644+00:00"
+      },
+      {
+        "criterion_id": "b3fb22a5-63d9-4c31-aa91-1a404128857a",
+        "row_id": "48f858ee-45dd-4065-aeac-8710edb70c27",
+        "edition": 3,
+        "category": "hard_gate",
+        "reason": "verified",
+        "changed": false,
+        "current_quotes": [
+          "技术要求：必须提供第3项授权审计报告。"
+        ],
+        "sections": [
+          "40c482c8-65b7-4c50-adfb-2a5ccad33beb"
+        ],
+        "proof_digest": "b387f5a9c0aa0f7c602f11ae655c5d710f93b73bbddc996246226265e5cff5b8",
+        "dependent_ids": [
+          "b3fb22a5-63d9-4c31-aa91-1a404128857a"
+        ],
+        "owner_id": "94d5f1cf-f82e-47ca-aa9c-80f44a2cfa9a",
+        "reviewed_at": "2026-12-13T11:58:33.919657+00:00"
+      }
+    ]
+  },
+  "corrected": {
+    "package_key": "A",
+    "bid_id": "4436775e-1048-4920-9b74-1e4e66d24fc4",
+    "manual": false,
+    "terminated": false,
+    "rows": [
+      {
+        "criterion_id": "573b86c1-de84-48dd-a2f3-14e812ac5415",
+        "row_id": "70296778-ec36-4978-ad30-6604eec8d194",
+        "edition": 5,
+        "category": "hard_gate",
+        "reason": "verified",
+        "changed": false,
+        "current_quotes": [
+          "技术要求：必须提供第1项授权审计报告。"
+        ],
+        "sections": [
+          "b0171f97-c91f-4986-932f-1afcc66f6a4f"
+        ],
+        "proof_digest": "c3c40effcf33beb7b4046c4dd72b3ea3b3f665b98e96f160abee652f857baa1f",
+        "dependent_ids": [
+          "573b86c1-de84-48dd-a2f3-14e812ac5415",
+          "524f62a5-56c9-408f-afaa-a7c935b2af61"
+        ],
+        "owner_id": "94d5f1cf-f82e-47ca-aa9c-80f44a2cfa9a",
+        "reviewed_at": "2026-12-13T11:58:36.260219+00:00"
+      },
+      {
+        "criterion_id": "524f62a5-56c9-408f-afaa-a7c935b2af61",
+        "row_id": "02c20dd1-9fb8-41ca-875c-c8943deef90e",
+        "edition": 5,
+        "category": "hard_gate",
+        "reason": "verified",
+        "changed": false,
+        "current_quotes": [
+          "技术要求：必须提供第2项授权审计报告。"
+        ],
+        "sections": [
+          "fd661b68-04f5-4713-ada4-0819e21aada6"
+        ],
+        "proof_digest": "c3c40effcf33beb7b4046c4dd72b3ea3b3f665b98e96f160abee652f857baa1f",
+        "dependent_ids": [
+          "573b86c1-de84-48dd-a2f3-14e812ac5415",
+          "524f62a5-56c9-408f-afaa-a7c935b2af61"
+        ],
+        "owner_id": "94d5f1cf-f82e-47ca-aa9c-80f44a2cfa9a",
+        "reviewed_at": "2026-12-13T11:58:36.260236+00:00"
+      },
+      {
+        "criterion_id": "b3fb22a5-63d9-4c31-aa91-1a404128857a",
+        "row_id": "48f858ee-45dd-4065-aeac-8710edb70c27",
+        "edition": 3,
+        "category": "hard_gate",
+        "reason": "verified",
+        "changed": false,
+        "current_quotes": [
+          "技术要求：必须提供第3项授权审计报告。"
+        ],
+        "sections": [
+          "40c482c8-65b7-4c50-adfb-2a5ccad33beb"
+        ],
+        "proof_digest": "b387f5a9c0aa0f7c602f11ae655c5d710f93b73bbddc996246226265e5cff5b8",
+        "dependent_ids": [
+          "b3fb22a5-63d9-4c31-aa91-1a404128857a"
+        ],
+        "owner_id": "94d5f1cf-f82e-47ca-aa9c-80f44a2cfa9a",
+        "reviewed_at": "2026-12-13T11:58:33.919657+00:00"
+      }
+    ]
+  },
+  "lot_b": {
+    "package_key": "B",
+    "bid_id": "74a5d4d0-80ed-4f3e-9b21-52cea839176d",
+    "manual": false,
+    "terminated": false,
+    "rows": [
+      {
+        "criterion_id": "ba5c86ec-515a-4974-9a6f-f5d1557916c9",
+        "row_id": "6121d60a-af25-4f9d-a7dc-fc3ebe06089b",
+        "edition": 3,
+        "category": "hard_gate",
+        "reason": "verified",
+        "changed": false,
+        "current_quotes": [
+          "技术要求：必须提供第1项授权审计报告。"
+        ],
+        "sections": [
+          "f68a6b76-2fad-4ef3-aef9-413eb09bfd73"
+        ],
+        "proof_digest": "a986bb3e31739d2d0598829796765b96f86733f1f378facda5ed31e46139965e",
+        "dependent_ids": [
+          "ba5c86ec-515a-4974-9a6f-f5d1557916c9"
+        ],
+        "owner_id": "94d5f1cf-f82e-47ca-aa9c-80f44a2cfa9a",
+        "reviewed_at": "2026-12-13T11:58:34.744646+00:00"
+      }
+    ]
+  },
+  "old_file": "e5d14c1d3ed7f66cbb85258149b68d6d9a5166d46d009120350a9cafbd4dfe1c",
+  "new_file": "b2fd030a708e3fb63c0faf4a68e8175317b789d320e0e5709d1f20b8e9ec635c",
+  "stale_revision": 14,
+  "new_valid_receipts": 1
+}

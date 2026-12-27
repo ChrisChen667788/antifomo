@@ -1,0 +1,55 @@
+/* One opaque paper palette for the workbench and project desk. Let the
+   preference provider resolve light, dark and system instead of re-reading the OS. */
+.commercial-shell,
+.commercial-shell[data-workbench],
+.r21-root[data-r21] {
+  color-scheme: inherit;
+  --work-page: light-dark(#fff, #1a1d23);
+  --work-surface: var(--work-page);
+  --work-inset: light-dark(#f5f7fa, #13161b);
+  --work-canvas: light-dark(#f6f8fb, #101216);
+  --rail-bg: light-dark(#f4f6fa, #14171c);
+  --work-text: light-dark(#172033, #f1f4fa);
+  --work-body: light-dark(#344159, #d6deec);
+  --work-muted: light-dark(#53627a, #acbad0);
+  --work-border: light-dark(#dfe5ee, #363f4d);
+  --work-border-strong: light-dark(#8492a8, #8090a7);
+  --control-edge: light-dark(#c4cfdf, #5c6b81);
+  --work-accent: light-dark(#1958ca, #9bbfff);
+  --work-accent-fill: light-dark(#225bd1, #99beff);
+  --work-on-accent: light-dark(#fff, #0a1b39);
+  --work-accent-hover: light-dark(#1349b2, #b2ceff);
+  --work-selected: light-dark(#e6efff, #20395c);
+  --work-hover: light-dark(#eff4fb, #293240);
+  --work-focus: light-dark(#2365dc, #a3c7ff);
+  --work-success: light-dark(#08634d, #86dec0);
+  --work-success-bg: light-dark(#e4f6ef, #15392f);
+  --work-danger: light-dark(#aa3035, #ffb0b4);
+  --work-danger-bg: light-dark(#fff0ef, #42252e);
+  --work-warning: light-dark(#884807, #ffcc86);
+  --work-warning-bg: light-dark(#fff4e2, #3a2b1a);
+  --work-teal: light-dark(#076871, #83dcd7);
+  --work-teal-bg: light-dark(#e3f5f4, #153332);
+  --work-shadow: light-dark(rgb(24 43 78 / 8%), rgb(0 0 0 / 23%));
+  --work-overlay: light-dark(rgb(22 35 59 / 28%), rgb(0 0 0 / 60%));
+  --work-shadow-dialog:
+    0 3px 9px var(--work-shadow), 0 20px 64px var(--work-shadow);
+  --work-shadow-edge: 0 1px 2px light-dark(#24345608, #0002);
+  --work-label-radius: 4px;
+  --work-control-radius: 6px;
+  --work-item-radius: 8px;
+  --work-panel-radius: 10px;
+  --work-dialog-radius: 14px;
+  --work-form-size: 14px;
+  --work-motion-response: 120ms;
+  --work-motion-enter: 165ms;
+  --work-ease: cubic-bezier(0.2, 0, 0, 1);
+  --af-edge: clamp(20px, 2.15vw, 36px);
+  --r24-corner: var(--work-item-radius);
+  --r24-hit: 36px;
+  font-variant-numeric: tabular-nums;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  accent-color: var(--work-accent);
+}

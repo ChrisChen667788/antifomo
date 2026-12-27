@@ -1,0 +1,138 @@
+{
+  "scope": "Regression only. Same 48 questions in each batch. Tier-1 plugin, not Python Product.",
+  "source_sha256": {
+    "questions.json": "d8d51df8ff7a9260cf4ba2765bd0296220743724978f44d0a2e95cb08efa4d21",
+    "plugin-1.json": "f4a70714efb34d656616cfc02c4fbf8aa736d06531fc743739ad73969c46f63e",
+    "plugin-2.json": "09430154094b779179182f4422aaa6c1b18928f3df2ec60314c5085398d83b38",
+    "plugin-3.json": "4e674a1b80e495dcb7257dd18349af944be485d81a5572f00ca17c5ce03d00ea",
+    "fallback.json": "0e9095e6b76963747f7997eaaed156ad58705ef2c12853434afcb5f07e620bce"
+  },
+  "postgresql": "postgres (PostgreSQL) 16.15",
+  "plugin": "2.0.16-beta.1",
+  "batches": 18,
+  "http_200": 864,
+  "quality": {
+    "local": {
+      "原词": {
+        "correct_mean_per_batch": 16.0,
+        "questions": 16
+      },
+      "口语": {
+        "correct_mean_per_batch": 18.0,
+        "questions": 20
+      },
+      "跨岗": {
+        "correct_mean_per_batch": 4.0,
+        "questions": 4
+      },
+      "无对应": {
+        "correct_mean_per_batch": 8.0,
+        "questions": 8
+      },
+      "first_of_40_mean": 38.0,
+      "downstream_queries": 0
+    },
+    "plugin": {
+      "原词": {
+        "correct_mean_per_batch": 16.0,
+        "questions": 16
+      },
+      "口语": {
+        "correct_mean_per_batch": 18.0,
+        "questions": 20
+      },
+      "跨岗": {
+        "correct_mean_per_batch": 4.0,
+        "questions": 4
+      },
+      "无对应": {
+        "correct_mean_per_batch": 8.0,
+        "questions": 8
+      },
+      "first_of_40_mean": 38.0,
+      "downstream_queries": 387
+    }
+  },
+  "p95_ms_median_of_three_batches": {
+    "1": {
+      "r14": {
+        "local": 327.976,
+        "plugin": 466.932
+      },
+      "r15": {
+        "local": 53.4,
+        "plugin": 71.466
+      },
+      "plugin_overhead_percent": 33.83,
+      "within_20_percent": false
+    },
+    "4": {
+      "r14": {
+        "local": 1052.557,
+        "plugin": 1461.743
+      },
+      "r15": {
+        "local": 85.648,
+        "plugin": 172.186
+      },
+      "plugin_overhead_percent": 101.04,
+      "within_20_percent": false
+    },
+    "10": {
+      "r14": {
+        "local": 2267.157,
+        "plugin": 4129.27
+      },
+      "r15": {
+        "local": 206.186,
+        "plugin": 522.862
+      },
+      "plugin_overhead_percent": 153.59,
+      "within_20_percent": false
+    }
+  },
+  "selects": {
+    "r14": {
+      "1": {
+        "local": 28,
+        "plugin": 63
+      },
+      "4": {
+        "local": 97,
+        "plugin": 204
+      },
+      "16": {
+        "local": 373,
+        "plugin": 768
+      }
+    },
+    "r15": {
+      "1": {
+        "local": 24,
+        "plugin": 54
+      },
+      "4": {
+        "local": 24,
+        "plugin": 54
+      },
+      "16": {
+        "local": 24,
+        "plugin": 54
+      }
+    }
+  },
+  "product_http_double": {
+    "checked_at": "2026-12-13T12:16:10+08:00",
+    "scope": "Isolated PostgreSQL and authenticated workbench, synthetic actors, Product HTTP double. No real MemOS engine or end-to-end business acceptance.",
+    "outage_matches": 8,
+    "feedback_outage_idempotent_pairs": 8,
+    "project_space_and_fact_denied_without_export": true,
+    "mid_search_revoke_hidden": true,
+    "mid_search_narrow_hidden": true,
+    "calls_after_narrowing": 0,
+    "double_request_counts": {
+      "/product/add": 4,
+      "/product/search": 25
+    }
+  }
+}

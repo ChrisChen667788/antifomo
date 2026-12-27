@@ -34,6 +34,43 @@ async function signIn(api: CommercialApi) {
 }
 
 describe("trusted commercial workspace", () => {
+  it("reads a role card with the reviewer's identity and refuses a mismatched digest", async () => {
+    const api = makeApi();
+    const digest = "c".repeat(64);
+    const ref = { resource_type: "evidence" as const, resource_id: "revision-1", revision: 2, content_digest: digest };
+    const manifest = { ...draft, kind: "experience", content: {
+      type: "approved_experience_manifest_v1", audience: "project", destination: "local",
+      memory_id: "memory-1", memory_revision: 1, memory_digest: digest,
+    }};
+    vi.mocked(api.drafts).mockResolvedValue([manifest]);
+    vi.mocked(api.reviews).mockResolvedValue([{ ...review, purpose: "experience_promotion" }]);
+    const card = { id: "memory-1", display_ttl_ms: 25000, content_digest: digest, space_id: draft.space_id, owner_user_id: "another",
+      revision: 1, audience: "project", destination: "local", status: "candidate", kind: "procedure",
+      content: "办理步骤：交付前核对测试报告。", source_refs: [ref], expires_at: null, review_ref: null };
+    const preview = { record: card, review_id: review.id, draft_digest: draft.content_digest,
+      sources: [{ ...ref, title: "核对原件", url: "https://docs.example/receipt" }] };
+    api.reviewExperience = vi.fn().mockResolvedValue({ ...preview, record: { ...card, content_digest: "other" } });
+    await signIn(api);
+    const details = (await screen.findByText("阅读待审内容")).closest("details")!;
+    fireEvent.change(screen.getByLabelText(`审阅理由：${draft.title}`), { target: { value: "核对项目版本" } });
+    fireEvent.click(details.querySelector("summary")!);
+    await waitFor(() => expect(api.reviewExperience).toHaveBeenCalledWith("example-token-in-memory", review.id));
+    await screen.findByText(/暂时无法核对当前版本/);
+    expect(screen.queryByText(card.content)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "接受" })).toBeDisabled();
+    fireEvent.click(details.querySelector("summary")!);
+    await waitFor(() => expect(details.open).toBe(false));
+    api.reviewExperience = vi.fn().mockResolvedValue(preview);
+    fireEvent.click(details.querySelector("summary")!);
+    await screen.findByText(card.content);
+    expect(screen.queryByText("未填写")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", {name: "核对原件"})).toHaveAttribute("href", preview.sources[0].url);
+    expect(screen.getByRole("button", { name: "接受" })).toBeEnabled();
+    fireEvent.click(details.querySelector("summary")!);
+    await waitFor(() => expect(screen.getByRole("button", {name: "接受"})).toBeDisabled());
+    expect(screen.queryByText(card.content)).not.toBeInTheDocument();
+    expect(api.decideReview).not.toHaveBeenCalled();
+  });
   it("clears the workspace on 401 and never persists bearer tokens", async () => {
     const api = makeApi();
     vi.mocked(api.drafts).mockResolvedValueOnce([draft]).mockRejectedValueOnce(new CommercialApiError(401, null));
@@ -55,7 +92,34 @@ describe("trusted commercial workspace", () => {
     fireEvent.click(screen.getByRole("button", { name: "刷新草稿与审阅" }));
     await screen.findByText(/空间内容已隐藏/);
     expect(screen.queryByText(draft.title)).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "刷新空间权限" })).toBeInTheDocument();
+    const picker = screen.getByLabelText("当前工作空间");
+    expect(picker).toBeDisabled();
+    fireEvent.change(picker, { target: { value: "space-B" } });
+    expect(picker).toHaveValue("space-A");
+    expect(screen.queryByRole("navigation", { name: "商业工作台功能" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "刷新空间权限" }));
+    await waitFor(() => expect(screen.getByLabelText("当前工作空间")).toBeEnabled());
+    expect(api.me).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps classic layout edits if a user declines to go home", async () => {
+    window.history.replaceState(null, "", "/commercial?layout=classic");
+    const api = makeApi();
+    vi.mocked(api.drafts).mockResolvedValue([draft]);
+    await signIn(api);
+    fireEvent.click(await screen.findByRole("button", { name: /客户发现草稿/ }));
+    fireEvent.change(screen.getByLabelText("事实与出处"), { target: { value: "仍在编辑" } });
+    const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+    try {
+      const home = screen.getByRole("button", { name: "Anti-FOMO 返回首页" });
+      fireEvent.click(home);
+      expect(screen.getByLabelText("事实与出处")).toHaveValue("仍在编辑");
+      fireEvent.click(home);
+      expect(screen.queryByLabelText("事实与出处")).toBeNull();
+      expect(confirm).toHaveBeenCalledTimes(2);
+    } finally {
+      confirm.mockRestore();
+    }
   });
 
   it("preserves local input after a 409 and does not silently replace the draft", async () => {
@@ -179,4 +243,21 @@ describe("trusted commercial workspace", () => {
     await screen.findByText("已取消");
     expect(api.cancelRun).toHaveBeenCalledWith("example-token-in-memory", "run-1", "本次资料需重新核对");
   });
+});
+
+it("keeps the open draft and review visible when filtering draft titles", async () => {
+  const api = makeApi();
+  const second = {...draft, id:"second", title:"试点建议", kind:"strategy"};
+  vi.mocked(api.drafts).mockResolvedValue([draft, second]);
+  vi.mocked(api.reviews).mockResolvedValue([review]);
+  await signIn(api);
+  fireEvent.click(await screen.findByRole("button", {name:/客户发现草稿/}));
+  const facts = screen.getByLabelText("事实与出处");
+  fireEvent.change(facts, {target: {value: "工作中，不可重置"}});
+  fireEvent.change(screen.getByRole("searchbox", {name:"筛选已载入的草稿"}), {target: {value: "策略草稿"}});
+  expect(screen.queryByRole("button", {name:/客户发现草稿/})).toBeNull();
+  expect(screen.getByRole("button", {name:/试点建议/})).toBeVisible();
+  expect(facts).toHaveValue("工作中，不可重置");
+  expect(screen.getByText("待审阅")).toBeVisible();
+  expect(api.updateDraft).not.toHaveBeenCalled();
 });

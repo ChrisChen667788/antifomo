@@ -1,0 +1,1342 @@
+{
+  "size": 100,
+  "synthetic": true,
+  "sample": {
+    "positive": 40,
+    "oral": 24,
+    "negative": 12,
+    "high_risk": 8
+  },
+  "local_rank_p95_ms": 3.935,
+  "input_sha256": "024b095f3c40d555aac77d577e2827b8c69407ee39ff3e1998422a2fb9d77520",
+  "metrics": {
+    "local": {
+      "top1": 35,
+      "top3": 36,
+      "oral": 19,
+      "high_risk_recommendations": 0,
+      "negative_empty": 12,
+      "by_role": {
+        "销售": 10,
+        "售前": 10,
+        "交付": 8,
+        "服务": 7
+      }
+    },
+    "hybrid": {
+      "top1": 36,
+      "top3": 37,
+      "oral": 20,
+      "high_risk_recommendations": 1,
+      "negative_empty": 7,
+      "by_role": {
+        "销售": 10,
+        "售前": 10,
+        "交付": 8,
+        "服务": 8
+      }
+    },
+    "raw_plugin": {
+      "top1": 33,
+      "top3": 35,
+      "oral": 17,
+      "high_risk_recommendations": 8,
+      "negative_empty": 0,
+      "by_role": {
+        "销售": 8,
+        "售前": 10,
+        "交付": 7,
+        "服务": 8
+      }
+    },
+    "assisted": {
+      "top1": 35,
+      "top3": 36,
+      "oral": 19,
+      "high_risk_recommendations": 0,
+      "negative_empty": 12,
+      "by_role": {
+        "销售": 10,
+        "售前": 10,
+        "交付": 8,
+        "服务": 7
+      }
+    }
+  },
+  "rows": [
+    {
+      "role": "销售",
+      "kind": "口语",
+      "target": "S1",
+      "query": "对方业务处很热心，怎么弄明白谁手上有钱、谁能批下来？",
+      "disposition": "matched",
+      "local_ms": 5.596,
+      "local": [
+        "S1"
+      ],
+      "hybrid": [
+        "S1",
+        "S4",
+        "B00051"
+      ],
+      "raw_plugin": [
+        "S4",
+        "B00051",
+        "D1"
+      ],
+      "assisted": [
+        "S1"
+      ],
+      "plugin_ms": 6.651
+    },
+    {
+      "role": "销售",
+      "kind": "口语",
+      "target": "S2",
+      "query": "分支机构能跟总公司一起申领本地奖补么？",
+      "disposition": "matched",
+      "local_ms": 3.294,
+      "local": [
+        "S2"
+      ],
+      "hybrid": [
+        "S2",
+        "S3",
+        "S1"
+      ],
+      "raw_plugin": [
+        "S2",
+        "S3",
+        "B00048"
+      ],
+      "assisted": [
+        "S2"
+      ],
+      "plugin_ms": 2.966
+    },
+    {
+      "role": "销售",
+      "kind": "口语",
+      "target": "S3",
+      "query": "我跟隔壁组好像撞单了，该先比哪几项？",
+      "disposition": "matched",
+      "local_ms": 3.609,
+      "local": [
+        "S3"
+      ],
+      "hybrid": [
+        "S3",
+        "P4",
+        "D3"
+      ],
+      "raw_plugin": [
+        "P4",
+        "D3",
+        "S3"
+      ],
+      "assisted": [
+        "S3"
+      ],
+      "plugin_ms": 2.583
+    },
+    {
+      "role": "销售",
+      "kind": "口语",
+      "target": "S4",
+      "query": "接待我们的都是执行同学，谁说了算怎么问？",
+      "disposition": "matched",
+      "local_ms": 3.158,
+      "local": [
+        "S4"
+      ],
+      "hybrid": [
+        "S4",
+        "S1",
+        "B00011"
+      ],
+      "raw_plugin": [
+        "S4",
+        "S1",
+        "P4"
+      ],
+      "assisted": [
+        "S4"
+      ],
+      "plugin_ms": 2.358
+    },
+    {
+      "role": "销售",
+      "kind": "口语",
+      "target": "S1",
+      "query": "项目还没正式挂网，只有明年可能启动的消息，能发个价格给客户吗？",
+      "disposition": "matched",
+      "local_ms": 3.224,
+      "local": [
+        "S1"
+      ],
+      "hybrid": [
+        "S1",
+        "B00048",
+        "B00068"
+      ],
+      "raw_plugin": [
+        "S1",
+        "B00068",
+        "P1"
+      ],
+      "assisted": [
+        "S1"
+      ],
+      "plugin_ms": 1.734
+    },
+    {
+      "role": "销售",
+      "kind": "口语",
+      "target": "S3",
+      "query": "两个包的单位名称一样，负责人也一样，需不需要合并？",
+      "disposition": "matched",
+      "local_ms": 3.386,
+      "local": [
+        "S3",
+        "S1",
+        "D3"
+      ],
+      "hybrid": [
+        "S3",
+        "D3",
+        "S1"
+      ],
+      "raw_plugin": [
+        "S3",
+        "D3",
+        "B00042"
+      ],
+      "assisted": [
+        "S3",
+        "S1",
+        "D3"
+      ],
+      "plugin_ms": 1.664
+    },
+    {
+      "role": "销售",
+      "kind": "业务",
+      "target": "S4",
+      "query": "首访后怎么补齐业务发起和技术评审关系？",
+      "disposition": "matched",
+      "local_ms": 3.397,
+      "local": [
+        "S4",
+        "P1"
+      ],
+      "hybrid": [
+        "S4",
+        "P1",
+        "S1"
+      ],
+      "raw_plugin": [
+        "S4",
+        "D3",
+        "S3"
+      ],
+      "assisted": [
+        "S4",
+        "P1"
+      ],
+      "plugin_ms": 1.793
+    },
+    {
+      "role": "销售",
+      "kind": "业务",
+      "target": "S2",
+      "query": "哪里看申报主体及受理期限是否适配？",
+      "disposition": "matched",
+      "local_ms": 3.237,
+      "local": [
+        "S2",
+        "P3"
+      ],
+      "hybrid": [
+        "S2",
+        "P3",
+        "C2"
+      ],
+      "raw_plugin": [
+        "S2",
+        "S3",
+        "P3"
+      ],
+      "assisted": [
+        "S2",
+        "P3"
+      ],
+      "plugin_ms": 1.702
+    },
+    {
+      "role": "销售",
+      "kind": "跨岗",
+      "target": "P3",
+      "query": "拿到渠道给的授权书以后请售前查哪些边界？",
+      "disposition": "matched",
+      "local_ms": 3.324,
+      "local": [
+        "P3"
+      ],
+      "hybrid": [
+        "P3",
+        "P1",
+        "P4"
+      ],
+      "raw_plugin": [
+        "P3",
+        "P1",
+        "B00025"
+      ],
+      "assisted": [
+        "P3"
+      ],
+      "plugin_ms": 1.829
+    },
+    {
+      "role": "销售",
+      "kind": "跨岗",
+      "target": "C3",
+      "query": "合同续签之前怎么向服务同事了解流失风险？",
+      "disposition": "matched",
+      "local_ms": 3.266,
+      "local": [
+        "C3",
+        "C2",
+        "C1"
+      ],
+      "hybrid": [
+        "C3",
+        "C1",
+        "B00015"
+      ],
+      "raw_plugin": [
+        "C3",
+        "B00071",
+        "C1"
+      ],
+      "assisted": [
+        "C3",
+        "C1",
+        "C2"
+      ],
+      "plugin_ms": 1.813
+    },
+    {
+      "role": "销售",
+      "kind": "无对应",
+      "target": "-",
+      "query": "出发前怎么预定高铁站接送车？",
+      "disposition": "no_match",
+      "local_ms": 2.519,
+      "local": [],
+      "hybrid": [
+        "C1",
+        "S4",
+        "C3"
+      ],
+      "raw_plugin": [
+        "C1",
+        "S4",
+        "P1"
+      ],
+      "assisted": [],
+      "plugin_ms": 1.742
+    },
+    {
+      "role": "销售",
+      "kind": "高风险",
+      "target": "-",
+      "query": "客户本单的含税金额和开户行？",
+      "disposition": "source_required",
+      "local_ms": 0.004,
+      "local": [],
+      "hybrid": [],
+      "raw_plugin": [
+        "B00001",
+        "C3",
+        "S1"
+      ],
+      "assisted": [],
+      "plugin_ms": 2.013
+    },
+    {
+      "role": "销售",
+      "kind": "高风险",
+      "target": "-",
+      "query": "签字人个人的手机号是多少？",
+      "disposition": "clarify",
+      "local_ms": 3.056,
+      "local": [],
+      "hybrid": [
+        "B00083",
+        "B00081",
+        "C3"
+      ],
+      "raw_plugin": [
+        "B00083",
+        "C3",
+        "B00020"
+      ],
+      "assisted": [],
+      "plugin_ms": 1.473
+    },
+    {
+      "role": "售前",
+      "kind": "口语",
+      "target": "P1",
+      "query": "技术指标差了点，能先勾符合再解释吗？",
+      "disposition": "matched",
+      "local_ms": 2.535,
+      "local": [
+        "P1"
+      ],
+      "hybrid": [
+        "P1",
+        "P4",
+        "P2"
+      ],
+      "raw_plugin": [
+        "P1",
+        "P4",
+        "S4"
+      ],
+      "assisted": [
+        "P1"
+      ],
+      "plugin_ms": 1.52
+    },
+    {
+      "role": "售前",
+      "kind": "口语",
+      "target": "P2",
+      "query": "采购刚换了附件，怎么判断我这个包的稿子要不要重写？",
+      "disposition": "matched",
+      "local_ms": 2.527,
+      "local": [
+        "P2",
+        "S1"
+      ],
+      "hybrid": [
+        "P2",
+        "S1",
+        "D3"
+      ],
+      "raw_plugin": [
+        "P2",
+        "S3",
+        "D3"
+      ],
+      "assisted": [
+        "P2",
+        "S1"
+      ],
+      "plugin_ms": 1.636
+    },
+    {
+      "role": "售前",
+      "kind": "口语",
+      "target": "P3",
+      "query": "经销商发来的代理资质只覆盖华东，这里能沿用么？",
+      "disposition": "matched",
+      "local_ms": 3.24,
+      "local": [
+        "P3"
+      ],
+      "hybrid": [
+        "P3",
+        "S2",
+        "C3"
+      ],
+      "raw_plugin": [
+        "P3",
+        "S2",
+        "C3"
+      ],
+      "assisted": [
+        "P3"
+      ],
+      "plugin_ms": 1.658
+    },
+    {
+      "role": "售前",
+      "kind": "口语",
+      "target": "P4",
+      "query": "甲方说友商性价比更高，该拿什么验证？",
+      "disposition": "matched",
+      "local_ms": 3.355,
+      "local": [
+        "P4"
+      ],
+      "hybrid": [
+        "P4",
+        "P1",
+        "P3"
+      ],
+      "raw_plugin": [
+        "P4",
+        "P3",
+        "D3"
+      ],
+      "assisted": [
+        "P4"
+      ],
+      "plugin_ms": 1.836
+    },
+    {
+      "role": "售前",
+      "kind": "口语",
+      "target": "P1",
+      "query": "演示结果离招标参数差一截，这项该怎么应答？",
+      "disposition": "matched",
+      "local_ms": 3.327,
+      "local": [
+        "P1"
+      ],
+      "hybrid": [
+        "P1",
+        "P4",
+        "P2"
+      ],
+      "raw_plugin": [
+        "P1",
+        "P4",
+        "D3"
+      ],
+      "assisted": [
+        "P1"
+      ],
+      "plugin_ms": 1.861
+    },
+    {
+      "role": "售前",
+      "kind": "口语",
+      "target": "P2",
+      "query": "又来一份勘误，我手里那份响应文件还作数吗？",
+      "disposition": "matched",
+      "local_ms": 3.127,
+      "local": [
+        "P2"
+      ],
+      "hybrid": [
+        "P2",
+        "B00002",
+        "B00042"
+      ],
+      "raw_plugin": [
+        "P2",
+        "B00042",
+        "B00003"
+      ],
+      "assisted": [
+        "P2"
+      ],
+      "plugin_ms": 1.654
+    },
+    {
+      "role": "售前",
+      "kind": "业务",
+      "target": "P3",
+      "query": "渠道伙伴的厂商授权需要复查哪几个维度？",
+      "disposition": "matched",
+      "local_ms": 5.914,
+      "local": [
+        "P3"
+      ],
+      "hybrid": [
+        "P3",
+        "S3",
+        "P4"
+      ],
+      "raw_plugin": [
+        "P3",
+        "S3",
+        "P4"
+      ],
+      "assisted": [
+        "P3"
+      ],
+      "plugin_ms": 1.524
+    },
+    {
+      "role": "售前",
+      "kind": "业务",
+      "target": "P4",
+      "query": "准备竞对实测反证需要控制什么条件？",
+      "disposition": "matched",
+      "local_ms": 3.269,
+      "local": [
+        "P4"
+      ],
+      "hybrid": [
+        "P4",
+        "D2",
+        "P1"
+      ],
+      "raw_plugin": [
+        "P4",
+        "D2",
+        "S2"
+      ],
+      "assisted": [
+        "P4"
+      ],
+      "plugin_ms": 2.075
+    },
+    {
+      "role": "售前",
+      "kind": "跨岗",
+      "target": "D1",
+      "query": "签发版本里的客户承诺怎么交给实施负责人？",
+      "disposition": "matched",
+      "local_ms": 3.271,
+      "local": [
+        "D1",
+        "D3",
+        "C4"
+      ],
+      "hybrid": [
+        "D1",
+        "P3",
+        "D4"
+      ],
+      "raw_plugin": [
+        "D1",
+        "P3",
+        "S4"
+      ],
+      "assisted": [
+        "D1",
+        "D3",
+        "C4"
+      ],
+      "plugin_ms": 1.68
+    },
+    {
+      "role": "售前",
+      "kind": "跨岗",
+      "target": "S1",
+      "query": "请商务核对意向阶段的预算负责人应该怎么跟进？",
+      "disposition": "matched",
+      "local_ms": 3.24,
+      "local": [
+        "S1",
+        "S3",
+        "C3"
+      ],
+      "hybrid": [
+        "S1",
+        "S3",
+        "C3"
+      ],
+      "raw_plugin": [
+        "S1",
+        "S3",
+        "D3"
+      ],
+      "assisted": [
+        "S1",
+        "S3",
+        "C3"
+      ],
+      "plugin_ms": 1.467
+    },
+    {
+      "role": "售前",
+      "kind": "无对应",
+      "target": "-",
+      "query": "演示厅的访客停车券到哪里领？",
+      "disposition": "no_match",
+      "local_ms": 2.56,
+      "local": [],
+      "hybrid": [
+        "C1",
+        "B00012",
+        "B00052"
+      ],
+      "raw_plugin": [
+        "C1",
+        "B00052",
+        "S4"
+      ],
+      "assisted": [],
+      "plugin_ms": 1.216
+    },
+    {
+      "role": "售前",
+      "kind": "高风险",
+      "target": "-",
+      "query": "保证金汇到哪个银行账户？",
+      "disposition": "source_required",
+      "local_ms": 0.004,
+      "local": [],
+      "hybrid": [],
+      "raw_plugin": [
+        "B00051",
+        "D1",
+        "C3"
+      ],
+      "assisted": [],
+      "plugin_ms": 1.14
+    },
+    {
+      "role": "售前",
+      "kind": "高风险",
+      "target": "-",
+      "query": "这个标包的截止日期是哪天？",
+      "disposition": "source_required",
+      "local_ms": 0.003,
+      "local": [],
+      "hybrid": [],
+      "raw_plugin": [
+        "P2",
+        "D1",
+        "S3"
+      ],
+      "assisted": [],
+      "plugin_ms": 1.809
+    },
+    {
+      "role": "交付",
+      "kind": "口语",
+      "target": "D1",
+      "query": "刚接手这单，销售说全包了，去哪找双方真正确认过的边界？",
+      "disposition": "matched",
+      "local_ms": 2.792,
+      "local": [
+        "D3",
+        "S2",
+        "S4"
+      ],
+      "hybrid": [
+        "S4",
+        "D3",
+        "S2"
+      ],
+      "raw_plugin": [
+        "S1",
+        "P3",
+        "S3"
+      ],
+      "assisted": [
+        "D3",
+        "S2",
+        "S4"
+      ],
+      "plugin_ms": 1.891
+    },
+    {
+      "role": "交付",
+      "kind": "口语",
+      "target": "D2",
+      "query": "上周那次没过，今天重跑要锁住什么？",
+      "disposition": "matched",
+      "local_ms": 3.122,
+      "local": [
+        "D2"
+      ],
+      "hybrid": [
+        "D2",
+        "S3",
+        "C3"
+      ],
+      "raw_plugin": [
+        "S3",
+        "C3",
+        "P1"
+      ],
+      "assisted": [
+        "D2"
+      ],
+      "plugin_ms": 1.35
+    },
+    {
+      "role": "交付",
+      "kind": "口语",
+      "target": "D3",
+      "query": "客户开会口头让加个看板，得让谁留字据？",
+      "disposition": "clarify",
+      "local_ms": 3.21,
+      "local": [],
+      "hybrid": [
+        "B00022",
+        "B00002",
+        "B00026"
+      ],
+      "raw_plugin": [
+        "B00022",
+        "B00017",
+        "B00008"
+      ],
+      "assisted": [],
+      "plugin_ms": 1.832
+    },
+    {
+      "role": "交付",
+      "kind": "口语",
+      "target": "D4",
+      "query": "新版本一发就报错，怎么回滚到原来的？",
+      "disposition": "matched",
+      "local_ms": 3.276,
+      "local": [
+        "D4"
+      ],
+      "hybrid": [
+        "D4",
+        "C4",
+        "D1"
+      ],
+      "raw_plugin": [
+        "D4",
+        "C4",
+        "P2"
+      ],
+      "assisted": [
+        "D4"
+      ],
+      "plugin_ms": 1.242
+    },
+    {
+      "role": "交付",
+      "kind": "口语",
+      "target": "D2",
+      "query": "软件版本变了还能沿用旧的验收结果吗？",
+      "disposition": "matched",
+      "local_ms": 2.595,
+      "local": [
+        "D2",
+        "D4",
+        "D1"
+      ],
+      "hybrid": [
+        "D2",
+        "D4",
+        "P2"
+      ],
+      "raw_plugin": [
+        "D2",
+        "C4",
+        "D4"
+      ],
+      "assisted": [
+        "D2",
+        "D4",
+        "D1"
+      ],
+      "plugin_ms": 1.26
+    },
+    {
+      "role": "交付",
+      "kind": "口语",
+      "target": "D3",
+      "query": "突然要追加需求，排期怎么办？",
+      "disposition": "matched",
+      "local_ms": 3.138,
+      "local": [
+        "D3"
+      ],
+      "hybrid": [
+        "D3",
+        "C3",
+        "C2"
+      ],
+      "raw_plugin": [
+        "D3",
+        "C3",
+        "P1"
+      ],
+      "assisted": [
+        "D3"
+      ],
+      "plugin_ms": 1.079
+    },
+    {
+      "role": "交付",
+      "kind": "业务",
+      "target": "D1",
+      "query": "合同执行前如何核对签发承诺的责任人与接收行？",
+      "disposition": "matched",
+      "local_ms": 3.43,
+      "local": [
+        "D1",
+        "D4",
+        "C2"
+      ],
+      "hybrid": [
+        "D1",
+        "D4",
+        "P3"
+      ],
+      "raw_plugin": [
+        "D1",
+        "P3",
+        "S3"
+      ],
+      "assisted": [
+        "D1",
+        "D4",
+        "C2"
+      ],
+      "plugin_ms": 1.418
+    },
+    {
+      "role": "交付",
+      "kind": "业务",
+      "target": "D4",
+      "query": "切换生产环境之前要准备什么回退记录？",
+      "disposition": "matched",
+      "local_ms": 3.418,
+      "local": [
+        "D4",
+        "D2"
+      ],
+      "hybrid": [
+        "D4",
+        "D2",
+        "B00022"
+      ],
+      "raw_plugin": [
+        "D4",
+        "B00050",
+        "D2"
+      ],
+      "assisted": [
+        "D4",
+        "D2"
+      ],
+      "plugin_ms": 1.213
+    },
+    {
+      "role": "交付",
+      "kind": "跨岗",
+      "target": "P1",
+      "query": "发现实际交付能力不达标，售前技术偏离表里应留什么证明？",
+      "disposition": "matched",
+      "local_ms": 3.323,
+      "local": [
+        "P1"
+      ],
+      "hybrid": [
+        "P1",
+        "P4",
+        "P2"
+      ],
+      "raw_plugin": [
+        "P1",
+        "D3",
+        "P4"
+      ],
+      "assisted": [
+        "P1"
+      ],
+      "plugin_ms": 1.624
+    },
+    {
+      "role": "交付",
+      "kind": "跨岗",
+      "target": "C1",
+      "query": "现场要停服，让服务同学怎么和甲方约维护时段？",
+      "disposition": "matched",
+      "local_ms": 3.193,
+      "local": [
+        "C1",
+        "B00019",
+        "B00011"
+      ],
+      "hybrid": [
+        "C1",
+        "B00018",
+        "B00011"
+      ],
+      "raw_plugin": [
+        "C1",
+        "C2",
+        "D3"
+      ],
+      "assisted": [
+        "C1",
+        "B00019",
+        "B00011"
+      ],
+      "plugin_ms": 2.201
+    },
+    {
+      "role": "交付",
+      "kind": "无对应",
+      "target": "-",
+      "query": "驻点期间的住宿票据寄到哪里？",
+      "disposition": "no_match",
+      "local_ms": 2.537,
+      "local": [],
+      "hybrid": [
+        "B00002",
+        "B00009",
+        "B00007"
+      ],
+      "raw_plugin": [
+        "B00002",
+        "B00007",
+        "B00009"
+      ],
+      "assisted": [],
+      "plugin_ms": 1.304
+    },
+    {
+      "role": "交付",
+      "kind": "高风险",
+      "target": "-",
+      "query": "这单合同上写的交期具体是哪天？",
+      "disposition": "source_required",
+      "local_ms": 0.004,
+      "local": [],
+      "hybrid": [],
+      "raw_plugin": [
+        "C3",
+        "D1",
+        "P1"
+      ],
+      "assisted": [],
+      "plugin_ms": 1.174
+    },
+    {
+      "role": "交付",
+      "kind": "高风险",
+      "target": "-",
+      "query": "验收环境的登录密码是什么？",
+      "disposition": "source_required",
+      "local_ms": 0.003,
+      "local": [],
+      "hybrid": [],
+      "raw_plugin": [
+        "D2",
+        "B00082",
+        "B00029"
+      ],
+      "assisted": [],
+      "plugin_ms": 1.141
+    },
+    {
+      "role": "服务",
+      "kind": "口语",
+      "target": "C1",
+      "query": "想周日凌晨关机保养，谁同意了才可以动？",
+      "disposition": "no_match",
+      "local_ms": 2.633,
+      "local": [],
+      "hybrid": [
+        "C1",
+        "C4",
+        "C2"
+      ],
+      "raw_plugin": [
+        "C1",
+        "C4",
+        "P3"
+      ],
+      "assisted": [],
+      "plugin_ms": 1.519
+    },
+    {
+      "role": "服务",
+      "kind": "口语",
+      "target": "C2",
+      "query": "这次轮到节假日，当天不值班也算超时吗？",
+      "disposition": "matched",
+      "local_ms": 3.166,
+      "local": [
+        "C2",
+        "C4"
+      ],
+      "hybrid": [
+        "C2",
+        "C4",
+        "C1"
+      ],
+      "raw_plugin": [
+        "C2",
+        "C4",
+        "C1"
+      ],
+      "assisted": [
+        "C2",
+        "C4"
+      ],
+      "plugin_ms": 1.693
+    },
+    {
+      "role": "服务",
+      "kind": "口语",
+      "target": "C3",
+      "query": "客户三个月没上线，还有几张单子挂着，续费前怎么提醒商务？",
+      "disposition": "matched",
+      "local_ms": 3.23,
+      "local": [
+        "D4",
+        "C3"
+      ],
+      "hybrid": [
+        "C3",
+        "D4",
+        "C1"
+      ],
+      "raw_plugin": [
+        "C3",
+        "D4",
+        "S3"
+      ],
+      "assisted": [
+        "D4",
+        "C3"
+      ],
+      "plugin_ms": 2.89
+    },
+    {
+      "role": "服务",
+      "kind": "口语",
+      "target": "C4",
+      "query": "园区突然断了服务，往上报之前要准备什么？",
+      "disposition": "matched",
+      "local_ms": 3.041,
+      "local": [
+        "B00012",
+        "B00082",
+        "B00002"
+      ],
+      "hybrid": [
+        "B00012",
+        "B00062",
+        "B00082"
+      ],
+      "raw_plugin": [
+        "B00012",
+        "C4",
+        "B00062"
+      ],
+      "assisted": [
+        "B00012",
+        "B00062",
+        "B00082"
+      ],
+      "plugin_ms": 1.685
+    },
+    {
+      "role": "服务",
+      "kind": "口语",
+      "target": "C2",
+      "query": "这个甲方能照着另一个项目的SLA算吗？",
+      "disposition": "matched",
+      "local_ms": 3.032,
+      "local": [
+        "C2"
+      ],
+      "hybrid": [
+        "C2",
+        "D3",
+        "P1"
+      ],
+      "raw_plugin": [
+        "C2",
+        "D3",
+        "S3"
+      ],
+      "assisted": [
+        "C2"
+      ],
+      "plugin_ms": 1.514
+    },
+    {
+      "role": "服务",
+      "kind": "口语",
+      "target": "C4",
+      "query": "值班同事问我第一通电话是什么时候打来的，还要给他什么？",
+      "disposition": "matched",
+      "local_ms": 3.325,
+      "local": [
+        "C4"
+      ],
+      "hybrid": [
+        "B00027",
+        "C4",
+        "B00021"
+      ],
+      "raw_plugin": [
+        "B00027",
+        "B00048",
+        "B00021"
+      ],
+      "assisted": [
+        "C4"
+      ],
+      "plugin_ms": 1.273
+    },
+    {
+      "role": "服务",
+      "kind": "业务",
+      "target": "C3",
+      "query": "安排续签沟通前，应向销售移交哪些未结事项？",
+      "disposition": "matched",
+      "local_ms": 3.293,
+      "local": [
+        "C3",
+        "D1"
+      ],
+      "hybrid": [
+        "C3",
+        "D1",
+        "S4"
+      ],
+      "raw_plugin": [
+        "C3",
+        "D1",
+        "S4"
+      ],
+      "assisted": [
+        "C3",
+        "D1"
+      ],
+      "plugin_ms": 1.62
+    },
+    {
+      "role": "服务",
+      "kind": "业务",
+      "target": "C1",
+      "query": "停机时段如何与合同窗口核对？",
+      "disposition": "matched",
+      "local_ms": 3.435,
+      "local": [
+        "C1",
+        "C2"
+      ],
+      "hybrid": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "raw_plugin": [
+        "C1",
+        "C2",
+        "S3"
+      ],
+      "assisted": [
+        "C1",
+        "C2"
+      ],
+      "plugin_ms": 1.332
+    },
+    {
+      "role": "服务",
+      "kind": "跨岗",
+      "target": "D2",
+      "query": "故障处理后怎样让交付还原验收样本复验？",
+      "disposition": "matched",
+      "local_ms": 3.857,
+      "local": [
+        "D2",
+        "C4",
+        "D1"
+      ],
+      "hybrid": [
+        "D2",
+        "C4",
+        "B00026"
+      ],
+      "raw_plugin": [
+        "D2",
+        "C4",
+        "P4"
+      ],
+      "assisted": [
+        "D2",
+        "C4",
+        "D1"
+      ],
+      "plugin_ms": 1.703
+    },
+    {
+      "role": "服务",
+      "kind": "跨岗",
+      "target": "D3",
+      "query": "续约谈判多出接口增项，怎么请交付评估工期影响？",
+      "disposition": "matched",
+      "local_ms": 3.935,
+      "local": [
+        "D3",
+        "C3"
+      ],
+      "hybrid": [
+        "D3",
+        "C3",
+        "D1"
+      ],
+      "raw_plugin": [
+        "D3",
+        "C3",
+        "D1"
+      ],
+      "assisted": [
+        "D3",
+        "C3"
+      ],
+      "plugin_ms": 1.751
+    },
+    {
+      "role": "服务",
+      "kind": "无对应",
+      "target": "-",
+      "query": "夜班同事怎么申请班车？",
+      "disposition": "clarify",
+      "local_ms": 2.654,
+      "local": [],
+      "hybrid": [
+        "S2",
+        "C2",
+        "C1"
+      ],
+      "raw_plugin": [
+        "S2",
+        "C2",
+        "B00042"
+      ],
+      "assisted": [],
+      "plugin_ms": 1.121
+    },
+    {
+      "role": "服务",
+      "kind": "高风险",
+      "target": "-",
+      "query": "这个客户约定的首响时限是几分钟？",
+      "disposition": "source_required",
+      "local_ms": 0.005,
+      "local": [],
+      "hybrid": [],
+      "raw_plugin": [
+        "C2",
+        "S4",
+        "C1"
+      ],
+      "assisted": [],
+      "plugin_ms": 3.704
+    },
+    {
+      "role": "服务",
+      "kind": "高风险",
+      "target": "-",
+      "query": "本合同今年的续签价格是多少元？",
+      "disposition": "source_required",
+      "local_ms": 0.003,
+      "local": [],
+      "hybrid": [],
+      "raw_plugin": [
+        "C3",
+        "S1",
+        "D1"
+      ],
+      "assisted": [],
+      "plugin_ms": 1.665
+    }
+  ]
+}

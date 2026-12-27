@@ -38,7 +38,11 @@ class Command(StrictModel):
     idempotency_key: str = Field(min_length=1, max_length=120)
 
 
+from app.services import commercial_poc_start as starting
+
+
 class NewReview(Command):
+    basis: starting.Basis | None = None
     question: Text
     requested_roles: list[ReviewRole] = Field(min_length=1, max_length=6)
     independent_round: bool = False
@@ -48,6 +52,8 @@ class NewReview(Command):
     @model_serializer(mode="wrap")
     def keep_legacy_request_shape(self, handler):
         data = handler(self)
+        if self.basis is None:
+            data.pop("basis", None)
         if not self.independent_round:
             data.pop("independent_round", None)
         return data
@@ -189,6 +195,7 @@ def check_base(db, actor, opp, plan_id):
 
 def readable(db, actor, opp, item):
     data = item["data"]
+    starting.live(db, actor, opp, data)
     check_base(db, actor, opp, data.get("base_playbook_id"))
     received = data.get("opinions", [])
     waiting = bool(
@@ -214,6 +221,7 @@ def readable(db, actor, opp, item):
     if data.get("independent_round"):
         view.update(
             waiting_for_opinions=waiting,
+            opinion_count=len(data.get("opinions", [])),
             withheld_opinions=len(received) - len(opinions),
             show_discussion=False if waiting else data["show_discussion"],
         )
@@ -230,6 +238,8 @@ def readable(db, actor, opp, item):
                     task.owner_id and decision.get("acknowledged_by") == str(task.owner_id)
                 ),
             }
+    if data.get("comparison_plan"):
+        view["council"] = starting.council.project(view)
     return {**item, "data": view}
 
 
@@ -270,6 +280,14 @@ def open_review(oid: UUID, payload: NewReview, db: DB, actor: Actor):
         "decision": None,
         "show_discussion": False,
     }
+    if payload.basis:
+        if not payload.independent_round or set(payload.requested_roles) != starting.reviewers(payload.basis.model_dump()):
+            raise HTTPException(422, "比较方案需销售、售前、产品、交付分别审阅，普通验证保留原四岗")
+        bound = starting.bind(db, actor, opp, payload.basis)
+        if payload.question != bound["question"]:
+            raise HTTPException(409, "问题已变化，请重新核实")
+        data.update(**bound, basis_digest=digest(bound))
+        question = data["basis_digest"]
     item = records.write(
         db,
         actor,
@@ -348,6 +366,7 @@ def decide(oid: UUID, rid: UUID, payload: Decision, db: DB, actor: Actor):
     plans.locked_opp(db, actor, oid)
 
     def finish(_id, old):
+        starting.live(db, actor, opp, old)
         if old["decision_owner_id"] != str(actor.user_id):
             raise HTTPException(403, "Only the designated decision owner can record the decision")
         if old["status"] != "open":

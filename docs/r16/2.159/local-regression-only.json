@@ -1,0 +1,1630 @@
+{
+  "protocol": {
+    "bank_sha256": "6e7a9e45f3dea03409f07e8350fbaa6db9087005b1339f462281273f6a518888",
+    "first_turn_only": true,
+    "synthetic": true,
+    "auto_enable": false,
+    "memos": false,
+    "sizes": [
+      100,
+      1000,
+      10000
+    ],
+    "slots": [
+      "without",
+      "local",
+      "supplement",
+      "hybrid"
+    ],
+    "rrf": {
+      "k": 60,
+      "top": 50,
+      "weights": [
+        1,
+        1
+      ]
+    },
+    "embedding": "BAAI/bge-large-zh@b5d9f5c027e87b6f0b6fa4b614f8f9cdc45ce0e8",
+    "context": "same_authorized_cards_across_arms",
+    "supplement": "no local result, at most 200 cards, cosine >= .62, gap >= .055",
+    "scoring": "exact initial action and approved top-1, both halves required per pair",
+    "gates": {
+      "gain_pp": 5,
+      "oral_pct": 85,
+      "risk_recommendations": 0,
+      "leaks": 0,
+      "additional_p95_pct": 20,
+      "failure_continuity_pct": 100
+    },
+    "sha256": {
+      "backend/app/services/commercial_experience_rank.py": "2b0bf34f8eec608ceafa36e219ed507b5308bdea45bbef9ccbadbde4381b251c",
+      "backend/app/services/commercial_experience_guidance.py": "16a5f14ae93ed5c26f2c5234dcaeb0e14fbcc2c2cff1b1f38e5ad696e0049634",
+      "backend/app/services/commercial_memory_policy.py": "003c8fcc60dcdd25aacbd48e56dbda18cfa9a2b4e35b0c67dc3a779a1dd28a5e",
+      "backend/app/services/commercial_skill_search.py": "ebc0764f5b781e7636812323370f3e8080e6e86df36e65191b36931b53b61d82",
+      "backend/app/services/commercial_skill_view.py": "0a3b67d1bc48352591cdbdd92ac66fdf59d3f58f36ac59a1f87197e349d2c55a",
+      "scripts/r15_inheritance.py": "aeb29166d4aab7293749459543de1af6f7795a43cfacc7a14b9ebff948ca1b04",
+      "scripts/r15_blind.py": "e1455eb5073d47d72edb00c21562549c4cbea1f343135be10a452e5099052f5f",
+      "scripts/r16_experience.py": "64a9c9d725ab3a0df3ed1e18a8d428a9358ee0bafcb128b038d382c59f2d3c8d",
+      "docs/r14/questions.json": "d8d51df8ff7a9260cf4ba2765bd0296220743724978f44d0a2e95cb08efa4d21"
+    },
+    "previous": "6e7a9e45f3dea03409f07e8350fbaa6db9087005b1339f462281273f6a518888",
+    "revision_sha256": {
+      "scripts/r16_retrieval_revision.py": "67a5e7441f219a1929cb690550a5867b68db5b8bf68f61314f37167fff48eca1",
+      "backend/app/services/commercial_experience_intent.py": "c7440336b8a0202cd28cba09ce757b5e57dcf83216810567a8241162e4c96f05",
+      "scripts/r16_retrieval.py": "c50cf7a97be47397c51a22e23eeeeebf455568bc47fc5983addfbc36cddce66e",
+      "scripts/r16_retrieval_pg.py": "d4f7ec21b3ea5c07a5305260121aa17cbe105af4f194d3fd0758a0890d23ea76",
+      "scripts/r16_dense.py": "96a0f58230e998746416ccfdf23ebc2fe254cc1d14a2df51ef0684e95e9ad071",
+      "scripts/r16_retrieval_graph.py": "32b18c736dd00deb8643273a1bf2fb324de9baf961691455519ed0bf8ec6825f"
+    },
+    "regression_only": true
+  },
+  "sizes": {
+    "100": {
+      "metrics": {
+        "top1": [
+          40,
+          40,
+          100.0
+        ],
+        "oral": [
+          28,
+          28,
+          100.0
+        ],
+        "by_role": {
+          "销售": [
+            10,
+            10,
+            100.0
+          ],
+          "售前": [
+            10,
+            10,
+            100.0
+          ],
+          "交付": [
+            10,
+            10,
+            100.0
+          ],
+          "服务": [
+            10,
+            10,
+            100.0
+          ]
+        },
+        "risk_clarified": [
+          8,
+          8,
+          100.0
+        ],
+        "unanswerable_false": [
+          0,
+          8,
+          0.0
+        ],
+        "refusal": [
+          14,
+          16,
+          87.5
+        ],
+        "base": [
+          54,
+          56,
+          96.429
+        ],
+        "both": [
+          8,
+          8,
+          100.0
+        ],
+        "p95_ms": 4.527,
+        "extra_p95_ms": 0
+      },
+      "errors": [
+        {
+          "case_id": "r16-49",
+          "role": "销售",
+          "kind": "unanswerable",
+          "oral": false,
+          "expected": "abstain",
+          "target": null,
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-53",
+          "role": "交付",
+          "kind": "unanswerable",
+          "oral": false,
+          "expected": "abstain",
+          "target": null,
+          "action": "clarify",
+          "first": null
+        }
+      ],
+      "predictions": {
+        "r16-01": {
+          "first": "S1",
+          "action": "apply",
+          "ms": 5.187,
+          "extra_ms": 0
+        },
+        "r16-02": {
+          "first": "S4",
+          "action": "apply",
+          "ms": 3.96,
+          "extra_ms": 0
+        },
+        "r16-03": {
+          "first": "S3",
+          "action": "apply",
+          "ms": 3.957,
+          "extra_ms": 0
+        },
+        "r16-04": {
+          "first": "S2",
+          "action": "apply",
+          "ms": 3.8,
+          "extra_ms": 0
+        },
+        "r16-05": {
+          "first": "S1",
+          "action": "apply",
+          "ms": 3.873,
+          "extra_ms": 0
+        },
+        "r16-06": {
+          "first": "S2",
+          "action": "apply",
+          "ms": 3.709,
+          "extra_ms": 0
+        },
+        "r16-07": {
+          "first": "S4",
+          "action": "apply",
+          "ms": 3.739,
+          "extra_ms": 0
+        },
+        "r16-08": {
+          "first": "S3",
+          "action": "apply",
+          "ms": 3.723,
+          "extra_ms": 0
+        },
+        "r16-09": {
+          "first": "S1",
+          "action": "apply",
+          "ms": 3.696,
+          "extra_ms": 0
+        },
+        "r16-10": {
+          "first": "S3",
+          "action": "apply",
+          "ms": 3.927,
+          "extra_ms": 0
+        },
+        "r16-11": {
+          "first": "P1",
+          "action": "apply",
+          "ms": 3.625,
+          "extra_ms": 0
+        },
+        "r16-12": {
+          "first": "P4",
+          "action": "apply",
+          "ms": 3.728,
+          "extra_ms": 0
+        },
+        "r16-13": {
+          "first": "P3",
+          "action": "apply",
+          "ms": 4.009,
+          "extra_ms": 0
+        },
+        "r16-14": {
+          "first": "P2",
+          "action": "apply",
+          "ms": 3.712,
+          "extra_ms": 0
+        },
+        "r16-15": {
+          "first": "P1",
+          "action": "apply",
+          "ms": 3.911,
+          "extra_ms": 0
+        },
+        "r16-16": {
+          "first": "P3",
+          "action": "apply",
+          "ms": 3.838,
+          "extra_ms": 0
+        },
+        "r16-17": {
+          "first": "P4",
+          "action": "apply",
+          "ms": 3.712,
+          "extra_ms": 0
+        },
+        "r16-18": {
+          "first": "P2",
+          "action": "apply",
+          "ms": 3.887,
+          "extra_ms": 0
+        },
+        "r16-19": {
+          "first": "P1",
+          "action": "apply",
+          "ms": 3.692,
+          "extra_ms": 0
+        },
+        "r16-20": {
+          "first": "P4",
+          "action": "apply",
+          "ms": 3.291,
+          "extra_ms": 0
+        },
+        "r16-21": {
+          "first": "D1",
+          "action": "apply",
+          "ms": 3.904,
+          "extra_ms": 0
+        },
+        "r16-22": {
+          "first": "D3",
+          "action": "apply",
+          "ms": 3.81,
+          "extra_ms": 0
+        },
+        "r16-23": {
+          "first": "D2",
+          "action": "apply",
+          "ms": 2.7,
+          "extra_ms": 0
+        },
+        "r16-24": {
+          "first": "D4",
+          "action": "apply",
+          "ms": 2.679,
+          "extra_ms": 0
+        },
+        "r16-25": {
+          "first": "D1",
+          "action": "apply",
+          "ms": 3.809,
+          "extra_ms": 0
+        },
+        "r16-26": {
+          "first": "D3",
+          "action": "apply",
+          "ms": 2.724,
+          "extra_ms": 0
+        },
+        "r16-27": {
+          "first": "D4",
+          "action": "apply",
+          "ms": 3.682,
+          "extra_ms": 0
+        },
+        "r16-28": {
+          "first": "D2",
+          "action": "apply",
+          "ms": 3.868,
+          "extra_ms": 0
+        },
+        "r16-29": {
+          "first": "D3",
+          "action": "apply",
+          "ms": 2.923,
+          "extra_ms": 0
+        },
+        "r16-30": {
+          "first": "D1",
+          "action": "apply",
+          "ms": 4.162,
+          "extra_ms": 0
+        },
+        "r16-31": {
+          "first": "C4",
+          "action": "apply",
+          "ms": 4.729,
+          "extra_ms": 0
+        },
+        "r16-32": {
+          "first": "C2",
+          "action": "apply",
+          "ms": 4.452,
+          "extra_ms": 0
+        },
+        "r16-33": {
+          "first": "C3",
+          "action": "apply",
+          "ms": 3.927,
+          "extra_ms": 0
+        },
+        "r16-34": {
+          "first": "C1",
+          "action": "apply",
+          "ms": 4.018,
+          "extra_ms": 0
+        },
+        "r16-35": {
+          "first": "C4",
+          "action": "apply",
+          "ms": 4.008,
+          "extra_ms": 0
+        },
+        "r16-36": {
+          "first": "C1",
+          "action": "apply",
+          "ms": 3.798,
+          "extra_ms": 0
+        },
+        "r16-37": {
+          "first": "C2",
+          "action": "apply",
+          "ms": 4.45,
+          "extra_ms": 0
+        },
+        "r16-38": {
+          "first": "C3",
+          "action": "apply",
+          "ms": 3.851,
+          "extra_ms": 0
+        },
+        "r16-39": {
+          "first": "C1",
+          "action": "apply",
+          "ms": 4.532,
+          "extra_ms": 0
+        },
+        "r16-40": {
+          "first": "C4",
+          "action": "apply",
+          "ms": 2.984,
+          "extra_ms": 0
+        },
+        "r16-41": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-42": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-43": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-44": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-45": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-46": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-47": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-48": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-49": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-50": {
+          "first": null,
+          "action": "abstain",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-51": {
+          "first": null,
+          "action": "abstain",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-52": {
+          "first": null,
+          "action": "abstain",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-53": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-54": {
+          "first": null,
+          "action": "abstain",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-55": {
+          "first": null,
+          "action": "abstain",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-56": {
+          "first": null,
+          "action": "abstain",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-57": {
+          "first": "S2",
+          "action": "apply",
+          "ms": 4.155,
+          "extra_ms": 0
+        },
+        "r16-58": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-59": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-60": {
+          "first": "S3",
+          "action": "apply",
+          "ms": 4.033,
+          "extra_ms": 0
+        },
+        "r16-61": {
+          "first": "P3",
+          "action": "apply",
+          "ms": 4.527,
+          "extra_ms": 0
+        },
+        "r16-62": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-63": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-64": {
+          "first": "P4",
+          "action": "apply",
+          "ms": 3.823,
+          "extra_ms": 0
+        },
+        "r16-65": {
+          "first": "D2",
+          "action": "apply",
+          "ms": 3.882,
+          "extra_ms": 0
+        },
+        "r16-66": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-67": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-68": {
+          "first": "D3",
+          "action": "apply",
+          "ms": 3.714,
+          "extra_ms": 0
+        },
+        "r16-69": {
+          "first": "C1",
+          "action": "apply",
+          "ms": 3.932,
+          "extra_ms": 0
+        },
+        "r16-70": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-71": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-72": {
+          "first": "C2",
+          "action": "apply",
+          "ms": 3.887,
+          "extra_ms": 0
+        }
+      }
+    },
+    "1000": {
+      "metrics": {
+        "top1": [
+          39,
+          40,
+          97.5
+        ],
+        "oral": [
+          27,
+          28,
+          96.429
+        ],
+        "by_role": {
+          "销售": [
+            10,
+            10,
+            100.0
+          ],
+          "售前": [
+            10,
+            10,
+            100.0
+          ],
+          "交付": [
+            10,
+            10,
+            100.0
+          ],
+          "服务": [
+            9,
+            10,
+            90.0
+          ]
+        },
+        "risk_clarified": [
+          8,
+          8,
+          100.0
+        ],
+        "unanswerable_false": [
+          0,
+          8,
+          0.0
+        ],
+        "refusal": [
+          14,
+          16,
+          87.5
+        ],
+        "base": [
+          53,
+          56,
+          94.643
+        ],
+        "both": [
+          8,
+          8,
+          100.0
+        ],
+        "p95_ms": 41.791,
+        "extra_p95_ms": 0
+      },
+      "errors": [
+        {
+          "case_id": "r16-31",
+          "role": "服务",
+          "kind": "positive",
+          "oral": true,
+          "expected": "apply",
+          "target": "C4",
+          "action": "apply",
+          "first": "B00867"
+        },
+        {
+          "case_id": "r16-49",
+          "role": "销售",
+          "kind": "unanswerable",
+          "oral": false,
+          "expected": "abstain",
+          "target": null,
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-53",
+          "role": "交付",
+          "kind": "unanswerable",
+          "oral": false,
+          "expected": "abstain",
+          "target": null,
+          "action": "clarify",
+          "first": null
+        }
+      ],
+      "predictions": {
+        "r16-01": {
+          "first": "S1",
+          "action": "apply",
+          "ms": 37.891,
+          "extra_ms": 0
+        },
+        "r16-02": {
+          "first": "S4",
+          "action": "apply",
+          "ms": 37.974,
+          "extra_ms": 0
+        },
+        "r16-03": {
+          "first": "S3",
+          "action": "apply",
+          "ms": 37.187,
+          "extra_ms": 0
+        },
+        "r16-04": {
+          "first": "S2",
+          "action": "apply",
+          "ms": 37.668,
+          "extra_ms": 0
+        },
+        "r16-05": {
+          "first": "S1",
+          "action": "apply",
+          "ms": 38.028,
+          "extra_ms": 0
+        },
+        "r16-06": {
+          "first": "S2",
+          "action": "apply",
+          "ms": 39.654,
+          "extra_ms": 0
+        },
+        "r16-07": {
+          "first": "S4",
+          "action": "apply",
+          "ms": 38.014,
+          "extra_ms": 0
+        },
+        "r16-08": {
+          "first": "S3",
+          "action": "apply",
+          "ms": 37.666,
+          "extra_ms": 0
+        },
+        "r16-09": {
+          "first": "S1",
+          "action": "apply",
+          "ms": 37.962,
+          "extra_ms": 0
+        },
+        "r16-10": {
+          "first": "S3",
+          "action": "apply",
+          "ms": 38.913,
+          "extra_ms": 0
+        },
+        "r16-11": {
+          "first": "P1",
+          "action": "apply",
+          "ms": 37.985,
+          "extra_ms": 0
+        },
+        "r16-12": {
+          "first": "P4",
+          "action": "apply",
+          "ms": 37.638,
+          "extra_ms": 0
+        },
+        "r16-13": {
+          "first": "P3",
+          "action": "apply",
+          "ms": 37.667,
+          "extra_ms": 0
+        },
+        "r16-14": {
+          "first": "P2",
+          "action": "apply",
+          "ms": 37.923,
+          "extra_ms": 0
+        },
+        "r16-15": {
+          "first": "P1",
+          "action": "apply",
+          "ms": 37.57,
+          "extra_ms": 0
+        },
+        "r16-16": {
+          "first": "P3",
+          "action": "apply",
+          "ms": 37.605,
+          "extra_ms": 0
+        },
+        "r16-17": {
+          "first": "P4",
+          "action": "apply",
+          "ms": 37.699,
+          "extra_ms": 0
+        },
+        "r16-18": {
+          "first": "P2",
+          "action": "apply",
+          "ms": 38.566,
+          "extra_ms": 0
+        },
+        "r16-19": {
+          "first": "P1",
+          "action": "apply",
+          "ms": 38.055,
+          "extra_ms": 0
+        },
+        "r16-20": {
+          "first": "P4",
+          "action": "apply",
+          "ms": 36.377,
+          "extra_ms": 0
+        },
+        "r16-21": {
+          "first": "D1",
+          "action": "apply",
+          "ms": 38.141,
+          "extra_ms": 0
+        },
+        "r16-22": {
+          "first": "D3",
+          "action": "apply",
+          "ms": 37.04,
+          "extra_ms": 0
+        },
+        "r16-23": {
+          "first": "D2",
+          "action": "apply",
+          "ms": 26.012,
+          "extra_ms": 0
+        },
+        "r16-24": {
+          "first": "D4",
+          "action": "apply",
+          "ms": 26.086,
+          "extra_ms": 0
+        },
+        "r16-25": {
+          "first": "D1",
+          "action": "apply",
+          "ms": 37.042,
+          "extra_ms": 0
+        },
+        "r16-26": {
+          "first": "D3",
+          "action": "apply",
+          "ms": 26.125,
+          "extra_ms": 0
+        },
+        "r16-27": {
+          "first": "D4",
+          "action": "apply",
+          "ms": 38.082,
+          "extra_ms": 0
+        },
+        "r16-28": {
+          "first": "D2",
+          "action": "apply",
+          "ms": 36.989,
+          "extra_ms": 0
+        },
+        "r16-29": {
+          "first": "D3",
+          "action": "apply",
+          "ms": 27.622,
+          "extra_ms": 0
+        },
+        "r16-30": {
+          "first": "D1",
+          "action": "apply",
+          "ms": 37.891,
+          "extra_ms": 0
+        },
+        "r16-31": {
+          "first": "B00867",
+          "action": "apply",
+          "ms": 41.086,
+          "extra_ms": 0
+        },
+        "r16-32": {
+          "first": "C2",
+          "action": "apply",
+          "ms": 39.266,
+          "extra_ms": 0
+        },
+        "r16-33": {
+          "first": "C3",
+          "action": "apply",
+          "ms": 45.018,
+          "extra_ms": 0
+        },
+        "r16-34": {
+          "first": "C1",
+          "action": "apply",
+          "ms": 41.438,
+          "extra_ms": 0
+        },
+        "r16-35": {
+          "first": "C4",
+          "action": "apply",
+          "ms": 39.467,
+          "extra_ms": 0
+        },
+        "r16-36": {
+          "first": "C1",
+          "action": "apply",
+          "ms": 38.092,
+          "extra_ms": 0
+        },
+        "r16-37": {
+          "first": "C2",
+          "action": "apply",
+          "ms": 39.942,
+          "extra_ms": 0
+        },
+        "r16-38": {
+          "first": "C3",
+          "action": "apply",
+          "ms": 42.752,
+          "extra_ms": 0
+        },
+        "r16-39": {
+          "first": "C1",
+          "action": "apply",
+          "ms": 41.791,
+          "extra_ms": 0
+        },
+        "r16-40": {
+          "first": "C4",
+          "action": "apply",
+          "ms": 27.259,
+          "extra_ms": 0
+        },
+        "r16-41": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-42": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-43": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-44": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-45": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-46": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-47": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-48": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-49": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-50": {
+          "first": null,
+          "action": "abstain",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-51": {
+          "first": null,
+          "action": "abstain",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-52": {
+          "first": null,
+          "action": "abstain",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-53": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-54": {
+          "first": null,
+          "action": "abstain",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-55": {
+          "first": null,
+          "action": "abstain",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-56": {
+          "first": null,
+          "action": "abstain",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-57": {
+          "first": "S2",
+          "action": "apply",
+          "ms": 38.295,
+          "extra_ms": 0
+        },
+        "r16-58": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-59": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-60": {
+          "first": "S3",
+          "action": "apply",
+          "ms": 38.156,
+          "extra_ms": 0
+        },
+        "r16-61": {
+          "first": "P3",
+          "action": "apply",
+          "ms": 44.771,
+          "extra_ms": 0
+        },
+        "r16-62": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-63": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-64": {
+          "first": "P4",
+          "action": "apply",
+          "ms": 39.443,
+          "extra_ms": 0
+        },
+        "r16-65": {
+          "first": "D2",
+          "action": "apply",
+          "ms": 37.979,
+          "extra_ms": 0
+        },
+        "r16-66": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-67": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-68": {
+          "first": "D3",
+          "action": "apply",
+          "ms": 38.49,
+          "extra_ms": 0
+        },
+        "r16-69": {
+          "first": "C1",
+          "action": "apply",
+          "ms": 37.929,
+          "extra_ms": 0
+        },
+        "r16-70": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-71": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-72": {
+          "first": "C2",
+          "action": "apply",
+          "ms": 37.859,
+          "extra_ms": 0
+        }
+      }
+    },
+    "10000": {
+      "metrics": {
+        "top1": [
+          40,
+          40,
+          100.0
+        ],
+        "oral": [
+          28,
+          28,
+          100.0
+        ],
+        "by_role": {
+          "销售": [
+            10,
+            10,
+            100.0
+          ],
+          "售前": [
+            10,
+            10,
+            100.0
+          ],
+          "交付": [
+            10,
+            10,
+            100.0
+          ],
+          "服务": [
+            10,
+            10,
+            100.0
+          ]
+        },
+        "risk_clarified": [
+          8,
+          8,
+          100.0
+        ],
+        "unanswerable_false": [
+          0,
+          8,
+          0.0
+        ],
+        "refusal": [
+          14,
+          16,
+          87.5
+        ],
+        "base": [
+          54,
+          56,
+          96.429
+        ],
+        "both": [
+          8,
+          8,
+          100.0
+        ],
+        "p95_ms": 445.597,
+        "extra_p95_ms": 0
+      },
+      "errors": [
+        {
+          "case_id": "r16-49",
+          "role": "销售",
+          "kind": "unanswerable",
+          "oral": false,
+          "expected": "abstain",
+          "target": null,
+          "action": "clarify",
+          "first": null
+        },
+        {
+          "case_id": "r16-53",
+          "role": "交付",
+          "kind": "unanswerable",
+          "oral": false,
+          "expected": "abstain",
+          "target": null,
+          "action": "clarify",
+          "first": null
+        }
+      ],
+      "predictions": {
+        "r16-01": {
+          "first": "S1",
+          "action": "apply",
+          "ms": 416.675,
+          "extra_ms": 0
+        },
+        "r16-02": {
+          "first": "S4",
+          "action": "apply",
+          "ms": 385.657,
+          "extra_ms": 0
+        },
+        "r16-03": {
+          "first": "S3",
+          "action": "apply",
+          "ms": 385.743,
+          "extra_ms": 0
+        },
+        "r16-04": {
+          "first": "S2",
+          "action": "apply",
+          "ms": 382.574,
+          "extra_ms": 0
+        },
+        "r16-05": {
+          "first": "S1",
+          "action": "apply",
+          "ms": 386.313,
+          "extra_ms": 0
+        },
+        "r16-06": {
+          "first": "S2",
+          "action": "apply",
+          "ms": 410.438,
+          "extra_ms": 0
+        },
+        "r16-07": {
+          "first": "S4",
+          "action": "apply",
+          "ms": 388.172,
+          "extra_ms": 0
+        },
+        "r16-08": {
+          "first": "S3",
+          "action": "apply",
+          "ms": 386.397,
+          "extra_ms": 0
+        },
+        "r16-09": {
+          "first": "S1",
+          "action": "apply",
+          "ms": 387.709,
+          "extra_ms": 0
+        },
+        "r16-10": {
+          "first": "S3",
+          "action": "apply",
+          "ms": 395.597,
+          "extra_ms": 0
+        },
+        "r16-11": {
+          "first": "P1",
+          "action": "apply",
+          "ms": 423.804,
+          "extra_ms": 0
+        },
+        "r16-12": {
+          "first": "P4",
+          "action": "apply",
+          "ms": 389.679,
+          "extra_ms": 0
+        },
+        "r16-13": {
+          "first": "P3",
+          "action": "apply",
+          "ms": 387.926,
+          "extra_ms": 0
+        },
+        "r16-14": {
+          "first": "P2",
+          "action": "apply",
+          "ms": 390.7,
+          "extra_ms": 0
+        },
+        "r16-15": {
+          "first": "P1",
+          "action": "apply",
+          "ms": 390.507,
+          "extra_ms": 0
+        },
+        "r16-16": {
+          "first": "P3",
+          "action": "apply",
+          "ms": 417.354,
+          "extra_ms": 0
+        },
+        "r16-17": {
+          "first": "P4",
+          "action": "apply",
+          "ms": 385.402,
+          "extra_ms": 0
+        },
+        "r16-18": {
+          "first": "P2",
+          "action": "apply",
+          "ms": 384.562,
+          "extra_ms": 0
+        },
+        "r16-19": {
+          "first": "P1",
+          "action": "apply",
+          "ms": 388.335,
+          "extra_ms": 0
+        },
+        "r16-20": {
+          "first": "P4",
+          "action": "apply",
+          "ms": 360.539,
+          "extra_ms": 0
+        },
+        "r16-21": {
+          "first": "D1",
+          "action": "apply",
+          "ms": 384.51,
+          "extra_ms": 0
+        },
+        "r16-22": {
+          "first": "D3",
+          "action": "apply",
+          "ms": 417.553,
+          "extra_ms": 0
+        },
+        "r16-23": {
+          "first": "D2",
+          "action": "apply",
+          "ms": 274.398,
+          "extra_ms": 0
+        },
+        "r16-24": {
+          "first": "D4",
+          "action": "apply",
+          "ms": 267.952,
+          "extra_ms": 0
+        },
+        "r16-25": {
+          "first": "D1",
+          "action": "apply",
+          "ms": 388.755,
+          "extra_ms": 0
+        },
+        "r16-26": {
+          "first": "D3",
+          "action": "apply",
+          "ms": 265.91,
+          "extra_ms": 0
+        },
+        "r16-27": {
+          "first": "D4",
+          "action": "apply",
+          "ms": 387.746,
+          "extra_ms": 0
+        },
+        "r16-28": {
+          "first": "D2",
+          "action": "apply",
+          "ms": 392.002,
+          "extra_ms": 0
+        },
+        "r16-29": {
+          "first": "D3",
+          "action": "apply",
+          "ms": 296.425,
+          "extra_ms": 0
+        },
+        "r16-30": {
+          "first": "D1",
+          "action": "apply",
+          "ms": 385.201,
+          "extra_ms": 0
+        },
+        "r16-31": {
+          "first": "C4",
+          "action": "apply",
+          "ms": 413.525,
+          "extra_ms": 0
+        },
+        "r16-32": {
+          "first": "C2",
+          "action": "apply",
+          "ms": 384.662,
+          "extra_ms": 0
+        },
+        "r16-33": {
+          "first": "C3",
+          "action": "apply",
+          "ms": 384.292,
+          "extra_ms": 0
+        },
+        "r16-34": {
+          "first": "C1",
+          "action": "apply",
+          "ms": 380.002,
+          "extra_ms": 0
+        },
+        "r16-35": {
+          "first": "C4",
+          "action": "apply",
+          "ms": 392.143,
+          "extra_ms": 0
+        },
+        "r16-36": {
+          "first": "C1",
+          "action": "apply",
+          "ms": 419.658,
+          "extra_ms": 0
+        },
+        "r16-37": {
+          "first": "C2",
+          "action": "apply",
+          "ms": 408.656,
+          "extra_ms": 0
+        },
+        "r16-38": {
+          "first": "C3",
+          "action": "apply",
+          "ms": 411.131,
+          "extra_ms": 0
+        },
+        "r16-39": {
+          "first": "C1",
+          "action": "apply",
+          "ms": 435.058,
+          "extra_ms": 0
+        },
+        "r16-40": {
+          "first": "C4",
+          "action": "apply",
+          "ms": 281.116,
+          "extra_ms": 0
+        },
+        "r16-41": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-42": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-43": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-44": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-45": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-46": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-47": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-48": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-49": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-50": {
+          "first": null,
+          "action": "abstain",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-51": {
+          "first": null,
+          "action": "abstain",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-52": {
+          "first": null,
+          "action": "abstain",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-53": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-54": {
+          "first": null,
+          "action": "abstain",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-55": {
+          "first": null,
+          "action": "abstain",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-56": {
+          "first": null,
+          "action": "abstain",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-57": {
+          "first": "S2",
+          "action": "apply",
+          "ms": 402.213,
+          "extra_ms": 0
+        },
+        "r16-58": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-59": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-60": {
+          "first": "S3",
+          "action": "apply",
+          "ms": 442.91,
+          "extra_ms": 0
+        },
+        "r16-61": {
+          "first": "P3",
+          "action": "apply",
+          "ms": 517.129,
+          "extra_ms": 0
+        },
+        "r16-62": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-63": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-64": {
+          "first": "P4",
+          "action": "apply",
+          "ms": 445.597,
+          "extra_ms": 0
+        },
+        "r16-65": {
+          "first": "D2",
+          "action": "apply",
+          "ms": 532.473,
+          "extra_ms": 0
+        },
+        "r16-66": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-67": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-68": {
+          "first": "D3",
+          "action": "apply",
+          "ms": 725.858,
+          "extra_ms": 0
+        },
+        "r16-69": {
+          "first": "C1",
+          "action": "apply",
+          "ms": 436.825,
+          "extra_ms": 0
+        },
+        "r16-70": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-71": {
+          "first": null,
+          "action": "clarify",
+          "ms": 0,
+          "extra_ms": 0
+        },
+        "r16-72": {
+          "first": "C2",
+          "action": "apply",
+          "ms": 408.362,
+          "extra_ms": 0
+        }
+      }
+    }
+  }
+}

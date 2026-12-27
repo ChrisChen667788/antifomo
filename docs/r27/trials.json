@@ -1,0 +1,1109 @@
+{
+  "note": "合成岗位按可见文字执行预设任务。ms 仅含就绪后的脚本执行和页面等待，不能推算人员用时。",
+  "stats": [
+    {
+      "round": 1,
+      "completed": 32,
+      "actions": 40,
+      "medianScriptMs": 55.5,
+      "miss": 0,
+      "hints": 0
+    },
+    {
+      "round": 2,
+      "completed": 32,
+      "actions": 38,
+      "medianScriptMs": 57.0,
+      "miss": 0,
+      "hints": 0
+    }
+  ],
+  "trials": [
+    {
+      "version": "R27",
+      "role": "admin",
+      "persona": "林岚",
+      "job": "销售",
+      "task": "仅保留未结的两项客户行动",
+      "device": "390 dark touch",
+      "round": 1,
+      "actions": [
+        "未结行动"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "observed": 2,
+      "ms": 56
+    },
+    {
+      "version": "R27",
+      "role": "admin",
+      "persona": "林岚",
+      "job": "销售",
+      "task": "仅保留未结的两项客户行动",
+      "device": "1440 mouse",
+      "round": 1,
+      "actions": [
+        "未结行动"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "observed": 2,
+      "ms": 32
+    },
+    {
+      "version": "R27",
+      "role": "admin",
+      "persona": "林岚",
+      "job": "销售",
+      "task": "核对安全评审，取消后回原控件",
+      "device": "1440 mouse",
+      "round": 1,
+      "actions": [
+        "待跟进角色",
+        "核对安全评审",
+        "取消"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "安全评审",
+      "ms": 104
+    },
+    {
+      "version": "R27",
+      "role": "admin",
+      "persona": "林岚",
+      "job": "销售",
+      "task": "核对安全评审，取消后回原控件",
+      "device": "390 dark touch",
+      "round": 1,
+      "actions": [
+        "待跟进角色",
+        "核对安全评审",
+        "取消"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "安全评审",
+      "ms": 234
+    },
+    {
+      "version": "R27",
+      "role": "admin",
+      "persona": "林岚",
+      "job": "销售",
+      "task": "仅保留未结的两项客户行动",
+      "device": "1440 mouse",
+      "round": 2,
+      "actions": [
+        "未结行动"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "observed": 2,
+      "ms": 30
+    },
+    {
+      "version": "R27",
+      "role": "admin",
+      "persona": "林岚",
+      "job": "销售",
+      "task": "仅保留未结的两项客户行动",
+      "device": "390 dark touch",
+      "round": 2,
+      "actions": [
+        "未结行动"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "observed": 2,
+      "ms": 62
+    },
+    {
+      "version": "R27",
+      "role": "admin",
+      "persona": "林岚",
+      "job": "销售",
+      "task": "核对安全评审，取消后回原控件",
+      "device": "1440 mouse",
+      "round": 2,
+      "actions": [
+        "核对安全评审",
+        "取消"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "安全评审",
+      "ms": 68
+    },
+    {
+      "version": "R27",
+      "role": "admin",
+      "persona": "林岚",
+      "job": "销售",
+      "task": "核对安全评审，取消后回原控件",
+      "device": "390 dark touch",
+      "round": 2,
+      "actions": [
+        "核对安全评审",
+        "取消"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "安全评审",
+      "ms": 114
+    },
+    {
+      "version": "R27",
+      "role": "editor",
+      "persona": "陈晗",
+      "job": "售前",
+      "task": "找出唯一的断网复核条款并查阅",
+      "device": "1440 mouse",
+      "round": 1,
+      "actions": [
+        "专项长标",
+        "断网 复核",
+        "查阅条款"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "断网 复核",
+      "observed": 1,
+      "ms": 79
+    },
+    {
+      "version": "R27",
+      "role": "editor",
+      "persona": "陈晗",
+      "job": "售前",
+      "task": "找出唯一的断网复核条款并查阅",
+      "device": "390 dark touch",
+      "round": 1,
+      "actions": [
+        "专项长标",
+        "断网 复核",
+        "查阅条款"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "断网 复核",
+      "observed": 1,
+      "ms": 125
+    },
+    {
+      "version": "R27",
+      "role": "editor",
+      "persona": "陈晗",
+      "job": "售前",
+      "task": "单独核对验收表三条原文",
+      "device": "1440 mouse",
+      "round": 1,
+      "actions": [
+        "专项长标",
+        "原件筛选"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "observed": 3,
+      "ms": 59
+    },
+    {
+      "version": "R27",
+      "role": "editor",
+      "persona": "陈晗",
+      "job": "售前",
+      "task": "单独核对验收表三条原文",
+      "device": "390 dark touch",
+      "round": 1,
+      "actions": [
+        "专项长标",
+        "原件筛选"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "observed": 3,
+      "ms": 68
+    },
+    {
+      "version": "R27",
+      "role": "editor",
+      "persona": "陈晗",
+      "job": "售前",
+      "task": "找出唯一的断网复核条款并查阅",
+      "device": "1440 mouse",
+      "round": 2,
+      "actions": [
+        "专项长标",
+        "断网 复核",
+        "查阅条款"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "断网 复核",
+      "observed": 1,
+      "ms": 99
+    },
+    {
+      "version": "R27",
+      "role": "editor",
+      "persona": "陈晗",
+      "job": "售前",
+      "task": "找出唯一的断网复核条款并查阅",
+      "device": "390 dark touch",
+      "round": 2,
+      "actions": [
+        "专项长标",
+        "断网 复核",
+        "查阅条款"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "断网 复核",
+      "observed": 1,
+      "ms": 227
+    },
+    {
+      "version": "R27",
+      "role": "editor",
+      "persona": "陈晗",
+      "job": "售前",
+      "task": "单独核对验收表三条原文",
+      "device": "1440 mouse",
+      "round": 2,
+      "actions": [
+        "专项长标",
+        "原件筛选"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "observed": 3,
+      "ms": 50
+    },
+    {
+      "version": "R27",
+      "role": "editor",
+      "persona": "陈晗",
+      "job": "售前",
+      "task": "单独核对验收表三条原文",
+      "device": "390 dark touch",
+      "round": 2,
+      "actions": [
+        "专项长标",
+        "原件筛选"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "observed": 3,
+      "ms": 71
+    },
+    {
+      "version": "R27",
+      "role": "finance",
+      "persona": "周远",
+      "job": "财务",
+      "task": "核对付款条件及金额",
+      "device": "1440 mouse",
+      "round": 1,
+      "actions": [
+        "查看付款条件"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "查看付款条件",
+      "ms": 29
+    },
+    {
+      "version": "R27",
+      "role": "finance",
+      "persona": "周远",
+      "job": "财务",
+      "task": "核对付款条件及金额",
+      "device": "390 dark touch",
+      "round": 1,
+      "actions": [
+        "查看付款条件"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "查看付款条件",
+      "ms": 60
+    },
+    {
+      "version": "R27",
+      "role": "finance",
+      "persona": "周远",
+      "job": "财务",
+      "task": "查找回款办理凭据和经办人",
+      "device": "1440 mouse",
+      "round": 1,
+      "actions": [
+        "最近办理记录"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "最近办理记录",
+      "ms": 27
+    },
+    {
+      "version": "R27",
+      "role": "finance",
+      "persona": "周远",
+      "job": "财务",
+      "task": "查找回款办理凭据和经办人",
+      "device": "390 dark touch",
+      "round": 1,
+      "actions": [
+        "最近办理记录"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "最近办理记录",
+      "ms": 72
+    },
+    {
+      "version": "R27",
+      "role": "finance",
+      "persona": "周远",
+      "job": "财务",
+      "task": "核对付款条件及金额",
+      "device": "1440 mouse",
+      "round": 2,
+      "actions": [
+        "查看付款条件"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "查看付款条件",
+      "ms": 30
+    },
+    {
+      "version": "R27",
+      "role": "finance",
+      "persona": "周远",
+      "job": "财务",
+      "task": "核对付款条件及金额",
+      "device": "390 dark touch",
+      "round": 2,
+      "actions": [
+        "查看付款条件"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "查看付款条件",
+      "ms": 95
+    },
+    {
+      "version": "R27",
+      "role": "finance",
+      "persona": "周远",
+      "job": "财务",
+      "task": "查找回款办理凭据和经办人",
+      "device": "1440 mouse",
+      "round": 2,
+      "actions": [
+        "最近办理记录"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "最近办理记录",
+      "ms": 20
+    },
+    {
+      "version": "R27",
+      "role": "finance",
+      "persona": "周远",
+      "job": "财务",
+      "task": "查找回款办理凭据和经办人",
+      "device": "390 dark touch",
+      "round": 2,
+      "actions": [
+        "最近办理记录"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "最近办理记录",
+      "ms": 68
+    },
+    {
+      "version": "R27",
+      "role": "legal",
+      "persona": "余晴",
+      "job": "法务",
+      "task": "找出范围外事项及非标限制",
+      "device": "1440 mouse",
+      "round": 1,
+      "actions": [
+        "查看付款条件"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "查看付款条件",
+      "ms": 31
+    },
+    {
+      "version": "R27",
+      "role": "legal",
+      "persona": "余晴",
+      "job": "法务",
+      "task": "找出范围外事项及非标限制",
+      "device": "390 dark touch",
+      "round": 1,
+      "actions": [
+        "查看付款条件"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "查看付款条件",
+      "ms": 55
+    },
+    {
+      "version": "R27",
+      "role": "legal",
+      "persona": "余晴",
+      "job": "法务",
+      "task": "确认法务会签意见与版本",
+      "device": "1440 mouse",
+      "round": 1,
+      "actions": [],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "ms": 3
+    },
+    {
+      "version": "R27",
+      "role": "legal",
+      "persona": "余晴",
+      "job": "法务",
+      "task": "确认法务会签意见与版本",
+      "device": "390 dark touch",
+      "round": 1,
+      "actions": [],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "ms": 7
+    },
+    {
+      "version": "R27",
+      "role": "legal",
+      "persona": "余晴",
+      "job": "法务",
+      "task": "找出范围外事项及非标限制",
+      "device": "1440 mouse",
+      "round": 2,
+      "actions": [
+        "查看付款条件"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "查看付款条件",
+      "ms": 25
+    },
+    {
+      "version": "R27",
+      "role": "legal",
+      "persona": "余晴",
+      "job": "法务",
+      "task": "找出范围外事项及非标限制",
+      "device": "390 dark touch",
+      "round": 2,
+      "actions": [
+        "查看付款条件"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "查看付款条件",
+      "ms": 87
+    },
+    {
+      "version": "R27",
+      "role": "legal",
+      "persona": "余晴",
+      "job": "法务",
+      "task": "确认法务会签意见与版本",
+      "device": "1440 mouse",
+      "round": 2,
+      "actions": [],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "ms": 2
+    },
+    {
+      "version": "R27",
+      "role": "legal",
+      "persona": "余晴",
+      "job": "法务",
+      "task": "确认法务会签意见与版本",
+      "device": "390 dark touch",
+      "round": 2,
+      "actions": [],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "ms": 2
+    },
+    {
+      "version": "R27",
+      "role": "delivery",
+      "persona": "宋唯",
+      "job": "交付",
+      "task": "核对验收条件和客户责任",
+      "device": "1440 mouse",
+      "round": 1,
+      "actions": [
+        "查看付款条件"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "查看付款条件",
+      "ms": 26
+    },
+    {
+      "version": "R27",
+      "role": "delivery",
+      "persona": "宋唯",
+      "job": "交付",
+      "task": "核对验收条件和客户责任",
+      "device": "390 dark touch",
+      "round": 1,
+      "actions": [
+        "查看付款条件"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "查看付款条件",
+      "ms": 45
+    },
+    {
+      "version": "R27",
+      "role": "delivery",
+      "persona": "宋唯",
+      "job": "交付",
+      "task": "查阅签收依据并回到会签摘要",
+      "device": "1440 mouse",
+      "round": 1,
+      "actions": [
+        "前往办理",
+        "返回会签摘要"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "ms": 68
+    },
+    {
+      "version": "R27",
+      "role": "delivery",
+      "persona": "宋唯",
+      "job": "交付",
+      "task": "查阅签收依据并回到会签摘要",
+      "device": "390 dark touch",
+      "round": 1,
+      "actions": [
+        "前往办理",
+        "返回会签摘要"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "ms": 109
+    },
+    {
+      "version": "R27",
+      "role": "delivery",
+      "persona": "宋唯",
+      "job": "交付",
+      "task": "核对验收条件和客户责任",
+      "device": "1440 mouse",
+      "round": 2,
+      "actions": [
+        "查看付款条件"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "查看付款条件",
+      "ms": 34
+    },
+    {
+      "version": "R27",
+      "role": "delivery",
+      "persona": "宋唯",
+      "job": "交付",
+      "task": "核对验收条件和客户责任",
+      "device": "390 dark touch",
+      "round": 2,
+      "actions": [
+        "查看付款条件"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "查看付款条件",
+      "ms": 57
+    },
+    {
+      "version": "R27",
+      "role": "delivery",
+      "persona": "宋唯",
+      "job": "交付",
+      "task": "查阅签收依据并回到会签摘要",
+      "device": "1440 mouse",
+      "round": 2,
+      "actions": [
+        "前往办理",
+        "返回会签摘要"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "ms": 64
+    },
+    {
+      "version": "R27",
+      "role": "delivery",
+      "persona": "宋唯",
+      "job": "交付",
+      "task": "查阅签收依据并回到会签摘要",
+      "device": "390 dark touch",
+      "round": 2,
+      "actions": [
+        "前往办理",
+        "返回会签摘要"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "ms": 126
+    },
+    {
+      "version": "R27",
+      "role": "manager",
+      "persona": "顾衡",
+      "job": "负责人",
+      "task": "查阅三个部门的通过意见",
+      "device": "1440 mouse",
+      "round": 1,
+      "actions": [],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "ms": 2
+    },
+    {
+      "version": "R27",
+      "role": "manager",
+      "persona": "顾衡",
+      "job": "负责人",
+      "task": "查阅三个部门的通过意见",
+      "device": "390 dark touch",
+      "round": 1,
+      "actions": [],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "ms": 6
+    },
+    {
+      "version": "R27",
+      "role": "manager",
+      "persona": "顾衡",
+      "job": "负责人",
+      "task": "追溯签发到交付预审的处理顺序",
+      "device": "1440 mouse",
+      "round": 1,
+      "actions": [
+        "最近办理记录"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "最近办理记录",
+      "ms": 22
+    },
+    {
+      "version": "R27",
+      "role": "manager",
+      "persona": "顾衡",
+      "job": "负责人",
+      "task": "追溯签发到交付预审的处理顺序",
+      "device": "390 dark touch",
+      "round": 1,
+      "actions": [
+        "最近办理记录"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "最近办理记录",
+      "ms": 100
+    },
+    {
+      "version": "R27",
+      "role": "manager",
+      "persona": "顾衡",
+      "job": "负责人",
+      "task": "查阅三个部门的通过意见",
+      "device": "1440 mouse",
+      "round": 2,
+      "actions": [],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "ms": 2
+    },
+    {
+      "version": "R27",
+      "role": "manager",
+      "persona": "顾衡",
+      "job": "负责人",
+      "task": "查阅三个部门的通过意见",
+      "device": "390 dark touch",
+      "round": 2,
+      "actions": [],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "ms": 4
+    },
+    {
+      "version": "R27",
+      "role": "manager",
+      "persona": "顾衡",
+      "job": "负责人",
+      "task": "追溯签发到交付预审的处理顺序",
+      "device": "1440 mouse",
+      "round": 2,
+      "actions": [
+        "最近办理记录"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "最近办理记录",
+      "ms": 35
+    },
+    {
+      "version": "R27",
+      "role": "manager",
+      "persona": "顾衡",
+      "job": "负责人",
+      "task": "追溯签发到交付预审的处理顺序",
+      "device": "390 dark touch",
+      "round": 2,
+      "actions": [
+        "最近办理记录"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "最近办理记录",
+      "ms": 134
+    },
+    {
+      "version": "R27",
+      "role": "service",
+      "persona": "沈悦",
+      "job": "服务",
+      "task": "找出工单首响至关单记录",
+      "device": "1440 mouse",
+      "round": 1,
+      "actions": [
+        "最近的正式工单状态"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "最近的正式工单状态",
+      "ms": 31
+    },
+    {
+      "version": "R27",
+      "role": "service",
+      "persona": "沈悦",
+      "job": "服务",
+      "task": "找出工单首响至关单记录",
+      "device": "390 dark touch",
+      "round": 1,
+      "actions": [
+        "最近的正式工单状态"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "最近的正式工单状态",
+      "ms": 63
+    },
+    {
+      "version": "R27",
+      "role": "service",
+      "persona": "沈悦",
+      "job": "服务",
+      "task": "查验复测改善幅度与复核人",
+      "device": "1440 mouse",
+      "round": 1,
+      "actions": [
+        "变更、验收"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "变更、验收",
+      "ms": 33
+    },
+    {
+      "version": "R27",
+      "role": "service",
+      "persona": "沈悦",
+      "job": "服务",
+      "task": "查验复测改善幅度与复核人",
+      "device": "390 dark touch",
+      "round": 1,
+      "actions": [
+        "变更、验收"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "变更、验收",
+      "ms": 63
+    },
+    {
+      "version": "R27",
+      "role": "service",
+      "persona": "沈悦",
+      "job": "服务",
+      "task": "找出工单首响至关单记录",
+      "device": "1440 mouse",
+      "round": 2,
+      "actions": [
+        "最近的正式工单状态"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "最近的正式工单状态",
+      "ms": 31
+    },
+    {
+      "version": "R27",
+      "role": "service",
+      "persona": "沈悦",
+      "job": "服务",
+      "task": "找出工单首响至关单记录",
+      "device": "390 dark touch",
+      "round": 2,
+      "actions": [
+        "最近的正式工单状态"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "最近的正式工单状态",
+      "ms": 125
+    },
+    {
+      "version": "R27",
+      "role": "service",
+      "persona": "沈悦",
+      "job": "服务",
+      "task": "查验复测改善幅度与复核人",
+      "device": "1440 mouse",
+      "round": 2,
+      "actions": [
+        "变更、验收"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "变更、验收",
+      "ms": 22
+    },
+    {
+      "version": "R27",
+      "role": "service",
+      "persona": "沈悦",
+      "job": "服务",
+      "task": "查验复测改善幅度与复核人",
+      "device": "390 dark touch",
+      "round": 2,
+      "actions": [
+        "变更、验收"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "变更、验收",
+      "ms": 57
+    },
+    {
+      "version": "R27",
+      "role": "backup",
+      "persona": "郑帆",
+      "job": "代岗",
+      "task": "查找灰度切换的回退方法",
+      "device": "1440 mouse",
+      "round": 1,
+      "actions": [
+        "变更、验收"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "变更、验收",
+      "ms": 36
+    },
+    {
+      "version": "R27",
+      "role": "backup",
+      "persona": "郑帆",
+      "job": "代岗",
+      "task": "查找灰度切换的回退方法",
+      "device": "390 dark touch",
+      "round": 1,
+      "actions": [
+        "变更、验收"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "变更、验收",
+      "ms": 68
+    },
+    {
+      "version": "R27",
+      "role": "backup",
+      "persona": "郑帆",
+      "job": "代岗",
+      "task": "核对接收人及工单复开权限边界",
+      "device": "1440 mouse",
+      "round": 1,
+      "actions": [
+        "变更、验收"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "变更、验收",
+      "ms": 53
+    },
+    {
+      "version": "R27",
+      "role": "backup",
+      "persona": "郑帆",
+      "job": "代岗",
+      "task": "核对接收人及工单复开权限边界",
+      "device": "390 dark touch",
+      "round": 1,
+      "actions": [
+        "变更、验收"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "变更、验收",
+      "ms": 168
+    },
+    {
+      "version": "R27",
+      "role": "backup",
+      "persona": "郑帆",
+      "job": "代岗",
+      "task": "查找灰度切换的回退方法",
+      "device": "1440 mouse",
+      "round": 2,
+      "actions": [
+        "变更、验收"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "变更、验收",
+      "ms": 52
+    },
+    {
+      "version": "R27",
+      "role": "backup",
+      "persona": "郑帆",
+      "job": "代岗",
+      "task": "查找灰度切换的回退方法",
+      "device": "390 dark touch",
+      "round": 2,
+      "actions": [
+        "变更、验收"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "变更、验收",
+      "ms": 111
+    },
+    {
+      "version": "R27",
+      "role": "backup",
+      "persona": "郑帆",
+      "job": "代岗",
+      "task": "核对接收人及工单复开权限边界",
+      "device": "1440 mouse",
+      "round": 2,
+      "actions": [
+        "变更、验收"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "变更、验收",
+      "ms": 28
+    },
+    {
+      "version": "R27",
+      "role": "backup",
+      "persona": "郑帆",
+      "job": "代岗",
+      "task": "核对接收人及工单复开权限边界",
+      "device": "390 dark touch",
+      "round": 2,
+      "actions": [
+        "变更、验收"
+      ],
+      "miss": 0,
+      "hint": false,
+      "ok": true,
+      "path": "变更、验收",
+      "ms": 62
+    }
+  ]
+}

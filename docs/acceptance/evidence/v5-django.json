@@ -1,0 +1,101 @@
+{
+  "fixture": "synthetic",
+  "sha256_before": "b0bedbf92e80c75c0451ea529165286fc14693115785e611a1b848185d4a5950",
+  "sha256_after": "b0bedbf92e80c75c0451ea529165286fc14693115785e611a1b848185d4a5950",
+  "departments": {
+    "A": {
+      "original": {
+        "compared": 2,
+        "matched": 2,
+        "issues": [],
+        "writeback": false
+      },
+      "outside_department": {
+        "compared": 2,
+        "matched": 0,
+        "issues": [
+          {
+            "row": 1,
+            "fields": [
+              "missing_or_out_of_scope"
+            ]
+          },
+          {
+            "row": 2,
+            "fields": [
+              "missing_or_out_of_scope"
+            ]
+          }
+        ],
+        "writeback": false
+      },
+      "changed_expectations": {
+        "compared": 2,
+        "matched": 0,
+        "issues": [
+          {
+            "row": 1,
+            "fields": [
+              "amount"
+            ]
+          },
+          {
+            "row": 2,
+            "fields": [
+              "stage",
+              "currency"
+            ]
+          }
+        ],
+        "writeback": false
+      }
+    },
+    "B": {
+      "original": {
+        "compared": 2,
+        "matched": 2,
+        "issues": [],
+        "writeback": false
+      },
+      "outside_department": {
+        "compared": 2,
+        "matched": 0,
+        "issues": [
+          {
+            "row": 1,
+            "fields": [
+              "missing_or_out_of_scope"
+            ]
+          },
+          {
+            "row": 2,
+            "fields": [
+              "missing_or_out_of_scope"
+            ]
+          }
+        ],
+        "writeback": false
+      },
+      "changed_expectations": {
+        "compared": 2,
+        "matched": 0,
+        "issues": [
+          {
+            "row": 1,
+            "fields": [
+              "amount"
+            ]
+          },
+          {
+            "row": 2,
+            "fields": [
+              "stage",
+              "currency"
+            ]
+          }
+        ],
+        "writeback": false
+      }
+    }
+  }
+}

@@ -6,7 +6,7 @@
 
 Captured on 26 December 2026 in Chrome using the production build and an isolated API. These are original viewport captures from a synthetic seven-project workspace. The last view uses a narrow browser viewport. All business results are illustrative.
 
-[原图尺寸与 SHA-256 / Capture manifest](./capture.json) · [工程验收 / Engineering checks](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/r22/release/README.md) · [English guide](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/r21/global/README.md)
+[原图尺寸与 SHA-256 / Capture manifest](./capture.json) · [工程验收 / Engineering checks](../../r22/release/README.md) · [English guide](../../r21/global/README.md)
 
 ## 01 · 七个项目，今天先跟哪一个？
 

@@ -1,0 +1,38 @@
+{
+  "engine": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "volumes": {
+    "bid_summary": {
+      "pages": 2,
+      "characters": [
+        1301,
+        371
+      ],
+      "clauses": 6,
+      "pdf": "b85f0746422146138cd26db6a6c1208e5e966bb33d8ffc2a2058026936c0bbdb",
+      "docx": "7e80558080ebf41b3ba94bd1be5dad52641161ad93a453e8567332eb2b7502e5"
+    },
+    "bid_technical": {
+      "pages": 2,
+      "characters": [
+        1239,
+        278
+      ],
+      "clauses": 6,
+      "pdf": "c004d520255df6070702ae91cc6b840ee831e1a542a9df427061b72b67d13253",
+      "docx": "00f7c76ff0e785d5072343995848f0f7bbbbe2f10dc5c93299728bbeae795013"
+    },
+    "bid_sources": {
+      "pages": 1,
+      "characters": [
+        882
+      ],
+      "clauses": 6,
+      "pdf": "c33a52e763f4eca47a67593cb73a84fb72764e92f758a9da0425dac3efd9b339",
+      "docx": "328f10ee728d638ab445818d4a852a6f4e64909e104b8288701ef1dd3eaec8a6"
+    }
+  },
+  "max_pages": 5,
+  "files": 7,
+  "rejected_limit": 4,
+  "revoke": 409
+}

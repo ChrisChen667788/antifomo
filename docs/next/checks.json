@@ -1,0 +1,154 @@
+{
+  "branch": "commercial-workbench",
+  "base_commit": "e44181eb18237bc7b569102e346e6c819caf9987",
+  "scope": "Local candidate changes, not released. Synthetic records only. No WeChat or desktop interaction.",
+  "frontend": {
+    "suites": 163,
+    "passed": 824,
+    "failures": 0,
+    "eslint": "passed",
+    "tsc": "passed",
+    "webpack_build": "passed",
+    "node_monitor": 4,
+    "node_url_guard": 5,
+    "reference_ui_recheck": 27
+  },
+  "backend": {
+    "tests": 1893,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 2,
+    "scope": "commercial suite before additional notice and formal inventory endpoints"
+  },
+  "postgresql": {
+    "version": "17.12",
+    "separate_skipped_tests_passed": 2,
+    "empty_0053_upgrade_downgrade_upgrade": "passed"
+  },
+  "screen_tests": 8,
+  "review_plan_assignment_graphs": 4096,
+  "native_model_pilot": {
+    "decision": "keep_rules",
+    "reasons": [
+      "incomplete_model_coverage",
+      "no_incremental_recall",
+      "latency_above_15s",
+      "zh_no_gain",
+      "en_no_gain"
+    ],
+    "fallbacks": {
+      "timeout": 7,
+      "invalid": 7
+    }
+  },
+  "sqlite_restore": {
+    "status": "synthetic_rehearsal_passed",
+    "scope": "temporary_sqlite_in_process_http",
+    "versions": [
+      "20261227_0053"
+    ],
+    "eligible": 81,
+    "backup_mapped": 80,
+    "after_replay_first": 80,
+    "non_owner_http": 403,
+    "after_resume": 81,
+    "replayed_full_plans": 3,
+    "business_rows_and_revisions_unchanged": true,
+    "stale_revision_http": 409,
+    "existing_restore_protected": true,
+    "damaged_copy_rejected": true,
+    "damaged_copy_blocked": 1,
+    "damaged_copy_reason": "conflict_document",
+    "damaged_copy_unchanged_after_post": true,
+    "production_cutover_performed": false
+  },
+  "new_scenarios": [
+    {
+      "engine": "chromium",
+      "name": "views",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "name": "terms",
+      "passed": true,
+      "candidates": 4
+    },
+    {
+      "engine": "chromium",
+      "name": "bid",
+      "passed": true,
+      "mapped": 5,
+      "notice": 1,
+      "emptyFormalBook": true
+    },
+    {
+      "engine": "webkit",
+      "name": "views",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "name": "terms",
+      "passed": true,
+      "candidates": 4
+    },
+    {
+      "engine": "webkit",
+      "name": "bid",
+      "passed": true,
+      "mapped": 5,
+      "notice": 1,
+      "emptyFormalBook": true
+    }
+  ],
+  "browser": {
+    "split_replay": true,
+    "actors": 8,
+    "synthetic_runs": 64,
+    "completed": 64,
+    "audit": 102,
+    "page_errors": 0,
+    "axe_findings": 0,
+    "long_pages_passed": 12,
+    "late_stages": {
+      "visual/checks.json": 18,
+      "review/checks.json": 84,
+      "flow/checks.json": 12,
+      "mobile/checks.json": 12
+    },
+    "chromium": {
+      "right_edge_scenes": 13,
+      "right_edge_items": 27
+    },
+    "webkit": {
+      "right_edge_scenes": 13,
+      "right_edge_items": 27
+    }
+  },
+  "reference_extension": {
+    "targeted_including_existing": 48,
+    "new_backend_tests": 12,
+    "retested_subset": 22,
+    "failures": 0
+  },
+  "bound_review": {
+    "scope": "single offline formal review in synthetic SQLite",
+    "before": 2,
+    "after": 3,
+    "recovered": 3,
+    "references": 2,
+    "accepted_events": 1,
+    "new_signatures": 0,
+    "page_rejected": true,
+    "mixed_source_rejected": true,
+    "duplicate_review_idempotent": true,
+    "writes_frozen": true,
+    "legacy_read_after_freeze": true,
+    "original_event_recovered": true,
+    "unexpected_delta_rejected": true,
+    "overwrite_rejected": true,
+    "original_database_unchanged": true,
+    "production_cutover": false
+  }
+}

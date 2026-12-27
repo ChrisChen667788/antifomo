@@ -1,0 +1,34 @@
+{
+  "hash_scheme": "SHA256(sorted path UTF8 + raw SHA256(file) for .py and .ini, omit __pycache__)",
+  "common_sha256": "636993007e784ee6d91296b2539e4aea123420bb34dff758bd70474c9367e585",
+  "builds": {
+    "baseline": {
+      "count": 558,
+      "sha256": "778829e4054c67ceee1e88104747e276a2752751e5fd1132fbc064969f5b44e4",
+      "changed": {
+        "backend/app/services/commercial_memory.py": "7e3bbcba71c63151f54c593ebede8b1c66176d11f4f1f80a16fce63f17b5f53a",
+        "backend/app/services/commercial_memory_access.py": "0da3df614be2cdae7b95c7f31f238643f82aa7a704ac93b09bb49b57de885023",
+        "scripts/r15_capacity.py": "240154eb39706ed6f5e683e6c426472699d0fde397541266edc077d11d249d2f"
+      }
+    },
+    "initial": {
+      "count": 558,
+      "sha256": "5f7cca730c5b3db3da1fc85372f1c06ce64c13755bb4048d51cd572de0b55ab8",
+      "changed": {
+        "backend/app/services/commercial_memory.py": "e2b35cdf770935f2dd310b3a15b7388624a2bbe66493fb9ad2eb79638c78d50b",
+        "backend/app/services/commercial_memory_access.py": "13fda15b4c61fa3e3f897139e2a2f18860ba5d175538e17581f04af3c1623303",
+        "scripts/r15_capacity.py": "b716d8bfb2f5825a8e7228de7419831fe554b317dd6e6e296b4aaf434af3d1ab"
+      }
+    },
+    "optimized": {
+      "count": 558,
+      "sha256": "10bcad2dfd550e8ce5f4dbd49190b6fba3973917f6c7bc3aa205e255068bc8e5",
+      "changed": {
+        "backend/app/services/commercial_memory.py": "e2b35cdf770935f2dd310b3a15b7388624a2bbe66493fb9ad2eb79638c78d50b",
+        "backend/app/services/commercial_memory_access.py": "638b5f399a0f161220eff094516b9ac981122c05ff3b5140f60131a30638d049",
+        "scripts/r15_capacity.py": "aa988ecc9d954123b8a0d1fb202b54f891355d420d11f76cfb73f48f0b47ccda"
+      }
+    }
+  },
+  "common_count": 555
+}

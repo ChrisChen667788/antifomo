@@ -1,0 +1,250 @@
+.followup,
+.transfer,
+.intake,
+.evidence {
+  min-width: 0;
+  container: workform / inline-size;
+  overflow-wrap: anywhere;
+}
+.followup .meta {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.9fr) minmax(0, 1.35fr);
+  gap: 12px 20px;
+  padding: 12px 0;
+  border-block: 1px solid var(--work-border);
+  font-variant-numeric: tabular-nums;
+}
+.meta p {
+  display: flex;
+  align-items: baseline;
+  gap: 4px 16px;
+  flex-wrap: wrap;
+}
+.meta p span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--work-muted);
+  font-size: 13px;
+}
+.meta b {
+  font-weight: 550;
+}
+.followup form {
+  gap: 10px;
+}
+.followup form textarea {
+  font-size: 14px;
+  line-height: 1.7;
+  min-height: 86px;
+  max-height: 40dvh;
+  field-sizing: content;
+  padding: 10px 12px;
+}
+.followup .save,
+.save > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+}
+.followup .save > div {
+  margin-inline-start: auto;
+  gap: 8px;
+}
+.save > span {
+  font-size: 13px;
+  color: var(--work-muted);
+}
+.save .count {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.save [data-dirty="true"] {
+  color: var(--work-accent);
+}
+.guides.guides.guides:global(.r21-guides) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-radius: 9px;
+  border: 1px solid var(--work-border);
+  background: var(--work-surface);
+  gap: 0;
+}
+.guides.guides.guides button {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 16px;
+  align-items: center;
+  align-content: start;
+  gap: 4px 8px;
+  padding: 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.guides.guides button + button {
+  border-inline-start: 1px solid var(--work-border);
+}
+.guides button:first-child {
+  border-top-left-radius: 9px;
+  border-bottom-left-radius: 9px;
+}
+.guides button:last-child {
+  border-top-right-radius: 9px;
+  border-bottom-right-radius: 9px;
+}
+.guides.guides button:focus-visible {
+  outline-offset: -3px;
+}
+.guides button svg:first-child {
+  color: var(--work-accent);
+}
+.guides button svg:last-child {
+  grid-area: 1/3;
+  color: var(--work-muted);
+}
+.guides button span {
+  grid-column: 2/-1;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.guides button:hover svg:last-child {
+  color: var(--work-accent);
+}
+.intake select,
+.transfer select {
+  text-overflow: ellipsis;
+}
+.intake textarea {
+  min-height: 90px;
+}
+.evidence details p {
+  line-height: 1.85;
+  max-width: 78ch;
+  padding-block: 10px;
+}
+.evidence details p + p {
+  border-top: 1px solid var(--work-border);
+}
+.transfer pre {
+  max-height: 44dvh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 801px) and (max-width: 1190px) {
+  .guides.guides.guides:global(.r21-guides) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .guides.guides button:nth-child(odd) {
+    border-left: 0;
+  }
+  .guides.guides button:nth-child(n + 3) {
+    border-top: 1px solid var(--work-border);
+  }
+}
+@media (max-width: 800px) {
+  .guides.guides.guides:global(.r21-guides) {
+    grid-template-columns: 1fr;
+  }
+  .guides.guides.guides button {
+    padding: 12px 14px;
+    gap: 1px 8px;
+  }
+  .guides.guides button + button {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--work-border);
+  }
+  .guides button svg:last-child {
+    grid-row: 1/3;
+  }
+  .guides button span {
+    grid-column: 2;
+  }
+}
+@container workform (max-width:580px) {
+  .followup .meta {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .meta p {
+    justify-content: space-between;
+    gap: 2px 8px;
+  }
+  .meta b {
+    font-size: 13px;
+  }
+  .followup form textarea {
+    font-size: 16px;
+    min-height: 76px;
+  }
+  .followup .save {
+    gap: 6px 12px;
+  }
+  .save .count {
+    margin-inline-start: auto;
+  }
+  .followup .save > div {
+    width: 100%;
+    justify-content: end;
+  }
+  .save > div > :last-child {
+    flex: 1;
+  }
+}
+
+.followup .review {
+  display: grid;
+  gap: 12px;
+  scroll-margin-block: 88px;
+}
+.review dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.review dl > div {
+  padding: 12px 14px;
+  background: var(--work-inset);
+  border-radius: var(--work-control-radius, 6px);
+}
+.review dl > div:last-child {
+  background: var(--work-selected);
+}
+.followup .review dt,
+.review p,
+.followup .retention {
+  color: var(--work-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.review dd {
+  margin: 6px 0 0;
+  white-space: pre-wrap;
+  line-height: 1.65;
+  color: var(--work-text);
+}
+.choice {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+@container workform (max-width:540px) {
+  .review dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .choice button,
+  .save > div button {
+    min-height: 44px;
+    flex: 1 1 auto;
+  }
+  .followup .save > div {
+    margin-inline-start: 0;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .choice button:first-child {
+    flex-basis: 100%;
+  }
+}

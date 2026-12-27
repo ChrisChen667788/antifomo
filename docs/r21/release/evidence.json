@@ -1,0 +1,36 @@
+{
+  "version": "2.252.2",
+  "backend": 1719,
+  "frontend": 513,
+  "excluded_files": 34,
+  "source": {
+    "files": 1789,
+    "sha256": "7fa0ddaa0e1e916611e4d50205f94a69ad55e9478adea44aca84fc7dcedcedce"
+  },
+  "native_sha256": "2a69f70fd3daabf2fcfc8e0d44e8e1ab2dc6c4c8771def97abc3e4172055de79",
+  "native_checked": true,
+  "installed_backend": 34,
+  "installed_frontend": 19,
+  "screen_count": 18,
+  "screens": {
+    "login": "8b0ddeea86f75f4162e1a0d2e719c693692316bedc6df15acf8693fd75001a39",
+    "opportunities": "e3487b2ffb428ae3635a241b3060ffdfec77976853cb0ecc6f1a7cf946a39551",
+    "project": "797ded164684f049ba7c18b62750aecf36bc6a50582a71807f7c1981f316ca2b",
+    "project-zh": "24a27ab31949e580d809515f75985fd65274c098d3c0189762740338305c40e1",
+    "evidence": "e33deed0690e09e732d85842674aa43d8b5e347df91a2d065f2eaf4a3407ed23",
+    "staffing": "ed563172c472b4f508277c5475f377219a8ca997eb050d8199ec54247c665729",
+    "restricted": "41cc56820e496bfba811635ae0ba50633e8198d9d0c7d83c10c73f69e9d7bf29",
+    "assigned": "3ed9dabbced5c0e73fa6fe39d10e83f9a04bac25d5784a569811459904150a35",
+    "terms": "42f2b860e4cbea074d699685e7209373abeca423fe0b6a3cffc0a667c7fab5c6",
+    "singapore": "2ae7c292879fab76b9d49e1dc8acc8eb934d5cf19e7c997f07b99b0397cda394",
+    "britain": "ffa7779a3fd347235ac167a7b877734e700be9ba21af25c5c3768e736aa5400b",
+    "lessons": "322ef6c1c56fd3581a3e9e724c9c6aa7eea2745ebadc646cb8bb0b950d2f7021",
+    "transfer": "bf4dffa8c9cd8e4eb60261719881e0fdd591acbbbcba3212fc30f17fe5483219",
+    "handoff-dark-mobile": "cb63d75899d6e13b21d41df5819aa1c4968c7f86bec413da45a14ffe26c2d480",
+    "organisation-dark": "55fd0caec5bad0cdf942597e80bbced8d4792130c8c37694512aef2913b39cc7",
+    "intake": "1b4169bac9839794081472f64578836d6107a3518b268e05f4c20d9a7a5d59af",
+    "discovery": "39cb94125a8538772f89a5a01e2e5361de81297a18036439135c60a166934f4c",
+    "first-visit": "f444cc3c49a261e2227dd9ea21954429258a529865e1f5eaa84656914b11a46d"
+  },
+  "portable_html_sha256": "ad7c96a9faed44f710a3ae57185f7598600ebf8424055c61b4b6869718a45c53"
+}

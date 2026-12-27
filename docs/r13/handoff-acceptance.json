@@ -1,0 +1,53 @@
+{
+  "version": "2.132",
+  "scope": "isolated synthetic HTTP via FastAPI/SQLite, React DOM components, no customer or payroll data",
+  "backend": {
+    "tests": "13",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "time": "48.977"
+  },
+  "backend_cases": [
+    "tests.test_commercial_r13_signed_handoff::test_win_handoff_replay_return_scope_loss_and_no_stale_freeze",
+    "tests.test_commercial_delivery::test_won_handoff_customer_receipt_and_scoped_export",
+    "tests.test_commercial_delivery::test_poc_measurement_matches_number_and_unit_as_a_pair",
+    "tests.test_commercial_delivery::test_poc_can_record_results_after_planning_without_changing_the_approved_revision",
+    "tests.test_commercial_r12_bid::test_clause_gap_clarification_paragraphs_order_and_signed_bytes",
+    "tests.test_commercial_r12_bid::test_rebind_amended_clause_invalidates_review_and_export",
+    "tests.test_commercial_r12_bid::test_replay_foreign_book_and_revoked_proof",
+    "tests.test_commercial_r12_bid::test_select_independent_reply_reject_other_lot_and_deadline_sentence",
+    "tests.test_commercial_r12_bid::test_receipt_expires_at_exact_submission_cutoff",
+    "tests.test_commercial_r12_bid::test_retirement_needs_explicit_row_scoped_amendment",
+    "tests.test_commercial_r12_bid::test_attachment_second_edition_requires_rebinding_even_if_text_agrees",
+    "tests.test_commercial_r12_bid::test_withdrawn_knowledge_seals_old_book_and_restarts_from_authorized_package",
+    "tests.test_commercial_r12_bid::test_old_machine_locator_receipt_lapses_when_external_format_changes"
+  ],
+  "frontend": {
+    "passed": 3,
+    "failed": 0
+  },
+  "separate_stress_replay": {
+    "source": "handoff-load.json",
+    "tests": 1,
+    "passed": 1,
+    "overlaps_business_regression": true
+  },
+  "flow": {
+    "signed_sections": 2,
+    "accepted_then_returned_at_first_review": [
+      1,
+      1
+    ],
+    "retyped_customer_wording_fields": 0,
+    "changed_criteria_and_resubmitted": 1,
+    "accepted_after_rework": 2,
+    "invalidated_after_proof_access_revoked": 2,
+    "unauthorized_old_freeze_read": false,
+    "restored_existing_item_id_after_source_renewal": true,
+    "new_purchase_correction_invalidates_old_candidates": true,
+    "human_participants": 0,
+    "customer_signatures": 0,
+    "external_submissions": 0
+  }
+}

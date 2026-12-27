@@ -1,0 +1,179 @@
+{
+  "populated_queue_has_no_illustration": true,
+  "filtered_zero_results_have_no_illustration": true,
+  "verified_at": "2026-11-27T22:31:46.337Z",
+  "build": "production",
+  "environment": "authenticated disposable SQLite, mock providers, isolated headless Chrome on loopback",
+  "login_brand": {
+    "pathname": "/icon.svg",
+    "natural": [
+      32,
+      32
+    ],
+    "rendered": [
+      32,
+      32
+    ],
+    "alt": ""
+  },
+  "sidebar_brand": {
+    "pathname": "/icon.svg",
+    "natural": [
+      32,
+      32
+    ],
+    "rendered": [
+      32,
+      32
+    ],
+    "alt": ""
+  },
+  "browser_icons": [
+    "/favicon.ico",
+    "/icon.svg"
+  ],
+  "asset_sha256": {
+    "/icon.svg": "84832bcf2356e36d9981c7edcdb99a8108d09e47cb117859962f963b361c0f52",
+    "/favicon.ico": "6ab731e050ae3c2f959ea02217fd3ff2aa1cb06b0ec4575ffd0c72891fce61ef",
+    "/commercial-art/project-folder.webp": "786a9bcdc35376ecd88e4fd0c4bb3f5e514f726ffec844609fa61001708a93c6"
+  },
+  "empty_queue": [
+    {
+      "workbench": "2.36.1",
+      "width": 1366,
+      "theme": "light",
+      "art": {
+        "pathname": "/commercial-art/project-folder.webp",
+        "natural": [
+          352,
+          264
+        ],
+        "rendered": [
+          168,
+          126
+        ],
+        "alt": ""
+      },
+      "background": "rgb(244, 247, 252)",
+      "keyboard_opened_radar": true
+    },
+    {
+      "workbench": "2.36.2",
+      "width": 1280,
+      "theme": "dark",
+      "art": {
+        "pathname": "/commercial-art/project-folder.webp",
+        "natural": [
+          352,
+          264
+        ],
+        "rendered": [
+          168,
+          126
+        ],
+        "alt": ""
+      },
+      "background": "rgb(30, 35, 43)",
+      "keyboard_opened_radar": true
+    },
+    {
+      "workbench": "2.36.2",
+      "width": 390,
+      "theme": "light",
+      "art": {
+        "pathname": "/commercial-art/project-folder.webp",
+        "natural": [
+          352,
+          264
+        ],
+        "rendered": [
+          76,
+          57
+        ],
+        "alt": ""
+      },
+      "background": "rgb(246, 247, 249)",
+      "keyboard_opened_radar": true
+    }
+  ],
+  "project_sections": [
+    {
+      "label": "概览与行动",
+      "svg": 1,
+      "decorative": true
+    },
+    {
+      "label": "售前与投标",
+      "svg": 1,
+      "decorative": true
+    },
+    {
+      "label": "交付与服务",
+      "svg": 1,
+      "decorative": true
+    },
+    {
+      "label": "资料与历史",
+      "svg": 1,
+      "decorative": true
+    }
+  ],
+  "mobile_section_selection": true,
+  "viewports": [
+    {
+      "screenshot": "login-light.png",
+      "viewport": [
+        1366,
+        900
+      ],
+      "content_width": 1366,
+      "dark": false
+    },
+    {
+      "screenshot": "empty-light-1366.png",
+      "viewport": [
+        1366,
+        900
+      ],
+      "content_width": 1366,
+      "dark": false
+    },
+    {
+      "screenshot": "empty-dark-1280.png",
+      "viewport": [
+        1280,
+        800
+      ],
+      "content_width": 1280,
+      "dark": true
+    },
+    {
+      "screenshot": "empty-light-390.png",
+      "viewport": [
+        390,
+        844
+      ],
+      "content_width": 390,
+      "dark": false
+    },
+    {
+      "screenshot": "project-sections-light.png",
+      "viewport": [
+        1366,
+        900
+      ],
+      "content_width": 1366,
+      "dark": false
+    },
+    {
+      "screenshot": "project-sections-dark-390.png",
+      "viewport": [
+        390,
+        844
+      ],
+      "content_width": 390,
+      "dark": true
+    }
+  ],
+  "page_errors": 0
+}

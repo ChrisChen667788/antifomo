@@ -554,7 +554,7 @@ function ProjectLibraryView(props: ProjectProps) {
                 {c.source.data.title} · {reviewStates[c.source.review_state] ?? c.source.review_state}
               </p>
             )}
-            {review && (
+            {"source_kind" in c.data ? <p>请从原业务事件补充产品缺口。</p> : review && (
               <button
                 className={secondaryClass}
                 onClick={() => {

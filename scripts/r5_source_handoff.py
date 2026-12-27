@@ -22,7 +22,11 @@ def files_from_checkout():
     tracked = set(os.fsdecode(v) for v in git(ROOT, "ls-files", "--cached", "-z").split(b"\0") if v)
     new = set(os.fsdecode(v) for v in git(ROOT, "ls-files", "--others", "--exclude-standard", "-z").split(b"\0") if v)
     public_work = ("src/", "scripts/", "backend/app/", "backend/tests/", "backend/alembic/", "docs/r4/", "docs/r5/", "docs/r6/", "docs/r7/")
-    additions = {p for p in new if p.startswith(public_work) or p in {"docs/commercial-team-value.zh-CN.md", "public/licenses/fluent-system-icons-MIT.txt"}}
+    # Review the native handoff instructions and lock even before their first commit.
+    published = {"docs/commercial-team-value.zh-CN.md", "public/licenses/fluent-system-icons-MIT.txt",
+                 "docs/r15/handoff.md", "backend/requirements-r15.lock", "config/r15-native.env.example",
+                 "docs/r15/runs/2.154.1/bundle/summary.json", "docs/r15/runs/2.155.1-input.md", "docs/r15/runs/2.155.1.md"}
+    additions = {p for p in new if p.startswith((*public_work,"docs/r15/plan/")) or p in published}
     for name in sorted(tracked | additions):
         path = ROOT / name
         if not path.exists():

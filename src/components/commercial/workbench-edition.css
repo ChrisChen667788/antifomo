@@ -1,25 +1,57 @@
-.commercial-shell[data-workbench="2.36.2"] {
-  --work-page: light-dark(#fff, #15191f);
-  --work-text: light-dark(#202633, #e4e8ef);
-  --work-body: light-dark(#344253, #c6cedb);
-  --work-muted: light-dark(#546272, #a4afbd);
-  --work-surface: var(--work-page);
-  --work-inset: light-dark(#f6f7f9, #1e232b);
-  --work-border: light-dark(#dce1e8, #39404a);
-  --work-border-strong: light-dark(#798695, #778493);
-  --work-accent: light-dark(#174fae, #99bdff);
-  --work-accent-fill: light-dark(#2053a9, #99bdff);
-  --work-on-accent: light-dark(#fff, #121b2a);
-  --work-selected: light-dark(#edf3fd, #202e44);
-  --work-warning: light-dark(#855000, #eac17a);
-  --work-focus: light-dark(#2d5fae, #94b8f7);
-  font-variant-numeric: tabular-nums;
+/* Modern team workspaces share a palette. Edition switches select workflows. */
+[data-workbench] .cu-sidebar {
+  background: var(--work-inset);
 }
-[data-workbench="2.36.2"] .cu-sidebar {
-  background: light-dark(#f6f7f9, #101318);
+[data-workbench] .cu-nav-button:hover:not([aria-current="page"]) {
+  background: var(--work-border);
 }
-[data-workbench="2.36.2"] .cu-nav-button[aria-current="page"] {
+[data-workbench] .cu-nav-button[aria-current="page"] {
   box-shadow: inset 2px 0 var(--work-accent);
+}
+[data-workbench] .cu-space {
+  border-radius: 6px;
+  border-color: var(--work-border);
+  background: var(--work-surface);
+}
+[data-workbench] .cu-topbar .cu-pill {
+  color: var(--work-muted);
+  border: 0;
+  background: transparent;
+}
+.cu-radar-destinations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 1px solid var(--work-border);
+}
+.cu-radar-destinations button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-bottom: 2px solid transparent;
+  color: var(--work-muted);
+  font-weight: 500;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.cu-radar-destinations button:hover { color: var(--work-text); }
+.cu-radar-destinations button[aria-pressed="true"] {
+  color: var(--work-accent);
+  border-color: var(--work-accent);
+}
+@media (max-width: 800px) {
+  [data-workbench] .cu-radar-destinations {
+    max-width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding-inline: 3px;
+  }
+  [data-workbench] .cu-radar-destinations button:focus-visible {
+    outline-offset: -3px;
+  }
+}
+[data-workbench] .cu-button {
+  border-radius: 6px;
 }
 [data-workbench="2.36.2"] .cu-space {
   padding: 5px 8px;

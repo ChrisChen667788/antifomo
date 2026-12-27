@@ -120,8 +120,35 @@ def view(call, *args, **kwargs):
         raise
 
 
+def subscription_projection(db, actor, sid, row, item):
+    """Export the current operating configuration, without watch terms or execution details."""
+    from app.services import commercial_track_subscriptions as tracks
+
+    if row.space_id != sid or row.opportunity_id is not None or item["revision"] != row.revision:
+        return None
+    data = item["data"]
+    if not isinstance(data, dict) or not isinstance(data.get("source_ids"), list):
+        return None
+    try:
+        config = tracks.Definition.model_validate({**data, "idempotency_key": "archive"})
+    except (TypeError, ValueError):
+        return None
+    for source_id in config.source_ids:
+        # A private source can be readable to its owner, but cannot authorize a shared subscription.
+        tracks._source(db, actor, sid, source_id, active=False)
+    public_stages = {"invitation", "intention", "correction", "result", "termination", "policy", "unknown"}
+    safe = config.model_dump(mode="json", include={
+        "name", "enabled", "schedule_enabled", "timezone", "interval_minutes", "source_ids", "max_queries"
+    })
+    safe["stages"] = [stage for stage in config.stages if stage in public_stages]
+    safe["index_domain_count"] = len(config.index_domains)
+    return {"id": str(row.id), "space_id": str(sid), "revision": item["revision"], "data": safe}
+
+
 def process_record(db, actor, space_id, row, item):
     kind, data = row.kind, item["data"]
+    if kind == "track_subscription":
+        return subscription_projection(db, actor, space_id, row, item)
     if kind in (knowledge.ANSWER, knowledge.CLAIM):
         project = UUID(data["project_id"]) if data.get("project_id") else None
         return knowledge.pinned(
@@ -133,6 +160,36 @@ def process_record(db, actor, space_id, row, item):
             opportunity_id=project,
             for_use=False,
         )
+    if kind == "r12_bid_book":
+        from app.services import commercial_r12_bid
+        return commercial_r12_bid.archive_item(db, actor, space_id, row, item)
+    if kind in {"r15_renewal_result", "r15_renewal_receipt"}:
+        from app.services import commercial_renewal_results
+        return commercial_renewal_results.archive_item(db, actor, space_id, row, item)
+    if kind == "r15_success_period":
+        from app.services import commercial_success_period
+        return commercial_success_period.archive_item(db, actor, space_id, row, item)
+    if kind == "r12_success_plan":
+        from app.services import commercial_r12_success
+        return commercial_r12_success.archive_item(db, actor, space_id, row, item)
+    if kind == "r11_pursuit":
+        from app.services import commercial_r11_pursuit
+        return commercial_r11_pursuit.archive_item(db, actor, space_id, row, item)
+    if kind == "r11_acceptance_lot":
+        from app.services import commercial_r11_delivery
+        return commercial_r11_delivery.archive_item(db, actor, space_id, row, item)
+    if kind in {"r10_radar_work", "r10_radar_view"}:
+        from app.services import commercial_r10_work
+        return commercial_r10_work.archive_item(db, actor, space_id, row, item)
+    if kind in {"r9_view_seen", "r9_impact_assignment"}:
+        from app.services import commercial_r9_intake
+        return commercial_r9_intake.archive_item(db, actor, space_id, row, item)
+    if kind in {"r9_stakeholder", "r9_stakeholder_followup", "r9_scoring", "r9_readiness"}:
+        from app.services import commercial_r9_deal
+        return commercial_r9_deal.archive_item(db, actor, space_id, row, item)
+    if kind in {"r9_scope_change", "r9_delivery_risk", "r9_service_recurrence"}:
+        from app.services import commercial_r9_delivery
+        return commercial_r9_delivery.archive_item(db, actor, space_id, row, item)
     if kind in {"r8_signal_view", "r8_impact_action", "r8_project_brief"}:
         from app.services import commercial_r8_radar
         return commercial_r8_radar.archive_item(db, actor, space_id, row, item)
@@ -197,6 +254,8 @@ def process_record(db, actor, space_id, row, item):
     if kind in {"role_practice", "first_visit"}:
         return advisory.readable_practice(db, actor, opp, item)
     if kind == "policy_check":
+        from app.services.commercial_policy_checks import validate_evidence
+        validate_evidence(db,actor,opp,data)
         biz._signal(db, actor, UUID(data["signal_id"]), space_id)
         refs = [
             {k: data[k] for k in ("signal_id", "revision_id")}

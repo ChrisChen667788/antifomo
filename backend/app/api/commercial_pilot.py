@@ -11,8 +11,10 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.schemas.commercial_business import EvidenceRef
 from app.services import commercial_trial_options as options
+from app.services import commercial_paired_trials as paired
+from app.services import commercial_release_review as releases
 from app.schemas.commercial_workspace import StrictModel
-from app.services import commercial_pilot as svc
+from app.services import commercial_pilot as svc, commercial_pilot_cost as cost
 from app.services import commercial_work_record as records
 from app.services.commercial_identity import Principal, current_principal, require_role
 
@@ -290,7 +292,19 @@ class OptionVote(Edit):
     reason: Text
 
 
+RecoveryReference = Annotated[str, Field(min_length=1, max_length=96, pattern=r"^[\w.:-]+$")]
+
+
+class MobileRecoveryEvidence(StrictModel):
+    lost_notes: int = Field(ge=1, le=10000, strict=True)
+    receipt: RecoveryReference
+    owner_consent: RecoveryReference
+    retention_minutes: int = Field(ge=1, le=1440, strict=True)
+    fields: list[Literal["follow_up_owner", "unknowns"]] = Field(min_length=1, max_length=2)
+
+
 class OptionDecision(Edit):
+    mobile_evidence: MobileRecoveryEvidence | None = None
     opportunity_id: UUID
     capability: Literal["memos","memmy","harness","crm","mobile_offline"]
     choice: Literal["hold","revise","scoped_trial","exit"]
@@ -316,3 +330,50 @@ def vote_options(space_id: UUID, pid: UUID, cmd: OptionVote, db: DB, actor: Acto
 @router.post("/{pid}/option-decisions")
 def decide_options(space_id: UUID, pid: UUID, cmd: OptionDecision, db: DB, actor: Actor):
     return options.decision(db,actor,space_id,pid,cmd)
+
+
+@router.post("/{pid}/worklogs")
+def add_worklog(space_id: UUID, pid: UUID, cmd: cost.WorkLog, db: DB, actor: Actor):
+    item = cost.submit(db,actor,space_id,pid,cmd)
+    return {"revision":item["revision"],"id":item["id"]}
+
+
+@router.get("/{pid}/costs")
+def cost_snapshot(space_id: UUID, pid: UUID, revision: int, db: DB, actor: Actor, response: Response):
+    require_role(db,space_id,actor,"reviewer")
+    _, state = records.lookup(db,actor,space_id,svc.PILOT,pid,version=revision)
+    svc.check_projects(db,actor,space_id,state.data)
+    if str(actor.user_id) not in state.data["participants"].values():
+        require_role(db,space_id,actor,"owner")
+    response.headers["Cache-Control"] = "private, no-store"
+    return cost.snapshot(state.data,pid,revision)
+
+@router.get("/{pid}/paired-tasks")
+def paired_tasks(space_id: UUID, pid: UUID, db: DB, actor: Actor, response: Response):
+    response.headers["Cache-Control"]="no-store"
+    return paired.view(db,actor,space_id,pid)
+
+
+@router.post("/{pid}/paired-tasks")
+def update_paired_tasks(space_id: UUID, pid: UUID, cmd: paired.Command, db: DB, actor: Actor, response: Response):
+    response.headers["Cache-Control"]="no-store"
+    return paired.write(db,actor,space_id,pid,cmd)
+
+
+@router.get("/{pid}/paired-costs")
+def paired_costs(space_id: UUID, pid: UUID, db: DB, actor: Actor, response: Response):
+    from app.services import commercial_paired_costs
+    response.headers["Cache-Control"]="no-store"
+    return commercial_paired_costs.read(db,actor,space_id,pid)
+
+
+@router.get("/{pid}/release-review")
+def release_review(space_id: UUID, pid: UUID, db: DB, actor: Actor, response: Response, build_digest: releases.Hash | None = None):
+    response.headers["Cache-Control"]="no-store"
+    return releases.view(db, actor, space_id, pid, build_digest)
+
+
+@router.post("/{pid}/release-review")
+def release_decision(space_id: UUID, pid: UUID, cmd: releases.Register, db: DB, actor: Actor, response: Response):
+    response.headers["Cache-Control"]="no-store"
+    return releases.append(db, actor, space_id, pid, cmd)

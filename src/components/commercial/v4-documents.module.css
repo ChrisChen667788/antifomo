@@ -1,0 +1,22 @@
+.viewport {
+  max-block-size: 34rem;
+  overflow: auto;
+  background: var(--work-page);
+  border: 1px solid var(--work-border);
+  border-radius: 0.5rem;
+}
+.sheet {
+  position: relative;
+  line-height: 0;
+}
+.sheet img {
+  display: block;
+  width: 100%;
+  max-width: none;
+}
+.marker {
+  position: absolute;
+  outline: 2px solid #1657ca;
+  background: rgb(87 158 255 / 0.24);
+  pointer-events: none;
+}

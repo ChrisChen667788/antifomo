@@ -1,0 +1,48 @@
+{
+  "cold_restore": true,
+  "complete_noop": true,
+  "content_changes": 0,
+  "db_rejected_delete": true,
+  "db_rejected_update": true,
+  "digest_after": "a870e609b6e8762d1c4d318b6b0a22faf810cb55044ff0b126e5b2564af7f4f4",
+  "digest_before": "a870e609b6e8762d1c4d318b6b0a22faf810cb55044ff0b126e5b2564af7f4f4",
+  "digest_restored": "a870e609b6e8762d1c4d318b6b0a22faf810cb55044ff0b126e5b2564af7f4f4",
+  "duplicates": 0,
+  "exit_after_commit": 72,
+  "exit_after_flush": 71,
+  "expected": 256,
+  "families": {
+    "commercial_draft_revisions": 5,
+    "commercial_playbook_revisions": 1,
+    "commercial_profile_revisions": 20,
+    "commercial_signal_attachment_revisions": 1,
+    "commercial_signal_revisions": 1,
+    "commercial_source_config_revisions": 7,
+    "commercial_work_record_revisions": 221
+  },
+  "fixture": "synthetic",
+  "foreign_links": 0,
+  "missing": 0,
+  "other_space": 256,
+  "owner_scope": 403,
+  "page_sizes": [
+    16,
+    80,
+    80,
+    80
+  ],
+  "parent_key_drift_detected": 409,
+  "revision_gap_detected": 409,
+  "server": "postgres (PostgreSQL) 16.15",
+  "simultaneous_waiters": 1,
+  "stale_after_ack_loss": 409,
+  "status": "passed",
+  "verified_after_restart": [
+    80,
+    160,
+    240,
+    256
+  ],
+  "visible_before_commit": 0,
+  "workers": 2
+}

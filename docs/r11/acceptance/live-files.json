@@ -1,0 +1,137 @@
+{
+  "environment": "disposable signed-in team; public HTTP origins; no public index",
+  "status": "succeeded",
+  "coverage": "partial",
+  "error_code": null,
+  "terms": [
+    "知识图谱",
+    "知识库",
+    "数字化"
+  ],
+  "sources": [
+    {
+      "name": "深圳市医疗保障局 · 政府采购",
+      "entry_url": "https://hsa.sz.gov.cn/xwzx/zfcg/",
+      "status": "succeeded",
+      "error_code": null,
+      "elapsed_ms": 5907,
+      "captured": 2,
+      "documents": 2,
+      "bytes": 132354,
+      "review": [],
+      "attachment_count": 2,
+      "attachment_network_bytes": 44272,
+      "pending_urls": 13
+    }
+  ],
+  "candidates": [],
+  "observed_at": "2026-12-02T09:38:45.090911+00:00",
+  "files": [
+    {
+      "notice": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13084548.html",
+      "file": "https://hsa.sz.gov.cn/attachment/1/1773/1773018/13084548.docx",
+      "sha256": "9f221a5fcb00891fe77f4bc704441c9a944c5e1f42d30d1bed98cd776f042eb4",
+      "revision_matches": true,
+      "readable_characters": 499,
+      "review_reason": null,
+      "located_table_rows": 0,
+      "other_space_http": 403
+    },
+    {
+      "notice": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13092187.html",
+      "file": "https://hsa.sz.gov.cn/attachment/1/1775/1775628/13092187.docx",
+      "sha256": "bba655e9c6d5170b084638dfa2f37569cd357c2808ce848c9aa19208447f5f86",
+      "revision_matches": true,
+      "readable_characters": 520,
+      "review_reason": null,
+      "located_table_rows": 0,
+      "other_space_http": 403
+    }
+  ],
+  "term_trials": [
+    {
+      "rules": {
+        "aliases": [
+          "数智化"
+        ],
+        "exclude_terms": [],
+        "regions": []
+      },
+      "sample_size": 2,
+      "changes": {
+        "added": 2
+      },
+      "cases": [
+        {
+          "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13084548.html",
+          "title": "深圳市医疗保障局真实世界药品综合价值评价数智化平台开发项目（2026年）监理服务询价公告_深圳市医疗保障局",
+          "change": "added",
+          "before": "no_terms",
+          "after": "matched"
+        },
+        {
+          "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13092187.html",
+          "title": "深圳市医疗保障局真实世界药品综合价值评价数智化平台开发项目（2026年）设计咨询服务询价公告_深圳市医疗保障局",
+          "change": "added",
+          "before": "no_terms",
+          "after": "matched"
+        }
+      ]
+    },
+    {
+      "rules": {
+        "aliases": [
+          "数智化"
+        ],
+        "exclude_terms": [
+          "监理"
+        ],
+        "regions": []
+      },
+      "sample_size": 2,
+      "changes": {
+        "outside": 1,
+        "added": 1
+      },
+      "cases": [
+        {
+          "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13084548.html",
+          "title": "深圳市医疗保障局真实世界药品综合价值评价数智化平台开发项目（2026年）监理服务询价公告_深圳市医疗保障局",
+          "change": "outside",
+          "before": "no_terms",
+          "after": "excluded"
+        },
+        {
+          "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13092187.html",
+          "title": "深圳市医疗保障局真实世界药品综合价值评价数智化平台开发项目（2026年）设计咨询服务询价公告_深圳市医疗保障局",
+          "change": "added",
+          "before": "no_terms",
+          "after": "matched"
+        }
+      ]
+    }
+  ],
+  "revised_run": {
+    "revision": 2,
+    "status": "succeeded",
+    "coverage": "partial",
+    "sources": [
+      {
+        "name": "深圳市医疗保障局 · 政府采购",
+        "status": "skipped",
+        "error_code": "source_rate_limited",
+        "cached_documents": 2
+      }
+    ],
+    "candidates": [
+      {
+        "title": "深圳市医疗保障局真实世界药品综合价值评价数智化平台开发项目（2026年）设计咨询服务询价公告_深圳市医疗保障局",
+        "url": "https://hsa.sz.gov.cn/xwzx/zfcg/content/post_13092187.html",
+        "stage": "invitation",
+        "disposition": "manual_review",
+        "deadline": "2026-12-09T23:59:00+08:00",
+        "deadline_excerpt": "响应材料递交的截止时间（报价截止时间）为2026年12月9日23：59"
+      }
+    ]
+  }
+}

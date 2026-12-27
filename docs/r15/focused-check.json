@@ -1,0 +1,26 @@
+{
+  "scope": "Final focused backend regression, separate from check.json",
+  "result": "98 passed in 24.80s",
+  "selection": "tests/test_commercial_r15_memory.py tests/test_commercial_memory*.py tests/test_commercial_closed_loop.py tests/test_commercial_experience_review.py tests/test_commercial_business.py",
+  "sha256": {
+    "backend/app/services/commercial_memory_bridge.py": "dd2a67ac90bd3d43d115d0a5f9b8ebc213fa597141bd703178ea13b7c1591406",
+    "backend/tests/test_commercial_memory_bridge.py": "a7dd3b0f4ee1efc3b71dd81b529707ce54da3c3f9afe4512d4d39c99152d671d",
+    "backend/app/services/commercial_memory_policy.py": "55860fc9fcf5e085d709fe5f1edc779f3953babc2e4c319a2db772c4aeffd7f9",
+    "backend/app/api/commercial_business.py": "627faa45d86dc066965d06198c9798bd668da5eb7473427f0cac6ed871d63354",
+    "backend/app/services/commercial_memory_access.py": "fa12ab2f6da219472db38b844643a4cefed82d191e264831fa194f365206ff78"
+  },
+  "replayed_rankings": {
+    "100": {
+      "identical_rows": 52,
+      "from_saved_provider_responses": true
+    },
+    "1000": {
+      "identical_rows": 52,
+      "from_saved_provider_responses": true
+    },
+    "10000": {
+      "identical_rows": 52,
+      "from_saved_provider_responses": true
+    }
+  }
+}

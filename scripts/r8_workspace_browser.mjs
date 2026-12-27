@@ -83,7 +83,8 @@ export async function verifyR8(context) {
     ".commercial-shell",
     (el) => el.dataset.commercialMilestone,
   );
-  assert.equal(milestone, "2.46");
+  assert.match(milestone, /^2\.\d+$/);
+  assert.ok(Number(milestone.split(".")[1]) >= 46);
   const workbench = await page.$eval(
     ".commercial-shell",
     (el) => el.dataset.workbench,

@@ -4,8 +4,8 @@
 
 | 产品线 | 可复核的工作 | 从这里开始 |
 | --- | --- | --- |
-| 工作台 2.304 | 从来源到商机、标书、承诺、交接、服务和新人练习。默认本地岗位经验，组织记忆可选 | [操作画面](../docs/media/workbench-2.304/README.md) · [配置](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/r5/team-quickstart.md) · [测试](https://github.com/ChrisChen667788/antifomo/blob/commercial-workbench/docs/r32/README.md) |
-| 经典版 2.46.2 | 首访、补件、采购核查、交付签收 | [经典版启动指南](../docs/r5/team-quickstart.md) |
+| 工作台 2.304 | 从来源到商机、标书、承诺、交接、服务和新人练习。默认本地岗位经验，组织记忆可选 | [操作画面](../docs/media/workbench-2.304/README.md) · [配置](../docs/r5/team-quickstart.md) · [测试](../docs/r32/README.md) |
+| 经典版 2.46.2 | 首访、补件、采购核查、交付签收 | [经典版启动指南](https://github.com/ChrisChen667788/antifomo/blob/main/docs/r5/team-quickstart.md) |
 
 公开来源可用性取决于接入许可与部署环境。演示样本均为合成记录。没有证据证明覆盖所有招投标平台、替代法务审核或提高特定客户的赢单率。团队签发和外部发送分开核实。
 

@@ -1,0 +1,23 @@
+{
+  "deployment_id": "isolated-sqlite-asgi",
+  "space_id": "985d61cf-fb87-45d3-a2e2-aaaef753efc2",
+  "pilot_id": "37885831-feae-4c24-aff7-73633ce71347",
+  "environment": "rehearsal",
+  "build_digest": "67b46a9d25c4fc86535a0fa1ea5904b1f519fa9f8515c6bd986bbcc811d4db19",
+  "batch_path": "bundle",
+  "requested_concurrency": 4,
+  "readers": [
+    "admin",
+    "editor",
+    "delivery",
+    "service"
+  ],
+  "batch_files": 2,
+  "requests_per_endpoint": 20,
+  "budget_p95_ms": 500,
+  "attachment_bytes": 56217,
+  "rto_s": 60,
+  "rpo_s": 30,
+  "registered_at": "2026-12-13T12:30:14.962638+00:00",
+  "until": "2026-12-13T12:45:14.962646+00:00"
+}

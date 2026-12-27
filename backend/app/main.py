@@ -35,10 +35,33 @@ from app.api.commercial_quality import router as commercial_quality_router
 from app.api.commercial_r8_revenue import router as commercial_r8_revenue_router
 from app.api.commercial_r8_materials import router as commercial_r8_materials_router
 from app.api.commercial_r8_radar import router as commercial_r8_radar_router
+from app.api.commercial_track_subscriptions import router as track_subscriptions_router
+from app.api.commercial_r9_intake import router as commercial_r9_intake_router
+from app.api.commercial_r9_deal import router as commercial_r9_deal_router
+from app.api.commercial_r9_delivery import router as commercial_r9_delivery_router
+from app.api.commercial_r9_weekly import router as commercial_r9_weekly_router
+from app.api.commercial_source_catalog import router as commercial_source_catalog_router
+from app.api.commercial_r11_coverage import router as commercial_r11_coverage_router
+from app.api.commercial_r11_pursuit import router as commercial_r11_pursuit_router
+from app.api.commercial_r12_radar import router as commercial_r12_radar_router
+from app.api.commercial_r12_bid import router as commercial_r12_bid_router
+from app.api.commercial_r12_success import router as commercial_r12_success_router
+from app.api.commercial_r11_delivery import router as commercial_r11_delivery_router
+from app.api.commercial_r10_work import router as commercial_r10_work_router
 from app.api.commercial_r8_portfolio import router as commercial_r8_portfolio_router
 from app.api.commercial_r7_outcomes import router as commercial_outcomes_router
 from app.api.commercial_r7_radar import router as commercial_r7_radar_router
-from app.api.commercial_r7_sales import router as commercial_r7_sales_router
+from app.api.commercial_practice import router as commercial_practice_router
+from app.api.commercial_bidroom import router as commercial_bidroom_router
+from app.api.commercial_v5_org import router as commercial_org_router
+from app.api.commercial_reference_preview import router as commercial_reference_router, history_router
+from app.api.commercial_dealroom import router as commercial_dealroom_router
+from app.api.commercial_fulfilment import router as commercial_fulfilment_router
+from app.api.commercial_lessons import router as commercial_lessons_router
+from app.api.commercial_people import router as commercial_people_router
+from app.api.commercial_promises import router as commercial_promises_router
+from app.api.commercial_channels import router as commercial_channels_router
+from app.api.commercial_r7_sales import router as commercial_r7_sales_router, duty_router as commercial_duty_router
 from app.api.commercial_r7_service import router as commercial_r7_service_router
 from app.api.commercial_pilot import router as commercial_pilot_router
 from app.api.commercial_poc import router as commercial_poc_router
@@ -92,7 +115,6 @@ app.state.commercial_memory_runtime = load_memory_runtime(
     source_guard=source_guard,
     source_subject_allowed=source_subject_allowed,
 )
-app.state.commercial_assessment_memory_recall = app.state.commercial_memory_runtime.assessment_memory_recall
 
 app.add_middleware(
     CORSMiddleware,
@@ -106,6 +128,46 @@ app.add_middleware(
 # Team deployments expose only migrated, identity-bound contracts. Legacy
 # single-user handlers are deliberately not made multi-tenant by adding a token.
 app.add_middleware(CommercialTeamModeMiddleware, allowed_routes=[
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/reference-history"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/reference-history"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/priorities"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/radar-cycles(?:/[0-9a-fA-F-]{36})?"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/radar-cycles(?:/[0-9a-fA-F-]{36}/(?:actions|advance))?"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/response-book/[0-9a-fA-F-]{36}(?:/collaboration|/download|/verify/[0-9a-fA-F-]{36}|/clarifications(?:/[0-9a-fA-F-]{36})?)?"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/response-book/[0-9a-fA-F-]{36}(?:/collaboration(?:/(?:package|sheet))?|/reference-options|/bound-review)?"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/response-book/[0-9a-fA-F-]{36}/formats/jobs/[0-9a-fA-F-]{36}"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/response-book/[0-9a-fA-F-]{36}/formats(?:/inspect|/jobs(?:/[0-9a-fA-F-]{36}/cancel)?|/(?:proof|issued)/(?:docx|pdf)|/issued/zip)?"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/organizations"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/organizations"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/promises/local-runner"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/promises/local-runner"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/tracks/followup(?:/processes)?"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/tracks/followup/processes"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/tracks/followup/decision"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/success-plans(?:/[0-9a-fA-F-]{36}/(?:periods|impact))?"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/success-plans(?:/[0-9a-fA-F-]{36}(?:/(?:periods|impact))?)?"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/coverage/tracks(?:/[0-9a-fA-F-]{36}/report)?"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/coverage/tracks/[0-9a-fA-F-]{36}/(?:preview|adopt|trials)"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/coverage/tracks/[0-9a-fA-F-]{36}/trials"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:pursuit|acceptance-ledger(?:/[0-9a-fA-F-]{36})?)"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:pursuit|acceptance-ledger(?:/[0-9a-fA-F-]{36})?)"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/tracks(?:/[0-9a-fA-F-]{36}/(?:runs|health))?"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/tracks(?:/[0-9a-fA-F-]{36}/runs)?"),
+    ("PUT", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/tracks/[0-9a-fA-F-]{36}"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/source-catalog"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/source-catalog/[a-z-]+/register"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/radar-work/(?:board|signals/[0-9a-fA-F-]{36}|opportunities/[0-9a-fA-F-]{36}/sources)"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/radar-work/(?:views|signals/[0-9a-fA-F-]{36}/(?:actions|match|assignments))"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/portfolio/weekly"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/portfolio/weekly/[0-9a-fA-F-]{36}"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/signal-search-views/[0-9a-fA-F-]{36}/changes"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/signal-search-views/[0-9a-fA-F-]{36}/changes"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:change-impacts/packages|research-brief/compare)"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:change-impacts/assign|research-brief/supplement)"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/deal-review/(?:stakeholders|scoring|readiness)"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/deal-review/(?:stakeholders|scoring|readiness)(?:/[0-9a-fA-F-]{36})?"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/delivery-control/(?:scope-change|risk|recurrence)"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/delivery-control/(?:scope-change|risk|recurrence)(?:/[0-9a-fA-F-]{36})?"),
     ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/(?:signal-search|signal-search-views)"),
     ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/signal-search-views"),
     ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:change-impacts|research-brief(?:/export)?)"),
@@ -116,42 +178,53 @@ app.add_middleware(CommercialTeamModeMiddleware, allowed_routes=[
     ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/advice-runs"),
     ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/advice-runs(?:/[0-9a-fA-F-]{36}/decision)?"),
     ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/portfolio/(?:demands|pipeline|checkpoints/[0-9a-fA-F-]{36})"),
-    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/portfolio/(?:demands/[0-9a-f]{64}|checkpoints)"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/portfolio/(?:demands/[0-9a-f]{64}(?:/draft)?|checkpoints)"),
     ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/outcomes(?:/export)?"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/pursuit-requests"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/people"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/people"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:staffing|staffing/matches|promises|channels|practice|bidroom(?:/volumes|/inspection)?|reference-lot|reference-ledger|reference-control|reference-preview|reference-inventory|dealroom|fulfilment(?:/portfolio)?|lessons(?:/methods)?)"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:staffing|promises|promises/clause-check|channels|practice|bidroom(?:/volumes|/inspection)?|reference-lot|reference-ledger|reference-control|reference-preview|reference-inventory|reference-verify|reference-read|dealroom|fulfilment(?:/portfolio)?|lessons(?:/methods)?)"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/bidroom/documents/preview"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/channels/uk/ocds-[a-z0-9]{6}-[a-zA-Z0-9-]{1,65}"),
     ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/coverage-periods"),
     ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/coverage-periods"),
     ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:policy-opportunity-actions|bid-qualification-decisions)"),
     ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:policy-opportunity-actions|bid-qualification-decisions)"),
-    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/sales-development/objections"),
-    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/sales-development/objections(?:/[0-9a-fA-F-]{36})?"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/sales-development/(?:pursuit|objections|verifications)"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/sales-development/(?:pursuit|verifications|objections(?:/[0-9a-fA-F-]{36})?)"),
     ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/sales-development/coaching/[0-9a-fA-F-]{36}/debrief"),
     ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/sales-development/reviews/[0-9a-fA-F-]{36}/acknowledge"),
-    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/fulfillment(?:/metrics/[0-9a-fA-F-]{36}/history)?"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/fulfillment(?:/metrics/[0-9a-fA-F-]{36}/history|/renewals)?"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/fulfillment/renewals/[0-9a-fA-F-]{36}"),
     ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/fulfillment/metrics(?:/[0-9a-fA-F-]{36}/(?:measurements|verification))?"),
     ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/fulfillment/cases/[0-9a-fA-F-]{36}/(?:followups|replies|outcomes|expansions)"),
     ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/coaching/first-visits"),
     ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/coaching/first-visits"),
     ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/quality"),
     ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/quality/(?:policy|samples(?:/[0-9a-fA-F-]{36}/(?:observations|reviews|replay))?)"),
-    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/pilot(?:/archive)?"),
-    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/pilot(?:/(?:exit|erasure-review|[0-9a-fA-F-]{36}/(?:confirm|observation|decision|option-comparisons|option-votes|option-decisions)))?"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/pilot(?:/archive|/[0-9a-fA-F-]{36}/(?:costs|paired-tasks|paired-costs|release-review))?"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/pilot(?:/(?:exit|erasure-review|[0-9a-fA-F-]{36}/(?:confirm|observation|worklogs|paired-tasks|release-review|decision|option-comparisons|option-votes|option-decisions)))?"),
     ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/field-checks/(?:summary|policy-source/[0-9a-fA-F-]{36}|(?:bid|policy)/[0-9a-fA-F-]{36}/[^/]+(?:/segments)?)"),
     ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/field-checks/policy-source/[0-9a-fA-F-]{36}"),
     ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/field-checks/(?:bid|policy)/[0-9a-fA-F-]{36}/[^/]+/(?:subject|action|time|amount|unit)"),
     ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/service-contracts"),
     ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/service-contracts"),
     ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/radar-operations"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/radar-operations/intent-links"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/radar-operations/intent-links"),
     ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/radar-operations/subscriptions(?:/[0-9a-fA-F-]{36}/refresh)?"),
     ("PATCH", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/radar-operations/subscriptions/[0-9a-fA-F-]{36}"),
     ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/service-cases"),
     ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/service-cases(?:/[0-9a-fA-F-]{36})?"),
-    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/service-cases(?:/[0-9a-fA-F-]{36}/(?:events|reviews|expansions|crm))?"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/service-cases/[0-9a-fA-F-]{36}/event-result/[0-9a-fA-F-]{36}"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/service-cases(?:/[0-9a-fA-F-]{36}/(?:events|reviews|expansions|crm|coordination))?"),
     ("GET", r"/api/organization/profile(?:/revisions)?"),
     ("PUT", r"/api/organization/profile"),
     ("GET", r"/api/commercial/drafts(?:/[0-9a-fA-F-]{36})?"),
     ("POST", r"/api/commercial/drafts"),
     ("PUT", r"/api/commercial/drafts/[0-9a-fA-F-]{36}"),
-    ("GET", r"/api/reviews"),
+    ("GET", r"/api/reviews(?:/[0-9a-fA-F-]{36}/experience)?"),
     ("POST", r"/api/reviews(?:/[0-9a-fA-F-]{36}/decision)?"),
     ("GET", r"/api/commercial/runs(?:/[0-9a-fA-F-]{36})?"),
     ("POST", r"/api/commercial/runs(?:/[0-9a-fA-F-]{36}/(?:cancel|reconcile))?"),
@@ -176,7 +249,7 @@ app.add_middleware(CommercialTeamModeMiddleware, allowed_routes=[
     ("POST", r"/api/commercial/migrations/(?:grants|preview|apply|batches/[0-9a-fA-F-]{36}/withdraw)"),
     ("DELETE", r"/api/commercial/migrations/grants/[0-9a-fA-F-]{36}"),
     ("GET", r"/api/intelligence/(?:signals/[0-9a-fA-F-]{36}/(?:duplicates|attachments)|attachments/[0-9a-fA-F-]{36})"),
-    ("POST", r"/api/intelligence/signals/[0-9a-fA-F-]{36}/(?:duplicates|attachments)"),
+    ("POST", r"/api/intelligence/signals/[0-9a-fA-F-]{36}/(?:duplicates|attachments(?:/capture)?)"),
     ("GET", r"/api/commercial/(?:focus|opportunities/[0-9a-fA-F-]{36}/(?:assignments|playbooks(?:/[1-9][0-9]*/compare)?))"),
     ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:assignments|playbooks(?:/preview)?)"),
     ("PATCH", r"/api/commercial/assignments/[0-9a-fA-F-]{36}"),
@@ -186,26 +259,30 @@ app.add_middleware(CommercialTeamModeMiddleware, allowed_routes=[
     ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:decision-reviews(?:/[0-9a-fA-F-]{36}/(?:opinions|decision))?|coaching(?:/[0-9a-fA-F-]{36}/comments)?)"),
     ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/bids(?:/calendar|/[0-9a-fA-F-]{36}/(?:export|revisions|requirements))?"),
     ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/bids(?:/[0-9a-fA-F-]{36}/(?:decision|corrections|requirements(?:/[0-9a-fA-F-]{36})?))?"),
-    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/delivery-projects(?:/[0-9a-fA-F-]{36}/(?:revisions|signers|snapshots/[1-9][0-9]*|acceptance/[0-9a-fA-F-]{36}/challenge))?"),
-    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/delivery-projects(?:/[0-9a-fA-F-]{36}/(?:freeze|changes(?:/[0-9a-fA-F-]{36}/review)?|handoffs(?:/[0-9a-fA-F-]{36}/(?:resubmit|review))?|acceptance/[0-9a-fA-F-]{36}/(?:tests|confirm|receipts(?:/[0-9a-fA-F-]{36}/review)?)))?"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/delivery-projects/[0-9a-fA-F-]{36}/signed-commitments"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/delivery-projects/[0-9a-fA-F-]{36}/signed-commitments(?:/[0-9a-fA-F-]{36}/exclude)?"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/delivery-projects(?:/[0-9a-fA-F-]{36}/(?:review-delta|revisions|signers|snapshots/[1-9][0-9]*|acceptance/[0-9a-fA-F-]{36}/challenge))?"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/delivery-projects(?:/[0-9a-fA-F-]{36}/(?:freeze|changes(?:/[0-9a-fA-F-]{36}/(?:review|confirm))?|handoffs(?:/[0-9a-fA-F-]{36}/(?:resubmit|review))?|acceptance/[0-9a-fA-F-]{36}/(?:tests|measurements|confirm|receipts(?:/[0-9a-fA-F-]{36}/review)?)))?"),
     ("GET", r"/api/commercial/today"),
-    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:meeting-guide|meetings|bid-decision)"),
-    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:meetings|bid-decision|followup-priority|meetings/[0-9a-fA-F-]{36}/comments)"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/crm-match/(?:query|decision)"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:skill-uses|meeting-guide|meetings|bid-decision)"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/(?:skill-uses|meetings|bid-decision|followup-priority|meetings/[0-9a-fA-F-]{36}/comments)"),
     ("GET", r"/api/commercial/(?:product-gaps|opportunities/[0-9a-fA-F-]{36}/citations)"),
-    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/citations(?:/[0-9a-fA-F-]{36}/(?:review|revisions))?"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/citations(?:/[0-9a-fA-F-]{36}/(?:review|revisions|verification))?"),
     ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/policy-checks"),
     ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/policy-checks"),
-    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/pocs"),
-    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/pocs(?:/[0-9a-fA-F-]{36}/(?:review|measurements))?"),
-    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/service-packs(?:/[0-9a-fA-F-]{36}/export)?"),
-    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/service-packs(?:/[0-9a-fA-F-]{36}/claim)?"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/pocs(?:/[0-9a-fA-F-]{36}/start)?"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/pocs(?:/[0-9a-fA-F-]{36}/(?:review|measurements|start))?"),
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/service-packs(?:/[0-9a-fA-F-]{36}/(?:export|pdf-jobs/[0-9a-fA-F-]{36}(?:/file)?))?"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/service-packs(?:/[0-9a-fA-F-]{36}/(?:claim|pdf-jobs(?:/[0-9a-fA-F-]{36}/cancel)?))?"),
     ("GET", r"/api/commercial/signal-inbox"),
     ("POST", r"/api/commercial/signal-inbox/[0-9a-fA-F-]{36}/triage"),
     ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/assignees"),
-    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/connectors(?:/[0-9a-fA-F-]{36}/revisions/[1-9][0-9]*)?"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/connectors(?:/diagnostics|/[0-9a-fA-F-]{36}/revisions/[1-9][0-9]*)?"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/connectors/(?:memmy|memos)/project-control"),
     ("PUT", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/connectors/(?:memmy|memos)"),
-    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/memories(?:/configuration|/[0-9a-fA-F-]{36}(?:/receipt)?)?"),
-    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/memories/(?:candidates|recall|[0-9a-fA-F-]{36}/(?:review|approve|publish|revoke|feedback|delete-projection|reconcile))"),
+    ("GET", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/memories(?:/methods|/configuration|/revoked-projections|/[0-9a-fA-F-]{36}(?:/receipt)?)?"),
+    ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/memories/(?:methods(?:/use|/[0-9a-fA-F-]{36}/audit)?|candidates|recall|[0-9a-fA-F-]{36}/(?:review|approve|publish|revoke|feedback|delete-projection|reconcile))"),
 ])
 
 
@@ -307,9 +384,34 @@ app.include_router(commercial_quality_router)
 app.include_router(commercial_pilot_router)
 app.include_router(commercial_r7_radar_router)
 app.include_router(commercial_r7_sales_router)
+app.include_router(commercial_duty_router)
+app.include_router(commercial_people_router)
+app.include_router(commercial_practice_router)
+app.include_router(commercial_bidroom_router)
+app.include_router(commercial_org_router)
+app.include_router(commercial_reference_router)
+app.include_router(history_router)
+app.include_router(commercial_dealroom_router)
+app.include_router(commercial_fulfilment_router)
+app.include_router(commercial_lessons_router)
+app.include_router(commercial_promises_router)
+app.include_router(commercial_channels_router)
 app.include_router(commercial_r7_service_router)
 app.include_router(commercial_r8_revenue_router)
 app.include_router(commercial_r8_materials_router)
 app.include_router(commercial_r8_radar_router)
 app.include_router(commercial_r8_portfolio_router)
+app.include_router(track_subscriptions_router)
+app.include_router(commercial_r9_intake_router)
+app.include_router(commercial_r9_deal_router)
+app.include_router(commercial_r9_delivery_router)
+app.include_router(commercial_r9_weekly_router)
+app.include_router(commercial_r11_coverage_router)
+app.include_router(commercial_r11_pursuit_router)
+app.include_router(commercial_r11_delivery_router)
+app.include_router(commercial_r12_success_router)
+app.include_router(commercial_r12_bid_router)
+app.include_router(commercial_r12_radar_router)
+app.include_router(commercial_r10_work_router)
+app.include_router(commercial_source_catalog_router)
 app.include_router(commercial_outcomes_router)

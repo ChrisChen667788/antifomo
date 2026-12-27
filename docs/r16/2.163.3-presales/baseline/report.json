@@ -1,0 +1,29 @@
+{
+  "checks": [],
+  "errors": [],
+  "widths": [],
+  "comparison": {
+    "baseline_frontend_sha256": "babb09464b18cf70ce030b0d05e9b97843b21b43fa1a2aa48687c1195ef15862",
+    "synthetic": true,
+    "actions": [
+      "证明与澄清",
+      "核验子项",
+      "满足度",
+      "判断依据（内部）",
+      "提交满足度判断",
+      "指派或改派补证",
+      "补证负责人",
+      "补证期限",
+      "责任说明",
+      "保存补证责任人"
+    ],
+    "writes": 2,
+    "equal_result": {
+      "lot": "02",
+      "one_gap": true,
+      "queued": true,
+      "owner_reason_due_verified": true,
+      "issued": false
+    }
+  }
+}

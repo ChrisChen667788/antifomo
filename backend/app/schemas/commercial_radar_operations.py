@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import Field, field_validator, model_validator
@@ -40,4 +40,13 @@ class InterestEdit(Interest):
 
 class RefreshInterest(Strict):
     expected_revision: int = Field(ge=1)
+    idempotency_key: str = Field(min_length=1, max_length=120)
+
+
+class IntentDecision(Strict):
+    intent_revision: UUID
+    notice_revision: UUID | None = None
+    lot_id: Term | None = None
+    decision: Literal["track", "untrack", "confirm", "withdraw"]
+    expected_revision: int = Field(ge=0)
     idempotency_key: str = Field(min_length=1, max_length=120)

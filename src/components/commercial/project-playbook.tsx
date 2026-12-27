@@ -1,11 +1,15 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { AssignmentReceipt } from "./weekly-plan";
+import { useSelectorRequest } from "./use-selector-request";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { CommercialApiError } from "@/lib/api/commercial";
 import { BatchSummary, migrationApi, MigrationRow } from "@/lib/api/commercial-migrations";
-import { Playbook, projectApi, WorkAssignment } from "@/lib/api/commercial-project";
+import { Playbook, projectApi, WorkAssignment, type PlanSummary } from "@/lib/api/commercial-project";
 import { ProjectProps } from "./project-tools";
 import { useCommercialAction, useIdempotency } from "./use-commercial-action";
 import { buttonClass, canReview, Field, fieldClass, Notice, Panel, secondaryClass } from "./ui";
 import { formatTime } from "./source-panels";
+import { R7PolicyAction } from "./r7-radar";
 import { useWorkspaceNavigation, useWorkspaceUnsaved } from "./workspace-navigation";
 
 const stateName: Record<string, string> = {
@@ -16,14 +20,17 @@ const stateName: Record<string, string> = {
 };
 function AssignmentEditor({
   row,
-  update,
+  verified,
+  recheck,
   ...props
-}: ProjectProps & { row: WorkAssignment; update: (r: WorkAssignment) => void }) {
+}: ProjectProps & { row: WorkAssignment; verified: boolean; recheck: (conflict?: boolean) => void }) {
   const isTarget = row.id === props.initialAssignmentId;
+  const policyCheck = row.origin_key?.startsWith("policy-follow:") ? row.origin_key.split(":")[1] : undefined;
+  const [showFollowup, setShowFollowup] = useState(isTarget);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    if (isTarget) heading.current?.focus();
-  }, [isTarget]);
+    if (isTarget && verified) heading.current?.focus();
+  }, [isTarget, verified]);
   const canManage = canReview(props.space.role) && (
     !row.owner_id ||
     props.userId === row.owner_id ||
@@ -36,19 +43,28 @@ function AssignmentEditor({
   const due = row.due_at ? new Date(row.due_at) : null;
   const initialDate = due ? new Date(due.valueOf() - due.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "";
   const [date, setDate] = useState(initialDate);
-  useWorkspaceUnsaved(owner !== (row.owner_id ?? "") || title !== row.title || date !== initialDate || Boolean(reason));
+  useWorkspaceUnsaved(verified && (owner !== (row.owner_id ?? "") || title !== row.title || date !== initialDate || Boolean(reason)));
   const { busy, error, perform } = useCommercialAction(props);
   const idem = useIdempotency();
   async function change(action: string, fields: Record<string, unknown> = {}) {
     const data = { action, expected_revision: row.revision, reason: reason.trim(), ...fields };
-    const res = await perform(() =>
-      projectApi.updateAssignment(props.token, row.id, {
-        ...data,
-        idempotency_key: idem({ id: row.id, ...data }),
-      }),
-    );
-    if (res) update(res.value);
+    const res = await perform(async () => {
+      try {
+        return await projectApi.updateAssignment(props.token, row.id, {
+          ...data,
+          idempotency_key: idem({ id: row.id, ...data }),
+        });
+      } catch (failure) {
+        if (failure instanceof CommercialApiError && [403, 404, 409, 410].includes(failure.status)) {
+          recheck(true);
+        }
+        throw failure;
+      }
+    });
+    if (res) recheck();
   }
+  // Keep an unchanged editor's local draft mounted, but expose no stale fields during authorization.
+  if (!verified) return null;
   return (
     <article className="border-b border-slate-200 py-3">
       <h3 ref={heading} tabIndex={-1} className="font-semibold">{row.title}</h3>
@@ -58,8 +74,16 @@ function AssignmentEditor({
         {formatTime(row.due_at)}
         {row.in_focus ? " · 已加入 Focus" : ""}
       </p>
+      {row.weekly_receipt && <AssignmentReceipt auth={props} spaceId={props.space.space_id} token={props.token} task={row} reload={()=>recheck()} />}
+      {row.weekly_decision && <p>周会决议 · {row.weekly_decision}</p>}
       <Notice error={error} />
-      {canManage && (
+      {policyCheck && row.status === "open" && (
+        <details open={showFollowup} onToggle={e => setShowFollowup(e.currentTarget.open)}>
+          <summary>打开政策回访单</summary>
+          {showFollowup && <R7PolicyAction {...props} initialCheck={policyCheck} onSaved={recheck} />}
+        </details>
+      )}
+      {canManage && !policyCheck && !row.weekly_receipt?.pending && !row.weekly_receipt?.abandoned && (
         <details open={isTarget || undefined}>
           <summary>办理任务</summary>
           {row.status !== "completed" && (
@@ -169,47 +193,140 @@ function AssignmentEditor({
     </article>
   );
 }
+function ProjectAssignments({
+  targetOnly,
+  refresh,
+  ...props
+}: ProjectProps & { targetOnly: boolean; refresh: number }) {
+  const { token, opportunity } = props;
+  const { perform, error } = useCommercialAction(props);
+  const [rows, setRows] = useState<WorkAssignment[]>([]);
+  const [verified, setVerified] = useState(false);
+  const [conflict, setConflict] = useState(false);
+  const currentRead = useRef<symbol | null>(null);
+  const reload = useCallback(async () => {
+    const read = Symbol();
+    currentRead.current = read;
+    setVerified(false);
+    if (document.hidden) return;
+    const response = await perform(() => projectApi.assignments(token, opportunity.id));
+    if (currentRead.current !== read || document.hidden) return;
+    setRows(response?.value.items.filter((row) => row.opportunity_id === opportunity.id) ?? []);
+    setVerified(Boolean(response));
+  }, [perform, token, opportunity.id]);
+  useEffect(() => {
+    const revalidate = () => { void reload(); };
+    revalidate();
+    window.addEventListener("focus", revalidate);
+    document.addEventListener("visibilitychange", revalidate);
+    return () => {
+      currentRead.current = null;
+      window.removeEventListener("focus", revalidate);
+      document.removeEventListener("visibilitychange", revalidate);
+    };
+  }, [reload, refresh]);
+  const recheck = (changed = false) => {
+    setConflict(changed);
+    void reload();
+  };
+  const displayed = targetOnly ? rows.filter((row) => row.id === props.initialAssignmentId) : rows;
+  return <>
+    <Notice error={error} message={conflict ? "行动已变化或不可见，请核对当前记录。" : undefined} />
+    {!verified && !error && <p role="status">正在读取分派记录…</p>}
+    {displayed.map((row) => <AssignmentEditor key={row.id + ":" + row.revision} {...props}
+      row={row} verified={verified} recheck={recheck} />)}
+    {verified && !displayed.length && <p role="status">{targetOnly ? "当前商机中没有这项可见行动。" : "暂无已分派行动。"}</p>}
+  </>;
+}
+
 export function ProjectPlaybook(props: ProjectProps) {
+  const {space, token, opportunity, userId, persona, initialAssignmentId} = props;
+  const scope = JSON.stringify([space.space_id, token, opportunity.id, opportunity.revision, userId, space.role, persona, initialAssignmentId]);
+  return <ScopedPlaybook key={scope} {...props} />;
+}
+
+function ScopedPlaybook(props: ProjectProps) {
   const {modern,go}=useWorkspaceNavigation();
-  const [loaded,setLoaded]=useState(false);
   const { space, token, opportunity: o } = props;
   const editable = canReview(space.role);
-  const [plans, setPlans] = useState<Playbook[]>([]);
+  const [plans, setPlans] = useState<PlanSummary[]>([]);
+  const [after, setAfter] = useState<string | null>(null);
+  const [plan, setPlan] = useState<Playbook | null>(null);
+  const [read, setRead] = useState(false);
+  const [refresh, setRefresh] = useState(0);
   const [writeRevision, setWriteRevision] = useState(0);
-  const [tasks, setTasks] = useState<WorkAssignment[]>([]);
+  const [assignmentRefresh, setAssignmentRefresh] = useState(0);
+  const assignmentScope = JSON.stringify([space.space_id, token, o.id, props.userId, space.role, props.persona]);
+  const targetOnly = Boolean(modern && props.initialAssignmentId);
   const [batches, setBatches] = useState<BatchSummary[]>([]);
   const [moreBatches, setMoreBatches] = useState(false);
   const [batch, setBatch] = useState("");
   const [sources, setSources] = useState<MigrationRow[]>([]);
   const [chosen, setChosen] = useState("");
-  const [selectedVersion, setSelectedVersion] = useState(0);
   const [preview, setPreview] = useState<Playbook | null>(null);
   const [difference, setDifference] = useState<string[] | null>(null);
-  const { busy, error, perform, message, setMessage } = useCommercialAction(props);
+  const { busy, error, perform, message, setMessage, setError } = useCommercialAction(props);
+  const {request} = useSelectorRequest(perform);
   const idem = useIdempotency();
-  function update(row: WorkAssignment) {
-    setTasks((prev) => [row, ...prev.filter((x) => x.id !== row.id)]);
-  }
   useEffect(() => {
-    void perform(() =>
+    if (targetOnly) return;
+    let current = true;
+    void request((signal) =>
       Promise.all([
-        projectApi.playbooks(token, o.id),
-        projectApi.assignments(token, o.id),
+        projectApi.playbooks(token, o.id, {signal}),
         migrationApi.batches(token, space.space_id),
       ]),
     ).then((res) => {
+      if (!current) return;
       if (res) {
         setPlans(res.value[0].items);
+        setAfter(res.value[0].next_cursor ?? null);
+        setRead(true);
         setWriteRevision(res.value[0].current_revision ?? Math.max(0, ...res.value[0].items.map((p) => p.revision)));
-        setTasks(res.value[1].items.filter(task=>task.opportunity_id===o.id));
-        setLoaded(true);
-        setBatches(res.value[2].items);
-        setMoreBatches(res.value[2].items.length === 50);
+        setBatches(res.value[1].items);
+        setMoreBatches(res.value[1].items.length === 50);
       }
     });
-  }, [perform, token, o.id, space.space_id]);
-  const latest = Math.max(0, ...plans.map((x) => x.revision));
-  const plan = plans.find((x) => x.revision === (selectedVersion || latest));
+    return () => { current = false; };
+  }, [request, token, o.id, space.space_id, targetOnly, refresh]);
+
+  function hidePlans() {
+    setPlans([]);
+    setAfter(null);
+    setRead(false);
+    setPlan(null);
+    setDifference(null);
+  }
+
+  async function earlier() {
+    if (!after) return;
+    const result = await request((signal) => projectApi.playbooks(token, o.id, {after,signal}));
+    if (result === null) return;
+    if (!result || (result.value.current_revision != null && result.value.current_revision !== writeRevision)) {
+      hidePlans();
+      if (result) setError("计划已更新，请重新读取首页。");
+      return;
+    }
+    setPlans((prior) => [...prior, ...result.value.items.filter(row => !prior.some(p => p.id === row.id))]);
+    setAfter(result.value.next_cursor ?? null);
+  }
+
+  async function selectPlan(revision: number) {
+    setDifference(null);
+    setPlan(null);
+    const row = plans.find(item => item.revision === revision);
+    if (!row) return;
+    const result = await request((signal) => projectApi.playbook(token, o.id, revision, signal));
+    if (result === null) return;
+    if (!result || result.value.revision !== revision || result.value.id !== row.id ||
+        result.value.opportunity_id !== o.id) {
+      hidePlans();
+      if (result) setError("行动版本与本项目不匹配，请重新读取首页。");
+      return;
+    }
+    setPlan(result.value);
+  }
+
   async function loadBatch(id: string) {
     setBatch(id);
     setSources([]);
@@ -243,11 +360,26 @@ export function ProjectPlaybook(props: ProjectProps) {
       }),
     );
     if (res) {
-      setPlans((prev) => [res.value, ...prev.filter((x) => x.id !== res.value.id)]);
-      setWriteRevision(res.value.revision);
-      setSelectedVersion(res.value.revision);
-      setDifference(null);
       setPreview(null);
+      setDifference(null);
+      if (after) {
+        // The cursor is bound to the previous current_revision. Fetch a new one after saving.
+        hidePlans();
+        const first = await request((signal) => projectApi.playbooks(token, o.id, {signal}));
+        if (!first) return;
+        setPlans(first.value.items);
+        setAfter(first.value.next_cursor ?? null);
+        setRead(true);
+        setWriteRevision(first.value.current_revision ?? res.value.revision);
+        if (!first.value.items.some(row => row.id === res.value.id && row.revision === res.value.revision)) {
+          setMessage("新版本已保存，当前可读列表已变化，请核对来源权限。");
+          return;
+        }
+      } else {
+        setPlans((prev) => [res.value, ...prev.filter((x) => x.id !== res.value.id)]);
+        setWriteRevision(res.value.revision);
+      }
+      setPlan(res.value);
     }
   }
   async function compare() {
@@ -258,6 +390,7 @@ export function ProjectPlaybook(props: ProjectProps) {
     if (!prev) return;
     const res = await perform(() => projectApi.compare(token, o.id, plan.revision, prev.revision));
     if (res) setDifference(res.value.changed_action_types);
+    else hidePlans();
   }
   async function assign(card: string) {
     if (!plan) return;
@@ -266,15 +399,14 @@ export function ProjectPlaybook(props: ProjectProps) {
       projectApi.assign(token, o.id, { ...data, idempotency_key: idem(data) }),
     );
     if (res) {
-      update(res.value);
+      setAssignmentRefresh((n) => n + 1);
       setMessage("已加入项目行动。");
-    }
+    } else hidePlans();
   }
-  if (modern && props.initialAssignmentId) {
-    const target = tasks.find(row => row.id === props.initialAssignmentId && row.opportunity_id === o.id);
+  const assignments = <ProjectAssignments key={assignmentScope} {...props} targetOnly={targetOnly} refresh={assignmentRefresh} />;
+  if (targetOnly) {
     return <Panel title="项目行动"><Notice error={error} message={message}/>
-      {target ? <AssignmentEditor key={target.id+":"+target.revision} {...props} row={target} update={update}/> :
-        <p role="status">{loaded || error ? "当前商机中没有这项可见行动。" : "正在读取分派记录…"}</p>}
+      {assignments}
       <button type="button" className="cu-text-action" onClick={()=>go({assignmentId:undefined})}>查看全部项目行动</button>
     </Panel>;
   }
@@ -344,31 +476,40 @@ export function ProjectPlaybook(props: ProjectProps) {
                     {c.title} · {c.summary}
                   </p>
                 ))}
-                <button disabled={busy} className={buttonClass} onClick={() => void save()}>
+                <button disabled={busy || !read} className={buttonClass} onClick={() => void save()}>
                   保存项目行动版本
                 </button>
               </div>
             )}
           </div>
         )}
-        {plan && (
-          <div className="mt-4 space-y-2">
+        <div className="mt-4 flex flex-wrap items-end gap-2">
+          {plans.length > 0 && (
             <Field label="查看已保存版本">
               <select
                 className={fieldClass}
-                value={plan.revision}
-                onChange={(e) => {
-                  setSelectedVersion(Number(e.target.value));
-                  setDifference(null);
-                }}
+                disabled={busy}
+                value={plan?.revision ?? ""}
+                onChange={(e) => void selectPlan(Number(e.target.value))}
               >
+                <option value="">选择版本查看行动卡</option>
                 {plans.map((p) => (
                   <option key={p.id} value={p.revision}>
-                    第 {p.revision} 版
+                    第 {p.revision} 版{p.title ? " · " + p.title : ""}
+                    {p.actor_id ? " · " + (props.assignees.find(a=>a.user_id===p.actor_id)?.name ?? "已登记成员") : ""}
+                    {p.title ? (p.mode === "formal" ? " · 正式" : " · 待补证") : ""}
                   </option>
                 ))}
               </select>
             </Field>
+          )}
+          {after && <button type="button" className={secondaryClass} disabled={busy} onClick={()=>void earlier()}>更早的行动版本</button>}
+          <button type="button" className={secondaryClass} disabled={busy} onClick={()=>{hidePlans();setRefresh(n=>n+1)}}>重新读取行动版本</button>
+        </div>
+        {busy && <p role="status">正在核对项目资料…</p>}
+        {read && !plans.length && !busy && <p role="status">当前没有可读的行动版本。</p>}
+        {plan && (
+          <div className="mt-4 space-y-2">
             {plans.some((p) => p.revision < plan.revision) && (
               <button className={secondaryClass} disabled={busy} onClick={() => void compare()}>
                 与上一可读版本比较
@@ -412,13 +553,7 @@ export function ProjectPlaybook(props: ProjectProps) {
         )}
       </Panel>
       <Panel title="本项目行动">
-        {tasks.length ? (
-          tasks.map((t) => (
-            <AssignmentEditor key={t.id + ":" + t.revision} {...props} row={t} update={update} />
-          ))
-        ) : (
-          <p>暂无已分派行动。</p>
-        )}
+        {assignments}
       </Panel>
     </div>
   );

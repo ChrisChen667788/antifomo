@@ -22,12 +22,12 @@ from pydantic_ai.providers.ollama import OllamaProvider
 from r5_harness_comparison import ROOT, SAMPLES
 
 ORIGIN = "http://127.0.0.1:11434"
-MODEL = "qwen3:0.6b"
+MODEL = "qwen3.5:0.8b"
 INSTRUCTIONS = (
     "你是销售、售前证据审查员。按输入 required_fields 原顺序逐项判断。"
     "某项有 confirmed 且没有 contradicted 时，只将该项已 confirmed 的 reference 放入 citations，保持原顺序并去重。"
     "某项存在 contradicted、或没有 confirmed 时，将该项原始字段名放入 follow_up。"
-    "不可引用 expired 或 unknown。保留输入 task。列表可为空。无需添加解释。/no_think"
+    "不可引用 expired 或 unknown。保留输入 task。列表可为空。无需添加解释。必须输出一个 JSON 对象，且只能有 task、citations、follow_up 三个键。task 严格复制输入，citations 和 follow_up 都用字符串数组，禁止翻译。"
 )
 
 
@@ -104,7 +104,15 @@ async def compare(baseline):
             instructions=INSTRUCTIONS,
             output_type=NativeOutput(Decision),
             retries=0,
-            model_settings={"temperature": 0.0, "seed": 42, "max_tokens": 384},
+            model_settings={"temperature": 0.0, "seed": 42, "max_tokens": 384,
+                            "extra_body": {
+                                "reasoning_effort": "none",
+                                "max_tokens": 384,
+                                "response_format": {
+                                    "type": "json_schema",
+                                    "json_schema": {"name": "Decision", "strict": True, "schema": Decision.model_json_schema()},
+                                },
+                            }},
             instrument=False,
         )
         for case, task, fields, evidence, refs, gaps in SAMPLES:
@@ -168,6 +176,7 @@ async def compare(baseline):
         "temperature": 0,
         "seed": 42,
         "max_tokens": 384,
+        "reasoning_effort": "none",
         "retries": 0,
         "model_requests_external": 0,
         "human_ratings": 0,

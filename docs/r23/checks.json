@@ -1,0 +1,1866 @@
+{
+  "branch": "commercial-workbench",
+  "baseline": "2fc9494",
+  "localOnly": true,
+  "synthetic": true,
+  "frontend": {
+    "files": 148,
+    "passed": 568,
+    "deferred": [
+      "src/components/inbox/research-recovery-card.test.tsx",
+      "src/components/research/research-center-upgrade-diagnostics-section.test.tsx",
+      "src/components/settings/model-control-plane-panel.test.tsx",
+      "src/lib/focus-runtime-model.test.ts",
+      "src/lib/focus-wechat-batch-config.test.ts"
+    ]
+  },
+  "backend": {
+    "scope": "test_decision_studio*.py",
+    "passed": 18,
+    "concurrentFirstRequests": 8,
+    "successfulResponses": 8
+  },
+  "teamFlow": {
+    "checks": [
+      "login",
+      "opportunities",
+      "project",
+      "project-zh",
+      "evidence",
+      "staffing",
+      "restricted",
+      "assigned",
+      "r22-deal",
+      "r22-lot",
+      "r22-service",
+      "r22-coach",
+      "r22-rewrite",
+      "r22-waiting",
+      "r22-queue",
+      "r22-pin",
+      "r22-coach-mobile",
+      "r22-deal-mobile",
+      "r22-lot-mobile",
+      "r22-service-mobile",
+      "r22-return",
+      "terms",
+      "singapore",
+      "britain",
+      "lessons",
+      "transfer",
+      "handoff-dark-mobile",
+      "organisation-dark",
+      "intake",
+      "discovery",
+      "first-visit"
+    ],
+    "errors": [],
+    "widths": [
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        390,
+        390
+      ],
+      [
+        390,
+        390
+      ],
+      [
+        390,
+        390
+      ],
+      [
+        390,
+        390
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        390,
+        390
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ]
+    ],
+    "r22": {
+      "correction": true,
+      "queued": true,
+      "pinAndResume": true,
+      "localOnly": true
+    },
+    "createdAndQualifiedForDiscovery": true,
+    "visitConfirmed": true,
+    "projectRoleEnforced": true,
+    "draftPreserved": true,
+    "saved": true,
+    "clipboardVerified": true,
+    "isolated": true,
+    "signedOut": true
+  },
+  "interactionChecks": [
+    "archive filter",
+    "row density",
+    "unique result enter",
+    "retained search",
+    "launcher focus",
+    "find workflow",
+    "open bid workflow",
+    "matching project",
+    "hide sidebar",
+    "show sidebar",
+    "open account",
+    "dismiss with focus restoration"
+  ],
+  "radarRecovery": [
+    "intelligence:a-1 信号检索",
+    "intelligence:md-1 信号检索",
+    "intelligence:a-3 雷达收件箱",
+    "intelligence:md-3 雷达收件箱",
+    "intelligence:md-8 赛道监测",
+    "intelligence:a-8 赛道监测",
+    "intelligence:md-9 赛道监测",
+    "intelligence:a-9 赛道监测"
+  ],
+  "axeTags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21aa"
+  ],
+  "states": [
+    {
+      "state": "login",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "today",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intelligence",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1255,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "business",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 975,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "service",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "evidence",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "drafts",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "memory",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1062,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "profile",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1556,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "members",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1030,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "migration",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "runs",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "quality",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1697,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "outcomes",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1021,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "pilot",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "portfolio",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "priorities",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1018,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "work",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "dealroom",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 2531,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "source",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "bidroom",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1063,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "people",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1260,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "fulfilment",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1004,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "terms",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1332,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "channels",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "practice",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1256,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "learning",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "handoff",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intake",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "organization",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1041,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "collaboration",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "project",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "login:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 844,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "today:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1484,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intelligence:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1903,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "business:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1696,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "evidence:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1531,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "service:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 895,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "drafts:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 844,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "memory:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1570,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "profile:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 2238,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "members:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1863,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "runs:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 844,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "migration:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 844,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "outcomes:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1176,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "quality:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 2024,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "portfolio:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 844,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "pilot:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 844,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "priorities:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1624,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "work:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1003,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "dealroom:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 3529,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "source:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 846,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "bidroom:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1390,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "people:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1249,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "terms:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1634,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "fulfilment:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1227,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "practice:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1899,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "channels:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 846,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "learning:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 846,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "handoff:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 886,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "organization:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1005,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intake:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 870,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "project:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1298,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "collaboration:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1041,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "priorities:ed",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1018,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "work:ed",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "dealroom:ed",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 2530,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "source:ed",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "bidroom:ed",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1062,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "people:ed",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1259,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "terms:ed",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1331,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "fulfilment:ed",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1003,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "channels:ed",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "practice:ed",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1255,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "learning:ed",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "handoff:ed",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intake:ed",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "organization:ed",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1041,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "priorities:em",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1624,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "work:em",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1022,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "dealroom:em",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 3645,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "source:em",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 846,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "people:em",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1249,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "bidroom:em",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1390,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "fulfilment:em",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1247,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "terms:em",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1665,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "channels:em",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 846,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "practice:em",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1996,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "learning:em",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 846,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "handoff:em",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 906,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intake:em",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 870,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "organization:em",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1005,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "bidroom:k",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1063,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "today:k",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "bidroom:s",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1063,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "business:s",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 975,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "login:e",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intelligence:n",
+      "viewport": [
+        1024,
+        960
+      ],
+      "documentHeight": 1380,
+      "documentWidth": 1024,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "today:n",
+      "viewport": [
+        1024,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1024,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "project:n",
+      "viewport": [
+        1024,
+        960
+      ],
+      "documentHeight": 1167,
+      "documentWidth": 1024,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "business:n",
+      "viewport": [
+        1024,
+        960
+      ],
+      "documentHeight": 1360,
+      "documentWidth": 1024,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "priorities:n",
+      "viewport": [
+        1024,
+        960
+      ],
+      "documentHeight": 1083,
+      "documentWidth": 1024,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "studio",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "studio:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 897,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "research",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 5277,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "research:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 5516,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "competitive:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 30083,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "competitive",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 16156,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "knowledge:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 2816,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "knowledge",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1428,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "inbox",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1846,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "inbox:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 2279,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "saved",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "saved:md",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 897,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "studio:k",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intelligence:a-1",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1079,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intelligence:md-1",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1493,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intelligence:a-2",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intelligence:md-2",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 844,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intelligence:md-3",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 844,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intelligence:a-3",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intelligence:a-4",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1211,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intelligence:md-4",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 955,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intelligence:a-5",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1008,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intelligence:md-5",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1225,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intelligence:a-6",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intelligence:md-6",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 844,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intelligence:a-7",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1024,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intelligence:md-7",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1101,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intelligence:a-8",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intelligence:md-8",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 844,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intelligence:a-9",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intelligence:md-9",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 844,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intelligence:md-10",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 844,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intelligence:a-10",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intelligence:a-11",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "intelligence:md-11",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 877,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "project:a-1",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 986,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "project:md-1",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 1049,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "project:md-2",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 844,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "project:a-2",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "project:md-3",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 844,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "project:a-3",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 960,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "memory:mdx",
+      "viewport": [
+        390,
+        844
+      ],
+      "documentHeight": 2337,
+      "documentWidth": 390,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    },
+    {
+      "state": "memory:x",
+      "viewport": [
+        1440,
+        960
+      ],
+      "documentHeight": 1558,
+      "documentWidth": 1440,
+      "reportedErrors": 0,
+      "axeViolations": 0
+    }
+  ],
+  "beforeHeights": {
+    "today": 960,
+    "login": 960,
+    "intelligence": 1300,
+    "business": 960,
+    "evidence": 1077,
+    "service": 960,
+    "drafts": 960,
+    "memory": 1209,
+    "profile": 1326,
+    "members": 1070,
+    "runs": 960,
+    "migration": 960,
+    "quality": 1597,
+    "outcomes": 960,
+    "portfolio": 960,
+    "pilot": 960,
+    "priorities": 1280,
+    "work": 960,
+    "dealroom": 2705,
+    "source": 960,
+    "bidroom": 1161,
+    "people": 1288,
+    "terms": 1452,
+    "fulfilment": 1102,
+    "channels": 960,
+    "practice": 1282,
+    "learning": 960,
+    "handoff": 960,
+    "intake": 960,
+    "organization": 1073,
+    "collaboration": 960,
+    "project": 960
+  },
+  "gallery": {
+    "testedWidths": [
+      1450,
+      390
+    ],
+    "images": 177
+  }
+}

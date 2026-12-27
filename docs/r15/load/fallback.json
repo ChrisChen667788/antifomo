@@ -1,0 +1,233 @@
+{
+  "server": "postgres (PostgreSQL) 16.15",
+  "checked_at": "2026-12-13T12:16:10+08:00",
+  "scope": "Isolated PostgreSQL and authenticated workbench, synthetic actors, Product HTTP double. No real MemOS engine or end-to-end business acceptance.",
+  "checks": [
+    {
+      "persona": "sales",
+      "mode": "default",
+      "selected": "预算归口",
+      "retrieval": "local_lexical",
+      "provider": null,
+      "ms": 48.87
+    },
+    {
+      "persona": "sa",
+      "mode": "default",
+      "selected": "资格偏离",
+      "retrieval": "local_lexical",
+      "provider": null,
+      "ms": 70.1
+    },
+    {
+      "persona": "delivery",
+      "mode": "default",
+      "selected": "工况回放",
+      "retrieval": "local_lexical",
+      "provider": null,
+      "ms": 69.16
+    },
+    {
+      "persona": "service",
+      "mode": "default",
+      "selected": "维护窗口",
+      "retrieval": "local_lexical",
+      "provider": null,
+      "ms": 71.82
+    },
+    {
+      "persona": "sales",
+      "mode": "http503",
+      "selected": "预算归口",
+      "retrieval": "local_lexical",
+      "provider": "unavailable_local_fallback",
+      "ms": 117.99
+    },
+    {
+      "persona": "sa",
+      "mode": "http503",
+      "selected": "资格偏离",
+      "retrieval": "local_lexical",
+      "provider": "unavailable_local_fallback",
+      "ms": 114.34
+    },
+    {
+      "persona": "delivery",
+      "mode": "http503",
+      "selected": "工况回放",
+      "retrieval": "local_lexical",
+      "provider": "unavailable_local_fallback",
+      "ms": 114.61
+    },
+    {
+      "persona": "service",
+      "mode": "http503",
+      "selected": "维护窗口",
+      "retrieval": "local_lexical",
+      "provider": "unavailable_local_fallback",
+      "ms": 116.63
+    },
+    {
+      "persona": "sales",
+      "mode": "timeout",
+      "selected": "预算归口",
+      "retrieval": "local_lexical",
+      "provider": "unavailable_local_fallback",
+      "ms": 1717.5
+    },
+    {
+      "persona": "sa",
+      "mode": "timeout",
+      "selected": "资格偏离",
+      "retrieval": "local_lexical",
+      "provider": "unavailable_local_fallback",
+      "ms": 1715.83
+    },
+    {
+      "persona": "delivery",
+      "mode": "timeout",
+      "selected": "工况回放",
+      "retrieval": "local_lexical",
+      "provider": "unavailable_local_fallback",
+      "ms": 1709.13
+    },
+    {
+      "persona": "service",
+      "mode": "timeout",
+      "selected": "维护窗口",
+      "retrieval": "local_lexical",
+      "provider": "unavailable_local_fallback",
+      "ms": 1723.49
+    },
+    {
+      "persona": "sales",
+      "mode": "wrong_cube",
+      "selected": "预算归口",
+      "retrieval": "local_lexical",
+      "provider": "ranked_registered_ids_only",
+      "ms": 151.55
+    },
+    {
+      "persona": "sa",
+      "mode": "wrong_cube",
+      "selected": "资格偏离",
+      "retrieval": "local_lexical",
+      "provider": "ranked_registered_ids_only",
+      "ms": 146.44
+    },
+    {
+      "persona": "delivery",
+      "mode": "wrong_cube",
+      "selected": "工况回放",
+      "retrieval": "local_lexical",
+      "provider": "ranked_registered_ids_only",
+      "ms": 136.92
+    },
+    {
+      "persona": "service",
+      "mode": "wrong_cube",
+      "selected": "维护窗口",
+      "retrieval": "local_lexical",
+      "provider": "ranked_registered_ids_only",
+      "ms": 147.77
+    },
+    {
+      "persona": "sales",
+      "mode": "unregistered",
+      "selected": "预算归口",
+      "retrieval": "local_lexical",
+      "provider": "ranked_registered_ids_only",
+      "ms": 152.25
+    },
+    {
+      "persona": "sa",
+      "mode": "unregistered",
+      "selected": "资格偏离",
+      "retrieval": "local_lexical",
+      "provider": "ranked_registered_ids_only",
+      "ms": 149.92
+    },
+    {
+      "persona": "delivery",
+      "mode": "unregistered",
+      "selected": "工况回放",
+      "retrieval": "local_lexical",
+      "provider": "ranked_registered_ids_only",
+      "ms": 157.77
+    },
+    {
+      "persona": "service",
+      "mode": "unregistered",
+      "selected": "维护窗口",
+      "retrieval": "local_lexical",
+      "provider": "ranked_registered_ids_only",
+      "ms": 153.84
+    },
+    {
+      "persona": "sales",
+      "mode": "irrelevant_registered",
+      "selected": "预算归口",
+      "retrieval": "local_lexical",
+      "provider": "ranked_registered_ids_only",
+      "ms": 97.19
+    },
+    {
+      "persona": "sa",
+      "mode": "irrelevant_registered",
+      "selected": "资格偏离",
+      "retrieval": "local_lexical",
+      "provider": "ranked_registered_ids_only",
+      "ms": 100.05
+    },
+    {
+      "persona": "delivery",
+      "mode": "irrelevant_registered",
+      "selected": "工况回放",
+      "retrieval": "local_lexical",
+      "provider": "ranked_registered_ids_only",
+      "ms": 95.82
+    },
+    {
+      "persona": "sales",
+      "mode": "normal",
+      "selected": "预算归口",
+      "retrieval": "provider_ranked",
+      "provider": "ranked_registered_ids_only",
+      "ms": 128.54
+    },
+    {
+      "persona": "sa",
+      "mode": "normal",
+      "selected": "资格偏离",
+      "retrieval": "provider_ranked",
+      "provider": "ranked_registered_ids_only",
+      "ms": 122.05
+    },
+    {
+      "persona": "delivery",
+      "mode": "normal",
+      "selected": "工况回放",
+      "retrieval": "provider_ranked",
+      "provider": "ranked_registered_ids_only",
+      "ms": 127.72
+    },
+    {
+      "persona": "service",
+      "mode": "normal",
+      "selected": "维护窗口",
+      "retrieval": "provider_ranked",
+      "provider": "ranked_registered_ids_only",
+      "ms": 119.37
+    }
+  ],
+  "outage_matches": 8,
+  "feedback_outage_idempotent_pairs": 8,
+  "project_space_and_fact_denied_without_export": true,
+  "mid_search_revoke_hidden": true,
+  "mid_search_narrow_hidden": true,
+  "calls_after_narrowing": 0,
+  "double_request_counts": {
+    "/product/add": 4,
+    "/product/search": 25
+  }
+}

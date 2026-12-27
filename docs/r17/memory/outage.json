@@ -1,0 +1,50 @@
+{
+  "offline": {
+    "passed": 48,
+    "attempted": 48,
+    "natural": {
+      "correct": 9,
+      "empty": 7
+    },
+    "http_calls_to_double": {},
+    "approved": 16,
+    "default_local": 32,
+    "reread_excluded_from_export": 16
+  },
+  "http503": {
+    "passed": 48,
+    "attempted": 48,
+    "natural": {
+      "correct": 9,
+      "empty": 7
+    },
+    "http_calls_to_double": {
+      "/product/add": 16,
+      "/product/search": 32
+    },
+    "approved": 16,
+    "published_to_double": 16,
+    "explicit_fallback": 32,
+    "default_local": 16,
+    "blocked_before_remote": 4,
+    "reread_excluded_from_export": 16
+  },
+  "timeout": {
+    "passed": 48,
+    "attempted": 48,
+    "natural": {
+      "correct": 9,
+      "empty": 7
+    },
+    "http_calls_to_double": {
+      "/product/add": 16,
+      "/product/search": 32
+    },
+    "approved": 16,
+    "published_to_double": 16,
+    "explicit_fallback": 32,
+    "default_local": 16,
+    "blocked_before_remote": 4,
+    "reread_excluded_from_export": 16
+  }
+}

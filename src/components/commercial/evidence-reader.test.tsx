@@ -175,3 +175,26 @@ it("prints the selected readable revision only and removes the print copy on a f
   expect(print.queryByText("第二版补交期限")).toBeNull();
   expect(print.getByText("当前修订尚无可打印的授权正文。")).toBeTruthy();
 });
+
+it("finds authorised paragraphs in place, resets on revision change and keeps every paragraph", async () => {
+  const old = revision("r1", 1, "第 01 包 · 授权书");
+  old.spans.push({ ...old.spans[0], id: "second", text: "第 02 包 · 授权书" });
+  const revisionApi = {
+    signalRevisions: vi.fn(async () => [old, revision("r2", 2, "新版公告")]),
+  };
+  render(<EvidenceReader {...props} revisionApi={revisionApi} />);
+  fireEvent.click(screen.getByText(props.label));
+  fireEvent.click(await screen.findByText("展开全文与版本"));
+  const dialog = within(await screen.findByLabelText("全文与版本"));
+  const search = await dialog.findByLabelText("查找本版原文");
+  fireEvent.change(search, { target: { value: "授权书" } });
+  expect(dialog.getByText("1 / 2 段")).toBeInTheDocument();
+  fireEvent.click(dialog.getByLabelText("下一匹配段"));
+  expect(dialog.getByText("第 02 包 · 授权书").parentElement).toHaveAttribute("data-match", "true");
+  fireEvent.change(search, { target: { value: "０００" } });
+  expect(dialog.getByText("无匹配段落")).toBeInTheDocument();
+  expect(dialog.getByText("第 01 包 · 授权书")).toBeInTheDocument();
+  fireEvent.change(dialog.getByLabelText("可读修订"), { target: { value: "r2" } });
+  expect(dialog.getByLabelText("查找本版原文")).toHaveValue("");
+  expect(dialog.queryByText("第 02 包 · 授权书")).toBeNull();
+});

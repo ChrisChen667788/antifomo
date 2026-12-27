@@ -1,5 +1,5 @@
 const views = ["all", "actionable", "evidence_needed", "closed"] as const;
-const dates = ["all", "week", "past", "unknown"] as const;
+const dates = ["all", "today", "week", "past", "unknown"] as const;
 const sorts = ["due", "priority"] as const;
 type View = (typeof views)[number];
 type DateScope = (typeof dates)[number];

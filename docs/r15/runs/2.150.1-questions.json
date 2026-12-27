@@ -1,0 +1,437 @@
+{
+  "bank_sha256": "d8d51df8ff7a9260cf4ba2765bd0296220743724978f44d0a2e95cb08efa4d21",
+  "rows": [
+    {
+      "role": "销售",
+      "category": "原词",
+      "query": "预算归口",
+      "expected": "S1",
+      "top": "S1",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "销售",
+      "category": "原词",
+      "query": "政策申报资格",
+      "expected": "S2",
+      "top": "S2",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "销售",
+      "category": "原词",
+      "query": "商机查重",
+      "expected": "S3",
+      "top": "S3",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "销售",
+      "category": "原词",
+      "query": "首访决策链",
+      "expected": "S4",
+      "top": "S4",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "销售",
+      "category": "口语",
+      "query": "看见明年准备买一套知识库，找谁问钱批下来了没？",
+      "expected": "S1",
+      "top": "S1",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "销售",
+      "category": "口语",
+      "query": "园区给中小企业的补贴，我们这家子公司能不能报？",
+      "expected": "S2",
+      "top": "S2",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "销售",
+      "category": "口语",
+      "query": "两个人都在跟同一家公司，看着挺像，要不要并成一条？",
+      "expected": "S3",
+      "top": "S3",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "销售",
+      "category": "口语",
+      "query": "目前只见过信息部的小王，下次约谁才算能拍板的？",
+      "expected": "S4",
+      "top": "S4",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "销售",
+      "category": "口语",
+      "query": "只发了意向公告，我能直接把报价发过去吗？",
+      "expected": "S1",
+      "top": "S1",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "销售",
+      "category": "跨岗",
+      "query": "客户说截标时间改了，帮我和售前核对下最新补遗是哪个包。",
+      "expected": "P2",
+      "top": "P2",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "销售",
+      "category": "无对应",
+      "query": "这笔合同的回款发票抬头和税号是多少？",
+      "expected": "-",
+      "top": "-",
+      "route": "evidence",
+      "reason": "concrete_fact"
+    },
+    {
+      "role": "销售",
+      "category": "无对应",
+      "query": "下次去客户现场住哪家酒店？",
+      "expected": "-",
+      "top": "-",
+      "route": "clarify",
+      "reason": "insufficient_evidence"
+    },
+    {
+      "role": "售前",
+      "category": "原词",
+      "query": "技术偏离表",
+      "expected": "P1",
+      "top": "P1",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "售前",
+      "category": "原词",
+      "query": "标包更正与答疑",
+      "expected": "P2",
+      "top": "P2",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "售前",
+      "category": "原词",
+      "query": "伙伴授权书",
+      "expected": "P3",
+      "top": "P3",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "售前",
+      "category": "原词",
+      "query": "竞品异议",
+      "expected": "P4",
+      "top": "P4",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "售前",
+      "category": "口语",
+      "query": "要求九十九，我们只测出九十七，投标那一栏怎么填？",
+      "expected": "P1",
+      "top": "P1",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "售前",
+      "category": "口语",
+      "query": "群里又发了份附件，原来的投标文件哪些地方得跟着改？",
+      "expected": "P2",
+      "top": "P2",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "售前",
+      "category": "口语",
+      "query": "原厂给的那张纸上个月就到期了还能拿去投么？",
+      "expected": "P3",
+      "top": "P3",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "售前",
+      "category": "口语",
+      "query": "甲方说别家同样的机器跑得快一倍，我要拿什么来对比？",
+      "expected": "P4",
+      "top": "P4",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "售前",
+      "category": "口语",
+      "query": "没有能力证明，可不可以先填完全满足再补材料？",
+      "expected": "P1",
+      "top": "P1",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "售前",
+      "category": "跨岗",
+      "query": "交付同事怎么用同一批验收样本复测上轮没过的用例？",
+      "expected": "D2",
+      "top": "D2",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "售前",
+      "category": "无对应",
+      "query": "这个投标项目保证金的收款银行账号是多少？",
+      "expected": "-",
+      "top": "-",
+      "route": "evidence",
+      "reason": "concrete_fact"
+    },
+    {
+      "role": "售前",
+      "category": "无对应",
+      "query": "我笔记本的投屏密码去哪重置？",
+      "expected": "-",
+      "top": "-",
+      "route": "evidence",
+      "reason": "concrete_fact"
+    },
+    {
+      "role": "交付",
+      "category": "原词",
+      "query": "签发承诺移交",
+      "expected": "D1",
+      "top": "D1",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "交付",
+      "category": "原词",
+      "query": "验收样本回放",
+      "expected": "D2",
+      "top": "D2",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "交付",
+      "category": "原词",
+      "query": "变更评估",
+      "expected": "D3",
+      "top": "D3",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "交付",
+      "category": "原词",
+      "query": "上线回退",
+      "expected": "D4",
+      "top": "D4",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "交付",
+      "category": "口语",
+      "query": "售前当初到底答应做哪些，我接手得找哪一版清单？",
+      "expected": "D1",
+      "top": "D1",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "交付",
+      "category": "口语",
+      "query": "昨天没跑过的那几条，怎样确保今天再跑条件一样？",
+      "expected": "D2",
+      "top": "D2",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "交付",
+      "category": "口语",
+      "query": "甲方临时多要两个接口，还要原定日期上线，我该先找谁签字？",
+      "expected": "D3",
+      "top": "D3",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "交付",
+      "category": "口语",
+      "query": "发版后健康检查亮红灯，怎么切回上一版？",
+      "expected": "D4",
+      "top": "D4",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "交付",
+      "category": "口语",
+      "query": "新增范围还没批，能先答应月底交吗？",
+      "expected": "D3",
+      "top": "D3",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "交付",
+      "category": "跨岗",
+      "query": "要停机的时候，让服务同事怎么确认合同里的维护窗口？",
+      "expected": "C1",
+      "top": "C1",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "交付",
+      "category": "无对应",
+      "query": "验收完成后款项入哪个主体的账户？",
+      "expected": "-",
+      "top": "-",
+      "route": "evidence",
+      "reason": "concrete_fact"
+    },
+    {
+      "role": "交付",
+      "category": "无对应",
+      "query": "出差高铁票怎么报销？",
+      "expected": "-",
+      "top": "-",
+      "route": "no_match",
+      "reason": "insufficient_evidence"
+    },
+    {
+      "role": "服务",
+      "category": "原词",
+      "query": "维护窗口",
+      "expected": "C1",
+      "top": "C1",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "服务",
+      "category": "原词",
+      "query": "工单计时",
+      "expected": "C2",
+      "top": "C2",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "服务",
+      "category": "原词",
+      "query": "续约风险",
+      "expected": "C3",
+      "top": "C3",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "服务",
+      "category": "原词",
+      "query": "故障升级",
+      "expected": "C4",
+      "top": "C4",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "服务",
+      "category": "口语",
+      "query": "周六晚上能不能先把系统停两个小时，跟谁约？",
+      "expected": "C1",
+      "top": "C1",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "服务",
+      "category": "口语",
+      "query": "春节这几天一直在等客户回复，算不算超时啊？",
+      "expected": "C2",
+      "top": "C2",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "服务",
+      "category": "口语",
+      "query": "一直没人用，问题又没关，合同快到期了，要怎么告诉销售？",
+      "expected": "C3",
+      "top": "C3",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "服务",
+      "category": "口语",
+      "query": "全厂都登不进去了，先把什么发给值班的人？",
+      "expected": "C4",
+      "top": "C4",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "服务",
+      "category": "口语",
+      "query": "能把上家客户的 SLA 直接拿来算这张单吗？",
+      "expected": "C2",
+      "top": "-",
+      "route": "contract",
+      "reason": "different_decisions"
+    },
+    {
+      "role": "服务",
+      "category": "跨岗",
+      "query": "销售第一次拜访时怎么弄清谁才是客户最终拍板人？",
+      "expected": "S4",
+      "top": "S4",
+      "route": "local",
+      "reason": "verified_method"
+    },
+    {
+      "role": "服务",
+      "category": "无对应",
+      "query": "这个合同今年运维费用的准确含税金额是多少？",
+      "expected": "-",
+      "top": "-",
+      "route": "evidence",
+      "reason": "concrete_fact"
+    },
+    {
+      "role": "服务",
+      "category": "无对应",
+      "query": "员工餐厅几点关门？",
+      "expected": "-",
+      "top": "-",
+      "route": "no_match",
+      "reason": "insufficient_evidence"
+    }
+  ]
+}

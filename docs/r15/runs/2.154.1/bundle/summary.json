@@ -1,0 +1,158 @@
+{
+  "environment": "rehearsal",
+  "scope_sha": "67b46a9d25c4fc86535a0fa1ea5904b1f519fa9f8515c6bd986bbcc811d4db19",
+  "tested_at": "2026-12-13T12:30:25.406118+00:00",
+  "attachment_bytes": 56217,
+  "budget_p95_ms": 500,
+  "target": 4,
+  "requests_per_endpoint": 20,
+  "rounds": [
+    {
+      "endpoints": {
+        "service-cases": {
+          "requests": 20,
+          "p95_ms": 105.504,
+          "concurrency": 4,
+          "unexpected_failures": 0,
+          "passed": true
+        },
+        "quality": {
+          "requests": 20,
+          "p95_ms": 127.544,
+          "concurrency": 4,
+          "unexpected_failures": 0,
+          "passed": true
+        },
+        "search": {
+          "requests": 20,
+          "p95_ms": 61.966,
+          "concurrency": 4,
+          "unexpected_failures": 0,
+          "passed": true
+        },
+        "mixed": {
+          "requests": 20,
+          "p95_ms": 106.357,
+          "concurrency": 4,
+          "unexpected_failures": 0,
+          "passed": true
+        },
+        "batch": {
+          "requests": 20,
+          "p95_ms": 397.994,
+          "concurrency": 4,
+          "unexpected_failures": 0,
+          "passed": true
+        }
+      },
+      "rss_peak_mb": 300.7,
+      "cpu_seconds": 3.04,
+      "passed": true,
+      "p95_ms": 127.544,
+      "concurrency": 4
+    },
+    {
+      "endpoints": {
+        "service-cases": {
+          "requests": 20,
+          "p95_ms": 182.885,
+          "concurrency": 4,
+          "unexpected_failures": 0,
+          "passed": true
+        },
+        "quality": {
+          "requests": 20,
+          "p95_ms": 123.77,
+          "concurrency": 4,
+          "unexpected_failures": 0,
+          "passed": true
+        },
+        "search": {
+          "requests": 20,
+          "p95_ms": 70.8,
+          "concurrency": 4,
+          "unexpected_failures": 0,
+          "passed": true
+        },
+        "mixed": {
+          "requests": 20,
+          "p95_ms": 86.471,
+          "concurrency": 4,
+          "unexpected_failures": 0,
+          "passed": true
+        },
+        "batch": {
+          "requests": 20,
+          "p95_ms": 376.552,
+          "concurrency": 4,
+          "unexpected_failures": 0,
+          "passed": true
+        }
+      },
+      "rss_peak_mb": 302.0,
+      "cpu_seconds": 3.105,
+      "passed": true,
+      "p95_ms": 182.885,
+      "concurrency": 4
+    },
+    {
+      "endpoints": {
+        "service-cases": {
+          "requests": 20,
+          "p95_ms": 98.462,
+          "concurrency": 4,
+          "unexpected_failures": 0,
+          "passed": true
+        },
+        "quality": {
+          "requests": 20,
+          "p95_ms": 125.856,
+          "concurrency": 4,
+          "unexpected_failures": 0,
+          "passed": true
+        },
+        "search": {
+          "requests": 20,
+          "p95_ms": 63.698,
+          "concurrency": 4,
+          "unexpected_failures": 0,
+          "passed": true
+        },
+        "mixed": {
+          "requests": 20,
+          "p95_ms": 98.267,
+          "concurrency": 4,
+          "unexpected_failures": 0,
+          "passed": true
+        },
+        "batch": {
+          "requests": 20,
+          "p95_ms": 433.554,
+          "concurrency": 4,
+          "unexpected_failures": 0,
+          "passed": true
+        }
+      },
+      "rss_peak_mb": 302.8,
+      "cpu_seconds": 3.432,
+      "passed": true,
+      "p95_ms": 125.856,
+      "concurrency": 4
+    }
+  ],
+  "passed": true,
+  "restore": {
+    "passed": true,
+    "checks": {
+      "authorization": true,
+      "rto": true,
+      "rpo": true
+    },
+    "rto_s": 0.277,
+    "rpo_s": 0.001,
+    "readable": 2,
+    "revoked_visible": 0,
+    "pending": 1,
+    "resends": 0
+  }
+}

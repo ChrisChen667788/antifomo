@@ -1,0 +1,3649 @@
+{
+  "edition": "2.304 R26",
+  "date": "2026-12-26",
+  "base": "commercial-workbench @ 2fc9494 plus local R25",
+  "synthetic": true,
+  "summary": {
+    "R25": [
+      {
+        "cases": 32,
+        "done": 30,
+        "independent": 28,
+        "actions": 46,
+        "miss": 6,
+        "msMedian": 61.0
+      },
+      {
+        "cases": 32,
+        "done": 30,
+        "independent": 30,
+        "actions": 38,
+        "miss": 0,
+        "msMedian": 43.0
+      }
+    ],
+    "R26": [
+      {
+        "cases": 32,
+        "done": 32,
+        "independent": 32,
+        "actions": 40,
+        "miss": 0,
+        "msMedian": 49.0
+      },
+      {
+        "cases": 32,
+        "done": 32,
+        "independent": 32,
+        "actions": 38,
+        "miss": 0,
+        "msMedian": 46.5
+      }
+    ]
+  },
+  "frontend": {
+    "tests": 651,
+    "files": 150,
+    "excluded": [
+      "src/components/inbox/research-recovery-card.test.tsx",
+      "src/components/research/research-center-upgrade-diagnostics-section.test.tsx",
+      "src/components/settings/model-control-plane-panel.test.tsx",
+      "src/lib/focus-runtime-model.test.ts",
+      "src/lib/focus-wechat-batch-config.test.ts"
+    ]
+  },
+  "screens": [
+    {
+      "name": "login",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "today",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "intelligence",
+      "width": 1440,
+      "height": 1290,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "business",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "evidence",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "service",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "memory",
+      "width": 1440,
+      "height": 1058,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "drafts",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "members",
+      "width": 1440,
+      "height": 1086,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "profile",
+      "width": 1440,
+      "height": 1528,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "runs",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "migration",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "outcomes",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "quality",
+      "width": 1440,
+      "height": 1697,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "portfolio",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "pilot",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "priorities",
+      "width": 1440,
+      "height": 1033,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "work",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "dealroom",
+      "width": 1440,
+      "height": 2599,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "source",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "bidroom",
+      "width": 1440,
+      "height": 972,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "people",
+      "width": 1440,
+      "height": 1072,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "terms",
+      "width": 1440,
+      "height": 1236,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "fulfilment",
+      "width": 1440,
+      "height": 976,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "learning",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "channels",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "practice",
+      "width": 1440,
+      "height": 1264,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "handoff",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "intake",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "organization",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "collaboration",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "project",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "login:md",
+      "width": 390,
+      "height": 844,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "today:md",
+      "width": 390,
+      "height": 1484,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "intelligence:md",
+      "width": 390,
+      "height": 1951,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "business:md",
+      "width": 390,
+      "height": 1391,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "evidence:md",
+      "width": 390,
+      "height": 1437,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "service:md",
+      "width": 390,
+      "height": 853,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "drafts:md",
+      "width": 390,
+      "height": 844,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "memory:md",
+      "width": 390,
+      "height": 1212,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "profile:md",
+      "width": 390,
+      "height": 2205,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "members:md",
+      "width": 390,
+      "height": 1647,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "runs:md",
+      "width": 390,
+      "height": 844,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "migration:md",
+      "width": 390,
+      "height": 844,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "quality:md",
+      "width": 390,
+      "height": 1974,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "outcomes:md",
+      "width": 390,
+      "height": 1084,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "portfolio:md",
+      "width": 390,
+      "height": 844,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "pilot:md",
+      "width": 390,
+      "height": 844,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "priorities:md",
+      "width": 390,
+      "height": 1600,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "work:md",
+      "width": 390,
+      "height": 928,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "dealroom:md",
+      "width": 390,
+      "height": 3412,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "source:md",
+      "width": 390,
+      "height": 844,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "bidroom:md",
+      "width": 390,
+      "height": 973,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "people:md",
+      "width": 390,
+      "height": 1166,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "terms:md",
+      "width": 390,
+      "height": 1632,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "fulfilment:md",
+      "width": 390,
+      "height": 1221,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "channels:md",
+      "width": 390,
+      "height": 844,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "practice:md",
+      "width": 390,
+      "height": 1903,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "learning:md",
+      "width": 390,
+      "height": 844,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "handoff:md",
+      "width": 390,
+      "height": 903,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "intake:md",
+      "width": 390,
+      "height": 897,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "organization:md",
+      "width": 390,
+      "height": 912,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "collaboration:md",
+      "width": 390,
+      "height": 1054,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "project:md",
+      "width": 390,
+      "height": 1238,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "priorities:ed",
+      "width": 1440,
+      "height": 1033,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "work:ed",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "dealroom:ed",
+      "width": 1440,
+      "height": 2598,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "source:ed",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "bidroom:ed",
+      "width": 1440,
+      "height": 971,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "people:ed",
+      "width": 1440,
+      "height": 1071,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "fulfilment:ed",
+      "width": 1440,
+      "height": 975,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "terms:ed",
+      "width": 1440,
+      "height": 1235,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "channels:ed",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "practice:ed",
+      "width": 1440,
+      "height": 1263,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "learning:ed",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "handoff:ed",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "organization:ed",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "work:em",
+      "width": 390,
+      "height": 990,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "intake:ed",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "priorities:em",
+      "width": 390,
+      "height": 1619,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "people:em",
+      "width": 390,
+      "height": 1166,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "dealroom:em",
+      "width": 390,
+      "height": 3460,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "bidroom:em",
+      "width": 390,
+      "height": 973,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "source:em",
+      "width": 390,
+      "height": 844,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "terms:em",
+      "width": 390,
+      "height": 1632,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "fulfilment:em",
+      "width": 390,
+      "height": 1309,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "channels:em",
+      "width": 390,
+      "height": 844,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "practice:em",
+      "width": 390,
+      "height": 2021,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "learning:em",
+      "width": 390,
+      "height": 879,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "handoff:em",
+      "width": 390,
+      "height": 923,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "intake:em",
+      "width": 390,
+      "height": 897,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "organization:em",
+      "width": 390,
+      "height": 912,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "bidroom:k",
+      "width": 1440,
+      "height": 972,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "today:k",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "bidroom:s",
+      "width": 1440,
+      "height": 972,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "business:s",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "intelligence:n",
+      "width": 1024,
+      "height": 1388,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "login:e",
+      "width": 1440,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "today:n",
+      "width": 1024,
+      "height": 960,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "project:n",
+      "width": 1024,
+      "height": 1167,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "priorities:n",
+      "width": 1024,
+      "height": 1099,
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "business:n",
+      "width": 1024,
+      "height": 1217,
+      "errors": [],
+      "axe": []
+    }
+  ],
+  "devices": [
+    {
+      "id": "chromium-admin-320",
+      "width": 320,
+      "factor": 1,
+      "engine": "chromium",
+      "role": "admin",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 320,
+      "scroll": 320,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": [],
+      "axe": [],
+      "tab": true
+    },
+    {
+      "id": "chromium-editor-320",
+      "width": 320,
+      "factor": 1,
+      "engine": "chromium",
+      "role": "editor",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 320,
+      "scroll": 320,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": [],
+      "axe": [],
+      "tab": true
+    },
+    {
+      "id": "chromium-service-320",
+      "width": 320,
+      "factor": 1,
+      "engine": "chromium",
+      "role": "service",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 320,
+      "scroll": 320,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": [],
+      "axe": [],
+      "tab": true
+    },
+    {
+      "id": "chromium-legal-320",
+      "width": 320,
+      "factor": 1,
+      "engine": "chromium",
+      "role": "legal",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 320,
+      "scroll": 320,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": [],
+      "axe": [],
+      "tab": true
+    },
+    {
+      "id": "chromium-records-320",
+      "width": 320,
+      "factor": 1,
+      "engine": "chromium",
+      "role": "records",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 320,
+      "scroll": 320,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": [],
+      "axe": [],
+      "tab": true
+    },
+    {
+      "id": "chromium-work-320",
+      "width": 320,
+      "factor": 1,
+      "engine": "chromium",
+      "role": "work",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 320,
+      "scroll": 320,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": [],
+      "axe": [],
+      "tab": true
+    },
+    {
+      "id": "chromium-admin-390",
+      "width": 390,
+      "factor": 2,
+      "engine": "chromium",
+      "role": "admin",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "scale": 189,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 390,
+      "scroll": 390,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": [],
+      "tab": true
+    },
+    {
+      "id": "chromium-editor-390",
+      "width": 390,
+      "factor": 2,
+      "engine": "chromium",
+      "role": "editor",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "scale": 233,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 390,
+      "scroll": 390,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": [],
+      "tab": true
+    },
+    {
+      "id": "chromium-legal-390",
+      "width": 390,
+      "factor": 2,
+      "engine": "chromium",
+      "role": "legal",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "scale": 189,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 390,
+      "scroll": 390,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": [],
+      "tab": true
+    },
+    {
+      "id": "chromium-service-390",
+      "width": 390,
+      "factor": 2,
+      "engine": "chromium",
+      "role": "service",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "scale": 189,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 390,
+      "scroll": 390,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": [],
+      "tab": true
+    },
+    {
+      "id": "chromium-records-390",
+      "width": 390,
+      "factor": 2,
+      "engine": "chromium",
+      "role": "records",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "scale": 40,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 390,
+      "scroll": 390,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": [],
+      "tab": true
+    },
+    {
+      "id": "chromium-work-390",
+      "width": 390,
+      "factor": 2,
+      "engine": "chromium",
+      "role": "work",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "scale": 189,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 390,
+      "scroll": 390,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": [],
+      "tab": true
+    },
+    {
+      "id": "chromium-admin-768",
+      "width": 768,
+      "factor": 1,
+      "engine": "chromium",
+      "role": "admin",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 768,
+      "scroll": 768,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": []
+    },
+    {
+      "id": "chromium-editor-768",
+      "width": 768,
+      "factor": 1,
+      "engine": "chromium",
+      "role": "editor",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 768,
+      "scroll": 768,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": []
+    },
+    {
+      "id": "chromium-legal-768",
+      "width": 768,
+      "factor": 1,
+      "engine": "chromium",
+      "role": "legal",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 768,
+      "scroll": 768,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": []
+    },
+    {
+      "id": "chromium-service-768",
+      "width": 768,
+      "factor": 1,
+      "engine": "chromium",
+      "role": "service",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 768,
+      "scroll": 768,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": []
+    },
+    {
+      "id": "chromium-records-768",
+      "width": 768,
+      "factor": 1,
+      "engine": "chromium",
+      "role": "records",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 768,
+      "scroll": 768,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": []
+    },
+    {
+      "id": "chromium-work-768",
+      "width": 768,
+      "factor": 1,
+      "engine": "chromium",
+      "role": "work",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 768,
+      "scroll": 768,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": []
+    },
+    {
+      "id": "chromium-admin-1440",
+      "width": 1440,
+      "factor": 2,
+      "engine": "chromium",
+      "role": "admin",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "scale": 127,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 1440,
+      "scroll": 1440,
+      "scaleMedia": true,
+      "coarse": false,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [
+        "nav#r21-nav 项目协同工具"
+      ],
+      "faults": []
+    },
+    {
+      "id": "chromium-editor-1440",
+      "width": 1440,
+      "factor": 2,
+      "engine": "chromium",
+      "role": "editor",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "scale": 130,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 1440,
+      "scroll": 1440,
+      "scaleMedia": true,
+      "coarse": false,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [
+        "nav#r21-nav 项目协同工具"
+      ],
+      "faults": []
+    },
+    {
+      "id": "chromium-legal-1440",
+      "width": 1440,
+      "factor": 2,
+      "engine": "chromium",
+      "role": "legal",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "scale": 127,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 1440,
+      "scroll": 1440,
+      "scaleMedia": true,
+      "coarse": false,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [
+        "nav#r21-nav 项目协同工具"
+      ],
+      "faults": []
+    },
+    {
+      "id": "chromium-records-1440",
+      "width": 1440,
+      "factor": 2,
+      "engine": "chromium",
+      "role": "records",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "scale": 323,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 1440,
+      "scroll": 1440,
+      "scaleMedia": true,
+      "coarse": false,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": []
+    },
+    {
+      "id": "chromium-service-1440",
+      "width": 1440,
+      "factor": 2,
+      "engine": "chromium",
+      "role": "service",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "scale": 127,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 1440,
+      "scroll": 1440,
+      "scaleMedia": true,
+      "coarse": false,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [
+        "nav#r21-nav 项目协同工具"
+      ],
+      "faults": []
+    },
+    {
+      "id": "chromium-work-1440",
+      "width": 1440,
+      "factor": 2,
+      "engine": "chromium",
+      "role": "work",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "scale": 127,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 1440,
+      "scroll": 1440,
+      "scaleMedia": true,
+      "coarse": false,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [
+        "nav#r21-nav 项目协同工具"
+      ],
+      "faults": []
+    },
+    {
+      "id": "chromium-admin-1280",
+      "width": 1280,
+      "factor": 1,
+      "engine": "chromium",
+      "role": "admin",
+      "forced": true,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 1280,
+      "scroll": 1280,
+      "scaleMedia": true,
+      "coarse": false,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": []
+    },
+    {
+      "id": "chromium-legal-1280",
+      "width": 1280,
+      "factor": 1,
+      "engine": "chromium",
+      "role": "legal",
+      "forced": true,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 1280,
+      "scroll": 1280,
+      "scaleMedia": true,
+      "coarse": false,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": []
+    },
+    {
+      "id": "chromium-editor-1280",
+      "width": 1280,
+      "factor": 1,
+      "engine": "chromium",
+      "role": "editor",
+      "forced": true,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 1280,
+      "scroll": 1280,
+      "scaleMedia": true,
+      "coarse": false,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": []
+    },
+    {
+      "id": "chromium-records-1280",
+      "width": 1280,
+      "factor": 1,
+      "engine": "chromium",
+      "role": "records",
+      "forced": true,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 1280,
+      "scroll": 1280,
+      "scaleMedia": true,
+      "coarse": false,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": []
+    },
+    {
+      "id": "chromium-service-1280",
+      "width": 1280,
+      "factor": 1,
+      "engine": "chromium",
+      "role": "service",
+      "forced": true,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 1280,
+      "scroll": 1280,
+      "scaleMedia": true,
+      "coarse": false,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": []
+    },
+    {
+      "id": "chromium-work-1280",
+      "width": 1280,
+      "factor": 1,
+      "engine": "chromium",
+      "role": "work",
+      "forced": true,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 1280,
+      "scroll": 1280,
+      "scaleMedia": true,
+      "coarse": false,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": []
+    },
+    {
+      "id": "webkit-admin-320",
+      "width": 320,
+      "factor": 1,
+      "engine": "webkit",
+      "role": "admin",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 320,
+      "scroll": 320,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": [],
+      "tab": true
+    },
+    {
+      "id": "webkit-editor-320",
+      "width": 320,
+      "factor": 1,
+      "engine": "webkit",
+      "role": "editor",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 320,
+      "scroll": 320,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": [],
+      "tab": true
+    },
+    {
+      "id": "webkit-legal-320",
+      "width": 320,
+      "factor": 1,
+      "engine": "webkit",
+      "role": "legal",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 320,
+      "scroll": 320,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": [],
+      "tab": true
+    },
+    {
+      "id": "webkit-service-320",
+      "width": 320,
+      "factor": 1,
+      "engine": "webkit",
+      "role": "service",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 320,
+      "scroll": 320,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": [],
+      "tab": true
+    },
+    {
+      "id": "webkit-records-320",
+      "width": 320,
+      "factor": 1,
+      "engine": "webkit",
+      "role": "records",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 320,
+      "scroll": 320,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": [],
+      "tab": true
+    },
+    {
+      "id": "webkit-work-320",
+      "width": 320,
+      "factor": 1,
+      "engine": "webkit",
+      "role": "work",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 320,
+      "scroll": 320,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": [],
+      "tab": true
+    },
+    {
+      "id": "webkit-admin-390",
+      "width": 390,
+      "factor": 2,
+      "engine": "webkit",
+      "role": "admin",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "scale": 200,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 390,
+      "scroll": 390,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": [],
+      "tab": true
+    },
+    {
+      "id": "webkit-editor-390",
+      "width": 390,
+      "factor": 2,
+      "engine": "webkit",
+      "role": "editor",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "scale": 254,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 390,
+      "scroll": 390,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": [],
+      "tab": true
+    },
+    {
+      "id": "webkit-legal-390",
+      "width": 390,
+      "factor": 2,
+      "engine": "webkit",
+      "role": "legal",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "scale": 200,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 390,
+      "scroll": 390,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": [],
+      "tab": true
+    },
+    {
+      "id": "webkit-service-390",
+      "width": 390,
+      "factor": 2,
+      "engine": "webkit",
+      "role": "service",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "scale": 200,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 390,
+      "scroll": 390,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": [],
+      "tab": true
+    },
+    {
+      "id": "webkit-records-390",
+      "width": 390,
+      "factor": 2,
+      "engine": "webkit",
+      "role": "records",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "scale": 323,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 390,
+      "scroll": 390,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": [],
+      "tab": true
+    },
+    {
+      "id": "webkit-work-390",
+      "width": 390,
+      "factor": 2,
+      "engine": "webkit",
+      "role": "work",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "scale": 200,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 390,
+      "scroll": 390,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": [],
+      "tab": true
+    },
+    {
+      "id": "webkit-admin-768",
+      "width": 768,
+      "factor": 1,
+      "engine": "webkit",
+      "role": "admin",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 768,
+      "scroll": 768,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": []
+    },
+    {
+      "id": "webkit-editor-768",
+      "width": 768,
+      "factor": 1,
+      "engine": "webkit",
+      "role": "editor",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 768,
+      "scroll": 768,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": []
+    },
+    {
+      "id": "webkit-legal-768",
+      "width": 768,
+      "factor": 1,
+      "engine": "webkit",
+      "role": "legal",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 768,
+      "scroll": 768,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": []
+    },
+    {
+      "id": "webkit-service-768",
+      "width": 768,
+      "factor": 1,
+      "engine": "webkit",
+      "role": "service",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 768,
+      "scroll": 768,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": []
+    },
+    {
+      "id": "webkit-records-768",
+      "width": 768,
+      "factor": 1,
+      "engine": "webkit",
+      "role": "records",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 768,
+      "scroll": 768,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": []
+    },
+    {
+      "id": "webkit-work-768",
+      "width": 768,
+      "factor": 1,
+      "engine": "webkit",
+      "role": "work",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 768,
+      "scroll": 768,
+      "scaleMedia": true,
+      "coarse": true,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": []
+    },
+    {
+      "id": "webkit-admin-1440",
+      "width": 1440,
+      "factor": 2,
+      "engine": "webkit",
+      "role": "admin",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "scale": 144,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 1440,
+      "scroll": 1440,
+      "scaleMedia": true,
+      "coarse": false,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [
+        "nav#r21-nav 项目协同工具"
+      ],
+      "faults": []
+    },
+    {
+      "id": "webkit-editor-1440",
+      "width": 1440,
+      "factor": 2,
+      "engine": "webkit",
+      "role": "editor",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "scale": 165,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 1440,
+      "scroll": 1440,
+      "scaleMedia": true,
+      "coarse": false,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [
+        "nav#r21-nav 项目协同工具"
+      ],
+      "faults": []
+    },
+    {
+      "id": "webkit-legal-1440",
+      "width": 1440,
+      "factor": 2,
+      "engine": "webkit",
+      "role": "legal",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "scale": 144,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 1440,
+      "scroll": 1440,
+      "scaleMedia": true,
+      "coarse": false,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [
+        "nav#r21-nav 项目协同工具"
+      ],
+      "faults": []
+    },
+    {
+      "id": "webkit-service-1440",
+      "width": 1440,
+      "factor": 2,
+      "engine": "webkit",
+      "role": "service",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "scale": 144,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 1440,
+      "scroll": 1440,
+      "scaleMedia": true,
+      "coarse": false,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [
+        "nav#r21-nav 项目协同工具"
+      ],
+      "faults": []
+    },
+    {
+      "id": "webkit-records-1440",
+      "width": 1440,
+      "factor": 2,
+      "engine": "webkit",
+      "role": "records",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "scale": 323,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 1440,
+      "scroll": 1440,
+      "scaleMedia": true,
+      "coarse": false,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": []
+    },
+    {
+      "id": "webkit-work-1440",
+      "width": 1440,
+      "factor": 2,
+      "engine": "webkit",
+      "role": "work",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "scale": 144,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 1440,
+      "scroll": 1440,
+      "scaleMedia": true,
+      "coarse": false,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [
+        "nav#r21-nav 项目协同工具"
+      ],
+      "faults": []
+    },
+    {
+      "id": "webkit-admin-1280",
+      "width": 1280,
+      "factor": 1,
+      "engine": "webkit",
+      "role": "admin",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 1280,
+      "scroll": 1280,
+      "scaleMedia": true,
+      "coarse": false,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": []
+    },
+    {
+      "id": "webkit-editor-1280",
+      "width": 1280,
+      "factor": 1,
+      "engine": "webkit",
+      "role": "editor",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 1280,
+      "scroll": 1280,
+      "scaleMedia": true,
+      "coarse": false,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": []
+    },
+    {
+      "id": "webkit-legal-1280",
+      "width": 1280,
+      "factor": 1,
+      "engine": "webkit",
+      "role": "legal",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 1280,
+      "scroll": 1280,
+      "scaleMedia": true,
+      "coarse": false,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": []
+    },
+    {
+      "id": "webkit-service-1280",
+      "width": 1280,
+      "factor": 1,
+      "engine": "webkit",
+      "role": "service",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 1280,
+      "scroll": 1280,
+      "scaleMedia": true,
+      "coarse": false,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": []
+    },
+    {
+      "id": "webkit-records-1280",
+      "width": 1280,
+      "factor": 1,
+      "engine": "webkit",
+      "role": "records",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 1280,
+      "scroll": 1280,
+      "scaleMedia": true,
+      "coarse": false,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": []
+    },
+    {
+      "id": "webkit-work-1280",
+      "width": 1280,
+      "factor": 1,
+      "engine": "webkit",
+      "role": "work",
+      "forced": false,
+      "unnamed": [],
+      "hasTitle": true,
+      "overlaps": [],
+      "motion": "auto",
+      "viewport": 1280,
+      "scroll": 1280,
+      "scaleMedia": true,
+      "coarse": false,
+      "issues": [],
+      "small": [],
+      "outside": [],
+      "scrollers": [],
+      "faults": []
+    }
+  ],
+  "filter": [
+    {
+      "engine": "chromium",
+      "reason": "unique row",
+      "ok": true
+    },
+    {
+      "engine": "chromium",
+      "reason": "filter after sidebar roundtrip",
+      "ok": true
+    },
+    {
+      "engine": "chromium",
+      "reason": "density after sidebar",
+      "ok": true
+    },
+    {
+      "engine": "chromium",
+      "reason": "history previous query",
+      "ok": true
+    },
+    {
+      "engine": "chromium",
+      "reason": "history latest query",
+      "ok": true
+    },
+    {
+      "engine": "chromium",
+      "reason": "return from unique detail",
+      "ok": true
+    },
+    {
+      "engine": "chromium",
+      "reason": "private screen state",
+      "ok": true
+    },
+    {
+      "engine": "chromium",
+      "reason": "no page errors",
+      "ok": true
+    },
+    {
+      "engine": "webkit",
+      "reason": "unique row",
+      "ok": true
+    },
+    {
+      "engine": "webkit",
+      "reason": "filter after sidebar roundtrip",
+      "ok": true
+    },
+    {
+      "engine": "webkit",
+      "reason": "density after sidebar",
+      "ok": true
+    },
+    {
+      "engine": "webkit",
+      "reason": "history previous query",
+      "ok": true
+    },
+    {
+      "engine": "webkit",
+      "reason": "history latest query",
+      "ok": true
+    },
+    {
+      "engine": "webkit",
+      "reason": "return from unique detail",
+      "ok": true
+    },
+    {
+      "engine": "webkit",
+      "reason": "private screen state",
+      "ok": true
+    },
+    {
+      "engine": "webkit",
+      "reason": "no page errors",
+      "ok": true
+    }
+  ],
+  "lifecycle": {
+    "checks": [
+      "hidden tab conceals text 0",
+      "simulated visibility cycle",
+      "draft survives tab switch",
+      "no duplicate write",
+      "interrupted check hides contents",
+      "explicit retry retains private draft",
+      "hidden tab conceals text 31",
+      "expired draft removed after background timeout",
+      "zero automatic mutations",
+      "no page errors"
+    ],
+    "events": [
+      "hidden",
+      "visible",
+      "hidden",
+      "visible",
+      "visible"
+    ],
+    "writes": 0,
+    "errors": [],
+    "engine": "chromium",
+    "mode": "synthetic visibilitychange and accelerated clock"
+  },
+  "continuity": {
+    "engine": "Chrome headless",
+    "version": "159.0.8154.113",
+    "synthetic": true,
+    "project": "visit",
+    "sameAccount": true,
+    "checks": [
+      "two tabs in one context",
+      "same saved baseline",
+      "A private draft absent in B",
+      "draft absent from destination",
+      "return comparison",
+      "return guarded",
+      "checked role and version",
+      "restore including focus, no save",
+      "B commits first HTTP 200",
+      "A still independent",
+      "A stale save HTTP 409",
+      "A stale save comparison",
+      "A stale save guarded",
+      "no implicit retry",
+      "reviewed revision ready to edit",
+      "A reviewed save HTTP 200",
+      "updated with reviewed revision",
+      "B manual check comparison",
+      "B manual check guarded",
+      "discard keeps latest without writing",
+      "restore synthetic content HTTP 200",
+      "restored original text on visit only",
+      "no marker in checked browser surfaces",
+      "no page errors"
+    ],
+    "reads": [
+      {
+        "tab": "A",
+        "phase": "return",
+        "status": 200,
+        "target": "me"
+      },
+      {
+        "tab": "A",
+        "phase": "return",
+        "status": 200,
+        "target": "visit"
+      },
+      {
+        "tab": "A",
+        "phase": "A stale save",
+        "status": 200,
+        "target": "me"
+      },
+      {
+        "tab": "A",
+        "phase": "A stale save",
+        "status": 200,
+        "target": "visit"
+      },
+      {
+        "tab": "B",
+        "phase": "B manual check",
+        "status": 200,
+        "target": "me"
+      },
+      {
+        "tab": "B",
+        "phase": "B manual check",
+        "status": 200,
+        "target": "visit"
+      }
+    ],
+    "writes": [
+      {
+        "tab": "B",
+        "status": 200,
+        "target": "visit",
+        "expectedRevision": 4
+      },
+      {
+        "tab": "A",
+        "status": 409,
+        "target": "visit",
+        "expectedRevision": 4
+      },
+      {
+        "tab": "A",
+        "status": 200,
+        "target": "visit",
+        "expectedRevision": 5
+      },
+      {
+        "tab": "B",
+        "status": 200,
+        "target": "visit",
+        "expectedRevision": 6
+      }
+    ],
+    "shots": [
+      "continuity-return.png",
+      "continuity-conflict.png",
+      "continuity-manual.png"
+    ],
+    "storage": [
+      {
+        "where": "A editing",
+        "hits": {
+          "localStorage": false,
+          "sessionStorage": false,
+          "historyState": false,
+          "url": false,
+          "cookie": false
+        }
+      },
+      {
+        "where": "A elsewhere",
+        "hits": {
+          "localStorage": false,
+          "sessionStorage": false,
+          "historyState": false,
+          "url": false,
+          "cookie": false
+        }
+      },
+      {
+        "where": "A conflict",
+        "hits": {
+          "localStorage": false,
+          "sessionStorage": false,
+          "historyState": false,
+          "url": false,
+          "cookie": false
+        }
+      },
+      {
+        "where": "B comparison",
+        "hits": {
+          "localStorage": false,
+          "sessionStorage": false,
+          "historyState": false,
+          "url": false,
+          "cookie": false
+        }
+      },
+      {
+        "where": "A final",
+        "hits": {
+          "localStorage": false,
+          "sessionStorage": false,
+          "historyState": false,
+          "url": false,
+          "cookie": false
+        }
+      },
+      {
+        "where": "B final",
+        "hits": {
+          "localStorage": false,
+          "sessionStorage": false,
+          "historyState": false,
+          "url": false,
+          "cookie": false
+        }
+      }
+    ],
+    "errors": [],
+    "visibility": [
+      "visible",
+      "visible"
+    ],
+    "startRevision": 4,
+    "finalRevision": 7,
+    "pass": true
+  },
+  "long-ui": {
+    "source": "R26 local signed-in fixture. GET-only after login. All extra actions and mixed or long reviews are browser-side synthetic responses, not server records.",
+    "runs": [
+      {
+        "engine": "chromium",
+        "tool": "dealroom",
+        "mode": "desktop",
+        "touch": false,
+        "width": 1440,
+        "height": 960,
+        "checks": [
+          "decision focus",
+          "6 roles to 2 follow-ups",
+          "exact role restored",
+          "open action focus",
+          "60 actions to 40 unfinished",
+          "large list reflows",
+          "Enter focuses unique result",
+          "edit focus",
+          "exact action button restored",
+          "Escape clears search but retains open filter",
+          "reset empty state",
+          "closed receipt can be found and read",
+          "return to plan"
+        ],
+        "captures": [
+          "long-ui-roles-desktop.png",
+          "long-ui-deal-desktop.png"
+        ],
+        "blockedWrites": 0,
+        "interceptedGets": 1,
+        "ok": true
+      },
+      {
+        "engine": "chromium",
+        "tool": "terms",
+        "mode": "desktop",
+        "touch": false,
+        "width": 1440,
+        "height": 960,
+        "checks": [
+          "3 short approvals inline without a redundant disclosure",
+          "action panel focus",
+          "review jump restored",
+          "11 evidence fields collapse and return",
+          "returned and pending jump",
+          "one approved note, legal return and open delivery visible",
+          "mixed notes reflow",
+          "three 500+ character reviews reflow",
+          "jump over extended review notes"
+        ],
+        "captures": [
+          "long-ui-terms-desktop.png"
+        ],
+        "blockedWrites": 0,
+        "interceptedGets": 2,
+        "reviewLengths": [
+          552,
+          556,
+          526
+        ],
+        "ok": true
+      },
+      {
+        "engine": "chromium",
+        "tool": "dealroom",
+        "mode": "mobile",
+        "touch": true,
+        "width": 390,
+        "height": 844,
+        "checks": [
+          "decision focus",
+          "6 roles to 2 follow-ups",
+          "exact role restored",
+          "open action focus",
+          "60 actions to 40 unfinished",
+          "large list reflows",
+          "Enter focuses unique result",
+          "edit focus",
+          "exact action button restored",
+          "Escape clears search but retains open filter",
+          "reset empty state",
+          "closed receipt can be found and read",
+          "return to plan"
+        ],
+        "captures": [
+          "long-ui-roles-mobile.png",
+          "long-ui-deal-mobile.png"
+        ],
+        "blockedWrites": 0,
+        "interceptedGets": 1,
+        "ok": true
+      },
+      {
+        "engine": "chromium",
+        "tool": "terms",
+        "mode": "mobile",
+        "touch": true,
+        "width": 390,
+        "height": 844,
+        "checks": [
+          "3 short approvals inline without a redundant disclosure",
+          "action panel focus",
+          "review jump restored",
+          "11 evidence fields collapse and return",
+          "returned and pending jump",
+          "one approved note, legal return and open delivery visible",
+          "mixed notes reflow",
+          "three 500+ character reviews reflow",
+          "jump over extended review notes"
+        ],
+        "captures": [
+          "long-ui-terms-mobile.png"
+        ],
+        "blockedWrites": 0,
+        "interceptedGets": 2,
+        "reviewLengths": [
+          552,
+          556,
+          526
+        ],
+        "ok": true
+      },
+      {
+        "engine": "chromium",
+        "tool": "dealroom",
+        "mode": "large",
+        "touch": true,
+        "width": 320,
+        "height": 844,
+        "checks": [
+          "decision focus",
+          "6 roles to 2 follow-ups",
+          "exact role restored",
+          "open action focus",
+          "60 actions to 40 unfinished",
+          "large list reflows",
+          "Enter focuses unique result",
+          "edit focus",
+          "exact action button restored",
+          "Escape clears search but retains open filter",
+          "reset empty state",
+          "closed receipt can be found and read",
+          "return to plan"
+        ],
+        "captures": [],
+        "blockedWrites": 0,
+        "interceptedGets": 1,
+        "ok": true
+      },
+      {
+        "engine": "chromium",
+        "tool": "terms",
+        "mode": "large",
+        "touch": true,
+        "width": 320,
+        "height": 844,
+        "checks": [
+          "3 short approvals inline without a redundant disclosure",
+          "action panel focus",
+          "review jump restored",
+          "11 evidence fields collapse and return",
+          "returned and pending jump",
+          "one approved note, legal return and open delivery visible",
+          "mixed notes reflow",
+          "three 500+ character reviews reflow",
+          "jump over extended review notes"
+        ],
+        "captures": [],
+        "blockedWrites": 0,
+        "interceptedGets": 2,
+        "reviewLengths": [
+          552,
+          556,
+          526
+        ],
+        "ok": true
+      },
+      {
+        "engine": "webkit",
+        "tool": "dealroom",
+        "mode": "desktop",
+        "touch": false,
+        "width": 1440,
+        "height": 960,
+        "checks": [
+          "decision focus",
+          "6 roles to 2 follow-ups",
+          "exact role restored",
+          "open action focus",
+          "60 actions to 40 unfinished",
+          "large list reflows",
+          "Enter focuses unique result",
+          "edit focus",
+          "exact action button restored",
+          "Escape clears search but retains open filter",
+          "reset empty state",
+          "closed receipt can be found and read",
+          "return to plan"
+        ],
+        "captures": [],
+        "blockedWrites": 0,
+        "interceptedGets": 1,
+        "ok": true
+      },
+      {
+        "engine": "webkit",
+        "tool": "terms",
+        "mode": "desktop",
+        "touch": false,
+        "width": 1440,
+        "height": 960,
+        "checks": [
+          "3 short approvals inline without a redundant disclosure",
+          "action panel focus",
+          "review jump restored",
+          "11 evidence fields collapse and return",
+          "returned and pending jump",
+          "one approved note, legal return and open delivery visible",
+          "mixed notes reflow",
+          "three 500+ character reviews reflow",
+          "jump over extended review notes"
+        ],
+        "captures": [],
+        "blockedWrites": 0,
+        "interceptedGets": 2,
+        "reviewLengths": [
+          552,
+          556,
+          526
+        ],
+        "ok": true
+      },
+      {
+        "engine": "webkit",
+        "tool": "dealroom",
+        "mode": "mobile",
+        "touch": true,
+        "width": 390,
+        "height": 844,
+        "checks": [
+          "decision focus",
+          "6 roles to 2 follow-ups",
+          "exact role restored",
+          "open action focus",
+          "60 actions to 40 unfinished",
+          "large list reflows",
+          "Enter focuses unique result",
+          "edit focus",
+          "exact action button restored",
+          "Escape clears search but retains open filter",
+          "reset empty state",
+          "closed receipt can be found and read",
+          "return to plan"
+        ],
+        "captures": [],
+        "blockedWrites": 0,
+        "interceptedGets": 1,
+        "ok": true
+      },
+      {
+        "engine": "webkit",
+        "tool": "terms",
+        "mode": "mobile",
+        "touch": true,
+        "width": 390,
+        "height": 844,
+        "checks": [
+          "3 short approvals inline without a redundant disclosure",
+          "action panel focus",
+          "review jump restored",
+          "11 evidence fields collapse and return",
+          "returned and pending jump",
+          "one approved note, legal return and open delivery visible",
+          "mixed notes reflow",
+          "three 500+ character reviews reflow",
+          "jump over extended review notes"
+        ],
+        "captures": [],
+        "blockedWrites": 0,
+        "interceptedGets": 2,
+        "reviewLengths": [
+          552,
+          556,
+          526
+        ],
+        "ok": true
+      },
+      {
+        "engine": "webkit",
+        "tool": "dealroom",
+        "mode": "large",
+        "touch": true,
+        "width": 320,
+        "height": 844,
+        "checks": [
+          "decision focus",
+          "6 roles to 2 follow-ups",
+          "exact role restored",
+          "open action focus",
+          "60 actions to 40 unfinished",
+          "large list reflows",
+          "Enter focuses unique result",
+          "edit focus",
+          "exact action button restored",
+          "Escape clears search but retains open filter",
+          "reset empty state",
+          "closed receipt can be found and read",
+          "return to plan"
+        ],
+        "captures": [],
+        "blockedWrites": 0,
+        "interceptedGets": 1,
+        "ok": true
+      },
+      {
+        "engine": "webkit",
+        "tool": "terms",
+        "mode": "large",
+        "touch": true,
+        "width": 320,
+        "height": 844,
+        "checks": [
+          "3 short approvals inline without a redundant disclosure",
+          "action panel focus",
+          "review jump restored",
+          "11 evidence fields collapse and return",
+          "returned and pending jump",
+          "one approved note, legal return and open delivery visible",
+          "mixed notes reflow",
+          "three 500+ character reviews reflow",
+          "jump over extended review notes"
+        ],
+        "captures": [],
+        "blockedWrites": 0,
+        "interceptedGets": 2,
+        "reviewLengths": [
+          552,
+          556,
+          526
+        ],
+        "ok": true
+      }
+    ]
+  },
+  "tender-ui": [
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "height": 960,
+      "mode": "mouse + keyboard",
+      "checks": [
+        "both lots available",
+        "all 80 requirements loaded",
+        "服务验收.xlsx 3 items exactly",
+        "sheet fits",
+        "原厂授权.pdf 1 items exactly",
+        "技术要求.docx 76 items exactly",
+        "status and filename intersect",
+        "terms identify clause 74",
+        "exact #74 matches",
+        "title focus after search",
+        "evidence for #74",
+        "exact fits",
+        "focus returns to exact item",
+        "other lot is separate",
+        "lot filter memory",
+        "lot selection recovered",
+        "clear restores all rows and search focus",
+        "clear retains selected row",
+        "jump to 74",
+        "next to item 75",
+        "previous to item 74",
+        "reader fits",
+        "restored selected row after stepping",
+        "selected item onscreen and unobscured",
+        "End previews last row",
+        "Home previews first row",
+        "ArrowDown moves focus only",
+        "Esc returns to search",
+        "no stale jump after empty search",
+        "all rows restored",
+        "no bid write",
+        "no page errors"
+      ],
+      "captures": [
+        {
+          "path": "tender-ui/chromium-1440-sheet.png",
+          "width": 1440,
+          "documentWidth": 1440,
+          "documentHeight": 1095,
+          "violations": []
+        },
+        {
+          "path": "tender-ui/chromium-1440-exact.png",
+          "width": 1440,
+          "documentWidth": 1440,
+          "documentHeight": 1201,
+          "violations": []
+        },
+        {
+          "path": "tender-ui/chromium-1440-reader.png",
+          "width": 1440,
+          "documentWidth": 1440,
+          "documentHeight": 1318,
+          "violations": []
+        }
+      ],
+      "faults": [],
+      "writes": 0,
+      "pass": true,
+      "afterReturn": {
+        "y": 788.078125,
+        "scroll": 0,
+        "innerHeight": 960,
+        "at": "SPAN",
+        "visible": true
+      },
+      "elapsedFromReadyIncludingScreensMs": 2791,
+      "totalMs": 4296
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "height": 844,
+      "touch": true,
+      "dark": true,
+      "mode": "tap + native selectOption",
+      "checks": [
+        "both lots available",
+        "all 80 requirements loaded",
+        "服务验收.xlsx 3 items exactly",
+        "sheet fits",
+        "原厂授权.pdf 1 items exactly",
+        "技术要求.docx 76 items exactly",
+        "status and filename intersect",
+        "terms identify clause 74",
+        "exact #74 matches",
+        "title focus after search",
+        "evidence for #74",
+        "exact fits",
+        "focus returns to exact item",
+        "other lot is separate",
+        "lot filter memory",
+        "lot selection recovered",
+        "clear restores all rows and search focus",
+        "clear retains selected row",
+        "jump to 74",
+        "next to item 75",
+        "previous to item 74",
+        "reader fits",
+        "restored selected row after stepping",
+        "selected item onscreen and unobscured",
+        "tap returns to search",
+        "no stale jump after empty search",
+        "all rows restored",
+        "no bid write",
+        "no page errors"
+      ],
+      "captures": [
+        {
+          "path": "tender-ui/chromium-390-sheet.png",
+          "width": 390,
+          "documentWidth": 390,
+          "documentHeight": 1157,
+          "violations": []
+        },
+        {
+          "path": "tender-ui/chromium-390-exact.png",
+          "width": 390,
+          "documentWidth": 390,
+          "documentHeight": 1371,
+          "violations": []
+        },
+        {
+          "path": "tender-ui/chromium-390-reader.png",
+          "width": 390,
+          "documentWidth": 390,
+          "documentHeight": 1342,
+          "violations": []
+        }
+      ],
+      "faults": [],
+      "writes": 0,
+      "pass": true,
+      "afterReturn": {
+        "y": 768.46875,
+        "scroll": 7395,
+        "innerHeight": 844,
+        "at": "BUTTON",
+        "visible": true
+      },
+      "elapsedFromReadyIncludingScreensMs": 2365,
+      "totalMs": 4027
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "height": 960,
+      "mode": "mouse + keyboard",
+      "checks": [
+        "both lots available",
+        "all 80 requirements loaded",
+        "服务验收.xlsx 3 items exactly",
+        "sheet fits",
+        "原厂授权.pdf 1 items exactly",
+        "技术要求.docx 76 items exactly",
+        "status and filename intersect",
+        "terms identify clause 74",
+        "exact #74 matches",
+        "title focus after search",
+        "evidence for #74",
+        "exact fits",
+        "focus returns to exact item",
+        "other lot is separate",
+        "lot filter memory",
+        "lot selection recovered",
+        "clear restores all rows and search focus",
+        "clear retains selected row",
+        "jump to 74",
+        "next to item 75",
+        "previous to item 74",
+        "reader fits",
+        "restored selected row after stepping",
+        "selected item onscreen and unobscured",
+        "End previews last row",
+        "Home previews first row",
+        "ArrowDown moves focus only",
+        "Esc returns to search",
+        "no stale jump after empty search",
+        "all rows restored",
+        "no bid write",
+        "no page errors"
+      ],
+      "captures": [
+        {
+          "path": "tender-ui/webkit-1440-sheet.png",
+          "width": 1440,
+          "documentWidth": 1440,
+          "documentHeight": 1095,
+          "violations": []
+        },
+        {
+          "path": "tender-ui/webkit-1440-exact.png",
+          "width": 1440,
+          "documentWidth": 1440,
+          "documentHeight": 1201,
+          "violations": []
+        },
+        {
+          "path": "tender-ui/webkit-1440-reader.png",
+          "width": 1440,
+          "documentWidth": 1440,
+          "documentHeight": 1318,
+          "violations": []
+        }
+      ],
+      "faults": [],
+      "writes": 0,
+      "pass": true,
+      "afterReturn": {
+        "y": 788.234375,
+        "scroll": 0,
+        "innerHeight": 960,
+        "at": "SPAN",
+        "visible": true
+      },
+      "elapsedFromReadyIncludingScreensMs": 3149,
+      "totalMs": 5201
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "height": 844,
+      "touch": true,
+      "dark": true,
+      "mode": "tap + native selectOption",
+      "checks": [
+        "both lots available",
+        "all 80 requirements loaded",
+        "服务验收.xlsx 3 items exactly",
+        "sheet fits",
+        "原厂授权.pdf 1 items exactly",
+        "技术要求.docx 76 items exactly",
+        "status and filename intersect",
+        "terms identify clause 74",
+        "exact #74 matches",
+        "title focus after search",
+        "evidence for #74",
+        "exact fits",
+        "focus returns to exact item",
+        "other lot is separate",
+        "lot filter memory",
+        "lot selection recovered",
+        "clear restores all rows and search focus",
+        "clear retains selected row",
+        "jump to 74",
+        "next to item 75",
+        "previous to item 74",
+        "reader fits",
+        "restored selected row after stepping",
+        "selected item onscreen and unobscured",
+        "tap returns to search",
+        "no stale jump after empty search",
+        "all rows restored",
+        "no bid write",
+        "no page errors"
+      ],
+      "captures": [
+        {
+          "path": "tender-ui/webkit-390-sheet.png",
+          "width": 390,
+          "documentWidth": 390,
+          "documentHeight": 1157,
+          "violations": []
+        },
+        {
+          "path": "tender-ui/webkit-390-exact.png",
+          "width": 390,
+          "documentWidth": 390,
+          "documentHeight": 1371,
+          "violations": []
+        },
+        {
+          "path": "tender-ui/webkit-390-reader.png",
+          "width": 390,
+          "documentWidth": 390,
+          "documentHeight": 1342,
+          "violations": []
+        }
+      ],
+      "faults": [],
+      "writes": 0,
+      "pass": true,
+      "afterReturn": {
+        "y": 767.65625,
+        "scroll": 7395,
+        "innerHeight": 844,
+        "at": "BUTTON",
+        "visible": true
+      },
+      "elapsedFromReadyIncludingScreensMs": 2518,
+      "totalMs": 4088
+    }
+  ],
+  "tender-large": [
+    {
+      "engine": "chromium",
+      "width": 390,
+      "height": 844,
+      "touch": true,
+      "dark": true,
+      "checks": [
+        "lot fits",
+        "search fits",
+        "title fits",
+        "detail fits",
+        "back fits",
+        "jump fits",
+        "return fits",
+        "first focused and visible",
+        "detail focused and visible",
+        "back focused and visible",
+        "jumped focused and visible",
+        "unfiltered focused and visible",
+        "no exceptions"
+      ],
+      "shots": [
+        {
+          "name": "lot",
+          "path": "tender-ui/chromium-390-zoom-lot.png",
+          "font": "32px",
+          "y": 108.40625,
+          "top": 76.40625,
+          "bottom": 140.40625,
+          "width": 390,
+          "pageWidth": 390,
+          "focused": false,
+          "centerVisible": true
+        },
+        {
+          "name": "search",
+          "path": "tender-ui/chromium-390-zoom-search.png",
+          "font": "32px",
+          "y": 107.828125,
+          "top": 75.828125,
+          "bottom": 139.828125,
+          "width": 390,
+          "pageWidth": 390,
+          "focused": true,
+          "centerVisible": true
+        },
+        {
+          "name": "title",
+          "path": "tender-ui/chromium-390-zoom-title.png",
+          "font": "30px",
+          "y": 272.984375,
+          "top": 251.234375,
+          "bottom": 294.734375,
+          "width": 390,
+          "pageWidth": 390,
+          "focused": true,
+          "centerVisible": true
+        },
+        {
+          "name": "detail",
+          "path": "tender-ui/chromium-390-zoom-detail.png",
+          "font": "30px",
+          "y": 620.984375,
+          "top": 599.234375,
+          "bottom": 642.734375,
+          "width": 390,
+          "pageWidth": 390,
+          "focused": true,
+          "centerVisible": true
+        },
+        {
+          "name": "back",
+          "path": "tender-ui/chromium-390-zoom-back.png",
+          "font": "28px",
+          "y": 672.9296875,
+          "top": 526.03125,
+          "bottom": 819.828125,
+          "width": 390,
+          "pageWidth": 390,
+          "focused": true,
+          "centerVisible": true
+        },
+        {
+          "name": "jump",
+          "path": "tender-ui/chromium-390-zoom-jump.png",
+          "font": "30px",
+          "y": 600.390625,
+          "top": 578.640625,
+          "bottom": 622.140625,
+          "width": 390,
+          "pageWidth": 390,
+          "focused": true,
+          "centerVisible": true
+        },
+        {
+          "name": "return",
+          "path": "tender-ui/chromium-390-zoom-return.png",
+          "font": "28px",
+          "y": 672.6484375,
+          "top": 525.25,
+          "bottom": 820.046875,
+          "width": 390,
+          "pageWidth": 390,
+          "focused": true,
+          "centerVisible": true
+        }
+      ],
+      "pass": true,
+      "scaled": 386
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "height": 960,
+      "touch": false,
+      "dark": false,
+      "checks": [
+        "lot fits",
+        "search fits",
+        "title fits",
+        "detail fits",
+        "back fits",
+        "jump fits",
+        "return fits",
+        "first focused and visible",
+        "detail focused and visible",
+        "back focused and visible",
+        "jumped focused and visible",
+        "unfiltered focused and visible",
+        "no exceptions"
+      ],
+      "shots": [
+        {
+          "name": "lot",
+          "path": "tender-ui/chromium-1440-zoom-lot.png",
+          "font": "28px",
+          "y": 104.78125,
+          "top": 75.78125,
+          "bottom": 133.78125,
+          "width": 1440,
+          "pageWidth": 1440,
+          "focused": false,
+          "centerVisible": true
+        },
+        {
+          "name": "search",
+          "path": "tender-ui/chromium-1440-zoom-search.png",
+          "font": "28px",
+          "y": 105.390625,
+          "top": 76.390625,
+          "bottom": 134.390625,
+          "width": 1440,
+          "pageWidth": 1440,
+          "focused": true,
+          "centerVisible": true
+        },
+        {
+          "name": "title",
+          "path": "tender-ui/chromium-1440-zoom-title.png",
+          "font": "30px",
+          "y": 219.140625,
+          "top": 197.390625,
+          "bottom": 240.890625,
+          "width": 1440,
+          "pageWidth": 1440,
+          "focused": true,
+          "centerVisible": true
+        },
+        {
+          "name": "detail",
+          "path": "tender-ui/chromium-1440-zoom-detail.png",
+          "font": "30px",
+          "y": 219.140625,
+          "top": 197.390625,
+          "bottom": 240.890625,
+          "width": 1440,
+          "pageWidth": 1440,
+          "focused": true,
+          "centerVisible": true
+        },
+        {
+          "name": "back",
+          "path": "tender-ui/chromium-1440-zoom-back.png",
+          "font": "28px",
+          "y": 326,
+          "top": 253.796875,
+          "bottom": 398.203125,
+          "width": 1440,
+          "pageWidth": 1440,
+          "focused": true,
+          "centerVisible": true
+        },
+        {
+          "name": "jump",
+          "path": "tender-ui/chromium-1440-zoom-jump.png",
+          "font": "30px",
+          "y": 169.546875,
+          "top": 147.796875,
+          "bottom": 191.296875,
+          "width": 1440,
+          "pageWidth": 1440,
+          "focused": true,
+          "centerVisible": true
+        },
+        {
+          "name": "return",
+          "path": "tender-ui/chromium-1440-zoom-return.png",
+          "font": "28px",
+          "y": 565.75,
+          "top": 493.046875,
+          "bottom": 638.453125,
+          "width": 1440,
+          "pageWidth": 1440,
+          "focused": true,
+          "centerVisible": true
+        }
+      ],
+      "pass": true,
+      "scaled": 388
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "height": 844,
+      "touch": true,
+      "dark": true,
+      "checks": [
+        "lot fits",
+        "search fits",
+        "title fits",
+        "detail fits",
+        "back fits",
+        "jump fits",
+        "return fits",
+        "first focused and visible",
+        "detail focused and visible",
+        "back focused and visible",
+        "jumped focused and visible",
+        "unfiltered focused and visible",
+        "no exceptions"
+      ],
+      "shots": [
+        {
+          "name": "lot",
+          "path": "tender-ui/webkit-390-zoom-lot.png",
+          "font": "32px",
+          "y": 107.859375,
+          "top": 75.859375,
+          "bottom": 139.859375,
+          "width": 390,
+          "pageWidth": 390,
+          "focused": false,
+          "centerVisible": true
+        },
+        {
+          "name": "search",
+          "path": "tender-ui/webkit-390-zoom-search.png",
+          "font": "32px",
+          "y": 108.21875,
+          "top": 76.21875,
+          "bottom": 140.21875,
+          "width": 390,
+          "pageWidth": 390,
+          "focused": true,
+          "centerVisible": true
+        },
+        {
+          "name": "title",
+          "path": "tender-ui/webkit-390-zoom-title.png",
+          "font": "30px",
+          "y": 332.34375,
+          "top": 310.59375,
+          "bottom": 354.09375,
+          "width": 390,
+          "pageWidth": 390,
+          "focused": true,
+          "centerVisible": true
+        },
+        {
+          "name": "detail",
+          "path": "tender-ui/webkit-390-zoom-detail.png",
+          "font": "30px",
+          "y": 332.34375,
+          "top": 310.59375,
+          "bottom": 354.09375,
+          "width": 390,
+          "pageWidth": 390,
+          "focused": true,
+          "centerVisible": true
+        },
+        {
+          "name": "back",
+          "path": "tender-ui/webkit-390-zoom-back.png",
+          "font": "28px",
+          "y": 673.296875,
+          "top": 526.40625,
+          "bottom": 820.1875,
+          "width": 390,
+          "pageWidth": 390,
+          "focused": true,
+          "centerVisible": true
+        },
+        {
+          "name": "jump",
+          "path": "tender-ui/webkit-390-zoom-jump.png",
+          "font": "30px",
+          "y": 331.75,
+          "top": 310,
+          "bottom": 353.5,
+          "width": 390,
+          "pageWidth": 390,
+          "focused": true,
+          "centerVisible": true
+        },
+        {
+          "name": "return",
+          "path": "tender-ui/webkit-390-zoom-return.png",
+          "font": "28px",
+          "y": 672.875,
+          "top": 525.484375,
+          "bottom": 820.265625,
+          "width": 390,
+          "pageWidth": 390,
+          "focused": true,
+          "centerVisible": true
+        }
+      ],
+      "pass": true,
+      "scaled": 383
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "height": 960,
+      "touch": false,
+      "dark": false,
+      "checks": [
+        "lot fits",
+        "search fits",
+        "title fits",
+        "detail fits",
+        "back fits",
+        "jump fits",
+        "return fits",
+        "first focused and visible",
+        "detail focused and visible",
+        "back focused and visible",
+        "jumped focused and visible",
+        "unfiltered focused and visible",
+        "no exceptions"
+      ],
+      "shots": [
+        {
+          "name": "lot",
+          "path": "tender-ui/webkit-1440-zoom-lot.png",
+          "font": "28px",
+          "y": 104.71875,
+          "top": 75.71875,
+          "bottom": 133.71875,
+          "width": 1440,
+          "pageWidth": 1440,
+          "focused": false,
+          "centerVisible": true
+        },
+        {
+          "name": "search",
+          "path": "tender-ui/webkit-1440-zoom-search.png",
+          "font": "28px",
+          "y": 105.296875,
+          "top": 76.296875,
+          "bottom": 134.296875,
+          "width": 1440,
+          "pageWidth": 1440,
+          "focused": true,
+          "centerVisible": true
+        },
+        {
+          "name": "title",
+          "path": "tender-ui/webkit-1440-zoom-title.png",
+          "font": "30px",
+          "y": 219.03125,
+          "top": 197.28125,
+          "bottom": 240.78125,
+          "width": 1440,
+          "pageWidth": 1440,
+          "focused": true,
+          "centerVisible": true
+        },
+        {
+          "name": "detail",
+          "path": "tender-ui/webkit-1440-zoom-detail.png",
+          "font": "30px",
+          "y": 219.03125,
+          "top": 197.28125,
+          "bottom": 240.78125,
+          "width": 1440,
+          "pageWidth": 1440,
+          "focused": true,
+          "centerVisible": true
+        },
+        {
+          "name": "back",
+          "path": "tender-ui/webkit-1440-zoom-back.png",
+          "font": "28px",
+          "y": 325.8828125,
+          "top": 253.6875,
+          "bottom": 398.078125,
+          "width": 1440,
+          "pageWidth": 1440,
+          "focused": true,
+          "centerVisible": true
+        },
+        {
+          "name": "jump",
+          "path": "tender-ui/webkit-1440-zoom-jump.png",
+          "font": "30px",
+          "y": 169.4375,
+          "top": 147.6875,
+          "bottom": 191.1875,
+          "width": 1440,
+          "pageWidth": 1440,
+          "focused": true,
+          "centerVisible": true
+        },
+        {
+          "name": "return",
+          "path": "tender-ui/webkit-1440-zoom-return.png",
+          "font": "28px",
+          "y": 700.4921875,
+          "top": 627.796875,
+          "bottom": 773.1875,
+          "width": 1440,
+          "pageWidth": 1440,
+          "focused": true,
+          "centerVisible": true
+        }
+      ],
+      "pass": true,
+      "scaled": 388
+    }
+  ],
+  "journey": {
+    "checks": [
+      "login",
+      "opportunities",
+      "project",
+      "project-zh",
+      "evidence",
+      "staffing",
+      "restricted",
+      "assigned",
+      "r22-deal",
+      "r22-lot",
+      "r22-service",
+      "r22-coach",
+      "r22-rewrite",
+      "r22-waiting",
+      "r22-queue",
+      "r22-pin",
+      "r22-coach-mobile",
+      "r22-deal-mobile",
+      "r22-lot-mobile",
+      "r22-service-mobile",
+      "r22-return",
+      "terms",
+      "singapore",
+      "britain",
+      "lessons",
+      "transfer",
+      "handoff-dark-mobile",
+      "organisation-dark",
+      "intake",
+      "discovery",
+      "first-visit"
+    ],
+    "errors": [],
+    "widths": [
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        390,
+        390
+      ],
+      [
+        390,
+        390
+      ],
+      [
+        390,
+        390
+      ],
+      [
+        390,
+        390
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        390,
+        390
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ],
+      [
+        1440,
+        1440
+      ]
+    ],
+    "r22": {
+      "correction": true,
+      "queued": true,
+      "pinAndResume": true,
+      "localOnly": true
+    },
+    "createdAndQualifiedForDiscovery": true,
+    "visitConfirmed": true,
+    "projectRoleEnforced": true,
+    "draftPreserved": true,
+    "saved": true,
+    "clipboardVerified": true,
+    "isolated": true,
+    "signedOut": true
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "browser": "isolated-headless",
+  "build": "9055ea5f945c760de5670a9e8880bb77125e3eb6de5082a2b449d0ea108d8e56",
+  "variants": [
+    {
+      "width": 1440,
+      "documentWidth": 1440,
+      "scope": true,
+      "cells": 28,
+      "components": 28,
+      "external_actions": 0
+    },
+    {
+      "width": 390,
+      "documentWidth": 390,
+      "scope": true,
+      "cells": 28,
+      "components": 28,
+      "external_actions": 0
+    }
+  ],
+  "network_errors": [],
+  "external_requests": 0
+}

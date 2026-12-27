@@ -13,8 +13,16 @@ Actor = Annotated[Principal, Depends(current_principal)]
 
 
 @router.get("/opportunities/{oid}/playbooks")
-def plans(oid: UUID, db: Database, actor: Actor):
-    return service.list_plans(db, actor, oid)
+def plans(
+    oid: UUID,
+    db: Database,
+    actor: Actor,
+    summary: bool = False,
+    after: str | None = Query(None, max_length=160),
+    limit: int = Query(25, ge=1, le=25),
+    revision: int | None = Query(None, ge=1),
+):
+    return service.list_plans(db, actor, oid, summary=summary, after=after, limit=limit, revision=revision)
 
 
 @router.post("/opportunities/{oid}/playbooks/preview")

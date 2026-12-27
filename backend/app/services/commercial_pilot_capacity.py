@@ -15,7 +15,7 @@ def number(value):
     return type(value) in (int, float) and math.isfinite(value) and value >= 0
 
 
-def stability(data, version):
+def summary_matches(data, version):
     profile = data["deployment"]
     frozen = json.loads((BASELINE / f"{version}-capacity-30m.json").read_text())[
         "deployment"
@@ -53,6 +53,22 @@ def stability(data, version):
         and all(type(n) is int and n > 0 for n in counts)
         and data["jobs"] == sum(counts)
     )
+
+
+def stability(data,version):
+    """Compatibility entry. Only the exact terminal report and its raw cycles may qualify."""
+    from app.services.commercial_cycle_audit import checked_file, read
+
+    folder=os.environ.get("COMMERCIAL_CAPACITY_EVIDENCE_DIR")
+    if not folder or version not in ("2.20","2.21"):
+        return False
+    try:
+        raw=checked_file(Path(folder)/f"{version}-capacity-24h.json",1_000_000)
+        result=read(folder,version,summary_matches)
+        return (result["status"]=="passed" and result["sha256"]==hashlib.sha256(raw).hexdigest()
+                and json.loads(raw)==data)
+    except (OSError,ValueError,TypeError):
+        return False
 
 
 def endpoint_totals_match(data):
@@ -142,14 +158,21 @@ def readiness(sid, pid):
             pass
         return {"status": "invalid"}
 
-    checks = {
-        v: receipt(f"{v}-capacity-24h.json", lambda d: stability(d, v))
-        for v in ("2.20", "2.21")
-    }
+    from app.services.commercial_cycle_audit import read
+    checks = {v: read(folder,v,summary_matches) for v in ("2.20","2.21")}
     checks["target"] = receipt(
         f"target-{sid}-{pid}.json", lambda d: target_load(d, sid, pid)
     )
+    rehearsal={}
+    def check_short(raw):
+        from app.services.commercial_capacity_rehearsal import evaluate
+        if (raw["scope"]["space_id"],raw["scope"]["pilot_id"])!=(str(sid),str(pid)):
+            return False
+        rehearsal.update(evaluate(raw))
+        return True
+    short=receipt(f"rehearsal-{sid}-{pid}.json",check_short)
     return {
+        "rehearsal": {"status":short["status"],**rehearsal},
         "ready": all(c["status"] == "passed" for c in checks.values()),
         "checks": checks,
     }

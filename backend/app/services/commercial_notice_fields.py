@@ -95,9 +95,31 @@ NOTICE_CLOCKS = {"submission": "deadline", "question": "clarification_deadline",
                  "registration": "registration_deadline", "opening": "opening_time"}
 NOTICE_STAMP = re.compile(
     r"(20\d{2})[-/年]\s*(\d{1,2})[-/月]\s*(\d{1,2})(?:日\s*|[T\s]+)"
-    r"(\d{1,2})\s*[:：时点]\s*(\d{1,2})(?:分|:(\d{2}))?"
+    r"(\d{1,2})\s*[:：时点]\s*(\d{1,2})(?:分|[:：](\d{2}))?"
     r"\s*(?:[(（]?\s*(北京时间|UTC|GMT|Z|[+-]\d{2}:?\d{2})\s*[)）]?)?[。.]?", re.I
 )
+
+
+def notice_instant(stamp):
+    match = NOTICE_STAMP.fullmatch(stamp)
+    instant = None
+    if match:
+        year, month, day, hour, minute, second, zone = match.groups()
+        try:
+            offset = timezone(timedelta(hours=8))
+            if zone and zone.upper() in {"UTC", "GMT", "Z"}:
+                offset = UTC
+            elif zone and zone[0] in "+-":
+                digits = zone[1:].replace(":", "")
+                hours, minutes = int(digits[:2]), int(digits[2:])
+                if hours > 23 or minutes > 59:
+                    raise ValueError("Invalid notice timezone")
+                offset = timezone((1 if zone[0] == "+" else -1) * timedelta(hours=hours, minutes=minutes))
+            instant = datetime(int(year), int(month), int(day), int(hour), int(minute), int(second or 0),
+                               tzinfo=offset).astimezone(UTC)
+        except ValueError:
+            pass
+    return instant
 
 
 def notice_deadlines(signal):
@@ -118,23 +140,56 @@ def notice_deadlines(signal):
         raw_line = (fact.get("raw_text") or value).strip()
         suffix = raw_line.rpartition(value)[2].strip()
         stamp = (value + " " + suffix).strip() if suffix else value.strip()
-        match = NOTICE_STAMP.fullmatch(stamp)
-        instant = None
-        if match:
-            year, month, day, hour, minute, second, zone = match.groups()
-            try:
-                offset = timezone(timedelta(hours=8))
-                if zone and zone.upper() in {"UTC", "GMT", "Z"}:
-                    offset = UTC
-                elif zone and zone[0] in "+-":
-                    digits = zone[1:].replace(":", "")
-                    hours, minutes = int(digits[:2]), int(digits[2:])
-                    if hours > 23 or minutes > 59:
-                        raise ValueError("Invalid notice timezone")
-                    offset = timezone((1 if zone[0] == "+" else -1) * timedelta(hours=hours, minutes=minutes))
-                instant = datetime(int(year), int(month), int(day), int(hour), int(minute), int(second or 0),
-                                   tzinfo=offset).astimezone(UTC)
-            except ValueError:
-                pass
-        result[kind] = {"kind": kind, "at": instant, "raw_text": value, "span_id": span_id}
+        instant = notice_instant(stamp)
+        result[kind] = {"kind": kind, "at": instant,
+                        "raw_text": raw_line if QUOTATION_LABEL.search(raw_line) else value, "span_id": span_id}
     return result
+
+
+# Some quotation notices spell out the submission clock twice, once in parentheses.
+# Keep the label narrow: a registration cutoff or a solicitation period is a different clock.
+QUOTATION_LABEL = re.compile(r"响应材料递交的截止时间\s*[（(]\s*报价截止时间\s*[）)]")
+QUOTATION_VALUE = re.compile(
+    QUOTATION_LABEL.pattern
+    + r"[ \t]*(?:为|是|[：:])[ \t]*"
+    + r"(?P<stamp>20\d{2}年[ \t]*\d{1,2}月[ \t]*\d{1,2}日[ \t]*\d{1,2}[:：时点]\d{2}(?:[:：]\d{2})?分?"
+      r"(?:[ \t]*[（(]北京时间[）)])?)(?=[ \t]*(?:[，,。；;]|$))"
+)
+LOT_MARKER = re.compile(r"(?:第\s*([一二三四五六七八九十百零〇两\d]+)\s*(?:标包|标段|包)|(?:标包号|标段号|包号|标段编号)[：:]\s*([\w.-]+))")
+OLD_CLAUSE = re.compile(r"更正前|修改前|变更前|调整前|原定|原公告|原文|历史|示例|假设|举例|另[一外]?包|其他(?:标包|分包|包|标段)")
+
+def quotation_clocks(lines, title=""):
+    """Return exact current quotations and whether the new label is unresolved."""
+    body = "\n".join(lines)
+    if not QUOTATION_LABEL.search(body):
+        return [], False
+    lots = {a or b for a, b in LOT_MARKER.findall(title + "\n" + body)}
+    if len(lots) > 1:
+        return [], True
+    result, unresolved = [], False
+    old_section = False
+    for raw in lines:
+        line = raw.strip()
+        if re.match(r"^(?:更正前|修改前|调整前|变更前|原公告(?:内容)?|历史版本|示例|假设)[：:]?$", line):
+            old_section = True
+        elif re.match(r"^(?:更正后|修改后|调整后|变更后|现公告内容)[：:]?$", line):
+            old_section = False
+        if not QUOTATION_LABEL.search(line):
+            continue
+        if old_section or OLD_CLAUSE.search(line):
+            continue
+        # Heading numbers are harmless. Text before the label may assign a different meaning.
+        for clause in re.split(r"[。；;]", line):
+            if not QUOTATION_LABEL.search(clause):
+                continue
+            normal = re.sub(r"^\s*(?:[（(]?[一二三四五六七八九十\d]+[）)、.．]\s*)?", "", clause)
+            match = QUOTATION_VALUE.match(normal)
+            if not match or notice_instant(match["stamp"]) is None or len(QUOTATION_LABEL.findall(clause)) != 1:
+                unresolved = True
+                continue
+            suffix = normal[match.end():].lstrip("，, ").strip()
+            if suffix and not re.match(r"^(?:递交方式|递交地址|递交地点|提交方式|提交地点|逾期送达|逾期递交)", suffix):
+                unresolved = True
+                continue
+            result.append((match["stamp"], match[0], line))
+    return result, unresolved

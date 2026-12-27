@@ -1,0 +1,101 @@
+.panel {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid var(--work-border, currentColor);
+  border-radius: 0.5rem;
+  overflow-wrap: anywhere;
+}
+.panel h4 {
+  font-weight: 650;
+}
+.panel button {
+  justify-self: start;
+}
+.changed {
+  border-inline-start: 3px solid #ca8006;
+  padding-inline-start: 0.875rem;
+  background: color-mix(in srgb, #ca8006 6%, transparent);
+}
+.changed strong {
+  font-weight: 650;
+}
+.actions,
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.handoff {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.handoff summary {
+  cursor: pointer;
+  font-weight: 550;
+  padding-block: 0.45rem;
+  color: var(--work-accent, #2563eb);
+}
+
+.handoff[open] {
+  flex: 1 0 100%;
+  border-inline-start: 2px solid var(--work-accent, #2563eb);
+  padding-inline: 0.875rem;
+}
+
+.panel,
+.panel > details,
+.reading {
+  min-width: 0;
+}
+
+.panel {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.jump {
+  margin-block: 0.75rem;
+  align-items: end;
+}
+
+.jump label {
+  flex: 1 1 14rem;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+}
+
+.jump select {
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+
+.document {
+  max-height: min(44vh, 30rem);
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-block: 0.5rem;
+  padding: 0.625rem;
+  font: inherit;
+  line-height: 1.85;
+  border: 1px solid var(--work-border, currentColor);
+  border-radius: 0.375rem;
+}
+
+.document span {
+  display: block;
+  padding-inline-start: 0.625rem;
+  border-inline-start: 3px solid transparent;
+}
+
+.document [data-current="true"] {
+  border-color: var(--work-accent, #2563eb);
+  background: color-mix(in srgb, var(--work-accent, #2563eb) 6%, transparent);
+}

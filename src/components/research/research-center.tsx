@@ -17,61 +17,45 @@ import { ResearchCenterResultsSection } from "@/components/research/research-cen
 import { ResearchCenterWatchlistSection } from "@/components/research/research-center-watchlist-section";
 import { ResearchCenterWorkspaceSections } from "@/components/research/research-center-workspace-sections";
 import { ResearchCenterMarkdownArchivesSection } from "@/components/research/research-center-markdown-archives-section";
-import { AppIcon } from "@/components/ui/app-icon";
 import { useResearchCenterController } from "@/components/research/use-research-center-controller";
+import { ClassicSection } from "@/components/layout/classic-section";
+import { classicLabels } from "@/components/layout/classic-labels";
 
 export function ResearchCenter() {
-  const { t } = useAppPreferences();
+  const { t, preferences } = useAppPreferences();
+  const labels = classicLabels(preferences.language);
   const controller = useResearchCenterController({ t });
 
   return (
     <div className="space-y-5">
-      <section className="af-glass rounded-[34px] p-5 md:p-7">
-        <div className="flex flex-wrap items-start justify-between gap-5">
-          <div className="max-w-3xl">
-            <p className="af-kicker">{t("research.centerKicker", "Research Center")}</p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-[var(--af-text-primary)] md:text-[2rem]">
-              {t("research.centerTitle", "商机情报中心")}
-            </h2>
-            <p className="mt-3 text-sm leading-6 text-[var(--af-text-secondary)] md:text-[15px]">
-              {t(
-                "research.centerDesc",
-                "查看情报、动作和重点提醒。",
-              )}
-            </p>
-          </div>
-          <div className="flex max-w-full flex-wrap items-center justify-start gap-3 md:justify-end">
-            <div className="af-pill inline-flex h-11 max-w-full items-center gap-2 px-4 text-sm font-semibold">
-              <AppIcon name="source" className="h-4 w-4 shrink-0 text-[var(--af-info)]" />
-              <span>{t("research.centerSourceToggle", "公开源")}</span>
-              <span className="shrink-0 rounded-full bg-[var(--af-surface-elevated)] px-2 py-0.5 text-[11px] text-[var(--af-text-tertiary)]">
-                {controller.heroProps.enabledSourceCount}
-              </span>
-            </div>
-            <Link href={controller.heroProps.compareHref} className="af-btn af-btn-secondary border px-4 py-2">
-              {t("research.centerOpenCompare", "打开对比矩阵")}
-            </Link>
-            <Link href="/inbox" className="af-btn af-btn-secondary border px-4 py-2">
-              {t("research.centerBackToInbox", "返回解决方案智囊")}
-            </Link>
-          </div>
+      <section className="af-glass rounded-lg p-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <a className="af-btn af-btn-primary" href="#research-results">
+            {labels.results}
+          </a>
+          <a className="af-btn af-btn-secondary" href="#research-filters">
+            {labels.filters}
+          </a>
+          <Link href={controller.heroProps.compareHref} className="af-btn af-btn-secondary border px-4 py-2">
+            {t("research.centerOpenCompare", "打开对比矩阵")}
+          </Link>
+          <Link href="/inbox" className="af-btn af-btn-secondary border px-4 py-2">
+            {t("research.centerBackToInbox", "返回解决方案智囊")}
+          </Link>
         </div>
 
-        <ResearchCenterSourceSettingsSection {...controller.sourceSettingsSectionProps} />
+        <details className="mt-4 text-sm">
+          <summary className="font-medium text-[var(--af-text-secondary)]">
+            {t("research.centerSourceToggle", "公开源")} · {controller.heroProps.enabledSourceCount}
+          </summary>
+          <ResearchCenterSourceSettingsSection {...controller.sourceSettingsSectionProps} />
+        </details>
 
-        <ResearchCenterReleaseReadinessSection t={t} />
-
-        <ResearchCenterAssuranceSection t={t} />
-
-        <ResearchCenterUpgradeDiagnosticsSection t={t} />
-
-        <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <div data-summary-strip className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {controller.heroProps.overviewStats.map((stat) => (
-            <div key={stat.label} className="rounded-[26px] border border-white/60 bg-white/60 p-4 shadow-[0_12px_35px_rgba(15,23,42,0.06)]">
-              <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-slate-400">
-                {stat.label}
-              </p>
-              <p className={`mt-3 text-3xl font-semibold tracking-[-0.05em] ${stat.tone}`}>{stat.value}</p>
+            <div key={stat.label} className="px-3 py-1">
+              <p className="text-xs text-[var(--af-text-secondary)]">{stat.label}</p>
+              <p className={`mt-1 text-2xl font-semibold tabular-nums ${stat.tone}`}>{stat.value}</p>
             </div>
           ))}
         </div>
@@ -79,29 +63,45 @@ export function ResearchCenter() {
 
       <ResearchConsolePanel {...controller.consolePanelProps} />
 
-      <ResearchCenterExperimentControlSection {...controller.experimentControlSectionProps} />
-
-      <ResearchIndustryKnowledgeRetrievalRankingSection t={t} />
-      <ResearchIndustryKnowledgeRetrievalAssuranceSection t={t} />
-      <ResearchIndustryKnowledgeRetrievalEvidenceOperationsSection t={t} />
-
-      <div className="grid min-w-0 gap-5 xl:grid-cols-[300px,minmax(0,1fr)]">
-        <aside className="min-w-0 space-y-4 xl:sticky xl:top-24 xl:self-start">
+      <div className="grid min-w-0 gap-5 xl:grid-cols-[300px_minmax(0,1fr)]">
+        <aside id="research-filters" tabIndex={-1} className="min-w-0 space-y-4 xl:self-start">
           <ResearchCenterSidebarControls {...controller.sidebarControlsProps} />
 
-          <ResearchCenterMarkdownArchivesSection {...controller.markdownArchivesSectionProps} />
-
-          <ResearchCenterWorkspaceSections {...controller.workspaceSectionsProps} />
-
-          <ResearchCenterLowQualityReviewSection {...controller.lowQualityReviewSectionProps} />
-
-          <ResearchCenterWatchlistSection {...controller.watchlistSectionProps} />
+          <ClassicSection label={t("research.markdownArchiveKicker", "历史归档")} hint={controller.markdownArchivesSectionProps.visibleMarkdownArchives.length}>
+            <ResearchCenterMarkdownArchivesSection {...controller.markdownArchivesSectionProps} />
+          </ClassicSection>
+          <ClassicSection label={[
+            t("research.compareSnapshotTitle", "已保存对比"),
+            t("research.centerSavedViewsTitle", "保存视图"),
+            t("research.centerTrackingKicker", "长期专题"),
+          ].join(" · ")}>
+            <ResearchCenterWorkspaceSections {...controller.workspaceSectionsProps} />
+          </ClassicSection>
+          <ClassicSection label="报告复核" hint={controller.lowQualityReviewSectionProps.lowQualityQueue?.flagged_reports}>
+            <ResearchCenterLowQualityReviewSection {...controller.lowQualityReviewSectionProps} />
+          </ClassicSection>
+          <ClassicSection label={t("research.watchlistTitle", "长期监控")} hint={controller.watchlistSectionProps.watchlists.length}>
+            <ResearchCenterWatchlistSection {...controller.watchlistSectionProps} />
+          </ClassicSection>
         </aside>
 
-        <div className="min-w-0">
+        <div id="research-results" tabIndex={-1} className="min-w-0">
           <ResearchCenterResultsSection {...controller.resultsSectionProps} />
         </div>
       </div>
+      <details className="af-glass p-4">
+        <summary className="font-semibold">{labels.diagnostics}</summary>
+        <ResearchCenterReleaseReadinessSection t={t} />
+        <ResearchCenterAssuranceSection t={t} />
+        <ResearchCenterUpgradeDiagnosticsSection t={t} />
+        <ResearchCenterExperimentControlSection {...controller.experimentControlSectionProps} />
+      </details>
+      <details className="af-glass space-y-4 p-4">
+        <summary className="font-semibold">{labels.ranking}</summary>
+        <ResearchIndustryKnowledgeRetrievalRankingSection t={t} />
+        <ResearchIndustryKnowledgeRetrievalAssuranceSection t={t} />
+        <ResearchIndustryKnowledgeRetrievalEvidenceOperationsSection t={t} />
+      </details>
     </div>
   );
 }

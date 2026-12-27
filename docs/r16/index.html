@@ -1,0 +1,93 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Anti-FOMO · 商业工作台 2.163.2 验收台账</title>
+<style>
+:root{color-scheme:light dark;--ink:#1f2329;--muted:#5e6674;--line:#dce1e9;--blue:#1758cd;--pale:#f0f5ff;--bg:#fff;--warn:#955002}
+@media(prefers-color-scheme:dark){:root{--ink:#f0f3f9;--muted:#b0bcd1;--line:#384254;--blue:#91baff;--pale:#192743;--bg:#141923;--warn:#ffd18b}}
+*{box-sizing:border-box}body{margin:0 auto;padding:26px clamp(14px,4vw,52px) 96px;max-width:1210px;color:var(--ink);background:var(--bg);font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}a{color:var(--blue);text-underline-offset:4px}
+header,nav,.tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}header{border-bottom:1px solid var(--line);padding-bottom:16px}nav a{font-size:14px}strong.brand{font-size:18px;letter-spacing:-.3px}strong.brand:before{content:"";display:inline-block;width:12px;height:12px;background:var(--blue);margin-right:10px;border-radius:3px}h1{font-size:clamp(26px,4vw,39px);line-height:1.3;margin:26px 0 10px;letter-spacing:-.9px}h2{font-size:22px;margin:0}p{margin:6px 0 18px;color:var(--muted)}section{margin-top:36px;scroll-margin:18px}.tools{margin-bottom:12px}.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:9px;overflow:hidden}.facts div{background:var(--bg);padding:18px}.facts b{display:block;font-size:25px;font-variant-numeric:tabular-nums;line-height:1.5}.facts small{font-size:13px;color:var(--muted)}
+select{padding:7px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);font:inherit}table{width:100%;border-spacing:0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}td,th{padding:12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}thead th{font-size:13px;background:var(--pale)}tbody th{font-size:14px;white-space:nowrap}tbody tr:hover{background:var(--pale)}.scroll{overflow:auto}.scroll table{min-width:625px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.grid a{border:1px solid var(--line);border-radius:8px;overflow:hidden;text-decoration:none;display:block}.grid img{width:100%;display:block;aspect-ratio:16/10;object-fit:contain;background:var(--pale)}.grid span{display:block;padding:11px 14px;font-weight:550}.warn{color:var(--warn)}.hint{padding:12px 16px;background:var(--pale);border-left:3px solid var(--blue);color:var(--ink)}[hidden]{display:none!important}footer{margin-top:36px;color:var(--muted)}@media(max-width:700px){.facts{grid-template-columns:repeat(2,1fr)}.facts div{padding:12px}.grid{grid-template-columns:1fr}header{gap:8px}td,th{padding:10px 6px}.versions tr:not([hidden]){display:grid;grid-template-columns:80px 1fr;padding:9px 0;border-bottom:1px solid var(--line)}.versions td,.versions th{border:0;padding:3px}.versions td:nth-child(3),.versions td:nth-child(4){grid-column:2}.versions thead{display:none}nav{gap:9px}}
+</style>
+<header><strong class="brand">Anti-FOMO　商业工作台</strong><nav><a href="#versions">逐版交付</a><a href="#product">实机界面</a><a href="#tasks">四岗试用</a><a href="#retrieval">检索验证</a></nav></header>
+<h1>2.157.1 – 2.163.2　验收台账</h1>
+<p>2026 年 12 月 16 日 · 本地工程候选 · 生产签收待定</p>
+<div class="facts"><div>空库 / 恢复 / 回退<b>7 / 7 / 7</b><small>三条路径各 7 步</small></div><div>公开目录正文抽样<b>11 / 11</b><small>另有 32 条链接未抽测</small></div><div>万卡精准查询 P95<b>321 ms</b><small>十并发 · 三轮稳态中位数</small></div><div>四岗模拟产出<b>189 / 192</b><small>虚构角色 · 非真人合格率</small></div></div>
+<section id="versions"><div class="tools"><h2>逐版交付</h2><div><a href="versions.csv">任务表</a>　<select id="phase" aria-label="阶段"><option value="">全部 14 个小版本</option><option value="1">一 · 部署和检索</option><option value="2">二 · 商机和履约</option><option value="3">三 · 试用和成本</option></select></div></div>
+<table class="versions"><thead><tr><th>版本</th><th>交付</th><th>办理内容</th><th>验收边界</th></tr></thead><tbody>
+<tr data-phase="1"><th><a href="2.157.md">2.157.1</a></th><td><strong>从空库完成第一单</strong></td><td>校验安装依赖与迁移头，逐步记录签发、授权和用时。</td><td class="warn">工程通过，独立人待签</td></tr>
+<tr data-phase="1"><th><a href="2.157.md">2.157.2</a></th><td><strong>撤销失败升级</strong></td><td>隔离坏附件和失败升级，重放撤权清单，核对未知写入。</td><td class="warn">工程通过，独立人待签</td></tr>
+<tr data-phase="1"><th><a href="2.158/README.md">2.158.1</a></th><td><strong>一万张经验卡</strong></td><td>真实 PostgreSQL，三轮重建，多档并发，对照每组可读集合。</td><td class="warn">基线已测</td></tr>
+<tr data-phase="1"><th><a href="2.158/results.csv">2.158.2</a></th><td><strong>检索与撤权</strong></td><td>精确编号查询缩小候选，排序后再次核权。普通问句仍慢。</td><td class="warn">限定场景提速</td></tr>
+<tr data-phase="1"><th><a href="2.159/authority.md">2.159.1</a></th><td><strong>新人怎么查经验</strong></td><td>预算、指标、演示、SLA 分流，询问当前事实时退回原件。</td><td class="warn">泛化未过线</td></tr>
+<tr data-phase="1"><th><a href="2.159/README.md">2.159.2</a></th><td><strong>检索方案选择</strong></td><td>对比无经验、本地、按需向量、等权混合。保留本地默认。</td><td class="warn">增强未准入</td></tr>
+<tr data-phase="2"><th><a href="2.160.1.md">2.160.1</a></th><td><strong>在哪里漏读了公告</strong></td><td>对账目录与正文，区分重复、更正、延期、终止，拒绝自动采集后只能人工补录。</td><td class="warn">11 篇新样本</td></tr>
+<tr data-phase="2"><th><a href="2.160.2.md">2.160.2</a></th><td><strong>从政策到跟进</strong></td><td>行业词、地区和排除规则可编辑，核实资格、有效期、材料和负责人。</td><td class="warn">真人复核待做</td></tr>
+<tr data-phase="2"><th><a href="2.161.1.md">2.161.1</a></th><td><strong>六卡生成联访单</strong></td><td>区分客户原话、团队判断和待核项。销售派工，售前独立回读。</td><td class="">隔离通过</td></tr>
+<tr data-phase="2"><th><a href="2.161.2.md">2.161.2</a></th><td><strong>标包证明与签发</strong></td><td>同屏对原文和证明，逐条检查更正影响，锁定同一签发号的双格式文件。</td><td class="">隔离通过</td></tr>
+<tr data-phase="2"><th><a href="2.162.md">2.162.1</a></th><td><strong>竞品会审</strong></td><td>销售、架构、产品、交付独立提交。按相同数据量和预算口径比较方案。</td><td class="">隔离通过</td></tr>
+<tr data-phase="2"><th><a href="2.162.md">2.162.2</a></th><td><strong>从承诺到续约</strong></td><td>在工单回查签发、批次、整改与复验，分别看合同通知期和产品复核。</td><td class="">隔离通过</td></tr>
+<tr data-phase="3"><th><a href="2.163.md">2.163.1</a></th><td><strong>新人独立办理</strong></td><td>32 个虚构身份交叉办理，双评、接手复述和严重错误暂停。</td><td class="warn">演练通过，真人待测</td></tr>
+<tr data-phase="3"><th><a href="2.163.md">2.163.2</a></th><td><strong>每件合格产出的成本</strong></td><td>从人工、协作、返工和费用复算，保留负节时与不可比组。</td><td class="warn">复算通过，真实 ROI 未测</td></tr>
+</tbody></table></section><section id="product"><div class="tools"><h2>原生工作台实机界面</h2><select id="role" aria-label="岗位"><option value="">全部岗位</option><option>销售运营</option><option>销售</option><option>售前</option><option>产品</option><option>交付与服务</option></select></div>
+<p>隔离浏览器，合成项目。点图片打开原尺寸截图。可直接查看 <a href="2.161.2-proof/bid_technical.pdf">技术应答 PDF</a> 和 <a href="2.161.2-proof/bid_technical.docx">同次签发的 Word</a>。</p><div class="grid">
+<a data-role="销售运营" href="2.161-browser/2.160.1-coverage.png"><img loading="lazy" src="2.161-browser/2.160.1-coverage.png" alt="核对目录中还缺哪几篇正文"><span>销售运营　·　核对目录中还缺哪几篇正文</span></a>
+<a data-role="销售运营" href="2.161-browser/2.160.2-topics.png"><img loading="lazy" src="2.161-browser/2.160.2-topics.png" alt="按赛道和地区调整词表"><span>销售运营　·　按赛道和地区调整词表</span></a>
+<a data-role="销售" href="2.161-browser/2.161.1-agenda.png"><img loading="lazy" src="2.161-browser/2.161.1-agenda.png" alt="把线索变成联访单"><span>销售　·　把线索变成联访单</span></a>
+<a data-role="售前" href="2.161-browser/2.161.1-receiver.png"><img loading="lazy" src="2.161-browser/2.161.1-receiver.png" alt="独立回读联访安排"><span>售前　·　独立回读联访安排</span></a>
+<a data-role="售前" href="2.161-browser/2.161.2-proof.png"><img loading="lazy" src="2.161-browser/2.161.2-proof.png" alt="核对标包、证明和补件人"><span>售前　·　核对标包、证明和补件人</span></a>
+<a data-role="售前" href="2.161-browser/2.161.2-publication.png"><img loading="lazy" src="2.161-browser/2.161.2-publication.png" alt="双格式签发与审阅"><span>售前　·　双格式签发与审阅</span></a>
+<a data-role="产品" href="2.162-browser/review-1440.png"><img loading="lazy" src="2.162-browser/review-1440.png" alt="从核实单发起会审"><span>产品　·　从核实单发起会审</span></a>
+<a data-role="交付与服务" href="2.162-browser/service-1440.png"><img loading="lazy" src="2.162-browser/service-1440.png" alt="缺合同如何处理 SLA"><span>交付与服务　·　缺合同如何处理 SLA</span></a>
+<a data-role="销售" href="2.161-browser/2.161.1-mobile.png"><img loading="lazy" src="2.161-browser/2.161.1-mobile.png" alt="手机联访单"><span>销售　·　手机联访单</span></a>
+<a data-role="交付与服务" href="2.162-browser/service-390.png"><img loading="lazy" src="2.162-browser/service-390.png" alt="手机履约记录"><span>交付与服务　·　手机履约记录</span></a>
+</div></section><section id="tasks"><h2>四岗试用与成本</h2><p class="hint">以下时长、费率与结果均由脚本预设。实际作用是验证计量能否保留失败和负收益。销售新人 3/4、售前新人 2/4 达到每项 5 分钟以内无帮助的限定标准。真人收益待验证。</p>
+<div class="scroll"><table><thead><tr><th>模拟岗位</th><th>合格件 / 12</th><th>总人分钟</th><th>每份合格件成本（元）</th><th>等质净节时</th></tr></thead><tbody>
+<tr><th>销售 · 新人</th><td>12 → 12</td><td>120 → 86</td><td>18.52 → 14.63</td><td class="">28.33%</td></tr>
+<tr><th>销售 · 熟手</th><td>12 → 12</td><td>96 → 72</td><td>15.52 → 12.80</td><td class="">25.00%</td></tr>
+<tr><th>售前 · 新人</th><td>12 → 12</td><td>120 → 88</td><td>21.52 → 16.55</td><td class="">26.67%</td></tr>
+<tr><th>售前 · 熟手</th><td>12 → 12</td><td>96 → 108</td><td>17.52 → 19.80</td><td class="warn">-12.50%</td></tr>
+<tr><th>交付 · 新人</th><td>12 → 11</td><td>120 → 84</td><td>24.52 → 18.87</td><td class="warn">质量不齐</td></tr>
+<tr><th>交付 · 熟手</th><td>12 → 11</td><td>96 → 71</td><td>19.52 → 15.97</td><td class="warn">质量不齐</td></tr>
+<tr><th>服务 · 新人</th><td>12 → 11</td><td>120 → 81</td><td>27.52 → 19.93</td><td class="warn">质量不齐</td></tr>
+<tr><th>服务 · 熟手</th><td>12 → 12</td><td>96 → 72</td><td>21.52 → 15.80</td><td class="">25.00%</td></tr>
+</tbody></table></div><p>每行均为旧流程 → 原生工作台。<a href="2.163.md">复算方法</a>　<a href="2.163-observations.json">192 份原始记录</a></p>
+</section><section id="retrieval"><div class="tools"><h2>检索效果 · 三套独立题</h2><select id="size" aria-label="卡片规模"><option value="10000">10,000 张卡</option><option value="1000">1,000 张卡</option><option value="100">100 张卡</option></select></div>
+<p>不同批次对应不同冻结策略，只在同批题内比较。C 组为追加授权检查前的独立结果。待核误推统计 8 道风险题和 8 道反转负例。新规则同题复测单列。各批为合成题，按首问计分。</p>
+<div class="scroll"><table><thead><tr><th>批次与方案</th><th>首位命中 / 40</th><th>口语 / 28</th><th>待核误推 / 16</th><th>无答案误推 / 8</th><th>条件反转整对 / 8</th></tr></thead><tbody>
+<tr data-size="100"><th>A · 无经验</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr data-size="100"><th>A · 本地</th><td>32</td><td>20</td><td>0</td><td>0</td><td>0</td></tr>
+<tr data-size="100"><th>A · 按需向量</th><td>32</td><td>20</td><td>0</td><td>0</td><td>0</td></tr>
+<tr data-size="100"><th>A · 等权混合</th><td>36</td><td>25</td><td>0</td><td>4</td><td>0</td></tr>
+<tr data-size="1000"><th>A · 无经验</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr data-size="1000"><th>A · 本地</th><td>31</td><td>19</td><td>0</td><td>0</td><td>0</td></tr>
+<tr data-size="1000"><th>A · 按需向量</th><td>31</td><td>19</td><td>0</td><td>0</td><td>0</td></tr>
+<tr data-size="1000"><th>A · 等权混合</th><td>35</td><td>25</td><td>0</td><td>4</td><td>0</td></tr>
+<tr data-size="10000"><th>A · 无经验</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr data-size="10000"><th>A · 本地</th><td>32</td><td>20</td><td>0</td><td>0</td><td>0</td></tr>
+<tr data-size="10000"><th>A · 按需向量</th><td>32</td><td>20</td><td>0</td><td>0</td><td>0</td></tr>
+<tr data-size="10000"><th>A · 等权混合</th><td>32</td><td>22</td><td>0</td><td>4</td><td>0</td></tr>
+<tr data-size="100"><th>B · 无经验</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr data-size="100"><th>B · 本地</th><td>23</td><td>11</td><td>0</td><td>2</td><td>2</td></tr>
+<tr data-size="100"><th>B · 按需向量</th><td>23</td><td>11</td><td>0</td><td>2</td><td>2</td></tr>
+<tr data-size="100"><th>B · 等权混合</th><td>29</td><td>18</td><td>1</td><td>3</td><td>1</td></tr>
+<tr data-size="1000"><th>B · 无经验</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr data-size="1000"><th>B · 本地</th><td>22</td><td>11</td><td>0</td><td>2</td><td>2</td></tr>
+<tr data-size="1000"><th>B · 按需向量</th><td>22</td><td>11</td><td>0</td><td>2</td><td>2</td></tr>
+<tr data-size="1000"><th>B · 等权混合</th><td>28</td><td>17</td><td>1</td><td>3</td><td>1</td></tr>
+<tr data-size="10000"><th>B · 无经验</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr data-size="10000"><th>B · 本地</th><td>22</td><td>11</td><td>0</td><td>2</td><td>2</td></tr>
+<tr data-size="10000"><th>B · 按需向量</th><td>22</td><td>11</td><td>0</td><td>2</td><td>2</td></tr>
+<tr data-size="10000"><th>B · 等权混合</th><td>25</td><td>16</td><td>1</td><td>3</td><td>1</td></tr>
+<tr data-size="100"><th>C · 无经验</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr data-size="100"><th>C · 本地</th><td>28</td><td>17</td><td>12</td><td>0</td><td>0</td></tr>
+<tr data-size="100"><th>C · 按需向量</th><td>28</td><td>17</td><td>12</td><td>0</td><td>0</td></tr>
+<tr data-size="100"><th>C · 等权混合</th><td>34</td><td>22</td><td>12</td><td>0</td><td>0</td></tr>
+<tr data-size="1000"><th>C · 无经验</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr data-size="1000"><th>C · 本地</th><td>29</td><td>17</td><td>12</td><td>0</td><td>0</td></tr>
+<tr data-size="1000"><th>C · 按需向量</th><td>29</td><td>17</td><td>12</td><td>0</td><td>0</td></tr>
+<tr data-size="1000"><th>C · 等权混合</th><td>34</td><td>22</td><td>12</td><td>0</td><td>0</td></tr>
+<tr data-size="10000"><th>C · 无经验</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr data-size="10000"><th>C · 本地</th><td>29</td><td>17</td><td>12</td><td>0</td><td>0</td></tr>
+<tr data-size="10000"><th>C · 按需向量</th><td>29</td><td>17</td><td>12</td><td>0</td><td>0</td></tr>
+<tr data-size="10000"><th>C · 等权混合</th><td>33</td><td>21</td><td>12</td><td>0</td><td>0</td></tr>
+</tbody></table></div><p>本地经验为默认，向量融合与组织记忆不自动启用。<a href="2.159/README.md">完整对照</a>　<a href="2.159/authority.md">授权复核</a>　<a href="2.158/results.csv">性能分位数</a></p></section>
+<footer><a href="README.md">工程记录</a>　<a href="handoff.md">部署和恢复手册</a>　<a href="final.json">非微信全量回归</a>　<a href="2.163.2-recover.json">最终候选回执</a></footer>
+<script>for (const key of ["phase","role","size"]) {const control=document.getElementById(key);function apply(){for(const node of document.querySelectorAll("[data-"+key+"]"))node.hidden=Boolean(control.value&&node.dataset[key]!==control.value)}control.addEventListener("change",apply);apply()}</script></html>

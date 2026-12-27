@@ -1,0 +1,97 @@
+{
+  "date": "2026-11-29",
+  "scope": "本地隔离商业回归；公众号和桌面采集按要求延期。",
+  "commercial_check": {
+    "status": "passed",
+    "backend": {
+      "tests": 1007,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    "frontend_passed_before_final_excerpt_test": 202,
+    "steps": [
+      {
+        "command": [
+          "npm",
+          "run",
+          "lint"
+        ],
+        "exit_code": 0,
+        "seconds": 25.48
+      },
+      {
+        "command": [
+          "npx",
+          "vitest",
+          "run",
+          "src/components/commercial/preview-fixtures.test.ts",
+          "src/components/inbox/inbox-form-model.test.ts"
+        ],
+        "exit_code": 0,
+        "seconds": 15.47
+      },
+      {
+        "command": [
+          "npm",
+          "run",
+          "competitive:monitor:test"
+        ],
+        "exit_code": 0,
+        "seconds": 0.39
+      },
+      {
+        "command": [
+          "node",
+          "--test",
+          "scripts/public_url_guard.test.mjs"
+        ],
+        "exit_code": 0,
+        "seconds": 0.19
+      },
+      {
+        "command": [
+          "npm",
+          "run",
+          "build"
+        ],
+        "exit_code": 0,
+        "seconds": 16.85
+      },
+      {
+        "command": [
+          "backend/.venv311/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_api_stability_smoke.py"
+        ],
+        "exit_code": 0,
+        "seconds": 326.14
+      }
+    ]
+  },
+  "final_frontend": {
+    "numTotalTests": 204,
+    "numPassedTests": 204,
+    "numFailedTests": 0,
+    "numPendingTests": 0
+  },
+  "postgres_skipped_case_rerun_on_disposable_16_15": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "backend_after_timezone_change": {
+    "tests": 16,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "baseline": "9607b2b",
+  "browser_evidence": [
+    "before.json",
+    "after.json"
+  ]
+}

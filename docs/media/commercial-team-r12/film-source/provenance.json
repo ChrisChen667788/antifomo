@@ -1,0 +1,35 @@
+{
+  "source_commit": "371b12c",
+  "capture_time": "2026-12-03T11:26:24.126Z",
+  "frontend_build": "production",
+  "layout": "stable",
+  "workspace": "isolated synthetic team",
+  "page_errors": 0,
+  "verified_steps": [
+    "销售运营创建两轮采集计划，暂停后恢复并读回进度",
+    "售前编写子要求，重新登录读回标包原文和验收要求",
+    "证明撤回后封存旧稿并从仍有权限的标包重新建稿",
+    "服务从工单建立客户成功计划并在新会话读回"
+  ],
+  "recordings": {
+    "radar.webm": "销售运营 · 创建、暂停、恢复两轮采集计划",
+    "bid.webm": "售前 · 把标包的供应商授权书条款登记为验收子项",
+    "response-recovery.png": "响应稿依据撤回 · 用当前界面提示复核、封存和重建",
+    "service.webm": "服务 · 从本项目工单建立客户成功计划并读回"
+  },
+  "public_sample": {
+    "record": "docs/r12/acceptance/worker-live.json",
+    "date_local": "2026-12-02",
+    "source": "https://hsa.sz.gov.cn/xwzx/zfcg/",
+    "rounds": 2,
+    "unique_notices": 4,
+    "manual_review_candidates": 1,
+    "pending_urls_after_second_round": 11
+  },
+  "distinctions": [
+    "各业务操作使用合成项目，关联片段用于讲解岗位衔接。",
+    "公开公告来自单独的采集试搜。",
+    "商业工作台的签发为内部复核。",
+    "三个操作录屏截自真实页面，其余图形为编辑设计。"
+  ]
+}

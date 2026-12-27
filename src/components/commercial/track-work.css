@@ -1,0 +1,207 @@
+.af-monitor {
+  container: radar-monitor / inline-size;
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  min-width: 0;
+  color: var(--work-text);
+}
+.af-monitor :is(h2, h3, h4) {
+  color: var(--work-text);
+  font-weight: 650;
+  margin: 0;
+  line-height: 1.5;
+}
+.af-monitor h2 {
+  font-size: 1.2rem;
+}
+.af-monitor h3 {
+  font-size: 1rem;
+}
+.af-monitor h4 {
+  font-size: 0.875rem;
+}
+.af-monitor p,
+.af-monitor small,
+.af-monitor td,
+.af-monitor th {
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+.af-monitor p,
+.af-monitor small {
+  color: var(--work-muted);
+}
+.af-monitor small {
+  font-size: 0.75rem;
+}
+.af-monitor-header,
+.af-monitor-actions,
+.af-monitor-subhead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+.af-monitor-header {
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.af-monitor-actions {
+  align-items: flex-end;
+}
+.af-monitor-layout {
+  display: grid;
+  align-items: start;
+  gap: 1rem;
+  min-width: 0;
+}
+.af-monitor-card {
+  min-width: 0;
+  background: var(--work-surface);
+  border: 1px solid var(--work-border);
+  border-radius: 0.625rem;
+}
+.af-monitor-pad,
+.af-monitor-record-body {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: 0.875rem;
+  padding: 1rem;
+}
+.af-monitor-pad-sm,
+.af-monitor aside h3 {
+  padding: 0.75rem 1rem;
+}
+.af-monitor-fields {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+.af-monitor fieldset {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--work-border);
+  border-radius: 0.5rem;
+}
+.af-monitor legend {
+  padding: 0 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.af-monitor-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  margin-right: 0.75rem;
+  font-size: 0.875rem;
+}
+.af-monitor-item {
+  width: 100%;
+  text-align: left;
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--work-border);
+}
+.af-monitor-item[aria-pressed="true"],
+.af-monitor tr[data-selected="true"] {
+  background: var(--work-selected);
+}
+.af-monitor-item[aria-pressed="true"] {
+  box-shadow: inset 3px 0 var(--work-accent);
+}
+.af-monitor-empty {
+  padding: 1rem;
+}
+.af-monitor-record {
+  background: var(--work-surface);
+  border-block-start: 1px solid var(--work-border);
+}
+.af-monitor summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  padding: 0.625rem 0;
+  overflow-wrap: anywhere;
+}
+.af-monitor-record summary small,
+.af-monitor td small {
+  display: block;
+}
+.af-monitor-record-body {
+  padding: 0.5rem 0;
+}
+.af-monitor-receipts {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.af-monitor-receipts li {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--work-border);
+  font-size: 0.8125rem;
+}
+.af-monitor-receipts span,
+.af-monitor-facts dt {
+  color: var(--work-muted);
+}
+.af-monitor-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.875rem;
+  font-size: 0.875rem;
+}
+.af-monitor blockquote {
+  border-inline-start: 2px solid var(--work-border-strong);
+  padding: 0.375rem 0.75rem;
+  color: var(--work-body);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.af-monitor-scroll {
+  min-width: 0;
+  overflow-x: auto;
+}
+.af-monitor table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.af-monitor th,
+.af-monitor td {
+  padding: 0.625rem 0.875rem;
+  border-block-start: 1px solid var(--work-border);
+  white-space: nowrap;
+}
+.af-monitor thead th {
+  font-size: 0.75rem;
+  color: var(--work-muted);
+  background: var(--work-inset);
+}
+.af-monitor td:first-child {
+  min-width: 11rem;
+  white-space: normal;
+}
+.af-monitor-link {
+  color: var(--work-accent);
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.af-monitor-link:hover {
+  text-decoration: underline;
+}
+.af-monitor :is(button, summary, select, input, textarea):focus-visible {
+  outline: 2px solid var(--work-focus);
+  outline-offset: 2px;
+}
+@container radar-monitor (min-width: 47rem) {
+  .af-monitor-layout {
+    grid-template-columns: minmax(12rem, 0.32fr) minmax(0, 1fr);
+  }
+}

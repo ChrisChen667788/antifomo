@@ -180,6 +180,14 @@ export function PilotOptions({
     text("reason", "理由与适用范围"),
     text("authorization", "授权人及授权记录（试用时填写）", false),
     count("loss", "已测损失分钟数"),
+    count("lost_notes", "现场丢稿次数"),
+    text("loss_receipt", "现场丢稿凭据编号", false),
+    text("owner_consent", "草稿本人同意记录编号", false),
+    count("retention", "获准保留分钟数（最多 1440）"),
+    {
+      ...text("recovery_fields", "获准未签字段", false),
+      options: [["follow_up_owner", "跟进人"], ["unknowns", "待核问题"], ["both", "跟进人和待核问题"]],
+    },
     text("field_map", "CRM 沙箱字段映射", false),
     {
       ...text("crm_case_id", "已对账的工单与回执", false),
@@ -355,12 +363,16 @@ export function PilotOptions({
       {manager && oid && (
         <details>
           <summary>记录单项能力决定</summary>
+          <p className="my-2 text-sm text-slate-500">
+            跨设备试用须核对现场丢稿、重录人分钟和本人授权。仅填凭据编号，请勿粘贴业务原文。登记决定不会开启同步。
+          </p>
           <ProjectForm
             key={oid}
             fields={optionFields}
             busy={busy}
             submit="保存单项决定"
-            send={({ loss, ...d }) => {
+            send={({ loss, lost_notes, loss_receipt, owner_consent, retention, recovery_fields, ...d }) => {
+              const mobile = d.capability === "mobile_offline" && d.choice === "scoped_trial";
               const crm =
                 d.capability === "crm"
                   ? caseList.find(
@@ -378,6 +390,15 @@ export function PilotOptions({
                   reconciliation_receipt:
                     crm?.data.crm.intent?.receipt_id ?? "",
                   measured_loss_minutes: numberOrNull(loss),
+                  ...(mobile ? {
+                    mobile_evidence: {
+                      lost_notes: Number(lost_notes),
+                      receipt: loss_receipt,
+                      owner_consent,
+                      retention_minutes: Number(retention),
+                      fields: recovery_fields === "both" ? ["follow_up_owner", "unknowns"] : [recovery_fields],
+                    },
+                  } : {}),
                 },
                 "决定已登记。",
               );

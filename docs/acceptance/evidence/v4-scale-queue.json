@@ -1,0 +1,315 @@
+{
+  "synthetic": true,
+  "embeddings": "BGE-large-zh",
+  "storage": "isolated SQLite checkpoint",
+  "build": {
+    "model": "d3a4ab191b27523bb98ca3e807129dd02b2da28cef2e9301eaf9d2e35cb0528c",
+    "queue_ms": 5000,
+    "dimension": 1024,
+    "count": 1200,
+    "format": "signed-int8-max-abs/1",
+    "three_index_record_bytes": 5344952,
+    "distinct": 1200,
+    "elapsed_ms": 79036,
+    "checkpoint": {
+      "bytes": 1861876,
+      "sha256": "c0e493e19c5f56ed0cb453dfb4308b8887cf9a17121092b6963d05a7c6937d09"
+    },
+    "serial": {
+      "ms": 811,
+      "path": "hybrid",
+      "semantic": 1200,
+      "top": [
+        "1112",
+        "1080",
+        "112",
+        "152",
+        "1040"
+      ]
+    },
+    "concurrency": {
+      "clients": 4,
+      "rounds": 4,
+      "paths": {
+        "hybrid": 16
+      },
+      "p50_ms": 1184,
+      "p95_ms": 2388,
+      "all_nonempty": true,
+      "rows": [
+        {
+          "ms": 1184,
+          "path": "hybrid",
+          "semantic": 1157,
+          "top": [
+            "104",
+            "152",
+            "136",
+            "272",
+            "256"
+          ]
+        },
+        {
+          "ms": 742,
+          "path": "hybrid",
+          "semantic": 1200,
+          "top": [
+            "1001",
+            "1025",
+            "241",
+            "1041",
+            "1073"
+          ]
+        },
+        {
+          "ms": 2324,
+          "path": "hybrid",
+          "semantic": 808,
+          "top": [
+            "1002",
+            "1042",
+            "122",
+            "314",
+            "274"
+          ]
+        },
+        {
+          "ms": 1813,
+          "path": "hybrid",
+          "semantic": 558,
+          "top": [
+            "11",
+            "1003",
+            "123",
+            "195",
+            "3"
+          ]
+        },
+        {
+          "ms": 590,
+          "path": "hybrid",
+          "semantic": 161,
+          "top": [
+            "1116",
+            "156",
+            "332",
+            "12",
+            "1052"
+          ]
+        },
+        {
+          "ms": 1029,
+          "path": "hybrid",
+          "semantic": 174,
+          "top": [
+            "101",
+            "1005",
+            "405",
+            "429",
+            "301"
+          ]
+        },
+        {
+          "ms": 2080,
+          "path": "hybrid",
+          "semantic": 150,
+          "top": [
+            "1070",
+            "1054",
+            "1078",
+            "1062",
+            "1046"
+          ]
+        },
+        {
+          "ms": 1543,
+          "path": "hybrid",
+          "semantic": 150,
+          "top": [
+            "103",
+            "1111",
+            "1007",
+            "1063",
+            "1103"
+          ]
+        },
+        {
+          "ms": 1073,
+          "path": "hybrid",
+          "semantic": 1157,
+          "top": [
+            "104",
+            "152",
+            "136",
+            "272",
+            "256"
+          ]
+        },
+        {
+          "ms": 595,
+          "path": "hybrid",
+          "semantic": 1200,
+          "top": [
+            "1001",
+            "1025",
+            "241",
+            "1041",
+            "1073"
+          ]
+        },
+        {
+          "ms": 1684,
+          "path": "hybrid",
+          "semantic": 808,
+          "top": [
+            "1002",
+            "1042",
+            "122",
+            "314",
+            "274"
+          ]
+        },
+        {
+          "ms": 2180,
+          "path": "hybrid",
+          "semantic": 558,
+          "top": [
+            "11",
+            "1003",
+            "123",
+            "195",
+            "3"
+          ]
+        },
+        {
+          "ms": 735,
+          "path": "hybrid",
+          "semantic": 161,
+          "top": [
+            "1116",
+            "156",
+            "332",
+            "12",
+            "1052"
+          ]
+        },
+        {
+          "ms": 2388,
+          "path": "hybrid",
+          "semantic": 174,
+          "top": [
+            "101",
+            "1005",
+            "405",
+            "429",
+            "301"
+          ]
+        },
+        {
+          "ms": 1131,
+          "path": "hybrid",
+          "semantic": 150,
+          "top": [
+            "1070",
+            "1054",
+            "1078",
+            "1062",
+            "1046"
+          ]
+        },
+        {
+          "ms": 2028,
+          "path": "hybrid",
+          "semantic": 150,
+          "top": [
+            "103",
+            "1111",
+            "1007",
+            "1063",
+            "1103"
+          ]
+        }
+      ]
+    },
+    "saturation": {
+      "controlled": true,
+      "wait_25ms": {
+        "ms": 42,
+        "path": "fallback",
+        "semantic": 0,
+        "top": [
+          "0",
+          "1000",
+          "1008",
+          "1016",
+          "1024"
+        ]
+      },
+      "three_waiters": {
+        "ms": 13,
+        "path": "fallback",
+        "semantic": 0,
+        "top": [
+          "0",
+          "1000",
+          "1008",
+          "1016",
+          "1024"
+        ]
+      },
+      "recovered": {
+        "ms": 877,
+        "path": "hybrid",
+        "semantic": 1200,
+        "top": [
+          "1112",
+          "1080",
+          "112",
+          "152",
+          "1040"
+        ]
+      }
+    },
+    "revoked": {
+      "ms": 7,
+      "path": "fallback",
+      "semantic": 0,
+      "top": []
+    },
+    "revoked_checkpoint": {
+      "bytes": 1861877,
+      "sha256": "4185a42bb7c95e03e56c5abdb47e445dd53fd61142a2a539115103e76cceed1e"
+    }
+  },
+  "remove": {
+    "after_restart": {
+      "ms": 2129,
+      "path": "fallback",
+      "semantic": 0,
+      "top": []
+    },
+    "purged_checkpoint": {
+      "bytes": 131059,
+      "sha256": "108caa784a05bf4e7b6b34eacb09d27174ebd47f854460daaeba8d51a94818fc"
+    }
+  },
+  "verify": {
+    "after_second_restart": {
+      "ms": 1948,
+      "path": "fallback",
+      "semantic": 0,
+      "top": []
+    },
+    "survivor": {
+      "ms": 5,
+      "path": "fallback",
+      "semantic": 0,
+      "top": [
+        "1"
+      ]
+    },
+    "remaining": 1199,
+    "active_indices": 0,
+    "integrity": "ok"
+  }
+}

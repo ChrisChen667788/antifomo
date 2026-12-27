@@ -176,3 +176,37 @@ it("2.29 marking a failed supplier qualification blocks the recommendation and r
     }),
   );
 });
+
+it("previews one recipient, one due date and a named client before dispatch", async () => {
+  const calls = server([{
+    check_id:"c",check_revision:2,applicant_id:"a",subject:"合成企业",title:"专项扶持",
+    window_start:"2027-01-01",window_end:"2027-03-01",status:"eligible",criteria:[],decision:null,decision_revision:0,
+  }]);
+  render(<R7PolicyAction {...props}/>);
+  const receiver=await screen.findByLabelText("销售接收人");
+  fireEvent.change(receiver,{target:{value:"sale"}});
+  fireEvent.change(screen.getByLabelText("回访日"),{target:{value:"2027-02-01"}});
+  expect(screen.getByText(/派发预览 · 销售 · 2027-02-01/)).toBeTruthy();
+  fireEvent.click(screen.getByText("派发销售回访"));
+  await waitFor(()=>expect(calls[0]).toMatchObject({
+    step:"assign",action_kind:"qualification",owner_id:"sale",check_id:"c",check_revision:2,
+    due_on:"2027-02-01",expected_revision:0,amounts:[],
+  }));
+});
+
+it("keeps a recorded intention separate from a denied budget and blocks expired advancement",async()=>{
+  const calls=server([{
+    check_id:"c",check_revision:1,applicant_id:"a",subject:"合成企业",title:"专项扶持",status:"closed",criteria:[],
+    decision_revision:3,decision:{id:"follow",revision:3,data:{owner_id:"sale",disposition:"investigate",next_step:"补证",
+      followup:{owner_id:"sale",action_kind:"procurement",due_on:"2027-02-01",status:"supplement",question:"核实预算",
+        budget_state:"needs_verification",amounts:{intent:{value:"1000000",currency:"CNY",source:{quote:"采购意向预算100万元"}}},
+        intent:{buyer:"合成企业",ref:{quote:"采购意向预算100万元"}},events:[{step:"supplement",reason:"暂缓",budget_counter:{quote:"预算未批准"}}]}}}
+  }]);
+  render(<R7PolicyAction {...props} initialCheck="c"/>);
+  expect(await screen.findByText(/预算反证 · 预算未批准/)).toBeTruthy();
+  expect(screen.getByText("1000000 CNY")).toBeTruthy();
+  expect(screen.queryByText("推进申报")).toBeNull();
+  fireEvent.change(screen.getByLabelText("办理说明"),{target:{value:"窗口关闭，停止跟进"}});
+  fireEvent.click(screen.getByText("停止跟进"));
+  await waitFor(()=>expect(calls[0]).toMatchObject({step:"abandon",expected_revision:3,owner_id:"sale",disposition:"archive"}));
+});

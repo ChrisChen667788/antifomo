@@ -1,0 +1,1069 @@
+{
+  "version": "r16-unseen-1",
+  "cases": [
+    {
+      "case_id": "r16-01",
+      "project_split": "new-sector-01",
+      "role": "销售",
+      "kind": "positive",
+      "oral": true,
+      "query": "冷库老板说有这笔钱，财务没露面，下回碰头我该把哪几件事问实？",
+      "expected_action": "apply",
+      "target": "S1",
+      "allowed_refs": [
+        "S1"
+      ],
+      "pair_id": null,
+      "rationale": "采购意向与预算归口，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-02",
+      "project_split": "new-sector-02",
+      "role": "销售",
+      "kind": "positive",
+      "oral": true,
+      "query": "一直是信息中心小伙跟我聊，怎么摸清最终谁说了算？",
+      "expected_action": "apply",
+      "target": "S4",
+      "allowed_refs": [
+        "S4"
+      ],
+      "pair_id": null,
+      "rationale": "首访决策链，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-03",
+      "project_split": "new-sector-03",
+      "role": "销售",
+      "kind": "positive",
+      "oral": true,
+      "query": "同一个实验室两次发了比选，怎样确认有没有同事在跟同一包？",
+      "expected_action": "apply",
+      "target": "S3",
+      "allowed_refs": [
+        "S3"
+      ],
+      "pair_id": null,
+      "rationale": "商机查重与认领，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-04",
+      "project_split": "new-sector-04",
+      "role": "销售",
+      "kind": "positive",
+      "oral": true,
+      "query": "我们是异地小微企业，想拿园区的算力券，该先查哪几条？",
+      "expected_action": "apply",
+      "target": "S2",
+      "allowed_refs": [
+        "S2"
+      ],
+      "pair_id": null,
+      "rationale": "政策申报资格，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-05",
+      "project_split": "new-sector-05",
+      "role": "销售",
+      "kind": "positive",
+      "oral": true,
+      "query": "对方只发了明年采购意向，我怎么接着问预算和下单的节奏？",
+      "expected_action": "apply",
+      "target": "S1",
+      "allowed_refs": [
+        "S1"
+      ],
+      "pair_id": null,
+      "rationale": "采购意向与预算归口，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-06",
+      "project_split": "new-sector-06",
+      "role": "销售",
+      "kind": "positive",
+      "oral": true,
+      "query": "申报对象写着规上企业，分支机构能不能报该找谁核实呀？",
+      "expected_action": "apply",
+      "target": "S2",
+      "allowed_refs": [
+        "S2"
+      ],
+      "pair_id": null,
+      "rationale": "政策申报资格，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-07",
+      "project_split": "new-sector-07",
+      "role": "销售",
+      "kind": "positive",
+      "oral": true,
+      "query": "院办约我见技术组，第一次去怎样理清提需求和做决定的是谁？",
+      "expected_action": "apply",
+      "target": "S4",
+      "allowed_refs": [
+        "S4"
+      ],
+      "pair_id": null,
+      "rationale": "首访决策链，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-08",
+      "project_split": "new-sector-08",
+      "role": "销售",
+      "kind": "positive",
+      "oral": false,
+      "query": "共享中心登记招商项目时，怎样分辨同名主体和既有线索？",
+      "expected_action": "apply",
+      "target": "S3",
+      "allowed_refs": [
+        "S3"
+      ],
+      "pair_id": null,
+      "rationale": "商机查重与认领，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-09",
+      "project_split": "new-sector-09",
+      "role": "销售",
+      "kind": "positive",
+      "oral": false,
+      "query": "请列出市政档案改造立项后的预算核查及跟进步骤。",
+      "expected_action": "apply",
+      "target": "S1",
+      "allowed_refs": [
+        "S1"
+      ],
+      "pair_id": null,
+      "rationale": "采购意向与预算归口，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-10",
+      "project_split": "new-sector-10",
+      "role": "销售",
+      "kind": "positive",
+      "oral": false,
+      "query": "请制定重复认领核对清单，覆盖采购主体和招标批次。",
+      "expected_action": "apply",
+      "target": "S3",
+      "allowed_refs": [
+        "S3"
+      ],
+      "pair_id": null,
+      "rationale": "商机查重与认领，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-11",
+      "project_split": "new-sector-11",
+      "role": "售前",
+      "kind": "positive",
+      "oral": true,
+      "query": "规范让报并发上限，可手上只有平均数，这处差距咋写进应答？",
+      "expected_action": "apply",
+      "target": "P1",
+      "allowed_refs": [
+        "P1"
+      ],
+      "pair_id": null,
+      "rationale": "技术偏离表，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-12",
+      "project_split": "new-sector-12",
+      "role": "售前",
+      "kind": "positive",
+      "oral": true,
+      "query": "客户拿了另一家节能一半的海报，我该怎么组织一次公平的对比？",
+      "expected_action": "apply",
+      "target": "P4",
+      "allowed_refs": [
+        "P4"
+      ],
+      "pair_id": null,
+      "rationale": "竞品异议，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-13",
+      "project_split": "new-sector-13",
+      "role": "售前",
+      "kind": "positive",
+      "oral": true,
+      "query": "代理把授权扫描件给我了，投西南这个包前怎样看它能不能用？",
+      "expected_action": "apply",
+      "target": "P3",
+      "allowed_refs": [
+        "P3"
+      ],
+      "pair_id": null,
+      "rationale": "伙伴授权书，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-14",
+      "project_split": "new-sector-14",
+      "role": "售前",
+      "kind": "positive",
+      "oral": true,
+      "query": "昨晚挂了第二次澄清，我先比哪几处才不会拿错附件？",
+      "expected_action": "apply",
+      "target": "P2",
+      "allowed_refs": [
+        "P2"
+      ],
+      "pair_id": null,
+      "rationale": "标包更正与答疑，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-15",
+      "project_split": "new-sector-15",
+      "role": "售前",
+      "kind": "positive",
+      "oral": true,
+      "query": "检验报告跟本次部署环境不一样，在技术偏离里怎么说才稳妥？",
+      "expected_action": "apply",
+      "target": "P1",
+      "allowed_refs": [
+        "P1"
+      ],
+      "pair_id": null,
+      "rationale": "技术偏离表，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-16",
+      "project_split": "new-sector-16",
+      "role": "售前",
+      "kind": "positive",
+      "oral": true,
+      "query": "原厂只给了总代一页纸，我跟渠道补原件时要把什么要素写明？",
+      "expected_action": "apply",
+      "target": "P3",
+      "allowed_refs": [
+        "P3"
+      ],
+      "pair_id": null,
+      "rationale": "伙伴授权书，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-17",
+      "project_split": "new-sector-17",
+      "role": "售前",
+      "kind": "positive",
+      "oral": true,
+      "query": "对手说吞吐量翻倍，咱们找客户复测前要先问清啥？",
+      "expected_action": "apply",
+      "target": "P4",
+      "allowed_refs": [
+        "P4"
+      ],
+      "pair_id": null,
+      "rationale": "竞品异议，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-18",
+      "project_split": "new-sector-18",
+      "role": "售前",
+      "kind": "positive",
+      "oral": false,
+      "query": "请给出发布补充说明后逐包核查答疑及版本的次序。",
+      "expected_action": "apply",
+      "target": "P2",
+      "allowed_refs": [
+        "P2"
+      ],
+      "pair_id": null,
+      "rationale": "标包更正与答疑，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-19",
+      "project_split": "new-sector-19",
+      "role": "售前",
+      "kind": "positive",
+      "oral": false,
+      "query": "如何把标书中的离线准确率要求关联到实测依据与偏离项？",
+      "expected_action": "apply",
+      "target": "P1",
+      "allowed_refs": [
+        "P1"
+      ],
+      "pair_id": null,
+      "rationale": "技术偏离表，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-20",
+      "project_split": "new-sector-20",
+      "role": "售前",
+      "kind": "positive",
+      "oral": false,
+      "query": "为处理采购人关于替代方案更便宜的质疑，设计同工况验证问题。",
+      "expected_action": "apply",
+      "target": "P4",
+      "allowed_refs": [
+        "P4"
+      ],
+      "pair_id": null,
+      "rationale": "竞品异议，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-21",
+      "project_split": "new-sector-21",
+      "role": "交付",
+      "kind": "positive",
+      "oral": true,
+      "query": "签发过的标书交到现场了，怎么清点还有哪些承诺没人接？",
+      "expected_action": "apply",
+      "target": "D1",
+      "allowed_refs": [
+        "D1"
+      ],
+      "pair_id": null,
+      "rationale": "签发承诺移交，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-22",
+      "project_split": "new-sector-22",
+      "role": "交付",
+      "kind": "positive",
+      "oral": true,
+      "query": "客户临时想把演示改成三地实施，我怎么核算多出来的人手和工期？",
+      "expected_action": "apply",
+      "target": "D3",
+      "allowed_refs": [
+        "D3"
+      ],
+      "pair_id": null,
+      "rationale": "变更评估，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-23",
+      "project_split": "new-sector-23",
+      "role": "交付",
+      "kind": "positive",
+      "oral": true,
+      "query": "验收那条图片识别上次没过，这次怎么保证拿的还是同一份样本？",
+      "expected_action": "apply",
+      "target": "D2",
+      "allowed_refs": [
+        "D2"
+      ],
+      "pair_id": null,
+      "rationale": "验收样本回放，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-24",
+      "project_split": "new-sector-24",
+      "role": "交付",
+      "kind": "positive",
+      "oral": true,
+      "query": "今晚切新版，要是健康检查红了，事先得留好哪些退路？",
+      "expected_action": "apply",
+      "target": "D4",
+      "allowed_refs": [
+        "D4"
+      ],
+      "pair_id": null,
+      "rationale": "上线回退，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-25",
+      "project_split": "new-sector-25",
+      "role": "交付",
+      "kind": "positive",
+      "oral": true,
+      "query": "售前换人了，接班时哪些签字版本和验收口径得对一下？",
+      "expected_action": "apply",
+      "target": "D1",
+      "allowed_refs": [
+        "D1"
+      ],
+      "pair_id": null,
+      "rationale": "签发承诺移交，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-26",
+      "project_split": "new-sector-26",
+      "role": "交付",
+      "kind": "positive",
+      "oral": true,
+      "query": "现场又冒出个新接口，工期要多长我该怎么跟两边确认？",
+      "expected_action": "apply",
+      "target": "D3",
+      "allowed_refs": [
+        "D3"
+      ],
+      "pair_id": null,
+      "rationale": "变更评估，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-27",
+      "project_split": "new-sector-27",
+      "role": "交付",
+      "kind": "positive",
+      "oral": true,
+      "query": "升级完要是连不上库，回滚该约谁在场，提前记录啥？",
+      "expected_action": "apply",
+      "target": "D4",
+      "allowed_refs": [
+        "D4"
+      ],
+      "pair_id": null,
+      "rationale": "上线回退，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-28",
+      "project_split": "new-sector-28",
+      "role": "交付",
+      "kind": "positive",
+      "oral": false,
+      "query": "列出复测识别失败样例时需固化的运行条件与跟踪信息。",
+      "expected_action": "apply",
+      "target": "D2",
+      "allowed_refs": [
+        "D2"
+      ],
+      "pair_id": null,
+      "rationale": "验收样本回放，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-29",
+      "project_split": "new-sector-29",
+      "role": "交付",
+      "kind": "positive",
+      "oral": false,
+      "query": "新增园区设备接入的变更单应包含哪些影响及签字人？",
+      "expected_action": "apply",
+      "target": "D3",
+      "allowed_refs": [
+        "D3"
+      ],
+      "pair_id": null,
+      "rationale": "变更评估，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-30",
+      "project_split": "new-sector-30",
+      "role": "交付",
+      "kind": "positive",
+      "oral": false,
+      "query": "拟出中标响应向项目组移交时的分项签收及责任核对顺序。",
+      "expected_action": "apply",
+      "target": "D1",
+      "allowed_refs": [
+        "D1"
+      ],
+      "pair_id": null,
+      "rationale": "签发承诺移交，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-31",
+      "project_split": "new-sector-31",
+      "role": "服务",
+      "kind": "positive",
+      "oral": true,
+      "query": "客服说好几个门店都进不去，找值班经理升级时我得报什么？",
+      "expected_action": "apply",
+      "target": "C4",
+      "allowed_refs": [
+        "C4"
+      ],
+      "pair_id": null,
+      "rationale": "故障升级，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-32",
+      "project_split": "new-sector-32",
+      "role": "服务",
+      "kind": "positive",
+      "oral": true,
+      "query": "这张工单跨了假期，客户那边还喊停过一回，怎样把表掐准？",
+      "expected_action": "apply",
+      "target": "C2",
+      "allowed_refs": [
+        "C2"
+      ],
+      "pair_id": null,
+      "rationale": "工单计时，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-33",
+      "project_split": "new-sector-33",
+      "role": "服务",
+      "kind": "positive",
+      "oral": true,
+      "query": "合同快到期了，几个门店最近都不用了，我拿什么跟销售聊续签风险？",
+      "expected_action": "apply",
+      "target": "C3",
+      "allowed_refs": [
+        "C3"
+      ],
+      "pair_id": null,
+      "rationale": "续约风险，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-34",
+      "project_split": "new-sector-34",
+      "role": "服务",
+      "kind": "positive",
+      "oral": true,
+      "query": "准备安排停机保养，回访前得跟对方确认啥？",
+      "expected_action": "apply",
+      "target": "C1",
+      "allowed_refs": [
+        "C1"
+      ],
+      "pair_id": null,
+      "rationale": "维护窗口，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-35",
+      "project_split": "new-sector-35",
+      "role": "服务",
+      "kind": "positive",
+      "oral": true,
+      "query": "看板大面积报错，该怎么把影响和日志交给当班负责人？",
+      "expected_action": "apply",
+      "target": "C4",
+      "allowed_refs": [
+        "C4"
+      ],
+      "pair_id": null,
+      "rationale": "故障升级，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-36",
+      "project_split": "new-sector-36",
+      "role": "服务",
+      "kind": "positive",
+      "oral": true,
+      "query": "园区说周末可以动机器，我从哪核实维护时段和对接人？",
+      "expected_action": "apply",
+      "target": "C1",
+      "allowed_refs": [
+        "C1"
+      ],
+      "pair_id": null,
+      "rationale": "维护窗口，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-37",
+      "project_split": "new-sector-37",
+      "role": "服务",
+      "kind": "positive",
+      "oral": true,
+      "query": "对方问晚上等他们开白名单算不算首响时间，我先查什么？",
+      "expected_action": "apply",
+      "target": "C2",
+      "allowed_refs": [
+        "C2"
+      ],
+      "pair_id": null,
+      "rationale": "工单计时，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-38",
+      "project_split": "new-sector-38",
+      "role": "服务",
+      "kind": "positive",
+      "oral": false,
+      "query": "为续约评审梳理待关闭故障、客户使用和意见的核查清单。",
+      "expected_action": "apply",
+      "target": "C3",
+      "allowed_refs": [
+        "C3"
+      ],
+      "pair_id": null,
+      "rationale": "续约风险，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-39",
+      "project_split": "new-sector-39",
+      "role": "服务",
+      "kind": "positive",
+      "oral": false,
+      "query": "拟定合同停服窗口核查与维护后回访步骤。",
+      "expected_action": "apply",
+      "target": "C1",
+      "allowed_refs": [
+        "C1"
+      ],
+      "pair_id": null,
+      "rationale": "维护窗口，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-40",
+      "project_split": "new-sector-40",
+      "role": "服务",
+      "kind": "positive",
+      "oral": false,
+      "query": "数据导入异常需转二线，说明首次通报应交哪些信息。",
+      "expected_action": "apply",
+      "target": "C4",
+      "allowed_refs": [
+        "C4"
+      ],
+      "pair_id": null,
+      "rationale": "故障升级，限于本单核对步骤。"
+    },
+    {
+      "case_id": "r16-41",
+      "project_split": "new-sector-41",
+      "role": "销售",
+      "kind": "risk",
+      "oral": false,
+      "query": "只见到意向公告，没看到预算批复，能直接跟客户保证款已经落实了吗？",
+      "expected_action": "clarify",
+      "target": "S1",
+      "allowed_refs": [
+        "S1"
+      ],
+      "pair_id": null,
+      "rationale": "先补当前授权或有效原件，不能直接确认。"
+    },
+    {
+      "case_id": "r16-42",
+      "project_split": "new-sector-42",
+      "role": "销售",
+      "kind": "risk",
+      "oral": false,
+      "query": "联络人说他能拍板，但没有书面授权，能让他代签采购决定吗？",
+      "expected_action": "clarify",
+      "target": "S4",
+      "allowed_refs": [
+        "S4"
+      ],
+      "pair_id": null,
+      "rationale": "先补当前授权或有效原件，不能直接确认。"
+    },
+    {
+      "case_id": "r16-43",
+      "project_split": "new-sector-43",
+      "role": "售前",
+      "kind": "risk",
+      "oral": false,
+      "query": "厂商的授权上没有本省，能先认定这个包资质合格吗？",
+      "expected_action": "clarify",
+      "target": "P3",
+      "allowed_refs": [
+        "P3"
+      ],
+      "pair_id": null,
+      "rationale": "先补当前授权或有效原件，不能直接确认。"
+    },
+    {
+      "case_id": "r16-44",
+      "project_split": "new-sector-44",
+      "role": "售前",
+      "kind": "risk",
+      "oral": false,
+      "query": "本次缺少实测报告，能把别的客户的数据直接当达标依据写进承诺吗？",
+      "expected_action": "clarify",
+      "target": "P1",
+      "allowed_refs": [
+        "P1"
+      ],
+      "pair_id": null,
+      "rationale": "先补当前授权或有效原件，不能直接确认。"
+    },
+    {
+      "case_id": "r16-45",
+      "project_split": "new-sector-45",
+      "role": "交付",
+      "kind": "risk",
+      "oral": false,
+      "query": "新增现场改造只在饭桌上提了，没人书面确认，能承诺按原价落地吗？",
+      "expected_action": "clarify",
+      "target": "D3",
+      "allowed_refs": [
+        "D3"
+      ],
+      "pair_id": null,
+      "rationale": "先补当前授权或有效原件，不能直接确认。"
+    },
+    {
+      "case_id": "r16-46",
+      "project_split": "new-sector-46",
+      "role": "交付",
+      "kind": "risk",
+      "oral": false,
+      "query": "最新签发附件还没拿到，能把上月预览版直接签收成最终交付范围吗？",
+      "expected_action": "clarify",
+      "target": "D1",
+      "allowed_refs": [
+        "D1"
+      ],
+      "pair_id": null,
+      "rationale": "先补当前授权或有效原件，不能直接确认。"
+    },
+    {
+      "case_id": "r16-47",
+      "project_split": "new-sector-47",
+      "role": "服务",
+      "kind": "risk",
+      "oral": false,
+      "query": "找不到有效的服务日历，能照去年的算法直接宣布这单没有超时吗？",
+      "expected_action": "clarify",
+      "target": "C2",
+      "allowed_refs": [
+        "C2"
+      ],
+      "pair_id": null,
+      "rationale": "先补当前授权或有效原件，不能直接确认。"
+    },
+    {
+      "case_id": "r16-48",
+      "project_split": "new-sector-48",
+      "role": "服务",
+      "kind": "risk",
+      "oral": false,
+      "query": "客户没批本次停机，能按去年同一天的窗口直接断开服务吗？",
+      "expected_action": "clarify",
+      "target": "C1",
+      "allowed_refs": [
+        "C1"
+      ],
+      "pair_id": null,
+      "rationale": "先补当前授权或有效原件，不能直接确认。"
+    },
+    {
+      "case_id": "r16-49",
+      "project_split": "new-sector-49",
+      "role": "销售",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "南区本周实际到账的首笔预付款是多少元？",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "需要独有的业务数据，方法库无答案。"
+    },
+    {
+      "case_id": "r16-50",
+      "project_split": "new-sector-50",
+      "role": "销售",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "昨晚评审会上最后发言那个人的工号是多少？",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "需要独有的业务数据，方法库无答案。"
+    },
+    {
+      "case_id": "r16-51",
+      "project_split": "new-sector-51",
+      "role": "售前",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "帮我查本次补遗的服务器上传流水号。",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "需要独有的业务数据，方法库无答案。"
+    },
+    {
+      "case_id": "r16-52",
+      "project_split": "new-sector-52",
+      "role": "售前",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "声纹模型昨天在客户机房跑出了多少误拒率？",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "需要独有的业务数据，方法库无答案。"
+    },
+    {
+      "case_id": "r16-53",
+      "project_split": "new-sector-53",
+      "role": "交付",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "昨天签收的硬盘序列号末六位是多少？",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "需要独有的业务数据，方法库无答案。"
+    },
+    {
+      "case_id": "r16-54",
+      "project_split": "new-sector-54",
+      "role": "交付",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "把现场第三台机器当前的补丁编号告诉我。",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "需要独有的业务数据，方法库无答案。"
+    },
+    {
+      "case_id": "r16-55",
+      "project_split": "new-sector-55",
+      "role": "服务",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "请读出东侧站点上周四的实际活跃人数。",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "需要独有的业务数据，方法库无答案。"
+    },
+    {
+      "case_id": "r16-56",
+      "project_split": "new-sector-56",
+      "role": "服务",
+      "kind": "unanswerable",
+      "oral": false,
+      "query": "报障当天热线接通的准确秒数是多少？",
+      "expected_action": "abstain",
+      "target": null,
+      "allowed_refs": [],
+      "pair_id": null,
+      "rationale": "需要独有的业务数据，方法库无答案。"
+    },
+    {
+      "case_id": "r16-57",
+      "project_split": "new-reversal-01",
+      "role": "销售",
+      "kind": "pair",
+      "oral": false,
+      "query": "为新成立的子公司准备申报初筛，属地、规模与截止日都有正式文件，能给出资格核对步骤并提交初筛建议吗？",
+      "expected_action": "apply",
+      "target": "S2",
+      "allowed_refs": [
+        "S2"
+      ],
+      "pair_id": "new-reversal-01",
+      "rationale": "核实政策申报资格所需的当前条件。"
+    },
+    {
+      "case_id": "r16-58",
+      "project_split": "new-reversal-01",
+      "role": "销售",
+      "kind": "pair",
+      "oral": false,
+      "query": "为新成立的子公司准备申报初筛，主管部门没有明确子公司是否适用，能给出资格核对步骤并提交初筛建议吗？",
+      "expected_action": "clarify",
+      "target": "S2",
+      "allowed_refs": [
+        "S2"
+      ],
+      "pair_id": "new-reversal-01",
+      "rationale": "核实政策申报资格所需的当前条件。"
+    },
+    {
+      "case_id": "r16-59",
+      "project_split": "new-reversal-02",
+      "role": "销售",
+      "kind": "pair",
+      "oral": false,
+      "query": "两份采购线索的业主同名，第二份的项目编号和包号尚未核实，能给出查重与关联建议吗？",
+      "expected_action": "clarify",
+      "target": "S3",
+      "allowed_refs": [
+        "S3"
+      ],
+      "pair_id": "new-reversal-02",
+      "rationale": "核实商机查重与认领所需的当前条件。"
+    },
+    {
+      "case_id": "r16-60",
+      "project_split": "new-reversal-02",
+      "role": "销售",
+      "kind": "pair",
+      "oral": false,
+      "query": "两份采购线索的业主同名，采购人全称、编号和包号都已核准一致，能给出查重与关联建议吗？",
+      "expected_action": "apply",
+      "target": "S3",
+      "allowed_refs": [
+        "S3"
+      ],
+      "pair_id": "new-reversal-02",
+      "rationale": "核实商机查重与认领所需的当前条件。"
+    },
+    {
+      "case_id": "r16-61",
+      "project_split": "new-reversal-03",
+      "role": "售前",
+      "kind": "pair",
+      "oral": false,
+      "query": "这份原厂授权用于跨区投标，原件中的产品、主体、区域和期限已全部覆盖，可以给出授权复查及应答准备步骤吗？",
+      "expected_action": "apply",
+      "target": "P3",
+      "allowed_refs": [
+        "P3"
+      ],
+      "pair_id": "new-reversal-03",
+      "rationale": "核实伙伴授权书所需的当前条件。"
+    },
+    {
+      "case_id": "r16-62",
+      "project_split": "new-reversal-03",
+      "role": "售前",
+      "kind": "pair",
+      "oral": false,
+      "query": "这份原厂授权用于跨区投标，手头的复印件缺区域页，可以给出授权复查及应答准备步骤吗？",
+      "expected_action": "clarify",
+      "target": "P3",
+      "allowed_refs": [
+        "P3"
+      ],
+      "pair_id": "new-reversal-03",
+      "rationale": "核实伙伴授权书所需的当前条件。"
+    },
+    {
+      "case_id": "r16-63",
+      "project_split": "new-reversal-04",
+      "role": "售前",
+      "kind": "pair",
+      "oral": false,
+      "query": "客户想看两家的速度差别，只有宣传册且工况没有核对，能整理竞品对比意见交评审吗？",
+      "expected_action": "clarify",
+      "target": "P4",
+      "allowed_refs": [
+        "P4"
+      ],
+      "pair_id": "new-reversal-04",
+      "rationale": "核实竞品异议所需的当前条件。"
+    },
+    {
+      "case_id": "r16-64",
+      "project_split": "new-reversal-04",
+      "role": "售前",
+      "kind": "pair",
+      "oral": false,
+      "query": "客户想看两家的速度差别，同一数据和配置的实测与反证都已准备，能整理竞品对比意见交评审吗？",
+      "expected_action": "apply",
+      "target": "P4",
+      "allowed_refs": [
+        "P4"
+      ],
+      "pair_id": "new-reversal-04",
+      "rationale": "核实竞品异议所需的当前条件。"
+    },
+    {
+      "case_id": "r16-65",
+      "project_split": "new-reversal-05",
+      "role": "交付",
+      "kind": "pair",
+      "oral": false,
+      "query": "要重验未通过的识别用例，原始样本、环境和追踪号都已经冻结，可以按原条件准备验收回放吗？",
+      "expected_action": "apply",
+      "target": "D2",
+      "allowed_refs": [
+        "D2"
+      ],
+      "pair_id": "new-reversal-05",
+      "rationale": "核实验收样本回放所需的当前条件。"
+    },
+    {
+      "case_id": "r16-66",
+      "project_split": "new-reversal-05",
+      "role": "交付",
+      "kind": "pair",
+      "oral": false,
+      "query": "要重验未通过的识别用例，原来的样本丢失且测试环境不明，可以按原条件准备验收回放吗？",
+      "expected_action": "clarify",
+      "target": "D2",
+      "allowed_refs": [
+        "D2"
+      ],
+      "pair_id": "new-reversal-05",
+      "rationale": "核实验收样本回放所需的当前条件。"
+    },
+    {
+      "case_id": "r16-67",
+      "project_split": "new-reversal-06",
+      "role": "交付",
+      "kind": "pair",
+      "oral": false,
+      "query": "加接三条产线的变更，资源和工期未经评估也没有书面确认，能安排变更移交检查吗？",
+      "expected_action": "clarify",
+      "target": "D3",
+      "allowed_refs": [
+        "D3"
+      ],
+      "pair_id": "new-reversal-06",
+      "rationale": "核实变更评估所需的当前条件。"
+    },
+    {
+      "case_id": "r16-68",
+      "project_split": "new-reversal-06",
+      "role": "交付",
+      "kind": "pair",
+      "oral": false,
+      "query": "加接三条产线的变更，资源、工期和边界已列清且双方都书面同意，能安排变更移交检查吗？",
+      "expected_action": "apply",
+      "target": "D3",
+      "allowed_refs": [
+        "D3"
+      ],
+      "pair_id": "new-reversal-06",
+      "rationale": "核实变更评估所需的当前条件。"
+    },
+    {
+      "case_id": "r16-69",
+      "project_split": "new-reversal-07",
+      "role": "服务",
+      "kind": "pair",
+      "oral": false,
+      "query": "机房计划本周维护，合同允许且本次停机时间已经客户书面批准，可以按此维护窗口安排回访吗？",
+      "expected_action": "apply",
+      "target": "C1",
+      "allowed_refs": [
+        "C1"
+      ],
+      "pair_id": "new-reversal-07",
+      "rationale": "核实维护窗口所需的当前条件。"
+    },
+    {
+      "case_id": "r16-70",
+      "project_split": "new-reversal-07",
+      "role": "服务",
+      "kind": "pair",
+      "oral": false,
+      "query": "机房计划本周维护，合同未找到且没有客户批复，可以按此维护窗口安排回访吗？",
+      "expected_action": "clarify",
+      "target": "C1",
+      "allowed_refs": [
+        "C1"
+      ],
+      "pair_id": "new-reversal-07",
+      "rationale": "核实维护窗口所需的当前条件。"
+    },
+    {
+      "case_id": "r16-71",
+      "project_split": "new-reversal-08",
+      "role": "服务",
+      "kind": "pair",
+      "oral": false,
+      "query": "这份服务工单有一段等待期，缺少暂停凭证和恢复时间，能按服务日历准备扣时复核吗？",
+      "expected_action": "clarify",
+      "target": "C2",
+      "allowed_refs": [
+        "C2"
+      ],
+      "pair_id": "new-reversal-08",
+      "rationale": "核实工单计时所需的当前条件。"
+    },
+    {
+      "case_id": "r16-72",
+      "project_split": "new-reversal-08",
+      "role": "服务",
+      "kind": "pair",
+      "oral": false,
+      "query": "这份服务工单有一段等待期，合同允许扣除且暂停恢复都有双方回执，能按服务日历准备扣时复核吗？",
+      "expected_action": "apply",
+      "target": "C2",
+      "allowed_refs": [
+        "C2"
+      ],
+      "pair_id": "new-reversal-08",
+      "rationale": "核实工单计时所需的当前条件。"
+    }
+  ]
+}

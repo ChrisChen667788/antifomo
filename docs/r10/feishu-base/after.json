@@ -1,0 +1,144 @@
+{
+  "build": "production",
+  "mode": "candidate",
+  "fixture": "synthetic records in a disposable team space",
+  "checked_at": "2026-11-29T04:16:49.253Z",
+  "timezone": "Asia/Shanghai",
+  "signed_in": true,
+  "cases_seeded": 6,
+  "expected_local_follow_up": "2026-12-01T10:00",
+  "rendered_local_follow_up": "2026-12-01T10:00",
+  "displayed_deadlines": {
+    "投标截止": "2026/12/1 17:00:00",
+    "跟进期限": "2026/12/1 10:00:00"
+  },
+  "console_errors": 0,
+  "project_from_queue": true,
+  "dispatch_filters_switched": true,
+  "keyboard_return_checked_at_width": [
+    390,
+    800,
+    1024
+  ],
+  "screens": [
+    {
+      "file": "queue-light.png",
+      "viewport": [
+        1440,
+        960
+      ],
+      "scroll_y": 0,
+      "page_width": 1440,
+      "theme": "light",
+      "page_background": "rgba(0, 0, 0, 0)",
+      "controls": []
+    },
+    {
+      "file": "project-light.png",
+      "viewport": [
+        1440,
+        960
+      ],
+      "scroll_y": 0,
+      "page_width": 1440,
+      "theme": "light",
+      "page_background": "rgba(0, 0, 0, 0)",
+      "controls": []
+    },
+    {
+      "file": "radar-search-light.png",
+      "viewport": [
+        1440,
+        960
+      ],
+      "scroll_y": 0,
+      "page_width": 1440,
+      "theme": "light",
+      "page_background": "rgba(0, 0, 0, 0)",
+      "controls": []
+    },
+    {
+      "file": "dispatch-light.png",
+      "viewport": [
+        1440,
+        960
+      ],
+      "scroll_y": 0,
+      "page_width": 1440,
+      "theme": "light",
+      "page_background": "rgba(0, 0, 0, 0)",
+      "controls": [
+        {
+          "text": "刷新队列",
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(55, 60, 67)"
+        },
+        {
+          "text": "返回列表",
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(55, 60, 67)"
+        }
+      ]
+    },
+    {
+      "file": "dispatch-dark.png",
+      "viewport": [
+        1280,
+        850
+      ],
+      "scroll_y": 0,
+      "page_width": 1280,
+      "theme": "dark",
+      "page_background": "rgba(0, 0, 0, 0)",
+      "controls": [
+        {
+          "text": "刷新队列",
+          "background": "rgb(23, 24, 26)",
+          "color": "rgb(208, 211, 216)"
+        },
+        {
+          "text": "返回列表",
+          "background": "rgb(23, 24, 26)",
+          "color": "rgb(208, 211, 216)"
+        }
+      ]
+    },
+    {
+      "file": "dispatch-mobile-detail.png",
+      "viewport": [
+        390,
+        844
+      ],
+      "scroll_y": 0,
+      "page_width": 390,
+      "theme": "light",
+      "page_background": "rgba(0, 0, 0, 0)",
+      "controls": [
+        {
+          "text": "返回列表",
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(55, 60, 67)"
+        }
+      ]
+    },
+    {
+      "file": "dispatch-mobile.png",
+      "viewport": [
+        390,
+        844
+      ],
+      "scroll_y": 0,
+      "page_width": 390,
+      "theme": "light",
+      "page_background": "rgba(0, 0, 0, 0)",
+      "controls": [
+        {
+          "text": "刷新队列",
+          "background": "rgb(245, 246, 247)",
+          "color": "rgb(55, 60, 67)"
+        }
+      ]
+    }
+  ],
+  "page_errors": 0
+}

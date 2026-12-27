@@ -1,0 +1,71 @@
+{
+  "generated_local_date": "2026-12-03",
+  "source_commit": "371b12ce7cd5d662861f9191be1bb7f3cabf9b52",
+  "media_sha256": {
+    "walkthrough.mp4": "8320d7c92091045ad8d80ed6714524c6fa9f381ea2f6792032e107edaf21a592",
+    "subtitles.vtt": "4145c4d267932b4fab070fa05a405ebd65ea78e4d282c43a49abd158fcfd6f70",
+    "poster.jpg": "7f8b9cf7cbb4a2d975308946453cb0bb5a78813738dc0125d56f4437479ed114"
+  },
+  "technical_probe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 1920,
+        "height": 1080,
+        "r_frame_rate": "30/1",
+        "nb_frames": "2402"
+      },
+      {
+        "codec_name": "aac",
+        "sample_rate": "48000",
+        "r_frame_rate": "0/0",
+        "nb_frames": "3755"
+      }
+    ],
+    "format": {
+      "duration": "80.066667",
+      "size": "4180537"
+    }
+  },
+  "audio_measurement_ebu_r128": {
+    "integrated_lufs": -16.2,
+    "true_peak_dbtp": -1.5,
+    "range_lu": 1.9
+  },
+  "local_chrome_playback": {
+    "width": 1920,
+    "height": 1080,
+    "duration": 80.066667,
+    "playbackAdvanced": true,
+    "seekTime": 44.036945,
+    "error": null
+  },
+  "shipped_source_rebuild": "MP4, JPEG and WebVTT reproduced byte for byte in a second local output directory.",
+  "narration": {
+    "engine": "Kokoro-82M-v1.1-zh via sherpa-onnx 2.0.3",
+    "preset_id": 4,
+    "playback_speed_setting": 0.97,
+    "chapter_count": 7,
+    "timed_cues": 14,
+    "readback": "SenseVoice Small zh, one transcription per chapter; punctuation and numeral form normalized before comparison. Similarity tests the soundtrack only.",
+    "script_recognition_sequence_match_by_chapter": [
+      1.0,
+      0.95,
+      1.0,
+      1.0,
+      1.0,
+      0.97,
+      0.976
+    ]
+  },
+  "visual_review": "Decoded film inspected at 5-second intervals and compared with unscaled originals, with additional representative desktop and preview frames inspected.",
+  "baseline_featured_walkthrough": {
+    "width": 1440,
+    "height": 810,
+    "fps": 20,
+    "duration_seconds": 26.5,
+    "audio_streams": 0
+  }
+}

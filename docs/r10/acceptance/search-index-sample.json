@@ -1,0 +1,207 @@
+{
+  "format": "track-index-observations-v1",
+  "started_at": "2026-11-28T07:15:40.491488+00:00",
+  "ended_at": "2026-11-28T07:15:47.046045+00:00",
+  "terms": [
+    "知识库",
+    "知识图谱",
+    "知识检索"
+  ],
+  "domains": [
+    "www.ccgp.gov.cn",
+    "www.ggzy.gov.cn",
+    "ggzyfw.beijing.gov.cn",
+    "hsa.sz.gov.cn"
+  ],
+  "max_queries": 8,
+  "per_query": 6,
+  "timeout_seconds": 24,
+  "queries": [
+    {
+      "query": "site:www.ccgp.gov.cn (\"知识库\" OR \"知识图谱\" OR \"知识检索\")",
+      "domain": "www.ccgp.gov.cn",
+      "status": "partial",
+      "count": 0,
+      "attempts": [
+        {
+          "provider": "360",
+          "status": "failed",
+          "http_status": 302
+        },
+        {
+          "provider": "Bing RSS",
+          "status": "ok",
+          "returned": 10
+        },
+        {
+          "provider": "DuckDuckGo",
+          "status": "ok",
+          "returned": 0
+        }
+      ]
+    },
+    {
+      "query": "site:www.ggzy.gov.cn (\"知识库\" OR \"知识图谱\" OR \"知识检索\")",
+      "domain": "www.ggzy.gov.cn",
+      "status": "partial",
+      "count": 0,
+      "attempts": [
+        {
+          "provider": "360",
+          "status": "failed",
+          "http_status": 302
+        },
+        {
+          "provider": "Bing RSS",
+          "status": "ok",
+          "returned": 10
+        },
+        {
+          "provider": "DuckDuckGo",
+          "status": "failed",
+          "error": "unrecognized_results_page"
+        }
+      ]
+    },
+    {
+      "query": "site:ggzyfw.beijing.gov.cn (\"知识库\" OR \"知识图谱\" OR \"知识检索\")",
+      "domain": "ggzyfw.beijing.gov.cn",
+      "status": "partial",
+      "count": 0,
+      "attempts": [
+        {
+          "provider": "360",
+          "status": "failed",
+          "http_status": 302
+        },
+        {
+          "provider": "Bing RSS",
+          "status": "ok",
+          "returned": 10
+        },
+        {
+          "provider": "DuckDuckGo",
+          "status": "ok",
+          "returned": 0
+        }
+      ]
+    },
+    {
+      "query": "site:hsa.sz.gov.cn (\"知识库\" OR \"知识图谱\" OR \"知识检索\")",
+      "domain": "hsa.sz.gov.cn",
+      "status": "partial",
+      "count": 0,
+      "attempts": [
+        {
+          "provider": "360",
+          "status": "failed",
+          "http_status": 302
+        },
+        {
+          "provider": "Bing RSS",
+          "status": "ok",
+          "returned": 10
+        },
+        {
+          "provider": "DuckDuckGo",
+          "status": "failed",
+          "error": "unrecognized_results_page"
+        }
+      ]
+    },
+    {
+      "query": "site:www.ccgp.gov.cn (\"知识库\" OR \"知识图谱\" OR \"知识检索\") 采购意向",
+      "domain": "www.ccgp.gov.cn",
+      "status": "partial",
+      "count": 0,
+      "attempts": [
+        {
+          "provider": "360",
+          "status": "failed",
+          "http_status": 302
+        },
+        {
+          "provider": "Bing RSS",
+          "status": "ok",
+          "returned": 10
+        },
+        {
+          "provider": "DuckDuckGo",
+          "status": "failed",
+          "error": "unrecognized_results_page"
+        }
+      ]
+    },
+    {
+      "query": "site:www.ggzy.gov.cn (\"知识库\" OR \"知识图谱\" OR \"知识检索\") 采购意向",
+      "domain": "www.ggzy.gov.cn",
+      "status": "partial",
+      "count": 0,
+      "attempts": [
+        {
+          "provider": "360",
+          "status": "failed",
+          "http_status": 302
+        },
+        {
+          "provider": "Bing RSS",
+          "status": "ok",
+          "returned": 10
+        },
+        {
+          "provider": "DuckDuckGo",
+          "status": "failed",
+          "error": "unrecognized_results_page"
+        }
+      ]
+    },
+    {
+      "query": "site:ggzyfw.beijing.gov.cn (\"知识库\" OR \"知识图谱\" OR \"知识检索\") 采购意向",
+      "domain": "ggzyfw.beijing.gov.cn",
+      "status": "partial",
+      "count": 0,
+      "attempts": [
+        {
+          "provider": "360",
+          "status": "failed",
+          "http_status": 302
+        },
+        {
+          "provider": "Bing RSS",
+          "status": "ok",
+          "returned": 10
+        },
+        {
+          "provider": "DuckDuckGo",
+          "status": "failed",
+          "error": "unrecognized_results_page"
+        }
+      ]
+    },
+    {
+      "query": "site:hsa.sz.gov.cn (\"知识库\" OR \"知识图谱\" OR \"知识检索\") 采购意向",
+      "domain": "hsa.sz.gov.cn",
+      "status": "partial",
+      "count": 0,
+      "attempts": [
+        {
+          "provider": "360",
+          "status": "failed",
+          "http_status": 302
+        },
+        {
+          "provider": "Bing RSS",
+          "status": "ok",
+          "returned": 10
+        },
+        {
+          "provider": "DuckDuckGo",
+          "status": "failed",
+          "error": "unrecognized_results_page"
+        }
+      ]
+    }
+  ],
+  "hits": [],
+  "skipped_domains": []
+}

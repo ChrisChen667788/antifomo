@@ -1,0 +1,358 @@
+{
+  "implementation": "CommercialMemoryService.recall on 8 approved local project procedures; same names, guides, queries as Tier-1",
+  "scope": "In-memory SQLite, synthetic source guard from the project fixture; SQL approval gating and ranking are production code",
+  "summary": {
+    "all": {
+      "queries": 8,
+      "top1": 5,
+      "inFirst3": 5
+    },
+    "term": {
+      "queries": 4,
+      "top1": 4,
+      "inFirst3": 4
+    },
+    "paraphrase": {
+      "queries": 4,
+      "top1": 1,
+      "inFirst3": 1
+    }
+  },
+  "trials": [
+    {
+      "expected": "sales",
+      "query": "预算责任人",
+      "type": "term",
+      "top1": true,
+      "inFirst3": true,
+      "candidates": [
+        {
+          "id": "sales",
+          "overlap": 1.0
+        }
+      ]
+    },
+    {
+      "expected": "presales",
+      "query": "技术偏离表",
+      "type": "term",
+      "top1": true,
+      "inFirst3": true,
+      "candidates": [
+        {
+          "id": "presales",
+          "overlap": 1.0
+        }
+      ]
+    },
+    {
+      "expected": "delivery",
+      "query": "验收口径",
+      "type": "term",
+      "top1": true,
+      "inFirst3": true,
+      "candidates": [
+        {
+          "id": "delivery",
+          "overlap": 1.0
+        }
+      ]
+    },
+    {
+      "expected": "service",
+      "query": "维护窗口",
+      "type": "term",
+      "top1": true,
+      "inFirst3": true,
+      "candidates": [
+        {
+          "id": "service",
+          "overlap": 1.0
+        },
+        {
+          "id": "policy",
+          "overlap": 0.3333333333333333
+        }
+      ]
+    },
+    {
+      "expected": "sales",
+      "query": "哪位同事决定这笔支出，第一次见面要找谁？",
+      "type": "paraphrase",
+      "top1": false,
+      "inFirst3": false,
+      "candidates": [
+        {
+          "id": "product",
+          "overlap": 0.0625
+        }
+      ]
+    },
+    {
+      "expected": "presales",
+      "query": "招标要求和我们的回复不相符，附件怎么查？",
+      "type": "paraphrase",
+      "top1": false,
+      "inFirst3": false,
+      "candidates": []
+    },
+    {
+      "expected": "delivery",
+      "query": "中选后如何核实之前答应客户的范围？",
+      "type": "paraphrase",
+      "top1": false,
+      "inFirst3": false,
+      "candidates": [
+        {
+          "id": "service",
+          "overlap": 0.06666666666666667
+        },
+        {
+          "id": "product",
+          "overlap": 0.06666666666666667
+        },
+        {
+          "id": "supplier",
+          "overlap": 0.06666666666666667
+        }
+      ]
+    },
+    {
+      "expected": "service",
+      "query": "上线维护应该安排在哪个时间段？",
+      "type": "paraphrase",
+      "top1": true,
+      "inFirst3": true,
+      "candidates": [
+        {
+          "id": "service",
+          "overlap": 0.07692307692307693
+        }
+      ]
+    }
+  ],
+  "controls": {
+    "unrelatedQueryResultIds": [],
+    "pendingExcluded": true,
+    "revokedExcluded": true,
+    "otherSkillPreserved": true
+  },
+  "independent_rebuilds": {
+    "count": 12,
+    "why": "Equal lexical overlaps are ordered by fresh application-assigned UUID. Rebuilds repeat the same 8 questions, not additional business samples.",
+    "all_top1_distribution": {
+      "5": 9,
+      "6": 3
+    },
+    "all_top3_distribution": {
+      "5": 3,
+      "6": 9
+    },
+    "summaries": [
+      {
+        "all": {
+          "queries": 8,
+          "top1": 5,
+          "inFirst3": 5
+        },
+        "term": {
+          "queries": 4,
+          "top1": 4,
+          "inFirst3": 4
+        },
+        "paraphrase": {
+          "queries": 4,
+          "top1": 1,
+          "inFirst3": 1
+        }
+      },
+      {
+        "all": {
+          "queries": 8,
+          "top1": 5,
+          "inFirst3": 6
+        },
+        "term": {
+          "queries": 4,
+          "top1": 4,
+          "inFirst3": 4
+        },
+        "paraphrase": {
+          "queries": 4,
+          "top1": 1,
+          "inFirst3": 2
+        }
+      },
+      {
+        "all": {
+          "queries": 8,
+          "top1": 5,
+          "inFirst3": 6
+        },
+        "term": {
+          "queries": 4,
+          "top1": 4,
+          "inFirst3": 4
+        },
+        "paraphrase": {
+          "queries": 4,
+          "top1": 1,
+          "inFirst3": 2
+        }
+      },
+      {
+        "all": {
+          "queries": 8,
+          "top1": 5,
+          "inFirst3": 6
+        },
+        "term": {
+          "queries": 4,
+          "top1": 4,
+          "inFirst3": 4
+        },
+        "paraphrase": {
+          "queries": 4,
+          "top1": 1,
+          "inFirst3": 2
+        }
+      },
+      {
+        "all": {
+          "queries": 8,
+          "top1": 6,
+          "inFirst3": 6
+        },
+        "term": {
+          "queries": 4,
+          "top1": 4,
+          "inFirst3": 4
+        },
+        "paraphrase": {
+          "queries": 4,
+          "top1": 2,
+          "inFirst3": 2
+        }
+      },
+      {
+        "all": {
+          "queries": 8,
+          "top1": 5,
+          "inFirst3": 5
+        },
+        "term": {
+          "queries": 4,
+          "top1": 4,
+          "inFirst3": 4
+        },
+        "paraphrase": {
+          "queries": 4,
+          "top1": 1,
+          "inFirst3": 1
+        }
+      },
+      {
+        "all": {
+          "queries": 8,
+          "top1": 5,
+          "inFirst3": 5
+        },
+        "term": {
+          "queries": 4,
+          "top1": 4,
+          "inFirst3": 4
+        },
+        "paraphrase": {
+          "queries": 4,
+          "top1": 1,
+          "inFirst3": 1
+        }
+      },
+      {
+        "all": {
+          "queries": 8,
+          "top1": 5,
+          "inFirst3": 6
+        },
+        "term": {
+          "queries": 4,
+          "top1": 4,
+          "inFirst3": 4
+        },
+        "paraphrase": {
+          "queries": 4,
+          "top1": 1,
+          "inFirst3": 2
+        }
+      },
+      {
+        "all": {
+          "queries": 8,
+          "top1": 5,
+          "inFirst3": 6
+        },
+        "term": {
+          "queries": 4,
+          "top1": 4,
+          "inFirst3": 4
+        },
+        "paraphrase": {
+          "queries": 4,
+          "top1": 1,
+          "inFirst3": 2
+        }
+      },
+      {
+        "all": {
+          "queries": 8,
+          "top1": 5,
+          "inFirst3": 6
+        },
+        "term": {
+          "queries": 4,
+          "top1": 4,
+          "inFirst3": 4
+        },
+        "paraphrase": {
+          "queries": 4,
+          "top1": 1,
+          "inFirst3": 2
+        }
+      },
+      {
+        "all": {
+          "queries": 8,
+          "top1": 6,
+          "inFirst3": 6
+        },
+        "term": {
+          "queries": 4,
+          "top1": 4,
+          "inFirst3": 4
+        },
+        "paraphrase": {
+          "queries": 4,
+          "top1": 2,
+          "inFirst3": 2
+        }
+      },
+      {
+        "all": {
+          "queries": 8,
+          "top1": 6,
+          "inFirst3": 6
+        },
+        "term": {
+          "queries": 4,
+          "top1": 4,
+          "inFirst3": 4
+        },
+        "paraphrase": {
+          "queries": 4,
+          "top1": 2,
+          "inFirst3": 2
+        }
+      }
+    ]
+  }
+}
