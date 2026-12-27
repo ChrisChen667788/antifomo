@@ -1,0 +1,88 @@
+{
+  "schema": "af-640-offline/1",
+  "captured_utc": "2026-12-27T18:11:50.463707+00:00",
+  "synthetic": true,
+  "programs": [
+    "pdffonts",
+    "pdftoppm",
+    "pdftotext",
+    "soffice"
+  ],
+  "sandbox": "macOS deny network*",
+  "network_probe_errno": 1,
+  "network_connects": 0,
+  "provider_attempts": 0,
+  "memory_requests": 0,
+  "wechat_enabled": false,
+  "database": {
+    "engine": "sqlite",
+    "empty_to_head": "20261227_0055",
+    "read_only_reopen": true,
+    "integrity": "ok"
+  },
+  "steps": [
+    {
+      "step_id": "claim",
+      "operator_role": "sales",
+      "result": "passed",
+      "elapsed_ms": 2199.157
+    },
+    {
+      "step_id": "check_lot",
+      "operator_role": "sa",
+      "result": "passed",
+      "elapsed_ms": 1413.699
+    },
+    {
+      "step_id": "create_card",
+      "operator_role": "sa",
+      "result": "passed",
+      "elapsed_ms": 30.335
+    },
+    {
+      "step_id": "independent_review",
+      "operator_role": "sales",
+      "result": "passed",
+      "elapsed_ms": 138.463
+    },
+    {
+      "step_id": "issue_word_pdf",
+      "operator_role": "sa+sales",
+      "result": "passed",
+      "elapsed_ms": 7242.257
+    },
+    {
+      "step_id": "delivery_accept",
+      "operator_role": "delivery",
+      "result": "passed",
+      "elapsed_ms": 1545.839
+    },
+    {
+      "step_id": "service_first_response",
+      "operator_role": "service",
+      "result": "passed",
+      "elapsed_ms": 565.197
+    }
+  ],
+  "duplicates_blocked": 1,
+  "separate_sources": true,
+  "self_approval_denied": true,
+  "accepted_items": 1,
+  "response_count": 1,
+  "approved_downloads": 2,
+  "revoked_downloads": 0,
+  "revoked_statuses": [
+    403,
+    403
+  ],
+  "pdf_pages": 1,
+  "visible_chinese_word_boxes": 13,
+  "signed_source_verified": true,
+  "fresh_dependency_install": false,
+  "real_model_exit": false,
+  "production_accepted": false,
+  "source": {
+    "count": 680,
+    "sha256": "a4be23fb75394fe70ab9b669e6a7283690e89cd9a29e960f01a0d437152eb1be"
+  }
+}
