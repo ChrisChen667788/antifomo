@@ -80,3 +80,12 @@ def test_exact_tree_policy(tmp_path: Path):
     other = commit("worker.py", "print(42)")
     modified = dist.compare(origin, other, tmp_path)
     assert not modified["aligned"] and modified["unexpected_changes"] == 1
+
+    assert dist.relationship(origin, ms, tmp_path) == "ahead"
+    assert dist.relationship(other, origin, tmp_path) == "behind"
+    assert dist.relationship(other, other, tmp_path) == "same"
+    assert dist.relationship(other, B, tmp_path) == "unknown"
+    run("checkout", "-qb", "alternative", origin)
+    alt = commit("preview.md", "parallel")
+    assert dist.relationship(other, alt, tmp_path) == "diverged"
+    assert dist.relationship("--all", alt, tmp_path) == "unknown"

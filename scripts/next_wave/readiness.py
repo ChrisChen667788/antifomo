@@ -199,6 +199,23 @@ def volume(data):
     }
 
 
+def reopened_volume(data):
+    result = volume(data)
+    ensure(result["reopened_verified"])
+    for key in (
+        "reopened_revision",
+        "reopened_approved",
+        "final_revision",
+        "setup_revisions",
+        "verified_commits",
+        "pages",
+        "failed_writes",
+    ):
+        ensure(type(data[key]) is int and data[key] >= 0)
+    ensure(all(type(data[k]["count"]) is int for k in ("review", "respond", "request")))
+    return result
+
+
 def value(data):
     stages = []
     for k in ("first", "first_and_rescue"):
@@ -255,7 +272,13 @@ def value(data):
     }
 
 
-CHECKS = {"matrix": matrix, "upgrade": upgrade, "volume": volume, "value": value}
+CHECKS = {
+    "matrix": matrix,
+    "upgrade": upgrade,
+    "volume": volume,
+    "reopened-volume": reopened_volume,
+    "value": value,
+}
 
 
 def main():

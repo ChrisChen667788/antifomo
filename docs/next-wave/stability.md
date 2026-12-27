@@ -27,3 +27,11 @@
 - `readiness matrix FILE` 汇集待验收清单。最小输入为 candidate 字段，值为待评估提交完整 40 位标识。可选 pilot 接收 onboard export 的匿名结果，simulated 不计入现场人数。devices 每条包含 device（ios、android、mac）、system_version、action（touch、ime、large_text、safari、voiceover）、physical、passed、proof。documents 每条包含 engine（Microsoft Word、WPS、LibreOffice）、version、source、pages、toc（标题映射到页号）、proof。proof 和 source 采用 64 位小写十六进制摘要。证据不得重复，同一文档必须使用同一来源。检查器只比对字段、分页与分组门槛，不能鉴定凭据真伪。
 
 激活原生集成用例前请阅读[验收说明](verification.md)。勿拿生产库执行合成试验。
+
+### 6.44 的独立复查
+
+保留原来的串行写入回执。[增加独立只读重连后的回执](../acceptance/evidence/volume-reopened.json)可用以下命令严格检查。只有 1200 笔写入、重连后版本 1212 与 600 条签核结果相符才接受本次样本。旧命令 `volume` 用于兼容性摘要，不能替代严格检查。此次在隔离 SQLite 执行，单写入者，无法外推多节点吞吐量。
+
+```sh
+backend/.venv311/bin/python scripts/next_wave/readiness.py reopened-volume docs/acceptance/evidence/volume-reopened.json
+```

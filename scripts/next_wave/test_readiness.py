@@ -117,3 +117,18 @@ def test_account_for_undecided_and_unselected_notices():
     stage["total"] = 5
     with pytest.raises(ValueError):
         check.value(data)
+
+
+def test_gate_requires_reopened_database_evidence():
+    report = check.load(DOC / "volume-reopened.json")
+    assert check.reopened_volume(report)["reopened_verified"] is True
+    with pytest.raises(ValueError):
+        check.reopened_volume(check.load(DOC / "volume-restricted.json"))
+    for k, v in [
+        ("reopened_approved", 600.0),
+        ("reopened_revision", 1213),
+        ("setup_revisions", False),
+        ("failed_writes", False),
+    ]:
+        with pytest.raises(ValueError):
+            check.reopened_volume({**report, k: v})

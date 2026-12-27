@@ -58,6 +58,7 @@ def git(*args, root=ROOT):
             GIT_TERMINAL_PROMPT="0",
             GIT_OPTIONAL_LOCKS="0",
             GIT_NO_LAZY_FETCH="1",
+            GIT_NO_REPLACE_OBJECTS="1",
         ),
     )
     if proc.returncode:
@@ -106,6 +107,27 @@ def compare(base, mirror, root=ROOT):
     }
 
 
+def relationship(base, head, root=ROOT):
+    """Direction is relative to the expected GitHub base. No implicit fetch."""
+    if not all(HEX.fullmatch(x) for x in (base, head)):
+        return "unknown"
+    if base == head:
+        return "same"
+    try:
+        common = git("merge-base", "--all", base, head, root=root).splitlines()
+        if not common:
+            return "unknown"
+        if base in common:
+            return "ahead"
+        if head in common:
+            return "behind"
+        if git("rev-parse", "--is-shallow-repository", root=root).strip() == "false":
+            return "diverged"
+    except (ValueError, subprocess.TimeoutExpired, OSError):
+        pass
+    return "unknown"
+
+
 def evaluate(base, name, remote, compare_trees=compare):
     branch = "refs/heads/" + HOSTS[name][1]
     head = remote.get("HEAD")
@@ -120,7 +142,11 @@ def evaluate(base, name, remote, compare_trees=compare):
         except (KeyError, ValueError, subprocess.TimeoutExpired, OSError):
             return dict(result, state="unverified_tree")
         return dict(result, state="aligned" if result["aligned"] else "different_tree")
-    return dict(result, state="aligned" if head == base else "different_commit")
+    return dict(
+        result,
+        state="aligned" if head == base else "different_commit",
+        relationship=relationship(base, head),
+    )
 
 
 def check(base, runner=git):
