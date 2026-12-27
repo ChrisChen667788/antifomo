@@ -11,7 +11,7 @@ from typing import Literal
 from uuid import UUID
 
 from fastapi import HTTPException
-from pydantic import Field
+from pydantic import AwareDatetime, Field
 from sqlalchemy import and_, case, exists, or_, select
 
 from app.models.commercial_business import CommercialAccount as Account
@@ -30,10 +30,17 @@ CHECK_BUDGET = 24
 MAX_SELECTION = 768
 
 
+class Checkpoint(StrictModel):
+    reviewed: list[UUID] = Field(min_length=1, max_length=MAX_SELECTION - 1)
+    issued_at: AwareDatetime
+    stamp: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
 class RankedSelection(StrictModel):
     candidates: list[UUID] = Field(min_length=1, max_length=MAX_SELECTION)
     order: Literal["priority", "deadline", "due"]
     mine: bool = Field(default=False, strict=True)
+    checkpoint: Checkpoint | None = None
 
 
 def _page_pins(db, actor, sid, ids):
@@ -201,13 +208,114 @@ def _key(row):
     return row["rank"], row["deadline"] or "z", row["id"]
 
 
+def _stable(value):
+    if isinstance(value, dict):
+        return {str(k): _stable(v) for k, v in value.items()}
+    if isinstance(value, (tuple, list)):
+        return [_stable(v) for v in value]
+    if isinstance(value, (set, frozenset)):
+        return sorted(map(str, value))
+    return str(value) if isinstance(value, UUID) else value
+
+
+def _versions(db, actor, sid, ids, now):
+    """Capture only shared ranking inputs and this user's personal focus."""
+    from app.services import commercial_bidroom as bids
+    from app.services import commercial_dealroom as deals
+    from app.services import commercial_fulfilment as service
+    from app.services import commercial_practice as practice
+    from app.services import commercial_promises as promises
+
+    if not ids:
+        return {}
+    result = {}
+    for key, deadline in db.execute(
+        select(Opportunity.id, Opportunity.deadline).where(
+            Opportunity.space_id == sid, Opportunity.id.in_(ids)
+        )
+    ):
+        due = business._utc(deadline) if deadline else None
+        result[key] = {
+            "due": due.isoformat() if due else None,
+            "today": bool(due and due <= now + timedelta(hours=24)),
+            "overdue": bool(due and due <= now),
+            "records": {},
+        }
+    for key, record, version in db.execute(
+        select(WorkRecord.opportunity_id, WorkRecord.id, WorkRecord.revision).where(
+            WorkRecord.space_id == sid,
+            WorkRecord.opportunity_id.in_(ids),
+            or_(
+                WorkRecord.kind.in_(
+                    [practice.KIND, bids.KIND, deals.KIND, service.KIND, promises.KIND]
+                ),
+                and_(
+                    WorkRecord.kind == practice.FOCUS,
+                    WorkRecord.object_key.endswith("/" + str(actor.user_id)),
+                ),
+            ),
+        )
+    ):
+        if key in result:
+            result[key]["records"][str(record)] = version
+    return result
+
+
+def _receipt(actor, sid, cmd, reviewed, pins, versions, issued):
+    # Consistency hint only. No grant or cached result is accepted from a client.
+    return {
+        "issued_at": issued.isoformat(),
+        "stamp": digest(
+            _stable(
+                [
+                    actor.user_id,
+                    sid,
+                    cmd.order,
+                    cmd.mine,
+                    issued.isoformat(),
+                    reviewed,
+                    set(cmd.candidates).union(reviewed),
+                    pins,
+                    versions,
+                ]
+            )
+        ),
+    }
+
+
+def _prior(db, actor, sid, cmd, now):
+    mark = cmd.checkpoint
+    if not mark:
+        return [], {}, {}
+    reviewed = mark.reviewed
+    stale = HTTPException(409, {"code": "practice_refresh"})
+    if (
+        len(set(reviewed)) != len(reviewed)
+        or set(reviewed).intersection(cmd.candidates)
+        or len(reviewed) + len(cmd.candidates) > MAX_SELECTION
+        or not timedelta() <= now - mark.issued_at < timedelta(minutes=5)
+    ):
+        raise stale
+    pins = _page_pins(db, actor, sid, set(reviewed))
+    states = _versions(db, actor, sid, reviewed, now)
+    if (
+        len(pins) != len(reviewed)
+        or _receipt(actor, sid, cmd, reviewed, pins, states, mark.issued_at)["stamp"]
+        != mark.stamp
+    ):
+        raise stale
+    return reviewed, pins, states
+
+
 def ranked(db, actor, sid, cmd):
     from app.services import commercial_practice as practice
 
     require_role(db, sid, actor, "reviewer")
     now = practice.clock()
+    reviewed, old_pins, old_versions = _prior(db, actor, sid, cmd, now)
     candidates = _shortlist(db, actor, sid, cmd, now)
     pins = _page_pins(db, actor, sid, {r[0] for r in candidates[:CHECK_BUDGET]})
+    versions = _versions(db, actor, sid, list(pins), now)
     best = []
     more = False
     partial = False
@@ -244,10 +352,27 @@ def ranked(db, actor, sid, cmd):
     # must not silently move the boundary of this page.
     if candidates != _shortlist(db, actor, sid, cmd, now):
         raise HTTPException(409, {"code": "practice_refresh"})
-    verify_page(db, actor, sid, pins, best)
-    return {
+    keys = [UUID(str(row["id"])) for row in best]
+    seen = reviewed + keys
+    expected = {**old_versions, **{key: versions.get(key) for key in keys}}
+    if expected != _versions(db, actor, sid, seen, practice.clock()):
+        raise HTTPException(409, {"code": "practice_refresh"})
+    verify_page(db, actor, sid, {**old_pins, **pins}, [{"id": i} for i in seen])
+    result = {
         "rows": best,
         "server_time": now.isoformat(),
         "more": more and bool(best),
         "partial": partial,
     }
+    if best and more and len(seen) < MAX_SELECTION:
+        issued = cmd.checkpoint.issued_at if cmd.checkpoint else now
+        result["checkpoint"] = _receipt(
+            actor,
+            sid,
+            cmd,
+            seen,
+            {**old_pins, **{key: pins[key] for key in keys}},
+            expected,
+            issued,
+        )
+    return result

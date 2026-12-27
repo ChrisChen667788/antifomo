@@ -6,7 +6,7 @@ import {
   fireEvent,
   within,
 } from "@testing-library/react";
-import { commercialRequest } from "@/lib/api/commercial";
+import { CommercialApiError, commercialRequest } from "@/lib/api/commercial";
 import { type TeamPanelProps } from "./r21-shared";
 import { DailyQueue } from "./r22-daily";
 
@@ -316,4 +316,29 @@ it("announces a personal change and returns focus to the moved project", async (
       name: "Overview",
     }),
   ).toHaveFocus();
+});
+
+it("rechecks seen rows, conceals stale results and restarts the same roster on change", async () => {
+  const checkpoint = { stamp: "a".repeat(64), issued_at: stamp };
+  req
+    .mockResolvedValueOnce({ ...first, checkpoint })
+    .mockRejectedValueOnce(
+      new CommercialApiError(409, { code: "practice_refresh" }),
+    )
+    .mockResolvedValueOnce(first);
+  render(queue());
+  expect(await screen.findByText("Project 14")).toBeVisible();
+  fireEvent.click(screen.getByText("Next"));
+  const restart = await screen.findByRole("button", {
+    name: "Recheck from start",
+  });
+  expect(body(1).checkpoint).toEqual({
+    ...checkpoint,
+    reviewed: first.rows.map((r) => r.id),
+  });
+  expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+  expect(restart).toHaveFocus();
+  fireEvent.click(restart);
+  expect(await screen.findByText("Project 14")).toBeVisible();
+  expect(body(2)).toEqual(body(0));
 });

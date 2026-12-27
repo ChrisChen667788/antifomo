@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import { CommercialIcon } from "./icons";
-import { commercialRequest } from "@/lib/api/commercial";
+import { CommercialApiError, commercialRequest } from "@/lib/api/commercial";
 import { projectPath, sendJSON } from "@/lib/api/commercial-project";
 import { useTask } from "./r21-work";
 import { stageName, type TeamPanelProps } from "./r21-shared";
@@ -76,7 +76,9 @@ type Row = {
   owner: boolean;
   counts: Record<Count, number>;
 };
+type Checkpoint = { stamp: string; issued_at: string };
 type Page = {
+  checkpoint?: Checkpoint;
   rows: Row[];
   server_time: string;
   partial?: boolean;
@@ -155,10 +157,11 @@ export function DailyQueue(p: Props) {
     i = lang === "en" ? 1 : 0;
   const t = (cn: string, en: string) => (i ? en : cn);
   const [order, orderBy] = useReturnState<Order>("r22-order", "priority"),
-    [history, savePages] = useReturnState<{ scope: string; pages: string[][] }>(
-      "r22-seen",
-      { scope: "", pages: [] },
-    ),
+    [history, savePages] = useReturnState<{
+      scope: string;
+      pages: string[][];
+      checkpoints?: (Checkpoint | null)[];
+    }>("r22-seen", { scope: "", pages: [] }),
     [selected, filter] = useReturnState("r22-filter", 0);
   const ranked = projects.length > pageSize;
   const overflow = projects.length > maxSelection;
@@ -184,14 +187,22 @@ export function DailyQueue(p: Props) {
       : remaining;
   }, [history, scope, projects, ranked, overflow]);
   const ids = current.map((x) => x.id).join(",");
-  const [result, set] = useState<Page & { key: string }>();
+  const reviewMark = useMemo(() => {
+    if (overflow || history.scope !== scope) return;
+    const last = history.checkpoints?.at(-1);
+    if (last) return { ...last, reviewed: history.pages.flat() };
+  }, [overflow, history, scope]);
+  const [result, set] = useState<
+    (Page & { key: string }) | { key: string; conflict: true }
+  >();
+  const recovery = useRef<HTMLButtonElement>(null);
   const { run, busy, error } = useTask(p),
     key = useIdempotency();
   const url =
     "/api/commercial/spaces/" +
     encodeURIComponent(space.space_id) +
     "/priorities";
-  const stamp = JSON.stringify([scope, ids]);
+  const stamp = JSON.stringify([scope, ids, reviewMark]);
   const list = useRef<HTMLUListElement>(null);
   const pendingFocus = useRef<{ origin: Element | null; id?: string } | null>(
     null,
@@ -221,12 +232,21 @@ export function DailyQueue(p: Props) {
             ranked
               ? {
                   candidates: ids.split(","),
+                  checkpoint: reviewMark,
                   order: mode === "mine" ? "priority" : mode,
                   mine: mode === "mine",
                 }
               : { projects: ids.split(",") },
           ),
-        ),
+        ).catch((reason: unknown) => {
+          if (
+            reason instanceof CommercialApiError &&
+            reason.status === 409 &&
+            reason.code === "practice_refresh"
+          )
+            return { conflict: true as const };
+          throw reason;
+        }),
       );
       reading = false;
       if (live && n === serial && !document.hidden)
@@ -249,8 +269,10 @@ export function DailyQueue(p: Props) {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", show);
     };
-  }, [ids, url, token, run, stamp, cycle, mode, ranked]);
-  const data = result?.key === stamp ? result : undefined;
+  }, [ids, url, token, run, stamp, cycle, mode, ranked, reviewMark]);
+  const matched = result?.key === stamp ? result : undefined;
+  const conflict = !!matched && "conflict" in matched;
+  const data = matched && !("conflict" in matched) ? matched : undefined;
   const rows =
     data?.rows
       .filter((r) => current.some((o) => o.id === r.id))
@@ -259,7 +281,7 @@ export function DailyQueue(p: Props) {
     const request = pendingFocus.current;
     if (!request || busy) return;
     if (error) pendingFocus.current = null;
-    if (!data) return;
+    if (!data && !conflict) return;
     pendingFocus.current = null;
     // A slow refresh must not pull focus back from a different control.
     if (
@@ -275,20 +297,30 @@ export function DailyQueue(p: Props) {
         (button) => button.dataset.returnFocus === "daily-" + request.id,
       );
     (
+      recovery.current ||
       saved ||
       actions?.[0] ||
       filterBar.current?.querySelector<HTMLButtonElement>(
         '[aria-pressed="true"]',
       )
     )?.focus();
-  }, [busy, data, error]);
+  }, [busy, data, error, conflict]);
 
   function changePage(next: string[][]) {
     pendingFocus.current = { origin: document.activeElement };
     announce(undefined);
     setReason("");
     filter(0);
-    savePages({ scope, pages: next });
+    const prior = history.scope === scope ? (history.checkpoints ?? []) : [];
+    savePages({
+      scope,
+      pages: next,
+      checkpoints:
+        next.length > pages.length
+          ? [...prior, data?.checkpoint ?? null]
+          : prior.slice(0, next.length),
+    });
+    if (!page && !next.length) read();
   }
   function changeOrder(next: Order) {
     pendingFocus.current = null;
@@ -518,6 +550,24 @@ export function DailyQueue(p: Props) {
         </div>
       </div>
       {error}
+      {conflict && (
+        <div className={styles.empty} role="alert">
+          <p>
+            {t(
+              "项目顺序或权限可能已变化，或本次浏览已超时。重新核对后再继续，筛选范围会保留。",
+              "The project order or access may have changed, or this review timed out. Recheck from the start with the same project filters.",
+            )}
+          </p>
+          <button
+            ref={recovery}
+            disabled={busy}
+            type="button"
+            onClick={() => changePage([])}
+          >
+            {t("重新核对首页", "Recheck from start")}
+          </button>
+        </div>
+      )}
       {feedback?.stamp === stamp && data && (
         <span className={styles.muted} role="status">
           {feedback.action === "pin"
@@ -530,7 +580,7 @@ export function DailyQueue(p: Props) {
               : t("已恢复默认顺序。", "Personal priority reset.")}
         </span>
       )}
-      {!data && !error && !!current.length && (
+      {!conflict && !data && !error && !!current.length && (
         <p className={styles.empty} role="status">
           {t("正在核对本页待办…", "Checking tasks on this page…")}
         </p>

@@ -390,9 +390,10 @@ def test_ranked_priority_finds_late_page_risk_and_deadlines(practice_desk, monke
     assert [r["id"] for r in due["rows"]] == [ids[-4], ids[-5], ids[-3]]
     assert not due["more"]
     assert not _ranked(w, ids, mine=True)["rows"]
-    assert _ranked(w, ids, order="deadline", mine=True, who="editor")["rows"][0][
-        "id"
-    ] == ids[-4]
+    assert (
+        _ranked(w, ids, order="deadline", mine=True, who="editor")["rows"][0]["id"]
+        == ids[-4]
+    )
 
 
 def test_ranked_rechecks_access_and_rejects_unbounded_inputs(practice_desk):
@@ -518,3 +519,61 @@ def test_queue_rechecks_earlier_row_when_access_changes_during_next(
     assert response.status_code == 409, response.text
     assert "practice_refresh" in response.text
     assert first not in response.text and "rows" not in response.json()
+
+
+def test_checkpoint_guards_whole_walk_and_scope(practice_desk, monkeypatch):
+    from uuid import UUID
+
+    from app.models.commercial_business import CommercialOpportunity
+    from sqlalchemy.orm import Session
+
+    w = practice_desk
+    ids = _roster(w, 27)
+    now = practice.clock()
+    monkeypatch.setattr(practice, "clock", lambda: now)
+    first = _ranked(w, ids)
+    reviewed = [r["id"] for r in first["rows"]]
+    mark = {**first["checkpoint"], "reviewed": reviewed}
+    remaining = [x for x in ids if x not in reviewed]
+    assert set(first["checkpoint"]) == {"stamp", "issued_at"}
+    second = _ranked(w, remaining[::-1], checkpoint=mark)
+    assert len(second["rows"]) == 12
+    for items, kw in [
+        (remaining, {"order": "deadline"}),
+        (remaining, {"who": "editor"}),
+        (ids, {}),
+        (remaining[:-1], {}),
+    ]:
+        failed = _ranked(w, items, checkpoint=mark, status=409, **kw)
+        assert "practice_refresh" in str(failed) and not any(
+            i in str(failed) for i in ids
+        )
+    reviewed += [r["id"] for r in second["rows"]]
+    mark = {**second["checkpoint"], "reviewed": reviewed}
+    tail = [x for x in ids if x not in reviewed]
+    assert len(_ranked(w, tail, checkpoint=mark)["rows"]) == 3
+    with Session(w["engine"]) as db:
+        db.get(CommercialOpportunity, UUID(reviewed[0])).revision += 1
+        db.commit()
+    _ranked(w, tail, checkpoint=mark, status=409)
+
+
+def test_checkpoint_rechecks_focus_and_expires(practice_desk, monkeypatch):
+    from datetime import timedelta
+
+    w = practice_desk
+    ids = _roster(w, 13) + [w["opp"]["id"]]
+    send(w, "pin", expected_revision=0)
+    now = practice.clock()
+    monkeypatch.setattr(practice, "clock", lambda: now)
+    first = _ranked(w, ids)
+    reviewed = [r["id"] for r in first["rows"]]
+    remaining = [x for x in ids if x not in reviewed]
+    mark = {**first["checkpoint"], "reviewed": reviewed}
+    assert ids[-1] in reviewed
+    _ranked(w, remaining, checkpoint=mark)
+    monkeypatch.setattr(practice, "clock", lambda: now + timedelta(minutes=5))
+    _ranked(w, remaining, checkpoint=mark, status=409)
+    monkeypatch.setattr(practice, "clock", lambda: now)
+    send(w, "later", expected_revision=1)
+    _ranked(w, remaining, checkpoint=mark, status=409)
