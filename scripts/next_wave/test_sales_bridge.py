@@ -34,7 +34,58 @@ def native(tmp_path, monkeypatch):
     yield from migrated_team(f"sqlite:///{tmp_path / 'sales.sqlite'}", monkeypatch)
 
 
-def test_native_owner_joins_ledger_and_forecast(native, monkeypatch):
+@pytest.fixture(params=["asgi", "loopback"])
+def owner_reader(native, request):
+    """Run identical business assertions across in-process and socket transports."""
+    call, _ = native
+    if request.param == "asgi":
+        yield lambda path: call("admin", "GET", path)
+        return
+    import socket
+    import threading
+    import time
+
+    import uvicorn
+    from app.main import app
+
+    # Reuse the ephemeral team's lifecycle and dependency overrides only.
+    # The already-running TestClient owns startup/shutdown in this test.
+    config = uvicorn.Config(
+        app,
+        lifespan="off",
+        ws="none",
+        access_log=False,
+        log_config=None,
+        proxy_headers=False,
+        log_level="error",
+        timeout_graceful_shutdown=3,
+    )
+    server = uvicorn.Server(config)
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(8)
+        port = listener.getsockname()[1]
+        worker = threading.Thread(
+            target=server.run, kwargs={"sockets": [listener]}, daemon=True
+        )
+        worker.start()
+        try:
+            limit = time.monotonic() + 10
+            while not server.started and worker.is_alive() and time.monotonic() < limit:
+                time.sleep(0.01)
+            assert server.started
+            owner = call("admin", "GET", "/api/me")
+            owner.raise_for_status()
+            yield bridge.local_reader(
+                port, owner.request.headers["Authorization"].removeprefix("Bearer ")
+            )
+        finally:
+            server.should_exit = True
+            worker.join(timeout=6)
+            assert not worker.is_alive()
+
+
+def test_native_owner_joins_ledger_and_forecast(native, monkeypatch, owner_reader):
     from test_r15_frozen_pipeline import api, fixture, ok
 
     req, ids = native
@@ -83,7 +134,7 @@ def test_native_owner_joins_ledger_and_forecast(native, monkeypatch):
 
     def get(path):
         calls.append(path)
-        return req("admin", "GET", path)
+        return owner_reader(path)
 
     common = {"actor": ids["admin"], "space": ids["space"]}
     prepared = bridge.inspect(get, **common, prepare=True)

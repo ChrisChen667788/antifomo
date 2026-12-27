@@ -15,10 +15,9 @@ from xml.etree.ElementTree import ParseError
 from zipfile import BadZipFile, ZipFile
 
 from defusedxml.ElementTree import fromstring
+from forecast_io import Parser, ensure
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
-
-from forecast_io import Parser, ensure
 from readiness import matrix
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"

@@ -68,6 +68,20 @@ TOOLS = (
         ),
     ),
     Tool(
+        "sales_bridge",
+        "销售协同",
+        "从已确认的本机工作台只读核对负责人商机、沉默回访与预测基线",
+        "回访 预测 负责人 名单 本机 授权 快照",
+        "sales-bridge",
+        (
+            "--port PORT --space UUID --actor UUID --prepare",
+            "--port PORT --space UUID --actor UUID --pin UUID",
+            "--port PORT --space UUID --actor UUID [--contacts FILE] [--baseline FILE --closing UUID] [--opening UUID --cutoff ISO] [--reasons FILE] [--thresholds FILE]",
+        ),
+        "只连接受信任的本机端口。会话凭据只在终端隐藏输入。",
+        network=True,
+    ),
+    Tool(
         "forecast_silence",
         "销售协同",
         "筛选客户沉默和超期未跟进商机",
@@ -182,6 +196,17 @@ TOOLS = (
             "example [matched|unknown|difference]",
             "check FILE",
         ),
+    ),
+    Tool(
+        "pagination",
+        "投标复核",
+        "逐章核对 DOCX、印刷目录、PDF 书签和实际页码",
+        "Word WPS LibreOffice 标书 导出 分页 目录",
+        "pagination",
+        (
+            "COMMIT DOCX --pdf {libre,word,wps} VERSION PDF [--pdf ENGINE VERSION PDF ...]",
+        ),
+        "只读本机导出。未提供的软件单列，章节一致仍需人工复核。",
     ),
     Tool(
         "office_review",
@@ -460,6 +485,26 @@ TOOLS = (
         network=True,
     ),
     Tool(
+        "learning_session",
+        "岗位成长",
+        "四岗两轮交叉练习与匿名终端计时",
+        "新人 训练 提示 交叉 学习 成本 对照",
+        "learning-session",
+        ("train", "play DIR ROLE [--observe]", "report DIR [--review-terminal]"),
+        "仅使用合成题，试用记录保存在指定的私有目录。",
+        writes=True,
+    ),
+    Tool(
+        "upgrade_chain",
+        "运维与验收",
+        "连续核对引用、合作方与插件迁移，回退并复查临时索引",
+        "升级 迁移 协议 回退 企业 权限",
+        "upgrade-chain",
+        ("demo", "check REFERENCES PARTNER PLUGINS"),
+        "只写私有临时目录，不操作应用库，结束后清除临时索引。",
+        writes=True,
+    ),
+    Tool(
         "readiness",
         "证据与发布",
         "复核设备、文档、升级与压测回执",
@@ -530,6 +575,8 @@ def effects(tool, args=None):
             writes = mode not in {"review", "status"}
         elif tool.key == "service_review":
             writes = mode not in {"demo", "example", "check"}
+        elif tool.key == "learning_session":
+            writes = mode not in {"train", "report"}
         elif tool.key == "lingua":
             writes = flag("--out")
         elif tool.key == "ops":

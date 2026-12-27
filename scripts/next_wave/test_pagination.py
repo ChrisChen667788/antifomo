@@ -8,9 +8,8 @@ from types import SimpleNamespace
 from zipfile import ZipFile
 
 import pytest
-from pypdf import PdfWriter
-
 from pagination import W, examine, headings, inspect_pdf, read_local
+from pypdf import PdfWriter
 
 
 def docx(*names):

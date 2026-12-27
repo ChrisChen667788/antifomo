@@ -36,4 +36,4 @@ PYTHONPATH=backend:backend/tests:scripts:scripts/next_wave \
   backend/.venv311/bin/python -B -m pytest -q -p no:cacheprovider scripts/next_wave/test_sales_bridge.py
 ```
 
-原生集成使用临时迁移的 SQLite、FastAPI 测试客户端、合成账号和两期快照。失单样例的预测减签约为 80.00 CNY，内部编辑不重置接触计时。另测权限不足、会话撤销、改派、旧台账和变化的基线摘要。本机连接策略用替身验证，未连接现有团队服务、真实客户或外部渠道。
+原生集成使用临时迁移的 SQLite、FastAPI 测试客户端、合成账号和两期快照。失单样例的预测减签约为 80.00 CNY，内部编辑不重置接触计时。另测权限不足、会话撤销、改派、旧台账和变化的基线摘要。同一套核对还用独立 Uvicorn 随机回环端口和本机 HTTP 客户端复跑。跳转与代理限制用替身验证。未连接现有团队服务、真实客户或外部渠道。
