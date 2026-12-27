@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>工作复核 · Anti-FOMO</title>
+    <link rel="stylesheet" href="/hub.css" />
+    <script defer src="/hub.js"></script>
+  </head>
+  <body>
+    <a href="#main" class="skip">跳至当前任务</a>
+    <div id="page">
+      <aside>
+        <div class="brand">
+          <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+            <rect width="32" height="32" rx="9" fill="#2163dc" />
+            <path
+              d="M7 23 15 8h2l8 15M11 18h10"
+              fill="none"
+              stroke="white"
+              stroke-width="3"
+              stroke-linejoin="round"
+            /></svg
+          >Anti-FOMO
+        </div>
+        <nav aria-label="复核任务" id="menu"></nav>
+        <a href="/desk" id="desk" target="_blank" rel="noopener"
+          >双语标书复核台 <span aria-hidden="true">↗</span></a
+        >
+      </aside>
+      <div id="workspace">
+        <header>
+          <div class="group">
+            <button class="mobile" id="choose" aria-haspopup="dialog">
+              切换任务</button
+            ><span class="desktop">工作复核</span
+            ><span aria-hidden="true">/</span><span id="area">本机</span>
+          </div>
+          <span class="private"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="5" y="10" width="14" height="11" rx="2" />
+              <path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3" /></svg
+            >本地演练</span
+          >
+        </header>
+        <main id="main" tabindex="-1">
+          <div class="intro">
+            <h1 id="title" tabindex="-1">工作复核</h1>
+            <p id="summary">正在读取本机任务…</p>
+            <button id="peek" type="button" class="mobile" hidden>
+              查看核对结果 ↓
+            </button>
+          </div>
+          <div class="notice" id="failure" role="alert" hidden></div>
+          <div id="panels" hidden>
+            <section aria-labelledby="source">
+              <div class="bar">
+                <h2 id="source" tabindex="-1">演练数据</h2>
+                <div class="group">
+                  <button id="back" type="button" disabled>撤销编辑</button
+                  ><button id="reset" type="button">还原示例</button>
+                </div>
+              </div>
+              <form id="details">
+                <div class="body" id="fields"></div>
+                <footer>
+                  <small id="revision">示例数据</small
+                  ><button type="submit" class="primary" id="run">
+                    重新核对
+                  </button>
+                </footer>
+              </form>
+            </section>
+            <section id="report" aria-labelledby="result">
+              <div class="bar">
+                <h2 id="result" tabindex="-1">核对结果</h2>
+                <button type="button" id="save" disabled>下载结果</button>
+              </div>
+              <p
+                class="state"
+                id="message"
+                role="status"
+                aria-live="polite"
+              ></p>
+              <div id="output"></div>
+              <button class="mobile" id="return" type="button">
+                返回演练数据 ↑
+              </button>
+            </section>
+          </div>
+          <p class="legal">
+            只使用合成数据。当前页面不会保存输入、授予权限或提交业务操作。下载内容会保留在本机。
+          </p>
+        </main>
+      </div>
+    </div>
+    <dialog id="picker" aria-labelledby="picker-title">
+      <div class="bar">
+        <h2 id="picker-title">切换任务</h2>
+        <form method="dialog"><button>关闭</button></form>
+      </div>
+      <nav id="options" aria-label="选择场景"></nav>
+      <a href="/desk" target="_blank" rel="noopener">双语标书复核台 ↗</a>
+    </dialog>
+  </body>
+</html>
