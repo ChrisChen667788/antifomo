@@ -4,7 +4,7 @@ from collections import Counter, defaultdict
 from datetime import timedelta
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from app.schemas.commercial_workspace import StrictModel
 from app.services.commercial_portfolio import (
@@ -21,6 +21,14 @@ from app.services.commercial_portfolio import (
     interval,
     require_name,
 )
+from app.services.commercial_portfolio_timing import (
+    POLICY,
+    STAGES,
+    coverage,
+    participant_clocks,
+    seconds,
+    work_time,
+)
 from app.services.commercial_runtime import digest
 
 
@@ -35,6 +43,24 @@ class Protocol(StrictModel):
     min_tasks: int = Field(strict=True, ge=3, le=5000)
     population: Literal["synthetic", "employee"]
     target: int = Field(strict=True, ge=1, le=100)
+    window_start: When | None = None
+    window_end: When | None = None
+    planned_tasks: int | None = Field(default=None, strict=True, ge=1, le=5000)
+    min_people: int | None = Field(default=None, strict=True, ge=1, le=5000)
+
+    @model_validator(mode="after")
+    def measurement_boundaries(self):
+        if (
+            (self.window_start is None) != (self.window_end is None)
+            or self.window_start is not None
+            and self.window_start >= self.window_end
+        ):
+            raise ValueError("invalid_window")
+        if self.planned_tasks is not None and self.planned_tasks < max(
+            self.min_tasks, self.min_people or 0
+        ):
+            raise ValueError("invalid_sample")
+        return self
 
 
 class Review(StrictModel):
@@ -44,6 +70,7 @@ class Review(StrictModel):
 
 class Measure(StrictModel):
     reference: Name
+    participant: Hash | None = None
     task: Hash
     role: Literal["sales", "sa", "delivery", "service"]
     difficulty: Literal["basic", "advanced", "complex"]
@@ -99,7 +126,6 @@ FORMS = {
 }
 
 
-STAGES = ("rework", "review", "active", "wait", "background")
 CATEGORIES = (
     "hardware",
     "inference",
@@ -127,12 +153,7 @@ def time_ledger(segments):
                 elapsed[winner] += (t - last) // timedelta(microseconds=1)
         active.update(changes)
         last = t
-    # Carry fractional seconds so the stage totals always equal the rounded-down union.
-    remainder = 0
-    result = {}
-    for k in STAGES:
-        result[k], remainder = divmod(elapsed[k] + remainder, 1_000_000)
-    return result
+    return seconds(elapsed)
 
 
 def paired(p):
@@ -140,12 +161,18 @@ def paired(p):
     by = defaultdict(list)
     score = Counter()
     failures = Counter()
-    clocks = {}
+    # Old frozen snapshots must still replay byte-for-field. New protocols
+    # carry a marker even when a gap prevents assigning a participant.
+    tracked = p.get("clock_policy") == POLICY or any(
+        run.get("participant") for t in tasks.values() for run in t["runs"].values()
+    )
+    clocks, conflicts, audit = participant_clocks(tasks) if tracked else ({}, set(), {})
     for task_id, t in tasks.items():
         for method, item in t["runs"].items():
-            ledger = time_ledger(item["segments"])
-            clocks[(task_id, method)] = ledger
-            use = sum(ledger[k] for k in STAGES[:3])
+            if not tracked:
+                clocks[task_id, method] = time_ledger(item["segments"])
+            ledger = clocks[task_id, method]
+            use = work_time(ledger)
             key = (
                 t["role"],
                 t["difficulty"],
@@ -195,6 +222,9 @@ def paired(p):
             if any(run["outcome"] != "independent" for run in (native, variant)):
                 reasons["assisted_or_failed"] += 1
                 continue
+            if (task_id, "native") in conflicts or (task_id, method) in conflicts:
+                reasons["simultaneous_methods"] += 1
+                continue
             pair = [clocks[(task_id, m)] for m in ("native", method)]
             times = [sum(c[k] for k in STAGES[:3]) for c in pair]
             if min(times) <= 0:
@@ -217,13 +247,16 @@ def paired(p):
     missing_categories = sorted(
         set(CATEGORIES) - {c["category"] for c in costs.values()}
     )
+    checked_groups = [
+        g for g in groups if not tracked or g["method"] in ("native", "local")
+    ]
     enough = (
         len(tasks) >= p["min_tasks"]
         and score["native"] == len(tasks)
         and deltas["local"]["paired"] == len(tasks)
         and deltas["local"]["usable"] >= p["min_tasks"]
-        and not any(g["missing"] for g in groups)
-        and len({g["origin"] for g in groups}) == 1
+        and not any(g["missing"] for g in checked_groups)
+        and len({g["origin"] for g in checked_groups}) == 1
         and all(
             len({g["configuration"] for g in groups if g["method"] == m}) == 1
             for m in ("native", "local")
@@ -235,6 +268,32 @@ def paired(p):
             if g["method"] in ("native", "local")
         )
     )
+    extra = {}
+    if tracked:
+        sample = coverage(p, tasks, clocks, conflicts)
+        if not enough:
+            if missing_categories:
+                sample["issues"].append("missing_costs")
+            if len({g["origin"] for g in checked_groups}) > 1:
+                sample["issues"].append("mixed_origins")
+            if any(
+                len({g["configuration"] for g in checked_groups if g["method"] == m})
+                > 1
+                for m in ("native", "local")
+            ):
+                sample["issues"].append("mixed_configurations")
+            if any(g["missing"] for g in checked_groups):
+                sample["issues"].append("missing_time")
+            if deltas["local"]["paired"] != len(tasks):
+                sample["issues"].append("unpaired_tasks")
+        enough = enough and not sample["issues"]
+        # Bind clock identities, input times, allocation details and review
+        # references to the snapshot without publishing any identifiers.
+        extra = {
+            "timing": audit,
+            "coverage": sample,
+            "input_digest": digest([tasks, costs, p["min_tasks"], POLICY]),
+        }
     decision = "insufficient"
     if enough and p["population"] == "employee":
         decision = (
@@ -248,6 +307,7 @@ def paired(p):
         for m in ("native", "local", "memory")
     }
     return {
+        **extra,
         "groups": groups,
         "tasks": len(tasks),
         "pairs": deltas,
@@ -288,7 +348,32 @@ def handle(ctx, data, action, f):
     who = ctx["who"]
     key = f["reference"]
     if action == "protocol":
-        insert(reports, key, {**f, "by": who, "tasks": {}, "costs": {}, "lessons": {}})
+        if f["population"] == "employee":
+            check(
+                all(
+                    f.get(k)
+                    for k in (
+                        "window_start",
+                        "window_end",
+                        "planned_tasks",
+                        "min_people",
+                    )
+                ),
+                "portfolio_employee_plan",
+                422,
+            )
+        insert(
+            reports,
+            key,
+            {
+                **f,
+                "clock_policy": POLICY,
+                "by": who,
+                "tasks": {},
+                "costs": {},
+                "lessons": {},
+            },
+        )
         return
     p = require_name(reports, key)
     if action == "approve_metric":
@@ -330,6 +415,15 @@ def handle(ctx, data, action, f):
             and end <= ctx["now"]
             and end - start < timedelta(days=1)
         )
+        if p["population"] == "employee" and p.get("clock_policy") == POLICY:
+            check(f.get("participant"), "portfolio_measure_identity", 422)
+        if p.get("window_start"):
+            check(
+                at(p["window_start"]) <= start < end <= at(p["window_end"]),
+                "portfolio_measure_window",
+            )
+        if p.get("planned_tasks") and f["task"] not in p["tasks"]:
+            check(len(p["tasks"]) < p["planned_tasks"], "portfolio_measure_capacity")
         task = p["tasks"].setdefault(
             f["task"],
             {
@@ -341,7 +435,12 @@ def handle(ctx, data, action, f):
         )
         check(all(f[k] == task[k] for k in ("difficulty", "role", "entry")))
         fields = {k: f[k] for k in ("configuration", "outcome", "origin", "rating")}
+        if f.get("participant") or p.get("clock_policy") == POLICY:
+            fields["participant"] = f.get("participant")
         run = task["runs"].setdefault(f["method"], {**fields, "segments": []})
+        check(
+            run.get("participant") == f.get("participant"), "portfolio_measure_person"
+        )
         check(all(run[k] == v for k, v in fields.items()))
         segment = {k: f[k] for k in ("stage", "start", "end", "evidence")}
         check(segment not in run["segments"])

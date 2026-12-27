@@ -4,6 +4,11 @@ import { commercialRequest, CommercialApiError } from "@/lib/api/commercial";
 import { projectPath, sendJSON } from "@/lib/api/commercial-project";
 import type { TeamPanelProps } from "./r21-shared";
 import { useWorkspaceUnsaved } from "./workspace-navigation";
+import {
+  MeasurementSummary,
+  measurementErrors,
+  type MeasurementAudit,
+} from "./portfolio-measurement";
 import styles from "./response-collaboration.module.css";
 type Field = {
   type?: string;
@@ -21,7 +26,7 @@ type Action = { label: string; area: string; fields: Record<string, Field> };
 type Metrics = {
   approved: boolean;
   published: boolean;
-  result: {
+  result: MeasurementAudit & {
     definition: { metric: string; period: string; population: string };
     tasks: number;
     decision: string;
@@ -203,7 +208,12 @@ const captions: Record<string, string> = {
   exclude: "排除项",
   direction: "目标方向",
   unit: "单位",
-  min_tasks: "最低任务数",
+  min_tasks: "每组最低可比题数",
+  participant: "参与人匿名码（64 位小写十六进制）",
+  window_start: "评测开始时间",
+  window_end: "评测结束时间",
+  planned_tasks: "计划题数",
+  min_people: "每组每种方法最低人数",
   population: "样本群体",
   target: "独立完成目标 %",
   task: "匿名任务 SHA-256",
@@ -290,6 +300,7 @@ const names: Record<string, string> = {
   missing_run: "缺少一组记录",
   origin_mismatch: "计时来源不同",
   assisted_or_failed: "非独立完成",
+  simultaneous_methods: "同人跨方法计时重叠",
   no_active_time: "无有效计时",
   restrict: "建议限制",
 };
@@ -467,6 +478,10 @@ export function ContractPortfolio(p: TeamPanelProps) {
           setDirty(false);
         }
         if (e.status === 401) p.onExpired();
+        if (measurementErrors[e.code]) {
+          say(measurementErrors[e.code][en ? 1 : 0]);
+          return;
+        }
         if (!en && errors[e.code]) {
           say(errors[e.code]);
           return;
@@ -773,6 +788,7 @@ export function ContractPortfolio(p: TeamPanelProps) {
                         : t("待复核", "Pending")}{" "}
                     · {en ? human(v.result.decision) : names[v.result.decision]}
                   </p>
+                  <MeasurementSummary en={en} audit={v.result} />
                   {v.result.groups.map((r, i) => (
                     <div className={styles.row} key={i}>
                       <b>
@@ -917,6 +933,22 @@ export function ContractPortfolio(p: TeamPanelProps) {
                     {t("新合同编号", "New contract")}
                     <input name="contract" required maxLength={96} />
                   </label>
+                )}
+                {op === "protocol" && (
+                  <p className={styles.caption}>
+                    {t(
+                      "员工评测须预先锁定起止时间、计划题数和最低人数。计划题数按不同题目计，同题多种方法只算一题。",
+                      "Employee trials require a fixed window, task target and participant minimum. Count each task once across methods.",
+                    )}
+                  </p>
+                )}
+                {op === "measure" && (
+                  <p className={styles.caption}>
+                    {t(
+                      "员工评测请使用随机发放的 64 位小写十六进制匿名码。同一人本期跨项目沿用同一码。不要填写姓名、邮箱或工号。",
+                      "Use the same random 64-character lowercase hexadecimal code per employee across this period’s projects. Never use names, email addresses or staff IDs.",
+                    )}
+                  </p>
                 )}
                 <FormFields
                   operation={op}
