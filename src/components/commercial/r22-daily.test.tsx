@@ -342,3 +342,24 @@ it("rechecks seen rows, conceals stale results and restarts the same roster on c
   expect(await screen.findByText("Project 14")).toBeVisible();
   expect(body(2)).toEqual(body(0));
 });
+
+it("keeps the deadline calendar scoped to the current visible page", async () => {
+  req
+    .mockResolvedValueOnce(first)
+    .mockResolvedValueOnce({
+      rows: hits.slice(12),
+      server_time: stamp,
+      more: false,
+    });
+  render(queue());
+  const firstTab = await screen.findByText("Deadline calendar");
+  const summary = firstTab.closest("summary")!;
+  fireEvent.click(summary);
+  const panel = summary.closest("details")!;
+  expect(await within(panel).findByText("Project 14")).toBeVisible();
+  expect(within(panel).queryByText("Project 0")).toBeNull();
+  fireEvent.click(screen.getByText("Next"));
+  await screen.findByText("Project 0");
+  expect(panel).not.toBeInTheDocument();
+  expect(screen.queryByText("Project 14")).toBeNull();
+});

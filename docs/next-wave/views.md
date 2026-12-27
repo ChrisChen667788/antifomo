@@ -16,6 +16,6 @@
 
 ## 验证
 
-- 在项目根目录运行 `node_modules/.bin/vitest run src/components/commercial/daily-views.test.tsx src/components/commercial/r22-daily.test.tsx`。覆盖实际队列渲染、菜单切换与撤销、重排、非法字段、本人空间切换、旧翻页协议和冲突恢复。
+- 在项目根目录运行 `node_modules/.bin/vitest run src/components/commercial/daily-views.test.tsx src/components/commercial/r22-daily.test.tsx`。本次共 17 项通过，含原队列 10 项。覆盖实际队列渲染、菜单切换与撤销、重排、非法字段、本人空间切换、旧翻页协议和冲突恢复。
 - Chromium、WebKit 隔离组件验证各使用 320 像素英文与 1280 像素中文。合成接口返回三条，键盘展开，保存紧急视图，恢复全部，先取消再应用。取消仍三条，应用剩一条，同排序只请求一次，页面无横向溢出。
 - 受限于当前标签页和已授权队列。未接入团队共享视图、跨设备同步、真实团队计时或真实辅助设备测试。

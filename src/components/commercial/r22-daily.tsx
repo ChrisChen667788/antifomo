@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { DailySchedule } from "./daily-schedule";
 import { CommercialIcon } from "./icons";
 import { CommercialApiError, commercialRequest } from "@/lib/api/commercial";
 import { projectPath, sendJSON } from "@/lib/api/commercial-project";
@@ -644,6 +645,27 @@ function ScopedDailyQueue(p: Props & { identity: string }) {
             if (v.order !== mode) changeOrder(v.order);
             filter(v.category);
             setReason(v.alert);
+          }}
+        />
+      )}
+      {data && !!shown.length && !error && (
+        <DailySchedule
+          key={stamp}
+          lang={i ? "en" : "zh"}
+          zone={zone}
+          now={data.server_time}
+          projects={shown.map((r) => ({
+            id: r.id,
+            title: current.find((o) => o.id === r.id)!.title,
+            deadline: r.deadline,
+          }))}
+          open={(id) => {
+            const row = shown.find((r) => r.id === id);
+            if (row && !busy)
+              open(
+                id,
+                (activeReason && row.alert_tools?.[activeReason]) || row.tool,
+              );
           }}
         />
       )}
