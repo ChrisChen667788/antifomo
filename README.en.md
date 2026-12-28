@@ -1,6 +1,8 @@
 # Anti-FOMO
 
-**3.0.0-rc.10 · Release candidate** · [Upgrade guide](./PUBLISHING.md) · [Version history](./CHANGELOG.md) · [简体中文](./README.md)
+**3.0.0-rc.11 · Release candidate** · [Upgrade guide](./PUBLISHING.md) · [Version history](./CHANGELOG.md) · [简体中文](./README.md)
+
+[Project review tools](./docs/native-wave/README.md) · [Delivery matrix](./docs/native-wave/matrix.md) · [Validation and limitations](./docs/native-wave/verification.md)
 
 Local engineering previews · [30 guided scenarios in Chinese](./docs/next-wave/hub.md) · [Roadmap & status](./docs/next-wave/README.md) · [What was tested](./docs/next-wave/verification.md) · [Tools](./docs/next-wave/tools.md)
 

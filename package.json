@@ -1,6 +1,6 @@
 {
   "name": "anti-fomo-demo",
-  "version": "3.0.0-rc.10",
+  "version": "3.0.0-rc.11",
   "private": true,
   "scripts": {
     "version:check": "node scripts/check_version.mjs",

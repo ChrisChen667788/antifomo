@@ -1,6 +1,8 @@
 # Anti-FOMO
 
-**3.0.0-rc.10 · 统一候选版**　·　[版本与升级](./PUBLISHING.md)　·　[重要更新](./CHANGELOG.md)　·　[English](./README.en.md)
+**3.0.0-rc.11 · 统一候选版**　·　[版本与升级](./PUBLISHING.md)　·　[重要更新](./CHANGELOG.md)　·　[English](./README.en.md)
+
+[项目核对工作台](./docs/native-wave/README.md)　·　[100 项能力与缺口](./docs/native-wave/matrix.md)　·　[复测记录](./docs/native-wave/verification.md)
 
 本地研发预览　[试用 30 个岗位场景](./docs/next-wave/hub.md) · [版本规划与实际进度](./docs/next-wave/README.md) · [测试及限制](./docs/next-wave/verification.md) · [按场景选择工具](./docs/next-wave/tools.md)
 
