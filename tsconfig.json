@@ -45,6 +45,7 @@
     ".next-r4-check/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "output"
   ]
 }
