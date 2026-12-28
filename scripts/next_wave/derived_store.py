@@ -223,6 +223,18 @@ def expire(db):
             remove_index(db, row[0])
 
 
+def freeze_team_store(directory, subject, address):
+    """An owner-configured store only. A later offline snapshot cannot release this hold."""
+    expected = fingerprint(
+        [subject, address.space_id, address.project_id, address.lot, address.document]
+    )
+    with session(directory) as (db, _), db:
+        ensure(
+            db.execute("SELECT scope FROM control WHERE id=1").fetchone()[0] == expected
+        )
+        db.execute("UPDATE control SET hold=2 WHERE id=1")
+
+
 def reconcile(db, policy):
     scope, at, allowed, hold, copies = policy
     ctl = db.execute("SELECT * FROM control").fetchone()
@@ -232,7 +244,7 @@ def reconcile(db, policy):
     with db:
         db.execute(
             "UPDATE control SET checked=?,closed=max(closed,?),hold=? WHERE id=1",
-            (at, int(not allowed), int(hold or carry_hold)),
+            (at, int(not allowed), 2 if ctl["hold"] == 2 else int(hold or carry_hold)),
         )
         for row in db.execute("SELECT * FROM cache WHERE state='active'").fetchall():
             candidate = copies.get(row["slot"])

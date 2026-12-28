@@ -1,0 +1,1517 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'self';base-uri 'none';form-action 'none';object-src 'none';frame-src 'none'"
+    />
+    <title>项目协作 · Anti-FOMO</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f5f7fa;
+        --panel: #fff;
+        --ink: #18263a;
+        --sub: #536378;
+        --line: #dbe2ec;
+        --brand: #155bd5;
+        --soft: #edf4ff;
+        --good: #137353;
+        --warn: #9a5209;
+        --shadow: 0 3px 9px #193d6810;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #10151d;
+          --panel: #18212d;
+          --ink: #eef3fc;
+          --sub: #bac6d9;
+          --line: #354359;
+          --brand: #95beff;
+          --soft: #213450;
+          --good: #77dcb4;
+          --warn: #ffc083;
+          --shadow: none;
+        }
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.65 system-ui,
+          "PingFang SC",
+          sans-serif;
+        overflow-wrap: anywhere;
+      }
+      header {
+        background: var(--panel);
+        border-bottom: 1px solid var(--line);
+      }
+      .top,
+      .wrap {
+        max-width: 1080px;
+        margin: auto;
+        padding-inline: 28px;
+      }
+      .top,
+      .row,
+      .split,
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .split,
+      .top {
+        justify-content: space-between;
+      }
+      .top {
+        padding-block: 14px;
+      }
+      .brand {
+        font-weight: 700;
+        letter-spacing: -0.3px;
+        font-size: 18px;
+      }
+      svg {
+        width: 30px;
+        height: 30px;
+        display: block;
+      }
+      .wrap {
+        margin-top: 36px;
+        margin-bottom: 56px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 285px 1fr;
+        gap: 22px;
+        align-items: start;
+      }
+      section,
+      aside,
+      dialog {
+        background: var(--panel);
+        box-shadow: var(--shadow);
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        padding: 24px;
+      }
+      section {
+        padding: 26px 30px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 26px;
+        letter-spacing: -0.6px;
+        line-height: 1.4;
+      }
+      h2 {
+        font-size: 19px;
+      }
+      h3 {
+        font-size: 16px;
+      }
+      p,
+      small {
+        font-size: 14px;
+        color: var(--sub);
+      }
+      small {
+        font-size: 13px;
+      }
+      .intro {
+        margin: 7px 0 24px;
+      }
+      .stack {
+        display: grid;
+        gap: 14px;
+      }
+      .fields {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+        align-items: end;
+      }
+      form {
+        margin: 0;
+      }
+      label {
+        display: grid;
+        gap: 6px;
+        font-size: 14px;
+        font-weight: 550;
+      }
+      input,
+      select,
+      button {
+        max-width: 100%;
+        font: inherit;
+        line-height: 1.4;
+        min-height: 42px;
+        padding: 9px 13px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        color: var(--ink);
+      }
+      input,
+      select {
+        width: 100%;
+        font-weight: 400;
+      }
+      input::placeholder {
+        color: var(--sub);
+        opacity: 0.9;
+      }
+      button {
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 550;
+      }
+      button:not(.primary):hover {
+        color: var(--brand);
+        background: var(--soft);
+        border-color: var(--brand);
+      }
+      button.primary {
+        background: #155bd5;
+        color: white;
+        border-color: #155bd5;
+      }
+      button.primary:hover {
+        background: #104eb9;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      :focus-visible {
+        outline: 3px solid var(--brand);
+        outline-offset: 3px;
+      }
+      button[aria-pressed="true"] {
+        background: var(--soft);
+        color: var(--brand);
+        border-color: var(--brand);
+      }
+      .badge {
+        display: inline-flex;
+        border-radius: 6px;
+        padding: 3px 8px;
+        font-size: 13px;
+        color: var(--brand);
+        background: var(--soft);
+        font-weight: 550;
+      }
+      .good {
+        color: var(--good);
+      }
+      .warn {
+        color: var(--warn);
+      }
+      .divider,
+      article {
+        border-top: 1px solid var(--line);
+        padding-top: 17px;
+      }
+      article {
+        display: grid;
+        gap: 10px;
+      }
+      #output:not(:empty) {
+        margin-top: 3px;
+      }
+      #message {
+        margin-top: 15px;
+        padding: 12px 14px;
+        border-radius: 9px;
+        background: var(--soft);
+        font-size: 14px;
+      }
+      #message:empty {
+        display: none;
+      }
+      details {
+        padding-block: 4px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 550;
+        padding-block: 9px;
+      }
+      dialog {
+        width: min(430px, calc(100vw - 28px));
+        color: var(--ink);
+      }
+      dialog::backdrop {
+        background: #07192c77;
+      }
+      dialog p {
+        margin: 8px 0 22px;
+      }
+      dialog .row {
+        justify-content: flex-end;
+      }
+      @media (max-width: 760px) {
+        .wrap,
+        .top {
+          padding-inline: 15px;
+        }
+        .wrap {
+          margin-top: 22px;
+        }
+        main {
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+        aside,
+        section {
+          padding: 17px;
+        }
+        h1 {
+          font-size: 23px;
+        }
+        .intro {
+          margin-bottom: 17px;
+        }
+        input,
+        select {
+          font-size: 16px;
+        }
+        button {
+          min-height: 44px;
+        }
+        .top {
+          gap: 7px;
+        }
+        .brand {
+          font-size: 17px;
+        }
+        .stack {
+          gap: 12px;
+        }
+      }
+      @media (forced-colors: active) {
+        button[aria-pressed="true"] {
+          outline: 2px solid Highlight;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="top">
+        <div class="brand">
+          <svg aria-hidden="true" viewBox="0 0 32 32">
+            <rect width="32" height="32" rx="9" fill="#155bd5" />
+            <path
+              d="M7 23 15 8h3l7 15M11 17h9"
+              fill="none"
+              stroke="white"
+              stroke-width="2.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg
+          >Anti-FOMO
+        </div>
+        <span id="edition" class="badge">隔离工作区</span>
+      </div>
+    </header>
+    <div class="wrap">
+      <h1 id="heading">项目协作</h1>
+      <p class="intro" id="lead">正在核对本地服务版本与访问范围…</p>
+      <main>
+        <aside class="stack">
+          <div class="split">
+            <h2>项目会话</h2>
+            <small id="state">未连接</small>
+          </div>
+          <form id="connect" autocomplete="off" class="stack">
+            <label
+              >项目编号<input
+                type="password"
+                required
+                autocomplete="off"
+                id="project"
+                placeholder="粘贴项目 UUID"
+                maxlength="36"
+                spellcheck="false"
+            /></label>
+            <label
+              >测试会话<input
+                type="password"
+                required
+                autocomplete="off"
+                id="token"
+                placeholder="粘贴临时访问令牌"
+                maxlength="4096"
+                spellcheck="false"
+            /></label>
+            <button class="primary" id="start" disabled>进入工作区</button>
+          </form>
+          <div id="session" hidden class="stack">
+            <p>已载入临时会话。切换项目或岗位前请先清空。</p>
+            <button id="reset">清空并切换</button>
+          </div>
+          <p class="divider">
+            仅供隔离团队试用。会话只保留在本页，刷新或闲置 10
+            分钟后清空。请勿使用生产凭据。
+          </p>
+        </aside>
+        <section>
+          <div id="work" class="stack" aria-label="项目操作">
+            <h2>办理入口</h2>
+            <p>请先连接本地候选服务。</p>
+          </div>
+          <div
+            role="status"
+            aria-live="polite"
+            tabindex="-1"
+            id="message"
+          ></div>
+        </section>
+      </main>
+    </div>
+    <dialog aria-labelledby="decision">
+      <h2 id="decision">确认办理</h2>
+      <p id="effect"></p>
+      <div class="row">
+        <button id="cancel" autofocus>返回核对</button
+        ><button class="primary" id="submit">确认</button>
+      </div>
+    </dialog>
+    <script>
+      "use strict";
+      (() => {
+        const el = (id) => document.getElementById(id),
+          work = el("work"),
+          dialog = document.querySelector("dialog");
+        const uuid =
+          /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+        const contract = {
+          "3-internal": [
+            "值班与标书",
+            "核对延期影响，跟进证明补件，或接续无人在线的服务单。",
+            "内部",
+          ],
+          "4-internal": [
+            "证据保留",
+            "核对原件的保留与销毁期限，交由空间负责人签收冲突。",
+            "内部",
+          ],
+          "5-host": [
+            "伙伴附件",
+            "仅向已授权的伙伴交付经过线下审核的 PDF。",
+            "主办方",
+          ],
+          "5-partner": [
+            "接收附件",
+            "核对标包与版本，下载后再确认收到。",
+            "受邀伙伴",
+          ],
+        };
+        const actions = {
+          "proof-inbox": ["list", "notify", "ack"],
+          "escalate-team": [
+            "configure",
+            "heartbeat",
+            "evaluate",
+            "status",
+            "inbox",
+            "acknowledge",
+          ],
+          retention: ["get", "report", "ack"],
+          evidence: ["get", "list"],
+          partner: ["get"],
+          "partner-pdf": ["status", "upload", "withdraw", "open", "ack"],
+        };
+        let profile,
+          version,
+          role,
+          session,
+          context = 0,
+          controller,
+          timer,
+          retry;
+        const display = (text = "", warn = false) => {
+          el("message").textContent = text;
+          el("message").className = warn ? "warn" : "";
+          if (warn) el("message").focus();
+        };
+        function node(tag, text = "", cls = "") {
+          const x = document.createElement(tag);
+          x.textContent = text;
+          if (cls) x.className = cls;
+          return x;
+        }
+        function group(cls, ...children) {
+          const x = node("div", "", cls);
+          x.append(...children);
+          return x;
+        }
+        const row = (...children) => group("row", ...children);
+        const chip = (s, cls = "") => node("span", s, "badge " + cls);
+        const out = () => el("output");
+        const num = (v) =>
+          Number.isSafeInteger(v) && v >= 0 ? String(v) : "—";
+        const date = (v) => (/^\d{4}-\d\d-\d\d$/.test(v) ? v : "—");
+        const instant = (v) =>
+          v && !isNaN(Date.parse(v))
+            ? new Date(v).toLocaleString("zh-CN", { hour12: false })
+            : "—";
+        function btn(text, fn, main = false) {
+          const b = node("button", text, main ? "primary" : "");
+          b.type = "button";
+          b.onclick = fn;
+          return b;
+        }
+        function input(text, id, type = "text", placeholder = "") {
+          const label = node("label", text),
+            x = node("input");
+          x.type = type;
+          x.required = true;
+          x.id = id;
+          x.placeholder = placeholder;
+          x.autocomplete = "off";
+          x.spellcheck = false;
+          if (type === "password") {
+            x.pattern =
+              "[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}";
+            x.maxLength = 36;
+          }
+          if (type === "text") x.maxLength = 120;
+          label.append(x);
+          return label;
+        }
+        function form(fields, title, onSubmit) {
+          const f = node("form", "", "stack");
+          f.autocomplete = "off";
+          const submit = node("button", title, "primary");
+          submit.type = "submit";
+          f.append(group("fields", ...fields), row(submit));
+          f.onsubmit = (e) => {
+            e.preventDefault();
+            onSubmit();
+          };
+          return f;
+        }
+        function confirm(title, effect, fn) {
+          el("decision").textContent = title;
+          el("effect").textContent = effect;
+          el("cancel").onclick = () => dialog.close();
+          el("submit").onclick = () => {
+            dialog.close();
+            fn();
+          };
+          dialog.showModal();
+        }
+        dialog.onclose = () => {
+          el("submit").onclick = null;
+          el("cancel").onclick = null;
+        };
+        const val = (id) => el(id).value.trim();
+        const req = {
+          cache: "no-store",
+          mode: "same-origin",
+          credentials: "omit",
+          redirect: "error",
+          referrerPolicy: "no-referrer",
+        };
+        function activate() {
+          clearTimeout(timer);
+          if (session)
+            timer = setTimeout(
+              () => reset("长时间无操作，会话已清空。"),
+              600000,
+            );
+        }
+        for (const event of ["pointerdown", "keydown", "input"])
+          document.addEventListener(event, activate);
+        function reset(reason = "已清空本页会话。") {
+          context++;
+          controller?.abort();
+          controller = null;
+          session = null;
+          retry = null;
+          clearTimeout(timer);
+          if (dialog.open) dialog.close();
+          el("connect").reset();
+          el("connect").hidden = false;
+          el("session").hidden = true;
+          el("state").textContent = "未连接";
+          el("state").className = "";
+          work.inert = false;
+          work.removeAttribute("aria-busy");
+          welcome();
+          display(reason);
+          el("project").focus();
+        }
+        el("reset").onclick = () => reset();
+        window.addEventListener("pagehide", () => reset(""));
+        function welcome() {
+          work.replaceChildren(node("h2", "办理入口"));
+          const list = {
+            "3-internal": ["证明到期提醒", "服务单接续"],
+            "4-internal": ["上报保留冲突", "签收冻结记录"],
+            "5-host": ["上传已审 PDF", "撤回当前版本"],
+            "5-partner": ["下载并校验 PDF", "签收当前版本"],
+          };
+          for (const [i, text] of (list[profile] || []).entries())
+            work.append(row(chip("0" + (i + 1)), node("h3", text)));
+          work.append(
+            node(
+              "p",
+              "进入工作区后按当前权限读取。所有写入均需确认，不会向外部发送消息。",
+              "divider",
+            ),
+          );
+        }
+        class Failure extends Error {
+          constructor(status) {
+            super();
+            this.status = status;
+          }
+        }
+        async function api(route, body, invite) {
+          const action = body?.action ?? "get";
+          if (
+            !session ||
+            !controller ||
+            !actions[route]?.includes(action) ||
+            (route === "partner-pdf" && !uuid.test(invite))
+          )
+            throw new Failure(422);
+          const path =
+            "/api/commercial/opportunities/" +
+            session.oid +
+            "/review-lab/" +
+            route +
+            (route === "partner-pdf" ? "/" + invite : "");
+          const headers = { Authorization: "Bearer " + session.token };
+          const init = { ...req, headers, signal: controller.signal };
+          if (body) {
+            init.method = "POST";
+            headers["Content-Type"] = "application/json";
+            const write = !["list", "get", "status", "inbox", "open"].includes(
+              action,
+            );
+            if (write) {
+              const fingerprint = path + JSON.stringify(body);
+              if (retry?.fingerprint !== fingerprint)
+                retry = {
+                  fingerprint,
+                  key: crypto.randomUUID().replaceAll("-", ""),
+                };
+              init.body = JSON.stringify({
+                ...body,
+                idempotency_key: retry.key,
+              });
+            } else init.body = JSON.stringify(body);
+          }
+          const res = await fetch(path, init);
+          if (init.signal.aborted) throw new Failure(408);
+          if (
+            res.headers.get("X-AF-Contract") !== version ||
+            res.headers.get("X-AF-Audience") !== role
+          )
+            throw new Failure(412);
+          if (!res.ok) throw new Failure(res.status);
+          el("state").textContent = "已核验";
+          el("state").className = "good";
+          if (action === "open") return res;
+          const data = await res.json();
+          if (!data || typeof data !== "object") throw new Failure(422);
+          if (init.body?.includes('"idempotency_key"')) retry = null;
+          return data;
+        }
+        async function run(fn, success = "已核对最新状态。") {
+          if (!session || controller) return;
+          const id = context;
+          const ctrl = (controller = new AbortController());
+          const bound = setTimeout(() => ctrl.abort(), 18000);
+          const safe = () => {
+            if (context !== id || ctrl.signal.aborted) throw new Failure(408);
+          };
+          const call = async (...args) => {
+            safe();
+            const d = await api(...args);
+            safe();
+            return d;
+          };
+          work.inert = true;
+          work.setAttribute("aria-busy", "true");
+          display("正在核对权限和版本…");
+          try {
+            await fn(call, safe);
+            safe();
+            display(success);
+          } catch (err) {
+            if (id !== context) return;
+            if (err.status === 401 || err.status === 412) {
+              reset("会话过期或服务已更换。请刷新后重新连接。");
+              return;
+            }
+            out()?.replaceChildren();
+            const msg = {
+              403: "当前会话无权办理，请核对项目与岗位。",
+              404: "未找到对应记录，请核对范围或先完成配置。",
+              409: "内容或权限已经变化，请重新读取后核对。",
+              422: "内容或条件不符合要求，请核对编号、日期和范围。",
+              429: "操作频繁，请稍后重试。",
+            };
+            display(
+              msg[err.status] ||
+                "暂时无法确认结果。请先重新读取，避免重复办理。",
+              true,
+            );
+          } finally {
+            clearTimeout(bound);
+            if (id === context) {
+              controller = null;
+              work.inert = false;
+              work.removeAttribute("aria-busy");
+            }
+          }
+        }
+        function screen(title, hint) {
+          const body = group("stack"),
+            results = group("stack");
+          results.id = "output";
+          results.tabIndex = -1;
+          work.replaceChildren();
+          if (profile === "3-internal") {
+            const a = btn("证明提醒", proof),
+              b = btn("服务接续", service);
+            a.setAttribute("aria-pressed", String(title === "证明到期提醒"));
+            b.setAttribute("aria-pressed", String(title === "服务单接续"));
+            work.append(row(a, b));
+          }
+          work.append(node("h2", title), node("p", hint), body, results);
+          display("");
+          retry = null;
+          return body;
+        }
+        el("connect").onsubmit = (e) => {
+          e.preventDefault();
+          const oid = val("project"),
+            token = val("token").replace(/^Bearer\s+/i, "");
+          if (
+            !uuid.test(oid) ||
+            !/^[A-Za-z0-9_.~+/=-]{12,4096}$/.test(token) ||
+            !contract[profile]
+          )
+            return display("请核对项目编号和临时令牌格式。", true);
+          session = { oid, token };
+          el("connect").reset();
+          el("connect").hidden = true;
+          el("session").hidden = false;
+          el("state").textContent = "待核验";
+          activate();
+          if (profile === "3-internal") proof();
+          else if (profile === "4-internal") retention();
+          else partner();
+          work.querySelector("input,button")?.focus();
+        };
+        function article(title, state, ok = false) {
+          const a = node("article");
+          a.append(
+            group(
+              "split",
+              node("h3", title),
+              chip(state, ok ? "good" : "warn"),
+            ),
+          );
+          return a;
+        }
+        function proof() {
+          const box = screen(
+            "证明到期提醒",
+            "按标包查看延期后新出现的证明缺口。签收提醒后仍需补齐材料。",
+          );
+          const lookup = form(
+            [input("标包", "lot", "text", "如 A")],
+            "读取提醒",
+            () => {
+              const lot = val("lot");
+              run(async (call) =>
+                show(await call("proof-inbox", { action: "list", lot }), lot),
+              );
+            },
+          );
+          lookup.oninput = () => out().replaceChildren();
+          box.append(lookup);
+          function show(d, lot) {
+            const pane = out();
+            pane.replaceChildren();
+            const save = (action, params) =>
+              run(
+                async (call) => {
+                  const next = await call("proof-inbox", {
+                    action,
+                    lot,
+                    stamp: d.stamp,
+                    revision: d.revision,
+                    confirmed: true,
+                    ...params,
+                  });
+                  show(next, lot);
+                },
+                action === "notify"
+                  ? "已核对新日期并更新站内提醒。"
+                  : "已签收提醒，请按时补件。",
+              );
+            if (d.stale)
+              pane.append(
+                node("p", "原卷或岗位已变化，请重新核对后发送。", "warn"),
+              );
+            if (d.can_notify) {
+              const schedule = form(
+                [
+                  input("新截止日", "deadline", "date"),
+                  input("开标日", "opening", "date"),
+                  input("履约日", "performance", "date"),
+                ],
+                "更新站内提醒",
+                () => {
+                  const dates = {
+                    deadline: val("deadline"),
+                    opening: val("opening"),
+                    performance: val("performance"),
+                  };
+                  if (
+                    dates.deadline > dates.opening ||
+                    dates.opening > dates.performance
+                  )
+                    return display(
+                      "开标不能早于截止，履约不能早于开标。",
+                      true,
+                    );
+                  confirm(
+                    "更新本标包提醒？",
+                    "截止 " +
+                      dates.deadline +
+                      "，开标 " +
+                      dates.opening +
+                      "，履约 " +
+                      dates.performance +
+                      "。按原卷分工通知责任人，旧提醒及其签收将失效。",
+                    () => save("notify", { dates }),
+                  );
+                },
+              );
+              pane.append(node("h3", "延期后的时间节点", "divider"), schedule);
+              if (d.dates)
+                for (const key of ["deadline", "opening", "performance"])
+                  el(key).value = date(d.dates[key]);
+              if (d.manual)
+                pane.append(
+                  node("p", num(d.manual) + " 条需回原卷人工检查。", "warn"),
+                );
+            }
+            pane.append(node("h3", "当前提醒 · " + num(d.items.length)));
+            if (!d.items.length) pane.append(node("p", "该标包暂无可见提醒。"));
+            for (const item of d.items) {
+              const p = item.position,
+                ack = !!item.acknowledged_at;
+              const a = article(
+                "第 " +
+                  num(p.part) +
+                  " 卷 · 第 " +
+                  num(p.page) +
+                  " 页 · 第 " +
+                  num(p.line) +
+                  " 行",
+                ack ? "已签收" : item.mine ? "待我签收" : "待签收",
+                ack,
+              );
+              const labels = {
+                deadline: "截止日",
+                opening: "开标日",
+                performance: "履约日",
+                gap: "连续覆盖",
+              };
+              a.append(
+                node(
+                  "p",
+                  "缺口 · " +
+                    item.missing.map((k) => labels[k] || "需核对").join("、"),
+                ),
+                node(
+                  "p",
+                  "请于 " +
+                    date(item.dates.deadline) +
+                    " 前复核续期，履约至 " +
+                    date(item.dates.performance),
+                ),
+              );
+              if (ack)
+                a.append(
+                  node("small", "签收时间 " + instant(item.acknowledged_at)),
+                );
+              else if (item.mine)
+                a.append(
+                  row(
+                    btn(
+                      "签收提醒",
+                      () =>
+                        confirm(
+                          "确认收到提醒？",
+                          "仅记录本人收到提醒，补件和复核仍需另行完成。",
+                          () => save("ack", { notice: item.notice }),
+                        ),
+                      true,
+                    ),
+                  ),
+                );
+              pane.append(a);
+            }
+          }
+        }
+        function service() {
+          const box = screen(
+            "服务单接续",
+            "心跳只代表本会话。主备都曾报到、且有效心跳均过期后，队长或所有者可发起接续。",
+          );
+          const send = (data, success) =>
+            run(
+              async (call) =>
+                view(await call("escalate-team", data), data.case_id),
+              success,
+            );
+          const lookup = form(
+            [input("服务单编号", "case", "password", "粘贴服务单 UUID")],
+            "读取值班状态",
+            () => send({ action: "status", case_id: val("case") }),
+          );
+          lookup.oninput = () => {
+            out().replaceChildren();
+            cfg.reset();
+          };
+          box.append(lookup, row(btn("队长待接续", inbox)));
+          const details = node("details");
+          details.append(node("summary", "所有者配置主备与队长"));
+          const cfg = form(
+            [
+              input("服务单版本", "caseRev", "number"),
+              input("配置版本", "rev", "number"),
+              input("备岗编号", "backup", "password"),
+              input("队长编号", "leadId", "password"),
+            ],
+            "提交配置",
+            () => {
+              if (!el("case").reportValidity()) return;
+              const data = {
+                action: "configure",
+                case_id: val("case"),
+                case_revision: Number(val("caseRev")),
+                expected_revision: Number(val("rev")),
+                backup: val("backup"),
+                lead: val("leadId"),
+              };
+              confirm(
+                "变更值班配置？",
+                "主责取自服务单。保存后，主备需重新提交心跳。",
+                () => {
+                  details.open = false;
+                  cfg.reset();
+                  send(data, "已保存值班配置。");
+                },
+              );
+            },
+          );
+          details.append(
+            node("p", "首次配置版本取 0，重新配置前请先读取。"),
+            cfg,
+          );
+          box.append(details);
+          el("rev").min = "0";
+          el("rev").defaultValue = "0";
+          el("caseRev").min = "1";
+          function view(data, id) {
+            const pane = out();
+            pane.replaceChildren();
+            el("rev").value = num(data.revision);
+            if (data.reconfigure) {
+              pane.append(
+                node("p", "服务单或权限已变更，请所有者重新配置。", "warn"),
+              );
+              return;
+            }
+            const b = { case_id: id, roster_id: data.roster_id };
+            const labels = {
+              unknown: "未报到",
+              online: "在线",
+              offline: "离线",
+            };
+            pane.append(
+              row(
+                ...["primary", "backup"].map((k) =>
+                  chip(
+                    (k === "primary" ? "主责" : "备岗") +
+                      " · " +
+                      labels[data.presence[k]],
+                    data.presence[k] === "online" ? "good" : "warn",
+                  ),
+                ),
+              ),
+            );
+            pane.append(
+              node(
+                "p",
+                "有效期 " +
+                  num(data.ttl_seconds) +
+                  " 秒。状态按读取时刻显示，不自动刷新。",
+              ),
+            );
+            pane.append(
+              row(
+                btn("本人报到", () =>
+                  confirm(
+                    "提交本人心跳？",
+                    "仅限当班主责或备岗，按服务端时钟记录。",
+                    () =>
+                      send({ ...b, action: "heartbeat" }, "已记录本人心跳。"),
+                  ),
+                ),
+                btn(
+                  "检查并接续",
+                  () =>
+                    confirm(
+                      "检查是否需要接续？",
+                      "若主备均离线，生成一条站内队长任务。不会直接改派服务单。",
+                      () =>
+                        send({ ...b, action: "evaluate" }, "已核对值班情况。"),
+                    ),
+                  true,
+                ),
+              ),
+            );
+            if (data.task)
+              pane.append(
+                article(
+                  "队长任务",
+                  data.task.status === "pending" ? "待接续" : "已确认",
+                  data.task.status !== "pending",
+                ),
+              );
+            else pane.append(node("p", "当前没有接续任务。"));
+          }
+          function inbox() {
+            run(async (call) => {
+              const d = await call("escalate-team", { action: "inbox" });
+              out().replaceChildren(
+                node("h3", "我的接续任务 · " + num(d.pending.length)),
+              );
+              if (!d.pending.length)
+                out().append(node("p", "暂无待接续的服务单。"));
+              d.pending.forEach((task, i) => {
+                const a = article("接续任务 " + (i + 1), "主备离线");
+                a.append(node("p", "发起时间 " + instant(task.created_at)));
+                if (task.recovered_at)
+                  a.append(node("p", "恢复报到 " + instant(task.recovered_at)));
+                a.append(
+                  row(
+                    btn("核对当班状态", () => {
+                      el("case").value = task.case_id;
+                      send({ action: "status", case_id: task.case_id });
+                    }),
+                    btn(
+                      "确认接续",
+                      () =>
+                        confirm(
+                          "接续这张服务单？",
+                          "本次确认会记在当前队长名下。具体处理结果仍需回服务单记录。",
+                          () => {
+                            el("case").value = task.case_id;
+                            send(
+                              {
+                                action: "acknowledge",
+                                task_id: task.id,
+                                case_id: task.case_id,
+                                roster_id: task.roster_id,
+                              },
+                              "已确认接续。",
+                            );
+                          },
+                        ),
+                      true,
+                    ),
+                  ),
+                );
+                out().append(a);
+              });
+            });
+          }
+        }
+        function retention() {
+          const box = screen(
+            "保留期限冲突",
+            "仅生成站内冻结记录。签收后仍需人工处理，不能据此销毁文件。",
+          );
+          box.append(
+            row(
+              btn(
+                "选择原件",
+                () =>
+                  run(async (call) => {
+                    const d = await call("evidence");
+                    out().replaceChildren(
+                      node("h3", "可用标包 · " + num(d.lots.length)),
+                    );
+                    if (d.lots.length > 1) {
+                      const choice = input(
+                        "原卷标包",
+                        "sourceLot",
+                        "text",
+                        "填写原卷标包",
+                      );
+                      out().append(
+                        form([choice], "定位标包", () => {
+                          const lot = d.lots.find(
+                            (l) => l.lot === val("sourceLot"),
+                          );
+                          if (!lot)
+                            return display("当前范围内未找到该标包。", true);
+                          list(lot, 0);
+                        }),
+                      );
+                      return;
+                    }
+                    d.lots.forEach((lot, i) =>
+                      out().append(
+                        row(
+                          btn(
+                            "标包 " +
+                              (i + 1) +
+                              " · " +
+                              num(lot.count) +
+                              " 条引用",
+                            () => list(lot, 0),
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                true,
+              ),
+              btn("所有者收件箱", inbox),
+            ),
+          );
+          function list(lot, offset) {
+            run(async (call) => {
+              const d = await call("evidence", {
+                action: "list",
+                lot: lot.lot,
+                revision: lot.revision,
+                offset,
+              });
+              const selector = node("select");
+              d.hits.forEach((hit, i) => {
+                const option = node(
+                  "option",
+                  "第 " +
+                    num(hit.part) +
+                    " 卷 · 第 " +
+                    num(hit.page) +
+                    " 页 · 引用 " +
+                    (offset + i + 1),
+                );
+                option.value = String(i);
+                selector.append(option);
+              });
+              if (!d.hits.length) {
+                out().replaceChildren(node("p", "当前无可用引用。"));
+                return;
+              }
+              const label = node("label", "原件位置");
+              label.append(selector);
+              const rules = form(
+                [
+                  input("最短保留至", "keep", "date"),
+                  input("最迟销毁日", "erase", "date"),
+                ],
+                "上报保留冲突",
+                () => {
+                  if (val("keep") <= val("erase"))
+                    return display(
+                      "只有保留截止晚于销毁上限时，才需上报期限冲突。",
+                      true,
+                    );
+                  const body = {
+                    action: "report",
+                    address: d.hits[Number(selector.value)].address,
+                    keep_until: val("keep") + "T00:00:00Z",
+                    erase_by: val("erase") + "T00:00:00Z",
+                  };
+                  confirm(
+                    "上报冻结记录？",
+                    "两项日期均按 UTC 零时计，将交由空间所有者复核。",
+                    () =>
+                      run(async (send) => {
+                        await send("retention", body);
+                        out().replaceChildren(node("h3", "已上报冻结记录"));
+                      }, "已提交给空间所有者，原件保持不变。"),
+                  );
+                },
+              );
+              const pager = row();
+              if (offset > 0)
+                pager.append(btn("上一页", () => list(lot, offset - 12)));
+              if (offset + 12 < d.total)
+                pager.append(btn("下一页", () => list(lot, offset + 12)));
+              out().replaceChildren(
+                label,
+                pager,
+                node("small", "日期均按 UTC 零时计。请先在原卷核准位置。"),
+                rules,
+              );
+            });
+          }
+          function inbox() {
+            run(async (call) => show(await call("retention")));
+          }
+          function show(d) {
+            out().replaceChildren(
+              node("h3", "冻结记录 · " + num(d.items.length)),
+            );
+            d.items.forEach((r, i) => {
+              const a = article(
+                "记录 " + (i + 1),
+                !r.current
+                  ? "来源已变更"
+                  : r.acknowledged
+                    ? "已签收"
+                    : "待签收",
+                !!r.acknowledged,
+              );
+              a.append(
+                node(
+                  "p",
+                  (r.hold
+                    ? "保留已锁定"
+                    : "保留至 " + date(r.keep_until?.slice(0, 10))) +
+                    " · 销毁上限 " +
+                    date(r.erase_by?.slice(0, 10)) +
+                    "（UTC）",
+                ),
+              );
+              if (r.current && !r.acknowledged)
+                a.append(
+                  row(
+                    btn(
+                      "签收冻结记录",
+                      () =>
+                        confirm(
+                          "确认收到冲突？",
+                          "签收不会授权删除原件。",
+                          () =>
+                            run(async (call) => {
+                              await call("retention", {
+                                action: "ack",
+                                ticket: r.ticket,
+                                expected: r.revision,
+                              });
+                              show(await call("retention"));
+                            }, "已签收冻结记录。"),
+                        ),
+                      true,
+                    ),
+                  ),
+                );
+              out().append(a);
+            });
+          }
+        }
+        function partner() {
+          const host = role === "host";
+          const box = screen(
+            host ? "交付附件" : "领取附件",
+            "仅处理已生效的标包邀请。文件换版后需重新下载和签收。",
+          );
+          box.append(
+            row(
+              btn(
+                "读取有效邀请",
+                () =>
+                  run(async (call) => {
+                    const raw = await call("partner");
+                    const options = raw.items.filter(
+                      (r) => r.status === "active" && r.host === host,
+                    );
+                    out().replaceChildren(
+                      node("h3", "可办理邀请 · " + num(options.length)),
+                    );
+                    if (!options.length)
+                      out().append(node("p", "请先完成伙伴邀请与双向绑定。"));
+                    if (options.length > 1) {
+                      // Project and enterprise names are not unique. Require exact invitation and lot.
+                      const invite = input(
+                        "邀请编号",
+                        "invite",
+                        "password",
+                        "粘贴原邀请 UUID",
+                      );
+                      const lot = input(
+                        "标包",
+                        "inviteLot",
+                        "text",
+                        "填写原邀请的标包",
+                      );
+                      const pick = form([invite, lot], "核对附件", () => {
+                        const index = options.findIndex(
+                          (r) =>
+                            r.invite === val("invite").toLowerCase() &&
+                            r.lot === val("inviteLot"),
+                        );
+                        if (index < 0) {
+                          el("invite").value = "";
+                          return display(
+                            "邀请与标包不匹配，请核对原邀请。",
+                            true,
+                          );
+                        }
+                        pick.reset();
+                        load(options[index], index + 1);
+                      });
+                      out().append(
+                        node(
+                          "p",
+                          "本项目有多份有效邀请。请从原邀请核对编号和标包，不能仅凭企业名称选择。",
+                        ),
+                        pick,
+                      );
+                      return;
+                    }
+                    for (const [i, item] of options.entries()) {
+                      const a = article("邀请 " + (i + 1), "有效", true);
+                      a.append(
+                        node("p", "至 " + instant(item.until)),
+                        row(btn("核对附件", () => load(item, i + 1))),
+                      );
+                      out().append(a);
+                    }
+                  }),
+                true,
+              ),
+            ),
+          );
+          function load(item, index) {
+            const send = (call, data) =>
+              call("partner-pdf", { lot: item.lot, ...data }, item.invite);
+            const read = () =>
+              run(async (call) => show(await send(call, { action: "status" })));
+            function show(data) {
+              const f = data.file,
+                revision = data.revision;
+              const pane = out();
+              pane.replaceChildren(node("h3", "邀请 " + index));
+              if (!f) pane.append(node("p", "暂无可领取附件。"));
+              if (data.blocked)
+                pane.append(
+                  node("p", "当前文件不再获准交付，请撤回后复核。", "warn"),
+                );
+              const reference = f
+                ? { link: f.link, version: f.version, sha256: f.sha256 }
+                : {};
+              if (f)
+                pane.append(
+                  row(
+                    chip("版本 " + num(f.version)),
+                    chip(num(f.size) + " 字节"),
+                    chip(
+                      f.acknowledged ? "已签收" : "未签收",
+                      f.acknowledged ? "good" : "warn",
+                    ),
+                  ),
+                );
+              if (host) {
+                const field = input(
+                  "选择已审核 PDF（最多 256 KiB）",
+                  "pdf",
+                  "file",
+                );
+                field.lastChild.accept = "application/pdf";
+                const upload = form(
+                  [field],
+                  f ? "交付新版本" : "交付附件",
+                  () => {
+                    const file = el("pdf").files[0];
+                    if (!file || file.size < 1 || file.size > 262144)
+                      return display("请选择 256 KiB 以内的已审核文件。", true);
+                    confirm(
+                      "确认已核准文件与接收范围？",
+                      "服务端将比对线下审核清单。新版本会替换旧版及签收状态。",
+                      () =>
+                        run(async (call) => {
+                          const raw = new Uint8Array(await file.arrayBuffer());
+                          let binary = "";
+                          for (const b of raw) binary += String.fromCharCode(b);
+                          show(
+                            await send(call, {
+                              action: "upload",
+                              revision,
+                              reviewed: true,
+                              pdf: btoa(binary),
+                            }),
+                          );
+                        }, "已交付当前版本。"),
+                    );
+                  },
+                );
+                pane.append(upload);
+                if (f)
+                  pane.append(
+                    row(
+                      btn("撤回附件", () =>
+                        confirm(
+                          "撤回当前版本？",
+                          "撤回后无法继续领取，已下载的副本仍需另行管理。",
+                          () =>
+                            run(async (call) => {
+                              show(
+                                await send(call, {
+                                  action: "withdraw",
+                                  revision,
+                                  ...reference,
+                                }),
+                              );
+                            }, "已撤回当前附件。"),
+                        ),
+                      ),
+                    ),
+                  );
+              } else if (f) {
+                pane.append(
+                  row(
+                    btn(
+                      "下载并校验 PDF",
+                      () =>
+                        run(async (call, safe) => {
+                          const res = await send(call, {
+                            action: "open",
+                            ...reference,
+                          });
+                          const data = await res.arrayBuffer();
+                          safe();
+                          const hash = [
+                            ...new Uint8Array(
+                              await crypto.subtle.digest("SHA-256", data),
+                            ),
+                          ]
+                            .map((n) => n.toString(16).padStart(2, "0"))
+                            .join("");
+                          safe();
+                          const receipt = res.headers.get("X-Partner-Receipt");
+                          if (
+                            hash !== f.sha256 ||
+                            data.byteLength !== f.size ||
+                            data.byteLength > 262144 ||
+                            !/^application\/pdf/i.test(
+                              res.headers.get("Content-Type"),
+                            ) ||
+                            !/^[a-f0-9]{64}$/.test(receipt)
+                          )
+                            throw new Failure(409);
+                          const link = node("a");
+                          link.href = URL.createObjectURL(
+                            new Blob([data], { type: "application/pdf" }),
+                          );
+                          link.download = "partner-v" + num(f.version) + ".pdf";
+                          link.click();
+                          setTimeout(
+                            () => URL.revokeObjectURL(link.href),
+                            30000,
+                          );
+                          if (!f.acknowledged) {
+                            const ack = btn(
+                              "签收附件",
+                              () =>
+                                confirm(
+                                  "已核对并收到附件？",
+                                  "请先确认下载成功且版本正确。签收仅对应本次校验的版本。",
+                                  () =>
+                                    run(async (apply) => {
+                                      show(
+                                        await send(apply, {
+                                          action: "ack",
+                                          revision,
+                                          receipt,
+                                          confirmed: true,
+                                          ...reference,
+                                        }),
+                                      );
+                                    }, "已签收当前版本。"),
+                                ),
+                              true,
+                            );
+                            pane.replaceChildren(
+                              node(
+                                "h3",
+                                "版本 " + num(f.version) + " · 文件校验通过",
+                              ),
+                              row(ack),
+                            );
+                          }
+                        }, "已发起下载，请核对本地文件。"),
+                      true,
+                    ),
+                  ),
+                );
+              }
+              pane.append(row(btn("重新读取附件", read)));
+            }
+            read();
+          }
+        }
+        async function boot() {
+          try {
+            if (
+              window.top !== window ||
+              location.pathname !== "/console" ||
+              location.search ||
+              location.hash ||
+              !["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
+            )
+              throw new Failure(403);
+            const res = await fetch("/console", req);
+            version = res.headers.get("X-AF-Contract");
+            role = res.headers.get("X-AF-Audience");
+            if (!res.ok || !/^[345]\.\d+\.\d+(?:-[a-z0-9.]+)?$/i.test(version))
+              throw new Failure(412);
+            profile = version[0] + "-" + role;
+            if (!contract[profile]) throw new Failure(412);
+            const [title, hint, audience] = contract[profile];
+            el("edition").textContent = "V" + version[0] + " · " + audience;
+            el("heading").textContent = title;
+            el("lead").textContent = hint;
+            el("start").disabled = false;
+            welcome();
+          } catch {
+            el("connect").hidden = true;
+            el("lead").textContent =
+              "请通过已启动的本地候选服务打开 /console。无法核对服务时，工作区保持锁定。";
+          }
+        }
+        boot();
+      })();
+    </script>
+  </body>
+</html>

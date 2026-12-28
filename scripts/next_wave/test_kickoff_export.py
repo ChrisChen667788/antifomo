@@ -17,7 +17,9 @@ from release_archive import seal
 from test_r5_commercial_journey import team  # noqa:F401
 
 
-def test_accept_verified_archive_without_manufacturing_auto_receipt(team, monkeypatch):  # noqa:F811
+def test_accept_verified_archive_without_manufacturing_auto_receipt(
+    team, monkeypatch, tmp_path  # noqa: F811
+):
     observations = {}
     restore = original.restore
     download = original.delivery.download
@@ -44,7 +46,7 @@ def test_accept_verified_archive_without_manufacturing_auto_receipt(team, monkey
 
     monkeypatch.setattr(original, "restore", capture)
     monkeypatch.setattr(original.delivery, "download", bind_project)
-    original.test_delivery_rebuilt_from_native_office_files(team, monkeypatch)
+    original.test_delivery_rebuilt_from_native_office_files(team, monkeypatch, tmp_path)
     release = observations["release"]
     terms = release["scope"]["terms"]
     _, raw, _ = example("exception")

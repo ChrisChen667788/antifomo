@@ -1,4 +1,5 @@
 /** Isolated component probe. Called from r15_memos_batch.py with synthetic, pre-approved records. */
+import { createInterface } from "node:readline";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
@@ -58,7 +59,8 @@ try {
     skills.searchByVector=(v,k,opts)=>raw(v,k,{...opts,hardCap:10000});
   }
   const results = [];
-  for (const [i, query] of queries.entries()) {
+  async function search(i) {
+    const query = queries[i];
     const start = performance.now();
     const compiled = buildQuery({reason: "turn_start", userText: query});
     const tier1 = await runTier1({repos: {skills}, config}, {
@@ -69,9 +71,24 @@ try {
       tier1, tier2Traces: [], tier2Episodes: [], tier3: [], config, now,
       limit: config.tier1TopK, exactIdentifiers: compiled.exactIdentifiers,
     });
-    results.push({query, ranked: ranked.map(r => r.candidate.refId),
+    return {query, ranked: ranked.map(r => r.candidate.refId),
       elapsed_ms: +((performance.now() - start).toFixed(3)),
-      channels: ranked.map(r => r.candidate.channels.map(c => c.channel))});
+      channels: ranked.map(r => r.candidate.channels.map(c => c.channel))};
+  }
+  if (port === "--interactive") {
+    assert(!cycle);
+    const input = createInterface({ input: process.stdin, crlfDelay: Infinity });
+    const next = (value) => process.stdout.write("AF-RESULT " + JSON.stringify(value) + "\n");
+    next({ready: true});
+    for await (const line of input) {
+      const index = Number(line);
+      assert(Number.isInteger(index) && index >= 0 && index < queries.length);
+      const result = await search(index);
+      results.push(result);
+      next({index, ranked: result.ranked});
+    }
+  } else {
+    for (const i of queries.keys()) results.push(await search(i));
   }
   const source = {};
   const files = ["core/retrieval/ranker.ts", "core/retrieval/tier1-skill.ts", "core/retrieval/query-builder.ts"];

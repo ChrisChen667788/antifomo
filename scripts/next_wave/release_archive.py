@@ -184,8 +184,8 @@ def main():
             now,
         )
         if args.restore_to:
-            with args.restore_to.open(
-                "xb", opener=lambda p, f: os.open(p, f, 0o600)
+            with open(
+                args.restore_to, "xb", opener=lambda p, f: os.open(p, f, 0o600)
             ) as out:
                 out.write(data)
     except (

@@ -1,6 +1,8 @@
 """Real, isolated application package. The test supplies synthetic data only."""
 
+import json
 import os
+import subprocess
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -21,7 +23,7 @@ from release_archive import freeze, restore, seal
 from test_r5_commercial_journey import team  # noqa:F401
 
 
-def test_delivery_rebuilt_from_native_office_files(team, monkeypatch):  # noqa:F811
+def test_delivery_rebuilt_from_native_office_files(team, monkeypatch, tmp_path):  # noqa:F811
     observations = {}
     send = flow.Joint.send
     download = delivery.download
@@ -62,3 +64,49 @@ def test_delivery_rebuilt_from_native_office_files(team, monkeypatch):  # noqa:F
         now,
     )
     assert frozen == expected and exact == observations["package"]
+
+    # An independent interpreter can recover solely from the three supplied artifacts.
+    (tmp_path / "view.json").write_text(json.dumps(view))
+    (tmp_path / "terms.json").write_text(json.dumps(terms))
+    (tmp_path / "input.zip").write_bytes(observations["package"])
+    entry = Path(__file__).with_name("release_archive.py").resolve()
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            "-B",
+            str(entry),
+            "view.json",
+            "terms.json",
+            "--manifest",
+            observations["manifest"],
+            "--package",
+            "input.zip",
+            "--expected",
+            seal(expected),
+            "--restore-to",
+            "output.zip",
+        ],
+        cwd=tmp_path,
+        env={"HOME": str(tmp_path)},
+        capture_output=True,
+        check=False,
+        timeout=60,
+    )
+    assert result.returncode == 0, result.stderr.decode(errors="replace")[-600:]
+    assert json.loads(result.stdout)["files"] == 7
+    restored = tmp_path / "output.zip"
+    assert restored.read_bytes() == observations["package"]
+    if os.name == "posix":
+        assert restored.stat().st_mode & 0o077 == 0
+    duplicate = subprocess.run(
+        result.args,
+        check=False,
+        cwd=tmp_path,
+        env={"HOME": str(tmp_path)},
+        capture_output=True,
+        timeout=60,
+    )
+    assert (
+        duplicate.returncode != 0 and restored.read_bytes() == observations["package"]
+    )
