@@ -1,0 +1,363 @@
+/* The three panes share colour, type and focus tokens with the console. */
+.afdesk {
+  container-type: inline-size;
+  min-width: 0;
+  margin-top: 14px;
+}
+.ad-body {
+  display: grid;
+  grid-template-columns:
+    calc(var(--ad-left) - 7px) 14px minmax(0, 1fr)
+    14px calc(var(--ad-right) - 7px);
+  align-items: stretch;
+}
+.ad-body > * {
+  min-width: 0;
+}
+.afdesk h3,
+.afdesk h4,
+.afdesk strong {
+  margin: 0;
+  font-size: 1.04rem;
+  font-weight: 630;
+}
+.afdesk button {
+  font-size: 0.91rem;
+  padding: 7px 10px;
+  min-height: 38px;
+  max-width: 100%;
+  line-height: 1.42;
+}
+.afdesk button[aria-pressed="true"] {
+  color: var(--signal);
+  border-color: var(--signal);
+  background: var(--tint);
+}
+.afdesk button:disabled {
+  cursor: default;
+}
+.afdesk :focus-visible {
+  outline-offset: 0;
+}
+.ad-head,
+.ad-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.ad-head {
+  grid-column: 1/-1;
+  padding-bottom: 9px;
+}
+.ad-head strong,
+.ad-tools h3 {
+  margin-right: auto;
+}
+.ad-head button,
+.ad-tools button {
+  margin: 0;
+}
+.ad-tools {
+  margin-bottom: 12px;
+}
+.ad-tools button {
+  flex: 1 1 auto;
+}
+.ad-queue > .ad-tools:first-child button {
+  flex: none;
+}
+.ad-queue,
+.ad-reading,
+.ad-notes {
+  padding: clamp(11px, 1.35vw, 18px);
+  background: var(--panel);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+}
+.ad-divider {
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+}
+.ad-divider::after {
+  content: "";
+  height: 44px;
+  width: 4px;
+  border-radius: 3px;
+  background: var(--stroke);
+}
+.ad-divider:hover::after,
+.ad-divider:focus::after {
+  background: var(--signal);
+}
+.ad-queue {
+  grid-column: 1;
+}
+.ad-reading {
+  grid-column: 3;
+}
+.ad-notes {
+  grid-column: 5;
+}
+.ad-reading > h3 {
+  margin-top: 20px;
+  margin-bottom: 3px;
+}
+.ad-reading > .ad-tools:last-child {
+  margin: 18px 0 0;
+}
+.ad-grid {
+  max-height: 32rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--stroke);
+  border-radius: 7px;
+  scroll-padding-top: 4rem;
+  scroll-padding-left: 13.9rem;
+}
+.ad-grid table {
+  table-layout: fixed;
+  width: 54rem;
+}
+.ad-grid tr {
+  background: var(--panel);
+}
+.ad-grid tr:focus-within,
+.ad-grid tr:hover,
+.ad-grid tr.ad-picked {
+  background: var(--tint);
+}
+.ad-grid th,
+.ad-grid td {
+  max-width: none;
+  min-width: 0;
+  font-size: 0.88rem;
+  padding: 10px 8px;
+  vertical-align: top;
+}
+.ad-grid thead th {
+  z-index: 2;
+}
+.ad-grid tbody th {
+  position: static;
+}
+.ad-grid tr > :first-child,
+.ad-grid tr > :nth-child(2) {
+  position: sticky;
+  left: 0;
+  width: 8.25rem;
+  z-index: 1;
+  background: inherit;
+}
+.ad-grid tbody tr > :first-child {
+  top: auto;
+  padding: 4px;
+}
+.ad-grid tr > :nth-child(2) {
+  width: 5.25rem;
+  left: 8.25rem;
+  border-right: 1px solid var(--stroke);
+  box-shadow: 3px 0 5px #17365f08;
+}
+.ad-grid thead tr > :nth-child(-n + 2) {
+  background: var(--bg);
+  z-index: 3;
+}
+.ad-grid button,
+.ad-rows button {
+  background: transparent;
+  padding: 6px 4px;
+  text-align: left;
+  margin: 0;
+  border: 0;
+  color: var(--text);
+}
+.ad-grid button[aria-current],
+.ad-rows button[aria-current],
+.ad-network button {
+  color: var(--signal);
+}
+.ad-rows,
+.ad-network {
+  padding: 0;
+  list-style: none;
+  margin: 6px 0;
+}
+.ad-rows {
+  max-height: 32rem;
+  overflow: auto;
+}
+.ad-rows li {
+  padding: 6px 10px 12px;
+  border-top: 1px solid var(--line);
+}
+.ad-rows li.ad-picked {
+  background: var(--tint);
+  border-left: 3px solid var(--signal);
+}
+.ad-rows small {
+  padding-left: 4px;
+}
+.ad-copy {
+  white-space: pre-wrap;
+  margin: 16px 0;
+  color: var(--text);
+}
+.ad-status:not(:empty),
+.ad-merge {
+  padding: 12px 14px;
+  border-radius: 7px;
+  border: 1px solid var(--stroke);
+  background: var(--tint);
+  margin-bottom: 12px;
+  color: var(--signal);
+}
+.afdesk textarea {
+  font: inherit;
+  line-height: 1.5;
+}
+.ad-reading > .ad-network {
+  margin: 10px 0;
+  max-height: 30rem;
+  overflow: auto;
+}
+.ad-network:not(.ad-map) > li {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.ad-network button {
+  width: 100%;
+  text-align: left;
+  margin: 6px 0;
+}
+.ad-map {
+  padding: 4px;
+}
+.ad-map li {
+  padding: 0 0 8px 19px;
+  position: relative;
+  border-left: 2px solid var(--stroke);
+  margin-left: 6px;
+}
+.ad-map li:last-child {
+  padding-bottom: 0;
+}
+.ad-map li:before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: 7px;
+  width: 8px;
+  height: 8px;
+  background: var(--signal);
+  border-radius: 50%;
+}
+.ad-map li:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 11px;
+  width: 14px;
+  border-top: 1px solid var(--stroke);
+}
+.ad-price,
+.ad-clause {
+  border-top: 1px solid var(--stroke);
+  margin-top: 16px;
+  padding: 10px 0;
+}
+.ad-price strong {
+  font-variant-numeric: tabular-nums;
+}
+.ad-risk {
+  color: var(--bad);
+}
+.ad-clause details {
+  padding-left: 10px;
+  border-left: 2px solid var(--stroke);
+}
+@container (max-width:69rem) {
+  .ad-body {
+    grid-template-columns: calc(var(--ad-left) - 7px) 14px minmax(0, 1fr);
+    row-gap: 10px;
+  }
+  .ad-split1 {
+    display: none;
+  }
+  .ad-head {
+    padding: 0;
+  }
+  .ad-notes {
+    grid-column: 1/-1;
+  }
+}
+@container (max-width:60rem) {
+  .ad-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ad-reading {
+    order: 1;
+  }
+  .ad-notes {
+    order: 2;
+  }
+  .ad-queue {
+    order: 3;
+  }
+  .ad-divider,
+  .ad-head [data-desk="reset"] {
+    display: none;
+  }
+  .ad-reading > h3 {
+    margin-top: 8px;
+  }
+  .ad-grid tr > :first-child,
+  .ad-grid tr > :nth-child(2) {
+    width: 7rem;
+  }
+  .ad-grid tr > :nth-child(2) {
+    left: 7rem;
+    width: 4.75rem;
+  }
+}
+@container (max-width:16rem) {
+  .ad-grid tr > :nth-child(2) {
+    left: auto;
+    position: static;
+  }
+  .ad-grid tr > :first-child {
+    width: 5rem;
+  }
+}
+@media (max-width: 620px) {
+  .afdesk button {
+    min-height: 44px;
+  }
+  body:has(.afdesk) header,
+  body:has(.afdesk) .brand {
+    flex-wrap: wrap;
+  }
+  body:has(.afdesk) .top > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  body:has(.afdesk) button {
+    overflow-wrap: anywhere;
+  }
+  body:has(.afdesk) #verify form {
+    flex-wrap: wrap;
+  }
+}
+
+.ad-columns:not([hidden]) {
+  display: block;
+  color: var(--soft);
+  line-height: 1.5;
+  margin-top: 8px;
+}
