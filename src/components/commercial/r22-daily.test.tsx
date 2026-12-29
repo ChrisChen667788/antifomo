@@ -1,9 +1,11 @@
 import { afterEach, expect, it, vi } from "vitest";
 import {
+  act,
   cleanup,
   render,
   screen,
   fireEvent,
+  waitFor,
   within,
 } from "@testing-library/react";
 import { CommercialApiError, commercialRequest } from "@/lib/api/commercial";
@@ -183,7 +185,11 @@ it("uses the whole filtered roster for risk and excludes exactly delivered IDs o
   expect(body(1).candidates).toEqual(["opp-0", "opp-1", "opp-2"]);
   expect(screen.queryByText("Project 14")).toBeNull();
   expect(screen.getAllByRole("listitem")).toHaveLength(3);
-  expect(screen.getAllByRole("button", { name: "Overview" })[0]).toHaveFocus();
+  await waitFor(() => {
+    expect(
+      screen.getAllByRole("button", { name: "Overview" })[0],
+    ).toHaveFocus();
+  });
   expect(screen.getByText("Next")).toBeDisabled();
   fireEvent.click(screen.getByText("Previous"));
   await screen.findByText("Project 14");
@@ -311,11 +317,51 @@ it("announces a personal change and returns focus to the moved project", async (
   pin.focus();
   fireEvent.click(pin);
   expect(await screen.findByText("Pinned for you only.")).toBeVisible();
-  expect(
-    within(screen.getByRole("group", { name: "Three" })).getByRole("button", {
-      name: "Overview",
-    }),
-  ).toHaveFocus();
+  // The status renders before the effect that restores focus after a refresh.
+  await waitFor(() => {
+    const moved = screen.getByRole("group", { name: "Three" });
+    expect(
+      within(moved).getByRole("button", { name: "Overview" }),
+    ).toHaveFocus();
+  });
+});
+
+it("does not take focus back when the user leaves during a priority refresh", async () => {
+  const refreshed = {
+    rows: [rows[0], { ...rows[2], focus: "pin" }, rows[1]],
+    server_time: stamp,
+  };
+  let finish!: (page: typeof refreshed) => void;
+  req
+    .mockResolvedValueOnce({ rows, server_time: stamp })
+    .mockResolvedValueOnce({ ...rows[2], focus: "pin" })
+    .mockImplementationOnce(
+      () =>
+        new Promise<typeof refreshed>((resolve) => {
+          finish = resolve;
+        }),
+    );
+  render(
+    <>
+      <button type="button">Outside queue</button>
+      <DailyQueue
+        {...props}
+        zone="Asia/Singapore"
+        open={vi.fn()}
+        projects={projects}
+      />
+    </>,
+  );
+  const pin = (await screen.findAllByText("Pin"))[2];
+  pin.focus();
+  fireEvent.click(pin);
+  await waitFor(() => expect(req).toHaveBeenCalledTimes(3));
+  const outside = screen.getByRole("button", { name: "Outside queue" });
+  outside.focus();
+  await act(async () => finish(refreshed));
+  expect(screen.getByText("Pinned for you only.")).toBeVisible();
+  expect(screen.getByRole("group", { name: "Three" })).toBeVisible();
+  expect(outside).toHaveFocus();
 });
 
 it("rechecks seen rows, conceals stale results and restarts the same roster on change", async () => {
@@ -337,7 +383,7 @@ it("rechecks seen rows, conceals stale results and restarts the same roster on c
     reviewed: first.rows.map((r) => r.id),
   });
   expect(screen.queryAllByRole("listitem")).toHaveLength(0);
-  expect(restart).toHaveFocus();
+  await waitFor(() => expect(restart).toHaveFocus());
   fireEvent.click(restart);
   expect(await screen.findByText("Project 14")).toBeVisible();
   expect(body(2)).toEqual(body(0));
