@@ -416,11 +416,15 @@ def _font_message(status, en):
     return ""
 
 
-def _render(deck, tools, deadline, en):
+def _render(deck, tools, deadline, en, *, format_trial=None):
     # Never forward speaker notes or an imported office binary to subprocesses.
     slides = [{**page, "notes": ""} for page in deck["slides"]]
     fallback = set()
-    payload = office.export_pptx({**deck, "slides": slides}, fallback_pages=fallback)
+    payload = office.export_pptx(
+        {**deck, "slides": slides},
+        fallback_pages=fallback,
+        **({"_format_trial": format_trial} if format_trial else {}),
+    )
     with (
         TemporaryDirectory(prefix="af-proof-") as folder,
         ZipFile(BytesIO(payload)) as blob,

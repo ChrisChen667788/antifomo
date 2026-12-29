@@ -1,0 +1,4 @@
+interface:
+  display_name: "Anti-FOMO 演示稿学习与选版"
+  short_description: "从授权模板与图标提炼本地风格，对照实际渲染并按用户反馈迭代"
+  default_prompt: "用 $anti-fomo-slide-lab 对比演示工作稿的可选版式，保留来源并导出可撤销的风格设置。"

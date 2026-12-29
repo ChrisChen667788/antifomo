@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>同题选版 · Anti-FOMO</title>
+<style>
+:root{color-scheme:light dark;--panel:white;--fg:#142a42;--mute:#496179;--line:#d5dfea;--bg:#f5f8fb;--action:#1457bb;--soft:#e6efff}
+@media(prefers-color-scheme:dark){:root{--panel:#162433;--fg:#e6edf5;--mute:#afbed0;--line:#3a5069;--bg:#0c1521;--action:#99c3ff;--soft:#123869}}
+*{box-sizing:border-box}body{margin:auto;width:min(94%,1570px);font:16px/1.65 system-ui,"PingFang SC",sans-serif;background:var(--bg);color:var(--fg)}
+header,section,nav,footer,.bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:space-between}
+header{padding:18px 0;border-bottom:1px solid var(--line);letter-spacing:.02em}
+i{display:inline-block;border-inline:6px solid var(--action);width:22px;height:20px;transform:skew(-20deg);margin:0 10px 0 4px;vertical-align:-3px}
+h1{font-weight:650;font-size:clamp(22px,2.3vw,34px);line-height:1.4;letter-spacing:-.02em;margin:24px 0 5px}
+button{font:inherit;cursor:pointer;min-height:43px;color:inherit;background:var(--panel);border:1px solid var(--line);padding:6px 16px;border-radius:8px}
+button:focus-visible{outline:3px solid var(--action);outline-offset:2px}
+button[aria-pressed=true],button:hover:enabled{color:var(--action);background:var(--soft);border-color:var(--action)}
+button:disabled{opacity:.5;cursor:default}.main{background:#175cba;color:white}
+p,small,summary{color:var(--mute);margin:0}small{font-size:14px}
+section,footer{margin:18px 0}main{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.panel{display:block;width:100%;padding:0;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+.panel img{display:block;width:100%;height:auto}
+nav{justify-content:center;margin:18px 0 8px}
+footer{padding-top:17px;border-top:1px solid var(--line)}
+dialog{color:inherit;background:var(--panel);max-width:98vw;padding:10px;border:1px solid var(--line);border-radius:9px}
+dialog::backdrop{background:#0b1624c9}dialog img{width:min(96vw,1450px);display:block}
+dialog .bar{position:sticky;left:0;padding-bottom:7px}
+#score{text-align:center}#where{color:var(--action);font-weight:650}
+@media(max-width:800px){main{grid-template-columns:1fr;gap:10px}body{font-size:14px}button{padding:6px 11px}nav{gap:6px;margin-top:12px}dialog img{min-width:900px}h1{margin-top:15px}header,section,footer{margin:10px 0}header{padding:8px 0}section{gap:6px}}
+</style>
+<header><b><i></i>Anti-FOMO　版式对照</b><small id="progress"></small></header>
+<h1>哪一页能让听众更快抓住重点？</h1>
+<p>两页文案相同，只比较呈现方式。点击页面放大。有疑问可以跳过。</p>
+<section><span id="where"></span><div class="bar"><button id="prev">上一题</button><button id="next">下一题</button></div></section>
+<main><div><div class="bar"><b>方案 A</b><small id="a"></small></div><button class="panel" aria-label="放大方案 A"><img id="ia" alt="方案 A"></button></div><div><div class="bar"><b>方案 B</b><small id="b"></small></div><button class="panel" aria-label="放大方案 B"><img id="ib" alt="方案 B"></button></div></main>
+<nav><button id="voteA">选 A</button><button id="tie">无明显差异</button><button id="voteB">选 B</button><button id="drop">取消选择</button></nav>
+<p id="score" aria-live="polite"></p>
+<footer><span>选择仅留在本页，关闭前请导出。</span><div class="bar"><button id="data">导出匿名反馈</button><button class="main" id="profile">下载更新后的风格</button></div></footer>
+<small>明确选 A 或 B 才会更新偏好。每个字数区间的每种版式最多调整 3 分，累计分值限于 −8 至 8。导出内容不含正文、文件名或图片。评审页本身含文稿预览，请按原稿范围保管。</small>
+<dialog id="zoom"><div class="bar"><b id="label"></b><button id="close">关闭</button></div><img id="large" alt="放大图"></dialog>
+<script>
+const {cards,style,order}=__REVIEW_DATA__;
+const $=s=>document.getElementById(s), votes=[], labels={brief:'要点',compare:'对比',journey:'流程',evidence:'证据',layers:'分层'};
+let i=0;
+function choices(){return cards.flatMap((c,k)=>votes[k]===0||votes[k]===1?[{bin:c.bin,winner:c.pair[votes[k]][0],loser:c.pair[1-votes[k]][0]}]:[])}
+function profile(){const points=style.points.map((r,k)=>r.map((v,j)=>{let n=0;for(const x of choices())if(x.bin===k)n+=(x.winner===order[j])-(x.loser===order[j]);return Math.max(-8,Math.min(8,v+Math.max(-3,Math.min(3,n))))}));return {...style,points}}
+function draw(){
+const c=cards[i],answered=votes[i]!==undefined;
+$('where').textContent='第 '+(i+1)+' / '+cards.length+' 题　·　文稿第 '+c.page+' 页';
+$('progress').textContent='已评 '+votes.filter(v=>v!==undefined).length+' / '+cards.length;
+['a','b'].forEach((key,j)=>{$('i'+key).src=c.pair[j][1];$(key).textContent=answered?labels[c.pair[j][0]]:''});
+['voteA','voteB','tie'].forEach((id,n)=>$(id).setAttribute('aria-pressed',votes[i]===n));
+$('drop').disabled=!answered;$('profile').disabled=!choices().length;$('data').disabled=!answered&&!votes.some(n=>n!==undefined);
+$('score').textContent='已记录 '+choices().length+' 条版式偏好。'+(answered?'可修改选择或继续下一题。':'')
+}
+for(const [n,id] of ['voteA','voteB','tie','drop'].entries())$(id).onclick=()=>{votes[i]=n===3?undefined:n;draw()};
+$('next').onclick=()=>{i=(i+1)%cards.length;draw()};$('prev').onclick=()=>{i=(i+cards.length-1)%cards.length;draw()};
+function download(name,obj){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),15000)}
+$('profile').onclick=()=>download('style-voted.json',profile());$('data').onclick=()=>download('feedback.json',choices())
+document.querySelectorAll('.panel').forEach((b,n)=>b.onclick=()=>{$('label').textContent=n?'方案 B':'方案 A';$('large').src=cards[i].pair[n][1];$('zoom').showModal();$('zoom').scrollLeft=0});
+$('close').onclick=()=>$('zoom').close();draw()
+</script></html>

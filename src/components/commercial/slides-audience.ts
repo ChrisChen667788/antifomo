@@ -1,3 +1,4 @@
+import { localStyleWeights, type LocalStyle } from "./slides-learning";
 import { rankDesigns, type DesignLayout } from "./slides-design";
 import type {
   RenderReview,
@@ -27,6 +28,7 @@ export function audienceOptions(
   lang: "zh" | "en",
   audience: Audience,
   goal = "",
+  style?: LocalStyle,
 ) {
   if (
     !slide.body.some((s) => s.trim()) ||
@@ -36,11 +38,15 @@ export function audienceOptions(
     slide.layout === "cover"
   )
     return [];
+  const adjust = style && localStyleWeights(style, slide.body);
   const options = rankDesigns(slide, lang, goal)
     .filter((option) => option.available)
     .map((option) => ({
       ...option,
-      weight: option.weight + (priority[audience][option.id] ?? 0),
+      weight:
+        option.weight +
+        (priority[audience][option.id] ?? 0) +
+        (adjust?.(option.id) ?? 0),
     }))
     .sort((a, b) => b.weight - a.weight);
   // Always keep one readable baseline and at least one explanatory diagram.

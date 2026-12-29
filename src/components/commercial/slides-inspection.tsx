@@ -17,6 +17,11 @@ import {
   type Audience,
 } from "./slides-audience";
 import { directionLabels } from "./slides-design";
+import {
+  localStyleBrand,
+  readLocalStyle,
+  type LocalStyle,
+} from "./slides-learning";
 import { SlidePreview } from "./slides-editor";
 import { fileBytes } from "./slides-workflow";
 import css from "./slides-inspection.module.css";
@@ -25,7 +30,7 @@ type Label = (zh: string, en: string) => string;
 type Plan = ReturnType<typeof audienceOptions>;
 type BrandResult = { brand: SlideBrand; warnings: string[] };
 type Modal =
-  | { type: "brand"; result: BrandResult }
+  | { type: "brand"; result: BrandResult; local?: boolean }
   | { type: "proof"; report: RenderReview; options?: Plan; audience: Audience };
 type Props = {
   deck: SlideDeck;
@@ -156,9 +161,12 @@ export function SlidesInspection({
     [revised, toggle] = useState(false),
     [logo, include] = useState(true);
   const picker = useRef<HTMLInputElement>(null);
+  const profilePicker = useRef<HTMLInputElement>(null);
+  const [style, setStyle] = useState<LocalStyle>();
   const current = deck.slides[index],
     locked = deck.slides.some((s) => s.locked);
-  const options = audienceOptions(current, lang, audience, goal);
+  const options = audienceOptions(current, lang, audience, goal, style);
+  const preserveBrand = !!deck.brand || locked;
   const item =
     view?.deck === deck && view.index === index ? view.data : undefined;
   const dismiss = () => open(undefined);
@@ -172,6 +180,43 @@ export function SlidesInspection({
     if (brand) updated.brand = brand;
     else delete updated.brand;
     apply(updated);
+  }
+  function loadProfile(file?: File) {
+    if (!file) return;
+    run(
+      t("正在读取本地风格…", "Reading local style…"),
+      async (signal) => {
+        const parsed = await readLocalStyle(file);
+        if (signal.aborted) return;
+        if (!parsed) {
+          alert(
+            t(
+              "请选择不超过 16 KiB、格式为 af-style-1 的 JSON 文件。请确认强调色与白底的对比度至少为 4.5。",
+              "Choose an af-style-1 JSON file up to 16 KiB. The accent needs at least 4.5 to 1 contrast on white.",
+            ),
+          );
+          return;
+        }
+        dismiss();
+        setStyle(parsed);
+      },
+      t(
+        "无法读取本地风格，原稿未改动。",
+        "Could not read local style. The deck is unchanged.",
+      ),
+    );
+  }
+  function previewStyle() {
+    if (!style || preserveBrand || !validate()) return;
+    open({
+      deck,
+      index,
+      data: {
+        type: "brand",
+        local: true,
+        result: { brand: localStyleBrand(style), warnings: [] },
+      },
+    });
   }
   function template(file?: File) {
     if (!file || locked || !validate()) return;
@@ -254,7 +299,11 @@ export function SlidesInspection({
       ),
     );
   }
-  const theme = item?.type === "brand" ? item.result : undefined;
+  const isLocal = item?.type === "brand" && item.local;
+  const theme =
+    item?.type === "brand" && !(isLocal && preserveBrand)
+      ? item.result
+      : undefined;
   const brand = theme
     ? { ...theme.brand, logo: logo ? theme.brand.logo : null }
     : undefined;
@@ -337,6 +386,31 @@ export function SlidesInspection({
               {t("移除品牌", "Remove brand")}
             </button>
           )}
+          <input
+            ref={profilePicker}
+            type="file"
+            hidden
+            accept=".json"
+            aria-label={t("本地风格文件", "Local style file")}
+            onChange={(e) => {
+              const files = e.target.files;
+              const file = files?.length === 1 ? files[0] : undefined;
+              e.target.value = "";
+              loadProfile(file);
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => profilePicker.current?.click()}
+            title={t(
+              "仅在本次编辑中读取风格 JSON，不上传文件。",
+              "Read a style JSON file in this editor session without uploading it.",
+            )}
+          >
+            {style
+              ? t("更换本地风格", "Change local style")
+              : t("导入本地风格", "Import local style")}
+          </button>
         </div>
         <div>
           <select
@@ -366,12 +440,77 @@ export function SlidesInspection({
             {t("逐页复审", "Review renders")}
           </button>
         </div>
+        {style && (
+          <div className={css.profile}>
+            <div className={css.profileText} role="status">
+              <b>{t("本地风格", "Local style")}</b>
+              <span>
+                {lang === "zh"
+                  ? style.decks +
+                    " 份文稿 · " +
+                    style.pages +
+                    " 页 · " +
+                    style.assets +
+                    " 份素材"
+                  : style.decks +
+                    " decks · " +
+                    style.pages +
+                    " slides · " +
+                    style.assets +
+                    " assets"}
+              </span>
+              <span className={css.tag}>
+                <i style={{ background: "#" + style.accent }} />#{style.accent}
+              </span>
+              <span>Noto Sans CJK SC / Liberation Sans</span>
+              <small>
+                {t(
+                  "仅在本次编辑中调整实测选版顺序，文件不上传。",
+                  "Local ranking is active for this session only. The file stays on your device.",
+                )}{" "}
+                {deck.brand
+                  ? t("已保留文稿品牌。", "The existing brand is protected.")
+                  : locked
+                    ? t(
+                        "有锁定页，已保留配色。",
+                        "Locked slides preserve the deck colors.",
+                      )
+                    : t(
+                        "确认后才会套用配色和字体。",
+                        "Colors and fonts require confirmation.",
+                      )}
+              </small>
+            </div>
+            <div className={css.profileActions}>
+              <button
+                type="button"
+                disabled={preserveBrand}
+                onClick={previewStyle}
+              >
+                {t("预览配色", "Preview colors")}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  dismiss();
+                  setStyle(undefined);
+                }}
+              >
+                {t("清除本地风格", "Clear local style")}
+              </button>
+            </div>
+          </div>
+        )}
         {options.length < 2 && <small>{need}</small>}
       </div>
       {brand && theme && (
         <Sheet
           t={t}
-          label={t("确认品牌样式", "Review brand")}
+          label={
+            isLocal
+              ? t("确认本地风格", "Review local style")
+              : t("确认品牌样式", "Review brand")
+          }
           dismiss={dismiss}
         >
           <div className={css.scroller}>
@@ -424,10 +563,15 @@ export function SlidesInspection({
               <p key={w}>{w}</p>
             ))}
             <p>
-              {t(
-                "仅使用母版中的可支持元素。请核对标志及本机字体，应用后可撤销。",
-                "Review the logo and installed fonts. Only supported master elements transfer. You can undo this.",
-              )}
+              {isLocal
+                ? t(
+                    "将配色和字体写入全稿。清除本地风格只会恢复默认选版顺序。若要还原外观，可撤销或移除品牌。",
+                    "Colors and fonts will be saved to this deck. Clearing the local style resets ranking only. Undo or remove the brand to restore the previous appearance.",
+                  )
+                : t(
+                    "仅使用母版中的可支持元素。请核对标志及本机字体，应用后可撤销。",
+                    "Review the logo and installed fonts. Only supported master elements transfer. You can undo this.",
+                  )}
             </p>
           </div>
           <footer>
@@ -437,7 +581,10 @@ export function SlidesInspection({
             <button
               type="button"
               className={css.apply}
-              onClick={() => changeBrand(brand)}
+              onClick={() => {
+                if (isLocal && preserveBrand) return;
+                changeBrand(brand);
+              }}
             >
               {t("应用到全稿", "Apply to deck")}
             </button>
@@ -549,10 +696,15 @@ export function SlidesInspection({
                 {report.message && <p>{report.message}</p>}
                 <small>
                   {winner
-                    ? t(
-                        "根据受众、内容结构和实测排版排序。候选稿按独立页序渲染，应用时保留原页码。",
-                        "Ranked by audience, content and rendering. Candidate folios are temporary. ",
-                      )
+                    ? style
+                      ? t(
+                          "结合本地风格、受众、内容和实测排版排序。应用时保留原页码。",
+                          "Ranked by local style, audience, content and rendering. Original slide numbers are preserved.",
+                        )
+                      : t(
+                          "根据受众、内容结构和实测排版排序。候选稿按独立页序渲染，应用时保留原页码。",
+                          "Ranked by audience, content and rendering. Candidate folios are temporary. ",
+                        )
                     : t(
                         "排版检查不会核实业务结论。只在确认后替换版式。",
                         "Checks cover layout only. You decide whether to apply changes.",

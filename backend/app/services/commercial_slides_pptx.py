@@ -512,7 +512,9 @@ class _Canvas:
             self.rows(body, action=layout == "action")
 
 
-def export_pptx(deck: dict, *, fallback_pages: set[int] | None = None) -> bytes:
+def export_pptx(
+    deck: dict, *, fallback_pages: set[int] | None = None, _format_trial=None
+) -> bytes:
     """Create a new presentation. The calling service validates the deck schema."""
     book = Presentation()
     book.slide_width, book.slide_height = Pt(960), Pt(540)
@@ -566,6 +568,10 @@ def export_pptx(deck: dict, *, fallback_pages: set[int] | None = None) -> bytes:
     out = BytesIO()
     if deck.get("brand"):
         branding.apply_brand(book, deck["brand"], theme)
+    # A local Python caller can calibrate native font runs before both proof and export.
+    # No format callbacks or paths are accepted from a deck or an HTTP request.
+    if _format_trial is not None:
+        _format_trial(book, pages)
     book.save(out)
     _require(out.tell() <= MAX_BYTES, "pptx_too_large")
     return out.getvalue()
