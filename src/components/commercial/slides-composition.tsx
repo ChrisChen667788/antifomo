@@ -4,36 +4,18 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { CommercialIcon } from "./icons";
 import { isCraftLayout, type CraftLayout, type Slide } from "./slides-types";
 import styles from "./slides-editor.module.css";
+import design from "./slides-design.module.css";
+import {
+  directionLabels,
+  rankDesigns,
+  type DesignLayout,
+} from "./slides-design";
 
-const directions = [
-  {
-    id: "evidence",
-    label: ["证据对照", "Evidence"],
-    note: [
-      "把判断和依据放在一起，方便逐项核对。",
-      "Check the support for each claim.",
-    ],
-    row: ["证据", "Evidence"],
-  },
-  {
-    id: "journey",
-    label: ["流程推演", "Process"],
-    note: [
-      "按办理顺序讲清每一步和交接条件。",
-      "Trace each step and its handoff.",
-    ],
-    row: ["步骤", "Step"],
-  },
-  {
-    id: "layers",
-    label: ["分层架构", "Layers"],
-    note: [
-      "按层说明职责和相互依赖，适合方案评审。",
-      "Show responsibilities and dependencies.",
-    ],
-    row: ["层级", "Layer"],
-  },
-] as const;
+const rowLabels = {
+  evidence: ["证据", "Evidence"],
+  journey: ["步骤", "Step"],
+  layers: ["层级", "Layer"],
+} as const;
 
 type CompositionProps = {
   slide: Slide;
@@ -41,7 +23,8 @@ type CompositionProps = {
   lang: "zh" | "en";
   disabled: boolean;
   preview: (slide: Slide) => ReactNode;
-  onApply: (layout: CraftLayout) => void;
+  designGoal?: string;
+  onApply: (layout: DesignLayout) => void;
 };
 
 function LayoutReview({
@@ -49,6 +32,7 @@ function LayoutReview({
   index,
   lang,
   preview,
+  designGoal,
   onApply,
   onDismiss,
 }: CompositionProps & { onDismiss: () => void }) {
@@ -56,15 +40,13 @@ function LayoutReview({
   const heading = useId();
   const zh = lang === "zh";
   const locale = zh ? 0 : 1;
-  const [chosen, choose] = useState<CraftLayout>(
-    isCraftLayout(slide.layout)
-      ? slide.layout
-      : slide.layout === "flow" || slide.layout === "action"
-        ? "journey"
-        : "evidence",
+  const directions = rankDesigns(slide, lang, designGoal);
+  const [chosen, choose] = useState<DesignLayout>(
+    isCraftLayout(slide.layout) ? slide.layout : directions[0].id,
   );
   const [original, showOriginal] = useState(false);
   const current = directions.find((item) => item.id === chosen)!;
+  const recommendation = zh ? "推荐" : "Top pick";
   useEffect(() => {
     const node = dialog.current;
     if (!node) return;
@@ -75,7 +57,7 @@ function LayoutReview({
       ?.focus({ preventScroll: true });
     return () => node.close?.();
   }, []);
-  const select = (layout: CraftLayout) => {
+  const select = (layout: DesignLayout) => {
     choose(layout);
     showOriginal(false);
   };
@@ -104,19 +86,21 @@ function LayoutReview({
           <CommercialIcon name="close" size={17} />
         </button>
       </div>
-      <div className={styles.reviewBody}>
+      <div className={styles.reviewBody + " " + design.review}>
         <div
-          className={styles.choices}
+          className={styles.choices + " " + design.options}
           role="radiogroup"
           aria-label={zh ? "版式方向" : "Layout options"}
         >
-          {directions.map(({ id, label, note }, i) => (
+          {directions.map(({ id, reason, available }, i) => (
             <button
               key={id}
               type="button"
               role="radio"
+              className={design.option}
+              data-fit={available}
               aria-checked={id === chosen}
-              aria-label={label[locale]}
+              aria-label={directionLabels[id][locale]}
               aria-describedby={heading + "-" + id}
               tabIndex={id === chosen ? 0 : -1}
               onClick={() => select(id)}
@@ -140,26 +124,39 @@ function LayoutReview({
                   [next]?.focus();
               }}
             >
-              <span className={styles.mini} aria-hidden="true">
+              <span
+                className={styles.mini + " " + design.mini}
+                aria-hidden="true"
+              >
                 {preview({ ...slide, layout: id })}
               </span>
-              <span className={styles.choiceText}>
+              <span className={styles.choiceText + " " + design.description}>
                 <strong>
-                  {label[locale]}
+                  {directionLabels[id][locale]}
                   {id === chosen && <CommercialIcon name="check" size={14} />}
                 </strong>
-                <span id={heading + "-" + id}>{note[locale]}</span>
+                <span id={heading + "-" + id} className={design.reason}>
+                  {i === 0 && <b>{recommendation}</b>}
+                  {reason}
+                </span>
               </span>
             </button>
           ))}
         </div>
-        <div className={styles.proof}>
+        <div className={styles.proof + " " + design.proof}>
           <div className={styles.proofFrame}>
             {preview(original ? slide : { ...slide, layout: chosen })}
           </div>
           <div className={styles.row}>
             <strong aria-live="polite">
-              {original ? (zh ? "原稿" : "Original") : current.label[locale]}
+              {original
+                ? zh
+                  ? "原稿"
+                  : "Original"
+                : directionLabels[chosen][locale]}
+              {!original && directions[0].id === chosen && (
+                <span className={design.top}>{recommendation}</span>
+              )}
             </strong>
             <button
               type="button"
@@ -175,13 +172,27 @@ function LayoutReview({
                   : "View original"}
             </button>
           </div>
+          <div className={design.advice} aria-live="polite" aria-atomic="true">
+            {original ? (
+              zh ? (
+                "原稿未改动。返回预览后可应用新布局。"
+              ) : (
+                "The original is unchanged. Return to the preview to apply a layout."
+              )
+            ) : (
+              <>
+                <span className={design.compactReason}>{current.reason}</span>
+                {current.tradeoff}
+              </>
+            )}
+          </div>
         </div>
       </div>
       <div className={styles.reviewFoot}>
         <span className={styles.hint}>
           {zh
             ? "只调整本页排版，保留文字、出处与讲稿。"
-            : "Only this layout changes. Copy, sources and notes stay intact."}
+            : "Only the layout of this slide will change."}
         </span>
         <div>
           <button type="button" onClick={onDismiss}>
@@ -190,7 +201,7 @@ function LayoutReview({
           <button
             type="button"
             className={styles.apply}
-            disabled={original || chosen === slide.layout}
+            disabled={original || !current.available || chosen === slide.layout}
             onClick={() => onApply(chosen)}
           >
             {zh ? "应用到本页" : "Apply to slide"}
@@ -206,8 +217,11 @@ export function CompositionPicker(props: CompositionProps) {
   const trigger = useRef<HTMLButtonElement>(null);
   const { slide, disabled, lang } = props;
   const zh = lang === "zh";
-  const active = directions.find((item) => item.id === slide.layout);
-  const unavailable = disabled || slide.locked || !!slide.image;
+  const active = isCraftLayout(slide.layout)
+    ? directionLabels[slide.layout]
+    : null;
+  const unavailable =
+    disabled || slide.locked || !!slide.image || !!slide.chart;
   const dismiss = () => {
     setTarget(null);
     queueMicrotask(() => trigger.current?.focus({ preventScroll: true }));
@@ -219,13 +233,15 @@ export function CompositionPicker(props: CompositionProps) {
         className={styles.compareTrigger}
         aria-haspopup="dialog"
         aria-label={zh ? "比较版式" : "Compare layouts"}
-        data-active={!!active && !slide.image}
+        data-active={!!active && !slide.image && !slide.chart}
         ref={trigger}
         disabled={unavailable}
         onClick={() => setTarget(slide)}
       >
         <CommercialIcon name="board" size={16} />
-        {active && !slide.image && <strong>{active.label[zh ? 0 : 1]}</strong>}
+        {active && !slide.image && !slide.chart && (
+          <strong>{active[zh ? 0 : 1]}</strong>
+        )}
         {zh ? "比较版式" : "Compare layouts"}
       </button>
       {target === slide && !unavailable && (
@@ -274,7 +290,7 @@ export function CompositionRows({ body, lang, layout, onChange }: PointProps) {
     missing: "heading" | "detail";
   }>();
   const zh = lang === "zh";
-  const label = directions.find((item) => item.id === layout)!.row[zh ? 0 : 1];
+  const label = rowLabels[layout][zh ? 0 : 1];
   // Export uses non-empty rows. Keep a blank row editable without changing
   // which existing facts count as the introduction or conclusion.
   const filled = body.flatMap((row, i) => (row.trim() ? [i] : []));

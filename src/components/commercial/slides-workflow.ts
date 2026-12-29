@@ -1,5 +1,7 @@
 import type { Slide, SlideDeck, SlideTheme } from "./slides-types";
 
+import { craftFits } from "./slides-design-fit";
+
 export const themes: [SlideTheme, string, string, string][] = [
   ["azure", "蓝白", "Azure", "#185ADB"],
   ["jade", "松石", "Jade", "#087765"],
@@ -38,10 +40,12 @@ export function changedSlides(original: SlideDeck, proposed: SlideDeck) {
   return proposed.slides.flatMap((page, i) =>
     original.theme !== proposed.theme ||
     !original.slides[i] ||
-    (Object.keys(page) as (keyof Slide)[]).some((key) =>
-      key === "body"
-        ? JSON.stringify(page.body) !== JSON.stringify(original.slides[i].body)
-        : page[key] !== original.slides[i][key],
+    (Object.keys({ ...original.slides[i], ...page }) as (keyof Slide)[]).some(
+      (key) =>
+        key === "body" || key === "chart"
+          ? JSON.stringify(page[key]) !==
+            JSON.stringify(original.slides[i][key])
+          : page[key] !== original.slides[i][key],
     )
       ? [i]
       : [],
@@ -56,10 +60,23 @@ export function reviewSlides(deck: SlideDeck, en: boolean) {
     if (
       !page.body.some((s) => s.trim()) &&
       !page.image &&
+      !page.chart &&
       page.layout !== "cover"
     )
       issues.push(en ? "No supporting content" : "缺少正文或配图");
-    if (/[0-9０-９]/.test(text) && !page.source.trim())
+    if (!craftFits(page))
+      issues.push(
+        en
+          ? "Too dense for this layout. Export will use key points."
+          : "当前版式容量不足，导出将改用要点排版",
+      );
+    if (page.chart && !page.chart.unit)
+      issues.push(en ? "Confirm the chart unit" : "图表未标单位，请确认口径");
+    if (page.chart && !page.body.some((x) => x.trim()))
+      issues.push(
+        en ? "Add an interpretation for the chart" : "请补充读图结论或适用条件",
+      );
+    if ((page.chart || /[0-9０-９]/.test(text)) && !page.source.trim())
       issues.push(en ? "Check figures and cite the source" : "数字缺少出处");
     if (
       /待确认|待补|待核|尚未|未验证|需核实|\b(?:TBD|unverified|unconfirmed)\b/i.test(

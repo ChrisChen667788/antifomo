@@ -17,6 +17,10 @@
 
 将文件目录按商机和会话隔离。CLI、MCP 的文件参数只接受该目录中的单个非隐藏文件名，拒绝路径、软链接、多重硬链接输入、覆写和非预期后缀。请勿在此放置业务密钥或未批准的文件。工作 JSON 会包含不可外发的备注及原图。调用 `slides_inspect` 会把页面可见文字交给 Agent 所在环境，先核准该环境的资料使用范围。
 
+## 原生图表与转场
+
+[两页合成示例](examples/chart-deck.json)可供 SDK、CLI 的 `validate` 或 MCP 的 `slides_validate` 使用。页面可选 `chart` 和 `transition`。图表用 `kind` 指定 `column` 或 `line`，提供 `series`、`unit` 和 2–6 个 `{label, value}` 数据点，同时留空 `image`。仅录入有出处的数值。百分数 90% 写 90，单位填 %。转场可省略，或使用 `fade`、`push`、`wipe`。点击翻页。图表自带可编辑工作簿，即使不导出备注也会保留数值。MCP 的 `slides_inspect` 对图表页返回 `has_chart` 标识，有转场时返回 `transition`，不展开底层数据。详见[录入限制和回读范围](../../docs/slide-studio/native-workflow.md)。
+
 ## 单页精作
 
 评审会上只有一页空间时，先明确听众要判断什么。新建时通过 `composition` 选择表达方式。同一个问题可以用不同结构来讲。

@@ -79,7 +79,31 @@ def printable(value: str):
     return value
 
 
+class ChartPoint(Strict):
+    label: str = Field(min_length=1, max_length=12)
+    value: int | float = Field(ge=-1_000_000_000, le=1_000_000_000)
+
+
+class Chart(Strict):
+    kind: Literal["column", "line"]
+    series: str = Field(min_length=1, max_length=28)
+    unit: str = Field(max_length=8)
+    points: list[ChartPoint] = Field(min_length=2, max_length=6)
+
+    @model_validator(mode="after")
+    def validate_values(self) -> Self:
+        from app.services.commercial_slides_chart import validate_chart
+
+        validate_chart(self.model_dump())
+        return self
+
+
 class Slide(Strict):
+    chart: Chart | None = Field(default=None, exclude_if=lambda v: v is None)
+    transition: Literal["fade", "wipe", "push"] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+
     title: str = Field(min_length=1, max_length=96)
     layout: Literal[
         "cover", "brief", "flow", "compare", "action", "evidence", "journey", "layers"
@@ -111,6 +135,8 @@ class Deck(Strict):
                 raise ValueError("empty_slide")
             for value in (*page.body, page.source, page.notes):
                 printable(value)
+            if page.image and page.chart:
+                raise ValueError("one_main_visual")
             if page.image:
                 total += len(validate_image(page.image))
                 if total > TOTAL_IMAGES:
@@ -330,6 +356,8 @@ def plan(oid: UUID, cmd: Plan, request: Request, db: DB, actor: Actor):
                 protected = old.locked or (cmd.index is not None and i != cmd.index)
                 if (
                     (protected and (old != new or cmd.deck.theme != result.deck.theme))
+                    or old.chart != new.chart
+                    or old.transition != new.transition
                     or old.image != new.image
                     or old.locked != new.locked
                     or (

@@ -13,7 +13,8 @@ import type {
   SlideResult,
   SlideTheme,
 } from "./slides-types";
-import { SlidePreview, SlidesEditor } from "./slides-editor";
+import { SlidePreview, SlidesEditor, chartNotesFont } from "./slides-editor";
+import { SlidesStage } from "./slides-stage";
 import {
   BriefPreview,
   singleExample,
@@ -141,6 +142,8 @@ export function SlidesStudio(props: ReviewProps) {
   const [feedback, requestEdit] = useState("");
   const [includeNotes, notes] = useState(false);
   const [showCheck, check] = useState(false);
+  const [presenting, present] = useState(false);
+  const launch = useRef<HTMLButtonElement>(null);
   const [starting, start] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
   const studio = useRef<HTMLDivElement>(null);
@@ -149,6 +152,10 @@ export function SlidesStudio(props: ReviewProps) {
   const deck = draft?.deck,
     index = draft?.index ?? 0;
   const issues = deck ? reviewSlides(deck, en) : [];
+  const overflow =
+    deck?.slides.findIndex(
+      (page) => page.chart && chartNotesFont(page.body) < 10,
+    ) ?? -1;
   const anyLocked = deck?.slides.some((s) => s.locked),
     allLocked = deck?.slides.every((s) => s.locked);
   const providers = status?.providers ?? [];
@@ -629,6 +636,18 @@ export function SlidesStudio(props: ReviewProps) {
   }
   function exportDeck() {
     if (!deck || !validate()) return;
+    if (overflow >= 0) {
+      select(overflow);
+      fail(
+        t(
+          "第 " + (overflow + 1) + " 页图旁文字过密，请精简或拆页后再导出。",
+          "Shorten the chart notes on slide " +
+            (overflow + 1) +
+            " or split the slide before export.",
+        ),
+      );
+      return;
+    }
     void run(
       t("正在生成 PowerPoint 文件…", "Building the PowerPoint file…"),
       async (signal) => {
@@ -1189,6 +1208,17 @@ export function SlidesStudio(props: ReviewProps) {
                 </button>
                 <button
                   type="button"
+                  disabled={!!busy}
+                  ref={launch}
+                  className={styles.secondary}
+                  onClick={() => {
+                    if (validate()) present(true);
+                  }}
+                >
+                  {t("试讲与转场", "Rehearse & transitions")}
+                </button>
+                <button
+                  type="button"
                   className={styles.primary}
                   onClick={() => {
                     if (validate()) {
@@ -1203,6 +1233,35 @@ export function SlidesStudio(props: ReviewProps) {
                 </button>
               </div>
             </div>
+            {presenting && (
+              <SlidesStage
+                deck={deck}
+                start={index}
+                lang={lang}
+                onExit={(at) => {
+                  if (at !== index) select(at);
+                  present(false);
+                  requestAnimationFrame(() => launch.current?.focus());
+                }}
+                onEffect={(at, effect) => {
+                  if (
+                    deck.slides[at].locked ||
+                    (deck.slides[at].transition ?? undefined) === effect
+                  )
+                    return;
+                  const page = { ...deck.slides[at] };
+                  if (effect) page.transition = effect;
+                  else delete page.transition;
+                  commit(
+                    {
+                      ...deck,
+                      slides: deck.slides.map((s, i) => (i === at ? page : s)),
+                    },
+                    at,
+                  );
+                }}
+              />
+            )}
             {draft?.source && (
               <details
                 className={styles.sources}
@@ -1327,10 +1386,27 @@ export function SlidesStudio(props: ReviewProps) {
             {showCheck && (
               <div className={styles.panel}>
                 <h3>{t("交付前核对", "Before sharing")}</h3>
+                {overflow >= 0 && (
+                  <button
+                    type="button"
+                    className={styles.secondary}
+                    onClick={() => {
+                      select(overflow);
+                      check(false);
+                    }}
+                  >
+                    {t(
+                      "第 " + (overflow + 1) + " 页图旁文字超出容量，去精简",
+                      "Chart notes overflow on slide " +
+                        (overflow + 1) +
+                        ". Edit slide",
+                    )}
+                  </button>
+                )}
                 <p>
                   {t(
-                    "出处将显示在页面上。以下提示只检查文字特征，请人工确认数据、承诺、配图元数据和对外范围。",
-                    "Sources appear on slides. These are text checks. Verify figures, claims, images and disclosure before sharing.",
+                    "出处将显示在页面上。已检查版面、数字出处和待核实表述。图表会附带可编辑数据表，分享前请核对数据、备注与配图元数据。",
+                    "Sources appear on slides. Checks cover layout and wording. Charts include editable data. Check sources, notes and image metadata before sharing.",
                   )}
                 </p>
                 <div className={styles.line}>
@@ -1350,7 +1426,10 @@ export function SlidesStudio(props: ReviewProps) {
                     ))
                   ) : (
                     <span>
-                      {t("未发现常见文字问题。", "No common text flags found.")}
+                      {t(
+                        "未发现常见问题，仍请核实原文。",
+                        "No common issues flagged. Verify the sources.",
+                      )}
                     </span>
                   )}
                 </div>
@@ -1396,6 +1475,9 @@ export function SlidesStudio(props: ReviewProps) {
               {modelControl}
             </div>
             <SlidesEditor
+              designGoal={
+                deck.slides.length === 1 ? draft?.source?.prompt : undefined
+              }
               deck={deck}
               index={index}
               lang={lang}

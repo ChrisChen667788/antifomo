@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { isCraftLayout, type Slide, type SlideDeck } from "./slides-types";
-import { CraftPreview } from "./slides-craft-preview";
+import { CoverIllustration, CraftPreview } from "./slides-craft-preview";
 import { CompositionPicker, CompositionRows } from "./slides-composition";
+import { ChartPicker, ChartPlot, chartTitle } from "./slides-chart";
+import chartStyles from "./slides-chart.module.css";
 import { CommercialIcon } from "./icons";
 import styles from "./slides-editor.module.css";
 
@@ -24,6 +26,7 @@ type Props = {
   onSelect: (index: number) => void;
   onRevise: (instruction: string) => void;
   onInstructionChange?: () => void;
+  designGoal?: string;
 };
 const layouts = {
   cover: ["封面", "Cover"],
@@ -44,7 +47,12 @@ function imageSize(image: string) {
 }
 
 // Match the native exporter's geometry and line budget. Office fonts can reflow text.
-function sizeFor(text: string, width: number, height: number, limit: number) {
+function fontPoints(
+  text: string,
+  width: number,
+  height: number,
+  limit: number,
+) {
   const widths = text
     .split("\n")
     .map((line) =>
@@ -75,7 +83,17 @@ function sizeFor(text: string, width: number, height: number, limit: number) {
       height
   )
     pt--;
-  return (pt / 9.6).toFixed(3) + "cqw";
+  return pt;
+}
+function sizeFor(text: string, width: number, height: number, limit: number) {
+  return (fontPoints(text, width, height, limit) / 9.6).toFixed(3) + "cqw";
+}
+export function chartNotesFont(body: string[]) {
+  const lines = body.filter((line) => line.trim());
+  return Math.min(
+    16,
+    ...lines.map((line) => fontPoints(line, 254, 351 / lines.length - 10, 16)),
+  );
 }
 function bounds(x: number, y: number, w: number, h: number) {
   return {
@@ -96,6 +114,88 @@ function clean(text: string) {
 /** Same in-memory content for full slides, comparison cards, and thumbnails. */
 export function SlidePreview({ slide, theme, index, total, lang }: Preview) {
   const image = imageURL.test(slide.image) ? slide.image : "";
+  if (slide.chart) {
+    const chart = slide.chart;
+    const title = clean(slide.title);
+    const caption = chartTitle(chart);
+    const noteFont = chartNotesFont(slide.body);
+    const notes = slide.body.map(clean).filter(Boolean);
+    const source = clean(slide.source);
+    return (
+      <span
+        className={styles.preview}
+        data-theme={theme}
+        data-layout="chart"
+        role="img"
+        aria-label={[
+          lang === "zh" ? "第 " + (index + 1) + " 页" : "Slide " + (index + 1),
+          title,
+          caption,
+          ...chart.points.map((p) => p.label + " " + p.value),
+          ...notes,
+          source,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      >
+        <span
+          style={{
+            position: "absolute",
+            ...bounds(36, 27, 5, 30),
+            background: "var(--key)",
+          }}
+        />
+        <span
+          className={styles.heading}
+          style={{
+            ...bounds(53, 14, 868, 56),
+            fontSize: sizeFor(title, 868, 56, 30),
+          }}
+        >
+          {title}
+        </span>
+        <span
+          className={styles.heading}
+          style={{
+            ...bounds(40, 69, 572, 40),
+            fontSize: sizeFor(caption, 572, 40, 17),
+          }}
+        >
+          {caption}
+        </span>
+        <ChartPlot chart={chart} />
+        {notes.length > 0 && (
+          <span
+            className={chartStyles.aside}
+            style={bounds(640, 95, 284, 371)}
+          />
+        )}
+        {notes.map((line, i) => {
+          const row = 351 / notes.length;
+          return (
+            <span
+              key={i}
+              className={chartStyles.note}
+              style={{
+                ...bounds(655, 105 + i * row, 254, row),
+                fontSize: (noteFont / 9.6).toFixed(3) + "cqw",
+              }}
+            >
+              {line}
+            </span>
+          );
+        })}
+        <span className={styles.folio} style={bounds(36, 491, 888, 46)}>
+          <span style={{ fontSize: sizeFor(source, 786, 40, 11) }}>
+            {source}
+          </span>
+          <span style={{ color: "var(--key)", fontWeight: 700 }}>
+            {num(index + 1)} / {num(total)}
+          </span>
+        </span>
+      </span>
+    );
+  }
   if (!image && isCraftLayout(slide.layout)) {
     return (
       <CraftPreview
@@ -243,7 +343,7 @@ export function SlidePreview({ slide, theme, index, total, lang }: Preview) {
         .join(" · ")}
     >
       <span className={styles.rule} />
-      {cover && !image && <span className={styles.orbit} />}
+      {cover && !image && <CoverIllustration />}
       <span
         className={styles.heading}
         style={{
@@ -437,7 +537,9 @@ function EditFields(props: Props) {
       });
   };
   const craft =
-    !slide.image && isCraftLayout(slide.layout) ? slide.layout : null;
+    !slide.chart && !slide.image && isCraftLayout(slide.layout)
+      ? slide.layout
+      : null;
   const addPoint = () => {
     const body = [...slide.body];
     const filled = body.flatMap((row, i) => (row.trim() ? [i] : []));
@@ -490,7 +592,10 @@ function EditFields(props: Props) {
             </label>
             <div className={styles.row}>
               <span>
-                {t("正文", "Points")} <small>{slide.body.length} / 6</small>
+                {slide.chart
+                  ? t("图旁说明", "Chart notes")
+                  : t("正文", "Points")}{" "}
+                <small>{slide.body.length} / 6</small>
               </span>
               <button
                 type="button"
@@ -511,7 +616,7 @@ function EditFields(props: Props) {
             ) : (
               slide.body.map((line, i) => {
                 const label =
-                  slide.layout === "cover" && i === 0
+                  !slide.chart && slide.layout === "cover" && i === 0
                     ? t("副标题", "Subtitle")
                     : t("要点 ", "Point ") + (i + 1);
                 return (
@@ -544,7 +649,7 @@ function EditFields(props: Props) {
                 );
               })
             )}
-            {slide.layout === "compare" && !slide.image && (
+            {slide.layout === "compare" && !slide.image && !slide.chart && (
               <span className={styles.hint}>
                 {t(
                   "要点依次填入左栏和右栏，奇数项时左栏多一条。",
@@ -590,7 +695,17 @@ function EditFields(props: Props) {
             </span>
           </>
         )}
-        {panel === "image" && <ImagePicker key={index} {...props} />}
+        {panel === "image" &&
+          (slide.chart ? (
+            <span className={styles.hint}>
+              {t(
+                "本页正在使用图表。在「编辑图表」中移除后即可添加图片。",
+                "Remove the chart in Edit chart before adding an image.",
+              )}
+            </span>
+          ) : (
+            <ImagePicker key={index} {...props} />
+          ))}
       </fieldset>
     </div>
   );
@@ -923,49 +1038,84 @@ export function SlidesEditor(props: Props) {
       <div className={styles.work}>
         <div className={styles.stage}>
           <div className={styles.previewBar}>
-            <div
-              className={styles.tabs}
-              role="group"
-              aria-label={t("页面版式", "Layout")}
-            >
-              {layoutKeys.map((key) => (
-                <button
-                  key={key}
-                  type="button"
-                  aria-pressed={slide.layout === key}
-                  disabled={disabled || slide.locked}
-                  onClick={() => patch({ layout: key })}
+            {slide.chart ? (
+              <strong>
+                {slide.chart.kind === "line"
+                  ? t("折线图", "Line chart")
+                  : t("柱状图", "Column chart")}
+              </strong>
+            ) : (
+              <>
+                <div
+                  className={styles.tabs}
+                  role="group"
+                  aria-label={t("页面版式", "Layout")}
                 >
-                  {layouts[key][lang === "zh" ? 0 : 1]}
-                </button>
-              ))}
-            </div>
-            <CompositionPicker
-              key={index}
+                  {layoutKeys.map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      aria-pressed={slide.layout === key}
+                      disabled={disabled || slide.locked}
+                      onClick={() => patch({ layout: key })}
+                    >
+                      {layouts[key][lang === "zh" ? 0 : 1]}
+                    </button>
+                  ))}
+                </div>
+                <CompositionPicker
+                  key={index}
+                  designGoal={props.designGoal}
+                  slide={slide}
+                  index={index}
+                  lang={lang}
+                  disabled={disabled}
+                  preview={(candidate) => (
+                    <SlidePreview {...preview} slide={candidate} />
+                  )}
+                  onApply={(layout) => patch({ layout })}
+                />
+              </>
+            )}
+            <ChartPicker
+              key={"chart-" + index}
               slide={slide}
-              index={index}
               lang={lang}
               disabled={disabled}
-              preview={(candidate) => (
-                <SlidePreview {...preview} slide={candidate} />
+              dense={chartNotesFont(slide.body) < 10}
+              onApply={(chart) => patch({ chart })}
+              preview={(chart) => (
+                <SlidePreview {...preview} slide={{ ...slide, chart }} />
               )}
-              onApply={(layout) => patch({ layout })}
             />
           </div>
           <div className={styles.canvas}>
             <SlidePreview {...preview} />
           </div>
           <span className={styles.hint}>
-            {slide.image
+            {slide.chart
               ? t(
-                  "当前使用图文版式，移除配图后恢复所选版式。",
-                  "Image layout active. Remove the image to show the selected layout.",
+                  "图表数据单独编辑。移除图表后恢复原版式。",
+                  "Edit chart data separately. Remove the chart to restore the previous layout.",
                 )
-              : t(
-                  "版式预览 · 导出后请在演示软件中确认换行。",
-                  "Layout preview · Check line breaks in your presentation app.",
-                )}
+              : slide.image
+                ? t(
+                    "当前使用图文版式，移除配图后可添加图表或恢复所选版式。",
+                    "Remove the image to add a chart or restore the selected layout.",
+                  )
+                : t(
+                    "版式预览 · 导出后请在演示软件中确认换行。",
+                    "Layout preview · Check line breaks in your presentation app.",
+                  )}
           </span>
+          {slide.chart && chartNotesFont(slide.body) < 10 && (
+            <span role="alert" className={styles.error}>
+              {t(
+                "图旁说明过密，导出前请精简长段落或将部分内容移入讲稿。",
+                "Shorten chart notes or move longer text to speaker notes before export.",
+              )}
+            </span>
+          )}
           <PagePrompt
             key={index + "-" + total}
             lang={lang}

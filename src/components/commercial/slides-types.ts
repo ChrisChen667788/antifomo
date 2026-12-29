@@ -5,7 +5,16 @@ export type SlideLayout =
 export function isCraftLayout(layout: SlideLayout): layout is CraftLayout {
   return layout === "evidence" || layout === "journey" || layout === "layers";
 }
+export interface SlideChart {
+  kind: "column" | "line";
+  series: string;
+  unit: string;
+  points: { label: string; value: number }[];
+}
+export type SlideTransition = "fade" | "push" | "wipe";
 export interface Slide {
+  chart?: SlideChart | null;
+  transition?: SlideTransition | null;
   title: string;
   layout: SlideLayout;
   body: string[];

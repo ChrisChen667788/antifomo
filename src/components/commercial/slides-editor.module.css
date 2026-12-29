@@ -47,7 +47,6 @@
 .lines,
 .folio,
 .visual,
-.orbit,
 .step,
 .compareLeft,
 .compareRight,
@@ -79,32 +78,6 @@
 .subtitle {
   font-weight: 600;
   color: var(--key);
-}
-.orbit {
-  width: 24.17%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--faint);
-  box-shadow:
-    inset 0 0 0 0.21cqw var(--rule),
-    inset 0 0 0 2.19cqw var(--faint),
-    inset 0 0 0 3.02cqw var(--key);
-  top: 25.18%;
-  left: 70.42%;
-}
-.orbit::before,
-.orbit::after {
-  content: "";
-  position: absolute;
-  inset: 25.43%;
-  background: var(--paper);
-  border: 0.31cqw solid var(--key);
-  border-radius: 50%;
-}
-.orbit::after {
-  inset: 43.97%;
-  background: var(--key);
-  border: 0;
 }
 .coverLine {
   color: var(--secondary);

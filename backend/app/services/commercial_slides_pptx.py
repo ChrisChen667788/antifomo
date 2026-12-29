@@ -27,6 +27,8 @@ from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
 from pptx.oxml.xmlchemy import OxmlElement
 from pptx.util import Pt
 
+from app.services import commercial_slides_chart as charts
+from app.services import commercial_slides_master as master
 from app.services import commercial_slides_scene as scene
 
 MAX_BYTES = 10 * 1024 * 1024
@@ -230,23 +232,7 @@ class _Canvas:
     def cover(self, title, body, illustrated):
         width = 450 if illustrated else 612
         if not illustrated:
-            for radius, shade in [
-                (116, self.rule),
-                (114, self.tint),
-                (95, self.accent),
-                (87, self.tint),
-                (57, self.accent),
-                (54, self.bg),
-                (14, self.accent),
-            ]:
-                self.block(
-                    792 - radius,
-                    252 - radius,
-                    radius * 2,
-                    radius * 2,
-                    shade,
-                    MSO_SHAPE.OVAL,
-                )
+            self._paint(scene.recipe("cover", 0, False), {}, {})
         self.label(
             title,
             48,
@@ -396,6 +382,10 @@ class _Canvas:
                 sizes[family] = min(sizes.get(family, pt), pt)
         except ValueError:
             return False
+        self._paint(ops, values, sizes)
+        return True
+
+    def _paint(self, ops, values, sizes):
         for kind, shade, x, y, w, h, *args in ops:
             colour = getattr(self, shade)
             if kind == "path":
@@ -414,7 +404,7 @@ class _Canvas:
                     item.set("idx", "0")
                 obj.name = "af:decoration"
             elif kind == "text":
-                key, pt, weight, center = args
+                key, _pt, weight, center = args
                 value = values[key]
                 if not value:
                     continue
@@ -451,7 +441,52 @@ class _Canvas:
                     colour,
                     MSO_SHAPE.OVAL if kind == "oval" else MSO_SHAPE.RECTANGLE,
                 )
-        return True
+
+    def chart_panel(self, page, number, count):
+        chart = page["chart"]
+        self.block(36, 27, 5, 30, self.accent)
+        self.label(page["title"], 53, 14, 868, 56, 30, name="af:title", bold=True)
+        caption = chart["series"] + (f"（{chart['unit']}）" if chart["unit"] else "")
+        self.label(caption, 40, 69, 572, 40, 17, bold=True)
+        lines = [s for s in page["body"] if s.strip()]
+        if lines:
+            self.block(640, 95, 284, 371, self.tint)
+            self.block(640, 95, 284, 4, self.accent)
+            spacing = 351 / len(lines)
+            # Do not silently lose annotations or turn them into tiny type.
+            pt = min(_size(line, 254, spacing - 10, 16) for line in lines)
+            _require(pt >= 10, "slide_text_too_dense")
+            for index, line in enumerate(lines):
+                top = 105 + index * spacing
+                if index:
+                    self.block(655, top, 254, 1, self.rule)
+                self.label(
+                    line,
+                    655,
+                    top + 5,
+                    254,
+                    spacing - 10,
+                    pt,
+                    name="af:body",
+                    measured=True,
+                )
+        self.block(36, 491, 888, 1, self.rule)
+        if page["source"]:
+            self.label(
+                page["source"], 36, 494, 786, 40, 11, name="af:source", colour=self.dim
+            )
+        self.label(
+            f"{number:02} / {count:02}",
+            824,
+            494,
+            100,
+            40,
+            12,
+            name="af:folio",
+            colour=self.accent,
+            bold=True,
+            align=PP_ALIGN.RIGHT,
+        )
 
     def content(self, data, image):
         layout, title = data["layout"], data["title"]
@@ -502,7 +537,11 @@ def export_pptx(deck: dict) -> bytes:
         locked = ":locked" if data.get("locked") else ""
         slide._element.cSld.set("name", f"af:{theme}:{data['layout']}{locked}")
         canvas = _Canvas(slide, theme)
-        if not (
+        if data.get("chart") is not None:
+            _require(not image, "one_main_visual")
+            charts.add_chart(slide, data["chart"], theme)
+            canvas.chart_panel(data, page_no, len(pages))
+        elif not (
             data["layout"] in scene.LAYOUTS
             and not image
             and canvas.crafted(data, page_no, len(pages))
@@ -514,6 +553,7 @@ def export_pptx(deck: dict) -> bytes:
                 else {**data, "layout": "brief"},
                 image,
             )
+        master.write_transition(slide._element, data.get("transition"))
         if data["notes"]:
             slide.notes_slide.notes_text_frame.text = data["notes"]
     out = BytesIO()
@@ -523,6 +563,7 @@ def export_pptx(deck: dict) -> bytes:
 
 
 _NS = {
+    "c": "http://schemas.openxmlformats.org/drawingml/2006/chart",
     "p": "http://schemas.openxmlformats.org/presentationml/2006/main",
     "a": "http://schemas.openxmlformats.org/drawingml/2006/main",
     "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
@@ -555,6 +596,76 @@ def _relations(root, file, names):
     return links
 
 
+_BOOK_PART = re.compile(r"ppt/embeddings/Microsoft_Excel_Sheet[1-9][0-9]{0,3}\.xlsx")
+_CHART_PART = re.compile(r"ppt/charts/chart[1-9][0-9]{0,3}\.xml")
+
+
+def _native_charts(archive, parts, links):
+    """Allow a bounded one-to-one slide -> chart -> workbook graph only.
+
+    Never open embedded programs or trust a marker alone. Workbook data is
+    checked and discarded. The plotted cache is the sole source on import.
+    """
+    books = {p for p in archive.namelist() if _BOOK_PART.fullmatch(p)}
+    _require(len(books) <= 32)
+    result = {}
+    claimed = set()
+    charts_seen = set()
+    for path, root in parts.items():
+        if not path.startswith("ppt/slides/") or root.tag != _P + "sld":
+            continue
+        cs = root.find("p:cSld", _NS)
+        if cs is None or not cs.get("name", "").startswith("af:"):
+            continue
+        tree = cs.find("p:spTree", _NS)
+        if tree is None:
+            continue
+        objects = _objects(tree)
+        for shape, name in objects:
+            if name != "af:chart" or shape.tag != _P + "graphicFrame":
+                continue
+            _require(path not in result and len(result) < 32)
+            targets = shape.findall("a:graphic/a:graphicData/c:chart", _NS)
+            _require(len(targets) == 1)
+            relpath = "ppt/slides/_rels/" + posixpath.basename(path) + ".rels"
+            kind, target = links.get(relpath, {}).get(
+                targets[0].get(_R + "id"), ("", "")
+            )
+            _require(
+                kind == _NS["r"] + "/chart"
+                and _CHART_PART.fullmatch(target)
+                and target not in charts_seen
+            )
+            charts_seen.add(target)
+            _require(archive.getinfo(target).file_size <= 262144)
+            data = archive.read(target)
+            chart = charts.read_chart(data)
+            external = parts[target].find("c:externalData", _NS)
+            _require(external is not None)
+            chart_links = links.get(
+                "ppt/charts/_rels/" + posixpath.basename(target) + ".rels", {}
+            )
+            kind, book = chart_links.get(external.get(_R + "id"), ("", ""))
+            _require(
+                len(chart_links) == 1
+                and kind == _NS["r"] + "/package"
+                and book in books
+                and book not in claimed
+            )
+            charts.validate_workbook(archive.read(book), chart)
+            claimed.add(book)
+            result[path] = chart
+    _require(books == claimed)
+    incoming = [
+        target
+        for refs in links.values()
+        for kind, target in refs.values()
+        if target in books or target in charts_seen
+    ]
+    _require(len(incoming) == len(books) + len(charts_seen))
+    return result
+
+
 def _package(archive):
     entries = archive.infolist()
     _require(0 < len(entries) <= 2048, "pptx_too_large")
@@ -574,7 +685,11 @@ def _package(archive):
             and not ({"..", "."} & set(path.split("/")))
             and not entry.flag_bits & 1
             and entry.compress_type in (ZIP_DEFLATED, ZIP_STORED)
-            and not lower.startswith(("ppt/embeddings/", "ppt/activex/"))
+            and not lower.startswith("ppt/activex/")
+            and (
+                not lower.startswith("ppt/embeddings/")
+                or (_BOOK_PART.fullmatch(path) and entry.file_size <= 262144)
+            )
             and "vbaproject" not in lower
         )
         if not lower.endswith((".xml", ".rels")):
@@ -605,8 +720,10 @@ def _package(archive):
                 types.get("/" + _MAIN)
                 == "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"
             )
-        elif path in (_MAIN, "docProps/core.xml") or path.startswith(
-            ("ppt/slides/", "ppt/notesSlides/")
+        elif (
+            path in (_MAIN, "docProps/core.xml")
+            or _CHART_PART.fullmatch(path)
+            or path.startswith(("ppt/slides/", "ppt/notesSlides/"))
         ):
             pages[path] = root
     _require("[Content_Types].xml" in names and _MAIN in pages)
@@ -756,6 +873,7 @@ def _extract(tree, links, native):
 
 def _read(archive, lang):
     parts, rels = _package(archive)
+    native_charts = _native_charts(archive, parts, rels)
     order = parts[_MAIN].findall("p:sldIdLst/p:sldId", _NS)
     _require(0 < len(order) <= 32, "slide_count_limit")
     deck = {"title": "", "theme": "azure", "slides": [], "warnings": []}
@@ -768,8 +886,8 @@ def _read(archive, lang):
 
     messages.append(
         tr(
-            "按放映顺序重排文字和每页一张主图。原母版、版式、动画、音视频、图表和批注不保留。请复核文字顺序和讲者备注。",
-            "Reflowed text and up to one main image per slide in presentation order. Masters, layout, animations, AV, charts and comments are not retained. Review reading order and notes.",
+            "按放映顺序重排文字和每页一张主图。仅恢复本工作台支持的图表与转场。原母版、版式、对象动画、音视频和批注不保留。请复核文字顺序和讲者备注。",
+            "Reflowed text and up to one main image per slide in presentation order. Only supported studio charts and transitions are restored. Masters, layout, object animations, AV and comments are not retained. Review reading order and notes.",
         )
     )
     main = rels.get("ppt/_rels/presentation.xml.rels", {})
@@ -804,6 +922,9 @@ def _read(archive, lang):
         title, source, body, pictures, table, wrapped = _extract(
             shape_tree, refs, native
         )
+        chart = native_charts.get(path)
+        _require(chart is None or (native and not pictures))
+        transition = master.read_transition(root) if native else None
         layout = marker[2] if native else ("cover" if not deck["slides"] else "brief")
         if native and not deck["slides"]:
             deck["theme"] = marker[1]
@@ -863,6 +984,8 @@ def _read(archive, lang):
             deck["slides"].append(
                 {
                     "title": title,
+                    **({"chart": chart} if chart and not i else {}),
+                    **({"transition": transition} if transition and not i else {}),
                     "layout": layout if not i else "brief",
                     "body": body[i : i + 6],
                     "notes": notes if not i else "",

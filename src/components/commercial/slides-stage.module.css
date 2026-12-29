@@ -1,0 +1,190 @@
+/* 16:9 fixed stage adapted from Frontend Slides viewport-base.css.
+   Copyright 2025 Zara Zhang, MIT. See docs/slide-studio/licenses/Frontend-Slides.txt. */
+.dialog {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: none;
+  max-height: none;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  color-scheme: dark;
+  background: #0c1321;
+  color: #f4f7fc;
+  font-size: 14px;
+}
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.dialog::backdrop {
+  background: #0c1321;
+}
+.dialog :is(header, footer),
+.dialog footer > div,
+.dialog label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.dialog :is(header, footer) {
+  flex: none;
+  justify-content: space-between;
+  padding: 10px max(16px, env(safe-area-inset-right)) 10px
+    max(16px, env(safe-area-inset-left));
+  font-variant-numeric: tabular-nums;
+}
+.dialog header {
+  padding-top: max(10px, env(safe-area-inset-top));
+}
+.dialog footer {
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+}
+.deckTitle {
+  flex: 1;
+  color: #acbad3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  min-width: 0;
+}
+.timer {
+  font-variant-numeric: tabular-nums;
+  margin-inline-end: 5px;
+}
+.dialog :is(button, select) {
+  border: 1px solid #43536f;
+  background: #1b2940;
+  color: inherit;
+  font: inherit;
+  padding: 6px 12px;
+  border-radius: 8px;
+  min-height: 40px;
+  cursor: pointer;
+}
+.dialog :is(button, select):hover:not(:disabled),
+.dialog button[aria-pressed="true"] {
+  border-color: #87b5ff;
+  background: #25467a;
+}
+.dialog button.exit {
+  color: #14294e;
+  background: #ebf1fc;
+  border-color: transparent;
+}
+.dialog button.exit:hover:not(:disabled) {
+  background: #c8ddff;
+}
+.dialog :is(button, select):disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.dialog :focus-visible {
+  outline: 2px solid #93caff;
+  outline-offset: 2px;
+}
+.view {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background: #060a11;
+  touch-action: pan-y pinch-zoom;
+}
+.stage {
+  flex: none;
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: center;
+  overflow: hidden;
+}
+.page {
+  position: absolute;
+  inset: 0;
+}
+.notes {
+  flex: none;
+  max-height: 23dvh;
+  overflow: auto;
+  padding: 12px max(16px, 5vw);
+  line-height: 1.7;
+  background: #131f32;
+  overscroll-behavior: contain;
+}
+.notes b {
+  font-size: 13px;
+  color: #a8c9ff;
+}
+.notes p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 4px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page[data-effect="fade"] {
+    animation: fade 0.4s ease-out;
+  }
+  .page[data-effect="push"] {
+    animation: push 0.4s cubic-bezier(0.17, 0.72, 0.22, 1);
+  }
+  .page[data-effect="wipe"] {
+    animation: wipe 0.4s ease-out;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes push {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@media (max-width: 680px), (max-height: 460px) {
+  .deckTitle,
+  .dialog header strong {
+    display: none;
+  }
+  .dialog :is(header, footer) {
+    padding-inline: 10px;
+    gap: 6px;
+  }
+  .dialog :is(button, select) {
+    font-size: 13px;
+    padding-inline: 9px;
+  }
+  .dialog footer > div,
+  .dialog label {
+    gap: 8px;
+  }
+}
+@media (max-width: 470px) {
+  .dialog footer > div,
+  .dialog label {
+    justify-content: space-between;
+    width: 100%;
+  }
+}
+@media (max-height: 460px) {
+  .dialog :is(header, footer) {
+    padding-block: 4px;
+  }
+  .dialog :is(button, select) {
+    min-height: 32px;
+    padding-block: 3px;
+  }
+}

@@ -387,6 +387,18 @@ class SlideTools(unittest.TestCase):
                 await call("probe", True, provider_id="other")
                 await call("probe", provider_id="test")
                 await call("validate", deck=DECK, revision=8, out="authored.json")
+                chart_deck = json.loads(
+                    (Path(__file__).parent / "examples" / "chart-deck.json").read_text()
+                )
+                await call("validate", deck=chart_deck, revision=8, out="charts.json")
+                observed = await call("inspect", input_file="charts.json", index=0)
+                self.assertIn("has_chart", observed)
+                self.assertIn("transition", observed)
+                self.assertNotIn("points", observed)
+                self.assertNotIn("series", observed)
+                self.assertNotIn("notes", observed)
+                await call("export", input_file="charts.json", out="charts.pptx")
+                self.assertEqual(self.server.calls[-1][1]["deck"], chart_deck)
                 await call(
                     "plan", True, provider_id="test", prompt="Pilot", out="ai.json"
                 )

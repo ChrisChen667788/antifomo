@@ -147,6 +147,103 @@ def recipe(layout, n, full):
         path("bg", x - w * 0.65, y, x, y - h * 0.65, x + w * 0.65, y, x, y + h * 0.65)
         path(shade, x - w * 0.59, y, x, y - h * 0.59, x + w * 0.59, y, x, y + h * 0.59)
 
+    if layout == "cover":
+        # A stack of review copies. Keep every facet editable. No faux metrics.
+        for k in range(3):
+            for j in range(5):
+                dot(868 + 15 * j, 101 + 15 * k, 1.5, "rule")
+                dot(672 + 15 * j, 371 + 15 * k, 1.5, "rule")
+        for x, y, c in [(686, 160, "accent"), (909, 380, "dim")]:
+            box(x - 7, y - 1, 14, 2, c)
+            box(x - 1, y - 7, 2, 14, c)
+        # Parallel faces share the same projection.
+        for k in (2, 1, 0):
+            y = 174 + 52 * k
+            path(
+                "ink" if not k else "dim",
+                685,
+                y + 37,
+                803,
+                y + 96,
+                902,
+                y + 48,
+                902,
+                y + 56,
+                803,
+                y + 105,
+                685,
+                y + 46,
+            )
+            path(
+                "dim" if not k else "rule",
+                685,
+                y + 37,
+                803,
+                y + 96,
+                803,
+                y + 105,
+                685,
+                y + 46,
+            )
+            path(
+                "accent" if not k else "tint",
+                685,
+                y + 37,
+                784,
+                y - 12,
+                902,
+                y + 48,
+                803,
+                y + 96,
+            )
+            if k:
+                path("rule", 697, y + 37, 784, y - 6, 890, y + 48, 803, y + 90)
+                path("tint", 701, y + 37, 784, y - 4, 886, y + 48, 803, y + 88)
+                for x in range(3):
+                    dot(874 + x * 7, y + 66 - x * 3.5, 1.3, "bg")
+        # Raised paper and fold.
+        path(
+            "rule",
+            709,
+            196,
+            771,
+            165,
+            771,
+            118,
+            843,
+            153,
+            857,
+            175,
+            857,
+            229,
+            798,
+            257,
+            709,
+            213,
+        )
+        path(
+            "dim", 710, 119, 720, 114, 794, 150, 816, 177, 816, 243, 806, 249, 710, 201
+        )
+        path("bg", 716, 124, 789, 160, 806, 184, 806, 243, 716, 199)
+        path("rule", 789, 160, 789, 177, 806, 184)
+        for i, w in enumerate((24, 61, 53, 39)):
+            t = 142 + i * 12
+            path(
+                "accent" if not i else "dim",
+                729,
+                t,
+                729 + w,
+                t + w / 2,
+                729 + w,
+                t + w / 2 + 4,
+                729,
+                t + 4,
+            )
+        dot(842, 228, 35, "bg")
+        dot(842, 228, 30, "accent")
+        tick(842, 231, 17, "bg")
+        return ops
+
     def pictogram(i, x, y):
         # A question, a source, a comparison and a review. Pure illustration.
         dot(x, y, 36, "tint")
@@ -378,7 +475,7 @@ def recipe(layout, n, full):
 
 
 def snapshot():
-    return {
+    return {"cover": recipe("cover", 0, False)} | {
         f"{layout}-{n}-{int(full)}": recipe(layout, n, full)
         for layout in (*LAYOUTS, "dates", "blueprint")
         for full in (False, True)

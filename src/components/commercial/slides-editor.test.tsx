@@ -9,6 +9,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { SlidesEditor, SlidePreview } from "./slides-editor";
+import { changedSlides } from "./slides-workflow";
 import type { Slide, SlideDeck } from "./slides-types";
 
 const slide: Slide = {
@@ -290,7 +291,7 @@ const supportingSlide: Slide = {
   ],
 };
 
-it("compares three live directions locally, keeps the original on cancel and applies only the selected layout", () => {
+it("compares five live directions locally, keeps the original on cancel and applies only the selected layout", () => {
   const onChange = vi.fn();
   const onRevise = vi.fn();
   render(
@@ -309,15 +310,15 @@ it("compares three live directions locally, keeps the original on cancel and app
     screen.getByRole("dialog", { name: "Compare layouts" }),
   );
   const options = picker.getAllByRole("radio");
-  expect(options).toHaveLength(3);
+  expect(options).toHaveLength(5);
   for (const candidate of options) {
     expect(candidate.querySelector("[data-layout]")).toBeTruthy();
   }
   expect(options[0]).toHaveFocus();
   fireEvent.keyDown(options[0], { key: "End" });
-  expect(options[2]).toHaveFocus();
-  expect(options[2]).toHaveAttribute("aria-checked", "true");
-  fireEvent.keyDown(options[2], { key: "ArrowRight" });
+  expect(options[4]).toHaveFocus();
+  expect(options[4]).toHaveAttribute("aria-checked", "true");
+  fireEvent.keyDown(options[4], { key: "ArrowRight" });
   expect(options[0]).toHaveFocus();
   click("View original");
   expect(picker.getByRole("button", { name: "Apply to slide" })).toBeDisabled();
@@ -468,4 +469,163 @@ it("adds and refills an optional heading without losing its paired text", async 
   expect(screen.getByRole("textbox", { name: "Point 1" })).toHaveValue(
     "Access｜New condition",
   );
+});
+
+it("imports a two-column series locally, previews the page and restores its original layout on removal", () => {
+  const revise = vi.fn();
+  render(
+    <Session
+      initial={{ ...deck, slides: [supportingSlide] }}
+      onRevise={revise}
+    />,
+  );
+  click("Add chart");
+  edit("Series name", "Review time");
+  edit("Unit", "min");
+  click("Paste table");
+  edit("Two-column data", "Stage A，2.375\r\nStage B\t-4\nStage C,5.25\n");
+  click("Import rows");
+  expect(screen.getByRole("textbox", { name: "Value 2" })).toHaveValue("-4");
+  click("Line");
+  const dialog = screen.getByRole("dialog", { name: "Add chart" });
+  expect(dialog.querySelectorAll('svg[data-chart="line"] circle')).toHaveLength(
+    3,
+  );
+  expect(
+    within(dialog).getByRole("img", {
+      name: /Review time.*Stage A 2.375.*Stage B -4/,
+    }),
+  ).toBeVisible();
+  click("Apply chart");
+  expect(screen.queryByRole("button", { name: "Compare layouts" })).toBeNull();
+  expect(screen.getByRole("textbox", { name: "Point 2" })).toHaveValue(
+    "Scope｜Use the original order",
+  );
+  click("Image");
+  expect(screen.queryByLabelText("Add image")).toBeNull();
+  click("Edit chart");
+  edit("Value 2", "-8");
+  click("Cancel");
+  click("Edit chart");
+  expect(screen.getByRole("textbox", { name: "Value 2" })).toHaveValue("-4");
+  click("Remove row 3");
+  expect(screen.getByRole("button", { name: "Remove row 2" })).toBeDisabled();
+  click("Column");
+  edit("Value 2", "0");
+  click("Apply chart");
+  expect(screen.getByRole("button", { name: "Edit chart" })).toBeEnabled();
+  click("Lock");
+  expect(screen.getByRole("button", { name: "Edit chart" })).toBeDisabled();
+  click("Unlock");
+  click("Edit chart");
+  click("Remove chart");
+  expect(screen.getByLabelText("Add image")).toBeEnabled();
+  click("Content");
+  expect(screen.getByRole("textbox", { name: "Step 1 heading" })).toHaveValue(
+    "Scope",
+  );
+  expect(revise).not.toHaveBeenCalled();
+});
+
+it("never invents data or accepts missing, unsafe or ambiguous chart inputs", () => {
+  const { container } = render(<Session />);
+  click("Add chart");
+  click("Apply chart");
+  expect(screen.getByRole("alert")).toHaveTextContent("series name");
+  edit("Series name", "Total");
+  edit("Category 1", "A");
+  edit("Category 2", "A");
+  edit("Value 1", "0");
+  expect(screen.getByRole("alert")).toHaveTextContent("Duplicate");
+  edit("Category 2", "=B");
+  expect(screen.getByRole("alert")).toHaveTextContent("label");
+  edit("Category 2", "B");
+  for (const value of [
+    "",
+    " ",
+    "0.00001",
+    "Infinity",
+    "1e2",
+    "1000000001",
+    "1,000",
+    "=8",
+  ]) {
+    edit("Value 2", value);
+    expect(screen.getByRole("alert")).toHaveTextContent("number");
+    expect(container.querySelector("svg[data-chart]")).toBeNull();
+  }
+  edit("Value 2", "0");
+  expect(container.querySelector("svg[data-chart]")).toBeTruthy();
+  expect(container.querySelector("svg[data-chart]")?.innerHTML).not.toMatch(
+    /NaN|Infinity/,
+  );
+  click("Paste table");
+  edit("Two-column data", "A,1,2\nB,3");
+  expect(screen.getByRole("button", { name: "Import rows" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Apply chart" })).toBeDisabled();
+  click("Keep rows");
+  expect(screen.getByRole("textbox", { name: "Value 1" })).toHaveValue("0");
+  for (let i = 0; i < 4; i++) click("Add row");
+  expect(screen.getByRole("button", { name: "Add row" })).toBeDisabled();
+  click("Cancel");
+  expect(container.querySelector("svg[data-chart]")).toBeNull();
+});
+
+it("disables chart editing for image pages and invalidates a stale chart dialog on page replacement", () => {
+  const change = vi.fn();
+  const cfg = {
+    lang: "zh" as const,
+    deck,
+    index: 0,
+    disabled: false,
+    onSelect: vi.fn(),
+    onChange: change,
+    onRevise: vi.fn(),
+  };
+  const { rerender } = render(<SlidesEditor {...cfg} />);
+  click("添加图表");
+  expect(screen.getByRole("dialog", { name: "添加图表" })).toBeVisible();
+  rerender(
+    <SlidesEditor
+      {...cfg}
+      deck={{
+        ...deck,
+        slides: [{ ...slide, image: "data:image/png;base64,aaaa" }],
+      }}
+    />,
+  );
+  expect(screen.queryByRole("dialog", { name: "添加图表" })).toBeNull();
+  expect(screen.getByRole("button", { name: "添加图表" })).toBeDisabled();
+  expect(change).not.toHaveBeenCalled();
+});
+
+it("compares chart-only changes and removal of optional fields", () => {
+  const withPlot = (value: number): SlideDeck => ({
+    ...deck,
+    slides: [
+      {
+        ...slide,
+        transition: "fade",
+        chart: {
+          kind: "line",
+          unit: "%",
+          series: "Verified",
+          points: [
+            { label: "A", value: 30 },
+            { label: "B", value },
+          ],
+        },
+      },
+      deck.slides[1],
+    ],
+  });
+  expect(changedSlides(deck, withPlot(70))).toEqual([0]);
+  expect(changedSlides(withPlot(70), withPlot(70))).toEqual([]);
+  expect(changedSlides(withPlot(70), withPlot(80))).toEqual([0]);
+  expect(changedSlides(withPlot(70), deck)).toEqual([0]);
+  const onlyEffect: SlideDeck = {
+    ...deck,
+    slides: [slide, { ...deck.slides[1], transition: "push" }],
+  };
+  expect(changedSlides(onlyEffect, deck)).toEqual([1]);
 });
