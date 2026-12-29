@@ -1,6 +1,8 @@
 # Anti-FOMO · 当前能力 / Current product status
 
-**3.0.0-rc.11 · 统一候选版**　本地[候选源码](../README.md)与 GitHub、ModelScope 上的 3.0.0-rc.10 分开核验。经典流程、工作台和原来的预览功能都在同一套前后端运行。[升级和版本关系](../PUBLISHING.md) · [合并验证](releases/3.0.0-rc.1.md)
+**3.0.0-rc.11 · 统一候选版**　[产品首页](../README.md) · [新版实机图集](media/rc11/gallery.md) · [候选版测试摘要](native-wave/rc11-checks.json)
+
+经典流程、工作台和原来的预览功能都在同一套前后端运行。独立候选操作台需要[另行启动](native-wave/profiles.md)。[升级和版本关系](../PUBLISHING.md) · [合并验证](releases/3.0.0-rc.1.md)
 
 [新一轮工作台集成与逐项验收](native-wave/README.md) · [30 个岗位场景](next-wave/hub.md) · [版本规划与实际进度](next-wave/README.md) · [测试及限制](next-wave/verification.md) · [按场景选择工具](next-wave/tools.md)
 

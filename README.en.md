@@ -1,22 +1,50 @@
 # Anti-FOMO
 
-**3.0.0-rc.11 · Release candidate** · [Upgrade guide](./PUBLISHING.md) · [Version history](./CHANGELOG.md) · [简体中文](./README.md)
+**An open-source AI workspace for bids and delivery** · `3.0.0-rc.11` · [简体中文](./README.md)
 
-[Project review tools](./docs/native-wave/README.md) · [Delivery matrix](./docs/native-wave/matrix.md) · [Validation and limitations](./docs/native-wave/verification.md)
+Sales finds a tender. A sales engineer checks eligibility. Delivery needs to know exactly what was promised. Anti-FOMO keeps **source clauses, owners and acceptance evidence** in one project record so the next person can pick up the work.
 
-Local engineering previews · [30 guided scenarios in Chinese](./docs/next-wave/hub.md) · [Roadmap & status](./docs/next-wave/README.md) · [What was tested](./docs/next-wave/verification.md) · [Tools](./docs/next-wave/tools.md)
+[Run locally](#quick-start) · [18 screenshots](./docs/media/rc11/gallery.md) · [76-second film](#film) · [Sample deliverables](#outputs) · [Benchmarks](#performance)
 
-**Open-source workspace for commercial teams**　From a public tender to a commitment your team can deliver.
+[![Search Lot 02, inspect the training clause and export a citation](./docs/media/rc11/source-en.gif)](./docs/media/rc11/evidence.png)
 
-Sales finds an opportunity. Presales checks the lot. Commercial owners review the wording. Delivery and service can trace each promise to a source, a person and an acceptance test.
+**“We ran the training. Can the customer sign off?”** A new sales engineer searches Lot 02 for `training`. The only match, on page 1 of volume 1, requires a signed record. Exporting the citation gives delivery a concrete follow-up. Who signs the sheet, and where will the team file it?
 
-[Run locally](#quick-start) · [Live TED example](#ted) · [Screens](./docs/media/field-notes/README.md) · [Deliverables](#outputs) · [Evidence and limits](./docs/acceptance/README.md)
+This recording uses a synthetic tender in the current release candidate. [Full screen](./docs/media/rc11/evidence.png) · [Source review guide](./docs/next-wave/native-evidence.md)
 
-[![Anti-FOMO · From first lead to final sign-off](./docs/media/workbench-2.304/cover-en.png)](./docs/media/workbench-2.304/cover-en.png)
+> **Self-hosted, with a local playbook by default.** Project review works without Ollama or MemOS. AI can help gather evidence and draft questions. People approve quotes, issue bids and accept deliveries.
 
-[Watch the 76-second film](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@bebf60388a1ef990f71b6c533df05f9c52017e6b/docs/media/frontline/film.mp4)　·　[Find leads](#radar) · [Plan a deal](#sales) · [Review a bid](#bids) · [Deliver](#delivery) · [Renew](#service) · [Coach](#coaching) · [Architecture](#architecture)
+[Find opportunities](#ted) · [Sales](#sales) · [Presales](#bids) · [Delivery](#delivery) · [Service](#service) · [Coaching](#coaching) · [Partners](#partner) · [Architecture](#architecture)
 
-> One installation includes the original workflows, the commercial workbench and the former preview. V3–V5 are planning groups. This candidate is for isolated trials. TED notices are public. Other business data is synthetic. Models and MemOS are optional. People retain sign-off authority.
+## What does the next person get?
+
+| Role | Starts with | Hands over |
+| --- | --- | --- |
+| Sales | Notice, purchasing constraints and relationships | A sourced reason to pursue, meeting agenda and follow-up date |
+| Presales | Customer wording, tender files and amendments | Responses, evidence gaps, open questions and review decisions |
+| Delivery | Signed scope, exclusions and acceptance tests | Receipt or return reasons, corrections and retests |
+| Service | Contract terms, ticket history and shift coverage | Service evidence, outstanding risks and a renewal recommendation |
+| Managers and product leads | Rework, repeated needs and pilot results | Coaching notes, validation tasks and a review date |
+
+**First visit**　Sign in at `/commercial`, open a project and use the tool finder in 商机档案. Try contact history, source review or acceptance checks. A new workspace starts empty. Add an approved test sample first.
+
+<details>
+<summary>Four workflow screenshots · decision makers, clauses, access and commitments</summary>
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="./docs/media/field-notes/chromium-decisions.png"><img src="./docs/media/field-notes/chromium-decisions.png" width="100%" alt="Map the decision path"></a><br><b>Map the decision path</b><br>Separate users, sponsors and decision makers before scheduling the next meeting.</td>
+<td width="50%" valign="top"><a href="./docs/media/field-notes/chromium-reader.png"><img src="./docs/media/field-notes/chromium-reader.png" width="100%" alt="Check the exact wording"></a><br><b>Check the exact wording</b><br>Return to a source excerpt and review other items that depend on it.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="./docs/media/field-notes/chromium-lot-access.png"><img src="./docs/media/field-notes/chromium-lot-access.png" width="100%" alt="Limit lot access"></a><br><b>Limit lot access</b><br>Choose who can see each lot and when the assignment expires.</td>
+<td width="50%" valign="top"><a href="./docs/media/field-notes/chromium-terms.png"><img src="./docs/media/field-notes/chromium-terms.png" width="100%" alt="Check a commitment"></a><br><b>Check a commitment</b><br>Compare a quote with submitted terms before a commitment moves to delivery.</td>
+</tr>
+</table>
+
+</details>
+
+[Full-size desktop and dark mobile views](./docs/media/field-notes/README.md)
 
 <a id="ted"></a>
 
@@ -30,36 +58,11 @@ We queried TED for `FRA`, CPV `72000000`, published 21–24 December 2026. The A
 
 [See the handoff](./docs/acceptance/ted.md) · [Check the fields](./docs/acceptance/evidence/ted-public.json) · [Repeat the public query](./scripts/acceptance/ted_case.py)
 
-## One project record across four handoffs
+**Keep a search resumable.** The current notice review tool saves a personal batch by country, category and date. This separate France–Germany exercise pauses a four-page plan before contacting TED. Confirm each page when resuming so the team can distinguish reviewed notices from the remaining scope.
 
-<table>
-<tr>
-<td width="50%" valign="top"><a href="./docs/media/field-notes/chromium-decisions.png"><img src="./docs/media/field-notes/chromium-decisions.png" width="100%" alt="Map the decision path"></a><br><b>Map the decision path</b><br>Separate users, sponsors and decision makers before scheduling the next meeting.</td>
-<td width="50%" valign="top"><a href="./docs/media/field-notes/chromium-reader.png"><img src="./docs/media/field-notes/chromium-reader.png" width="100%" alt="Check the exact wording"></a><br><b>Check the exact wording</b><br>Return to a source excerpt and review other items that depend on it.</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><a href="./docs/media/field-notes/chromium-lot-access.png"><img src="./docs/media/field-notes/chromium-lot-access.png" width="100%" alt="Limit lot access"></a><br><b>Limit lot access</b><br>Choose who can see each lot and when the assignment expires.</td>
-<td width="50%" valign="top"><a href="./docs/media/field-notes/chromium-terms.png"><img src="./docs/media/field-notes/chromium-terms.png" width="100%" alt="Check a commitment"></a><br><b>Check a commitment</b><br>Compare a quote with submitted terms before a commitment moves to delivery.</td>
-</tr>
-</table>
+[![Paused France–Germany search plan before the first live request](./docs/media/rc11/radar.png)](./docs/media/rc11/radar.png)
 
-| Role | Starts with | Hands over |
-| --- | --- | --- |
-| Sales | Notice, purchasing constraints and relationships | A sourced reason to pursue, meeting agenda and follow-up date |
-| Presales | Customer wording, tender files and amendments | Responses, evidence gaps, open questions and review decisions |
-| Delivery | Signed scope, exclusions and acceptance tests | Receipt or return reasons, corrections and retests |
-| Service | Contract terms, ticket history and shift coverage | Service evidence, outstanding risks and a renewal recommendation |
-| Managers and product leads | Rework, repeated needs and pilot results | Coaching notes, validation tasks and a review date |
-
-[Full-size desktop and dark mobile views](./docs/media/field-notes/README.md)
-
-## A new bid engineer opens a tender. Which four requirements are easy to miss?
-
-The Word document contains 76 technical requirements. The spreadsheet adds **three acceptance tests** and the PDF adds **one vendor authorization requirement**. Keeping the source attached to each item makes it easier to ask the right person for evidence.
-
-[![Workbench 2.304 filters three files, finds clause 74 and restores its context](./docs/media/workbench-2.304/bid-review.gif)](./docs/media/workbench-2.304/bid-review.gif)
-
-Search for `#74`. Clear the filter and the same clause stays in view. Check its neighbors for conditions or exceptions before assigning a follow-up. [Source files](./docs/media/workbench-2.304/tender.png) · [Acceptance sheet](./docs/media/workbench-2.304/schedule.png) · [Find the clause](./docs/media/workbench-2.304/clause.png) · [Restore context](./docs/media/workbench-2.304/context.png)
+[Search batches and amendment checks](./docs/next-wave/native-radar.md) · [Narrow screen](./docs/media/rc11/radar-mobile.png)
 
 <a id="radar"></a>
 
@@ -67,9 +70,14 @@ Search for `#74`. Clear the filter and the same clause stays in view. Check its 
 
 Subscribe to permitted public sources by industry, region, synonyms and exclusions. Separate purchase plans, amendments, awards and policy changes. For a policy, check eligibility and deadlines. For a tender, check the buyer, the lot and the original wording.
 
+<details>
+<summary>See why 11 matches led to two priority reads</summary>
+
 [![2.193.2 demonstration of overlapping searches and a combined hardware and software lot](./docs/media/frontline/radar.gif)](./docs/media/frontline/radar.gif)
 
 **Eleven matches become eight unique notices. Two need priority review.** One software opportunity also requires a server supplier. Sales checks channel coverage before asking an engineer to prepare a bid. [Review queue](./docs/r17/radar/README.md) · [Current inbox](./docs/media/workbench-2.304/radar.png) · [Opportunity filters](./docs/media/workbench-2.304/opportunities.png)
+
+</details>
 
 <details>
 <summary>Chinese procurement replay and limits</summary>
@@ -87,13 +95,22 @@ Subscribe to permitted public sources by industry, region, synonyms and exclusio
 
 ## Sales · Who can introduce us to the budget owner?
 
-**Start with the filing due in 24 hours.** Then check who controls the warehouse project's budget. A manager can open each deal from the worklist to see who owes a reply. This morning review shows 2.302.2. [View the 2.304 worklist](./docs/media/workbench-2.304/today.png)
+**Covering a colleague? Check what the customer last confirmed.** Review the topic, channel, date and source. If no contact has been verified, ask your teammate before calling the buyer again. Temporary coverage leaves approval rights unchanged.
 
-[![Seven opportunities with due dates, next steps and follow-ups](./docs/media/workbench-2.302.2/01-priorities.png)](./docs/media/workbench-2.302.2/01-priorities.png)
+[![Contact history and temporary coverage by topic](./docs/media/rc11/followup.png)](./docs/media/rc11/followup.png)
 
 **Business sponsorship and budget approval are separate decisions.** Open the two referral paths and distinguish direct contacts, introductions and unresolved objections. Use them to plan a technical discussion and substantiate the forecast.
 
 [![2.304 deal plan showing referral paths, positions and six stakeholder roles](./docs/media/workbench-2.304/contacts.png)](./docs/media/workbench-2.304/contacts.png)
+
+<details>
+<summary>See how a team prioritizes seven deals</summary>
+
+**Start with the filing due in 24 hours.** Then check who controls the warehouse project's budget. A manager can open each deal from the worklist to see who owes a reply. This morning review shows 2.302.2. [View the 2.304 worklist](./docs/media/workbench-2.304/today.png)
+
+[![Seven opportunities with due dates, next steps and follow-ups](./docs/media/workbench-2.302.2/01-priorities.png)](./docs/media/workbench-2.302.2/01-priorities.png)
+
+</details>
 
 <details>
 <summary>Discovery, objections and presales staffing</summary>
@@ -124,6 +141,32 @@ Sales checks skills, language, time zone and availability. A scheduling conflict
 
 ## Presales · Does the authorization letter cover this lot?
 
+**A delay can invalidate a certificate.** Enter the revised submission, opening and performance dates to see which documents need renewing. The two-page lot below is shown before the schedule check.
+
+[![Source volume and three date fields for Lot 02](./docs/media/rc11/tender.png)](./docs/media/rc11/tender.png)
+
+**The manager sends a reminder. The assigned reviewer acknowledges the exact page.** Two accounts in the separate candidate console show how the manager checks receipt. The team still needs to replace and verify the certificate.
+
+[![Separate candidate console showing a rescheduled deadline, acknowledgment and readback](./docs/media/rc11/proof-handoff.gif)](./docs/media/rc11/proof-handoff.gif)
+
+[Bid review](./docs/next-wave/native-bid.md) · [Run the separate console](./docs/next-wave/candidate-console.md) · [Receipt screenshot](./docs/media/rc11/proof-inbox.png)
+
+<details>
+<summary>Four requirements missing from the Word file</summary>
+
+## A new bid engineer opens a tender. Which four requirements are easy to miss?
+
+The Word document contains 76 technical requirements. The spreadsheet adds **three acceptance tests** and the PDF adds **one vendor authorization requirement**. Keeping the source attached to each item makes it easier to ask the right person for evidence.
+
+[![Workbench 2.304 filters three files, finds clause 74 and restores its context](./docs/media/workbench-2.304/bid-review.gif)](./docs/media/workbench-2.304/bid-review.gif)
+
+Search for `#74`. Clear the filter and the same clause stays in view. Check its neighbors for conditions or exceptions before assigning a follow-up. [Source files](./docs/media/workbench-2.304/tender.png) · [Acceptance sheet](./docs/media/workbench-2.304/schedule.png) · [Find the clause](./docs/media/workbench-2.304/clause.png) · [Restore context](./docs/media/workbench-2.304/context.png)
+
+</details>
+
+<details>
+<summary>Lot coverage, missing proof and written clarification</summary>
+
 **Check the lot before accepting the document.** In this 2.302.2 example, only two of five requirements for lot 02 have passed review. Page 18, line 1 requires a specific authorization. A reference project still needs review and the warranty period needs clarification.
 
 [![Lot 02 and its authorization requirement alongside the original excerpt](./docs/media/workbench-2.302.2/04-bid.png)](./docs/media/workbench-2.302.2/04-bid.png)
@@ -131,6 +174,8 @@ Sales checks skills, language, time zone and availability. A scheduling conflict
 **Give a colleague a precise request.** The letter omits the lot number and its validity period is unclear. Attach a question to the original clause, name an owner, set a deadline and have another person verify the reply. This clip is from 2.193.2.
 
 [![Checking the authorization scope and drafting a written clarification](./docs/media/frontline/proof.gif)](./docs/media/frontline/proof.gif)
+
+</details>
 
 <details>
 <summary>Amendments and response changes</summary>
@@ -153,9 +198,20 @@ In this [issued response](./docs/reviews/2026-12-11/field/outputs/signed-respons
 
 **The first 80 stores.** In quote revision 9, finance checks payment terms, legal reviews exclusions and delivery verifies rollout and acceptance criteria. A second rollout needs separate confirmation. Internal approval, handover, customer signature and payment evidence each have their own record.
 
+<details>
+<summary>Read the quote, review decisions and handoff checklist</summary>
+
 [![2.304 quote revision 9, three departmental reviews and separate receipts](./docs/media/workbench-2.304/review.png)](./docs/media/workbench-2.304/review.png)
 
 Payment changes go back to finance and schedule changes to delivery. Other valid opinions can stand. [Review rules](./docs/r21/promises/README.md) · [Full terms](./docs/media/workbench-2.302.2/06-terms.png) · [Handover manifest](./docs/r8/acceptance/screens/delivery-manifest.png) · [Trace a receipt back to the promise](./docs/media/frontline/review.gif)
+
+</details>
+
+**The deal is won. Who accepts the work?** A separate demo project has no proposed acceptance reviewer and one item still awaiting testing or retesting. Delivery can bring both gaps to kickoff, then compare the conditions, environment and results for this revision.
+
+[![A missing acceptance reviewer and an outstanding test](./docs/media/rc11/delivery.png)](./docs/media/rc11/delivery.png)
+
+[Delivery and service guide](./docs/next-wave/native-delivery.md) · [Dark mobile layout](./docs/media/rc11/delivery-mobile.png)
 
 <details>
 <summary>Pilot scope, acceptance gaps and retesting</summary>
@@ -199,6 +255,8 @@ Open the ticket to recover the original acceptance test. The sample contract set
 
 [![2.304 service ticket with contract criteria, deadlines and reopening controls](./docs/media/workbench-2.304/service.png)](./docs/media/workbench-2.304/service.png)
 
+**Both duty contacts are offline. Who takes over?** In the separate console, a manual check can flag both expired sessions and place a task in the lead’s queue. The lead still needs to claim it. [Queue screenshot](./docs/media/rc11/service-escalation.png) · [Escalation rules](./docs/next-wave/escalate-team.md)
+
 <details>
 <summary>Retesting and renewal handoff</summary>
 
@@ -214,9 +272,11 @@ Open the ticket to recover the original acceptance test. The sample contract set
 
 ## Coaching · What changed between the first and second draft?
 
-**Ask the new hire to make a judgment first.** Cite the customer's exact words and name the next step, owner and date. A manager can return the exercise with specific feedback. Practice leaves quotes, bids and tickets untouched.
+“The business sponsor is enthusiastic. Who owns the budget, and who can approve the purchase?” A new rep separates interest from funding and approval authority. A mentor can ask for missing evidence, then check the owner, question and date in the revised plan.
 
-[![2.304 coaching workspace with project sources beside the trainee's recommendation](./docs/media/workbench-2.304/discovery.png)](./docs/media/workbench-2.304/discovery.png)
+[![Guided practice for identifying budget and approval authority](./docs/media/rc11/coach.png)](./docs/media/rc11/coach.png)
+
+[Mobile layout](./docs/media/rc11/coach-mobile.png) · [Local coaching](./docs/next-wave/native-coach.md) · [Earlier coaching view](./docs/media/workbench-2.304/discovery.png)
 
 <details>
 <summary>Coaching, feedback and task adoption</summary>
@@ -245,9 +305,42 @@ In Classic, a local tool reads the opportunity revision and another finds clause
 
 </details>
 
+<a id="partner"></a>
+
+## Partners · Can two lots share the same files?
+
+Access depends on the invitation, company, project and lot. The workbench shows a shared text attachment. A separate pilot console checks the invitation and lot for PDFs and requires a fresh receipt after replacement.
+
+[![Recheck partner access before reading an attachment](./docs/media/rc11/partner.png)](./docs/media/rc11/partner.png)
+
+[PDF receipt](./docs/media/rc11/partner-ack.png) · [Retention conflict](./docs/media/rc11/retention.png) · [Partner pilot limits](./docs/next-wave/native-partner.md)
+
+<a id="architecture"></a>
+
+## How AI and human review work together
+
+| Stage | What the workspace does | What the team decides |
+| --- | --- | --- |
+| Monitoring | Background jobs read permitted sources and preserve matched text and amendments | Check the buyer, policy scope, supply channel and eligibility |
+| Research | LangGraph coordinates research against accessible material to prepare questions, responses and evidence gaps | Verify sources and approve customer-facing language |
+| Team knowledge | Local lessons are on by default, with reviewed practices scoped to project access | Record outcomes and update applicability |
+| Commitments | Next.js presents the deal, FastAPI checks roles and access, SQL stores revisions and receipts | Review issuance, signatures, handoff and service outcomes separately |
+
+The local playbook is on by default. Thanks to [MemOS](https://github.com/MemTensor/MemOS) and the Memmy community for optional organizational memory and personal context. The core workflows work independently.
+
+**Did memory improve recommendations?** On 72 synthetic role tasks, local lookup scored 47, hybrid retrieval 48 and the optional MemOS local plugin 47. Rules handled 44 tasks before retrieval and 28 reached the plugin. We observed no accuracy gain from the plugin in this sample. After removal, 124 local retrieval checks returned the same results.
+
+[Model and memory trials](./docs/native-wave/experiments.md) · [Earlier retrieval trial](./docs/r17/memory/README.md) · [Offline fallback](./docs/r15/outage/README.md)
+
 <a id="performance"></a>
 
 ## Performance and reliability · What has been measured?
+
+**Current candidate**　1,079 frontend and 2,348 backend tests passed. Four additional tests passed in their required environments. The WebKit desktop radar timed out once after a clean restore. All 28 scenarios passed on rerun, followed by five successful repetitions. The first timeout remains unexplained.
+
+[Application test summary](./docs/native-wave/rc11-checks.json) · [Reproduction notes](./docs/native-wave/verification.md) · [Isolated services](./docs/native-wave/profiles.md)
+
+**Earlier benchmarks**　The following results come from local tests, synthetic projects or disposable databases. They do not establish production capacity, win rates or time savings.
 
 | Team question | Local result | Scope |
 |---|---|---|
@@ -283,18 +376,40 @@ Within one request, the service reuses reads for the same project revision and r
 
 </details>
 
-<a id="architecture"></a>
+## What can I try in this release?
 
-## How AI and human review work together
+The [workbench](./docs/native-wave/README.md) exposes 59 of the current development targets. Another 23 use candidate APIs, 10 use standalone tools and 8 are isolated rehearsals. V3, V4 and V5 group engineering goals. Partner PDFs, issuance snapshots and parts of permission migration use separate services. Enterprise identity, cross-site recovery and team productivity still need field validation.
 
-| Stage | What the workspace does | What the team decides |
-| --- | --- | --- |
-| Monitoring | Background jobs read permitted sources and preserve matched text and amendments | Check the buyer, policy scope, supply channel and eligibility |
-| Research | LangGraph coordinates research against accessible material to prepare questions, responses and evidence gaps | Verify sources and approve customer-facing language |
-| Team knowledge | Local lessons are on by default, with reviewed practices scoped to project access | Record outcomes and update applicability |
-| Commitments | Next.js presents the deal, FastAPI checks roles and access, SQL stores revisions and receipts | Review issuance, signatures, handoff and service outcomes separately |
+[Highlights](./CHANGELOG.md) · [All 100 targets and gaps](./docs/native-wave/matrix.md) · [30 guided scenarios](./docs/next-wave/hub.md) · [Tools](./docs/next-wave/tools.md) · [Roadmap](./docs/next-wave/README.md)
 
-The local library works independently. Thank you to the [MemOS](https://github.com/MemTensor/MemOS) and Memmy communities for optional organizational memory and personal context. Across 72 synthetic questions with the same filtering rules, hybrid search ranked the right method first on ten more questions than local lookup but made five suggestions where it should have stayed silent. [Retrieval comparison](./docs/r17/memory/README.md) · [Offline fallback](./docs/r15/outage/README.md)
+<a id="quick-start"></a>
+
+## Run locally
+
+Use Node.js 22 and Python 3.11 with a new directory and an isolated database. For existing deployments, see [upgrade and rollback](./PUBLISHING.md).
+
+```sh
+git clone --single-branch https://github.com/ChrisChen667788/antifomo.git antifomo
+cd antifomo
+npm run version:check
+python3.11 -m venv backend/.venv311
+backend/.venv311/bin/python -m pip install -r backend/requirements.txt
+npm ci
+```
+
+1. Use the [team setup commands](./docs/r5/team-quickstart.md) to initialize an isolated database, create a workspace with separate role accounts and start the API.
+2. In a second terminal at the repository root run `NEXT_PUBLIC_COMMERCIAL_REDESIGN_SPACES='*' NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000 npm run dev`. Open [the workbench](http://127.0.0.1:3010/commercial). Use specific space IDs instead of `*` for a staged rollout.
+3. New workspaces start empty. Register a permitted sample, claim a lead, plan a meeting and review as another role. [Configure model services](./backend/README.md) separately.
+
+Check `GET /healthz` for the running backend version. It should match `npm run version:check`. The [release history](./PUBLISHING.md) pins earlier snapshots and separates trial results from production sign-off.
+
+## Architecture and evidence
+
+Next.js serves desktop and mobile views. FastAPI enforces team and document access. LangGraph coordinates multi-step work and SQL records revisions. Check data permissions before enabling external providers. The walkthrough uses synthetic data and its duration is for presentation only.
+
+[Validation](./docs/r32/README.md) · [Controlled benchmark](./docs/r17/capacity/README.md) · [Roadmap](./docs/public-roadmap.md) · [Contribute](./CONTRIBUTING.md) · [Security](./SECURITY.md) · [MIT](./LICENSE)
+
+<a id="film"></a>
 
 ## Film and original galleries
 
@@ -313,28 +428,4 @@ The 2.193.2 film combines two Seedance dramatizations with product captures usin
 
 </details>
 
-<a id="quick-start"></a>
-
-## Run locally
-
-This guide covers the local candidate. Use Node.js 22 and Python 3.11, then check the version with `npm run version:check`. Use a fresh directory and an isolated database. [Read the upgrade and rollback instructions](./PUBLISHING.md) before connecting an existing installation.
-
-```sh
-git clone --single-branch https://github.com/ChrisChen667788/antifomo.git antifomo
-cd antifomo
-python3.11 -m venv backend/.venv311
-backend/.venv311/bin/python -m pip install -r backend/requirements.txt
-npm ci
-```
-
-1. Use the [team setup commands](./docs/r5/team-quickstart.md) to initialize an isolated database, create a workspace with separate role accounts and start the API.
-2. In a second terminal at the repository root run `NEXT_PUBLIC_COMMERCIAL_REDESIGN_SPACES='*' NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000 npm run dev`. Open [the workbench](http://127.0.0.1:3010/commercial). Use specific space IDs instead of `*` for a staged rollout.
-3. New workspaces start empty. Register a permitted sample, claim a lead, plan a meeting and review as another role. [Configure model services](./backend/README.md) separately.
-
-Check `GET /healthz` for the running backend version. It should match `npm run version:check`. The [release history](./PUBLISHING.md) pins earlier snapshots and separates trial results from production sign-off.
-
-## Architecture and evidence
-
-Next.js serves desktop and mobile views. FastAPI enforces team and document access. LangGraph coordinates multi-step work and SQL records revisions. Check data permissions before enabling external providers. The walkthrough uses synthetic data and its duration is for presentation only.
-
-[Validation](./docs/r32/README.md) · [Controlled benchmark](./docs/r17/capacity/README.md) · [Roadmap](./docs/public-roadmap.md) · [Contribute](./CONTRIBUTING.md) · [Security](./SECURITY.md) · [MIT](./LICENSE)
+[2.304 cover and gallery](./docs/media/workbench-2.304/README.md) · [Workbench verification](./docs/acceptance/README.md)

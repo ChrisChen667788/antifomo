@@ -32,7 +32,7 @@ export LANGSMITH_TRACING=false
 .venv311/bin/python -m app.services.commercial_identity --username trial-owner --name '试用负责人' --persona product --space-name '商业工作台试用'
 ```
 
-本次工作台的迁移头为 `20261213_0052`。管理员命令交互读取口令并返回空间 ID。在同一终端使用该空间 ID 创建销售、售前、交付和服务成员。每人使用独立账号，可以检验跨人读回和独立复核。
+3.0.0-rc.11 的迁移头为 `20261227_0055`。如果仍显示历史版本 `20261213_0052`，先确认当前源码分支、虚拟环境及数据库路径。管理员命令交互读取口令并返回空间 ID。在同一终端使用该空间 ID 创建销售、售前、交付和服务成员。每人使用独立账号，可以检验跨人读回和独立复核。
 
 ```sh
 R5_SPACE_ID='<上一步返回的 space_id>'

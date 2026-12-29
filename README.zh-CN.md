@@ -1,22 +1,50 @@
 # Anti-FOMO
 
-**3.0.0-rc.11 · 统一候选版**　·　[版本与升级](./PUBLISHING.md)　·　[重要更新](./CHANGELOG.md)　·　[English](./README.en.md)
+**开源 AI 商业工作台**　·　`3.0.0-rc.11`　·　[English](./README.en.md)
 
-[项目核对工作台](./docs/native-wave/README.md)　·　[100 项能力与缺口](./docs/native-wave/matrix.md)　·　[复测记录](./docs/native-wave/verification.md)
+销售找到一条招标公告，售前要判断能不能投，交付要知道承诺了什么。Anti-FOMO 把**标书原文、项目分工和验收记录**放在同一份商机档案里，换人接手也能查到依据。
 
-本地研发预览　[试用 30 个岗位场景](./docs/next-wave/hub.md) · [版本规划与实际进度](./docs/next-wave/README.md) · [测试及限制](./docs/next-wave/verification.md) · [按场景选择工具](./docs/next-wave/tools.md)
+[本地运行](#quick-start)　·　[浏览 18 张实机原图](./docs/media/rc11/gallery.md)　·　[看 76 秒产品片](#film)　·　[下载交付样件](#outputs)　·　[查看实测](#performance)
 
-**开源 AI 商业工作台**　把一条采购公告，做成能交付的项目。
+[![在真实工作台检索 02 包、查看培训签字原句、导出原文定位](./docs/media/rc11/source-zh.gif)](./docs/media/rc11/evidence.png)
 
-销售找机会，售前核资格，商务确认承诺，交付和服务沿原文验收。每次交接，都能回到同一条依据，看到谁在跟进、哪份证明还缺、哪句话需要重审。
+**“培训已经做完，能验收了吗？”** 新售前在 02 包检索 `training`，只命中一条。第 1 卷第 1 页明确要求保留签字记录。把原文位置导出给交付同事，下一步就很具体了——提前确认谁签字、签在哪张表上。
 
-[本地运行](#quick-start)　·　[海外实搜](#ted)　·　[实机图册](./docs/media/field-notes/README.md)　·　[交付样件](#outputs)　·　[实测与限制](./docs/acceptance/README.md)
+这段操作来自当前候选版的合成标书。[看完整页面](./docs/media/rc11/evidence.png) · [查阅原文核对方法](./docs/next-wave/native-evidence.md)
 
-[![Anti-FOMO · 从发现商机到交付验收](./docs/media/workbench-2.304/cover.png)](./docs/media/workbench-2.304/cover.png)
+> **可独立部署。** 默认使用本地岗位经验库。无需安装 Ollama 或 MemOS 即可开展项目核对。AI 可以整理问题和查找依据，报价承诺、签发、客户验收由人确认。
 
-[看 76 秒产品片](https://cdn.jsdelivr.net/gh/ChrisChen667788/antifomo@bebf60388a1ef990f71b6c533df05f9c52017e6b/docs/media/frontline/film.mp4)　·　[商机雷达](#radar)　[客户推进](#sales)　[售前投标](#bids)　[会签与交付](#delivery)　[服务续约](#service)　[新人带教](#coaching)　[技术架构](#architecture)
+[销售找项目](#ted)　·　[客户推进](#sales)　·　[售前投标](#bids)　·　[交付复验](#delivery)　·　[服务续约](#service)　·　[新人带教](#coaching)　·　[伙伴协作](#partner)　·　[技术架构](#architecture)
 
-> 一个版本包含经典流程、商业工作台与原预览功能。V3–V5 是研发规划分组。当前候选版适合隔离试用。TED 来自真实公开查询，内部项目与账务为合成数据。模型和 MemOS 可选，正式签发保留人工复核。
+## 换人接手时，下一位同事能拿到什么？
+
+| 岗位 | 拿到什么 | 交给下一位同事 |
+| --- | --- | --- |
+| 销售 | 公告原文、采购限制、客户关系 | 带出处的跟进理由、首访议程和确认日期 |
+| 售前 | 客户原话、招标原件、变更通知 | 逐条响应、证明缺口、澄清问题和复核结论 |
+| 交付 | 已签范围、排除项、验收条件 | 接收或退回理由、整改记录和复验结果 |
+| 服务 | 合同标准、历史工单、值班安排 | 本次服务依据、未解决风险和续约建议 |
+| 主管与产品 | 退回原因、重复需求、试点结果 | 带教反馈、产品验证任务和下一次检查时间 |
+
+**第一次试用**　登录 `/commercial`，从「商机档案 → 查找工具」进入项目核对。已有项目可以直接找“回访与代岗”“原文核对”或“启动与复验”。新空间需要先添加获准使用的样本。
+
+<details>
+<summary>展开四张工作流原图　决策链、标书、权限与商业承诺</summary>
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="./docs/media/field-notes/chromium-decisions.png"><img src="./docs/media/field-notes/chromium-decisions.png" width="100%" alt="销售发现批准链缺口"></a><br><b>销售发现批准链缺口</b><br>区分使用方、支持方与最终批准人，再安排下一次拜访。</td>
+<td width="50%" valign="top"><a href="./docs/media/field-notes/chromium-reader.png"><img src="./docs/media/field-notes/chromium-reader.png" width="100%" alt="售前复核标书原句"></a><br><b>售前复核标书原句</b><br>从一条标包要求返回原文，核对同一依据影响的其他条目。</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="./docs/media/field-notes/chromium-lot-access.png"><img src="./docs/media/field-notes/chromium-lot-access.png" width="100%" alt="经理限定标包范围"></a><br><b>经理限定标包范围</b><br>分别指定经办人、可看标包和失效时间，给跨岗协作留出边界。</td>
+<td width="50%" valign="top"><a href="./docs/media/field-notes/chromium-terms.png"><img src="./docs/media/field-notes/chromium-terms.png" width="100%" alt="交付复查商业承诺"></a><br><b>交付复查商业承诺</b><br>将报价和已提交条款逐句对照，定位需法务、财务或交付复核的承诺。</td>
+</tr>
+</table>
+
+</details>
+
+[查看桌面原图和深色窄屏对照](./docs/media/field-notes/README.md)
 
 <a id="ted"></a>
 
@@ -30,36 +58,11 @@
 
 [跟着做一次三条公告分流](./docs/acceptance/ted.md)　·　[核查官方字段](./docs/acceptance/evidence/ted-public.json)　·　[运行复查脚本](./scripts/acceptance/ted_case.py)
 
-## 一份项目记录，四次交接
+**从一次检索到持续跟进。** 在新版「商机复核」里，销售运营可以按国家、采购分类和日期保存个人批次。下面是法国和德国的四页查询计划，已暂停、尚未请求 TED。继续时逐页确认，团队能分清已读范围和未查部分。
 
-<table>
-<tr>
-<td width="50%" valign="top"><a href="./docs/media/field-notes/chromium-decisions.png"><img src="./docs/media/field-notes/chromium-decisions.png" width="100%" alt="销售发现批准链缺口"></a><br><b>销售发现批准链缺口</b><br>区分使用方、支持方与最终批准人，再安排下一次拜访。</td>
-<td width="50%" valign="top"><a href="./docs/media/field-notes/chromium-reader.png"><img src="./docs/media/field-notes/chromium-reader.png" width="100%" alt="售前复核标书原句"></a><br><b>售前复核标书原句</b><br>从一条标包要求返回原文，核对同一依据影响的其他条目。</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><a href="./docs/media/field-notes/chromium-lot-access.png"><img src="./docs/media/field-notes/chromium-lot-access.png" width="100%" alt="经理限定标包范围"></a><br><b>经理限定标包范围</b><br>分别指定经办人、可看标包和失效时间，给跨岗协作留出边界。</td>
-<td width="50%" valign="top"><a href="./docs/media/field-notes/chromium-terms.png"><img src="./docs/media/field-notes/chromium-terms.png" width="100%" alt="交付复查商业承诺"></a><br><b>交付复查商业承诺</b><br>将报价和已提交条款逐句对照，定位需法务、财务或交付复核的承诺。</td>
-</tr>
-</table>
+[![演练中的法德查询计划，已暂停，尚未发起外部查询](./docs/media/rc11/radar.png)](./docs/media/rc11/radar.png)
 
-| 岗位 | 拿到什么 | 交给下一位同事 |
-| --- | --- | --- |
-| 销售 | 公告原文、采购限制、客户关系 | 带出处的跟进理由、首访议程和确认日期 |
-| 售前 | 客户原话、招标原件、变更通知 | 逐条响应、证明缺口、澄清问题和复核结论 |
-| 交付 | 已签范围、排除项、验收条件 | 接收或退回理由、整改记录和复验结果 |
-| 服务 | 合同标准、历史工单、值班安排 | 本次服务依据、未解决风险和续约建议 |
-| 主管与产品 | 退回原因、重复需求、试点结果 | 带教反馈、产品验证任务和下一次检查时间 |
-
-[查看桌面原图和深色窄屏对照](./docs/media/field-notes/README.md)
-
-## 接手一份标书，最容易漏掉哪四条？
-
-新售前在 Word 里看到 76 条技术要求。把 Excel 验收表和 PDF 授权书放进来，才发现还有 **3 条服务验收条件和 1 条授权要求**。工作台保留每条要求来自哪份原件，方便把补件任务交到具体的人手上。
-
-[![2.304 工作台在三份原件间切换，定位第 74 条并保留上下文](./docs/media/workbench-2.304/bid-review.gif)](./docs/media/workbench-2.304/bid-review.gif)
-
-**输入 `#74`，直接找到第 74 条。** 清除筛选后，这条要求仍在眼前。往上看前提，往下看例外，再决定谁来补材料。[三份原件](./docs/media/workbench-2.304/tender.png) · [只看验收表](./docs/media/workbench-2.304/schedule.png) · [精确定位](./docs/media/workbench-2.304/clause.png) · [恢复上下文](./docs/media/workbench-2.304/context.png)
+[个人批次、变更和复检规则](./docs/next-wave/native-radar.md) · [窄屏查看](./docs/media/rc11/radar-mobile.png)
 
 <a id="radar"></a>
 
@@ -67,9 +70,14 @@
 
 按行业、地区、同义词和排除词订阅获准访问的公开来源。对采购意向、更正、结果和政策分开处理。政策线索先查适用对象、申报条件和截止时间，采购线索先查采购方、标包与原文。
 
+<details>
+<summary>看一次跨订阅去重，为什么 11 次命中只先读 2 条</summary>
+
 [![2.193.2 演示片段，跨订阅去重后核对服务器和软件整包要求](./docs/media/frontline/radar.gif)](./docs/media/frontline/radar.gif)
 
 **11 次命中，去重后 8 条，先核读 2 条。** 演示中，一条软件需求同时要求整包供应服务器。销售先确认供货和渠道能力，再决定要不要投入售前。[跨订阅核读](./docs/r17/radar/README.md) · [新版情报收件箱](./docs/media/workbench-2.304/radar.png) · [商机筛选](./docs/media/workbench-2.304/opportunities.png)
+
+</details>
 
 <details>
 <summary>国内公开采购回放与漏报边界</summary>
@@ -87,13 +95,22 @@
 
 ## 销售 · 见到业务负责人之后，下一步找谁？
 
-**七个项目排在一起，先处理快到期的申报。** 再核对仓配项目的预算联系人。负责人可以从待办回到具体商机，查看还差谁的回复。下图为 2.302.2 的晨会视图。[打开 2.304 待办原图](./docs/media/workbench-2.304/today.png)
+**今天接手客户，先确认同事上次说了什么。** 回访记录按主题核对时间、渠道和出处。界面显示“缺少已核验接触”时，新人知道要先向同事求证，再决定是否给客户打电话。代岗只转交跟进任务，审批权限保持不变。
 
-[![七笔商机的到期顺序、下一步和跟进进度](./docs/media/workbench-2.302.2/01-priorities.png)](./docs/media/workbench-2.302.2/01-priorities.png)
+[![按主题核实客户接触记录和代岗范围](./docs/media/rc11/followup.png)](./docs/media/rc11/followup.png)
 
 **业务支持和预算批准需要分别确认。** 展开两条引荐路径，区分直接联系、间接转介和仍有顾虑的角色。销售可以据此安排技术沟通和采购确认，向主管解释预测依据。
 
 [![2.304 客户推进，六个角色的引荐路径、态度和待跟进关系](./docs/media/workbench-2.304/contacts.png)](./docs/media/workbench-2.304/contacts.png)
+
+<details>
+<summary>查看七个项目的晨会优先级</summary>
+
+**七个项目排在一起，先处理快到期的申报。** 再核对仓配项目的预算联系人。负责人可以从待办回到具体商机，查看还差谁的回复。下图为 2.302.2 的晨会视图。[打开 2.304 待办原图](./docs/media/workbench-2.304/today.png)
+
+[![七笔商机的到期顺序、下一步和跟进进度](./docs/media/workbench-2.302.2/01-priorities.png)](./docs/media/workbench-2.302.2/01-priorities.png)
+
+</details>
 
 <details>
 <summary>首访、竞品异议与售前排班</summary>
@@ -124,6 +141,32 @@
 
 ## 售前 · 有一份授权书，能覆盖这个标包吗？
 
+**延期会让原来合格的证明失效。** 在「标书核对」里填入新截止日、开标日和履约日，先看哪些证明需要续期。下图显示推演前的两页原卷。
+
+[![按 02 包的原卷核对三个日期](./docs/media/rc11/tender.png)](./docs/media/rc11/tender.png)
+
+**经理发出提醒，原卷负责人按页签收。** 下面的独立候选操作台用两个账号演示。经理能回查签收时间。接下来仍要补齐证明，再由同事复核。
+
+[![独立候选操作台，更新节点、签收提醒、回查时间](./docs/media/rc11/proof-handoff.gif)](./docs/media/rc11/proof-handoff.gif)
+
+[工作台核对指南](./docs/next-wave/native-bid.md) · [独立操作台启动](./docs/next-wave/candidate-console.md) · [签收后原图](./docs/media/rc11/proof-inbox.png)
+
+<details>
+<summary>新人读标书　Word 之外还漏了哪四条？</summary>
+
+## 接手一份标书，最容易漏掉哪四条？
+
+新售前在 Word 里看到 76 条技术要求。把 Excel 验收表和 PDF 授权书放进来，才发现还有 **3 条服务验收条件和 1 条授权要求**。工作台保留每条要求来自哪份原件，方便把补件任务交到具体的人手上。
+
+[![2.304 工作台在三份原件间切换，定位第 74 条并保留上下文](./docs/media/workbench-2.304/bid-review.gif)](./docs/media/workbench-2.304/bid-review.gif)
+
+**输入 `#74`，直接找到第 74 条。** 清除筛选后，这条要求仍在眼前。往上看前提，往下看例外，再决定谁来补材料。[三份原件](./docs/media/workbench-2.304/tender.png) · [只看验收表](./docs/media/workbench-2.304/schedule.png) · [精确定位](./docs/media/workbench-2.304/clause.png) · [恢复上下文](./docs/media/workbench-2.304/context.png)
+
+</details>
+
+<details>
+<summary>标包与授权范围　从原句到补件、书面澄清</summary>
+
 **先锁定包号，再核对原件。** 2.302.2 的园区项目里，02 包 5 项要求只核对了 2 项。第 18 页第 1 行要求专项授权。另有案例待复核、质保期要澄清，不能把整包都标为满足。
 
 [![02 包逐条核对，专项授权原文与处理情况并排显示](./docs/media/workbench-2.302.2/04-bid.png)](./docs/media/workbench-2.302.2/04-bid.png)
@@ -131,6 +174,8 @@
 **把模糊的“缺材料”变成可执行的补件要求。** 授权书没列包号，期限也看不清。新人把问题挂到采购原句，指定补件人和日期，再请另一位同事核验。下方为 2.193.2 演示片段。
 
 [![售前核对授权覆盖范围并向采购人准备书面澄清](./docs/media/frontline/proof.gif)](./docs/media/frontline/proof.gif)
+
+</details>
 
 <details>
 <summary>更正公告与响应稿差异</summary>
@@ -153,9 +198,20 @@
 
 **首批 80 家。** 在第 9 版报价上，财务核对付款条件，法务核对合同边界，交付检查上线与验收约定。后来提出的二期扩面要另行确认。内部会签、交付接手、客户签字和回款凭据各有记录。
 
+<details>
+<summary>查看第九版报价、会签意见和交付清单</summary>
+
 [![2.304 第九版报价及财务、法务、交付三方意见与独立凭据](./docs/media/workbench-2.304/review.png)](./docs/media/workbench-2.304/review.png)
 
 付款条件变动交财务重审，工期变动交交付重审，仍然有效的其他意见可以保留。[非标评审规则](./docs/r21/promises/README.md) · [展开完整条款](./docs/media/workbench-2.302.2/06-terms.png) · [交付材料清单](./docs/r8/acceptance/screens/delivery-manifest.png) · [从回执回看承诺](./docs/media/frontline/review.gif)
+
+</details>
+
+**项目赢了，验收人还没定。** 另一份演示项目的启动检查显示，拟定验收人尚未指定，还有一项待测试或复验。交付负责人可以先把这两件事带到启动会上，逐项对照验收条件、环境和当前版本的结果。
+
+[![交付启动检查，待指定验收人和待复验项](./docs/media/rc11/delivery.png)](./docs/media/rc11/delivery.png)
+
+[交付与服务核对指南](./docs/next-wave/native-delivery.md) · [深色窄屏](./docs/media/rc11/delivery-mobile.png)
 
 <details>
 <summary>试点是否可扩大、验收差异与复验过程</summary>
@@ -199,6 +255,8 @@
 
 [![2.304 服务工单中的合同标准、处理时限、复开与业务依据](./docs/media/workbench-2.304/service.png)](./docs/media/workbench-2.304/service.png)
 
+**两个值班人都没接，谁来接续？** 独立候选操作台可在人工检查时识别主责和备岗会话超时，生成待接续任务。队长仍需认领。[查看队长队列](./docs/media/rc11/service-escalation.png) · [接续规则](./docs/next-wave/escalate-team.md)
+
 <details>
 <summary>复测、复开与续约交接</summary>
 
@@ -214,9 +272,11 @@
 
 ## 带新人 · 第一稿漏了什么，第二稿改对了吗？
 
-**先让新人独立判断。** 引用当前项目的客户原话，写明下一步、负责人和时间。主管可以退回并说明缺失项，练习不会触发报价、投标或开单。
+“对方业务很热心，怎么弄明白谁手上有钱、谁能批下来？”新销售先判断采购意向、预算和审批权各有什么依据。导师可以追问缺失的证据，再看下一稿是否把责任人、问题和时间写清楚。
 
-[![2.304 岗位带教页，左侧引用项目材料，右侧提交判断和依据](./docs/media/workbench-2.304/discovery.png)](./docs/media/workbench-2.304/discovery.png)
+[![新人分步练习，确认预算和审批入口](./docs/media/rc11/coach.png)](./docs/media/rc11/coach.png)
+
+[窄屏练习](./docs/media/rc11/coach-mobile.png) · [本地经验与导师复核](./docs/next-wave/native-coach.md) · [早期带教界面](./docs/media/workbench-2.304/discovery.png)
 
 <details>
 <summary>新人改稿、需求复盘和任务采纳</summary>
@@ -245,9 +305,42 @@
 
 </details>
 
+<a id="partner"></a>
+
+## 伙伴协作 · 同一家企业，两个标包可以互看吗？
+
+核对邀请、企业、项目和标包后，伙伴才能查看授权范围内的材料。主工作台演示接收共享文本。单独试用的 PDF 操作台还会核对邀请和标包，文件替换后需要重新签收。
+
+[![在当前项目重新核验伙伴的共享范围](./docs/media/rc11/partner.png)](./docs/media/rc11/partner.png)
+
+[查看 PDF 回执](./docs/media/rc11/partner-ack.png) · [保留期冲突](./docs/media/rc11/retention.png) · [伙伴授权与试用边界](./docs/next-wave/native-partner.md)
+
+<a id="architecture"></a>
+
+## AI 如何参与，团队保留哪些决定？
+
+| 环节 | 工作台做什么 | 团队把关 |
+| --- | --- | --- |
+| 情报采集 | 后台任务按订阅读取获准来源，保留命中原句与更正依据 | 核实采购主体、政策适用性、渠道与投标资格 |
+| 项目研究 | LangGraph 编排多步研究，结合可读材料整理首访问题、竞品异议和缺口 | 核实原文和引用范围，决定对客口径 |
+| 组织经验 | 默认使用本地岗位经验库，按项目权限展示经过审核的做法 | 复盘实际结果，更新适用条件和失效依据 |
+| 商业承诺 | Next.js 展示项目状态，FastAPI 校验成员、岗位和材料权限，SQL 保存版本与回执 | 分开复核签发、客户签字、交付接收与服务结论 |
+
+本地岗位经验库默认启用。感谢 [MemOS](https://github.com/MemTensor/MemOS) 和 Memmy 开源社区。组织记忆与个人上下文可按需接入，关闭后仍可使用原生工作流。
+
+**加上记忆插件，新人会选得更准吗？** 在 72 道合成岗位题中，原生方案答对 47 道，混合检索 48 道，接入 MemOS 本地插件 47 道。44 道题由前置规则处理，28 道实际调用插件。本轮未观察到插件提高正确率。退出插件后，124 道本地检索题复测结果一致。
+
+[模型与记忆对照](./docs/native-wave/experiments.md) · [早期检索试验](./docs/r17/memory/README.md) · [断网与回退](./docs/r15/outage/README.md)
+
 <a id="performance"></a>
 
 ## 性能与可靠性 · 哪些数据可以复核？
+
+**当前候选版**　1,079 项前端和 2,348 项后端测试通过，另 4 项在专用环境补测通过。独立还原后，WebKit 桌面雷达首次超时一次，整套重跑 28 个场景全部通过，单独再测 5 次通过。首次超时原因待查。
+
+[应用快照测试摘要](./docs/native-wave/rc11-checks.json) · [复现步骤和边界](./docs/native-wave/verification.md) · [独立服务说明](./docs/native-wave/profiles.md)
+
+**历史专项实测**　以下测试使用本机、合成项目或独立测试库，保留各自版本的回执。不能由此推算生产容量、团队赢单率或节省工时。
 
 | 现场问题 | 本机验证 | 怎么解读 |
 |---|---|---|
@@ -283,18 +376,40 @@
 
 </details>
 
-<a id="architecture"></a>
+## 这个版本可以试用到哪一步？
 
-## AI 如何参与，团队保留哪些决定？
+[主工作台](./docs/native-wave/README.md)提供 59 项可操作入口。另有 23 项独立候选接口、10 项工具和 8 项隔离演练。V3、V4、V5 是研发分组。伙伴 PDF、签发快照和部分权限迁移需要单独的试用服务。真实企业身份、异地容灾和团队生产力仍需验证。
 
-| 环节 | 工作台做什么 | 团队把关 |
-| --- | --- | --- |
-| 情报采集 | 后台任务按订阅读取获准来源，保留命中原句与更正依据 | 核实采购主体、政策适用性、渠道与投标资格 |
-| 项目研究 | LangGraph 编排多步研究，结合可读材料整理首访问题、竞品异议和缺口 | 核实原文和引用范围，决定对客口径 |
-| 组织经验 | 默认使用本地岗位经验库，按项目权限展示经过审核的做法 | 复盘实际结果，更新适用条件和失效依据 |
-| 商业承诺 | Next.js 展示项目状态，FastAPI 校验成员、岗位和材料权限，SQL 保存版本与回执 | 分开复核签发、客户签字、交付接收与服务结论 |
+[重要更新](./CHANGELOG.md) · [100 项能力与缺口](./docs/native-wave/matrix.md) · [30 个岗位场景](./docs/next-wave/hub.md) · [试用工具](./docs/next-wave/tools.md) · [完整规划](./docs/next-wave/README.md)
 
-可选接入 [MemOS](https://github.com/MemTensor/MemOS) 增强组织记忆，或用 Memmy 提供个人上下文。感谢相关开源社区。本地岗位经验库可独立运行。72 道合成题中，普通混合检索在相同过滤条件下比本地方案多在 10 道方法题上把正确经验排在首位，也在 5 道应当留空的题上给出了候选。[检索对照](./docs/r17/memory/README.md) · [断网与回退](./docs/r15/outage/README.md)
+<a id="quick-start"></a>
+
+## 快速开始
+
+使用 Node.js 22 和 Python 3.11。首次试用请使用空目录和独立数据库。已有部署先看[升级和回退](./PUBLISHING.md)。
+
+```sh
+git clone --single-branch https://github.com/ChrisChen667788/antifomo.git antifomo
+cd antifomo
+npm run version:check
+python3.11 -m venv backend/.venv311
+backend/.venv311/bin/python -m pip install -r backend/requirements.txt
+npm ci
+```
+
+1. 按[团队启动指南](./docs/r5/team-quickstart.md)建立独立数据库、创建空间和分岗账号，启动后端。
+2. 在另一终端的仓库根目录运行 `NEXT_PUBLIC_COMMERCIAL_REDESIGN_SPACES='*' NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000 npm run dev`，打开 [本机工作台](http://127.0.0.1:3010/commercial)。星号只用于独立试用，已有团队可按空间 ID 启用。
+3. 新空间初始为空。用一份获准的测试材料登记来源、认领商机、安排首访，再用另一岗位账号复核。模型和外部服务按需[单独配置](./backend/README.md)。
+
+运行 `npm run version:check` 核对源码版本，再查后端 `GET /healthz` 的 `version`。两者应一致。旧版回退点、数据迁移与试用边界见[版本管理说明](./PUBLISHING.md)。
+
+## 工程与可信边界
+
+Next.js 提供桌面和移动界面，FastAPI 校验团队身份与材料权限，LangGraph 编排多步任务，SQL 保存项目状态与修订。可本地部署，外接模型前请确认资料授权。团队业务演示使用合成记录，公开采购示例另有标注，演示时长不代表真实工时。
+
+[界面验收](./docs/r32/README.md) · [受控性能测试](./docs/r17/capacity/README.md) · [后续重点](./docs/public-roadmap.md) · [参与贡献](./CONTRIBUTING.zh-CN.md) · [报告安全问题](./SECURITY.md) · [MIT](./LICENSE)
+
+<a id="film"></a>
 
 ## 产品片与历代实机图册
 
@@ -313,28 +428,4 @@
 
 </details>
 
-<a id="quick-start"></a>
-
-## 快速开始
-
-本文对应本地候选源码。安装后先用 `npm run version:check` 核对版本。使用 Node.js 22 和 Python 3.11。首次试用请使用空目录和独立数据库。已有部署先看[升级与回退步骤](./PUBLISHING.md)。
-
-```sh
-git clone --single-branch https://github.com/ChrisChen667788/antifomo.git antifomo
-cd antifomo
-python3.11 -m venv backend/.venv311
-backend/.venv311/bin/python -m pip install -r backend/requirements.txt
-npm ci
-```
-
-1. 按[团队启动指南](./docs/r5/team-quickstart.md)建立独立数据库、创建空间和分岗账号，启动后端。
-2. 在另一终端的仓库根目录运行 `NEXT_PUBLIC_COMMERCIAL_REDESIGN_SPACES='*' NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000 npm run dev`，打开 [本机工作台](http://127.0.0.1:3010/commercial)。星号只用于独立试用，已有团队可按空间 ID 启用。
-3. 新空间初始为空。用一份获准的测试材料登记来源、认领商机、安排首访，再用另一岗位账号复核。模型和外部服务按需[单独配置](./backend/README.md)。
-
-运行 `npm run version:check` 核对源码版本，再查后端 `GET /healthz` 的 `version`。两者应一致。旧版回退点、数据迁移与试用边界见[版本管理说明](./PUBLISHING.md)。
-
-## 工程与可信边界
-
-Next.js 提供桌面和移动界面，FastAPI 校验团队身份与材料权限，LangGraph 编排多步任务，SQL 保存项目状态与修订。可本地部署，外接模型前请确认资料授权。团队业务演示使用合成记录，公开采购示例另有标注，演示时长不代表真实工时。
-
-[界面验收](./docs/r32/README.md) · [受控性能测试](./docs/r17/capacity/README.md) · [后续重点](./docs/public-roadmap.md) · [参与贡献](./CONTRIBUTING.zh-CN.md) · [报告安全问题](./SECURITY.md) · [MIT](./LICENSE)
+[2.304 版封面与工作台图集](./docs/media/workbench-2.304/README.md) · [商业工作台验收资料](./docs/acceptance/README.md)

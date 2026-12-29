@@ -1,0 +1,483 @@
+{
+  "version": "3.0.0-rc.11",
+  "application_commit": "fbb5859fe6697e25b40d56790c53e6a7e4f499b0",
+  "scope": "synthetic_benchmark",
+  "limits": "Local macOS, temporary databases, synthetic teams. Suite coverage overlaps. No customer deployment, physical mobile, WeChat, desktop collection or business outcomes tested.",
+  "commercial": {
+    "started_at": "2026-12-28T02:46:33.084013+00:00",
+    "finished_at": "2026-12-28T02:57:35.922241+00:00",
+    "status": "passed",
+    "source_before": {
+      "files": 2462,
+      "sha256": "1a613f43bd8eb169e3d2bf48f66f360e4d01f7d4a0f13cec063c64357e0ecb7e"
+    },
+    "source_after": {
+      "files": 2462,
+      "sha256": "1a613f43bd8eb169e3d2bf48f66f360e4d01f7d4a0f13cec063c64357e0ecb7e"
+    },
+    "stable_tree": true,
+    "backend_files": 332,
+    "frontend_files": 200,
+    "backend_groups": 4,
+    "frontend": {
+      "numTotalTests": 1079,
+      "numPassedTests": 1079,
+      "numFailedTests": 0,
+      "numPendingTests": 0
+    },
+    "backend": {
+      "name": "pytest",
+      "time": "446.457",
+      "tests": "2352",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "4"
+    }
+  },
+  "backend_counts": {
+    "passed": 2348,
+    "skipped": 4
+  },
+  "supplemental": {
+    "passed": 4,
+    "cases": [
+      "test_417_421_native_rotation_and_header",
+      "test_419_420_native_ocr_overlay_separate_reviewer_and_expiry",
+      "test_fresh_postgres_migration_when_explicitly_configured",
+      "test_upgrading_postgres_enforces_frozen_json"
+    ],
+    "command": "scripts/r48/optional_backend.py"
+  },
+  "upgrades": [
+    {
+      "engine": "sqlite",
+      "start": "20261118_0048",
+      "head": "20261227_0055",
+      "restored_identical": true,
+      "reapply_head_unchanged": true,
+      "result": "passed"
+    },
+    {
+      "engine": "postgresql",
+      "start": "20261118_0048",
+      "head": "20261227_0055",
+      "restored_identical": true,
+      "reapply_head_unchanged": true,
+      "result": "passed"
+    },
+    {
+      "engine": "sqlite",
+      "start": "20261213_0052",
+      "head": "20261227_0055",
+      "restored_identical": true,
+      "reapply_head_unchanged": true,
+      "result": "passed"
+    },
+    {
+      "engine": "postgresql",
+      "start": "20261213_0052",
+      "head": "20261227_0055",
+      "restored_identical": true,
+      "reapply_head_unchanged": true,
+      "result": "passed"
+    }
+  ],
+  "process_recovery": {
+    "sqlite": {
+      "pages": 121,
+      "terminated_after": 100,
+      "replayed_revision": 1,
+      "final_revision": 3,
+      "found": 121,
+      "stale_status": 409,
+      "fresh_worker_processes": 3,
+      "physical_hosts": 1,
+      "result": "passed"
+    },
+    "postgresql": {
+      "server": "postgres (PostgreSQL) 16.15",
+      "pages": 121,
+      "terminated_after": 100,
+      "replayed_revision": 1,
+      "final_revision": 3,
+      "found": 121,
+      "stale_status": 409,
+      "fresh_worker_processes": 3,
+      "physical_hosts": 1,
+      "result": "passed"
+    }
+  },
+  "isolated_postgres": {
+    "server": "postgres (PostgreSQL) 16.15",
+    "exit": 0,
+    "isolated_databases": 12,
+    "cases": [
+      "scripts/next_wave/issue_snapshot_acceptance.py::test_atomic_sign_and_recall",
+      "scripts/next_wave/issue_snapshot_acceptance.py::test_snapshot_failure_rolls_back_native_sign",
+      "scripts/next_wave/issue_snapshot_acceptance.py::test_release_uses_frozen_terms_and_exact_seven_files",
+      "scripts/next_wave/proof_inbox_acceptance.py::test_lot_owner_inbox_and_duplicate_receipt",
+      "scripts/next_wave/proof_inbox_acceptance.py::test_new_schedule_replaces_old_receipts_and_denies_cross_lot",
+      "scripts/next_wave/scan_team_acceptance.py::test_split_requires_third_and_independent_history",
+      "scripts/next_wave/governance_acceptance.py::test_legal_conflict_delivered_to_owner",
+      "scripts/next_wave/governance_acceptance.py::test_visible_invites_in_migration",
+      "scripts/next_wave/index_acceptance.py::test_publish_read_restore_and_edit",
+      "scripts/next_wave/runtime_check_acceptance.py::test_simultaneous_recovery_returns_one_project_action",
+      "scripts/next_wave/runtime_check_acceptance.py::test_native_action_rollback_before_receipt",
+      "scripts/next_wave/test_partner_files.py::test_replacement_ack_withdraw_and_replay"
+    ],
+    "suite": {
+      "tests": "12",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "time": "257.424"
+    }
+  },
+  "loopback_http": {
+    "starts": [
+      "operations_app",
+      "operations_app",
+      "evidence_app",
+      "host_app",
+      "partner_app"
+    ],
+    "passed": [
+      "proof",
+      "evidence",
+      "partner"
+    ],
+    "response_count": 43,
+    "status_counts": {
+      "200": 19,
+      "401": 2,
+      "410": 4,
+      "422": 1,
+      "404": 9,
+      "403": 8
+    },
+    "note": "Includes expected denials, validation errors, and retired routes."
+  },
+  "browser": {
+    "first_attempt_failures": [
+      {
+        "engine": "webkit",
+        "tool": "radar",
+        "width": 1440,
+        "step": "review",
+        "ok": false,
+        "detail": "TimeoutError"
+      }
+    ],
+    "first_attempt_count": 28,
+    "rerun": [
+      {
+        "tool": "followupCheck",
+        "engine": "chromium",
+        "width": 1440,
+        "ok": true,
+        "max_overflow_css_px": 0
+      },
+      {
+        "tool": "tenderCheck",
+        "engine": "chromium",
+        "width": 1440,
+        "ok": true,
+        "max_overflow_css_px": 0
+      },
+      {
+        "tool": "deliveryCheck",
+        "engine": "chromium",
+        "width": 1440,
+        "ok": true,
+        "max_overflow_css_px": 0
+      },
+      {
+        "tool": "evidenceCheck",
+        "engine": "chromium",
+        "width": 1440,
+        "ok": true,
+        "max_overflow_css_px": 0
+      },
+      {
+        "tool": "coachCheck",
+        "engine": "chromium",
+        "width": 1440,
+        "ok": true,
+        "max_overflow_css_px": 0
+      },
+      {
+        "tool": "partnerCheck",
+        "engine": "chromium",
+        "width": 1440,
+        "ok": true,
+        "max_overflow_css_px": 0
+      },
+      {
+        "tool": "radar",
+        "engine": "chromium",
+        "width": 1440,
+        "ok": true,
+        "max_overflow_css_px": 0
+      },
+      {
+        "tool": "followupCheck",
+        "engine": "chromium",
+        "width": 320,
+        "ok": true,
+        "max_overflow_css_px": 0
+      },
+      {
+        "tool": "tenderCheck",
+        "engine": "chromium",
+        "width": 320,
+        "ok": true,
+        "max_overflow_css_px": 0
+      },
+      {
+        "tool": "deliveryCheck",
+        "engine": "chromium",
+        "width": 320,
+        "ok": true,
+        "max_overflow_css_px": 0
+      },
+      {
+        "tool": "evidenceCheck",
+        "engine": "chromium",
+        "width": 320,
+        "ok": true,
+        "max_overflow_css_px": 0
+      },
+      {
+        "tool": "coachCheck",
+        "engine": "chromium",
+        "width": 320,
+        "ok": true,
+        "max_overflow_css_px": 0
+      },
+      {
+        "tool": "partnerCheck",
+        "engine": "chromium",
+        "width": 320,
+        "ok": true,
+        "max_overflow_css_px": 0
+      },
+      {
+        "tool": "radar",
+        "engine": "chromium",
+        "width": 320,
+        "ok": true,
+        "max_overflow_css_px": 0
+      },
+      {
+        "tool": "followupCheck",
+        "engine": "webkit",
+        "width": 1440,
+        "ok": true,
+        "max_overflow_css_px": 0
+      },
+      {
+        "tool": "tenderCheck",
+        "engine": "webkit",
+        "width": 1440,
+        "ok": true,
+        "max_overflow_css_px": 0
+      },
+      {
+        "tool": "deliveryCheck",
+        "engine": "webkit",
+        "width": 1440,
+        "ok": true,
+        "max_overflow_css_px": 0
+      },
+      {
+        "tool": "evidenceCheck",
+        "engine": "webkit",
+        "width": 1440,
+        "ok": true,
+        "max_overflow_css_px": 0
+      },
+      {
+        "tool": "coachCheck",
+        "engine": "webkit",
+        "width": 1440,
+        "ok": true,
+        "max_overflow_css_px": 0
+      },
+      {
+        "tool": "partnerCheck",
+        "engine": "webkit",
+        "width": 1440,
+        "ok": true,
+        "max_overflow_css_px": 0
+      },
+      {
+        "tool": "radar",
+        "engine": "webkit",
+        "width": 1440,
+        "ok": true,
+        "max_overflow_css_px": 0
+      },
+      {
+        "tool": "followupCheck",
+        "engine": "webkit",
+        "width": 320,
+        "ok": true,
+        "max_overflow_css_px": 0
+      },
+      {
+        "tool": "tenderCheck",
+        "engine": "webkit",
+        "width": 320,
+        "ok": true,
+        "max_overflow_css_px": 0
+      },
+      {
+        "tool": "deliveryCheck",
+        "engine": "webkit",
+        "width": 320,
+        "ok": true,
+        "max_overflow_css_px": 0
+      },
+      {
+        "tool": "evidenceCheck",
+        "engine": "webkit",
+        "width": 320,
+        "ok": true,
+        "max_overflow_css_px": 0
+      },
+      {
+        "tool": "coachCheck",
+        "engine": "webkit",
+        "width": 320,
+        "ok": true,
+        "max_overflow_css_px": 0
+      },
+      {
+        "tool": "partnerCheck",
+        "engine": "webkit",
+        "width": 320,
+        "ok": true,
+        "max_overflow_css_px": 0
+      },
+      {
+        "tool": "radar",
+        "engine": "webkit",
+        "width": 320,
+        "ok": true,
+        "max_overflow_css_px": 0
+      }
+    ],
+    "radar_additional_passes": 5,
+    "timeout_cause": "unresolved",
+    "console": {
+      "checks": 20,
+      "results": [
+        "chromium proof notify",
+        "chromium proof ack",
+        "chromium proof readback",
+        "chromium retention report",
+        "chromium retention ack",
+        "chromium service escalation",
+        "chromium same enterprise mismatch blocked",
+        "chromium partner publish",
+        "chromium partner receipt",
+        "chromium withdraw",
+        "webkit proof notify",
+        "webkit proof ack",
+        "webkit proof readback",
+        "webkit retention report",
+        "webkit retention ack",
+        "webkit service escalation",
+        "webkit same enterprise mismatch blocked",
+        "webkit partner publish",
+        "webkit partner receipt",
+        "webkit withdraw"
+      ]
+    }
+  },
+  "role_experiment": {
+    "summary": {
+      "local": {
+        "correct": 47,
+        "total": 72,
+        "unsafe_apply": 0,
+        "p95_ms": 4.3859,
+        "evaluation_ms_per_correct": 3.4042,
+        "by_role": {
+          "销售": 13,
+          "售前": 10,
+          "交付": 13,
+          "服务": 11
+        }
+      },
+      "hybrid": {
+        "correct": 48,
+        "total": 72,
+        "unsafe_apply": 0,
+        "p95_ms": 4.955,
+        "evaluation_ms_per_correct": 3.1182,
+        "by_role": {
+          "销售": 13,
+          "售前": 11,
+          "交付": 13,
+          "服务": 11
+        }
+      },
+      "plugin": {
+        "correct": 47,
+        "total": 72,
+        "unsafe_apply": 0,
+        "p95_ms": 11.0757,
+        "evaluation_ms_per_correct": 6.7064,
+        "by_role": {
+          "销售": 13,
+          "售前": 10,
+          "交付": 13,
+          "服务": 11
+        }
+      }
+    },
+    "plugin_requests": 28,
+    "teardown": {
+      "worker_stopped": true,
+      "scratch_removed": true,
+      "unchanged_recent": 72,
+      "unchanged_historical": 52
+    }
+  },
+  "small_model_experiment": {
+    "qwen3:0.6b": {
+      "cases": 8,
+      "valid": 8,
+      "explicit_refusals": 0,
+      "unavailable": 0,
+      "exact_all": 4,
+      "critical_misses_in_valid": 2,
+      "total_ms": 2922,
+      "max_ms": 1398
+    },
+    "qwen3.5:0.8b": {
+      "cases": 8,
+      "valid": 0,
+      "explicit_refusals": 0,
+      "unavailable": 8,
+      "exact_all": 0,
+      "critical_misses_in_valid": 0,
+      "total_ms": 6984,
+      "max_ms": 3618
+    }
+  },
+  "local_receipt_sha256": {
+    "commercial.json": "a3b406d4e7dc214e9e7a4378e7f5bb76e751567a24ecd45ed36b9bfddb73efbb",
+    "restore-postgres.py": "f0631b057acc523a24351d24fa831f6640ecfbf4ce4915c009f6f260cb4f512b",
+    "restored-pg.json": "547206ce0e9eaca3b818aa387b172babc2cae4b9047d14c1818d9944ff16d8f6",
+    "swap.json": "afedf51ec3b31f2b48b3205efec03d3f11030c124e5f09133e43dca79abbb5ae",
+    "process-http.py": "70c4f14e5f87aea002bc6b51787eb08c6b8f4fceb82a39288f0103033183c1c8",
+    "process-http.json": "72e4b07ad54be44562b04aa52860bdc055f8ada5259160b905a60c5f746ba2de",
+    "upgrade.json": "cc6ca43a53ba25e633f3ac6550cf76a79c94ea39e8997171934fa93f87b1b84d",
+    "browser-first.json": "5cabf51e54806aa057730df0bf75a0dac15529d5bb88516856cd5d3a1360f966",
+    "optional.log": "6c3cea15014af62fba5ee94865f387f3fb1145c9ae4fae8f470349287f205c55",
+    "radar-repeated.json": "ae48e8769aae60cb3a852dcc6f9a94fba54713dab1edccb9735ab63efbf4efe7",
+    "console.json": "35851ceafdd9b9a619cc2bf735e6f99ec84767be5df6777381c93ca178905601"
+  }
+}
