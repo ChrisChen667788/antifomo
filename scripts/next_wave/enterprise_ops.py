@@ -21,6 +21,14 @@ from guarded import digest
 _LOCK = RLock()
 MODULES = ("crm", "commerce", "capacity", "ops", "tools")
 EXTENDED = (*MODULES, "region", "desk")
+BID = (*EXTENDED, "pursuit", "response")
+FIELD = (*BID, "fulfil", "library")
+SCHEMAS = {
+    "af.partition.1": MODULES,
+    "af.partition.2": EXTENDED,
+    "af.partition.3": BID,
+    "af.partition.4": FIELD,
+}
 MAX_JOBS = 200
 MAX_ATTEMPTS = 6
 MAX_PACKAGE = 32 * 1024**2
@@ -84,13 +92,11 @@ def snapshot(ctx, items):
 def _snapshot(ctx, items):
     rows = []
     items = list(items)
-    schema = (
-        "af.partition.2"
-        if items and set(items[0][2]) == set(EXTENDED)
-        else "af.partition.1"
-    )
+    ensure(items)
+    schema = next((k for k, v in SCHEMAS.items() if set(items[0][2]) == set(v)), None)
+    ensure(schema)
     for project, fields, records in sorted(items, key=lambda x: x[0]):
-        ensure(set(records) == set(EXTENDED if schema == "af.partition.2" else MODULES))
+        ensure(set(records) == set(SCHEMAS[schema]))
         modules = {
             k: {
                 "revision": rev,
@@ -188,7 +194,7 @@ def _check(package, region, space, expected):
         == {"schema", "region", "space", "projects", "created", "digest"}
     )
     ensure(
-        package["schema"] in ("af.partition.1", "af.partition.2")
+        package["schema"] in SCHEMAS
         and package["region"] == region
         and package["space"] == space
     )
@@ -214,8 +220,7 @@ def _check(package, region, space, expected):
         modules = row["modules"]
         ensure(
             isinstance(modules, dict)
-            and set(modules)
-            == set(EXTENDED if package["schema"] == "af.partition.2" else MODULES)
+            and set(modules) == set(SCHEMAS[package["schema"]])
         )
         source = row["source"]
         ensure(

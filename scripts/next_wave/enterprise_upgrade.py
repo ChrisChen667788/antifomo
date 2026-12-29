@@ -1,4 +1,4 @@
-"""Offline, reversible af.partition.1 -> .2 conversion; never activate a live store."""
+"""Offline, reversible adjacent partition conversion; never activate a live store."""
 
 import argparse
 import json
@@ -17,12 +17,19 @@ from guarded import digest
 def convert(package, *, space, region, expected, direction, original=None):
     forward = direction == "forward"
     ensure(direction in ("forward", "rollback"))
-    ensure(package.get("schema") == ("af.partition.1" if forward else "af.partition.2"))
+    names = list(ops.SCHEMAS)
+    source = package.get("schema")
+    ensure(source in names)
+    idx = names.index(source) + (1 if forward else -1)
+    ensure(0 <= idx < len(names))
+    destination = names[idx]
+    older, newer = (source, destination) if forward else (destination, source)
+    prior = ops.SCHEMAS[older]
     before, attachments = ops._check(package, region, space, expected)
     target = deepcopy(package)
-    target["schema"] = "af.partition.2" if forward else "af.partition.1"
+    target["schema"] = destination
     for row in target["projects"]:
-        for kind in sorted(set(ops.EXTENDED) - set(ops.MODULES)):
+        for kind in sorted(set(ops.SCHEMAS[newer]) - set(prior)):
             empty = {
                 "revision": 0,
                 "data": {},
@@ -40,7 +47,7 @@ def convert(package, *, space, region, expected, direction, original=None):
     after, assets = ops._check(target, region, space, target["digest"])
     ensure(assets == attachments)
     old, new = (before, after) if forward else (after, before)
-    ensure(old == {k: v for k, v in new.items() if k[1] in (*ops.MODULES, "source")})
+    ensure(old == {k: v for k, v in new.items() if k[1] in (*prior, "source")})
     return target
 
 

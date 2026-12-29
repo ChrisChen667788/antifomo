@@ -1,0 +1,159 @@
+#steps:not(:empty) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(194px, 100%), 1fr));
+  gap: 8px;
+  margin: 16px 0;
+}
+#steps button {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 33px auto;
+  column-gap: 11px;
+  justify-content: start;
+  min-width: 0;
+  padding: 11px 14px;
+  text-align: left;
+  font-weight: 600;
+}
+#steps button b {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--soft);
+  border-radius: 50%;
+  height: 33px;
+  font: 600 13px/1 system-ui;
+}
+#steps button[data-ready="true"] b {
+  color: var(--signal);
+  box-shadow: 0 0 0 1px currentColor inset;
+}
+#steps [aria-current="page"] {
+  border-color: var(--signal);
+  background: var(--tint);
+  color: var(--signal);
+}
+#steps small,
+.lib-panel small {
+  display: block;
+  font-weight: 400;
+  color: var(--soft);
+  font-size: 13px;
+  margin: 0;
+}
+#steps [aria-current="page"] b {
+  background: var(--signal);
+  color: var(--panel);
+}
+.lib-panel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lib-panel .lib-alert {
+  color: var(--bad);
+  font-weight: 600;
+}
+.lib-panel blockquote {
+  white-space: pre-wrap;
+  padding: 12px 16px;
+  margin: 14px 0;
+  background: var(--bg);
+  border-inline-start: 3px solid var(--signal);
+}
+.lib-panel label {
+  display: block;
+  margin: 8px 0;
+  min-width: 0;
+}
+.lib-panel :is(select, textarea, input:not([type="checkbox"])) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin-top: 4px;
+  color: var(--text);
+}
+.lib-panel input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+  margin-inline-start: 12px;
+}
+.lib-panel button {
+  margin: 6px 8px 6px 0;
+}
+.lib-panel details {
+  margin-top: 10px;
+}
+.lib-panel .lib-fields,
+.lib-search {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+  gap: 0 14px;
+}
+.lib-search {
+  grid-template-columns: minmax(0, 3fr) repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+}
+.lib-extract {
+  border-top: 1px solid var(--stroke);
+  margin-top: 18px;
+  padding-top: 16px;
+}
+@media (max-width: 760px) {
+  .lib-search {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lib-search > :first-child,
+  .lib-search button {
+    grid-column: span 2;
+  }
+  .lib-search button {
+    margin-right: 0;
+  }
+  #steps:not(:empty) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  #steps button {
+    grid-template-columns: 1fr;
+    padding: 9px;
+    justify-items: start;
+  }
+  #steps button b {
+    display: none;
+  }
+  #steps small {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 620px) {
+  #steps:not(:empty) + nav {
+    display: flex;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scroll-snap-type: x proximity;
+    padding: 3px;
+    gap: 6px;
+    margin: 6px 0 12px;
+  }
+  #steps:not(:empty) + nav button {
+    flex: none;
+    scroll-snap-align: start;
+    padding: 7px 11px;
+    white-space: nowrap;
+  }
+  #steps:not(:empty) {
+    margin: 10px 0;
+  }
+  #steps:not(:empty) ~ .top p {
+    margin-block: 4px;
+  }
+  .lib-panel label {
+    font-size: 14px;
+  }
+  .lib-panel :is(input, textarea, select) {
+    font-size: 16px;
+  }
+}
