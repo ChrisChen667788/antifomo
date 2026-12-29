@@ -416,7 +416,7 @@ def _font_message(status, en):
     return ""
 
 
-def _render(deck, tools, deadline, en, *, format_trial=None):
+def _render(deck, tools, deadline, en, *, format_trial=None, lossless=False):
     # Never forward speaker notes or an imported office binary to subprocesses.
     slides = [{**page, "notes": ""} for page in deck["slides"]]
     fallback = set()
@@ -472,16 +472,24 @@ def _render(deck, tools, deadline, en, *, format_trial=None):
             zip(slides, records, frames, strict=True), 1
         ):
             _check(time.monotonic() < deadline and int(frame.stem.split("-")[-1]) == i)
+            pixels = _read(frame, 2_000_000)
             result.append(
                 _measure(
                     page,
                     xml,
                     _sizes(blob, i),
-                    _read(frame, 2_000_000),
+                    pixels,
                     en,
                     fallback=i - 1 in fallback,
                 )
             )
+            if lossless:
+                # Offline pixel analysis must not treat preview JPEG artifacts as print defects.
+                result[-1] = replace(
+                    result[-1],
+                    preview="data:image/png;base64,"
+                    + base64.b64encode(pixels).decode("ascii"),
+                )
         if result and deck.get("brand"):
             result[0] = replace(result[0], fonts=_font_audit(deck, root, deadline))
         return result

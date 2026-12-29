@@ -146,3 +146,45 @@ it("moves a delimited date prefix to the timeline and leaves dates in sentences 
     text2: "延期至7月5日，须补件。",
   });
 });
+
+it("separates conditional returns from completion and leaves ambiguous journeys alone", () => {
+  const path = [
+    "登记｜保留原题。",
+    "核查｜查原文。",
+    "复验｜用原题。",
+    "退回｜没有依据时退回登记。",
+  ];
+  expect(prepareCraft(frame("journey", full(path)))?.key).toBe(
+    "returnBranch-4-1",
+  );
+  for (const row of [
+    "退回｜若材料齐全禁止退回登记。",
+    "退回｜缺少附件时退回第二岗。",
+    "退回｜如有问题，返回起点。",
+    "退回｜缺少附件时退回登记岗。",
+    "归档｜记录结果。",
+  ]) {
+    expect(
+      prepareCraft(frame("journey", full([...path.slice(0, 3), row])))?.key,
+    ).not.toBe("returnBranch-4-1");
+  }
+});
+it("keeps the shared decision outside both alternatives and distinguishes peers", () => {
+  const f = frame("compare", full(["直营｜继续。", "加盟｜先复验。"]));
+  expect(prepareCraft(f)?.key).toBe("alternatives-2-1");
+  expect(
+    prepareCraft(frame("compare", ["直营｜继续。", "加盟｜先复验。"])),
+  ).toBeUndefined();
+  expect(
+    prepareCraft(frame("compare", ["一｜甲", "二｜乙", "三｜丙", "四｜丁"])),
+  ).toBeUndefined();
+  expect(
+    prepareCraft(frame("journey", full(["运营｜甲", "交付｜乙", "售前｜丙"])))
+      ?.key,
+  ).toBe("peers-3-1");
+  expect(
+    prepareCraft(
+      frame("compare", full(["接收条件｜甲", "退回条件｜乙", "办理责任｜丙"])),
+    )?.key,
+  ).toBe("peers-3-1");
+});

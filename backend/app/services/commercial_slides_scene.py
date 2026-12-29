@@ -56,7 +56,11 @@ def split_panel(line):
 # Select a diagram only if its roles are actually present, in the authored
 # order. These expressions also drive the browser through the scene snapshot.
 _ROLES = {
-    "front": r"服务台|客服台|工作台|问答|助手|答复|应答|界面|前端|入口|客户端|应用层|(?:^| )(?:(?:service|help) desk|assistant|portal|workspace|answer|client|ui|chat)(?: |$)",
+    "parallel": r"^(?:售前|交付|服务|运营|门店|销售|产品|财务|商务|法务|presales|delivery|service|operations|sales|product|finance|legal)$",
+    "exception": r"^(?:退回|退回补件|退回登记|退回补证|退回处理|send back|return)$",
+    "conditional": r"(?:没有|缺少|缺失|若|如|未能|未附|不满足|不通过|when |if )",
+    "negatedReturn": r"禁止退回|不退回|无需退回|不必退回|不得退回|不可退回|不能退回|do not return|never return",
+    "front": r"服务台|客服台|客服端|工作台|问答|助手|答复|应答|界面|前端|入口|客户端|应用层|(?:^| )(?:(?:service|help) desk|assistant|portal|workspace|answer|client|ui|chat)(?: |$)",
     "lookup": r"检索|召回|查找|搜索|匹配|(?:^| )(?:search|retrieval|lookup|retriever|rag)(?: |$)",
     "store": r"制度库|知识库|资料库|数据库|条款库|规则库|文档库|索引库|向量库|证据库|数据源|原文库|语料库|(?:^| )(?:knowledge base|index|repository|store|documents|database|sources|corpus)(?: |$)",
     "check": r"核对|复核|核验|审批|签审|会签|审核|审查|审定|验证|验收|审阅|复验|校验|评审|核查|(?:^| )(?:review|verify|approval|validation|check|inspection|verification)(?: |$)",
@@ -147,7 +151,47 @@ def fields(page, number, count):
             layout = "blueprint"
             for i, (left, right) in enumerate(pairs):
                 values[f"text{i}"], values[f"tail{i}"] = left, right
-    layout = _semantic(layout, values, len(content))
+    labels = [values[f"head{i}"].strip().lower() for i in range(len(content))]
+    if layout == "compare":
+        if (
+            not full
+            or not all(labels)
+            or split_item(lines[0])[0]
+            or split_item(lines[-1])[0]
+        ):
+            return {}, None
+        if len(content) == 2:
+            layout = "alternatives"
+        elif labels == ["接收条件", "退回条件", "办理责任"]:
+            layout = "peers"
+        else:
+            return {}, None
+    elif (
+        layout == "journey"
+        and full
+        and len(content) == 3
+        and len(set(labels)) == 3
+        and all(re.search(_ROLES["parallel"], label) for label in labels)
+    ):
+        layout = "peers"
+    elif (
+        layout == "journey"
+        and full
+        and len(content) == 4
+        and all(labels)
+        and (
+            re.search(_ROLES["exception"], labels[-1])
+            and re.search(_ROLES["conditional"], values["text3"].lower())
+            and not re.search(_ROLES["negatedReturn"], values["text3"].lower())
+            and any(
+                part.endswith(("退回" + labels[0], "return to " + labels[0]))
+                for part in re.split("[，。；,.!?！？;]", values["text3"].lower())
+            )
+        )
+    ):
+        layout = "returnBranch"
+    else:
+        layout = _semantic(layout, values, len(content))
     if layout == "evidence" and (marked := dates(lines)):
         layout = "dates"
         # An event row is aligned to a date only when its one literal date
@@ -373,7 +417,78 @@ def recipe(layout, n, full):
     top, bottom = (121, 399) if full else (87, 471)
     h = bottom - top
     box(36, top - 9, 888, 1, "rule")
-    if layout == "timeline":
+    if layout == "alternatives":
+        # Both options have exactly the same color, geometry and weight.
+        for i in range(2):
+            x = 36 + i * 455
+            box(x, top + 14, 433, 247, "tint")
+            box(x, top + 14, 433, 4, "accent")
+            text(f"head{i}", x + 24, top + 32, 385, 70, 24, "ink", True)
+            box(x + 24, top + 104, 385, 1, "rule")
+            text(f"text{i}", x + 24, top + 114, 385, 125, 19, "ink")
+    elif layout == "peers":
+        for i in range(3):
+            r = top + i * h / 3
+            if i:
+                box(36, r, 888, 1, "rule")
+            box(36, r + 10, 215, h / 3 - 20, "tint")
+            box(36, r + 10, 4, h / 3 - 20, "accent")
+            text(f"head{i}", 54, r + 13, 185, h / 3 - 26, 20, "ink", True)
+            text(f"text{i}", 277, r + 6, 637, h / 3 - 12, 18, "ink")
+    elif layout == "returnBranch":
+        # The exception is an explicit return to the first stage, never a completed fourth step.
+        for i in range(3):
+            x = 36 + i * 307
+            box(x, top + 6, 274, 161, "tint")
+            text(f"num{i}", x + 16, top + 14, 38, 46, 16, "accent", True)
+            text(f"head{i}", x + 57, top + 14, 201, 46, 20, "ink", True)
+            text(f"text{i}", x + 16, top + 60, 242, 99, 16, "ink")
+            if i < 2:
+                x += 281
+                path(
+                    "dim",
+                    x,
+                    top + 86,
+                    x + 11,
+                    top + 86,
+                    x + 11,
+                    top + 82,
+                    x + 19,
+                    top + 88,
+                    x + 11,
+                    top + 94,
+                    x + 11,
+                    top + 90,
+                    x,
+                    top + 90,
+                )
+        box(36, top + 196, 888, 80, "tint")
+        box(36, top + 196, 4, 80, "accent")
+        # A return marker only; do not infer which check first discovers an exception.
+        path(
+            "accent",
+            61,
+            top + 188,
+            71,
+            top + 175,
+            81,
+            top + 188,
+            73,
+            top + 188,
+            73,
+            top + 235,
+            102,
+            top + 235,
+            102,
+            top + 239,
+            69,
+            top + 239,
+            69,
+            top + 188,
+        )
+        text("head3", 115, top + 202, 156, 68, 20, "ink", True)
+        text("text3", 277, top + 202, 628, 68, 17, "ink")
+    elif layout == "timeline":
         # The optional fourth block carries responsibilities across the whole
         # decision. Giving it its own full-width row avoids a fictitious date.
         row = (h - (80 if n == 4 else 0)) / 3
@@ -801,6 +916,9 @@ def snapshot():
         "roles": _ROLES,
         "cover": recipe("cover", 0, False),
         "cycle-4-1": recipe("cycle", 4, True),
+        "alternatives-2-1": recipe("alternatives", 2, True),
+        "returnBranch-4-1": recipe("returnBranch", 4, True),
+        "peers-3-1": recipe("peers", 3, True),
         "timeline-3-1": recipe("timeline", 3, True),
         "timeline-4-1": recipe("timeline", 4, True),
     } | {

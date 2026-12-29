@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import math
 import re
@@ -93,6 +94,7 @@ def typesetter(models, exclude=(), *, optical=None, accent=None):
                     continue
                 if shape.name == "af:body" and page["layout"] in (
                     "evidence",
+                    "compare",
                     "layers",
                     "journey",
                 ):
@@ -142,6 +144,7 @@ def alternatives(page, scene):
             "retrieval",
             "retrievalUp",
             "cycle",
+            "returnBranch",
             "gate",
             "timeline",
         }:
@@ -188,11 +191,16 @@ def _read(path, max_bytes):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _batch(deck, adjust=None):
+def _batch(deck, adjust=None, *, lossless=False):
     from app.services import commercial_slides_proof as proof
 
     return proof._render(
-        deck, proof._tools(), time.monotonic() + 65, False, format_trial=adjust
+        deck,
+        proof._tools(),
+        time.monotonic() + 65,
+        False,
+        format_trial=adjust,
+        lossless=lossless,
     )
 
 
@@ -206,7 +214,25 @@ def _write(out, name, deck, adjust=None):
     (out / (name + ".pptx")).write_bytes(data)
 
 
-def compete(source, fit, out, apply_style=False):
+def audit(render):
+    from .vision import inspect_image
+
+    prefix, _, payload = render.preview.partition(",")
+    if prefix not in ("data:image/jpeg;base64", "data:image/png;base64"):
+        raise ValueError("invalid local preview")
+    return inspect_image(base64.b64decode(payload, validate=True))
+
+
+def deteriorated(prior, proposal):
+    if prior is None:
+        return False
+    return (
+        bool(set(proposal["issues"]) - set(prior["issues"]))
+        or proposal["score"] + 2 < prior["score"]
+    )
+
+
+def compete(source, fit, out, apply_style=False, *, inspect=False, material=None):
     """Local command, not a network endpoint. Caller must opt in to a palette change."""
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
     from app.api.commercial_slides import Deck
@@ -221,7 +247,23 @@ def compete(source, fit, out, apply_style=False):
     if out.exists():
         raise ValueError("select a new output directory")
     out.mkdir(mode=0o700, parents=True)
-    original = _batch(deck)
+    optics = data.get("optical")
+    if material is not None:
+        if (
+            not apply_style
+            or not optics
+            or deck.get("brand")
+            or any(p["locked"] for p in deck["slides"])
+        ):
+            raise ValueError("material requires unbranded, unlocked optical palette")
+        profile = _read(material, 16384)
+        from .material import valid_material
+
+        if not valid_material(profile):
+            raise ValueError("invalid material")
+        optics = {**optics, "material": profile}
+    original = _batch(deck, lossless=inspect)
+    visual_before = [audit(p) if inspect else None for p in original]
     working = deepcopy(deck)
     if (
         apply_style
@@ -240,7 +282,7 @@ def compete(source, fit, out, apply_style=False):
         return typesetter(
             models,
             exclude,
-            optical=data.get("optical"),
+            optical=optics,
             accent=(working.get("brand") or {}).get("accent"),
         )
 
@@ -253,6 +295,7 @@ def compete(source, fit, out, apply_style=False):
             _batch(
                 {**working, "slides": slides},
                 format_for(),
+                lossless=inspect,
             )
         )
     result = deepcopy(working)
@@ -263,13 +306,37 @@ def compete(source, fit, out, apply_style=False):
         zip(options, working["slides"], strict=True)
     ):
         trials = [render[i] for render in variants[: len(choices)]]
+        visual = [audit(r) if inspect else None for r in trials]
+        allowed = [
+            j
+            for j, r in enumerate(trials)
+            if (
+                not r.stats["blocked"]
+                and not r.stats["collisions"]
+                and r.stats["effectiveLayout"] == choices[j]
+                and r.flags <= original[i].flags
+                and r.stats["score"] >= original[i].stats["score"]
+                and not deteriorated(visual_before[i], visual[j])
+            )
+        ]
         selected = choose(p, choices, specific, style, trials)
+        if inspect and allowed and selected not in allowed:
+            slot = choose(
+                p,
+                [choices[j] for j in allowed],
+                specific,
+                style,
+                [trials[j] for j in allowed],
+            )
+            selected = allowed[slot]
         choice = trials[selected]
         eligible = [
             j
             for j, r in enumerate(trials)
             if not r.stats["blocked"] and r.stats["effectiveLayout"] == choices[j]
         ]
+        if inspect:
+            eligible = allowed
         alternate = next((j for j in eligible if j != selected), None)
         pairs.append(
             ((choices[selected], choice), (choices[alternate], trials[alternate]))
@@ -277,7 +344,8 @@ def compete(source, fit, out, apply_style=False):
             else None
         )
         if (
-            choice.stats["blocked"]
+            selected not in allowed
+            or choice.stats["blocked"]
             or not choice.flags <= original[i].flags
             or choice.stats["score"] < original[i].stats["score"]
         ):
@@ -290,12 +358,23 @@ def compete(source, fit, out, apply_style=False):
                 "bin": bin_for(p),
                 "before": p["layout"],
                 "semantic": specific,
+                **(
+                    {
+                        "visual_original": visual_before[i],
+                        "visual_trials": dict(zip(choices, visual, strict=True)),
+                    }
+                    if inspect
+                    else {}
+                ),
                 "trials": dict(zip(choices, [r.stats for r in trials], strict=True)),
             }
         )
     formatter = format_for(rejected)
-    final = _batch(result, formatter)
+    final = _batch(result, formatter, lossless=inspect)
+    visual_final = [audit(p) if inspect else None for p in final]
     rollback = any(
+        deteriorated(a, b) for a, b in zip(visual_before, visual_final, strict=True)
+    ) or any(
         r.stats["blocked"]
         or not r.flags <= old.flags
         or r.stats["score"] < old.stats["score"]
@@ -304,6 +383,8 @@ def compete(source, fit, out, apply_style=False):
     if rollback:
         result, final, formatter = deck, original, None
     for i, item in enumerate(trace):
+        if inspect:
+            item["visual_final"] = visual_before[i] if rollback else visual_final[i]
         item.update(
             selected=result["slides"][i]["layout"],
             original=original[i].stats,
@@ -314,6 +395,8 @@ def compete(source, fit, out, apply_style=False):
     _write(out, "after", result, formatter)
     save(out / "after.json", result)
     report = {
+        "visual_check": inspect,
+        "material_profile_requested": material is not None,
         "brand_applied": deck.get("brand") != result.get("brand"),
         "fonts": final[0].fonts,
         "rollback": rollback,

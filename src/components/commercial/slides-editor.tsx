@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { isCraftLayout, type Slide, type SlideDeck } from "./slides-types";
+import { prepareCraft } from "./slides-design-fit";
 import { CoverIllustration, CraftPreview } from "./slides-craft-preview";
 import { CompositionPicker, CompositionRows } from "./slides-composition";
 import { ChartPicker, ChartPlot, chartTitle } from "./slides-chart";
@@ -239,7 +240,11 @@ function SlideCanvas({ slide, theme, index, total, lang }: Preview) {
       </span>
     );
   }
-  if (!image && isCraftLayout(slide.layout)) {
+  if (
+    !image &&
+    (isCraftLayout(slide.layout) ||
+      (slide.layout === "compare" && prepareCraft({ slide, index, total })))
+  ) {
     return (
       <CraftPreview
         slide={slide}

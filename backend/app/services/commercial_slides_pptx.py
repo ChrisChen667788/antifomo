@@ -545,7 +545,7 @@ def export_pptx(
             charts.add_chart(slide, data["chart"], theme)
             canvas.chart_panel(data, page_no, len(pages))
         elif not (
-            data["layout"] in scene.LAYOUTS
+            (data["layout"] in scene.LAYOUTS or data["layout"] == "compare")
             and not image
             and canvas.crafted(data, page_no, len(pages))
         ):

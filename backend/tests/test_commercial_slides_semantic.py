@@ -44,6 +44,21 @@ def slide(layout, items, full=True):
     ("kind", "layout", "items", "full"),
     [
         ("retrieval", "layers", RETRIEVAL, True),
+        ("retrieval", "layers", ["客服端｜适用范围", *RETRIEVAL[1:]], True),
+        ("alternatives", "compare", ["继续试点｜范围不变", "扩围｜先核权限"], True),
+        ("peers", "journey", ["售前｜问题", "交付｜复核", "运营｜适用性"], True),
+        (
+            "peers",
+            "compare",
+            ["接收条件｜有效", "退回条件｜缺原文", "办理责任｜服务"],
+            True,
+        ),
+        (
+            "returnBranch",
+            "journey",
+            ["登记｜题目", "核查｜依据", "复验｜原题", "退回｜没有依据退回登记"],
+            True,
+        ),
         ("retrievalUp", "layers", RETRIEVAL[::-1], False),
         ("retrieval", "layers", ["UI｜A", "Search｜B", "Knowledge base｜C"], False),
         ("gate", "journey", REVIEW, True),
@@ -155,3 +170,25 @@ def test_literal_event_prefix_is_moved_once_and_roundtrips():
     deck = {"theme": "azure", "title": "Review", "slides": [page], "warnings": []}
     raw = office.export_pptx(deck)
     assert office.import_pptx(raw)["slides"] == [page]
+
+
+@pytest.mark.parametrize(
+    "last",
+    [
+        "退回｜若缺附件禁止退回登记",
+        "退回｜没有依据时退回第二岗",
+        "退回｜没有依据时不得退回登记",
+    ],
+)
+def test_exception_arrow_requires_unambiguous_destination(last):
+    _, profile = scene.fields(
+        slide("journey", ["登记｜题目", "核对｜原文", "回放｜结果", last]), 1, 1
+    )
+    assert profile[0] != "returnBranch"
+
+
+def test_ordinary_comparison_has_no_synthetic_shared_decision():
+    assert not scene.fields(slide("compare", ["甲｜一", "乙｜二"], full=False), 1, 1)[1]
+    assert not scene.fields(
+        slide("compare", ["甲｜一", "乙｜二", "丙｜三", "丁｜四"], full=False), 1, 1
+    )[1]

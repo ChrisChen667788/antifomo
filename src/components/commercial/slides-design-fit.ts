@@ -119,7 +119,51 @@ function fields({ slide, index, total }: Frame) {
       });
     }
   }
-  layout = semanticLayout(layout, values, items.length);
+  const heads = items.map((_, i) => values["head" + i].trim().toLowerCase());
+  const tagged = (s: string) => {
+    const [key, ...rest] = s.split("｜");
+    return (
+      key.trim() &&
+      Array.from(key.trim()).length <= 18 &&
+      rest.join("｜").trim()
+    );
+  };
+  if (
+    layout === "compare" &&
+    full &&
+    heads.every(Boolean) &&
+    !tagged(lines[0]) &&
+    !tagged(lines[lines.length - 1])
+  ) {
+    if (items.length === 2) layout = "alternatives";
+    else if (heads.join("|") === "接收条件|退回条件|办理责任") layout = "peers";
+  } else if (
+    layout === "journey" &&
+    full &&
+    items.length === 3 &&
+    new Set(heads).size === 3 &&
+    heads.every((h) => matches("parallel", h))
+  ) {
+    layout = "peers";
+  } else if (
+    layout === "journey" &&
+    full &&
+    items.length === 4 &&
+    heads.every(Boolean) &&
+    matches("exception", heads[3]) &&
+    matches("conditional", values.text3.toLowerCase()) &&
+    !matches("negatedReturn", values.text3.toLowerCase()) &&
+    values.text3
+      .toLowerCase()
+      .split(/[，。；,.!?！？;]/)
+      .some(
+        (part) =>
+          part.endsWith("退回" + heads[0]) ||
+          part.endsWith("return to " + heads[0]),
+      )
+  ) {
+    layout = "returnBranch";
+  } else layout = semanticLayout(layout, values, items.length);
   const raw = lines.join(" ");
   const ordered = [
     ...new Set(

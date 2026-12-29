@@ -78,6 +78,14 @@ def main():
     exp.add_argument("--fit", type=Path, required=True)
     exp.add_argument("--out", type=Path, required=True)
     exp.add_argument("--use-palette", action="store_true")
+    exp.add_argument(
+        "--inspect",
+        action="store_true",
+        help="check visual regressions on actual native renders",
+    )
+    exp.add_argument(
+        "--material", type=Path, help="optional local layer/material statistics"
+    )
     args = parser.parse_args()
     os.umask(0o077)
     # Set the temp root before any render, and never fall back to local disk.
@@ -99,7 +107,14 @@ def main():
         else:
             from .trials import compete
 
-            trial = compete(args.input, args.fit, args.out, args.use_palette)
+            trial = compete(
+                args.input,
+                args.fit,
+                args.out,
+                args.use_palette,
+                inspect=args.inspect,
+                material=args.material,
+            )
             result = {
                 "pages": len(trial["pages"]),
                 "rollback": trial["rollback"],

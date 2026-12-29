@@ -52,3 +52,7 @@ python -m tools.slide_lab compare --input "$LAB/source.json" --fit "$LAB/run-02"
 反馈只含 bin、winner 和 loser。相同批次按字数段和版式累计净票，增减幅度限制为 3。平局与跳过不产生票。每次 train 从特征重新拟合，若要保留历史反馈，应合并不重复的选择再传入；重复拟合同一批反馈不会持续加分。不要将网页已加权的风格再与同一批反馈叠加。没有反馈也能正常工作。程序不运行后台监听或定时任务。
 
 项目内可复用 [Anti-FOMO Slide Lab Skill](../../.agents/skills/anti-fomo-slide-lab/SKILL.md)。离线模块不训练或修改第三方生成式模型的权重。
+
+## 审核与可选记忆
+
+[设计样本复核、个人排序与开源 MemOS 对照](design-memory.md) 说明如何逐页确认、按岗位和场景保留偏好、核验撤回，以及在实际渲染后拦截版面风险。

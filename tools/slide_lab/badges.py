@@ -57,9 +57,12 @@ def symbol(slide, cx, cy, role, accent, profile):
         raise ValueError("invalid optical bounds")
     k = size / 64
     white = RGBColor.from_string("FFFFFF")
-    low = blend(accent, "061F49", 0.43)
+    from .material import tones
+
+    highlight, shadow = tones(profile.get("material"))
+    low = blend(accent, "061F49", shadow)
     mid = RGBColor.from_string(accent)
-    light = blend(accent, "FFFFFF", 0.42)
+    light = blend(accent, "FFFFFF", highlight)
     pale = blend(accent, "FFFFFF", 0.84)
     ease = blend(accent, "FFFFFF", 0.73)
     layers = []
@@ -88,7 +91,16 @@ def symbol(slide, cx, cy, role, accent, profile):
 
     rect = MSO_SHAPE.ROUNDED_RECTANGLE
     circle = MSO_SHAPE.OVAL
-    if role == "owner":
+    if role == "brief":
+        # Editable presentation board with a stand for the presales brief.
+        shape(rect, 28 + dx, 31, 6, 24, low)
+        shape(rect, 18 + dx, 52, 27, 5, low)
+        shape(rect, 5 + dx, 9, 52, 36, low)
+        shape(rect, 5, 6, 52, 36, mid, light)
+        shape(rect, 10, 11, 42, 26, white, pale)
+        for i, height in enumerate((8, 13, 18)):
+            shape(rect, 17 + 10 * i, 33 - height, 7, height, mid if i == 2 else light)
+    elif role == "owner":
         shape(rect, 10 + dx, 35, 43, 24, low)
         shape(rect, 10, 32, 43, 24, mid, light)
         shape(circle, 20 + dx, 6, 23, 23, low)
@@ -143,6 +155,7 @@ def symbol(slide, cx, cy, role, accent, profile):
 
 
 _LABELS = {
+    "brief": ("售前", "售前顾问", "presales", "pre-sales"),
     "accept": (
         "接收条件",
         "验收条件",

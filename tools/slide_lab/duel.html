@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>同题盲评 · Anti-FOMO</title>
+<style>
+:root{color-scheme:light dark;--bg:#eff3f6;--ink:#122f47;--p:#fff;--l:#cdd9e2;--m:#546a7e;--a:#155886;--strong:#155886}
+@media(prefers-color-scheme:dark){:root{--bg:#101923;--ink:#ebf4ff;--p:#1c2a3b;--l:#3d4e61;--m:#b4c6dc;--a:#97cafa;--strong:#1e628e}}
+*{box-sizing:border-box}body{max-width:2080px;margin:auto;padding:0 clamp(12px,3vw,48px) 24px;font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--ink);background:var(--bg)}
+header,nav,.row,footer,article>div,.pair{display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:space-between}
+header,footer{padding:18px 0;border-bottom:1px solid var(--l)}
+footer{border:0;border-top:1px solid var(--l);margin-top:24px}
+header b:before{content:"";display:inline-block;background:var(--a);width:6px;height:15px;transform:skew(-19deg);vertical-align:-1px;margin-right:10px}
+h1{font-size:clamp(23px,2.2vw,36px);margin:18px 0 0;line-height:1.35}p{margin:6px 0;color:var(--m)}small{font-size:14px;color:var(--m)}
+button{font:inherit;border:1px solid var(--l);background:var(--p);color:var(--ink);padding:7px 15px;min-height:44px;min-width:44px;border-radius:8px;cursor:pointer}
+button:disabled{cursor:default;opacity:.54}
+button:hover:enabled{border-color:var(--a)}
+button[aria-pressed=true],.go{background:var(--strong);color:white;border-color:var(--strong)}
+:focus-visible{outline:3px solid var(--a);outline-offset:3px}
+.pair{gap:clamp(10px,1.5vw,26px);display:grid;grid-template-columns:1fr 1fr;margin:18px 0}
+article{min-width:0}article b{font-size:17px;font-weight:650}article>div{margin-bottom:9px}
+.view{display:block;padding:0;border-radius:3px;width:100%;cursor:zoom-in;overflow:hidden;background:#fff;box-shadow:0 3px 12px #102f4812}
+.view[data-picked=true]{outline:3px solid var(--a);outline-offset:2px}img{display:block;aspect-ratio:16/9;width:100%;object-fit:contain}
+[hidden]{display:none!important}
+nav{justify-content:flex-start;gap:8px}.row{margin-top:15px}
+dialog{width:97vw;height:auto;max-width:1670px;max-height:97dvh;padding:10px;border:0;border-radius:12px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#07111acc}
+dialog div{overflow:auto;max-height:78dvh}dialog .row{margin:0 0 8px}dialog img{min-width:900px}
+@media(max-width:860px){.pair{grid-template-columns:1fr;gap:16px}header{padding:12px 0}h1{margin-top:14px}button{padding:6px 11px}footer nav{width:100%}footer button{flex:1}footer{margin-top:16px}.pair{margin:10px 0}article>div{margin-bottom:6px}}
+</style>
+<header><b>Anti-FOMO　/　同题盲评</b><small id="progress"></small></header>
+<main>
+<section aria-live="polite"><h1 id="topic"></h1><p id="audience"></p></section>
+<div class="row">
+<nav aria-label="本题评审方式"><button id="overall">看整页</button><button id="layout">只比版式</button></nav>
+<small id="axis"></small>
+</div>
+<div class="pair">
+<article><div><b>方案 A</b><button id="A">选 A</button></div>
+<button id="zoomA" class="view" aria-label="放大方案 A"><img id="slideA" alt="方案 A"></button></article>
+<article><div><b>方案 B</b><button id="B">选 B</button></div>
+<button id="zoomB" class="view" aria-label="放大方案 B"><img id="slideB" alt="方案 B"></button></article>
+</div>
+<div class="row">
+<nav aria-label="本题选择"><button id="tie">平局</button><button id="skip">跳过</button><button id="clear">撤销</button></nav>
+<span id="status" role="status"></span>
+<nav aria-label="翻页"><button id="prev">← 上题</button><button id="next" class="go">下一题 →</button></nav></div>
+</main>
+<footer>
+<div><b id="summary"></b><p>每题保留一次选择。切换方式会清除本题选择。仅「只比版式」的有效偏好进入训练文件。</p>
+<small>仅在此页暂存，关闭前请导出。评审记录不含画面、原文或作者。</small></div>
+<nav aria-label="保存评审结果"><button id="feedback">导出版式偏好</button><button id="votes" class="go">导出评审记录</button></nav>
+</footer>
+<dialog id="zoom"><section class="row"><b id="label"></b><button id="close">关闭</button></section><div id="pan"><img id="large" alt="放大预览，可横向滑动"></div></dialog>
+<script>
+const {cards,batch}=__DATA__
+const $=s=>document.getElementById(s)
+let i=0, epoch=0
+const axes=cards.map(()=>'overall'),votes=cards.map(()=>null)
+function rows(){
+  return cards.map(({page,bin,layouts},k)=>{
+    const choice=votes[k]||'skip',axis=axes[k],n=['A','B'].indexOf(choice)
+    return {page,bin,choice,axis,winner:n<0?null:layouts[n],loser:n<0?null:layouts[1-n]}
+  })
+}
+function feedback(){
+  return rows().filter(v=>v.axis==='layout'&&v.winner&&v.winner!==v.loser)
+    .map(({bin,winner,loser})=>({bin,winner,loser}))
+}
+function selected(id,yes){$(id).setAttribute('aria-pressed',String(yes))}
+function refresh(){
+  const n=votes.filter(Boolean).length, m=feedback().length
+  for(const id of ['A','B','tie','skip'])selected(id,id===votes[i])
+  for(const id of ['A','B'])$('zoom'+id).setAttribute('data-picked',String(id===votes[i]))
+  $('clear').disabled=!votes[i]
+  $('status').textContent=votes[i]?'本题已选'+$(votes[i]).textContent.replace(/^选 /,''):'本题未选择'
+  $('summary').textContent='已处理 '+n+' / '+cards.length+' 题　·　可用版式偏好 '+m+' 条'
+  $('votes').disabled=!n;$('feedback').disabled=!m
+}
+async function draw(){
+  const c=cards[i],axis=axes[i],current=++epoch
+  $('topic').textContent=c.question;$('audience').textContent=c.audience+'　·　点击画面放大，按方向键翻页'
+  $('progress').textContent='第 '+(i+1)+' 题 / 共 '+cards.length+' 题'
+  $('layout').disabled=!c.layout
+  selected('layout',axis==='layout');selected('overall',axis==='overall')
+  $('axis').textContent=axis==='layout'?'两侧换用同一标题，按版式选择。':c.layout?'正文相同，比较结论是否准确、是否易读。':'版式相同，本题只比较标题。'
+  for(const [j,id] of ['A','B'].entries()){
+    $(id).disabled=$('zoom'+id).disabled=true
+    $('slide'+id).src=c[axis][j]
+  }
+  refresh()
+  try{await Promise.all(['A','B'].map(id=>$('slide'+id).decode()))}
+  catch{if(current===epoch)$('status').textContent='画面读取失败，请跳过本题。';return}
+  if(current===epoch)for(const id of ['A','B'])$(id).disabled=$('zoom'+id).disabled=false
+}
+for(const id of ['layout','overall'])$(id).onclick=()=>{
+ if(id===axes[i])return
+ axes[i]=id;votes[i]=null;draw()
+}
+for(const id of ['A','B','tie','skip','clear'])$(id).onclick=()=>{votes[i]=id==='clear'?null:id;refresh()}
+for(const id of ['A','B'])$('zoom'+id).onclick=()=>{
+ $('large').src=$('slide'+id).src;$('label').textContent='方案 '+id
+ $('zoom').showModal();$('pan').scrollTo(0,0)
+}
+$('close').onclick=()=>$('zoom').close()
+function move(by){i=(i+by+cards.length)%cards.length;draw()}
+$('next').onclick=()=>move(1);$('prev').onclick=()=>move(-1)
+document.addEventListener('keydown',e=>{
+ if($('zoom').open||e.ctrlKey||e.altKey||e.metaKey)return
+ if(e.key==='ArrowRight')move(1)
+ if(e.key==='ArrowLeft')move(-1)
+})
+function save(name,obj){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}))
+ a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+$('votes').onclick=()=>save('duel-votes.json',{format:'af-duel-1',batch,votes:rows()})
+$('feedback').onclick=()=>save('feedback.json',feedback())
+draw()
+</script></html>

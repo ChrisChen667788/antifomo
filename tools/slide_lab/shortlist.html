@@ -1,0 +1,40 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>私有模板复核</title>
+<style>
+:root{color-scheme:dark}body{margin:auto;max-width:1260px;padding:12px;background:#101823;color:#edf3ff;font:15px/1.5 system-ui}header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}small,p{color:#c0d0e8}button{font:inherit;min-height:44px;padding:8px 15px;border:1px solid #495d75;background:#202e41;border-radius:9px;cursor:pointer}button[aria-pressed=true],#export{background:#bce2ff;color:#132e45}button:disabled{opacity:.5;cursor:default}figure{display:flex;align-items:center;justify-content:center;background:#0c121c;min-height:120px;margin:12px 0}img{max-width:100%;max-height:60vh;cursor:zoom-in}img.large{max-height:none;cursor:zoom-out}button:hover,button:focus-visible{outline:2px solid #8ec7ff}strong{font-size:19px}#name{overflow-wrap:anywhere}footer{border-top:1px solid #354561;padding-top:12px;margin-top:14px}input{width:20px;height:20px;vertical-align:middle}
+</style>
+<header><strong>模板复核 · 仅限本人</strong><span id="position" aria-live="polite"></span><small>含本机原稿画面，勿转发</small></header>
+<figure><img id="img" alt="本地渲染预览，点击放大"><span id="missing">本页未能生成可靠预览，请按下方文件名与页码核对原稿。</span></figure>
+<div id="name"></div><p id="status" aria-live="polite"></p>
+<nav><button id="prev">← 上一页</button><button id="approve">认可</button><button id="reject">否决</button><button id="pending">跳过或撤回</button><button id="next">下一页 →</button></nav>
+<footer><label><input type="checkbox" id="agree"> 我已亲自核对已选页面</label><button id="export" disabled>导出复核结果</button><span id="total"></span></footer>
+<p>只根据真实审美选择。未知内容请跳过。预览来自隔离渲染的副本，已禁用外链、宏与嵌入文件，字体与图表可能不同。仅认可页参与候选训练。离开前导出，本页面不会自动上传或保存。</p>
+<script>
+const {queue,previews}=__PRIVATE_REVIEW__, $=id=>document.getElementById(id)
+const labels={approve:'认可',reject:'否决',pending:'待复核'},kinds={brief:'要点',journey:'流程',compare:'对比',evidence:'证据',layers:'分层'}
+let i=0
+function draw(){
+const r=queue.items[i],m=previews[i],n=queue.items.length
+$('position').textContent=(i+1)+' / '+n+'　·　'+kinds[r.kind]
+$('name').textContent=m.file+'　·　第 '+r.page+' 页　·　'+r.id.slice(0,12)
+$('img').className='';$('img').hidden=!m.jpeg;$('missing').hidden=!!m.jpeg
+if(m.jpeg)$('img').src=m.jpeg
+$('status').textContent='当前选择　'+labels[r.choice]
+for(const k in labels)$(k).setAttribute('aria-pressed',k===r.choice)
+const chosen=queue.items.filter(x=>x.choice!=='pending').length
+$('total').textContent='已选择 '+chosen+' 页，待复核 '+(n-chosen)+' 页'
+$('export').disabled=!$('agree').checked
+}
+const advance=n=>{i=(i+n+queue.items.length)%queue.items.length;draw()}
+$('img').onclick=()=>$('img').classList.toggle('large')
+$('prev').onclick=()=>advance(-1);$('next').onclick=()=>advance(1)
+for(const k in labels)$(k).onclick=()=>{queue.items[i].choice=k;$('agree').checked=false;advance(1)}
+$('agree').onchange=draw
+$('export').onclick=()=>{if(!$('agree').checked)return
+const a=document.createElement('a')
+a.href=URL.createObjectURL(new Blob([JSON.stringify({...queue,confirmed_by_person:true},null,2)],{type:'application/json'}))
+a.download='review.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+draw()
+</script></html>
