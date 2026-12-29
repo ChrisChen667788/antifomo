@@ -1,0 +1,50 @@
+.coach-paths {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 10px;
+}
+.coach-paths button {
+  text-align: left;
+  padding: 14px 16px;
+  margin: 0;
+}
+.coach-paths small {
+  font-size: 0.89rem;
+  margin-top: 4px;
+  font-weight: 400;
+}
+.coach-paths button[aria-pressed="true"],
+#coach-answer label:has(:checked) {
+  background: var(--tint);
+  border-color: var(--signal);
+  color: var(--signal);
+}
+#coach-answer fieldset {
+  border: 0;
+  margin: 0;
+  padding: 4px 0;
+  min-width: 0;
+}
+#coach-answer legend {
+  font-weight: 600;
+  padding: 0;
+  max-width: 100%;
+}
+#coach-answer label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--stroke);
+  padding: 10px 12px;
+  cursor: pointer;
+  border-radius: 7px;
+  margin: 8px 0;
+  font-weight: 450;
+  min-height: 44px;
+}
+#coach-answer input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--signal);
+}
