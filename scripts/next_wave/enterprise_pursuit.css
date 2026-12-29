@@ -1,0 +1,61 @@
+.pursuit-rows {
+  margin: 12px 0 6px;
+  max-height: min(40vh, 26rem);
+  overflow: auto;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+}
+.pursuit-rows button:not([hidden]) {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 1fr 2fr 1.25fr 1fr 0.9fr;
+  gap: 14px;
+  align-items: center;
+  text-align: left;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  margin: 0;
+  border-radius: 0;
+  padding: 15px 18px;
+  color: var(--soft);
+  font-weight: 450;
+  overflow-wrap: anywhere;
+}
+.pursuit-rows button[aria-current] {
+  background: var(--tint);
+  box-shadow: inset 3px 0 var(--signal);
+}
+.pursuit-rows button:focus-visible {
+  outline-offset: -4px;
+}
+.pursuit-rows strong {
+  color: var(--text);
+  font-weight: 650;
+}
+.pursuit-rows span:first-child {
+  color: var(--signal);
+  font-weight: 550;
+}
+.pursuit-source {
+  margin-block: 14px;
+}
+.pursuit-source textarea {
+  line-height: 1.8;
+  font-family: inherit;
+  font-size: 1rem;
+  resize: vertical;
+}
+.pursuit-editor form {
+  max-width: 52rem;
+}
+@media (max-width: 780px) {
+  .pursuit-rows button:not([hidden]) {
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+    padding: 13px;
+  }
+  .pursuit-rows strong {
+    grid-column: 1/-1;
+    grid-row: 1;
+  }
+}
