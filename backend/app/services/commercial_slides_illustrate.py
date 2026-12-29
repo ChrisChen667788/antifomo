@@ -139,9 +139,11 @@ def draw(name, n, top, h, box, dot, path, text, op):
             text(f"head{i}", x, top + rh * 0.4, 276, 36, 20, "ink", True, True)
             text(
                 f"text{i}",
-                x + 6,
+                # Leave room for a 19-glyph caption even when desktop
+                # PowerPoint substitutes its CJK font. Keep the 28 pt gutters.
+                x - 1,
                 top + rh * 0.4 + 38,
-                264,
+                278,
                 rh * 0.6 - 43,
                 16,
                 "ink",

@@ -131,6 +131,14 @@ export function designReason(key: string, lang: "zh" | "en") {
       "日期与事项成对展示，保持原顺序，不推断先后。",
       "Dates stay with their events in the original order.",
     ],
+    focusChoice: [
+      "两个方案并列展示，图标不标记推荐结果。",
+      "The alternatives are presented without implying a recommendation.",
+    ],
+    focusPeople: [
+      "三类角色分别说明职责，图标不代表审批顺序。",
+      "Responsibilities are grouped by role without implying a sequence.",
+    ],
     focus: [
       "左侧图标聚焦核查依据，右侧逐条保留原文。",
       "Source icon on the left, verbatim items on the right.",
@@ -217,8 +225,21 @@ function fields({ slide, index, total }: Frame) {
     slide.treatment === "focus" &&
     items.length >= 2 &&
     items.length <= 4
-  )
+  ) {
+    if (full && items.every((_, i) => values["head" + i])) {
+      if (
+        items.length === 2 &&
+        matches("choiceTitle", slide.title.toLowerCase())
+      )
+        return { values, key: "focusChoice-2-1" };
+      if (
+        items.length === 3 &&
+        matches("peopleTitle", slide.title.toLowerCase())
+      )
+        return { values, key: "focusPeople-3-1" };
+    }
     return { values, key: ["focus", items.length, Number(full)].join("-") };
+  }
   const special = structuredFrame(slide.layout, items);
   if (special) {
     special.pairs.forEach(([head, text], i) => {

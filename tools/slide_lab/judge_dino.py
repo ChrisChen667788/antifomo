@@ -61,7 +61,6 @@ def fit_pair_ranker(pairs):
     Returns a signed margin function, not a calibrated probability.
     """
     import numpy as np
-    from sklearn.svm import LinearSVC
 
     def diff(left, right):
         a, b = np.asarray(left, dtype=float), np.asarray(right, dtype=float)
@@ -75,16 +74,29 @@ def fit_pair_ranker(pairs):
         return a - b
 
     x = np.asarray([diff(a, b) for a, b in pairs])
+    weights = fit_deltas(x)
+
+    def margin(left, right):
+        return float(weights @ diff(left, right))
+
+    return margin
+
+
+def fit_deltas(values):
+    """Fit from private journal deltas without requiring any original slides."""
+    import numpy as np
+    from sklearn.svm import LinearSVC
+
+    x = np.asarray(values, dtype=float)
+    if x.ndim != 2 or not np.isfinite(x).all():
+        raise ValueError("Expected a matrix of finite visual differences")
     if not x.size or not np.any(x, axis=1).all():
         raise ValueError("No distinct preferred/rejected signal")
     y = np.ones(len(x))
     classifier = LinearSVC(fit_intercept=False, C=1.0, random_state=1)
     classifier.fit(np.vstack((x, -x)), np.concatenate((y, -y)))
 
-    def margin(left, right):
-        return float(classifier.decision_function(diff(left, right)[None])[0])
-
-    return margin
+    return classifier.coef_[0].copy()
 
 
 def holdout_margins(records):

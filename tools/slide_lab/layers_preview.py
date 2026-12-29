@@ -61,9 +61,24 @@ _CAPTIONS = (
 def preview(folder, finishes, groups):
     from psd_tools import PSDImage
 
+    lights = tuple(finishes) == ("diffuse", "edge")
+    captions = (
+        (
+            ("柔光棚", "宽主光与补光照亮纸面，比较浅底与深底的轮廓。"),
+            ("侧逆光", "缩小轮廓光源、压低环境亮度，检查镜框边缘和银色高光。"),
+        )
+        if lights
+        else _CAPTIONS
+    )
+    rims = tuple(finishes) == ("satin", "polish")
+    if rims:
+        captions = (
+            ("缎面  ·  0.44", "较宽的反射带，观察银边与底座之间能否分开。"),
+            ("亮面  ·  0.14", "反射带收窄，观察镜框转角、银边与玻璃接缝。"),
+        )
     cards = []
     size = None
-    for name, (label, detail) in zip(finishes, _CAPTIONS, strict=True):
+    for name, (label, detail) in zip(finishes, captions, strict=True):
         psd = PSDImage.open(folder / (name + ".psd"))
         if tuple(layer.name for layer in psd) != groups or (size and size != psd.size):
             raise ValueError("invalid preview source")
@@ -90,4 +105,15 @@ def preview(folder, finishes, groups):
     page = _PAGE.replace("__CARDS__", "\n".join(cards)).replace(
         "768 × 768", f"{size[0]} × {size[1]}"
     )
+    if lights:
+        page = page.replace("材质", "布光").replace(
+            "相同的造型和视角", "完全相同的钴蓝材质、造型和视角"
+        )
+    if rims:
+        page = page.replace(
+            "条款检索的两种材质", "同一枚图标，镜框高光有什么差别？"
+        ).replace(
+            "相同的造型和视角",
+            "相同的造型、配色、视角和四盏灯，只调整镜框与银边的粗糙度",
+        )
     atomic(folder / "compare.html", page)

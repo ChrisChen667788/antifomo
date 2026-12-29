@@ -121,6 +121,7 @@ def _grade(page, proof, target, model):
         "treatment": page.get("treatment", "auto"),
         "office": proof.stats["score"],
         "optical": visual["score"],
+        "heavy": visual.get("metrics", {}).get("occupied_fraction", 0) > 0.36,
         "flags": sorted(proof.flags),
         "visual": visual["issues"],
         "rejected": issues,
@@ -162,30 +163,9 @@ def rank(grades, compare=None):
 
 
 def interrupt_repetition(trace):
-    """Avoid three identical illustrations if the middle page can keep
-    the original authored diagram at comparable quality and no new issues."""
-    for i in range(1, len(trace) - 1):
-        if any(p["scene"] != "focus" or p["protected"] for p in trace[i - 1 : i + 2]):
-            continue
-        page = trace[i]
-        pick = page["selected"]
-        other = page["alternatives"][0]
-        winner = page["alternatives"][pick]
-        if (
-            pick
-            and other["treatment"] == "auto"
-            and other["layout"] == page["target"]
-            and not other["rejected"]
-            and not other["flags"]
-            and not other["visual"]
-            and "score" in other
-            and winner["score"] - other["score"] <= 1
-            and not (page["judge"] and page["judge"]["status"] == "ok")
-        ):
-            page["single_page_pick"] = pick
-            page["selected"] = 0
-            page["scene"] = "restored"
-            yield i
+    from .rhythm import apply
+
+    yield from apply(trace)
 
 
 def run(
@@ -198,6 +178,7 @@ def run(
     cues=None,
     judge=None,
     review_pages=(),
+    panel_key=None,
 ):
     from app.api.commercial_slides import Deck
     from app.services import commercial_slides_scene as scene
@@ -211,6 +192,16 @@ def run(
     if len(cues) != len(slides):
         raise ValueError("one cue per page")
     history = recall(root, scope, transfer=transfer) if root else []
+    calibrated = None
+    panel_count = 0
+    if panel_key is not None:
+        from .panel_eval import calibration
+
+        if not root or not scope or transfer:
+            raise ValueError("explicit private calibration scope, no transfer")
+        calibrated, panel_count = calibration(
+            _read(panel_key, 4 * 1024**2), root, owner=scope.owner, space=scope.space
+        )
     options, targets = zip(*(routes(p) for p in slides), strict=True)
     out = Path(out)
     out.mkdir(mode=0o700, parents=True, exist_ok=False)
@@ -220,6 +211,14 @@ def run(
     models = [
         fit(history, cue=cue) if history and cue is not None else None for cue in cues
     ]
+
+    if calibrated is not None:
+        # Existing project feedback takes precedence. Keep the contribution
+        # bounded by rank() and preserve per-page opt-outs.
+        models = [
+            (calibrated / 4 if model is None and cue is not None else model)
+            for cue, model in zip(cues, models, strict=True)
+        ]
 
     def render_round(indices, tag):
         current = {
@@ -234,6 +233,12 @@ def run(
                 continue
             page = options[i][n]
             grade = _grade(page, proof, targets[i], models[i])
+            _, route = (
+                scene.fields(page, i + 1, len(slides))
+                if page["layout"] in scene.LAYOUTS
+                else ({}, None)
+            )
+            grade["scene"] = route[0] if route else page["layout"]
             grade["round"] = tag
             grade["proof"] = f"proofs/{i + 1}-{n}.png"
             (out / grade["proof"]).write_bytes(_pixels(proof))
@@ -296,9 +301,7 @@ def run(
             }
         )
     for i in interrupt_repetition(trace):
-        result["slides"][i] = options[i][0]
-        _, key = scene.fields(options[i][0], i + 1, len(slides))
-        trace[i]["scene"] = key[0] if key else options[i][0]["layout"]
+        result["slides"][i] = options[i][trace[i]["selected"]]
     # No silently changed page content, order, notes, or brand. No partial
     # delivery if the assembled result falls back or fails independent proof.
     final = _batch(result, lossless=True)
@@ -322,7 +325,12 @@ def run(
         (out / f"page-{i + 1}.png").write_bytes(_pixels(r))
     save(
         out / "trace.json",
-        {"personal_pairs": len(history), "pages": trace, "accepted_by_user": False},
+        {
+            "personal_pairs": len(history),
+            "panel_training": panel_count if not history else 0,
+            "pages": trace,
+            "accepted_by_user": False,
+        },
     )
     _write(out, "candidate", result)
     save(out / "candidate.json", result)
@@ -338,6 +346,11 @@ def main():
     p.add_argument("output", type=Path)
     p.add_argument("--private", type=Path)
     p.add_argument("--context", type=Path)
+    p.add_argument(
+        "--panel-key",
+        type=Path,
+        help="Opt-in synthetic-panel calibration for near ties",
+    )
     p.add_argument("--cross-project", action="store_true")
     p.add_argument("--local-llama-port", type=int)
     p.add_argument("--model", default="qwen4")
@@ -366,6 +379,7 @@ def main():
         cues=cfg.get("cues"),
         judge=judge,
         review_pages=a.review_page,
+        panel_key=a.panel_key,
     )
     print(
         json.dumps(

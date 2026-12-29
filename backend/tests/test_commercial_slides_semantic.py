@@ -1,13 +1,12 @@
 """Semantic diagrams depend on authored roles. Keep office text editable."""
 
 from io import BytesIO
-from itertools import combinations
+from itertools import combinations, pairwise
 
 import pytest
-from pptx import Presentation
-
 from app.services import commercial_slides_pptx as office
 from app.services import commercial_slides_scene as scene
+from pptx import Presentation
 
 RETRIEVAL = [
     "服务台｜展示匹配条款。",
@@ -251,3 +250,58 @@ def test_english_return_and_distinct_valid_treatment():
     assert scene.fields(page, 1, 1)[1][0] == "conditionList"
     doc = {"theme": "azure", "title": "Review", "slides": [page], "warnings": []}
     assert office.import_pptx(office.export_pptx(doc))["slides"] == [page]
+
+
+def test_branch_captions_allow_for_native_powerpoint_font_substitution():
+    # On macOS PowerPoint rendered each string at 270 pt and left its final
+    # punctuation on a separate line in the old 264 pt frames.
+    captions = [
+        "保留原问题和原答复，隐去顾客个人信息。",
+        "对照修订后的制度，标记没有原文的答复。",
+        "用原问题重试，记录引用条款和实际结果。",
+    ]
+    page = slide(
+        "journey",
+        [
+            *(
+                key + "｜" + detail
+                for key, detail in zip(("登记", "核查", "复验"), captions, strict=True)
+            ),
+            "退回｜没有原文时退回登记，重新指定核查责任人。",
+        ],
+    )
+    deck = {"theme": "azure", "title": "Review", "slides": [page], "warnings": []}
+    raw = office.export_pptx(deck)
+    shapes = Presentation(BytesIO(raw)).slides[0].shapes
+    frames = [
+        shape for shape in shapes if shape.has_text_frame and shape.text in captions
+    ]
+    assert len(frames) == 3
+    for frame in frames:
+        assert frame.width.pt >= 278
+    assert all(
+        right.left.pt - left.left.pt - left.width.pt >= 27.9
+        for left, right in pairwise(frames)
+    )
+    assert office.import_pptx(raw)["slides"] == [page]
+
+
+@pytest.mark.parametrize(
+    ("title", "items", "metaphor"),
+    [
+        (
+            "先试一个展厅，还是一次覆盖全馆？",
+            ["单厅｜一组", "全馆｜两组"],
+            "focusChoice",
+        ),
+        ("Three roles", ["场馆｜检查", "主办｜确认", "服务｜留存"], "focusPeople"),
+        ("三方职责", ["场馆｜检查", "主办｜确认"], "focus"),
+        ("二选一", ["没有标题", "全馆｜两组"], "focus"),
+    ],
+)
+def test_focus_respects_role_and_choice_headings(title, items, metaphor):
+    page = {**slide("evidence", items), "title": title, "treatment": "focus"}
+    assert scene.fields(page, 1, 1)[1] == (metaphor, len(items), True)
+    deck = {"theme": "azure", "title": "Review", "slides": [page], "warnings": []}
+    raw = office.export_pptx(deck)
+    assert office.import_pptx(raw)["slides"] == [page]

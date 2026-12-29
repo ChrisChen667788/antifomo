@@ -317,3 +317,23 @@ it("keeps a nonchronological date next to its event", () => {
     text1: "3月6日。",
   });
 });
+
+it.each([
+  [
+    "先试一个展厅，还是一次覆盖全馆？",
+    ["单厅｜一组", "全馆｜两组"],
+    "focusChoice-2-1",
+  ],
+  [
+    "Three roles",
+    ["场馆｜检查", "主办｜确认", "服务｜留存"],
+    "focusPeople-3-1",
+  ],
+  ["三方职责", ["场馆｜检查", "主办｜确认"], "focus-2-1"],
+  ["二选一", ["没有标题", "全馆｜两组"], "focus-2-1"],
+] as const)("uses a scoped metaphor for %s", (title, items, key) => {
+  const v = frame("evidence", full([...items]));
+  v.slide.treatment = "focus";
+  v.slide.title = title;
+  expect(prepareCraft(v)?.key).toBe(key);
+});

@@ -23,6 +23,8 @@ from .catalog import digest, save
 from .layers_preview import preview
 
 FINISHES = ("sapphire", "porcelain")
+LIGHTS = ("diffuse", "edge")
+RIMS = ("satin", "polish")
 GROUPS = ("01-Plinth", "02-Clause", "03-Search")
 
 
@@ -207,22 +209,42 @@ def _package(folder, out, finish):
     }
 
 
-def package(work, out):
+def _pair(lighting, rims):
+    if lighting and rims:
+        raise ValueError("vary one lighting or material axis at a time")
+    return RIMS if rims else (LIGHTS if lighting else FINISHES)
+
+
+def package(work, out, *, lighting=False, rims=False):
+    finishes = _pair(lighting, rims)
     if out.exists() or out.is_symlink():
         raise ValueError("use a fresh delivery directory")
     out.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
         folder = Path(tmp)
         results = {
-            finish: _package(work / finish, folder, finish) for finish in FINISHES
+            finish: _package(work / finish, folder, finish) for finish in finishes
         }
-        preview(folder, FINISHES, GROUPS)
+        if rims:
+            a, b = (results[k]["recipe"] for k in RIMS)
+            if (
+                any(
+                    a[k] != b[k]
+                    for k in ("size", "samples", "material", "rig", "world", "blender")
+                )
+                or len(a["roughness_overrides"]) != 5
+                or a["roughness_overrides"].keys() != b["roughness_overrides"].keys()
+                or set(a["roughness_overrides"].values()) != {0.44}
+                or set(b["roughness_overrides"].values()) != {0.14}
+            ):
+                raise ValueError("unmatched material comparison")
+        preview(folder, finishes, GROUPS)
         save(folder / "verification.json", results)
         folder.rename(out)
     return results
 
 
-def run_blender(executable, work, size, samples):
+def run_blender(executable, work, size, samples, *, lighting=False, rims=False):
     work.mkdir(mode=0o700, parents=True)
     scratch = work.resolve() / "tmp"
     scratch.mkdir(mode=0o700)
@@ -237,7 +259,7 @@ def run_blender(executable, work, size, samples):
         )
     )
     worker = Path(__file__).with_name("layers_blender.py").resolve()
-    for finish in FINISHES:
+    for finish in _pair(lighting, rims):
         subprocess.run(
             [
                 str(executable.resolve()),
@@ -272,10 +294,26 @@ def main():
     parser.add_argument("--blender", type=Path)
     parser.add_argument("--size", type=int, choices=(256, 512, 768, 1024), default=768)
     parser.add_argument("--samples", type=int, choices=(4, 8, 16, 32), default=16)
+    parser.add_argument(
+        "--lighting",
+        action="store_true",
+        help="Keep cobalt materials fixed and compare two lighting rigs",
+    )
+    parser.add_argument(
+        "--rims", action="store_true", help="Compare bezel roughness under fixed lights"
+    )
     args = parser.parse_args()
+    _pair(args.lighting, args.rims)
     if args.blender:
-        run_blender(args.blender, args.work, args.size, args.samples)
-    package(args.work, args.delivery)
+        run_blender(
+            args.blender,
+            args.work,
+            args.size,
+            args.samples,
+            lighting=args.lighting,
+            rims=args.rims,
+        )
+    package(args.work, args.delivery, lighting=args.lighting, rims=args.rims)
 
 
 if __name__ == "__main__":

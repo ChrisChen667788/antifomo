@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>哪一稿更适合这场汇报？ · Anti-FOMO</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: light dark;
+        --bg: #f3f5f8;
+        --paper: #fff;
+        --muted: #52647b;
+        --ink: #12243e;
+        --line: #d5dde7;
+        --ac: #174dc6;
+        --wash: #e8f0ff;
+        --shadow: 0 5px 12px #172b4809;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.55 system-ui,
+          "PingFang SC",
+          sans-serif;
+        margin: 0;
+        letter-spacing: 0.01em;
+      }
+      main {
+        max-width: 1700px;
+        margin: auto;
+        padding: 0 clamp(14px, 3.4vw, 52px) 24px;
+      }
+      button,
+      label,
+      select {
+        font: inherit;
+        color: inherit;
+        background: var(--paper);
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        cursor: pointer;
+        padding: 8px 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        gap: 8px;
+      }
+      button:hover:enabled,
+      label:hover {
+        color: var(--ac);
+        border-color: var(--ac);
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      button:focus-visible,
+      label:focus-within,
+      select:focus-visible {
+        outline: 3px solid var(--ac);
+        outline-offset: 3px;
+      }
+      button.active,
+      button[aria-pressed="true"] {
+        background: var(--wash);
+        color: var(--ac);
+        border-color: var(--ac);
+      }
+      #export {
+        background: #174dc6;
+        color: white;
+        border-color: #174dc6;
+        padding-inline: 19px;
+      }
+      header,
+      nav,
+      .row,
+      .rack {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      header,
+      nav {
+        justify-content: space-between;
+      }
+      header {
+        padding: 18px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .name {
+        font: bold 17px system-ui;
+        letter-spacing: -0.04em;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .name svg {
+        color: var(--ac);
+      }
+      .sep {
+        width: 1px;
+        height: 19px;
+        background: var(--line);
+        margin: 0 4px;
+      }
+      small,
+      .muted,
+      footer {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      nav {
+        margin: 18px 0 12px;
+      }
+      strong,
+      output,
+      span {
+        font-variant-numeric: tabular-nums;
+      }
+      h1 {
+        font-size: clamp(20px, 1.9vw, 31px);
+        letter-spacing: -0.02em;
+        line-height: 1.4;
+        margin: 4px 0 0;
+      }
+      #context {
+        font-weight: 540;
+        color: var(--muted);
+      }
+      #track {
+        display: flex;
+        gap: 4px;
+        margin: 0 0 18px;
+      }
+      #track button {
+        background: none;
+        border: 0;
+        padding: 0;
+        flex: 1;
+        min-height: 30px;
+        position: relative;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      #track button:after {
+        content: "";
+        height: 4px;
+        inset: auto 0 0;
+        position: absolute;
+        background: var(--line);
+        border-radius: 2px;
+      }
+      #track button.done:after {
+        background: #479883;
+      }
+      #track button[aria-current="true"]:after {
+        background: var(--ac);
+      }
+      #track button[aria-current="true"] {
+        font-weight: 700;
+        color: var(--ac);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(12px, 1.8vw, 30px);
+      }
+      article {
+        overflow: hidden;
+        background: var(--paper);
+        box-shadow: var(--shadow);
+        border: 1px solid var(--line);
+        border-radius: 13px;
+      }
+      article:has(.active) {
+        outline: 2px solid var(--ac);
+      }
+      .view {
+        border: none;
+        border-radius: 0;
+        padding: 0;
+        display: block;
+        width: 100%;
+        cursor: zoom-in;
+      }
+      img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16/9;
+      }
+      article .row {
+        padding: 11px 14px;
+        border-top: 1px solid var(--line);
+        justify-content: space-between;
+      }
+      .select {
+        font-weight: 620;
+        min-width: 132px;
+      }
+      kbd {
+        font: 600 12px system-ui;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        background: var(--bg);
+        padding: 3px 6px;
+        color: var(--muted);
+      }
+      .rack {
+        justify-content: center;
+        margin: 14px 0;
+      }
+      #why {
+        gap: 6px;
+      }
+      #why button {
+        min-height: 37px;
+        font-size: 14px;
+        padding: 5px 12px;
+        border-radius: 21px;
+      }
+      #why button:not([aria-pressed="true"]) {
+        background: transparent;
+      }
+      #message {
+        text-align: center;
+        color: var(--ac);
+        min-height: 23px;
+        font-size: 14px;
+      }
+      footer {
+        padding: 14px 0 0;
+        border-top: 1px solid var(--line);
+        margin-top: 8px;
+      }
+      dialog {
+        padding: 12px;
+        max-width: min(96vw, 152vh);
+        border-radius: 14px;
+        background: var(--paper);
+        color: inherit;
+        border: 1px solid var(--line);
+      }
+      dialog::backdrop {
+        background: #08162ad9;
+      }
+      dialog img {
+        width: min(90vw, 142vh);
+      }
+      dialog .row {
+        justify-content: space-between;
+        margin-top: 10px;
+      }
+      input[type="file"] {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #10141d;
+          --paper: #191f2c;
+          --line: #3c4657;
+          --muted: #b1bed1;
+          --ink: #ecf1fb;
+          --ac: #90b4ff;
+          --wash: #213857;
+        }
+      }
+      @media (max-width: 750px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        article .row {
+          padding: 6px 10px;
+        }
+        nav {
+          gap: 12px;
+        }
+        kbd,
+        .sep,
+        .desktop {
+          display: none;
+        }
+        #track {
+          margin-bottom: 10px;
+        }
+        header {
+          padding: 10px 0;
+        }
+        button,
+        label,
+        select {
+          padding-inline: 11px;
+          min-height: 44px;
+        }
+        #why button {
+          min-height: 44px;
+        }
+        .rack {
+          margin: 10px 0;
+        }
+        #progress {
+          font-size: 14px;
+        }
+        #track button {
+          min-height: 40px;
+        }
+        .name {
+          font-size: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="row">
+          <div class="name">
+            <svg
+              width="26"
+              height="26"
+              viewBox="0 0 26 26"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 19V6h9M22 7v13h-9M9 16l8-7"
+                stroke="currentColor"
+                stroke-width="3.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              /></svg
+            >Anti-FOMO
+          </div>
+          <span class="sep"></span><span class="muted">演示稿盲选</span>
+        </div>
+        <div class="row">
+          <span id="progress"></span
+          ><label>恢复进度<input type="file" id="load" accept=".json" /></label
+          ><button id="export" disabled>确认并导出</button>
+        </div>
+      </header>
+      <nav aria-label="选稿导航">
+        <div aria-live="polite">
+          <div id="context"></div>
+          <h1 id="title"></h1>
+        </div>
+        <div class="row">
+          <button id="prev" aria-label="上一组">←</button
+          ><select id="batch" aria-label="选择批次"></select
+          ><button id="next" aria-label="下一组">→</button
+          ><button id="resume">继续未评</button>
+        </div>
+      </nav>
+      <div id="track"></div>
+      <div class="grid">
+        <article>
+          <button class="view" aria-label="放大 A 稿">
+            <img alt="A 稿" />
+          </button>
+          <div class="row">
+            <strong
+              >A <small class="desktop"> &nbsp; 点击画面放大</small></strong
+            ><button data-c="A" class="select"><kbd>1</kbd>选 A 稿</button>
+          </div>
+        </article>
+        <article>
+          <button class="view" aria-label="放大 B 稿">
+            <img alt="B 稿" />
+          </button>
+          <div class="row">
+            <strong
+              >B <small class="desktop"> &nbsp; 点击画面放大</small></strong
+            ><button data-c="B" class="select"><kbd>2</kbd>选 B 稿</button>
+          </div>
+        </article>
+      </div>
+      <div id="why" class="rack" aria-label="选择依据">
+        <small>选稿前可标记原因</small>
+      </div>
+      <div class="rack">
+        <button data-c="tie"><kbd>3</kbd>都可以</button
+        ><button data-c="skip"><kbd>4</kbd>跳过</button
+        ><button id="undo" disabled>撤销上次选择</button
+        ><button id="remove">撤回本题</button>
+      </div>
+      <div id="message" role="status"></div>
+      <footer>
+        按汇报场景挑选你更愿意采用的一稿。每 10
+        组为一批，选完自动前进，可随时暂停。<span
+          id="storage"
+          role="status"
+        ></span
+        >导出表示本人确认，文件只含题号、选择、原因标签和修订号等核验信息。平局、跳过和撤回不进入训练。<br />全部为虚构演练，部分题目预留给独立检验。数据仅在本机处理。离开前请导出，换浏览器时用导出文件恢复。<button
+          id="clear"
+          type="button"
+        >
+          清除此批暂存
+        </button>
+      </footer>
+      <dialog aria-label="放大比较">
+        <img alt="放大查看" />
+        <div class="row">
+          <strong id="side"></strong><button id="swap">切换 A / B</button
+          ><button id="close">关闭</button>
+        </div>
+      </dialog>
+    </main>
+    <script>
+      "use strict";
+      const D = __PANEL__,
+        items = D.items,
+        key = "af-panel-v1-" + D.batch,
+        N = items.length;
+      const $ = (s) => document.querySelector(s),
+        all = (s) => Array.from(document.querySelectorAll(s)),
+        dialog = $("dialog");
+      const tags = {
+        tone: "色调",
+        balance: "视觉重心",
+        icon: "图标隐喻",
+        composition: "整体构图",
+        hierarchy: "主次层级",
+        readability: "易读性",
+        density: "信息量",
+        material: "材质光影",
+        meaning: "含义准确",
+        brand: "品牌感",
+      };
+      let i = 0,
+        votes = {},
+        history = [],
+        ready = false,
+        epoch = 0,
+        focusSide = 0;
+      const live = () => Object.values(votes),
+        decided = (v) => v && ["A", "B"].includes(v.choice);
+      function message(s) {
+        $("#message").textContent = s;
+      }
+      function reason() {
+        return all("#why [aria-pressed=true]").map((b) => b.dataset.key);
+      }
+      const status = (text) => ($("#storage").textContent = text);
+      const keys = (obj, fields) =>
+        obj &&
+        typeof obj === "object" &&
+        !Array.isArray(obj) &&
+        Object.keys(obj).length === fields.length &&
+        fields.every((field) => Object.hasOwn(obj, field));
+      // The ordering of JSON properties and reason tags is not a user edit.
+      function merged(base, other) {
+        const result = { ...base };
+        for (const [q, v] of Object.entries(other)) {
+          const prev = result[q];
+          if (!prev || v.revision > prev.revision) result[q] = v;
+          else if (
+            prev.revision === v.revision &&
+            (prev.choice !== v.choice ||
+              prev.reasons.length !== v.reasons.length ||
+              !prev.reasons.every((r) => v.reasons.includes(r)))
+          )
+            throw Error("conflict");
+        }
+        return result;
+      }
+      let busy = false,
+        hadCache = false;
+      function readCache() {
+        let raw;
+        try {
+          raw = localStorage.getItem(key);
+        } catch {
+          status("浏览器暂存不可用，请及时导出。");
+          return null;
+        }
+        if (raw === null) return { i: 0, votes: {}, empty: true };
+        try {
+          const saved = JSON.parse(raw);
+          if (
+            !keys(saved, ["i", "votes"]) ||
+            !Number.isInteger(saved.i) ||
+            saved.i < 0 ||
+            saved.i >= N
+          )
+            throw Error();
+          hadCache = true;
+          return { i: saved.i, votes: parse(saved.votes) };
+        } catch {
+          status(
+            "浏览器暂存已损坏，已保留原始内容。本页暂停写入，请恢复备份或及时导出。",
+          );
+          return null;
+        }
+      }
+      function resetView() {
+        votes = {};
+        history = [];
+        hadCache = false;
+        status("此批浏览器暂存已清除。");
+        show(0, "已清除此批暂存。导出的文件不受影响。");
+      }
+      // Serialize the entire read / compare / write where Web Locks are available.
+      // On file origins without access, keep the ballot usable in this tab.
+      async function edit(change) {
+        if (busy) return;
+        busy = true;
+        function apply() {
+          const cache = readCache();
+          if (cache?.empty && hadCache) return resetView();
+          const current = merged(votes, cache?.votes || {});
+          if (!change(current)) return;
+          if (!cache) return;
+          try {
+            localStorage.setItem(key, JSON.stringify({ i, votes: live() }));
+            hadCache = true;
+            status("本页已在浏览器内暂存。");
+          } catch {
+            status("浏览器暂存不可用，请及时导出。");
+          }
+        }
+        try {
+          let started = false;
+          try {
+            if (navigator.locks?.request) {
+              await navigator.locks.request(key, () => {
+                started = true;
+                apply();
+              });
+              return;
+            }
+          } catch (error) {
+            // A file origin may expose Web Locks but disallow requesting them.
+            // Never retry a callback that has already touched a ballot.
+            if (started || error.name !== "SecurityError") throw error;
+          }
+          apply();
+        } catch {
+          message("进度存在冲突或暂存不可用，已保留当前进度。");
+        } finally {
+          busy = false;
+        }
+      }
+      window.addEventListener("storage", (event) => {
+        if (event.key !== key && event.key !== null) return;
+        if (event.newValue === null && readCache()?.empty) resetView();
+        else status("其他标签页已更新进度。选稿时将核对最新修订。");
+      });
+      function parse(list) {
+        if (!Array.isArray(list) || list.length > N) throw Error();
+        let next = {};
+        for (let v of list) {
+          if (
+            !keys(v, ["q", "choice", "revision", "reasons"]) ||
+            typeof v.q !== "string" ||
+            !items.some((r) => r.q === v.q) ||
+            next[v.q] ||
+            !Number.isInteger(v.revision) ||
+            v.revision < 1 ||
+            v.revision > 1000000 ||
+            !["A", "B", "skip", "tie", "withdraw"].includes(v.choice) ||
+            !Array.isArray(v.reasons) ||
+            new Set(v.reasons).size !== v.reasons.length ||
+            (!decided(v) && v.reasons.length) ||
+            !v.reasons.every(
+              (r) => typeof r === "string" && Object.hasOwn(tags, r),
+            )
+          )
+            throw Error();
+          next[v.q] = {
+            q: v.q,
+            choice: v.choice,
+            revision: v.revision,
+            reasons: v.reasons,
+          };
+        }
+        return next;
+      }
+      for (let [id, name] of Object.entries(tags)) {
+        let b = document.createElement("button");
+        b.dataset.key = id;
+        b.textContent = name;
+        b.onclick = () => {
+          b.setAttribute(
+            "aria-pressed",
+            String(b.getAttribute("aria-pressed") !== "true"),
+          );
+          message("选 A 或 B 后才记录原因。");
+        };
+        $("#why").append(b);
+      }
+      for (let j = 0; j < N; j += 10)
+        $("#batch").add(
+          new Option(
+            "第 " + (1 + j / 10) + " / " + Math.ceil(N / 10) + " 批",
+            String(j),
+          ),
+        );
+      function show(pos, info = "") {
+        i = Math.min(N - 1, Math.max(0, pos));
+        let r = items[i],
+          v = votes[r.q],
+          seq = ++epoch;
+        $("#prev").disabled = i === 0;
+        $("#next").disabled = i === N - 1;
+        $("#undo").disabled = !history.length;
+        $("#remove").disabled = !v || v.choice === "withdraw";
+        $("#export").disabled = !live().length;
+        $("#progress").textContent =
+          "已评 " +
+          live().filter((v) => v.choice !== "withdraw").length +
+          " / " +
+          N +
+          "　明确选择 " +
+          live().filter(decided).length;
+        $("#context").textContent = r.q + "　" + r.domain + "  ·  " + r.context;
+        $("#title").textContent = "向" + r.role + "汇报，你会用哪一稿？";
+        $("#batch").value = String(i - (i % 10));
+        $("#track").replaceChildren();
+        for (let j = i - (i % 10); j < Math.min(N, i - (i % 10) + 10); j++) {
+          let b = document.createElement("button"),
+            choice = votes[items[j].q]?.choice;
+          b.textContent =
+            { A: "A", B: "B", tie: "平", skip: "跳" }[choice] || j + 1;
+          b.setAttribute(
+            "aria-label",
+            "第 " + (j + 1) + " 组 " + b.textContent,
+          );
+          b.classList.toggle("done", !!choice && choice !== "withdraw");
+          b.setAttribute("aria-current", String(i === j));
+          b.onclick = () => show(j);
+          $("#track").append(b);
+        }
+        for (let b of all("#why button"))
+          b.setAttribute(
+            "aria-pressed",
+            String(!!v?.reasons.includes(b.dataset.key)),
+          );
+        ready = false;
+        for (let b of all("[data-c]")) {
+          b.classList.toggle("active", b.dataset.c === v?.choice);
+          b.setAttribute("aria-pressed", String(b.dataset.c === v?.choice));
+        }
+        let pics = all("article img");
+        pics.forEach((img, k) => {
+          img.src = "assets/" + r.q + "-" + "AB"[k] + ".png";
+          img.alt = "AB"[k] + " 稿 · " + r.domain + " · " + r.role;
+        });
+        Promise.all(pics.map((img) => img.decode()))
+          .then(() => {
+            if (seq === epoch) ready = true;
+          })
+          .catch(() => {
+            if (seq === epoch)
+              message("图片加载失败，请确认 assets 文件夹在页面旁。");
+          });
+        message(info || (v ? "已记录。再次选择即可修改。" : ""));
+        if (i + 1 < N)
+          for (let id of "AB") {
+            let img = new Image();
+            img.src = "assets/" + items[i + 1].q + "-" + id + ".png";
+          }
+      }
+      function choose(c, undo = null) {
+        if (!undo && !ready && c !== "withdraw") {
+          message("请等待两稿加载完成。");
+          return;
+        }
+        const pos = undo ? undo.i : i,
+          q = items[pos].q,
+          old = votes[q];
+        const reasons = undo
+          ? undo.old?.reasons || []
+          : ["A", "B"].includes(c)
+            ? reason()
+            : [];
+        edit((current) => {
+          const stale = current[q]?.revision !== old?.revision;
+          history = history.filter((entry) => {
+            const id = items[entry.i].q;
+            return votes[id]?.revision === current[id]?.revision;
+          });
+          votes = current;
+          if (stale) {
+            show(pos, "其他标签页已修改本题，已载入最新选择，请重新确认。");
+            return false;
+          }
+          if (old?.revision >= 1000000) {
+            show(pos, "本题已达修订上限，请先导出并保留当前进度。");
+            return false;
+          }
+          if (undo) history.pop();
+          else history.push({ i: pos, old });
+          votes[q] = {
+            q,
+            choice: c,
+            reasons,
+            revision: (old?.revision || 0) + 1,
+          };
+          const text =
+            q +
+            " " +
+            {
+              A: "已选 A",
+              B: "已选 B",
+              tie: "两稿都可以",
+              skip: "已跳过",
+              withdraw: "已撤回",
+            }[c];
+          show(
+            undo || c === "withdraw" ? pos : pos + 1,
+            undo
+              ? "已撤销，可重新选择。"
+              : text +
+                  (pos === N - 1
+                    ? "。已到最后一题，可继续未评或确认导出。"
+                    : pos % 10 === 9
+                      ? "。本批已结束，可以先导出休息。"
+                      : ""),
+          );
+          return true;
+        });
+      }
+      function zoom(k) {
+        focusSide = k;
+        let tag = "AB"[k];
+        $("dialog img").src = all("article img")[k].src;
+        $("#side").textContent = tag + " 稿 · " + items[i].role;
+        if (!dialog.open) dialog.showModal();
+      }
+      all(".view").forEach((b, k) => (b.onclick = () => zoom(k)));
+      $("#close").onclick = () => dialog.close();
+      $("#swap").onclick = () => zoom(1 - focusSide);
+      all("[data-c]").forEach((b) => (b.onclick = () => choose(b.dataset.c)));
+      $("#prev").onclick = () => show(i - 1);
+      $("#next").onclick = () => show(i + 1);
+      $("#batch").onchange = (e) => show(Number(e.target.value));
+      $("#remove").onclick = () => choose("withdraw");
+      $("#resume").onclick = () => {
+        let j = items.findIndex(
+          (x) => !votes[x.q] || votes[x.q].choice === "withdraw",
+        );
+        if (j === -1) message("没有未评题，可以确认并导出。");
+        else show(j);
+      };
+      $("#undo").onclick = () => {
+        const last = history.at(-1);
+        if (last) choose(last.old?.choice || "withdraw", last);
+      };
+      $("#clear").onclick = () => {
+        if (
+          busy ||
+          !confirm(
+            "清除此浏览器中这一批的全部暂存和当前进度？未导出的选择将丢失。",
+          )
+        )
+          return;
+        try {
+          localStorage.removeItem(key);
+          resetView();
+        } catch {
+          status("无法清除暂存，请在浏览器中检查存储设置。");
+        }
+      };
+      window.addEventListener("keydown", (e) => {
+        if (
+          e.repeat ||
+          e.isComposing ||
+          e.ctrlKey ||
+          e.metaKey ||
+          e.altKey ||
+          ["INPUT", "SELECT"].includes(e.target.tagName)
+        )
+          return;
+        if (dialog.open) {
+          if (["ArrowLeft", "ArrowRight"].includes(e.key)) zoom(1 - focusSide);
+          return;
+        }
+        const c = { 1: "A", 2: "B", 3: "tie", 4: "skip", a: "A", b: "B" }[
+          e.key.toLowerCase()
+        ];
+        if (c) {
+          e.preventDefault();
+          choose(c);
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          e.preventDefault();
+          show(i + (e.key === "ArrowLeft" ? -1 : 1));
+        }
+      });
+      $("#export").onclick = () => {
+        if (busy) return;
+        const cache = readCache();
+        if (cache?.empty && hadCache) return resetView();
+        try {
+          const current = merged(votes, cache?.votes || {});
+          if (
+            Object.keys(current).some(
+              (q) => votes[q]?.revision !== current[q].revision,
+            )
+          ) {
+            votes = current;
+            history = [];
+            show(i, "其他标签页有更新，已合并。请复核后再次确认导出。");
+            return;
+          }
+        } catch {
+          if (
+            !confirm(
+              "本题在其他标签页有同一修订号的不同选择。仅导出当前标签页的副本，保留浏览器暂存吗？",
+            )
+          )
+            return;
+        }
+        const payload = JSON.stringify({
+          format: "af-panel-v1",
+          batch: D.batch,
+          confirmed: true,
+          votes: live(),
+        });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(
+          new Blob([payload], { type: "application/json" }),
+        );
+        a.download = "af-panel-" + D.batch.slice(0, 12) + ".json";
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+        message(
+          "已请求导出 " +
+            live().filter(decided).length +
+            " 组有效选择，请保留最新文件。",
+        );
+      };
+      $("#load").onchange = async (e) => {
+        try {
+          const file = e.target.files[0];
+          if (!file || file.size > 1048576) throw Error();
+          const obj = JSON.parse(await file.text());
+          if (
+            !keys(obj, ["format", "confirmed", "batch", "votes"]) ||
+            obj.format !== "af-panel-v1" ||
+            obj.confirmed !== true ||
+            obj.batch !== D.batch ||
+            !obj.votes?.length
+          )
+            throw Error();
+          const next = parse(obj.votes);
+          await edit((current) => {
+            votes = merged(current, next);
+            history = [];
+            const k = items.findIndex(
+              (r) => !votes[r.q] || votes[r.q].choice === "withdraw",
+            );
+            show(k < 0 ? i : k, "已恢复。未覆盖更晚的选择。");
+            return true;
+          });
+        } catch {
+          message("文件不匹配或存在冲突，已保留当前进度。");
+        } finally {
+          e.target.value = "";
+        }
+      };
+      const saved = readCache();
+      if (saved) {
+        votes = saved.votes;
+        i = saved.i;
+        if (!saved.empty) status("已恢复浏览器内暂存。");
+      }
+      show(i);
+    </script>
+  </body>
+</html>

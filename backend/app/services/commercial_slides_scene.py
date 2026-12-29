@@ -69,6 +69,8 @@ def split_panel(line):
 # Select a diagram only if its roles are actually present, in the authored
 # order. These expressions also drive the browser through the scene snapshot.
 _ROLES = {
+    "choiceTitle": r"(?:还是|两种(?:方案|办法|选择)|取舍|如何兼顾|二选一|\b(?:choose between|trade-offs?|two options)\b)",
+    "peopleTitle": r"(?:三个岗位|三类人员|三方分工|三方职责|\b(?:three roles|role assignment)\b)",
     "parallel": r"^(?:售前|交付|服务|运营|门店|销售|产品|财务|商务|法务|presales|delivery|service|operations|sales|product|finance|legal)$",
     "conditional": r"(?:没有|缺少|缺失|若|如|未能|未附|不满足|不通过|when |if )",
     "negatedReturn": r"(?:禁止|无需|不得|不宜|不应|不能|不可|不必|不再|不要|并非|避免|取消|切勿|不允许|不建议|不需要|不可以|无需再|勿)[^。；.!?]{0,15}(?:送回|退回)|不(?:直接|予以|再|应当)?(?:送回|退回)|(?:not|never|avoid|cannot|n['’]t|no need to) [a-z ]{0,30}return",
@@ -163,6 +165,17 @@ def fields(page, number, count):
         and page.get("treatment") == "focus"
         and 2 <= len(content) <= 4
     ):
+        # Only use a metaphor when title and row structure agree. Unlabeled
+        # notes, dates and decisions are not evidence of an approved route.
+        if full and all(values[f"head{i}"] for i in range(len(content))):
+            for item_count, pattern, name in (
+                (2, "choiceTitle", "focusChoice"),
+                (3, "peopleTitle", "focusPeople"),
+            ):
+                if len(content) == item_count and re.search(
+                    _ROLES[pattern], page["title"].lower()
+                ):
+                    return values, (name, item_count, True)
         return values, ("focus", len(content), full)
     special = dispatch.detect(content, layout)
     if special:
@@ -842,6 +855,40 @@ def recipe(layout, n, full):
                     True,
                     True,
                 )
+        elif layout in ("focusChoice", "focusPeople"):
+            op(
+                "symbol",
+                "alternatives" if layout == "focusChoice" else "responsibilities",
+                0,
+                0,
+                0,
+                0,
+            )
+            dot(cx, y, 81, "bg")
+            dot(cx, y, 73, "tint")
+            if layout == "focusChoice":
+                # Two equal branches. Neither endpoint gets an approval mark.
+                box(cx - 4, y - 12, 8, 60, "ink")
+                for sign in (-1, 1):
+                    dx = cx + sign * 38
+                    box(min(cx, dx), y - 15, 38, 8, "ink")
+                    box(dx - 4, y - 41, 8, 34, "ink")
+                    dot(dx, y - 38, 16, "bg")
+                    dot(dx, y - 38, 12, "accent")
+                    dot(dx, y - 38, 5, "bg")
+                dot(cx, y + 38, 17, "bg")
+                dot(cx, y + 38, 12, "ink")
+                dot(cx, y + 38, 4, "bg")
+            else:
+                for x, dy in ((cx - 37, -12), (cx + 37, -12), (cx, 10)):
+                    color = "accent" if x == cx else "ink"
+                    dot(x, y + dy - 19, 17, "tint")
+                    dot(x, y + dy - 19, 12, color)
+                    dot(x, y + dy + 19, 24, "tint")
+                    dot(x, y + dy + 19, 19, color)
+                    box(x - 20, y + dy + 19, 40, 22, "tint")
+                    box(x - 19, y + dy + 18, 38, 6, color)
+            op("end", "", 0, 0, 0, 0)
         elif not layers:
             if layout == "focus":
                 op("symbol", "source-review", 0, 0, 0, 0)
@@ -937,6 +984,8 @@ def snapshot():
             for n in range(2, 5)
             for full in (False, True)
         },
+        "focusChoice-2-1": recipe("focusChoice", 2, True),
+        "focusPeople-3-1": recipe("focusPeople", 3, True),
         "cover": recipe("cover", 0, False),
         "cycle-4-1": recipe("cycle", 4, True),
         "alternatives-2-1": recipe("alternatives", 2, True),

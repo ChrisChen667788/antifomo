@@ -231,7 +231,9 @@ def build(args):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.render.threads_mode = "FIXED"
-    scene.render.threads = 4
+    scene.render.threads = (
+        2 if args.finish in ("diffuse", "edge", "satin", "polish") else 4
+    )
     scene.cycles.samples = args.samples
     scene.cycles.use_denoising = True
     scene.cycles.max_bounces = 4
@@ -245,8 +247,26 @@ def build(args):
     scene.view_settings.look = "AgX - Medium High Contrast"
     scene.world = bpy.data.worlds.new("Studio")
     scene.world.color = (0.51, 0.60, 0.76)
-    cool = args.finish == "sapphire"
+    cool = args.finish != "porcelain"
     roots = _subject(cool)
+    # Duplicate shared materials before changing roughness: the same silver
+    # shader is also assigned to the grip, which must stay fixed in this study.
+    overrides = {}
+    if args.finish in ("satin", "polish"):
+        roughness = 0.44 if args.finish == "satin" else 0.14
+        for part in (
+            "Steel bezel",
+            "Cobalt face",
+            "Inner silver",
+            "Aluminium trim",
+            "Edge",
+        ):
+            mesh = bpy.data.objects[part].data
+            mat = mesh.materials[0].copy()
+            mesh.materials[0] = mat
+            shader = mat.node_tree.nodes.get("Principled BSDF")
+            shader.inputs["Roughness"].default_value = roughness
+            overrides[part] = roughness
     target = Vector((0, -0.02, 1.58))
     bpy.ops.object.camera_add(location=(4.85, -12.5, 6.65))
     camera = scene.camera = bpy.context.object
@@ -255,31 +275,46 @@ def build(args):
     camera.rotation_euler = (
         (target - camera.location).to_track_quat("-Z", "Y").to_euler()
     )
-    _light(
-        "Main",
-        (-4, -5, 8),
-        630 if cool else 640,
-        4 if cool else 6,
-        (1, 0.975, 0.95),
-        target,
-    )
-    _light(
-        "Fill",
-        (5, -4, 4),
-        235 if cool else 360,
-        3 if cool else 5,
-        (0.72, 0.87, 1),
-        target,
-    )
-    _light(
-        "Rim",
-        (1, 4, 6),
-        740 if cool else 425,
-        2.6 if cool else 5,
-        (0.56, 0.81, 1),
-        target,
-    )
-    _light("Strip", (-5, 0, 2), 145, 2.2, (0.98, 1, 1), target)
+    # Lighting isolation: identical materials, meshes, view, tone curve and seed.
+    # Vary the angular size, ratio and direction of key/fill/rim only.
+    if args.finish == "edge":
+        scene.world.color = (0.11, 0.16, 0.25)
+        _light("Main", (-5, -4, 7), 420, 3, (0.96, 0.97, 1), target)
+        _light("Fill", (5, -6, 2), 130, 6, (0.73, 0.85, 1), target)
+        _light("Rim", (2, 3, 5), 970, 1.6, (0.48, 0.78, 1), target)
+        _light("Strip", (-5, 0, 2), 185, 1.2, (0.98, 1, 1), target)
+    elif args.finish == "diffuse":
+        scene.world.color = (0.62, 0.66, 0.73)
+        _light("Main", (-2, -5, 8), 690, 7, (1, 0.975, 0.95), target)
+        _light("Fill", (5, -4, 4), 430, 6, (0.85, 0.93, 1), target)
+        _light("Rim", (1, 4, 6), 355, 6, (0.65, 0.85, 1), target)
+        _light("Strip", (-5, 0, 2), 105, 3, (0.98, 1, 1), target)
+    else:
+        _light(
+            "Main",
+            (-4, -5, 8),
+            630 if cool else 640,
+            4 if cool else 6,
+            (1, 0.975, 0.95),
+            target,
+        )
+        _light(
+            "Fill",
+            (5, -4, 4),
+            235 if cool else 360,
+            3 if cool else 5,
+            (0.72, 0.87, 1),
+            target,
+        )
+        _light(
+            "Rim",
+            (1, 4, 6),
+            740 if cool else 425,
+            2.6 if cool else 5,
+            (0.56, 0.81, 1),
+            target,
+        )
+        _light("Strip", (-5, 0, 2), 145, 2.2, (0.98, 1, 1), target)
     scene.render.filepath = "//" + args.finish + "-edit.png"
     if not args.preview:
         bpy.ops.wm.save_as_mainfile(
@@ -298,6 +333,19 @@ def build(args):
         json.dumps(
             {
                 "finish": args.finish,
+                "material": "sapphire" if cool else "porcelain",
+                "roughness_overrides": overrides,
+                "rig": {
+                    lamp.name: {
+                        "watts": lamp.data.energy,
+                        "size": lamp.data.size,
+                        "position": list(lamp.location),
+                        "color": list(lamp.data.color),
+                    }
+                    for lamp in scene.objects
+                    if lamp.type == "LIGHT"
+                },
+                "world": list(scene.world.color),
                 "size": args.size,
                 "samples": args.samples,
                 "blender": bpy.app.version_string,
@@ -312,6 +360,10 @@ if __name__ == "__main__":
     cli.add_argument("--out", type=Path, required=True)
     cli.add_argument("--size", type=int, default=768)
     cli.add_argument("--samples", type=int, default=16)
-    cli.add_argument("--finish", choices=("sapphire", "porcelain"), required=True)
+    cli.add_argument(
+        "--finish",
+        choices=("sapphire", "porcelain", "diffuse", "edge", "satin", "polish"),
+        required=True,
+    )
     cli.add_argument("--preview", action="store_true")
     build(cli.parse_args(sys.argv[sys.argv.index("--") + 1 :]))
