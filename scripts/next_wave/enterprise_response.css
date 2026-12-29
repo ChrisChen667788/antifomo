@@ -1,0 +1,197 @@
+.rsp {
+  margin: 16px 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rsp h2,
+.rsp h3,
+.rsp h4 {
+  line-height: 1.45;
+  margin: 8px 0;
+}
+.rsp .rsp-overview,
+.rsp-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.rsp-overview {
+  margin: 16px 0;
+}
+.rsp-badge {
+  padding: 6px 12px;
+  color: var(--signal);
+  background: var(--tint);
+  border-radius: 6px;
+  font-weight: 600;
+}
+.rsp-stats,
+.rsp-columns {
+  display: grid;
+  gap: 14px;
+  margin: 12px 0;
+  align-items: start;
+}
+.rsp-stats {
+  grid-template-columns: repeat(auto-fit, minmax(min(115px, 100%), 1fr));
+}
+.rsp-columns {
+  grid-template-columns: minmax(265px, 1fr) minmax(0, 2fr);
+}
+.rsp-figure,
+.rsp-card {
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  padding: clamp(12px, 1.45vw, 19px);
+}
+.rsp-figure {
+  font-variant-numeric: tabular-nums;
+}
+.rsp-card .rsp-card {
+  padding: 0;
+  border: none;
+}
+.rsp-tabs {
+  justify-content: flex-start;
+  gap: 6px;
+  border-top: 1px solid var(--stroke);
+  margin-top: 14px;
+  padding-top: 10px;
+}
+.rsp-tabs button {
+  margin: 0;
+}
+.rsp button {
+  max-width: 100%;
+}
+.rsp [aria-pressed="true"],
+.rsp [aria-current="true"] {
+  background: var(--tint);
+  color: var(--signal);
+  border-color: var(--signal);
+}
+.rsp-list,
+.rsp-log {
+  padding: 4px;
+  max-height: 34rem;
+  overflow: auto;
+  margin-top: 10px;
+}
+.rsp-list button {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  margin-bottom: 6px;
+  text-align: left;
+}
+.rsp-log {
+  list-style: none;
+}
+.rsp-log li {
+  border-left: 2px solid var(--stroke);
+  padding-left: 10px;
+  margin: 12px 0;
+}
+.rsp .rsp-action {
+  padding: 0;
+  border-top: 1px solid var(--stroke);
+}
+.rsp > .rsp-action {
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  background: var(--panel);
+  padding-inline: 14px;
+}
+.rsp .rsp-action[open] > summary {
+  color: var(--signal);
+}
+.rsp summary {
+  overflow-wrap: anywhere;
+}
+.rsp form {
+  padding: 0 3px 16px;
+}
+.rsp blockquote {
+  border-inline-start: 3px solid var(--signal);
+  background: var(--tint);
+  padding: 12px 16px;
+  margin: 10px 0;
+  white-space: pre-wrap;
+}
+.rsp .rsp-doc {
+  max-height: 24rem;
+  overflow: auto;
+}
+.rsp-copy,
+.rsp-doc {
+  white-space: pre-wrap;
+  color: var(--text);
+}
+.rsp small {
+  font-size: 0.88rem;
+}
+.rsp button.rsp-negative,
+.rsp .rsp-alert {
+  color: var(--bad);
+}
+.rsp .rsp-mono {
+  font:
+    0.83rem/1.55 ui-monospace,
+    monospace;
+}
+.rsp textarea {
+  font: inherit;
+  font-weight: 400;
+}
+.rsp fieldset {
+  border: 1px solid var(--stroke);
+  border-radius: 7px;
+  min-width: 0;
+}
+.rsp-check {
+  display: flex;
+  align-items: center;
+}
+.rsp-check input {
+  width: 18px;
+  height: 18px;
+}
+.rsp-price {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.15fr auto;
+  align-items: end;
+  gap: 7px;
+}
+.rsp-price button {
+  margin: 0 0 13px;
+}
+.rsp input[type="file"] {
+  margin: 0 0 8px;
+}
+@media (max-width: 800px) {
+  .rsp-columns {
+    display: block;
+  }
+  .rsp-columns > .rsp-card {
+    margin-bottom: 12px;
+  }
+  .rsp-tabs button {
+    flex: 1 1 auto;
+  }
+  .rsp-price {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rsp-list {
+    max-height: 18rem;
+  }
+  .rsp button,
+  .rsp summary,
+  .rsp select,
+  .rsp-check {
+    min-height: 44px;
+  }
+}
