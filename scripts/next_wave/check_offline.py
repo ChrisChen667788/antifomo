@@ -8,7 +8,8 @@ import shutil
 import socket
 import subprocess
 import sys
-from datetime import UTC, datetime
+from contextlib import nullcontext
+from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -82,6 +83,7 @@ def environment(folder):
         dict.fromkeys([*binaries, "/usr/bin", "/bin", "/usr/sbin", "/sbin"])
     )
     return {
+        "AF_OFFLINE_VISIT": "1" if os.environ.get("AF_OFFLINE_VISIT") == "1" else "0",
         "HOME": str(folder),
         "CFFIXED_USER_HOME": str(folder),
         "TMPDIR": str(folder),
@@ -165,6 +167,81 @@ def validate(data):
     )
 
 
+def first_visit(team, lot):
+    """Use the real sales session to hand one sourced question to presales."""
+    req, ids = team
+    oid = lot["deal"]["id"]
+    endpoint = "/api/commercial/opportunities/" + oid
+    bid_id = lot["url"].rsplit("/", 1)[-1]
+    row_id = lot["read"]()["rows"][0]["id"]
+    url = endpoint + "/coaching/first-visits"
+    query = f"?role=sales&bid_id={bid_id}&row_id={row_id}"
+
+    def call(actor, method, path, body=None):
+        answer = req(actor, method, path, body)
+        check(
+            answer.status_code in (200, 201),
+            "first_visit_" + method.lower() + "_" + str(answer.status_code),
+        )
+        return answer.json()
+
+    guide = call("admin", "GET", url + query)
+    check(guide["questions"] and not guide["items"], "visit_guide_missing")
+    cmd = {
+        "bid_id": bid_id,
+        "row_id": row_id,
+        "bid_revision": guide["revision"],
+        "role": "sales",
+        "working_note": "隔离首访记录",
+        "question": guide["questions"][0],
+        "next_action": "复核审计报告覆盖范围",
+        "due_at": (datetime.now(UTC) + timedelta(days=2)).isoformat(),
+        "owner_id": ids["editor"],
+        "idempotency_key": "offline-first-visit",
+    }
+    saved = call("admin", "POST", url, cmd)
+    check(saved == call("admin", "POST", url, cmd), "first_visit_retry")
+    pin = saved["data"]["bid_context_ref"]
+    linked = call("admin", "GET", url + query)["items"]
+    tasks = call("editor", "GET", endpoint + "/assignments")["items"]
+    assigned = [t for t in tasks if t["origin_key"] == "first-visit:" + saved["id"]]
+    check(
+        len(linked) == len(assigned) == 1
+        and linked[0]["id"] == saved["id"]
+        and pin["row_id"] == row_id
+        and pin["id"] == bid_id
+        and pin["revision"] == guide["revision"]
+        and assigned[0]["owner_id"] == ids["editor"]
+        and assigned[0]["id"] == saved["data"]["assignment_id"],
+        "first_visit_assignment",
+    )
+    return {
+        "operator": "sales",
+        "assignee": "sa",
+        "same_project": True,
+        "source_pinned": True,
+        "visit_count": len(linked),
+        "assignment_count": len(assigned),
+        "retry_equal": True,
+    }
+
+
+def validate_visit(data):
+    check(
+        data.get("first_visit")
+        == {
+            "operator": "sales",
+            "assignee": "sa",
+            "same_project": True,
+            "source_pinned": True,
+            "visit_count": 1,
+            "assignment_count": 1,
+            "retry_equal": True,
+        },
+        "first_visit_incomplete",
+    )
+
+
 def worker():
     folder = ROOT.parent
     database = folder / "business.sqlite"
@@ -233,11 +310,25 @@ def worker():
         ),
         "unsafe_settings",
     )
-    from r15_handoff_journey import run_case
+    import r15_handoff_journey as handoff
+
+    receipt = {}
+    offers = handoff.offers
+
+    def with_visit(team, *args, **kwargs):
+        lots = offers(team, *args, **kwargs)
+        receipt["first_visit"] = first_visit(team, lots[0])
+        return lots
+
+    include_visit = os.environ.get("AF_OFFLINE_VISIT") == "1"
+    visit_scope = (
+        patch.object(handoff, "offers", with_visit) if include_visit else nullcontext()
+    )
 
     out = folder / "issued"
     out.mkdir()
     with (
+        visit_scope,
         patch.object(
             LLMProviderRouter, "build", side_effect=RuntimeError("models disabled")
         ) as provider,
@@ -250,7 +341,9 @@ def worker():
             side_effect=RuntimeError("mock disabled"),
         ) as mock_result,
     ):
-        result = run_case(database, out, run_id="empty")
+        result = handoff.run_case(database, out, run_id="empty")
+        if include_visit:
+            validate_visit(receipt)
         calls = provider.call_count + mock.call_count + mock_result.call_count
     with reader(database) as db:
         check(
@@ -292,6 +385,7 @@ def worker():
             "publication_changed",
         )
     info = {
+        **receipt,
         "schema": "af-640-offline/1",
         "captured_utc": datetime.now(UTC).isoformat(),
         "synthetic": True,
@@ -330,7 +424,17 @@ def worker():
 
 def execute():
     check(sys.platform == "darwin" and SANDBOX.is_file(), "requires_macos_sandbox")
-    with TemporaryDirectory(prefix="af640-", dir="/private/tmp") as tmp:
+    base = Path(os.getenv("AF_OFFLINE_TMP", "/private/tmp")).resolve(strict=True)
+    check(
+        base.is_dir()
+        and not any(c in str(base) for c in ('"', chr(92), chr(10), chr(13))),
+        "invalid_offline_root",
+    )
+    # Large cold imports on removable media can exceed five minutes. Keep individual
+    # business timeouts untouched and bound the overall worker separately.
+    timeout = int(os.environ.get("AF_OFFLINE_TIMEOUT", "300"))
+    check(300 <= timeout <= 1800, "invalid_offline_timeout")
+    with TemporaryDirectory(prefix="af640-", dir=base) as tmp:
         folder = Path(tmp).resolve()
         candidate = folder / "candidate"
         source = isolate(candidate)
@@ -349,7 +453,7 @@ def execute():
             cwd=candidate / "backend",
             env=environment(folder),
             capture_output=True,
-            timeout=300,
+            timeout=timeout,
             check=False,
         )
         if run.returncode:
@@ -357,6 +461,8 @@ def execute():
             raise ValueError("isolated_run_failed")
         data = json.loads((folder / "receipt.json").read_text())
         validate(data)
+        if os.environ.get("AF_OFFLINE_VISIT") == "1":
+            validate_visit(data)
         return {**data, "source": source}
 
 
