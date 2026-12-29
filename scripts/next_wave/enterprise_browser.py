@@ -43,7 +43,15 @@ def serve():
         ):
             team = next(data)
             url, auth = session(team)
-            candidate = create_app("LAB", spaces=[team[1]["space"]])
+            if os.getenv("AF_BROWSER_LINKED") == "1":
+                from test_enterprise_field_team import exercise
+
+                exercise(team, url, auth, preview=True)
+            candidate = create_app(
+                "LAB",
+                generation=int(os.getenv("AF_BROWSER_GENERATION", "6")),
+                spaces=[team[1]["space"]],
+            )
             candidate.dependency_overrides.update(app.dependency_overrides)
             server = uvicorn.Server(
                 uvicorn.Config(
@@ -64,6 +72,15 @@ def serve():
                             {
                                 "project": url.split("/")[4],
                                 "token": auth["admin"]["authorization"].split()[1],
+                                **(
+                                    {
+                                        "editor": auth["editor"][
+                                            "authorization"
+                                        ].split()[1]
+                                    }
+                                    if os.getenv("AF_BROWSER_GENERATION") == "8"
+                                    else {}
+                                ),
                                 "port": sock.getsockname()[1],
                             }
                         ),

@@ -12,8 +12,12 @@ import enterprise_coach
 import enterprise_commerce
 import enterprise_crm
 import enterprise_desk
+import enterprise_fulfil
+import enterprise_library
 import enterprise_ops as ops
+import enterprise_pursuit
 import enterprise_region
+import enterprise_response
 import enterprise_tools
 from app.api.commercial_bidroom import DB, Actor, BidRoute, private
 from app.models.commercial_business import CommercialOpportunity
@@ -25,6 +29,7 @@ from app.services import commercial_work_record as records
 from app.services.commercial_identity import Principal, require_role
 from app.services.commercial_playbook import locked_opp
 from app.services.commercial_r7_sales import require_open_space
+from enterprise_chain import FIELD_LEVEL, journey, linked
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -45,6 +50,16 @@ MODULES = {
     "region": enterprise_region,
     "desk": enterprise_desk,
     "coach": enterprise_coach,
+    "pursuit": enterprise_pursuit,
+    "response": enterprise_response,
+    "fulfil": enterprise_fulfil,
+    "library": enterprise_library,
+}
+FIELD_READS = {
+    "pursuit": {"brief", "window", "quality", "explain", "archive"},
+    "response": enterprise_response.READS,
+    "fulfil": set(),
+    "library": enterprise_library.READS,
 }
 KINDS = {key: "enterprise_" + key for key in MODULES}
 ASSETS = {
@@ -53,6 +68,8 @@ ASSETS = {
     "index.js": "text/javascript",
     "desk.css": "text/css",
     "coach.css": "text/css",
+    **{k + ".css": "text/css" for k in FIELD_LEVEL},
+    **{k + ".js": "text/javascript" for k in FIELD_LEVEL},
     **{
         k + ".js": "text/javascript"
         for k in ("crm", "commerce", "capacity", "region", "coach", "desk")
@@ -201,6 +218,11 @@ def collect(db, actor, opp, ctx, generation):
         state = partition(db, actor, unit, current)
         # Individual training histories never belong to an operations backup.
         state.pop("coach")
+        for k, level in FIELD_LEVEL.items():
+            if generation < level:
+                if state[k][0]:
+                    deny(409, "requires_newer_reader")
+                del state[k]
         if generation == 5:
             # Never project v6-only contents into the older backup channel. Refuse
             # an incomplete snapshot instead of silently losing later revisions.
@@ -217,7 +239,33 @@ def collect(db, actor, opp, ctx, generation):
     return ops.snapshot(ctx, items)
 
 
+def cross_sources(db, actor, ctx, rows, change):
+    refs = set(rows["library"][1].get("sources", []))
+    if change and change.cmd.get("action") == "connect_source":
+        refs.add(change.cmd["project"])
+    if len(refs) > 4:
+        deny(422)
+    peers = {}
+    for ref in refs:
+        if ref == ctx["project"]:
+            continue
+        try:
+            oid = UUID(ref)
+            source = business._opportunity(db, actor, oid, "editor")
+            if str(source.space_id) != ctx["space"]:
+                continue
+            other = identity(db, actor, source, ctx["region"])
+            data = partition(db, actor, source, other)
+            peers[ref] = (linked(other, data), data["library"][1])
+        except HTTPException as exc:
+            if exc.status_code not in (403, 404):
+                raise
+    return peers
+
+
 def contextual(module, ctx, rows):
+    if module in FIELD_LEVEL:
+        return linked(ctx, rows)
     if module != "desk":
         return ctx
     return {
@@ -235,6 +283,8 @@ def view(module, ctx, records_by_kind, result=None, *, generation=6):
     ctx = {**ctx, "rev": rev, "readonly": ops_state.get("readonly", False)}
     info = {k: v for k, v in ctx.items() if not k.startswith("_")}
     info.update(title=ctx["_source"]["title"], stage=ctx["_source"]["stage"])
+    if generation >= 7:
+        info["journey"] = journey(ctx, records_by_kind, generation)
     if module == "ops":
         state = {**state, "queue": ops.queue(ctx, state)}
         state["jobs"] = {
@@ -247,7 +297,7 @@ def view(module, ctx, records_by_kind, result=None, *, generation=6):
         }
     elif module == "capacity":
         state = enterprise_capacity.visible(ctx, state)
-    elif module in ("desk", "coach", "region"):
+    elif module in ("desk", "coach", "region") or module in FIELD_LEVEL:
         state = MODULES[module].visible(ctx, state)
     # Build tool examples from the authenticated state, but never return tickets.
     examples = MODULES[module].examples(ctx, state)
@@ -265,8 +315,10 @@ def view(module, ctx, records_by_kind, result=None, *, generation=6):
     }
 
 
-def process(db, actor, oid, region, module, change=None, *, generation=6):
-    if module not in MODULES:
+def process(
+    db, actor, oid, region, module, change=None, *, generation=6, local_ranker=None
+):
+    if module not in MODULES or FIELD_LEVEL.get(module, 5) > generation:
         deny(404, "module_unknown")
     if (
         generation == 5
@@ -282,6 +334,9 @@ def process(db, actor, oid, region, module, change=None, *, generation=6):
         opp = business._opportunity(db, actor, oid, "editor")
     ctx = identity(db, actor, opp, region)
     rows = partition(db, actor, opp, ctx)
+    if module == "library":
+        ctx["_ranker"] = local_ranker
+        ctx["_peers"] = cross_sources(db, actor, ctx, rows, change)
     if not change:
         return view(module, ctx, rows, generation=generation)
     rev, state = rows[module]
@@ -297,7 +352,7 @@ def process(db, actor, oid, region, module, change=None, *, generation=6):
     maintenance = rows["ops"][1].get("readonly", False)
     if (
         maintenance
-        and action not in READS
+        and action not in FIELD_READS.get(module, READS)
         and (module, action) != ("ops", "maintenance")
     ):
         deny(423, "readonly")
@@ -329,7 +384,7 @@ def process(db, actor, oid, region, module, change=None, *, generation=6):
             result = {"package": snap}
         else:
             prior = cmd.get("package", snap)
-            if generation == 5 and prior.get("schema") != "af.partition.1":
+            if prior.get("schema") not in list(ops.SCHEMAS)[: generation - 4]:
                 deny(409, "requires_newer_reader")
             result = ops.restore(
                 prior,
@@ -357,6 +412,28 @@ def process(db, actor, oid, region, module, change=None, *, generation=6):
             )
             if live["_tickets"] != ctx["_tickets"] or live["basis"] != ctx["basis"]:
                 deny(409, "authority_changed")
+            if module in FIELD_LEVEL:
+                live_rows = partition(db, actor, opp, live)
+                if any(
+                    live_rows[k][0] != rows[k][0] for k in FIELD_LEVEL if k != module
+                ):
+                    deny(409, "upstream_changed")
+                # records.write has already advanced this row's revision via CAS.
+                # Its new payload is not inserted until this callback returns.
+                live_rows[module] = (rev, previous)
+                before = linked(ctx, rows)
+                current = linked(live, live_rows)
+                for upstream in ("_pursuit", "_response", "_fulfil"):
+                    if before[upstream] != current[upstream]:
+                        deny(409, "authority_changed")
+                if module == "library":
+                    current["_peers"] = cross_sources(
+                        db, actor, live, live_rows, change
+                    )
+                    if enterprise_library.pool(
+                        current, next_state
+                    ) != enterprise_library.pool(before, next_state):
+                        deny(409, "authority_changed")
             return next_state
 
         records.write(
@@ -374,10 +451,26 @@ def process(db, actor, oid, region, module, change=None, *, generation=6):
         fresh = business._opportunity(db, actor, oid, "editor")
         ctx = identity(db, actor, fresh, region)
         rows = partition(db, actor, fresh, ctx)
+        if module == "library":
+            ctx["_ranker"] = local_ranker
+            ctx["_peers"] = cross_sources(db, actor, ctx, rows, None)
     return view(module, ctx, rows, result, generation=generation)
 
 
-VERSIONS = {5: "5.49.0-alpha.1", 6: "6.49.0-alpha.1"}
+VERSIONS = {
+    5: "5.49.0-alpha.1",
+    6: "6.49.0-alpha.1",
+    7: "7.49.0-alpha.1",
+    8: "8.49.0-alpha.1",
+}
+
+
+def bid_app():
+    return create_app(generation=7)
+
+
+def field_app():
+    return create_app(generation=8)
 
 
 def commercial_app():
@@ -385,7 +478,9 @@ def commercial_app():
     return create_app(generation=5)
 
 
-def create_app(region=None, *, generation=6, spaces=None):
+def create_app(region=None, *, generation=6, spaces=None, local_ranker=None):
+    if local_ranker is not None and (generation != 8 or not callable(local_ranker)):
+        raise ValueError("invalid_local_ranker")
     if generation not in VERSIONS:
         raise ValueError("invalid_generation")
     region = region or os.getenv("AF_ENTERPRISE_REGION", "LOCAL")
@@ -475,7 +570,14 @@ def create_app(region=None, *, generation=6, spaces=None):
                 ]
                 return data
             return process(
-                db, actor, oid, region, module, change, generation=generation
+                db,
+                actor,
+                oid,
+                region,
+                module,
+                change,
+                generation=generation,
+                local_ranker=local_ranker,
             )
         except HTTPException as exc:
             return JSONResponse(

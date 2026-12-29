@@ -1,3 +1,7 @@
+import { render as pursuit } from "./pursuit.js";
+import { render as response } from "./response.js";
+import { render as fulfil } from "./fulfil.js";
+import { render as library } from "./library.js";
 import { render as region } from "./region.js";
 import { render as desk } from "./desk.js";
 import { render as coach } from "./coach.js";
@@ -6,7 +10,18 @@ import { render as commerce } from "./commerce.js";
 import { render as capacity } from "./capacity.js";
 
 const $ = (id) => document.getElementById(id);
+const stages = {
+  pursuit: ["商机资格", "从公告核对采购条件、截止窗口与跟进责任。", pursuit],
+  response: ["应标签收", "逐条核对依据与承诺。完成内部会审后交接。", response],
+  fulfil: ["履约复盘", "逐项验收交付承诺，记录服务反馈和复验结果。", fulfil],
+  library: [
+    "经验发布",
+    "检索经同事复核的经验，引用前请核对原文和适用范围。",
+    library,
+  ],
+};
 const parts = {
+  ...stages,
   desk: ["项目审阅", "并排对照依据、客户与报价，按条款记录意见。", desk],
   crm: [
     "客户与管道",
@@ -72,7 +87,15 @@ function reset() {
   changed = busy = false;
   $("start").hidden = false;
   $("workspace").hidden = $("exit").hidden = true;
-  for (const key of ["title", "tenant", "detail", "output", "advanced", "rev"])
+  for (const key of [
+    "steps",
+    "title",
+    "tenant",
+    "detail",
+    "output",
+    "advanced",
+    "rev",
+  ])
     $(key).replaceChildren();
   $("connect").reset();
   $("verify").onclose = null;
@@ -108,6 +131,20 @@ function renderPanel() {
   $("title").textContent = ctx.title;
   $("rev").textContent = (ctx.readonly ? "只读 · " : "") + "修订 " + ctx.rev;
   $("intro").textContent = parts[moduleName][1];
+  $("steps").replaceChildren();
+  const next = ctx.journey?.find((s) => !s.ready);
+  for (const [i, step] of (ctx.journey || []).entries()) {
+    const b = button("", () => navigate(step.module));
+    b.dataset.module = step.module;
+    b.dataset.ready = String(step.ready);
+    b.append(
+      el("b", String(i + 1).padStart(2, "0")),
+      el("span", step.label),
+      el("small", step.status + (next === step ? " · 下一步" : "")),
+    );
+    if (step.module === moduleName) b.setAttribute("aria-current", "page");
+    $("steps").append(b);
+  }
   for (const entry of $("nav").children) {
     if (entry.dataset.module === moduleName)
       entry.setAttribute("aria-current", "page");
@@ -279,6 +316,31 @@ const ui = {
       body.append(r);
     }
     t.append(thead, body);
+    if (moduleName === "fulfil") {
+      box.classList.add("af-fulfil-table");
+      t.setAttribute("role", "table");
+      for (const group of [thead, body]) {
+        group.setAttribute("role", "rowgroup");
+        for (const row of group.rows) {
+          row.setAttribute("role", "row");
+          for (const cell of row.cells) {
+            cell.setAttribute(
+              "role",
+              group === thead ? "columnheader" : "cell",
+            );
+            if (group === body) {
+              const label = el(
+                "span",
+                headers[cell.cellIndex],
+                "af-cell-label",
+              );
+              label.setAttribute("aria-hidden", "true");
+              cell.prepend(label);
+            }
+          }
+        }
+      }
+    }
     box.append(t);
     target.append(box);
   },
@@ -685,6 +747,7 @@ function navigate(name) {
   else go();
 }
 for (const [name, [title]] of Object.entries(parts)) {
+  if (Object.hasOwn(stages, name)) continue;
   const item = button(title, () => navigate(name));
   item.dataset.module = name;
   $("nav").append(item);
