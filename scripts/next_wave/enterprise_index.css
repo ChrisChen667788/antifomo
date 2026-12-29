@@ -392,3 +392,13 @@ dialog form {
     outline-offset: 1px;
   }
 }
+
+/* Let short comparisons fit at phone width. Keep longer matrices scrollable. */
+@media (max-width: 540px) {
+  .short-table th,
+  .short-table td {
+    min-width: 0;
+    padding: 10px 7px;
+    overflow-wrap: anywhere;
+  }
+}

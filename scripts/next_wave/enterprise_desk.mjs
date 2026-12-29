@@ -52,7 +52,19 @@ export async function exercise(page) {
   await click("to-row");
   assert.equal(await getFocus(), "selected");
   await click("go-source");
-  const note = "已核对交付范围，待商务确认有效期。";
+  const previous = await button("review").inputValue();
+  if (previous) {
+    await click("save");
+    assert.equal(
+      await page.locator(".ad-status").textContent(),
+      "草稿没有变化。",
+    );
+    assert.equal(await page.locator("#verify").isVisible(), false);
+  }
+  const note =
+    previous === "已核对交付范围，待商务确认有效期。"
+      ? "交付范围已确认，待补充报价有效期凭据。"
+      : "已核对交付范围，待商务确认有效期。";
   await button("review").fill(note);
   await click("save");
   const committed = page.waitForResponse(
@@ -78,10 +90,9 @@ export async function exercise(page) {
     () => document.querySelector(".ad-status")?.textContent?.length > 0,
   );
   assert.equal(
-    await page.evaluate(() =>
-      JSON.stringify(sessionStorage).includes(
-        "已核对交付范围，待商务确认有效期",
-      ),
+    await page.evaluate(
+      (expected) => JSON.stringify(sessionStorage).includes(expected),
+      note,
     ),
     false,
   );

@@ -8,9 +8,12 @@ from pathlib import Path
 from uuid import UUID
 
 import enterprise_capacity
+import enterprise_coach
 import enterprise_commerce
 import enterprise_crm
+import enterprise_desk
 import enterprise_ops as ops
+import enterprise_region
 import enterprise_tools
 from app.api.commercial_bidroom import DB, Actor, BidRoute, private
 from app.models.commercial_business import CommercialOpportunity
@@ -32,21 +35,34 @@ from sqlalchemy.exc import OperationalError
 
 ROOT = Path(__file__).resolve().parent
 PREFIX = "/api/commercial/opportunities/{oid}/enterprise"
+VALUE_ACTIONS = {"compare_period", "attest_period", "replay_radar"}
 MODULES = {
     "crm": enterprise_crm,
     "commerce": enterprise_commerce,
     "capacity": enterprise_capacity,
     "tools": enterprise_tools,
     "ops": ops,
+    "region": enterprise_region,
+    "desk": enterprise_desk,
+    "coach": enterprise_coach,
 }
 KINDS = {key: "enterprise_" + key for key in MODULES}
 ASSETS = {
     "index.html": "text/html",
     "index.css": "text/css",
     "index.js": "text/javascript",
-    **{k + ".js": "text/javascript" for k in ("crm", "commerce", "capacity")},
+    "desk.css": "text/css",
+    "coach.css": "text/css",
+    **{
+        k + ".js": "text/javascript"
+        for k in ("crm", "commerce", "capacity", "region", "coach", "desk")
+    },
 }
 READS = {
+    "history",
+    "proof",
+    "lookup",
+    "benchmark",
     "queue",
     "export",
     "drill",
@@ -57,6 +73,7 @@ READS = {
     "simulate",
     "close_check",
     "sensitivity",
+    "replay_radar",
     "invoice",
 }
 
@@ -164,7 +181,7 @@ def partition(db, actor, opp, ctx):
     return {k: index.get((kind, key(ctx, k)), (0, {})) for k, kind in KINDS.items()}
 
 
-def collect(db, actor, opp, ctx):
+def collect(db, actor, opp, ctx, generation):
     if ctx["actor"] not in ctx["admins"]:
         deny()
     items = []
@@ -182,6 +199,17 @@ def collect(db, actor, opp, ctx):
         unit = business._opportunity(db, actor, oid, "owner")
         current = identity(db, actor, unit, ctx["region"], directory=False)
         state = partition(db, actor, unit, current)
+        # Individual training histories never belong to an operations backup.
+        state.pop("coach")
+        if generation == 5:
+            # Never project v6-only contents into the older backup channel. Refuse
+            # an incomplete snapshot instead of silently losing later revisions.
+            if (
+                any(state[k][0] for k in ("tools", "desk", "region"))
+                or "value_observation" in state["capacity"][1]
+            ):
+                deny(409, "requires_newer_reader")
+            state = {k: state[k] for k in ops.MODULES}
         size += len(ops.raw(state))
         if size > 32 * 1024**2:
             deny(413, "partition_limit")
@@ -189,7 +217,19 @@ def collect(db, actor, opp, ctx):
     return ops.snapshot(ctx, items)
 
 
-def view(module, ctx, records_by_kind, result=None):
+def contextual(module, ctx, rows):
+    if module != "desk":
+        return ctx
+    return {
+        **ctx,
+        "_related": {
+            name: rows[name][1] for name in ("crm", "commerce", "capacity", "ops")
+        },
+    }
+
+
+def view(module, ctx, records_by_kind, result=None, *, generation=6):
+    ctx = contextual(module, ctx, records_by_kind)
     rev, state = records_by_kind[module]
     ops_state = records_by_kind["ops"][1]
     ctx = {**ctx, "rev": rev, "readonly": ops_state.get("readonly", False)}
@@ -207,25 +247,34 @@ def view(module, ctx, records_by_kind, result=None):
         }
     elif module == "capacity":
         state = enterprise_capacity.visible(ctx, state)
-    elif module == "tools" and "runs" in state:
-        state = {
-            **state,
-            "runs": [
-                {k: v for k, v in j.items() if k != "ticket"} for j in state["runs"]
-            ],
-        }
+    elif module in ("desk", "coach", "region"):
+        state = MODULES[module].visible(ctx, state)
+    # Build tool examples from the authenticated state, but never return tickets.
+    examples = MODULES[module].examples(ctx, state)
+    if generation == 5 and module == "capacity":
+        state.pop("value_observation", None)
+        examples = [x for x in examples if x["cmd"]["action"] not in VALUE_ACTIONS]
+    if module == "tools":
+        state = enterprise_tools.visible(ctx, state)
     return {
         "ctx": info,
         "state": state,
         "module": module,
         "result": result,
-        "examples": MODULES[module].examples(ctx, state),
+        "examples": examples,
     }
 
 
-def process(db, actor, oid, region, module, change=None):
+def process(db, actor, oid, region, module, change=None, *, generation=6):
     if module not in MODULES:
         deny(404, "module_unknown")
+    if (
+        generation == 5
+        and module == "capacity"
+        and change
+        and change.cmd.get("action") in tuple(VALUE_ACTIONS)
+    ):
+        deny(403)
     if change:
         opp = locked_opp(db, actor, oid)
         require_open_space(db, opp.space_id)
@@ -234,7 +283,7 @@ def process(db, actor, oid, region, module, change=None):
     ctx = identity(db, actor, opp, region)
     rows = partition(db, actor, opp, ctx)
     if not change:
-        return view(module, ctx, rows)
+        return view(module, ctx, rows, generation=generation)
     rev, state = rows[module]
     ctx["rev"] = rev
     cmd = change.cmd
@@ -267,7 +316,7 @@ def process(db, actor, oid, region, module, change=None):
             )
         )
         if existing == records.digest(change.model_dump(mode="json")):
-            return view(module, ctx, rows, {"replayed": True})
+            return view(module, ctx, rows, {"replayed": True}, generation=generation)
         deny(409, "revision_changed")
     next_state = deepcopy(state)
     if module == "ops" and action in ("export", "drill", "restore"):
@@ -275,11 +324,13 @@ def process(db, actor, oid, region, module, change=None):
             {"action", "package", "expected"} if action == "restore" else {"action"}
         ):
             deny(422, "invalid_action")
-        snap = collect(db, actor, opp, ctx)
+        snap = collect(db, actor, opp, ctx, generation)
         if action == "export":
             result = {"package": snap}
         else:
             prior = cmd.get("package", snap)
+            if generation == 5 and prior.get("schema") != "af.partition.1":
+                deny(409, "requires_newer_reader")
             result = ops.restore(
                 prior,
                 space=ctx["space"],
@@ -288,7 +339,7 @@ def process(db, actor, oid, region, module, change=None):
                 current=snap,
             )
     else:
-        result = MODULES[module].run(ctx, next_state, cmd)
+        result = MODULES[module].run(contextual(module, ctx, rows), next_state, cmd)
     if next_state != state:
         if maintenance and (module, action) != ("ops", "maintenance"):
             deny(423, "readonly")
@@ -296,7 +347,7 @@ def process(db, actor, oid, region, module, change=None):
             deny(413, "workspace_full")
         trial = {**rows, module: (rev + 1, next_state)}
         # Verify that the next UI and examples really serialize before committing.
-        ops.raw(view(module, ctx, trial, result))
+        ops.raw(view(module, ctx, trial, result, generation=generation))
 
         def change_state(_, previous):
             if previous != state:
@@ -323,10 +374,10 @@ def process(db, actor, oid, region, module, change=None):
         fresh = business._opportunity(db, actor, oid, "editor")
         ctx = identity(db, actor, fresh, region)
         rows = partition(db, actor, fresh, ctx)
-    return view(module, ctx, rows, result)
+    return view(module, ctx, rows, result, generation=generation)
 
 
-VERSIONS = {5: "5.49.0-alpha.1", 6: "6.8.0-alpha.1"}
+VERSIONS = {5: "5.49.0-alpha.1", 6: "6.49.0-alpha.1"}
 
 
 def commercial_app():
@@ -408,10 +459,14 @@ def create_app(region=None, *, generation=6, spaces=None):
                 not in allowed
             ):
                 deny(403)
+            if generation == 5 and module in {"desk", "region", "coach"}:
+                deny(404)
             if generation == 5 and module == "tools":
                 if change and change.cmd.get("action") != "inventory":
                     deny(403)
-                data = process(db, actor, oid, region, module, change)
+                data = process(
+                    db, actor, oid, region, module, change, generation=generation
+                )
                 data["state"] = {}
                 data["examples"] = [
                     item
@@ -419,7 +474,9 @@ def create_app(region=None, *, generation=6, spaces=None):
                     if item["cmd"]["action"] == "inventory"
                 ]
                 return data
-            return process(db, actor, oid, region, module, change)
+            return process(
+                db, actor, oid, region, module, change, generation=generation
+            )
         except HTTPException as exc:
             return JSONResponse(
                 {

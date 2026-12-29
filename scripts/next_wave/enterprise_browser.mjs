@@ -1,3 +1,4 @@
+import { exercise as deskChecks } from "./enterprise_desk.mjs";
 // Isolated loopback only. Never print the session, request bodies or URLs.
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
@@ -46,7 +47,7 @@ try {
     await page.route("**/*", (r) =>
       new URL(r.request().url()).origin === origin ? r.continue() : r.abort(),
     );
-    page.setDefaultTimeout(75000);
+    page.setDefaultTimeout(150000);
     try {
       const btn = (name) => page.getByRole("button", { name, exact: true });
       async function ready() {
@@ -116,27 +117,25 @@ try {
       await switchTo("capacity");
       if (engine === "chromium") await submit("载入合成排期与经营样例");
       await record("capacity");
+      await submit("复算历史公告成本");
+      assert.match(await page.locator("#detail").textContent(), /历史样本 351/);
       await switchTo("ops");
       await submit("检查队列与等待时长");
       await record("ops");
       await switchTo("tools");
       if (engine === "chromium") {
         await submit("登记或升级受控工具");
-        const preview = page
-          .locator("details")
-          .filter({
-            has: page.locator("summary", { hasText: "检查将使用的项目字段" }),
-          });
+        const preview = page.locator("details").filter({
+          has: page.locator("summary", { hasText: "检查将使用的项目字段" }),
+        });
         await preview.locator("summary").click();
         await preview.locator("textarea").fill('["next_action"]');
         await btn("检查将使用的项目字段").click();
         await btn("确认操作").click();
         await page.locator("td").filter({ hasText: "title" }).first().waitFor();
-        const draft = page
-          .locator("details")
-          .filter({
-            has: page.locator("summary", { hasText: "试写本地草案" }),
-          });
+        const draft = page.locator("details").filter({
+          has: page.locator("summary", { hasText: "试写本地草案" }),
+        });
         assert.deepEqual(
           JSON.parse(await draft.locator("textarea").inputValue()),
           ["next_action"],
@@ -145,6 +144,41 @@ try {
       }
       await submit("检查将使用的项目字段");
       await record("tools");
+      await ready();
+      if (engine === "webkit") {
+        await submit("停用当前清单并取回旧描述");
+        const archived = await page
+          .getByRole("button", { name: /^查看退役前/ })
+          .first()
+          .textContent();
+        await submit(archived);
+        assert.match(await page.locator("#detail").textContent(), /历史记录/);
+        await submit("转交原生人工复核");
+        await record("retired");
+      }
+      await switchTo("region");
+      if (engine === "chromium") {
+        await submit("载入地区交接草稿");
+        await submit("按新加坡日月顺序确认");
+      }
+      await submit("生成内部样张");
+      await btn("保存 Word 样张").waitFor();
+      await record("region");
+      await switchTo("coach");
+      if (engine === "chromium") await submit("售前首周");
+      await submit("独立作答 · P1");
+      const answers = page.locator(
+        "#coach-answer fieldset input[type=checkbox]",
+      );
+      await answers.nth(0).check();
+      await answers.nth(1).check();
+      await record("coach");
+      await submit("交卷");
+      await page.getByText("P1 · 独立通过", { exact: true }).first().waitFor();
+      await record("feedback");
+      await switchTo("desk");
+      await deskChecks(page);
+      await record("desk");
       await btn("断开会话").click();
       assert.equal(await page.locator("#token").inputValue(), "");
       assert(await page.locator("#start").isVisible());

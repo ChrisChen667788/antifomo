@@ -20,6 +20,7 @@ from guarded import digest
 
 _LOCK = RLock()
 MODULES = ("crm", "commerce", "capacity", "ops", "tools")
+EXTENDED = (*MODULES, "region", "desk")
 MAX_JOBS = 200
 MAX_ATTEMPTS = 6
 MAX_PACKAGE = 32 * 1024**2
@@ -82,8 +83,14 @@ def snapshot(ctx, items):
 
 def _snapshot(ctx, items):
     rows = []
+    items = list(items)
+    schema = (
+        "af.partition.2"
+        if items and set(items[0][2]) == set(EXTENDED)
+        else "af.partition.1"
+    )
     for project, fields, records in sorted(items, key=lambda x: x[0]):
-        ensure(set(records) == set(MODULES))
+        ensure(set(records) == set(EXTENDED if schema == "af.partition.2" else MODULES))
         modules = {
             k: {
                 "revision": rev,
@@ -101,7 +108,7 @@ def _snapshot(ctx, items):
             }
         )
     body = {
-        "schema": "af.partition.1",
+        "schema": schema,
         "region": ctx["region"],
         "space": ctx["space"],
         "projects": rows,
@@ -181,7 +188,7 @@ def _check(package, region, space, expected):
         == {"schema", "region", "space", "projects", "created", "digest"}
     )
     ensure(
-        package["schema"] == "af.partition.1"
+        package["schema"] in ("af.partition.1", "af.partition.2")
         and package["region"] == region
         and package["space"] == space
     )
@@ -205,7 +212,11 @@ def _check(package, region, space, expected):
         ensure(project not in seen)
         seen.add(project)
         modules = row["modules"]
-        ensure(isinstance(modules, dict) and set(modules) == set(MODULES))
+        ensure(
+            isinstance(modules, dict)
+            and set(modules)
+            == set(EXTENDED if package["schema"] == "af.partition.2" else MODULES)
+        )
         source = row["source"]
         ensure(
             isinstance(source, dict)

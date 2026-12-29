@@ -1,9 +1,13 @@
+import { render as region } from "./region.js";
+import { render as desk } from "./desk.js";
+import { render as coach } from "./coach.js";
 import { render as crm } from "./crm.js";
 import { render as commerce } from "./commerce.js";
 import { render as capacity } from "./capacity.js";
 
 const $ = (id) => document.getElementById(id);
 const parts = {
+  desk: ["项目审阅", "并排对照依据、客户与报价，按条款记录意见。", desk],
   crm: [
     "客户与管道",
     "核对主数据、同步缺口与字段变更。默认只读，不触发 CRM 回写。",
@@ -19,6 +23,8 @@ const parts = {
     "核对排期、成本、续约和可比样本。模拟收益单独呈现。",
     capacity,
   ],
+  region: ["地区交接", "按采购地点核对日期、术语及对外收件范围。", region],
+  coach: ["岗位练习", "按岗位练习真实工作场景。独立作答后查看反馈。", coach],
   ops: [
     "运行与恢复",
     "管理当前区域的项目分区。只有空间负责人可以导出租户快照。",
@@ -43,6 +49,11 @@ function button(label, fn, cls) {
   return b;
 }
 function show(text, error = false) {
+  if (
+    $("notice").textContent === text &&
+    $("notice").classList.contains("error") === error
+  )
+    return;
   $("notice").textContent = text;
   $("notice").className = error ? "error" : "";
 }
@@ -114,7 +125,7 @@ function renderPanel() {
   parts[moduleName][2](view, ui);
   const a = el("details");
   a.append(el("summary", "高级操作与原始结果"));
-  if (result && !result.package)
+  if (result && !result.package && !result.docx)
     a.append(el("pre", JSON.stringify(result, null, 2)));
   if (examples.length) {
     const select = el("select");
@@ -147,7 +158,7 @@ function renderPanel() {
     );
   }
   $("advanced").append(a);
-  changed = false;
+  changed = $("detail").querySelector('.afdesk[data-dirty="true"]') !== null;
 }
 function editable(path, title, cmd) {
   const segments = path.split(".");
@@ -195,6 +206,34 @@ function editable(path, title, cmd) {
   };
 }
 const ui = {
+  mount(node) {
+    target.append(node);
+  },
+  send(label, cmd) {
+    submit(label, cmd);
+  },
+  open(name) {
+    if (Object.hasOwn(parts, name)) navigate(name);
+  },
+  reload() {
+    return request(moduleName);
+  },
+  binary(label, name, base64) {
+    target.append(
+      button(label, () => {
+        const link = el("a");
+        const binary = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+        link.href = URL.createObjectURL(
+          new Blob([binary], {
+            type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          }),
+        );
+        link.download = name;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      }),
+    );
+  },
   heading(text) {
     target = el("section");
     target.append(el("h2", text));
@@ -214,6 +253,7 @@ const ui = {
   },
   table(headers, rows) {
     const box = el("div", undefined, "scroll");
+    if (headers.length <= 4) box.classList.add("short-table");
     box.tabIndex = 0;
     box.setAttribute("role", "region");
     box.setAttribute("aria-label", headers.join("、"));
@@ -397,7 +437,23 @@ function tools({ state: s, examples, result: r }, u) {
       ["调用上限", s.active.budget.calls],
       ["记录", s.runs?.length || 0],
     ]);
+  else if (s.retired?.length)
+    u.note("工具已退役。历史依据仍可核对，新申请进入原生人工复核队列。");
   else u.note("当前没有启用的清单。请由空间负责人检查字段和权限后登记。");
+  if (r?.retired) u.note("此为退役工具的历史记录，不可继续执行。");
+  if (s.native?.length)
+    u.table(
+      ["人工复核", "负责人", "处理状态"],
+      s.native.map((x) => [
+        x.instruction,
+        x.owner,
+        x.status === "recorded"
+          ? "已有依据"
+          : x.basis !== view.ctx.basis
+            ? "项目已变更"
+            : "待复核",
+      ]),
+    );
   if (r?.rows)
     u.table(
       ["旧工具", "版本", "处理", "差异"],
@@ -430,6 +486,7 @@ function tools({ state: s, examples, result: r }, u) {
   if (r?.status === "draft_only")
     u.note("已生成本地草案。须由另一位负责人核对，未签发或发送。");
   const fields = {
+    complete_native: [["receipt", "已办依据的 SHA-256 摘要"]],
     inventory: [["inventory", "插件与调用权限清单"]],
     install: [
       ["plugin", "工具描述"],
@@ -467,8 +524,10 @@ function tools({ state: s, examples, result: r }, u) {
     );
   }
   for (const { cmd, label } of examples) {
-    const title = label + (cmd.job ? " · " + cmd.job.slice(0, 8) : "");
-    if (fields[cmd.action]) u.form(title, cmd, fields[cmd.action]);
+    const id = cmd.job || cmd.archive || cmd.case;
+    const title = label + (id ? " · " + id.slice(0, 8) : "");
+    if (fields[cmd.action] && !(cmd.action === "draft" && !s.active))
+      u.form(title, cmd, fields[cmd.action]);
     else u.action(title, cmd);
   }
 }
@@ -557,7 +616,10 @@ async function request(name, body) {
         return;
       }
       const errors = {
-        409: "修订或授权已变化，请保存输入内容后重新读取。",
+        409:
+          name === "desk"
+            ? "修订已变化。点「读取最新并比较」逐项合并输入。"
+            : "修订或授权已变化，请保存输入内容后重新读取。",
         423: "维护期间只开放读取。",
         413: "内容超过此操作的容量限制。",
       };
@@ -571,6 +633,11 @@ async function request(name, body) {
     }
     const next = await res.json();
     if (handle !== controller) return;
+    const contract = res.headers.get("X-AF-Contract") || "";
+    for (const link of $("nav").children)
+      link.hidden =
+        contract.startsWith("5.") &&
+        ["desk", "coach", "region"].includes(link.dataset.module);
     const oldRev = view?.ctx.rev;
     moduleName = name;
     if (
@@ -613,7 +680,8 @@ async function request(name, body) {
 function navigate(name) {
   if (!session || busy) return;
   const go = () => request(name);
-  if (changed) ask("离开当前表单？", "尚未提交的输入会丢失。", go);
+  if (changed || $("detail").querySelector('.afdesk[data-dirty="true"]'))
+    ask("离开当前表单？", "尚未提交的输入会丢失。", go);
   else go();
 }
 for (const [name, [title]] of Object.entries(parts)) {
