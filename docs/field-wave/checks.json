@@ -1,0 +1,655 @@
+{
+  "scope": "isolated development, not deployed",
+  "public_version": "3.0.0-rc.11",
+  "base": "6760599dba1803b82e06755e5059fcd4e94564a5",
+  "implementation": "c649d8b087c496bd0fd2c5b0e9afaf00254fc97f",
+  "targets": 100,
+  "contracts": [
+    "7.49.0-alpha.1",
+    "8.49.0-alpha.1"
+  ],
+  "suites": {
+    "field": {
+      "passed": 116,
+      "failed": 0,
+      "skipped": 0,
+      "files": {
+        "test_enterprise_fulfil": 25,
+        "test_enterprise_library": 32,
+        "test_enterprise_pursuit": 31,
+        "test_enterprise_response": 28
+      }
+    },
+    "authenticated": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "files": {
+        "test_enterprise_field_team": 2,
+        "test_enterprise_team": 1
+      }
+    },
+    "related": {
+      "passed": 733,
+      "failed": 0,
+      "skipped": 0,
+      "files": {
+        "test_capacity": 39,
+        "test_check_offline": 27,
+        "test_commerce": 11,
+        "test_crm": 24,
+        "test_crm_export": 1,
+        "test_enterprise_capacity": 21,
+        "test_enterprise_checks": 23,
+        "test_enterprise_coach": 23,
+        "test_enterprise_commerce": 29,
+        "test_enterprise_crm": 21,
+        "test_enterprise_desk": 13,
+        "test_enterprise_devices": 31,
+        "test_enterprise_offline": 23,
+        "test_enterprise_ops": 28,
+        "test_enterprise_pagination": 10,
+        "test_enterprise_region": 23,
+        "test_enterprise_tools": 26,
+        "test_enterprise_upgrade": 9,
+        "test_enterprise_value": 9,
+        "test_guarded": 38,
+        "test_learning_session": 21,
+        "test_lingua": 46,
+        "test_office_review": 11,
+        "test_onboard": 43,
+        "test_ops": 19,
+        "test_pagination": 16,
+        "test_partner": 71,
+        "test_radar_quality": 8,
+        "test_readiness": 11,
+        "test_replica": 13,
+        "test_shape_trial": 10,
+        "test_soak": 9,
+        "test_tenant_load": 14,
+        "test_upgrade_chain": 12
+      }
+    }
+  },
+  "deduplicated_cases": 852,
+  "screens": {
+    "8-new": [
+      {
+        "name": "pursuit",
+        "engine": "chromium",
+        "width": 1360,
+        "theme": "light",
+        "overflow": 0,
+        "png_sha256": "460d45b6dd20113fa9acb7f14ad9678510f9ddb9a8c2a0871808fe1de62f6628"
+      },
+      {
+        "name": "response",
+        "engine": "chromium",
+        "width": 1360,
+        "theme": "light",
+        "overflow": 0,
+        "png_sha256": "4943bfc1a18590ea9f280132a2a193516fdbc233c57f70e993dd6c4941c802b2"
+      },
+      {
+        "name": "fulfil",
+        "engine": "chromium",
+        "width": 1360,
+        "theme": "light",
+        "overflow": 0,
+        "png_sha256": "3ad3d39714d03cbf8dfcc3884091cf07d748efb991418766d76634e08aa2f8bd"
+      },
+      {
+        "name": "pending",
+        "engine": "chromium",
+        "width": 1360,
+        "theme": "light",
+        "overflow": 0,
+        "png_sha256": "942c693f33f56059228ef7a872eab51d87dcdc72eabc1e32e546686e2b16af5d"
+      },
+      {
+        "name": "library",
+        "engine": "chromium",
+        "width": 1360,
+        "theme": "light",
+        "overflow": 0,
+        "png_sha256": "ae6a6e71b61a944f0e639822f3e99038f263723f5f829d75bac586cc866fe158"
+      },
+      {
+        "name": "quality",
+        "engine": "chromium",
+        "width": 1360,
+        "theme": "light",
+        "overflow": 0,
+        "png_sha256": "8c334e3442d0283a4a259745be9c5537e4b779a1a1a2295aa7e63367a5f852d2"
+      },
+      {
+        "name": "pursuit",
+        "engine": "webkit",
+        "width": 320,
+        "theme": "dark",
+        "overflow": 0,
+        "png_sha256": "70a7998aa8bd24bd9e94439620b91d69d6432b8004069d1fc8a01d22090f4b30"
+      },
+      {
+        "name": "response",
+        "engine": "webkit",
+        "width": 320,
+        "theme": "dark",
+        "overflow": 0,
+        "png_sha256": "27c1f9e1ca69764bc7ba94061687aae5a9e1c3c371a694fdabb40fcbfb729881"
+      },
+      {
+        "name": "fulfil",
+        "engine": "webkit",
+        "width": 320,
+        "theme": "dark",
+        "overflow": 0,
+        "png_sha256": "598cf54c43ef29c158a092e6d82732348f6adae8db98c65b399afdc747af2607"
+      },
+      {
+        "name": "library",
+        "engine": "webkit",
+        "width": 320,
+        "theme": "dark",
+        "overflow": 0,
+        "png_sha256": "e07712209968c3b5937bddcd23fbbc4d0de280601c9438927303565060019b4f"
+      },
+      {
+        "name": "quality",
+        "engine": "webkit",
+        "width": 320,
+        "theme": "dark",
+        "overflow": 0,
+        "png_sha256": "d5b650112e26f48513f66c373b8bab7b4db1458af3756ec4c4fbbb59c89a0e46"
+      }
+    ],
+    "8-linked": [
+      {
+        "name": "linked-pursuit",
+        "engine": "chromium",
+        "width": 1360,
+        "theme": "light",
+        "overflow": 0,
+        "png_sha256": "86d7765327d14ead07089d2f18c527561d7191fa093d8b58371ea74b308da48b"
+      },
+      {
+        "name": "linked-response",
+        "engine": "chromium",
+        "width": 1360,
+        "theme": "light",
+        "overflow": 0,
+        "png_sha256": "68bcdae194d0033331cb95c3bcd88d077884437ad8d32670ccde25bc634cedca"
+      },
+      {
+        "name": "linked-fulfil",
+        "engine": "chromium",
+        "width": 1360,
+        "theme": "light",
+        "overflow": 0,
+        "png_sha256": "8ea4922640848f796b5cd95730727ac720f41f3808d573fa434d644180c4bf79"
+      },
+      {
+        "name": "linked-library",
+        "engine": "chromium",
+        "width": 1360,
+        "theme": "light",
+        "overflow": 0,
+        "png_sha256": "3d7ee1692916df83d4deb5361b52bfbb164db03a8fde849d4ede5844555fee1f"
+      },
+      {
+        "name": "linked-pursuit",
+        "engine": "webkit",
+        "width": 320,
+        "theme": "dark",
+        "overflow": 0,
+        "png_sha256": "94563b892a9cf48a0b56cd597bf7dc0b92be36e454c7068de9ea64f61fd90e66"
+      },
+      {
+        "name": "linked-response",
+        "engine": "webkit",
+        "width": 320,
+        "theme": "dark",
+        "overflow": 0,
+        "png_sha256": "d0c2d5f08c599fa2a635f3732186ca174b3462916570ab2fbe05e047289d54d0"
+      },
+      {
+        "name": "linked-fulfil",
+        "engine": "webkit",
+        "width": 320,
+        "theme": "dark",
+        "overflow": 0,
+        "png_sha256": "98ef04dd88af2417d96e0fe4422016550d1c7c5778a4a0fe3154fa427588236d"
+      },
+      {
+        "name": "linked-library",
+        "engine": "webkit",
+        "width": 320,
+        "theme": "dark",
+        "overflow": 0,
+        "png_sha256": "0b68e965b31b89387e7b2c7f786f5ee12f026e21ec57804c1b3903d2c2601128"
+      }
+    ],
+    "7-new": [
+      {
+        "name": "pursuit",
+        "engine": "chromium",
+        "width": 1360,
+        "theme": "light",
+        "overflow": 0,
+        "png_sha256": "46d439894c798e71eb114c828e87429ed45bdefded795352aacc60b1723ed3be"
+      },
+      {
+        "name": "response",
+        "engine": "chromium",
+        "width": 1360,
+        "theme": "light",
+        "overflow": 0,
+        "png_sha256": "b23f3eb6b42a936a4679b8f37c669d9f577f75a4ecc334aae38d3a3a6aa94de1"
+      },
+      {
+        "name": "pursuit",
+        "engine": "webkit",
+        "width": 320,
+        "theme": "dark",
+        "overflow": 0,
+        "png_sha256": "f8d3088599d4bf4c6d57aac64918f8ff6c5efd8a514fa6d1512c5dc359006c6d"
+      },
+      {
+        "name": "response",
+        "engine": "webkit",
+        "width": 320,
+        "theme": "dark",
+        "overflow": 0,
+        "png_sha256": "b64759ded7e97d525377c268a4790a9082bfb0d34e10efb901f37fa8bdf5627a"
+      }
+    ],
+    "6-legacy": [
+      {
+        "name": "crm",
+        "engine": "chromium",
+        "width": 1360,
+        "theme": "light",
+        "overflow": 0,
+        "png_sha256": "58de197d5a14742341098b9a8b9f6ade5cdb652465907a6fbfdbce5026579734"
+      },
+      {
+        "name": "commerce",
+        "engine": "chromium",
+        "width": 1360,
+        "theme": "light",
+        "overflow": 0,
+        "png_sha256": "b345842cc830b803922ef2779f40b838fae1e14ef0ef0b083add08b99b8f58e5"
+      },
+      {
+        "name": "capacity",
+        "engine": "chromium",
+        "width": 1360,
+        "theme": "light",
+        "overflow": 0,
+        "png_sha256": "52f67f3299310f2e4842c814d6caf9ae0bf683e4aaa5b063ee2046a788e6621a"
+      },
+      {
+        "name": "ops",
+        "engine": "chromium",
+        "width": 1360,
+        "theme": "light",
+        "overflow": 0,
+        "png_sha256": "ffb1121eb77e51d62e7ab39d5d463035b94a382825137d1cb6fefe3e18f2d79e"
+      },
+      {
+        "name": "tools",
+        "engine": "chromium",
+        "width": 1360,
+        "theme": "light",
+        "overflow": 0,
+        "png_sha256": "9ebda057c13b34973a72d51482ea64d317bfefdeb21115eb1c1dd396c8433fa1"
+      },
+      {
+        "name": "region",
+        "engine": "chromium",
+        "width": 1360,
+        "theme": "light",
+        "overflow": 0,
+        "png_sha256": "093b99f1bed03024cbf1adca0b3beb8e1edb3a3c4fdb9f082c6a042a77bf698a"
+      },
+      {
+        "name": "coach",
+        "engine": "chromium",
+        "width": 1360,
+        "theme": "light",
+        "overflow": 0,
+        "png_sha256": "d52e6db251200083cd0a0a81cdc2f0e82dc253e533932723786e900313ed966a"
+      },
+      {
+        "name": "feedback",
+        "engine": "chromium",
+        "width": 1360,
+        "theme": "light",
+        "overflow": 0,
+        "png_sha256": "5a931ede7804ab281b53cdc2a504faaf44c62ed2fed8cb1efe7bed8509d27deb"
+      },
+      {
+        "name": "desk",
+        "engine": "chromium",
+        "width": 1360,
+        "theme": "light",
+        "overflow": 0,
+        "png_sha256": "746d30a361cb3d62ddf8975e621d7f546ce88ffbd35c73af894dbc8ff10a1bc5"
+      },
+      {
+        "name": "crm",
+        "engine": "webkit",
+        "width": 390,
+        "theme": "dark",
+        "overflow": 0,
+        "png_sha256": "3cacfb71358f50af43a5234e4d45609027be98323b0bb300cd8467fa20869c56"
+      },
+      {
+        "name": "commerce",
+        "engine": "webkit",
+        "width": 390,
+        "theme": "dark",
+        "overflow": 0,
+        "png_sha256": "afdbca6eb204cfb6b137a52f61be2626e018fe9e6a6e15f82ad3ceef86fd5329"
+      },
+      {
+        "name": "capacity",
+        "engine": "webkit",
+        "width": 390,
+        "theme": "dark",
+        "overflow": 0,
+        "png_sha256": "1543852ae8b6f2c0681e3b416b5afd8bab9d8284894a41cf3e9517852c5f659f"
+      },
+      {
+        "name": "ops",
+        "engine": "webkit",
+        "width": 390,
+        "theme": "dark",
+        "overflow": 0,
+        "png_sha256": "9318bf62d99625228744122557e8b2c653d71d06992d8b6ffc015838e81fc2c4"
+      },
+      {
+        "name": "tools",
+        "engine": "webkit",
+        "width": 390,
+        "theme": "dark",
+        "overflow": 0,
+        "png_sha256": "e3fc9330179841a635b64eabf889b3db1ff41b1e56ebac63fcef361d445d1f4c"
+      },
+      {
+        "name": "retired",
+        "engine": "webkit",
+        "width": 390,
+        "theme": "dark",
+        "overflow": 0,
+        "png_sha256": "1b87af6970fc2ac5215becccf743e87b75316319768d1ed05d9a4108e890cdcb"
+      },
+      {
+        "name": "region",
+        "engine": "webkit",
+        "width": 390,
+        "theme": "dark",
+        "overflow": 0,
+        "png_sha256": "11aeb792d99f319db25f79264dfd04c47cf1069b82d319f3fa6813663167d750"
+      },
+      {
+        "name": "coach",
+        "engine": "webkit",
+        "width": 390,
+        "theme": "dark",
+        "overflow": 0,
+        "png_sha256": "041a2c71bf774e06a5172a7aa0fdc990d8745bf95e60e41449bb9438b397e9e2"
+      },
+      {
+        "name": "feedback",
+        "engine": "webkit",
+        "width": 390,
+        "theme": "dark",
+        "overflow": 0,
+        "png_sha256": "edd391c174971ea636ba157f4ff455b47f4ab1a6503095a7ecda9f5b36995640"
+      },
+      {
+        "name": "desk",
+        "engine": "webkit",
+        "width": 390,
+        "theme": "dark",
+        "overflow": 0,
+        "png_sha256": "1076b9a323a0a08011b590ae9d6260db043329664637bff1f099956a2c2c3953"
+      }
+    ]
+  },
+  "offline_evaluation": {
+    "schema": "af.field.eval.1",
+    "search": {
+      "rows": [
+        {
+          "question": "决策人",
+          "role": "销售",
+          "expected": 0,
+          "literal": 0,
+          "combined": 0
+        },
+        {
+          "question": "谁能拍板",
+          "role": "销售",
+          "expected": 0,
+          "literal": null,
+          "combined": 0
+        },
+        {
+          "question": "标书许可",
+          "role": "售前",
+          "expected": 1,
+          "literal": null,
+          "combined": 1
+        },
+        {
+          "question": "投标授权",
+          "role": "售前",
+          "expected": 1,
+          "literal": 1,
+          "combined": 1
+        },
+        {
+          "question": "移交打回来",
+          "role": "交付",
+          "expected": 2,
+          "literal": null,
+          "combined": 2
+        },
+        {
+          "question": "handoff",
+          "role": "交付",
+          "expected": 2,
+          "literal": null,
+          "combined": 2
+        },
+        {
+          "question": "关工单要甲方确认吗",
+          "role": "服务",
+          "expected": 3,
+          "literal": null,
+          "combined": 3
+        },
+        {
+          "question": "服务复验",
+          "role": "服务",
+          "expected": 3,
+          "literal": 3,
+          "combined": 3
+        },
+        {
+          "question": "acceptance",
+          "role": "交付",
+          "expected": 4,
+          "literal": null,
+          "combined": 4
+        },
+        {
+          "question": "验收",
+          "role": "交付",
+          "expected": 4,
+          "literal": 4,
+          "combined": 4
+        },
+        {
+          "question": "尾款",
+          "role": "销售",
+          "expected": 5,
+          "literal": null,
+          "combined": 5
+        },
+        {
+          "question": "payment",
+          "role": "销售",
+          "expected": 5,
+          "literal": null,
+          "combined": 5
+        },
+        {
+          "question": "酒店预订",
+          "role": "通用",
+          "expected": null,
+          "literal": null,
+          "combined": null
+        },
+        {
+          "question": "报销差旅",
+          "role": "服务",
+          "expected": null,
+          "literal": null,
+          "combined": null
+        },
+        {
+          "question": "投标授权",
+          "role": "服务",
+          "expected": null,
+          "literal": null,
+          "combined": null
+        },
+        {
+          "question": "机房温度",
+          "role": "交付",
+          "expected": null,
+          "literal": null,
+          "combined": null
+        }
+      ],
+      "positives": 12,
+      "literal": {
+        "hits": 4,
+        "incorrect": 0,
+        "abstained": 12
+      },
+      "combined": {
+        "hits": 12,
+        "incorrect": 0,
+        "abstained": 4
+      },
+      "corpus": "4e32ed504d9aa260284427c3c5b9b1a132c1165f96ae1e2970cb08ffc4635335",
+      "synthetic": true
+    },
+    "reviewed_receipts": [
+      {
+        "metrics": {
+          "attempts": 1,
+          "complete": false,
+          "released": true,
+          "stopped": "timeout",
+          "groups": {
+            "short": {
+              "attempted": 1,
+              "service_p95_ms": 90034,
+              "wait_p95_ms": 34,
+              "valid": 0,
+              "exact": 0,
+              "fallback": 1,
+              "native_exact": 1
+            }
+          },
+          "critical_misses_on_valid": 0,
+          "long_term_verified": false
+        },
+        "reasons": [
+          "未跑完整组",
+          "短请求未覆盖一轮",
+          "短请求有无效答复",
+          "短请求延时超标",
+          "短请求弱于本地规则",
+          "长请求未覆盖一轮",
+          "未显示增益"
+        ],
+        "status": "保持本地规则",
+        "automatic_use": false,
+        "approved": false,
+        "sha256": "6abca6bcfc7adfe5564d38aa4f05df1c0c19718065f5b54145384288217429e1"
+      },
+      {
+        "metrics": {
+          "attempts": 2,
+          "complete": false,
+          "released": true,
+          "stopped": "timeout",
+          "groups": {
+            "short": {
+              "attempted": 1,
+              "service_p95_ms": 39258,
+              "wait_p95_ms": 1,
+              "valid": 1,
+              "exact": 0,
+              "fallback": 0,
+              "native_exact": 1
+            },
+            "long": {
+              "attempted": 1,
+              "service_p95_ms": 90006,
+              "wait_p95_ms": 39278,
+              "valid": 0,
+              "exact": 0,
+              "fallback": 1,
+              "native_exact": 1
+            }
+          },
+          "critical_misses_on_valid": 1,
+          "long_term_verified": false
+        },
+        "reasons": [
+          "未跑完整组",
+          "短请求未覆盖一轮",
+          "短请求延时超标",
+          "短请求弱于本地规则",
+          "长请求未覆盖一轮",
+          "长请求有无效答复",
+          "长请求延时超标",
+          "长请求弱于本地规则",
+          "存在关键漏判",
+          "未显示增益"
+        ],
+        "status": "保持本地规则",
+        "automatic_use": false,
+        "approved": false,
+        "sha256": "c25137441004f1804a828a35910ccd77248209fd87cad26d6404ce6b2556b8c7"
+      }
+    ],
+    "new_model_calls": 0,
+    "production_approved": false
+  },
+  "engineering_gates": [
+    "Ruff check and format",
+    "ESLint",
+    "Prettier",
+    "npm run version:check"
+  ],
+  "field_accepted": false,
+  "published": false,
+  "not_run": [
+    "WeChat and desktop collectors",
+    "full check:commercial",
+    "production upgrade",
+    "native mobile devices",
+    "real team sign-off",
+    "live procurement and CRM",
+    "new model inference",
+    "MemOS comparison"
+  ]
+}
