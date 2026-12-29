@@ -139,7 +139,7 @@ app.add_middleware(
 # single-user handlers are deliberately not made multi-tenant by adding a token.
 app.add_middleware(CommercialTeamModeMiddleware, allowed_routes=[
     ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/review-lab/slides"),
-    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/review-lab/slides/(?:plan|import|resume|export)"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/review-lab/slides/(?:probe|plan|import|resume|export)"),
     ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/review-lab/(?:followup|evidence|coach|partner)"),
     ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/review-lab/(?:bid|delivery|followup|scan|runtime|evidence|coach|partner)"),
     ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/review-lab/radar"),

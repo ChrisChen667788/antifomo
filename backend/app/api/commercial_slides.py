@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.services import commercial_business as business
 from app.services import commercial_local_inference as inference
+from app.services import commercial_slides_provider as provider
 from app.services.commercial_identity import Principal, current_principal
 
 # Includes the base64 envelope for an input up to 10 MiB. The stream bound
@@ -119,7 +120,16 @@ class Project(Strict):
     revision: int = Field(ge=0)
 
 
+ProviderId = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")]
+
+
+class Probe(Project):
+    provider_id: ProviderId
+
+
 class Plan(Project):
+    provider_id: ProviderId | None = None
+    external_consent: bool = False
     mode: Literal["create", "rewrite", "beautify", "revise"]
     lang: Lang
     theme: Theme
@@ -132,6 +142,10 @@ class Plan(Project):
 
     @model_validator(mode="after")
     def check_selection(self) -> Self:
+        if (self.provider_id is not None) != self.external_consent or (
+            self.provider_id and (not self.use_ai or self.mode == "beautify")
+        ):
+            raise ValueError("external_consent")
         printable(self.material)
         if not printable(self.prompt).strip():
             raise ValueError("empty_prompt")
@@ -151,7 +165,8 @@ class Plan(Project):
 
 class Planned(Strict):
     deck: Deck
-    engine: Literal["local", "ollama", "fallback"]
+    engine: Literal["local", "ollama", "fallback", "api"]
+    model_pages: list[int] = Field(default_factory=list)
     route: str
     message: str
 
@@ -195,18 +210,77 @@ def operation(db, actor, oid, revision):
 def capabilities(oid: UUID, db: DB, actor: Actor):
     revision = authorize(db, actor, oid)
     model = inference.configured()
-    return {"revision": revision, "model": model[0] if model else None}
+    try:
+        active = provider.providers()
+    except provider.ProviderError:
+        active = []
+    return {
+        "revision": revision,
+        "model": model[0] if model else None,
+        "providers": active,
+    }
+
+
+def _error(exc):
+    kind = str(exc)
+    if kind in {"auth", "key", "provider", "config"}:
+        return HTTPException(422, {"code": "slides_provider_config"})
+    if kind in {"sensitive", "budget"}:
+        return HTTPException(422, {"code": "slides_provider_input"})
+    if kind == "busy":
+        return HTTPException(429, {"code": "slides_provider_busy"})
+    return HTTPException(502, {"code": "slides_provider_failed"})
+
+
+def _credential(request):
+    keys = request.headers.getlist("X-Slides-Api-Key")
+    if not keys:
+        return None
+    if (
+        len(keys) != 1
+        or not keys[0]
+        or (
+            request.url.scheme != "https"
+            and request.url.hostname not in ("localhost", "127.0.0.1", "::1")
+        )
+    ):
+        raise HTTPException(400, {"code": "slides_insecure_endpoint"})
+    return keys[0]
+
+
+@router.post("/probe")
+def probe(oid: UUID, cmd: Probe, request: Request, db: DB, actor: Actor):
+    with operation(db, actor, oid, cmd.revision):
+        try:
+            target = provider.resolve(cmd.provider_id, _credential(request))
+            provider.probe(target)
+        except provider.ProviderError as exc:
+            raise _error(exc) from None
+    return {"ready": True, "model": target.model}
 
 
 @router.post("/plan")
-def plan(oid: UUID, cmd: Plan, db: DB, actor: Actor):
+def plan(oid: UUID, cmd: Plan, request: Request, db: DB, actor: Actor):
     from app.services import commercial_slides_planner as planner
 
     with operation(db, actor, oid, cmd.revision):
         try:
-            result = Planned.model_validate(
-                planner.plan(cmd.model_dump(exclude={"revision"}))
+            data = cmd.model_dump(
+                exclude={"revision", "provider_id", "external_consent"}
             )
+            key = _credential(request)
+            if cmd.provider_id:
+                from app.services import commercial_slides_remote as remote
+
+                result = Planned.model_validate(
+                    remote.plan(data, provider.resolve(cmd.provider_id, key))
+                )
+            elif key is not None:
+                raise HTTPException(422, {"code": "slides_provider_config"})
+            else:
+                result = Planned.model_validate(planner.plan(data))
+        except provider.ProviderError as exc:
+            raise _error(exc) from None
         except (ValueError, TypeError, KeyError):
             raise HTTPException(422, {"code": "slides_plan_invalid"}) from None
         if cmd.deck:

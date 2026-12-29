@@ -54,12 +54,26 @@ export class CommercialApiError extends Error {
 }
 
 export async function commercialResponse(path: string, token?: string, init: RequestInit = {}): Promise<Response> {
+  const extra: Record<string, string> = {};
+  // Only these two authenticated endpoints forward an ephemeral provider key.
+  // Never let a caller replace the team bearer token through init.headers.
+  const key = init.headers && new Headers(init.headers).get("X-Slides-Api-Key");
+  if (key) {
+    const target = new URL(`${COMMERCIAL_API_BASE}${path}`, globalThis.location?.origin);
+    if (!/^\/api\/commercial\/opportunities\/[a-f0-9-]{36}\/review-lab\/slides\/(probe|plan)$/i.test(path) ||
+        !token || target.username || target.password || target.search || target.hash || init.method !== "POST" ||
+        (target.protocol !== "https:" && !(target.protocol === "http:" &&
+          ["localhost", "127.0.0.1", "[::1]"].includes(target.hostname)))) {
+      throw new CommercialApiError(400, { code: "slides_insecure_endpoint" });
+    }
+    extra["X-Slides-Api-Key"] = key;
+  }
   const response = await fetch(`${COMMERCIAL_API_BASE}${path}`, {
     ...init,
     cache: "no-store",
     credentials: "omit",
     redirect: "error",
-    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    headers: { "Content-Type": "application/json", ...extra, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
   });
   if (!response.ok) {
     let detail: unknown = null;

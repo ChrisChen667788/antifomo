@@ -46,3 +46,23 @@ node scripts/next_wave/workbench_smoke.mjs --slides --local-ollama
 - 这些检查不覆盖 Microsoft PowerPoint 或 WPS 原生界面、真实客户母版、商业数据准确性、客户满意度或新人节省的工时。真实文件交付需要操作者在目标设备确认。
 
 [使用说明](README.md) · [起稿与改稿方法](playbook.md)
+
+## 远程模型与 Agent 验证
+
+先见[模型设置](providers.md)和[Agent 接入](../../tools/slide_agent/README.md)。远端实测必须单独发起，常规测试不需要真实的模型密钥。除本页前面的回归命令外，在仓库根目录用已经装有可选 MCP 依赖的 Python 3.11 环境运行以下检查。
+
+```sh
+python3 -B -m unittest tools.slide_agent.test_client -v
+npx vitest run src/lib/api/commercial-slides.test.ts src/lib/api/commercial.test.ts src/lib/api/commercial-business.test.ts
+```
+
+| 试验 | 结果与复核方法 |
+| --- | --- |
+| MiniMax M4 合成试用 | SDK 试点 5/5 页和交付 3/4 页，CLI 首访 4/4 页和续约 3/4 页，MCP 投标 3/4 页。分子是首轮实际采用模型改动的页数 |
+| 补写未采用页 | 针对投标第 1 页、交付与续约第 3 页，先补足事实，再单页改写。逐项断言其余页一致。三页主要补充讲稿，不能算作模型独立写成 21 页 |
+| 文件 | 五份合成稿编审后另加可编辑封面图形。21 页重新导入，比较标题、正文、备注、出处、版式。LibreOffice 转 PDF 后核对页数、文字和边界。自定义图形不在工作台往返保真范围内 |
+| 浏览器 | Chromium 1440 宽，托管配置，检测前与未同意时不能生成。确认一次后生成 5 页，导出、回读并复查备注。WebKit 320 宽触屏模拟，从模型服务切回本地，改一页、撤销、重做、导出与回读，无外部推理。两组共 10 个截图状态无横向溢出 |
+| Agent | 官方 MCP Python 客户端经 stdio 枚举 7 个工具，实际调用状态、生成、单页检查与导出。额外使用回环替身测试文件约束、错误脱敏、冲突与显式外发许可。未逐一安装或测试各厂商 Agent 宿主 |
+| 断盘运行 | 阻断 /Volumes 读写和网络，导入本地模块，使用规则创建 5 页，导出并重新读入。验证范围限该路径，不包含整机物理拔盘和任意第三方插件 |
+
+本轮专项覆盖后端 127 项、前端 57 项和 Agent 6 项。截图、模型试用和文件回读不叠加为统计样本。合成稿不代表客户验收、模型准确率或真实团队生产力。常规回归未启动桌面微信。

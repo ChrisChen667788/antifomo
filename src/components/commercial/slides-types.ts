@@ -18,7 +18,8 @@ export interface SlideDeck {
 export type SlideMode = "create" | "rewrite" | "beautify" | "revise";
 export interface SlideResult {
   deck: SlideDeck;
-  engine: "local" | "ollama" | "fallback";
+  engine: "local" | "ollama" | "fallback" | "api";
+  model_pages?: number[];
   route: string;
   message: string;
 }

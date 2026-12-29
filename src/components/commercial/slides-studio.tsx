@@ -15,6 +15,12 @@ import type {
 } from "./slides-types";
 import { SlidePreview, SlidesEditor } from "./slides-editor";
 import {
+  localChoice,
+  providerHeaders,
+  SlidesProvider,
+  type SlideProvider,
+} from "./slides-provider";
+import {
   changedSlides,
   downloadFile,
   fileBytes,
@@ -31,7 +37,11 @@ type Brief = { prompt: string; material: string; origin: string };
 type Frame = { deck: SlideDeck; index: number; source?: Brief };
 type Draft = Frame & { dirty: boolean };
 type Proposal = SlideResult & { changed: number[] };
-type Status = { model: string | null; revision: number };
+type Status = {
+  model: string | null;
+  revision: number;
+  providers?: SlideProvider[];
+};
 type T = (zh: string, en: string) => string;
 const blank = { prompt: "", material: "" };
 const styleName = (id: SlideTheme, en: boolean) =>
@@ -104,6 +114,7 @@ export function SlidesStudio(props: ReviewProps) {
   const [retry, refresh] = useState(0);
   const [unavailable, block] = useState(false);
   const [withModel, chooseModel] = useState(true);
+  const [choice, setChoice] = useState(localChoice);
   const [busy, setBusy] = useState("");
   const [error, fail] = useState("");
   const [notice, notify] = useState("");
@@ -121,7 +132,10 @@ export function SlidesStudio(props: ReviewProps) {
   const issues = deck ? reviewSlides(deck, en) : [];
   const anyLocked = deck?.slides.some((s) => s.locked),
     allLocked = deck?.slides.every((s) => s.locked);
-  const usingAi = !!status?.model && withModel;
+  const providers = status?.providers ?? [];
+  const provider = providers.find((p) => p.id === choice.id);
+  const usingAi = !!provider || (!!status?.model && withModel);
+  const needsApproval = !!provider && !(choice.verified && choice.consent);
   const name = deck ? filename(deck.title) : "Anti-FOMO";
   const dirty =
     !!draft?.dirty || !!proposal || !!(brief.prompt || brief.material);
@@ -135,10 +149,12 @@ export function SlidesStudio(props: ReviewProps) {
     commercialRequest<Status>(base, token, { signal: abort.signal })
       .then((r) => {
         if (abort.signal.aborted) return;
+        setChoice(localChoice);
         setStatus(r);
       })
       .catch((e) => {
         if (abort.signal.aborted) return;
+        setChoice(localChoice);
         block(true);
         if (e instanceof CommercialApiError) {
           if (e.status === 401) auth.current.onExpired();
@@ -224,6 +240,7 @@ export function SlidesStudio(props: ReviewProps) {
   async function run(
     label: string,
     work: (signal: AbortSignal) => Promise<void>,
+    failure?: string,
   ) {
     if (request.current || !status || unavailable) return;
     const ctrl = new AbortController();
@@ -241,11 +258,13 @@ export function SlidesStudio(props: ReviewProps) {
       if (e instanceof CommercialApiError) {
         if (e.status === 409) {
           // Recheck permission for this project before offering recovery.
+          setChoice(localChoice);
           setStatus(undefined);
           refresh((n) => n + 1);
           return;
         }
         if ([401, 403, 404].includes(e.status)) {
+          setChoice(localChoice);
           block(true);
           if (e.status === 401) onExpired();
           if (e.status === 403) onForbidden();
@@ -263,6 +282,37 @@ export function SlidesStudio(props: ReviewProps) {
               "材料超过大小上限，请减小图片或拆分文件。",
               "Reduce image sizes or split the source file.",
             ),
+          );
+          return;
+        }
+        if (e.code === "slides_insecure_endpoint") {
+          fail(
+            t(
+              "传送个人密钥需要 HTTPS 或本机回环连接。",
+              "Use HTTPS or a loopback connection for personal keys.",
+            ),
+          );
+          return;
+        }
+        if (e.code === "slides_provider_input") {
+          fail(
+            t(
+              "材料可能含凭据或超过模型输入上限。请检查或拆分，尚未发送。",
+              "Check the content for credentials or shorten it. Nothing was sent.",
+            ),
+          );
+          return;
+        }
+        if (
+          e.code === "slides_provider_config" ||
+          e.code === "slides_provider_failed"
+        ) {
+          fail(
+            failure ??
+              t(
+                "所选模型未返回可用文稿。请核对配置、缩小范围后重试，或切换到本地处理。",
+                "The model did not return a usable deck. Check settings, try fewer slides, or switch to local processing.",
+              ),
           );
           return;
         }
@@ -286,10 +336,11 @@ export function SlidesStudio(props: ReviewProps) {
         }
       }
       fail(
-        t(
-          "未能完成这次操作。请检查文件、标题和网络后重试，现有内容仍保留。",
-          "Check the file, titles and connection, then retry. Your current work is intact.",
-        ),
+        failure ??
+          t(
+            "未能完成这次操作。请检查文件、标题和网络后重试，现有内容仍保留。",
+            "Check the file, titles and connection, then retry. Your current work is intact.",
+          ),
       );
     } finally {
       if (request.current === ctrl) {
@@ -303,6 +354,30 @@ export function SlidesStudio(props: ReviewProps) {
     signal,
     body: JSON.stringify({ revision: opp.revision, ...data }),
   });
+  function probeProvider() {
+    if (!provider || (provider.requires_key && !choice.key.trim())) return;
+    setChoice({ ...choice, verified: false, consent: false });
+    void run(
+      t("正在用示例文字检测模型…", "Testing the model with sample text…"),
+      async (signal) => {
+        const probe = await commercialRequest<{
+          ready: boolean;
+          model: string;
+        }>(base + "/probe", token, {
+          ...post({ provider_id: provider.id }, signal),
+          headers: providerHeaders(provider, choice),
+        });
+        if (signal.aborted) return;
+        if (probe.ready !== true || probe.model !== provider.model)
+          throw Error("probe");
+        setChoice({ ...choice, verified: true, consent: false });
+      },
+      t(
+        "模型检测未通过。请核对密钥与模型配置后重试，尚未发送文稿内容。",
+        "Model test failed. Check the key and model settings, then retry. No slide content was sent.",
+      ),
+    );
+  }
   function generate(mode: SlideMode, instruction = "") {
     const create = mode === "create";
     if (!create && !validate()) return;
@@ -317,31 +392,52 @@ export function SlidesStudio(props: ReviewProps) {
       return;
     }
     const ai = usingAi && mode !== "beautify";
+    const external = ai ? provider : undefined;
+    if (external && needsApproval) {
+      fail(
+        t(
+          "请先检测模型并同意本次发送，或切换到本地处理。",
+          "Test the model and allow this request, or switch to local processing.",
+        ),
+      );
+      focus();
+      return;
+    }
+    if (choice.consent) setChoice({ ...choice, consent: false });
     void run(
-      ai
-        ? t(
-            "本地 AI 正在起草，完成后请核对原文…",
-            "Local AI is drafting. Check the result against the source.",
-          )
-        : t("正在编排页面…", "Composing slides…"),
+      external
+        ? t("正在使用所选模型处理文稿…", "Working with the selected model…")
+        : ai
+          ? t(
+              "本地 AI 正在起草，完成后请核对原文…",
+              "Local AI is drafting. Check the result against the source.",
+            )
+          : t("正在编排页面…", "Composing slides…"),
       async (signal) => {
         const result = await commercialRequest<SlideResult>(
           base + "/plan",
           token,
-          post(
-            {
-              prompt,
-              mode,
-              lang,
-              theme: create ? theme : deck?.theme,
-              count: create ? count : 0,
-              use_ai: ai,
-              material: create ? brief.material : "",
-              deck: create ? null : deck,
-              index: mode === "revise" ? index : null,
-            },
-            signal,
-          ),
+          {
+            ...post(
+              {
+                ...(external && {
+                  provider_id: external.id,
+                  external_consent: true,
+                }),
+                prompt,
+                mode,
+                lang,
+                theme: create ? theme : deck?.theme,
+                count: create ? count : 0,
+                use_ai: ai,
+                material: create ? brief.material : "",
+                deck: create ? null : deck,
+                index: mode === "revise" ? index : null,
+              },
+              signal,
+            ),
+            ...(external && { headers: providerHeaders(external, choice) }),
+          },
         );
         if (signal.aborted) return;
         if (create) {
@@ -368,6 +464,12 @@ export function SlidesStudio(props: ReviewProps) {
         notify([result.route, result.message].filter(Boolean).join(" · "));
         focus();
       },
+      external
+        ? t(
+            "所选模型未完成请求。请核对配置后重试，或改用本地处理。现有内容仍保留。",
+            "The selected model did not complete the request. Check its settings and retry, or switch to local processing. Your work is intact.",
+          )
+        : undefined,
     );
   }
   function loadFile(file: File) {
@@ -416,6 +518,7 @@ export function SlidesStudio(props: ReviewProps) {
         );
         if (signal.aborted) return;
         commit(parsed, 0, !isDraft, null);
+        setChoice(localChoice);
         setBrief(blank);
         requestEdit("");
         notes(false);
@@ -503,6 +606,7 @@ export function SlidesStudio(props: ReviewProps) {
           type="button"
           className="cu-button cu-button-secondary"
           onClick={() => {
+            setChoice(localChoice);
             setStatus(undefined);
             block(false);
             refresh((n) => n + 1);
@@ -552,7 +656,7 @@ export function SlidesStudio(props: ReviewProps) {
       {t("导入 PPTX 或工作稿", "Open PPTX or working copy")}
     </button>
   );
-  const modelControl = status.model ? (
+  const localControl = status.model ? (
     <label className={styles.check}>
       <input
         type="checkbox"
@@ -565,6 +669,22 @@ export function SlidesStudio(props: ReviewProps) {
     <span className={styles.hint}>
       {t("使用本地编排规则 · 未配置模型", "Local rules · no model configured")}
     </span>
+  );
+  const modelControl = providers.length ? (
+    <SlidesProvider
+      providers={providers}
+      provider={provider}
+      choice={choice}
+      change={(next) => {
+        setChoice(next);
+        fail("");
+      }}
+      probe={probeProvider}
+      local={localControl}
+      en={en}
+    />
+  ) : (
+    localControl
   );
   return (
     <div className={styles.root} tabIndex={-1} ref={studio}>
@@ -708,7 +828,7 @@ export function SlidesStudio(props: ReviewProps) {
                 <button
                   type="button"
                   className={styles.primary}
-                  disabled={!brief.prompt.trim()}
+                  disabled={!brief.prompt.trim() || needsApproval}
                   onClick={() => generate("create")}
                 >
                   <CommercialIcon name="spark" size={16} />
@@ -717,7 +837,7 @@ export function SlidesStudio(props: ReviewProps) {
                     : t("生成初稿", "Create draft")}
                 </button>
               </div>
-              {!status.model && (
+              {!status.model && !providers.length && (
                 <details className={styles.help}>
                   <summary>{t("如何启用 AI？", "Enable AI")}</summary>
                   {t(
@@ -725,6 +845,13 @@ export function SlidesStudio(props: ReviewProps) {
                     "Configure server-side Ollama and the installed model digest. Drafting and export also work with local rules.",
                   )}{" "}
                   <code>COMMERCIAL_LOCAL_MODEL · COMMERCIAL_LOCAL_DIGEST</code>
+                  <p>
+                    {t(
+                      "如需自定义模型 API，请管理员在后端配置服务列表。",
+                      "For a custom model API, ask an administrator to configure the server's provider list.",
+                    )}{" "}
+                    <code>COMMERCIAL_SLIDES_PROVIDERS</code>
+                  </p>
                 </details>
               )}
             </div>
@@ -885,6 +1012,7 @@ export function SlidesStudio(props: ReviewProps) {
                   type="button"
                   className={styles.ghost}
                   onClick={() => {
+                    setChoice(localChoice);
                     start(true);
                     check(false);
                     notify("");
@@ -951,6 +1079,7 @@ export function SlidesStudio(props: ReviewProps) {
                       });
                       setCount(Math.min(deck.slides.length, 16));
                       setTheme(deck.theme);
+                      setChoice(localChoice);
                       check(false);
                       start(true);
                     }}
@@ -1089,7 +1218,7 @@ export function SlidesStudio(props: ReviewProps) {
                 <button
                   type="button"
                   className={styles.primary}
-                  disabled={allLocked}
+                  disabled={allLocked || needsApproval}
                   onClick={() =>
                     generate(
                       "rewrite",

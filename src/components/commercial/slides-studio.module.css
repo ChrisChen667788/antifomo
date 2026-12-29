@@ -346,3 +346,89 @@
 .sources button {
   margin-top: 8px;
 }
+.provider {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--ss-line);
+  background: var(--ss-surface);
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.providerHead,
+.connection,
+.providerHead > label,
+.providerKey {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  font-weight: 550;
+  min-width: 0;
+}
+.providerHead > label,
+.providerKey {
+  flex: 1 1 220px;
+}
+.root .provider :is(select, input[type="password"]) {
+  padding: 6px 10px;
+  min-height: 36px;
+  color: var(--ss-text);
+  background: var(--ss-surface);
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--work-border-strong, var(--ss-line));
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 400;
+  flex: 1 1 168px;
+}
+.provider .indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ss-sub);
+  font-weight: 450;
+  font-size: 13px;
+}
+.indicator::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 65%, transparent);
+}
+.indicator[data-ok="true"]::before {
+  background: #109674;
+}
+.consent {
+  background: var(--ss-tint);
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: var(--ss-text);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.consent .check {
+  margin-top: 6px;
+  color: var(--ss-text);
+  font-weight: 550;
+}
+@container (max-width:410px) {
+  .providerHead > label,
+  .providerKey {
+    display: grid;
+    gap: 5px;
+    flex-basis: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .root .provider :is(select, input[type="password"]) {
+    width: 100%;
+    min-height: 42px;
+    font-size: 16px;
+  }
+}

@@ -153,3 +153,117 @@ it("compares semantic values independent of JSON key order and flags claims", ()
     { index: 1, issues: ["数字缺少出处", "复核对客承诺"] },
   ]);
 });
+
+const remoteStatus = {
+  revision: 4,
+  model: null,
+  providers: [
+    { id: "byok", label: "试用模型", model: "demo", requires_key: true },
+    { id: "org", label: "组织配置", model: "team", requires_key: false },
+  ],
+};
+function chooseProvider(id: string) {
+  fireEvent.change(screen.getByRole("combobox", { name: "模型服务" }), {
+    target: { value: id },
+  });
+}
+async function startRemote() {
+  req.mockResolvedValueOnce(remoteStatus);
+  render(<SlidesStudio {...props} />);
+  await click("试用门店案例");
+  chooseProvider("byok");
+  fireEvent.change(screen.getByLabelText("API 密钥"), {
+    target: { value: "fake-for-test" },
+  });
+}
+
+it("probes with sample data only and consumes consent once, even if the model falls back", async () => {
+  await startRemote();
+  req
+    .mockResolvedValueOnce({ ready: true, model: "demo" })
+    .mockResolvedValueOnce(created);
+  await click("AI 生成初稿");
+  expect(req).toHaveBeenCalledTimes(1);
+  await click("检测模型");
+  const consent = await screen.findByLabelText("同意本次发送");
+  const [path, , probe] = req.mock.calls[1];
+  expect(path).toMatch(/slides\/probe$/);
+  expect(JSON.parse(String(probe?.body))).toEqual({
+    revision: 4,
+    provider_id: "byok",
+  });
+  expect(probe?.headers).toEqual({ "X-Slides-Api-Key": "fake-for-test" });
+  expect(screen.getByRole("button", { name: "AI 生成初稿" })).toBeDisabled();
+  fireEvent.click(consent);
+  await click("AI 生成初稿");
+  await screen.findByText(/试点 · 模型未响应/);
+  const plan = req.mock.calls[2][2];
+  expect(plan?.headers).toEqual(probe?.headers);
+  expect(String(plan?.body)).not.toContain("fake-for-test");
+  expect(JSON.parse(String(plan?.body))).toMatchObject({
+    provider_id: "byok",
+    external_consent: true,
+    use_ai: true,
+  });
+  expect(screen.getByLabelText("同意本次发送")).not.toBeChecked();
+  expect(screen.getByRole("button", { name: "预览优化稿" })).toBeDisabled();
+  fireEvent.change(screen.getByLabelText("单页修改意见"), {
+    target: { value: "请补充讲稿" },
+  });
+  await click("只改本页");
+  expect(req).toHaveBeenCalledTimes(3);
+  req.mockResolvedValueOnce({ ...created, engine: "local" });
+  await click("只美化版式");
+  await waitFor(() => expect(req).toHaveBeenCalledTimes(4));
+  const visual = req.mock.calls[3][2];
+  expect(visual?.headers).toBeUndefined();
+  const payload = JSON.parse(String(visual?.body));
+  expect(payload).toMatchObject({ mode: "beautify", use_ai: false });
+  expect(payload).not.toHaveProperty("provider_id");
+  expect(payload).not.toHaveProperty("external_consent");
+  expect(document.body.textContent).not.toContain("fake-for-test");
+});
+
+it("invalidates a probe on a key change and forgets the key when switching providers", async () => {
+  await startRemote();
+  req
+    .mockResolvedValueOnce({ ready: true, model: "demo" })
+    .mockResolvedValueOnce({ ready: true, model: "team" });
+  await click("检测模型");
+  fireEvent.click(await screen.findByLabelText("同意本次发送"));
+  fireEvent.change(screen.getByLabelText("API 密钥"), {
+    target: { value: "replacement" },
+  });
+  expect(screen.queryByLabelText("同意本次发送")).toBeNull();
+  chooseProvider("org");
+  expect(screen.queryByLabelText("API 密钥")).toBeNull();
+  await click("检测模型");
+  await screen.findByLabelText("同意本次发送");
+  expect(req.mock.calls[2][2]?.headers).toBeUndefined();
+  chooseProvider("byok");
+  expect(screen.queryByLabelText("同意本次发送")).toBeNull();
+  expect(screen.getByLabelText("API 密钥")).toHaveValue("");
+  expect(screen.getByRole("button", { name: "检测模型" })).toBeDisabled();
+  chooseProvider("");
+  expect(screen.getByRole("button", { name: "生成初稿" })).toBeEnabled();
+});
+
+it("does not echo provider errors or accept a mismatched probe and lets users retry", async () => {
+  await startRemote();
+  req
+    .mockRejectedValueOnce(
+      new CommercialApiError(502, { error: "fake-for-test" }),
+    )
+    .mockResolvedValueOnce({ ready: true, model: "wrong" })
+    .mockResolvedValueOnce({ ready: true, model: "demo" });
+  await click("检测模型");
+  expect(await screen.findByRole("alert")).not.toHaveTextContent(
+    "fake-for-test",
+  );
+  await click("检测模型");
+  await screen.findByRole("alert");
+  expect(screen.queryByLabelText("同意本次发送")).toBeNull();
+  await click("检测模型");
+  expect(await screen.findByLabelText("同意本次发送")).not.toBeChecked();
+  expect(screen.queryByRole("alert")).toBeNull();
+});

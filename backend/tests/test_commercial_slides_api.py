@@ -2,15 +2,18 @@
 """Commercial-mode presentation boundaries and reversible exports."""
 
 import base64
+import json
 from copy import deepcopy
 from io import BytesIO
 from zipfile import ZipFile
 
 import pytest
+from fastapi.testclient import TestClient
 from test_r5_commercial_journey import sample_opportunity, team  # noqa: F401
 
 from app.api import commercial_slides as slides
 from app.services import commercial_slides_planner as planner
+from app.services import commercial_slides_provider as provider
 
 
 @pytest.fixture
@@ -145,3 +148,201 @@ def test_access_is_checked_again_after_generation(studio, monkeypatch):
     monkeypatch.setattr(slides, "authorize", revoke)
     response = send("plan", **request())
     assert response.status_code == 403 and "deck" not in response.text
+
+
+@pytest.fixture
+def external_api(studio, monkeypatch):
+    send, revision = studio
+    registry = [
+        {
+            "id": "byo",
+            "label": "个人",
+            "model": "trial",
+            "base_url": "https://example.org/v1",
+        },
+        {
+            "id": "hosted",
+            "label": "团队",
+            "model": "trial",
+            "base_url": "https://example.org/v1",
+            "key_env": "AF_SLIDES_KEY_TEST",
+        },
+    ]
+    monkeypatch.setenv("COMMERCIAL_SLIDES_PROVIDERS", json.dumps(registry))
+    monkeypatch.setenv("AF_SLIDES_KEY_TEST", "fake-hosted-credential")
+    monkeypatch.setattr(
+        provider, "_send", lambda *a: pytest.fail("Unexpected model transport")
+    )
+    # Drive the existing authenticated fixture through the in-process ASGI
+    # client, supplying just the per-test optional header and simulated origin.
+    origin = {"base": "https://testserver", "keys": []}
+    original = TestClient.request
+
+    def local(client, method, url, **kwargs):
+        if "/review-lab/slides" in url:
+            url = origin["base"] + url
+            kwargs["headers"] = [
+                *kwargs["headers"].items(),
+                *(("X-Slides-Api-Key", key) for key in origin["keys"]),
+            ]
+        return original(client, method, url, **kwargs)
+
+    monkeypatch.setattr(TestClient, "request", local)
+    return send, revision, origin
+
+
+def cloud(**changes):
+    return request(
+        **{
+            "provider_id": "byo",
+            "external_consent": True,
+            "use_ai": True,
+            "count": 1,
+            **changes,
+        }
+    )
+
+
+def test_provider_status_no_secrets_and_authorization_before_probe(
+    external_api, monkeypatch
+):
+    send, revision, _ = external_api
+    result = send()
+    assert result.status_code == 200
+    assert result.json()["providers"] == [
+        {"id": "byo", "label": "个人", "model": "trial", "requires_key": True},
+        {"id": "hosted", "label": "团队", "model": "trial", "requires_key": False},
+    ]
+    assert all(
+        v not in result.text
+        for v in ("AF_SLIDES_KEY", "fake-hosted-credential", "example.org")
+    )
+    assert send("probe", who="external", provider_id="hosted").status_code in (403, 404)
+    assert send("probe", provider_id="hosted", revision=revision + 1).status_code == 409
+    assert send("plan", who="external", **cloud(provider_id="hosted")).status_code in (
+        403,
+        404,
+    )
+    assert (
+        send("plan", **cloud(provider_id="hosted", revision=revision + 1)).status_code
+        == 409
+    )
+    assert send("probe", provider_id="byo").status_code == 422
+    assert send("probe", provider_id="unknown").status_code == 422
+    assert (
+        send("probe", provider_id="hosted", material="private-test").status_code == 422
+    )
+    assert (
+        send(
+            "plan", **cloud(prompt="fake-hosted-credential", provider_id="hosted")
+        ).status_code
+        == 422
+    )
+    monkeypatch.setenv("COMMERCIAL_SLIDES_PROVIDERS", "invalid")
+    assert send().json()["providers"] == []
+    assert send("plan", **request()).json()["engine"] == "local"
+
+
+def test_user_credential_requires_secure_request_and_explicit_consent(
+    external_api, monkeypatch
+):
+    send, _, origin = external_api
+    origin["keys"] = ["fake-user-credential"]
+    for bad in [
+        cloud(external_consent=False),
+        cloud(external_consent=1),
+        cloud(use_ai=False),
+        cloud(provider_id=None),
+        cloud(provider_id="hosted"),
+        cloud(provider_id="not-configured"),
+        cloud(base_url="https://example.org/"),
+        cloud(api_key="fake-user-credential"),
+        request(),
+    ]:
+        res = send("plan", **bad)
+        assert res.status_code == 422 and "fake-user-credential" not in res.text
+    assert (
+        send(
+            "plan", **{k: v for k, v in cloud().items() if k != "external_consent"}
+        ).status_code
+        == 422
+    )
+    origin["base"] = "http://testserver"
+    assert send("probe", provider_id="byo").status_code == 400
+    assert send("plan", **cloud()).status_code == 400
+    origin["base"] = "https://testserver"
+    origin["keys"] = ["fake-user-credential", "second-test-value"]
+    assert send("probe", provider_id="byo").status_code == 400
+    origin["keys"] = ["fake-user-credential"]
+
+    def fake(profile, system, content, *, max_tokens):
+        assert (
+            profile.id == "byo"
+            and "fake-user-credential" not in system + content + repr(profile)
+        )
+        if "challenge" in system:
+            assert "试点" not in content and "门店" not in content
+            return json.dumps({"challenge": content})
+        assert len(json.loads(content)["pages"]) == 1
+        return json.dumps(
+            {
+                "slides": [
+                    {
+                        "i": 1,
+                        "title": "门店试点",
+                        "body": ["核对原文"],
+                        "speech": "请运营说明下一步。",
+                        "refs": [1],
+                    }
+                ]
+            }
+        )
+
+    monkeypatch.setattr(provider, "chat", fake)
+    for base in ("https://testserver", "http://127.0.0.1"):
+        origin["base"] = base
+        result = send("probe", provider_id="byo")
+        assert result.json() == {"ready": True, "model": "trial"}
+        assert "no-store" in result.headers["cache-control"]
+    response = send("plan", **cloud())
+    assert response.status_code == 200 and response.json()["model_pages"] == [1]
+    assert response.json()["engine"] == "api" and "credential" not in response.text
+    origin["keys"] = []
+    assert send("plan", **cloud()).status_code == 422
+
+
+def test_provider_failures_are_sanitized_and_revocation_blocks_probe(
+    external_api, monkeypatch
+):
+    send, _, _ = external_api
+    for cause, status in [
+        ("busy", 429),
+        ("timeout", 502),
+        ("auth", 422),
+        ("sensitive", 422),
+        ("service-failure-with-private-data", 502),
+    ]:
+
+        def fail(*a, reason=cause, **kw):
+            raise provider.ProviderError(reason)
+
+        monkeypatch.setattr(provider, "chat", fail)
+        response = send("plan", **cloud(provider_id="hosted"))
+        assert response.status_code == status
+        assert all(
+            v not in response.text
+            for v in ("private-data", "fake-hosted-credential", "门店")
+        )
+    check = slides.authorize
+    calls = []
+
+    def revoke(*args):
+        calls.append(1)
+        if len(calls) > 1:
+            raise slides.HTTPException(403, {"code": "revoked"})
+        return check(*args)
+
+    monkeypatch.setattr(slides, "authorize", revoke)
+    monkeypatch.setattr(provider, "probe", lambda target: None)
+    result = send("probe", provider_id="hosted")
+    assert result.status_code == 403 and "ready" not in result.text
