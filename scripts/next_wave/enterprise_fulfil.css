@@ -1,0 +1,111 @@
+.fulfil-list {
+  display: grid;
+  gap: 12px;
+  margin-block: 12px;
+}
+.fulfil-list > details {
+  min-inline-size: 0;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  padding: 6px 14px 10px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.fulfil-list > details > summary {
+  font-weight: 650;
+  white-space: pre-wrap;
+}
+.fulfil-list > details > summary span {
+  color: var(--bad);
+  font-size: 0.9em;
+  display: inline-block;
+  padding-inline: 10px;
+}
+.fulfil-list p {
+  font-variant-numeric: tabular-nums;
+  white-space: pre-wrap;
+  margin-block: 7px;
+}
+.fulfil-edit[open] > summary {
+  color: var(--signal);
+}
+.fulfil-edit fieldset {
+  border: 1px solid var(--stroke);
+  min-inline-size: 0;
+  border-radius: var(--radius);
+  margin: 12px 0;
+  padding-inline: 12px;
+}
+.fulfil-edit legend {
+  color: var(--signal);
+  padding-inline: 6px;
+  overflow-wrap: anywhere;
+}
+.fulfil-edit [role="alert"] {
+  color: var(--bad);
+}
+.fulfil-edit .fulfil-picker {
+  font-size: 0.86rem;
+  color: var(--soft);
+  font-weight: 400;
+}
+.fulfil-picker input {
+  font-size: 0.88rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fulfil-edit input[pattern] {
+  font-family: ui-monospace, monospace;
+}
+@media (max-width: 480px) {
+  .fulfil-list > details {
+    padding-inline: 8px;
+  }
+  .fulfil-list summary,
+  .fulfil-edit summary {
+    min-height: 44px;
+  }
+  .fulfil-edit fieldset,
+  .fulfil-edit form {
+    padding-inline: 4px;
+  }
+}
+
+.af-fulfil-table .af-cell-label {
+  display: none;
+}
+@media (max-width: 540px) {
+  .af-fulfil-table table,
+  .af-fulfil-table tbody,
+  .af-fulfil-table tr {
+    display: block;
+    min-width: 0;
+    width: auto;
+  }
+  .af-fulfil-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .af-fulfil-table tbody tr {
+    border-top: 1px solid var(--stroke);
+    padding: 9px 0;
+  }
+  .af-fulfil-table tbody td {
+    display: grid;
+    grid-template-columns: minmax(84px, 34%) minmax(0, 1fr);
+    gap: 8px;
+    padding: 5px 0;
+    border: none;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .af-fulfil-table .af-cell-label {
+    display: block;
+    color: var(--soft);
+    font-size: 13px;
+  }
+}
