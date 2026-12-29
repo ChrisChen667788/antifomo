@@ -172,13 +172,17 @@ def images(public, row):
 
 
 def validated(session, receipt):
-    rows = {r["q"]: r for r in verify(session)}
+    return validate_receipt(verify(session), session["batch"], receipt, FORMAT)
+
+
+def validate_receipt(questions, batch, receipt, schema):
+    rows = {r["q"]: r for r in questions}
     if (
         not isinstance(receipt, dict)
         or set(receipt) != {"format", "batch", "confirmed", "votes"}
-        or receipt["format"] != FORMAT
+        or receipt["format"] != schema
         or receipt["confirmed"] is not True
-        or receipt["batch"] != session["batch"]
+        or receipt["batch"] != batch
         or not isinstance(receipt["votes"], list)
         or not 0 < len(receipt["votes"]) <= len(rows)
     ):
