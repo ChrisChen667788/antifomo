@@ -100,6 +100,9 @@ class Chart(Strict):
 
 
 class Slide(Strict):
+    treatment: Literal["focus"] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     chart: Chart | None = Field(default=None, exclude_if=lambda v: v is None)
     transition: Literal["fade", "wipe", "push"] | None = Field(
         default=None, exclude_if=lambda v: v is None

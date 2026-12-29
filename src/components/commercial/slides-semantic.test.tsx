@@ -258,3 +258,62 @@ it("does not promote duplicate or excess figures into a lead or closing claim", 
   expect(valid?.key).toBe("indicators-4-0");
   expect(valid?.sizes.get("text")).toBeLessThan(20);
 });
+
+it("keeps illustrated evidence editable and distinguishes explicit returns", () => {
+  const v = frame("evidence", full(["现状：审核", "目标：复核"]));
+  expect(prepareCraft(v)?.key).toBe("change-2-1");
+  v.slide.treatment = "focus";
+  expect(prepareCraft(v)?.key).toBe("focus-2-1");
+  const steps = ["登记｜记录问题", "核对｜查原文", "复验｜用原题"];
+  expect(
+    prepareCraft(frame("journey", [...steps, "退回｜若缺材料，送回登记。"]))
+      ?.key,
+  ).toBe("returnBranch-4-0");
+  expect(
+    prepareCraft(frame("journey", [...steps, "退回｜若缺材料，不再退回登记。"]))
+      ?.key,
+  ).toBe("exceptionRow-4-0");
+  expect(
+    prepareCraft(
+      frame("layers", [
+        "接入层｜门店端",
+        "编排层｜租户策略",
+        "模型层｜本地推理",
+        "数据层｜已生效文件",
+      ]),
+    )?.key,
+  ).toBe("planes-4-0");
+  expect(
+    prepareCraft(frame("evidence", ["已办｜3 件。", "待办｜1 件。"]))?.key,
+  ).toBe("indicators-2-0");
+});
+
+it("keeps negated returns and revised layouts separate", () => {
+  const steps = ["登记｜记录原题", "核查｜查原文", "复验｜用原题"];
+  const v = frame(
+    "journey",
+    full([...steps, "退回｜如果找不到原文，不要直接退回登记。"]),
+  );
+  expect(prepareCraft(v)?.key).toBe("exceptionRow-4-1");
+  v.slide.treatment = "focus";
+  expect(prepareCraft(v)?.key).toBe("conditionList-4-1");
+});
+
+it("keeps a nonchronological date next to its event", () => {
+  const v = prepareCraft(
+    frame("evidence", [
+      "三个日期均在同一年。",
+      "原截止｜3月12日。",
+      "公告｜3月6日。",
+      "新截止｜3月26日。",
+      "按新日期复核。",
+    ]),
+  );
+  expect(v?.key).toBe("datePairs-3-1");
+  expect(v?.values).toMatchObject({
+    head0: "原截止",
+    text0: "3月12日。",
+    head1: "公告",
+    text1: "3月6日。",
+  });
+});

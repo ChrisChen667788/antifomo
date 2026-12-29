@@ -7,7 +7,13 @@ import re
 # Only whole labels in the authored order. The browser consumes these same
 # contracts from the compiled scene snapshot. No scoring on notes or filenames.
 PATTERNS = {
-    "metric": r"^[<>≤≥≈~±+-]?[$¥￥€]?[0-9]{1,6}(?:,[0-9]{3})*(?:\.[0-9]{1,4})? *(?:%|％|‰|pp|x|倍|个|项|家|台|条|人|道|笔|台次|张|组|套|款|例|工时|页|次|件|份|单|万|元|万元|亿元|毫秒|秒|分钟|小时|天|ms|s|min|h|gb|mb|k|m|days?)?$",
+    "metric": r"^[<>≤≥≈~±+-]?[$¥￥€]?[0-9]{1,6}(?:,[0-9]{3})*(?:\.[0-9]{1,4})? *(?:%|％|‰|pp|x|倍|个|项|家|台|条|人|道|笔|台次|张|组|套|款|例|工时|页|次|件|份|单|万|元|万元|亿元|毫秒|秒|分钟|小时|天|ms|s|min|h|gb|mb|k|m|days?)?。?$",
+    "access": r"^(?:接入层|入口层|交互层|access|gateway|access layer)$",
+    "orchestrate": r"^(?:编排层|业务编排层|调度层|orchestration|orchestrator)$",
+    "engine": r"^(?:模型层|推理层|模型服务层|推理服务层|model|models|model layer|inference)$",
+    "storage": r"^(?:数据层|存储层|知识层|数据存储层|data layer|storage|data)$",
+    "step": r"^.+$",
+    "back": r"^(?:退回|退回补件|退回登记|退回补证|退回处理|退回补录|驳回|送回|send back|return)$",
     "input": r"^(?:数据接入|请求接入|输入|输入层|接入|接入层|采集|请求|input|ingest|intake|request)$",
     "process": r"^(?:模型推理|推理层|推理|路由|策略路由|任务调度|处理|处理层|inference|processing|routing|router|process)$",
     "output": r"^(?:输出层|结果输出|生成答复|输出|结果回传|响应|应答|output|response|reply)$",
@@ -18,6 +24,8 @@ PATTERNS = {
     "after": r"^(?:优化后|改造后|上线后|调整后|目标|after|to be|target state)$",
 }
 CONTRACTS = {
+    "planes": ("layers", "access", "orchestrate", "engine", "storage"),
+    "exceptionRow": ("journey", "step", "step", "step", "back"),
     "inference": ("layers", "input", "process", "output"),
     "diagnosis": ("evidence", "problem", "cause", "response"),
     "change": ("evidence", "before", "after"),
@@ -90,11 +98,19 @@ def structure(lines):
         return None
     if ambiguous_metrics(clean):
         return None
-    if len(clean) == 4 and detect(clean):
-        return "evidence"
+    if len(clean) == 4 and (exact := detect(clean)):
+        return CONTRACTS[exact[0]][0] if exact[0] in CONTRACTS else "evidence"
     rows = clean[1:-1] if len(clean) >= 4 else clean
     if found := detect(rows):
-        return "layers" if found[0] == "inference" else "evidence"
+        return CONTRACTS[found[0]][0] if found[0] in CONTRACTS else "evidence"
+    if len(rows) == 3:
+        from .commercial_slides_scene import dates
+
+        if dates(clean) and all(
+            "｜" in row and len(re.findall(r"[0-9]{1,2} *月 *[0-9]{1,2} *日", row)) == 1
+            for row in rows
+        ):
+            return "evidence"
     if len(rows) != 3 or not all("｜" in row for row in rows):
         return None
     from .commercial_slides_scene import fields

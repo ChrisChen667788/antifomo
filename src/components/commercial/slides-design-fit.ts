@@ -127,9 +127,33 @@ export function structuredFrame(layout: string, items: string[]) {
 
 export function designReason(key: string, lang: "zh" | "en") {
   const hints: Record<string, [string, string]> = {
+    datePairs: [
+      "日期与事项成对展示，保持原顺序，不推断先后。",
+      "Dates stay with their events in the original order.",
+    ],
+    focus: [
+      "左侧图标聚焦核查依据，右侧逐条保留原文。",
+      "Source icon on the left, verbatim items on the right.",
+    ],
     indicators: [
       "指标并列，各自保留单位，不共用刻度。",
       "Independent metrics keep their own units without a shared scale.",
+    ],
+    planes: [
+      "按接入、编排、模型、数据分层。各层图形可独立移动。",
+      "Four independently movable layers. No implicit data flow.",
+    ],
+    conditionList: [
+      "主流程按序编号，例外条件单独保留。",
+      "Numbered steps with a separate exception.",
+    ],
+    returnBranch: [
+      "退回单列，保留回到首步的条件。",
+      "The return condition is separate from the main sequence.",
+    ],
+    exceptionRow: [
+      "退回条件单列，未推断返回位置。",
+      "The exception has no inferred destination.",
     ],
     inference: [
       "输入、处理和输出按原文顺序排列，图标可在 PPT 中单独移动。",
@@ -188,6 +212,13 @@ function fields({ slide, index, total }: Frame) {
     values["text" + i] = both ? item.slice(j + 1) : "";
     values["plain" + i] = both ? "" : item;
   });
+  if (
+    slide.layout === "evidence" &&
+    slide.treatment === "focus" &&
+    items.length >= 2 &&
+    items.length <= 4
+  )
+    return { values, key: ["focus", items.length, Number(full)].join("-") };
   const special = structuredFrame(slide.layout, items);
   if (special) {
     special.pairs.forEach(([head, text], i) => {
@@ -195,9 +226,36 @@ function fields({ slide, index, total }: Frame) {
       values["text" + i] = text;
       values["plain" + i] = "";
     });
+    const part = values.text3?.toLowerCase() ?? "";
+    const first = values.head0.toLowerCase();
+    const arrow =
+      special.name === "exceptionRow" &&
+      matches("conditional", part) &&
+      !matches("negatedReturn", part) &&
+      part
+        .split(/[。；.!?！？;]/)
+        .some(
+          (sentence) =>
+            matches("conditional", sentence) &&
+            sentence
+              .split(/[，,]/)
+              .some((frag) =>
+                ["退回", "送回", "return to "].some((prefix) =>
+                  frag.trim().endsWith(prefix + first),
+                ),
+              ),
+        );
     return {
       values,
-      key: [special.name, items.length, Number(full)].join("-"),
+      key: [
+        special.name === "exceptionRow" && slide.treatment === "focus"
+          ? "conditionList"
+          : arrow
+            ? "returnBranch"
+            : special.name,
+        items.length,
+        Number(full),
+      ].join("-"),
     };
   }
   let layout: string = slide.layout;
@@ -244,24 +302,6 @@ function fields({ slide, index, total }: Frame) {
     heads.every((h) => matches("parallel", h))
   ) {
     layout = "peers";
-  } else if (
-    layout === "journey" &&
-    full &&
-    items.length === 4 &&
-    heads.every(Boolean) &&
-    matches("exception", heads[3]) &&
-    matches("conditional", values.text3.toLowerCase()) &&
-    !matches("negatedReturn", values.text3.toLowerCase()) &&
-    values.text3
-      .toLowerCase()
-      .split(/[，。；,.!?！？;]/)
-      .some(
-        (part) =>
-          part.endsWith("退回" + heads[0]) ||
-          part.endsWith("return to " + heads[0]),
-      )
-  ) {
-    layout = "returnBranch";
   } else layout = semanticLayout(layout, values, items.length);
   const raw = lines.join(" ");
   const ordered = [
@@ -319,7 +359,20 @@ function fields({ slide, index, total }: Frame) {
   return {
     values,
     key: [
-      aligned ? "timeline" : dates ? "dates" : layout,
+      aligned
+        ? "timeline"
+        : dates &&
+            full &&
+            items.length === 3 &&
+            items.every(
+              (_, i) =>
+                values["head" + i] &&
+                /^[0-9]{1,2} *月 *[0-9]{1,2} *日。?$/u.test(values["text" + i]),
+            )
+          ? "datePairs"
+          : dates
+            ? "dates"
+            : layout,
       items.length,
       Number(full),
     ].join("-"),

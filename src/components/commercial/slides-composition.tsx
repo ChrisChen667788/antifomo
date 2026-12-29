@@ -341,17 +341,21 @@ export function CompositionRows({ body, lang, layout, onChange }: PointProps) {
           ? zh
             ? "请给指标使用不同名称，每页最多展示四个。已按普通要点显示。"
             : "Use distinct labels and up to four metrics. Showing plain text."
-          : four
+          : four && layout !== "evidence"
             ? zh
-              ? "四项指标会并排保留各自的单位。"
-              : "All four values keep their own units."
-            : framed
+              ? "保留四项完整信息，每项可独立编辑。"
+              : "All four items remain editable."
+            : four
               ? zh
-                ? "首尾分别作导语和结论。中间每项可用「短标题｜说明」分开。"
-                : "First and last rows frame the slide. Use Heading｜Detail between them."
-              : zh
-                ? "每项可写成「短标题｜说明」。满四项时首尾转为导语和结论。"
-                : "Use Heading｜Detail for each item. With four or more, the first and last become the lead and conclusion."}
+                ? "四项指标会并排保留各自的单位。"
+                : "All four values keep their own units."
+              : framed
+                ? zh
+                  ? "首尾分别作导语和结论。中间每项可用「短标题｜说明」分开。"
+                  : "First and last rows frame the slide. Use Heading｜Detail between them."
+                : zh
+                  ? "每项可写成「短标题｜说明」。满四项时首尾转为导语和结论。"
+                  : "Use Heading｜Detail for each item. With four or more, the first and last become the lead and conclusion."}
       </span>
       {body.map((line, i) => {
         const num = i + 1 - (framed && i > first ? 1 : 0);

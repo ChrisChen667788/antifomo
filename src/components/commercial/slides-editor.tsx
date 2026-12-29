@@ -595,7 +595,7 @@ function EditFields(props: Props) {
     const body = [...slide.body];
     const filled = body.flatMap((row, i) => (row.trim() ? [i] : []));
     const at =
-      craft && filled.length >= 4 && frame?.key !== "indicators-4-0"
+      craft && filled.length >= 4 && !frame?.key.endsWith("-4-0")
         ? filled.at(-1)!
         : body.length;
     body.splice(at, 0, "");
@@ -660,6 +660,41 @@ function EditFields(props: Props) {
                 {t("添加要点", "Add point")}
               </button>
             </div>
+            {((craft === "journey" &&
+              frame &&
+              /^(returnBranch|exceptionRow|conditionList)-/.test(frame.key)) ||
+              (craft === "evidence" &&
+                (slide.treatment ||
+                  prepareCraft({
+                    slide: { ...slide, treatment: "focus" },
+                    index,
+                    total: deck.slides.length,
+                  })?.key.startsWith("focus-")))) && (
+              <div
+                role="group"
+                className={styles.tabs}
+                aria-label={t("页面构图", "Composition")}
+              >
+                {(["auto", "focus"] as const).map((style) => (
+                  <button
+                    type="button"
+                    key={style}
+                    aria-pressed={(slide.treatment ?? "auto") === style}
+                    onClick={() =>
+                      patch({
+                        treatment: style === "auto" ? undefined : "focus",
+                      })
+                    }
+                  >
+                    {style === "auto"
+                      ? t("按内容排版", "Automatic")
+                      : craft === "journey"
+                        ? t("步骤清单", "Step list")
+                        : t("左图右文", "Illustrated list")}
+                  </button>
+                ))}
+              </div>
+            )}
             {reason && <span className={styles.hint}>{reason}</span>}
             {craft ? (
               <CompositionRows

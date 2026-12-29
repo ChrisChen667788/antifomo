@@ -104,7 +104,6 @@ def test_semantic_editable_diagram(kind, layout, items, full):
         ("journey", [*REVIEW[:2], "跳过复核｜直接按旧稿。", REVIEW[-1]]),
         ("journey", [*REVIEW[:3], "禁止签发｜转人工处理。"]),
         ("journey", [*LOOP[:3], "结束｜不回到第一步。"]),
-        ("journey", [*LOOP[:3], "退回｜如有问题，返回起点。"]),
         ("journey", [*LOOP[:3], "Verify｜Do not return to step 1."]),
         ("journey", [*LOOP[:3], "Verify｜Don't return to step 1."]),
         ("layers", [RETRIEVAL[0], "跳过检索｜仅演示。", RETRIEVAL[2]]),
@@ -176,6 +175,9 @@ def test_literal_event_prefix_is_moved_once_and_roundtrips():
     "last",
     [
         "退回｜若缺附件禁止退回登记",
+        "退回｜如果找不到原文，不要直接退回登记。",
+        "退回｜若有缺失，请记录原文。后续退回登记。",
+        "Return｜If missing, don't return to 登记.",
         "退回｜没有依据时退回第二岗",
         "退回｜没有依据时不得退回登记",
     ],
@@ -192,3 +194,60 @@ def test_ordinary_comparison_has_no_synthetic_shared_decision():
     assert not scene.fields(
         slide("compare", ["甲｜一", "乙｜二", "丙｜三", "丁｜四"], full=False), 1, 1
     )[1]
+
+
+def test_no_unconfirmed_return_target_or_forward_arrow():
+    page = slide("journey", [*LOOP[:3], "退回｜如有问题，返回起点。"])
+    _, key = scene.fields(page, 1, 1)
+    assert key == ("exceptionRow", 4, True)
+    # The three conditional path shapes are absent, but the labels are preserved.
+    paths = lambda name: [op for op in scene.recipe(name, 4, True) if op[0] == "path"]
+    assert len(paths("returnBranch")) == len(paths("exceptionRow")) + 3
+    assert all(op in paths("returnBranch") for op in paths("exceptionRow"))
+
+
+@pytest.mark.parametrize("locked", [True, False])
+def test_explicit_focus_treatment_survives_reopen(locked):
+    page = {
+        **slide("evidence", ["现状：审核", "目标：复核"]),
+        "locked": locked,
+        "treatment": "focus",
+    }
+    assert scene.fields(page, 1, 1)[1] == ("focus", 2, True)
+    deck = {"theme": "azure", "title": "Review", "slides": [page], "warnings": []}
+    assert office.import_pptx(office.export_pptx(deck))["slides"] == [page]
+
+
+def test_same_year_scrambled_dates_keep_roles():
+    from app.services.commercial_slides_dispatch import structure
+
+    rows = [
+        "以下为同年",
+        "原截止｜3 月 12 日",
+        "公告｜3 月 6 日",
+        "新截止｜3 月 26 日",
+        "先核准",
+    ]
+    assert structure(rows) == "evidence"
+    values, key = scene.fields(
+        {"title": "公告", "layout": "evidence", "source": "", "body": rows}, 1, 1
+    )
+    assert key == ("datePairs", 3, True)
+    assert values["head0"] == "原截止" and values["text0"] == "3 月 12 日"
+
+
+def test_english_return_and_distinct_valid_treatment():
+    rows = [
+        "Intake｜Keep a copy",
+        "Review｜Read the policy",
+        "Check｜Verify",
+        "Return｜If missing, don't return to Intake.",
+    ]
+    page = slide("journey", rows)
+    assert scene.fields(page, 1, 1)[1][0] == "exceptionRow"
+    page["body"][-2] = "Return｜If missing, return to Intake."
+    assert scene.fields(page, 1, 1)[1][0] == "returnBranch"
+    page["treatment"] = "focus"
+    assert scene.fields(page, 1, 1)[1][0] == "conditionList"
+    doc = {"theme": "azure", "title": "Review", "slides": [page], "warnings": []}
+    assert office.import_pptx(office.export_pptx(doc))["slides"] == [page]

@@ -552,7 +552,10 @@ def export_pptx(
         slide = book.slides.add_slide(book.slide_layouts[6])
         # Editor metadata is a convenience for round-trips, never an ACL.
         locked = ":locked" if data.get("locked") else ""
-        slide._element.cSld.set("name", f"af:{theme}:{data['layout']}{locked}")
+        treatment = ":focus" if data.get("treatment") == "focus" else ""
+        slide._element.cSld.set(
+            "name", f"af:{theme}:{data['layout']}{locked}{treatment}"
+        )
         canvas = _Canvas(slide, theme)
         if data.get("chart") is not None:
             _require(not image, "one_main_visual")
@@ -956,6 +959,9 @@ def _read(archive, lang):
         _require(shape_tree is not None)
         refs = rels.get("ppt/slides/_rels/" + posixpath.basename(path) + ".rels", {})
         marker = cs.get("name", "").split(":")
+        focus = len(marker) in (4, 5) and marker[-1] == "focus"
+        if focus:
+            marker.pop()
         native = (
             (len(marker) == 3 or (len(marker) == 4 and marker[3] == "locked"))
             and marker[0] == "af"
@@ -1034,6 +1040,7 @@ def _read(archive, lang):
                     "notes": notes if not i else "",
                     "source": source if native else locator,
                     "locked": native and len(marker) == 4,
+                    **({"treatment": "focus"} if native and focus and not i else {}),
                     "image": image if not i else "",
                 }
             )

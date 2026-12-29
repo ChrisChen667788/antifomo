@@ -36,6 +36,34 @@ def request(rows, **changes):
 @pytest.mark.parametrize(
     ("kind", "rows"),
     [
+        (
+            "planes",
+            [
+                "接入层｜门店端",
+                "编排层｜租户策略",
+                "模型层｜本地推理",
+                "数据层｜已生效文件",
+            ],
+        ),
+        (
+            "returnBranch",
+            [
+                "登记｜记录问题",
+                "核对｜复查原文",
+                "复验｜重放问题",
+                "退回｜若缺材料，送回登记。",
+            ],
+        ),
+        (
+            "exceptionRow",
+            [
+                "登记｜记录问题",
+                "核对｜复查原文",
+                "复验｜重放问题",
+                "退回｜若缺材料，退回其他岗位。",
+            ],
+        ),
+        ("indicators", ["已登记｜40 件。", "已核查｜36 件。", "待核查｜4 件。"]),
         ("inference", INPUT),
         ("diagnosis", CHECK),
         ("change", PAIR),

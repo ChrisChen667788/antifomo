@@ -18,7 +18,164 @@ def draw(name, n, top, h, box, dot, path, text, op):
     def end():
         op("end", "", 0, 0, 0, 0)
 
-    if name == "indicators":
+    if name == "planes":
+        # The planes share a vertical axis. There is no implied network hop.
+        for i in range(4):
+            cy = top + (i + 0.5) * h / 4
+            x = left + 94
+            begin(("gateway", "distribution", "processor", "storage")[i])
+            z = min(21, h / 14)
+            path(
+                "ink",
+                x - 83,
+                cy,
+                x,
+                cy + z,
+                x + 83,
+                cy,
+                x + 83,
+                cy + 9,
+                x,
+                cy + z + 9,
+                x - 83,
+                cy + 9,
+            )
+            path("accent", x - 83, cy, x, cy - z, x + 83, cy, x, cy + z)
+            path("tint", x - 66, cy, x, cy - z + 4, x + 66, cy, x, cy + z - 4)
+            if i == 0:
+                box(x - 19, cy - 8, 38, 15, "ink")
+                box(x - 16, cy - 5, 32, 9, "bg")
+                for j in range(3):
+                    dot(x + (j - 1) * 8, cy, 2, "accent")
+            elif i == 1:
+                box(x - 25, cy - 1, 50, 2, "ink")
+                for j in (-1, 0, 1):
+                    dot(x + j * 25, cy, 6, "ink")
+                    dot(x + j * 25, cy, 3, "bg")
+            elif i == 2:
+                for j in range(5):
+                    box(x - 16 + 7 * j, cy - 10, 4, 20, "ink")
+                box(x - 21, cy - 7, 42, 14, "ink")
+                box(x - 15, cy - 4, 30, 8, "bg")
+            else:
+                for j in (-1, 0, 1):
+                    box(x - 17, cy + j * 6 - 2, 34, 4, "ink")
+                    box(x + 10, cy + j * 6 - 1, 4, 2, "bg")
+            end()
+            box(x + 92, cy, 47, 1, "rule")
+            dot(x + 139, cy, 3, "accent")
+            if i:
+                box(left + 253, cy - h / 8, 960 - 2 * left - 253, 1, "rule")
+            text(
+                f"head{i}", left + 255, cy - h / 8 + 2, 178, h / 4 - 4, 19, "ink", True
+            )
+            text(
+                f"text{i}",
+                left + 447,
+                cy - h / 8 + 2,
+                960 - 2 * left - 447,
+                h / 4 - 4,
+                16,
+                "ink",
+            )
+    elif name == "conditionList":
+        # No arrow or invented stage number for the exception.
+        row = h / 4
+        for i in range(4):
+            y = top + (i + 0.5) * row
+            if i == 3:
+                box(36, y - row / 2 + 2, 888, row - 4, "tint")
+                box(36, y - row / 2 + 2, 4, row - 4, "accent")
+                begin("condition")
+                path("accent", 69, y, 87, y - 18, 105, y, 87, y + 18)
+                box(85, y - 9, 4, 11, "bg")
+                dot(87, y + 7, 2.3, "bg")
+                end()
+            else:
+                if i:
+                    box(52, y - row / 2, 862, 1, "rule")
+                dot(87, y, 18, "accent")
+                text(f"num{i}", 69, y - 14, 36, 28, 14, "bg", True, True)
+            text(f"head{i}", 134, y - row / 2 + 5, 178, row - 10, 19, "ink", True)
+            text(f"text{i}", 329, y - row / 2 + 5, 575, row - 10, 17, "ink")
+    elif name in ("returnBranch", "exceptionRow"):
+        # Three neutral pictograms, one independent condition. The return
+        # points at intake only when the user supplied that target.
+        rh = h - 82
+        for i in range(3):
+            x = 36 + i * 306
+            cx = x + 138
+            y = top + rh * 0.20
+            begin(("intake", "document", "verification")[i])
+            dot(cx, y, 31, "tint")
+            if i == 0:
+                box(cx - 19, y - 13, 38, 24, "accent")
+                path("accent", cx - 12, y + 9, cx - 12, y + 18, cx - 2, y + 9)
+                for j in (-1, 0, 1):
+                    dot(cx + 9 * j, y - 1, 2, "bg")
+            elif i == 1:
+                box(cx - 14, y - 18, 28, 36, "accent")
+                box(cx - 12, y - 16, 24, 32, "bg")
+                for j in (-1, 0, 1):
+                    box(cx - 8, y + 8 * j - 1, 16 if j != 1 else 10, 2, "accent")
+            else:
+                dot(cx - 4, y - 4, 14, "accent")
+                dot(cx - 4, y - 4, 10, "bg")
+                path(
+                    "accent",
+                    cx + 4,
+                    y + 8,
+                    cx + 8,
+                    y + 4,
+                    cx + 20,
+                    y + 16,
+                    cx + 16,
+                    y + 20,
+                )
+            end()
+            if i < 2 and name == "returnBranch":
+                box(cx + 44, y - 1, 205, 2, "rule")
+                path("accent", cx + 249, y - 5, cx + 259, y, cx + 249, y + 5)
+            text(f"head{i}", x, top + rh * 0.4, 276, 36, 20, "ink", True, True)
+            text(
+                f"text{i}",
+                x + 6,
+                top + rh * 0.4 + 38,
+                264,
+                rh * 0.6 - 43,
+                16,
+                "ink",
+                False,
+                True,
+            )
+        y = top + rh + 39
+        box(36, y - 37, 888, 74, "tint")
+        box(36, y - 37, 4, 74, "accent")
+        if name == "returnBranch":
+            path(
+                "accent",
+                112,
+                y - 6,
+                128,
+                y - 22,
+                144,
+                y - 6,
+                131,
+                y - 6,
+                131,
+                y + 10,
+                165,
+                y + 10,
+                165,
+                y + 15,
+                126,
+                y + 15,
+                126,
+                y - 6,
+            )
+        text("head3", 179, y - 34, 160, 68, 19, "ink", True)
+        text("text3", 348, y - 34, 559, 68, 16, "ink")
+    elif name == "indicators":
         # Do not equate the magnitude of independent units with area, colour
         # or rank. The number and unit come verbatim from a single field.
         left = P["metric_edge"]

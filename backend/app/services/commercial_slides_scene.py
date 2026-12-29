@@ -70,9 +70,8 @@ def split_panel(line):
 # order. These expressions also drive the browser through the scene snapshot.
 _ROLES = {
     "parallel": r"^(?:售前|交付|服务|运营|门店|销售|产品|财务|商务|法务|presales|delivery|service|operations|sales|product|finance|legal)$",
-    "exception": r"^(?:退回|退回补件|退回登记|退回补证|退回处理|send back|return)$",
     "conditional": r"(?:没有|缺少|缺失|若|如|未能|未附|不满足|不通过|when |if )",
-    "negatedReturn": r"禁止退回|不退回|无需退回|不必退回|不得退回|不可退回|不能退回|do not return|never return",
+    "negatedReturn": r"(?:禁止|无需|不得|不宜|不应|不能|不可|不必|不再|不要|并非|避免|取消|切勿|不允许|不建议|不需要|不可以|无需再|勿)[^。；.!?]{0,15}(?:送回|退回)|不(?:直接|予以|再|应当)?(?:送回|退回)|(?:not|never|avoid|cannot|n['’]t|no need to) [a-z ]{0,30}return",
     "front": r"服务台|客服台|客服端|工作台|问答|助手|答复|应答|界面|前端|入口|客户端|应用层|(?:^| )(?:(?:service|help) desk|assistant|portal|workspace|answer|client|ui|chat)(?: |$)",
     "lookup": r"检索|召回|查找|搜索|匹配|(?:^| )(?:search|retrieval|lookup|retriever|rag)(?: |$)",
     "store": r"制度库|知识库|资料库|数据库|条款库|规则库|文档库|索引库|向量库|证据库|数据源|原文库|语料库|(?:^| )(?:knowledge base|index|repository|store|documents|database|sources|corpus)(?: |$)",
@@ -157,6 +156,14 @@ def fields(page, number, count):
         values[f"plain{i}"] = line if not label else ""
         values[f"num{i}"] = f"{i + 1:02}"
     layout = page["layout"]
+    # Explicit opt-in to the illustrated evidence treatment. It keeps the
+    # literal rows and cannot override process or architecture contracts.
+    if (
+        layout == "evidence"
+        and page.get("treatment") == "focus"
+        and 2 <= len(content) <= 4
+    ):
+        return values, ("focus", len(content), full)
     special = dispatch.detect(content, layout)
     if special:
         name, pairs = special
@@ -165,6 +172,26 @@ def fields(page, number, count):
             values[f"text{i}"] = detail
             values[f"join{i}"] = sep
             values[f"plain{i}"] = ""
+        if name == "exceptionRow":
+            detail = values["text3"].lower()
+            start = values["head0"].lower()
+            if (
+                re.search(_ROLES["conditional"], detail)
+                and not re.search(_ROLES["negatedReturn"], detail)
+                and any(
+                    re.search(_ROLES["conditional"], sentence)
+                    and any(
+                        part.strip().endswith(
+                            ("退回" + start, "送回" + start, "return to " + start)
+                        )
+                        for part in re.split("[，,]", sentence)
+                    )
+                    for sentence in re.split("[。；.!?！？;]", detail)
+                )
+            ):
+                name = "returnBranch"
+            if page.get("treatment") == "focus":
+                name = "conditionList"
         return values, (name, len(content), full)
     if (
         layout == "layers"
@@ -200,22 +227,6 @@ def fields(page, number, count):
         and all(re.search(_ROLES["parallel"], label) for label in labels)
     ):
         layout = "peers"
-    elif (
-        layout == "journey"
-        and full
-        and len(content) == 4
-        and all(labels)
-        and (
-            re.search(_ROLES["exception"], labels[-1])
-            and re.search(_ROLES["conditional"], values["text3"].lower())
-            and not re.search(_ROLES["negatedReturn"], values["text3"].lower())
-            and any(
-                part.endswith(("退回" + labels[0], "return to " + labels[0]))
-                for part in re.split("[，。；,.!?！？;]", values["text3"].lower())
-            )
-        )
-    ):
-        layout = "returnBranch"
     else:
         layout = _semantic(layout, values, len(content))
     if layout == "evidence" and (marked := dates(lines)):
@@ -236,6 +247,13 @@ def fields(page, number, count):
             ]
             if per_row[:3] == [[d] for d in marked] and not any(per_row[3:]):
                 layout = "timeline"
+            elif len(content) == 3 and all(
+                re.fullmatch(r"[0-9]{1,2} *月 *[0-9]{1,2} *日。?", values[f"text{i}"])
+                for i in range(3)
+            ):
+                # Dates out of order: keep each event in the same editable
+                # column as its literal date. No sorted secondary index.
+                layout = "datePairs"
         values.update({f"date{i}": d for i, d in enumerate(marked)})
     if layout == "timeline":
         # A separate date column is reversible only with an explicit boundary.
@@ -414,8 +432,8 @@ def recipe(layout, n, full):
             for j in (-1, 0, 1):
                 dot(x + 10 * j, y - 3, 2.5, "bg")
         elif i == n - 1:
-            dot(x, y, 21, "accent")
-            tick(x, y + 1, 13, "bg")
+            # No status inferred from position.
+            paper(x - 15, y - 18, 0.75)
         elif i == 1:
             paper(x - 15, y - 18, 0.75)
         else:
@@ -443,7 +461,7 @@ def recipe(layout, n, full):
     top, bottom = (121, 399) if full else (87, 471)
     h = bottom - top
     box(36, top - 9, 888, 1, "rule")
-    if layout in (*dispatch.CONTRACTS, "indicators"):
+    if layout in (*dispatch.CONTRACTS, "indicators", "returnBranch", "conditionList"):
         illustration.draw(layout, n, top, h, box, dot, path, text, op)
     elif layout == "alternatives":
         # Both options have exactly the same color, geometry and weight.
@@ -463,59 +481,14 @@ def recipe(layout, n, full):
             box(36, r + 10, 4, h / 3 - 20, "accent")
             text(f"head{i}", 54, r + 13, 185, h / 3 - 26, 20, "ink", True)
             text(f"text{i}", 277, r + 6, 637, h / 3 - 12, 18, "ink")
-    elif layout == "returnBranch":
-        # The exception is an explicit return to the first stage, never a completed fourth step.
+    elif layout == "datePairs":
         for i in range(3):
-            x = 36 + i * 307
-            box(x, top + 6, 274, 161, "tint")
-            text(f"num{i}", x + 16, top + 14, 38, 46, 16, "accent", True)
-            text(f"head{i}", x + 57, top + 14, 201, 46, 20, "ink", True)
-            text(f"text{i}", x + 16, top + 60, 242, 99, 16, "ink")
-            if i < 2:
-                x += 281
-                path(
-                    "dim",
-                    x,
-                    top + 86,
-                    x + 11,
-                    top + 86,
-                    x + 11,
-                    top + 82,
-                    x + 19,
-                    top + 88,
-                    x + 11,
-                    top + 94,
-                    x + 11,
-                    top + 90,
-                    x,
-                    top + 90,
-                )
-        box(36, top + 196, 888, 80, "tint")
-        box(36, top + 196, 4, 80, "accent")
-        # A return marker only; do not infer which check first discovers an exception.
-        path(
-            "accent",
-            61,
-            top + 188,
-            71,
-            top + 175,
-            81,
-            top + 188,
-            73,
-            top + 188,
-            73,
-            top + 235,
-            102,
-            top + 235,
-            102,
-            top + 239,
-            69,
-            top + 239,
-            69,
-            top + 188,
-        )
-        text("head3", 115, top + 202, 156, 68, 20, "ink", True)
-        text("text3", 277, top + 202, 628, 68, 17, "ink")
+            x = 36 + 303 * i
+            y = top + h / 2
+            box(x, y - 84, 282, 168, "tint")
+            box(x, y - 84, 282, 3, "accent")
+            text(f"head{i}", x + 9, y - 64, 264, 53, 20, "ink", True, True)
+            text(f"text{i}", x + 9, y - 6, 264, 68, 29, "accent", True, True)
     elif layout == "timeline":
         # The optional fourth block carries responsibilities across the whole
         # decision. Giving it its own full-width row avoids a fictitious date.
@@ -870,6 +843,8 @@ def recipe(layout, n, full):
                     True,
                 )
         elif not layers:
+            if layout == "focus":
+                op("symbol", "source-review", 0, 0, 0, 0)
             dot(cx, y, 81, "bg")
             dot(cx, y, 74, "tint")
             box(cx - 53, y - 46, 83, 106, "rule")
@@ -885,6 +860,8 @@ def recipe(layout, n, full):
             for a, b in [(-67, -81), (66, 87)]:
                 box(cx + a - 5, y + b, 10, 1.75, "accent")
                 box(cx + a - 0.875, y + b - 4, 1.75, 10, "accent")
+            if layout == "focus":
+                op("end", "", 0, 0, 0, 0)
         row = h / n
         start = 36 + width + 26
         if layers:
@@ -954,13 +931,21 @@ def snapshot():
                 else (len(dispatch.CONTRACTS[kind]) - 1,)
             )
             for full in (True, False)
-            if full or n <= 3 or kind == "indicators"
+        },
+        **{
+            f"focus-{n}-{int(full)}": recipe("focus", n, full)
+            for n in range(2, 5)
+            for full in (False, True)
         },
         "cover": recipe("cover", 0, False),
         "cycle-4-1": recipe("cycle", 4, True),
         "alternatives-2-1": recipe("alternatives", 2, True),
+        "conditionList-4-0": recipe("conditionList", 4, False),
+        "conditionList-4-1": recipe("conditionList", 4, True),
+        "returnBranch-4-0": recipe("returnBranch", 4, False),
         "returnBranch-4-1": recipe("returnBranch", 4, True),
         "peers-3-1": recipe("peers", 3, True),
+        "datePairs-3-1": recipe("datePairs", 3, True),
         "timeline-3-1": recipe("timeline", 3, True),
         "timeline-4-1": recipe("timeline", 4, True),
     } | {

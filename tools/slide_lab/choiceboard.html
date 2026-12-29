@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>选稿台 · Anti-FOMO</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f8;color:#132d4a;font:15px/1.55 system-ui}main,header{padding:1.1rem 4vw;max-width:1800px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d7dfeb}h1{font-size:21px;margin:0}h2{font-size:17px}small,aside{color:#4f6480}button,select{padding:8px 14px;border:1px solid #c9d4e3;background:white;color:inherit;border-radius:8px;font:inherit;cursor:pointer}button:disabled{opacity:.48;cursor:auto}button[aria-pressed=true],#export{background:#175bb4;color:white;border-color:#175bb4}nav,section,label{display:flex;gap:8px;flex-wrap:wrap;align-items:center}nav{margin-bottom:22px}#pages{display:grid;gap:1.3vw;grid-template-columns:repeat(2,minmax(0,1fr))}article{padding-bottom:13px;border-bottom:1px solid #cbd4e2}article>button{margin:6px 5px 0 0}article strong{display:inline-block;margin-right:10px}img{width:100%;display:block;cursor:zoom-in;outline-offset:3px}dialog{padding:0;border:none;max-width:97vw;width:min(97vw,168vh)}dialog img{cursor:zoom-out}dialog::backdrop{background:#081320dd}section{padding:8px 0;gap:15px}input{accent-color:#175bb4;width:17px;height:17px}details{margin-top:16px}summary{cursor:pointer;color:#1257a0}aside{margin:6px 0}#notes{color:#724a14}output{font-weight:500}button:focus-visible,summary:focus-visible{outline:3px solid #4083ca;outline-offset:2px}@media(max-width:810px){#pages{grid-template-columns:1fr}header{align-items:start;flex-direction:column}main{padding-bottom:70px}button{padding:7px 10px}}
+</style>
+<header><h1>Anti-FOMO　/　选稿台</h1><small>本地评审　·　不联网　·　不自动记入偏好</small></header>
+<main><nav aria-label="选择页码"></nav><h2 id="title"></h2>
+<aside>点击放大。只在同一页的合格稿中选一张采用、一张淘汰。没有明确偏好时直接翻页。</aside>
+<div id="pages"></div>
+<details><summary>查看系统推荐和未通过的稿件</summary><div id="notes"></div></details>
+<h2>你看重哪些地方？</h2><section id="why"></section>
+<section><label>主要改动<select id="change"></select></label><label><input type="checkbox" id="confirm">这是我本人对本页的选择</label>
+<button id="export" disabled>导出本页选择</button><output role="status"></output></section>
+<small>下载只包含选稿编号和标签。另行确认导入后才会参与训练，原文与图片留在本地。翻页会清除未导出的选择。</small></main>
+<dialog><img alt="放大预览，点击关闭"></dialog>
+<script>
+const {pages,batch}=__MANIFEST__, $=s=>document.querySelector(s);
+function el(tag,text,parent){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
+const reasons={tone:"色调",balance:"视觉重心",icon:"图标风格",composition:"整体构图",hierarchy:"层次",readability:"易读性",meaning:"业务含义",brand:"品牌",density:"疏密",material:"材质"};
+const changes={none:"未说明",reflow:"重排信息",palette:"换色",grid:"对齐",icon:"修改图标",exception:"单列例外",contrast:"提升对比",enlarge:"放大正文",sequence:"修正先后",restore:"恢复原稿"};
+for(const [k,v] of Object.entries(reasons)){const l=el("label",v,$("#why")),e=el("input","",l);e.type="checkbox";e.value=k;l.prepend(e)}
+for(const [k,v] of Object.entries(changes))el("option",v,$("#change")).value=k;
+let current,yes,no;
+function refresh(){
+ document.querySelectorAll("article button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.pick==="yes"?yes:no)===Number(b.dataset.idx))));
+ $("#export").disabled=!(yes!=null&&no!=null&&yes!==no&&$("#confirm").checked);
+ $("output").textContent="";
+}
+$("#confirm").onchange=refresh;
+function zoom(src,alt,box){const img=el("img","",box);img.src=src;img.tabIndex=0;img.alt=alt;
+ img.onclick=()=>{$("dialog img").src=src;$("dialog").showModal()};img.onkeydown=e=>{if(e.key==="Enter")img.click()}}
+$("dialog").onclick=()=>$("dialog").close();
+function page(i){
+ current=pages[i];yes=no=null;
+ document.querySelectorAll("input").forEach(x=>x.checked=false);$("#change").value="none";$("details").open=false;
+ document.querySelectorAll("nav button").forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
+ $("#title").textContent="第 "+(i+1)+" 页"+(current.protected?" · 内容受保护":"");
+ const box=$("#pages"),notes=$("#notes");box.replaceChildren();notes.replaceChildren();
+ const eligible=current.alternatives.map((a,j)=>j).filter(j=>!current.alternatives[j].rejected.length);
+ const letter=j=>String.fromCharCode(65+eligible.indexOf(j));
+ const verdict=current.judge?.status;
+ el("p","系统候选 "+letter(current.selected)+"　·　视觉模型"+(!verdict?"未调用":verdict==="ok"?"换序一致":"弃权")+"。自动结果仍需复核。",notes);
+ current.alternatives.forEach((a,j)=>{
+  if(a.rejected.length){const detail=el("details","",notes);el("summary","排除稿 · "+a.rejected.map(k=>({relation:"业务关系不匹配",office:"排版预检失败",empty:"疑似空白"}[k]||"需人工检查")).join("、"),detail);zoom(a.proof,"排除稿",detail);return}
+  const panel=el("article","",box);
+  zoom(a.proof,"第 "+(i+1)+" 页 · 方案 "+letter(j),panel);
+  el("strong","方案 "+letter(j),panel);
+  el("p",letter(j)+"　Office "+a.office+"　画面检查 "+a.optical+"　"+(a.round==="repair"?"定向返工":"首轮构图"),notes);
+  if(eligible.length>1&&!current.protected)for(const [id,label] of [["yes","采用"],["no","淘汰"]]){
+    const b=el("button",label,panel);b.setAttribute("aria-label",label+letter(j));b.dataset.pick=id;b.dataset.idx=j;
+    b.onclick=()=>{if(id==="yes"){yes=yes===j?null:j;if(no===j)no=null}else{no=no===j?null:j;if(yes===j)yes=null}$("#confirm").checked=false;refresh()}
+  }
+ });
+ if(eligible.length===1)el("aside","本页只有一份合格稿，无需投票。",box);
+ refresh();
+}
+pages.forEach((_,i)=>{const b=el("button",String(i+1).padStart(2,"0"),$("nav"));b.onclick=()=>page(i)});
+$("#export").onclick=()=>{
+ const receipt={batch,page:current.page,selected:yes,rejected:no,reasons:[...document.querySelectorAll("#why input:checked")].map(e=>e.value),change:$("#change").value,confirmed:$("#confirm").checked};
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(receipt)],{type:"application/json"}));a.download="choice-"+receipt.page+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$("output").textContent="已请求下载第 "+receipt.page+" 页记录";
+};page(0);
+</script></html>

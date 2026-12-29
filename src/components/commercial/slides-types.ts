@@ -13,6 +13,7 @@ export interface SlideChart {
 }
 export type SlideTransition = "fade" | "push" | "wipe";
 export interface Slide {
+  treatment?: "focus";
   chart?: SlideChart | null;
   transition?: SlideTransition | null;
   title: string;
