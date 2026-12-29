@@ -1,0 +1,285 @@
+{
+  "source": "6dd1a1100cce00ec2a1ca8d101117b17678c362b",
+  "base": "d99f85e33501c56463b76a81921303f446cea0c0",
+  "candidate": "6.49.0-alpha.1",
+  "main_product": "3.0.0-rc.11",
+  "target_range": [
+    160,
+    200
+  ],
+  "mapped_targets": 41,
+  "not_accepted": [
+    192,
+    193,
+    197,
+    198,
+    199,
+    200
+  ],
+  "scope": "detached test database, synthetic exercises, historical public notices and local inference. Runs span incremental worktree revisions.",
+  "production_approved": false,
+  "full_product_regression": false,
+  "published": false,
+  "tests": [
+    {
+      "suite": "reg2",
+      "passed": 728,
+      "additional": 728
+    },
+    {
+      "suite": "receipts",
+      "passed": 23,
+      "additional": 5
+    },
+    {
+      "suite": "team2",
+      "passed": 1,
+      "additional": 1
+    }
+  ],
+  "distinct_passed": 734,
+  "enterprise_passed": 290,
+  "test_index_sha256": "20a7da6ecc9d8d2f686c4f32c1a2bc7d80b92fa07b85a6600ecdc19a7062ed08",
+  "ui_scenarios": 19,
+  "two_tabs": [
+    {
+      "engine": "chromium",
+      "normal": {
+        "width": 320,
+        "overflow": 0,
+        "priorityBottom": 751,
+        "clipped": 0
+      },
+      "large": {
+        "width": 320,
+        "overflow": 0,
+        "priorityBottom": 1395,
+        "clipped": 0
+      },
+      "conflict": 409,
+      "duplicateStatusChanges": 1
+    },
+    {
+      "engine": "webkit",
+      "normal": {
+        "width": 320,
+        "overflow": 0,
+        "priorityBottom": 729,
+        "clipped": 0
+      },
+      "large": {
+        "width": 320,
+        "overflow": 0,
+        "priorityBottom": 1395,
+        "clipped": 0
+      },
+      "conflict": 409,
+      "duplicateStatusChanges": 1
+    }
+  ],
+  "real_devices": false,
+  "real_users": false,
+  "office": {
+    "SG": {
+      "pages": 2,
+      "verified_rows": 90
+    },
+    "US": {
+      "pages": 2,
+      "verified_rows": 90
+    },
+    "GB": {
+      "pages": 2,
+      "verified_rows": 90
+    },
+    "CN": {
+      "pages": 3,
+      "verified_rows": 90
+    }
+  },
+  "long_doc": {
+    "pages": 124,
+    "paragraphs": 1920,
+    "chapters": 120,
+    "engine": "LibreOfficeDev 26.8.0.0.alpha0",
+    "word_and_wps_verified": false
+  },
+  "practice": {
+    "synthetic_accounts": 24,
+    "input_roles": 4,
+    "scored_questions": 60,
+    "post_withdrawal_groups": 3
+  },
+  "local_model_long_term_verified": false,
+  "partition": {
+    "stations": [
+      {
+        "schema": "af.partition.1",
+        "objects": 12,
+        "attachments": 27
+      },
+      {
+        "schema": "af.partition.2",
+        "objects": 16,
+        "attachments": 27
+      },
+      {
+        "schema": "af.partition.1",
+        "objects": 12,
+        "attachments": 27
+      }
+    ],
+    "roundtrip": true,
+    "original_unchanged": true,
+    "activated": false,
+    "production_approved": false,
+    "digest": "6e55626d72b2f17d32bd3fa55608f477df8ee05b716b3dfcf2db5ef39291b6f2"
+  },
+  "receipts": [
+    {
+      "kind": "offline",
+      "receipt_sha256": "e3744841cb90029ed452dceeb2b0c7274b0e4c0a43f058ea5e8d3a7fb6e821e0",
+      "summary": {
+        "packages": 79,
+        "install_ms": 35271,
+        "journey_ms": 647179,
+        "steps": 7,
+        "assignments": 1,
+        "network": 0,
+        "provider": 0,
+        "memory": 0
+      },
+      "production_approved": false,
+      "path": "visit-offline.json"
+    },
+    {
+      "kind": "replica",
+      "receipt_sha256": "245be73208f0e7b426cb41b8f30eb9f91be2beaa99154b6f86aade6730fc1b25",
+      "summary": {
+        "attempts": 256,
+        "committed": 128,
+        "replayed": 128,
+        "cross_denied": 512,
+        "seconds": 2.619,
+        "failover_effects": 3,
+        "elected": 1,
+        "partition": "simulated"
+      },
+      "production_approved": false,
+      "path": "replica.json"
+    },
+    {
+      "kind": "sqlite-upgrade",
+      "receipt_sha256": "a5085330079658300794070ccc1059722635d80796fc7bc5aa1ead748dd7d547",
+      "summary": {
+        "verified_legacy_paths": 2,
+        "target": "20261227_0055",
+        "v4_to_v6_validated": false,
+        "production_approved": false,
+        "cold_restore_paths": 2,
+        "post_backup_writes_retained": false
+      },
+      "production_approved": false,
+      "path": "native-upgrade.json"
+    },
+    {
+      "kind": "transactions",
+      "receipt_sha256": "0602deaaf026f57389187a7b2beddbe5100d64b49b71cdf82ffb95e0ce1f4981",
+      "summary": {
+        "reopened_verified": true,
+        "restricted_lot_writes": 1200,
+        "p95_ms": 3546.207,
+        "concurrent_writers_tested": false,
+        "production_approved": false,
+        "seconds": 1962.156,
+        "revision": 1212,
+        "approved": 600
+      },
+      "production_approved": false,
+      "path": "volume-restricted.json"
+    },
+    {
+      "kind": "model",
+      "receipt_sha256": "02d1b82086b3ae68909fd59d0b809a336d8e1611303aba72d74d2e23599251e8",
+      "summary": {
+        "attempts": 0,
+        "complete": false,
+        "released": false,
+        "stopped": "preload_failed"
+      },
+      "production_approved": false,
+      "path": "pairs.json"
+    },
+    {
+      "kind": "model",
+      "receipt_sha256": "02d1b82086b3ae68909fd59d0b809a336d8e1611303aba72d74d2e23599251e8",
+      "summary": {
+        "attempts": 0,
+        "complete": false,
+        "released": false,
+        "stopped": "preload_failed"
+      },
+      "production_approved": false,
+      "path": "warm16.json"
+    },
+    {
+      "kind": "model",
+      "receipt_sha256": "6abca6bcfc7adfe5564d38aa4f05df1c0c19718065f5b54145384288217429e1",
+      "summary": {
+        "attempts": 1,
+        "complete": false,
+        "released": true,
+        "stopped": "timeout",
+        "groups": {
+          "short": {
+            "attempted": 1,
+            "service_p95_ms": 90034,
+            "wait_p95_ms": 34,
+            "valid": 0,
+            "exact": 0,
+            "fallback": 1,
+            "native_exact": 1
+          }
+        },
+        "critical_misses_on_valid": 0,
+        "long_term_verified": false
+      },
+      "production_approved": false,
+      "path": "cpu3.json"
+    },
+    {
+      "kind": "model",
+      "receipt_sha256": "c25137441004f1804a828a35910ccd77248209fd87cad26d6404ce6b2556b8c7",
+      "summary": {
+        "attempts": 2,
+        "complete": false,
+        "released": true,
+        "stopped": "timeout",
+        "groups": {
+          "short": {
+            "attempted": 1,
+            "service_p95_ms": 39258,
+            "wait_p95_ms": 1,
+            "valid": 1,
+            "exact": 0,
+            "fallback": 0,
+            "native_exact": 1
+          },
+          "long": {
+            "attempted": 1,
+            "service_p95_ms": 90006,
+            "wait_p95_ms": 39278,
+            "valid": 0,
+            "exact": 0,
+            "fallback": 1,
+            "native_exact": 1
+          }
+        },
+        "critical_misses_on_valid": 1,
+        "long_term_verified": false
+      },
+      "production_approved": false,
+      "path": "cpu4.json"
+    }
+  ]
+}

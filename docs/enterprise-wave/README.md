@@ -4,6 +4,8 @@
 
 [50 项逐版对照](matrix.md) · [隔离测试摘要](checks.json) · [上一批工作台](../native-wave/README.md)
 
+> 第 160–200 项请读[工程与验证说明](final.md)和[逐项核对](final-matrix.md)。下方保留早期批次和入口用法。
+
 ## 选一个场景试用
 
 | 想解决的问题 | 在哪里操作 | 到哪一步为止 |
@@ -20,7 +22,7 @@
 
 使用单独的开发副本、已有测试依赖、Python 3.11 及 Node 22。先按[团队候选说明](../native-wave/profiles.md)准备已迁移的合成商机、项目编辑账号和短期会话。仅用本机回环地址，不对外发布。候选端不负责登录。请勿填入真实凭据、原始客户资料或银行数据。
 
-在仓库根目录运行。AF_LAB_DATABASE_URL 需要显式指定隔离团队库。V6 覆盖本轮内部工作台的全部五个页面。仅需要 V5 时，把工厂换为 enterprise_app:commercial_app 并另选端口，工具页只允许旧清单盘点。
+在仓库根目录运行。AF_LAB_DATABASE_URL 需要显式指定隔离团队库。当前 V6 增加项目审阅、地区交接和岗位练习，共八个页面。仅需要 V5 时，把工厂换为 enterprise_app:commercial_app 并另选端口，工具页只允许旧清单盘点。
 
 ```sh
 export PYTHONPATH=backend:backend/tests:scripts:scripts/next_wave
@@ -32,7 +34,7 @@ backend/.venv311/bin/python -m uvicorn enterprise_app:create_app --factory --hos
 
 打开 http://127.0.0.1:8176/console ，填写当前合成商机的 UUID 和短期会话。会话保留于页面内存。建议用两个独立浏览器上下文分别扮演项目管理员和编辑，完成一次提交与另一人复核。演练示例会写入隔离库。部分高级操作保留可修改的结构化参数，需要参考各页字段说明。
 
-- 5.49.0-alpha.1 和 6.8.0-alpha.1 均通过响应头 X-AF-Contract 标识。默认未挂载到主服务。区域由服务端指定。非 LOCAL 区域必须配置 AF_ENTERPRISE_SPACES 为半角逗号分隔的空间 UUID。实际跨地区部署还需隔离主库、登录、CRM 源和设施日志。
+- 5.49.0-alpha.1 和 6.49.0-alpha.1 均通过响应头 X-AF-Contract 标识。默认未挂载到主服务。区域由服务端指定。非 LOCAL 区域必须配置 AF_ENTERPRISE_SPACES 为半角逗号分隔的空间 UUID。实际跨地区部署还需隔离主库、登录、CRM 源和设施日志。
 - 内部端点为 `/api/commercial/opportunities/{oid}/enterprise/{module}`。模块可选 crm、commerce、capacity、ops、tools。先 GET 取得当前权限范围和可用示例，再 POST 提交 revision、basis、idempotency_key 和 cmd。请求键为 12 至 64 位字母数字、连字符或下划线。记录变化后遇到 409 要重新读取、比较再提交。遇到 423 要等分区恢复写入。
 - 服务基于空间与项目编辑权限、有效岗位和当前组织关系过滤同事。伙伴身份不进入内部端。候选中的费用、联系人及业务数据仍面向有项目编辑权限的成员，未完成真实岗位间字段级隔离。
 
@@ -68,4 +70,4 @@ node scripts/next_wave/candidate_console_test.mjs
 - [离线验证](offline.md)采用预装的解释器、办公软件、字体、Poppler 和本地介质。禁网安装 79 项依赖用时 33.366 秒。首访及七步流程用时 139.822 秒。外层先创建 Python 环境再启动业务检查，因此回执中业务子进程的 fresh_dependency_install 为 false，外层 fresh_python_install 为 true。
 - 未进行真实 CRM 或银行联调、组织 ROI 归因、异地机房灾备或主应用全量回归。未启用微信采集。测试和打包均不包含业务数据库、离线依赖介质或用户凭据。
 
-第 160 项为 6.9.0 工具退役切换。下一步需要核对停用后的历史可读性与新请求转回原生流程。
+第 160 项的[退役与人工接管流程](tools.md)已在隔离团队版接入。

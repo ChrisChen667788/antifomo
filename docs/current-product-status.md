@@ -4,7 +4,7 @@
 
 经典流程、工作台和原来的预览功能都在同一套前后端运行。独立候选操作台需要[另行启动](native-wave/profiles.md)。[升级和版本关系](../PUBLISHING.md) · [合并验证](releases/3.0.0-rc.1.md)
 
-[经营协同第 110–159 项与候选用法](enterprise-wave/README.md) · [上一轮工作台集成与逐项验收](native-wave/README.md) · [30 个岗位场景](next-wave/hub.md) · [版本规划与实际进度](next-wave/README.md) · [测试及限制](next-wave/verification.md) · [按场景选择工具](next-wave/tools.md)
+[经营协同第 160–200 项与验收边界](enterprise-wave/final.md) · [经营协同第 110–159 项与候选用法](enterprise-wave/README.md) · [上一轮工作台集成与逐项验收](native-wave/README.md) · [30 个岗位场景](next-wave/hub.md) · [版本规划与实际进度](next-wave/README.md) · [测试及限制](next-wave/verification.md) · [按场景选择工具](next-wave/tools.md)
 
 | 使用者 | 可以验证的工作 | 操作与限制 |
 | --- | --- | --- |
