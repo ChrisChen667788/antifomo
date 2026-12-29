@@ -20,6 +20,7 @@ from __future__ import annotations
 import base64
 import math
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -27,7 +28,7 @@ import threading
 import time
 import unicodedata
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from io import BytesIO
 from pathlib import Path
 from statistics import median
@@ -81,7 +82,7 @@ def _tools():
     return tools
 
 
-def _run(args, root, deadline):
+def _run(args, root, deadline, *, output=subprocess.DEVNULL):
     """No shell, shared user profile, inherited secrets or unbounded child IO."""
     left = deadline - time.monotonic()
     _check(left > 0)
@@ -100,7 +101,7 @@ def _run(args, root, deadline):
         env=env,
         start_new_session=True,
         stdin=subprocess.DEVNULL,
-        stdout=subprocess.DEVNULL,
+        stdout=output,
         stderr=subprocess.DEVNULL,
     ) as child:
         try:
@@ -206,6 +207,7 @@ class _Report:
     stats: dict
     preview: str
     flags: set[str]
+    fonts: str = ""
 
 
 _BLOCK = frozenset({"edge", "text", "overlap", "faint", "fallback"})
@@ -329,6 +331,91 @@ def _measure(page, xml, sizes, raw, en, *, fallback=False):
     )
 
 
+def _font_key(name):
+    return "".join(
+        c for c in unicodedata.normalize("NFKC", name).casefold() if c.isalnum()
+    )
+
+
+def _family_status(deck, table):
+    """Check document-wide presence, never infer per-run or embedded font fidelity."""
+    actual = set()
+    for row in table.splitlines()[2:]:
+        if not row.strip():
+            continue
+        font = re.sub(r"^[A-Z]{6}\+", "", row.split()[0])
+        actual.add(_font_key(font))
+    expected = set()
+    for page in deck["slides"]:
+        for role, text in (
+            ("heading", page["title"]),
+            ("body", " ".join([*page["body"], page["source"]])),
+        ):
+            if re.search(r"[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]", text):
+                expected.add(_font_key(deck["brand"][role]))
+            if re.search(r"[a-zA-Z0-9]", text):
+                expected.add(_font_key(deck["brand"][role + "Latin"]))
+    if not actual or not expected:
+        return "unverified"
+    suffixes = {
+        "",
+        "regular",
+        "medium",
+        "bold",
+        "italic",
+        "bolditalic",
+        "psmt",
+        "boldmt",
+        "mt",
+        "semibold",
+        "heavy",
+        "demibold",
+        "light",
+    }
+    if all(
+        any(f.startswith(e) and f[len(e) :] in suffixes for f in actual)
+        for e in expected
+    ):
+        return "detected"
+    return "needs_review"
+
+
+def _font_audit(deck, root, deadline):
+    if not deck.get("brand"):
+        return ""
+    tool = shutil.which("pdffonts")
+    if not tool or not Path(tool).is_absolute():
+        return "unverified"
+    try:
+        table = root / "fonts.txt"
+        with table.open("xb") as output:
+            _run(
+                [tool, "review.pdf"],
+                root,
+                min(deadline, time.monotonic() + 3),
+                output=output,
+            )
+        return _family_status(deck, _read(table, 512 * 1024).decode("utf-8", "replace"))
+    except (OSError, _Unavailable):
+        return "unverified"
+
+
+def _font_message(status, en):
+    if status == "needs_review":
+        return (
+            " Some brand font names were not found in the PDF. Check substitutions and line breaks."
+            if en
+            else " PDF 中未识别到部分品牌字体，可能发生字体替换，请核对字形和换行。"
+        )
+    if status == "unverified":
+        return (
+            " Could not verify PDF fonts. Check them manually."
+            if en
+            else " 无法核对 PDF 字体，请在目标设备检查。"
+        )
+    return ""
+
+
 def _render(deck, tools, deadline, en):
     # Never forward speaker notes or an imported office binary to subprocesses.
     slides = [{**page, "notes": ""} for page in deck["slides"]]
@@ -391,6 +478,8 @@ def _render(deck, tools, deadline, en):
                     fallback=i - 1 in fallback,
                 )
             )
+        if result and deck.get("brand"):
+            result[0] = replace(result[0], fonts=_font_audit(deck, root, deadline))
         return result
 
 
@@ -521,9 +610,14 @@ def proof(deck: dict, lang: str = "zh") -> dict:
             _entry(i, page, first[i], choices[i], second[i], en)
             for i, page in enumerate(slides)
         ]
+        statuses = {r.fonts for r in (first[0], second[0]) if r is not None and r.fonts}
+        status = next(
+            (v for v in ("needs_review", "unverified", "detected") if v in statuses), ""
+        )
         return {
             "available": True,
-            "message": message,
+            **({"fontCheck": status} if status else {}),
+            "message": message + _font_message(status, en),
             "pages": pages,
             "changed": [p["index"] for p in pages if p["layout"] != p["proposed"]],
         }

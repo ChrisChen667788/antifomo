@@ -130,7 +130,7 @@ python3 -B -m tools.slide_agent export --input themed.json --out presentation.pp
 ```
 
 - `brand` 先核对商机和修订号。有锁定页时停止，原件保持不变。使用首张可见页的母版提取主题色、中英文字体和可识别的页眉标志，再校验新工作稿。加 `--no-logo` 可跳过标志。摘要的 `has_logo` 表示是否实际保留标志。请核对目标电脑上的字体与页眉。
-- `proof` 使用服务器的 LibreOffice 和 Poppler 逐页渲染。请求不带讲稿内容。仅输出页序、布局名、诊断数值和标记，不返回原始预览或页面内容。`changed` 列出有改排建议的零起始页序，`before` 与 `after` 用于对照，`effective_layout` 是实际渲染的版式。`blocked` 提醒检查高风险问题或版式回退。`available: false` 表示此次未完成渲染，不能视为通过。查看具体页面、确认是否采用改稿，请在工作台中打开导出的 PPTX 并使用「逐页复审」。CLI 和 MCP 不会自动采纳建议。
+- `proof` 使用服务器的 LibreOffice 和 Poppler 逐页渲染。请求不带讲稿内容。有品牌时，可选的 `font_check` 为 `detected`（文档检出所需字体名）、`needs_review`（可能替换）或 `unverified`（无法核对）。仅输出页序、布局名、诊断数值和标记，不返回原始预览或页面内容。`changed` 列出有改排建议的零起始页序，`before` 与 `after` 用于对照，`effective_layout` 是实际渲染的版式。`blocked` 提醒检查高风险问题或版式回退。`available: false` 表示此次未完成渲染，不能视为通过。查看具体页面、确认是否采用改稿，请在工作台中打开导出的 PPTX 并使用「逐页复审」。CLI 和 MCP 不会自动采纳建议。
 
 ## Python SDK
 

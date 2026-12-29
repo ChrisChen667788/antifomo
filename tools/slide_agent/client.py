@@ -83,6 +83,10 @@ def _proof_summary(report, slides):
     _check(type(ready) is bool and isinstance(pages, list), code)
     _check(len(pages) == (len(slides) if ready else 0), code)
     result = {"available": ready, "pages": [], "changed": []}
+    if "fontCheck" in report:
+        status = report["fontCheck"]
+        _check(status in ("detected", "unverified", "needs_review"), code)
+        result["font_check"] = status
     for i, page in enumerate(pages):
         _check(
             isinstance(page, dict)

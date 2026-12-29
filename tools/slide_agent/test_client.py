@@ -317,6 +317,14 @@ class SlideTools(unittest.TestCase):
             {"available": False, "changed": [], "pages": []},
         )
 
+    def test_proof_only_allows_known_font_status(self):
+        for status in ("detected", "needs_review", "unverified"):
+            self.server.proof["fontCheck"] = status
+            self.assertEqual(self.client.proof(DECK)["font_check"], status)
+        self.server.proof["fontCheck"] = "private-text"
+        with self.assertRaisesRegex(SlideError, "invalid_proof"):
+            self.client.proof(DECK)
+
     def test_proof_rejects_misleading_results(self):
         page = self.server.proof["pages"][0]
         for d, k, v in [

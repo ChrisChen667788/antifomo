@@ -277,3 +277,35 @@ def test_empty_copy_never_invents_structure_and_detects_brief_fallback():
     proof.office.export_pptx(deck, fallback_pages=fallback)
     assert 0 in fallback
     assert not proof._better(_report(60, "fallback"), _report(95, "fallback"))
+
+
+def test_font_table_uses_only_requested_scripts_and_tolerates_subsets_and_weights():
+    d = _deck()
+    d["brand"] = {
+        "heading": "Microsoft YaHei",
+        "body": "Noto Sans CJK SC",
+        "headingLatin": "Avenir Next",
+        "bodyLatin": "Arial",
+    }
+    d["slides"] = d["slides"][:1]
+    d["slides"][0].update(title="演示", body=["测试 02"], source="材料")
+    table = "name type\n-----\nAAAAAA+MicrosoftYaHei-Bold TrueType\nBBBBBB+NotoSansCJKsc-Regular CID\nCCCCCC+ArialMT TrueType"
+    assert proof._family_status(d, table) == "detected"
+    assert proof._family_status(d, table.replace("YaHei", "Fake")) == "needs_review"
+    assert proof._family_status(d, "") == "unverified"
+    d["slides"][0]["title"] = "演示 PPT"
+    assert proof._family_status(d, table) == "needs_review"
+    assert (
+        proof._family_status(d, table + "\nAvenirNext-DemiBold TrueType") == "detected"
+    )
+
+
+def test_missing_font_probe_does_not_disable_rendering(monkeypatch, tmp_path):
+    monkeypatch.setattr(proof.shutil, "which", lambda _: None)
+    assert not proof._font_audit(_deck(), tmp_path, monotonic() + 3)
+    assert (
+        proof._font_audit({"brand": {"test": True}}, tmp_path, monotonic() + 3)
+        == "unverified"
+    )
+    assert "字体替换" in proof._font_message("needs_review", False)
+    assert "substitutions" in proof._font_message("needs_review", True)
