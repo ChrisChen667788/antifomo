@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.services import commercial_business as business
 from app.services import commercial_local_inference as inference
+from app.services import commercial_slides_brand as branding
 from app.services import commercial_slides_provider as provider
 from app.services.commercial_identity import Principal, current_principal
 
@@ -116,6 +117,7 @@ class Slide(Strict):
 
 
 class Deck(Strict):
+    brand: branding.Brand | None = Field(default=None, exclude_if=lambda v: v is None)
     title: str = Field(min_length=1, max_length=120)
     theme: Theme
     slides: list[Slide] = Field(min_length=1, max_length=32)
@@ -223,6 +225,10 @@ class File(Project):
 
 class Copy(Project):
     deck: Deck
+
+
+class Proof(Copy):
+    lang: Lang = "zh"
 
 
 class Export(Copy):
@@ -350,7 +356,7 @@ def plan(oid: UUID, cmd: Plan, request: Request, db: DB, actor: Actor):
             raise HTTPException(422, {"code": "slides_plan_invalid"}) from None
         if cmd.deck:
             before, after = cmd.deck.slides, result.deck.slides
-            if len(before) != len(after):
+            if cmd.deck.brand != result.deck.brand or len(before) != len(after):
                 raise HTTPException(422, {"code": "slides_scope"})
             for i, (old, new) in enumerate(zip(before, after)):
                 protected = old.locked or (cmd.index is not None and i != cmd.index)
@@ -381,6 +387,36 @@ def load(oid: UUID, cmd: File, db: DB, actor: Actor):
             result = Deck.model_validate(import_pptx(data, cmd.lang))
         except (ValueError, TypeError, binascii.Error):
             raise HTTPException(422, {"code": "slides_file_invalid"}) from None
+    return result
+
+
+@router.post("/brand")
+def template(oid: UUID, cmd: File, db: DB, actor: Actor):
+    from app.services.commercial_slides_pptx import MAX_BYTES
+
+    with operation(db, actor, oid, cmd.revision):
+        try:
+            raw = base64.b64decode(cmd.content, validate=True)
+            if len(raw) > MAX_BYTES:
+                raise HTTPException(413, {"code": "slides_too_large"})
+            result = branding.extract_brand(raw, cmd.lang)
+        except (ValueError, TypeError, binascii.Error):
+            raise HTTPException(422, {"code": "slides_brand_invalid"}) from None
+    return result
+
+
+@router.post("/proof")
+def inspect_render(oid: UUID, cmd: Proof, db: DB, actor: Actor):
+    from app.services.commercial_slides_proof import proof
+
+    with operation(db, actor, oid, cmd.revision):
+        deck = cmd.deck.model_dump()
+        for page in deck["slides"]:
+            page["notes"] = ""
+        try:
+            result = proof(deck, cmd.lang)
+        except ValueError:
+            raise HTTPException(422, {"code": "slides_layout_invalid"}) from None
     return result
 
 

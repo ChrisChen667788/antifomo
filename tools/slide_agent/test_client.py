@@ -75,6 +75,13 @@ class Handler(BaseHTTPRequestHandler):
             value = DECK
         if route == "/resume":
             value = body["deck"]
+        if route == "/brand":
+            value = {
+                "brand": {"heading": "private-font", "logo": {"image": "private-logo"}},
+                "warnings": ["private-master"],
+            }
+        if route == "/proof":
+            value = server.proof
         if route == "/plan":
             value = {
                 "deck": body.get("deck", DECK),
@@ -126,6 +133,36 @@ class SlideTools(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
+        metrics = {
+            "score": 79,
+            "density": 17.1,
+            "balance": 64.5,
+            "hierarchy": 1.2,
+            "collisions": 0,
+            "blocked": False,
+            "effectiveLayout": "flow",
+            "issues": ["private-diagnostic"],
+            "notes": "private-notes",
+        }
+        self.server.proof = {
+            "available": True,
+            "message": "private-log",
+            "changed": [0],
+            "pages": [
+                {
+                    "index": 0,
+                    "layout": "flow",
+                    "proposed": "brief",
+                    "action": "private-action",
+                    "preview": "private-render",
+                    "revised": "private-copy",
+                    "before": metrics,
+                    "after": dict(
+                        metrics, score=90, effectiveLayout="brief", issues=[]
+                    ),
+                }
+            ],
+        }
         self.server.version = 8
         self.server.calls = []
         self.server.echo = self.server.redirect = False
@@ -226,6 +263,8 @@ class SlideTools(unittest.TestCase):
         for fn in (
             self.client.validate,
             self.client.export,
+            self.client.proof,
+            lambda data: self.client.brand(data, b"PK"),
             lambda data: self.client.plan(
                 {"mode": "rewrite", "prompt": "x"}, source=data
             ),
@@ -234,6 +273,73 @@ class SlideTools(unittest.TestCase):
                 fn(source)
         with self.assertRaisesRegex(SlideError, "wrong_opportunity"):
             self.client.validate({**source, "opportunity": "another"})
+
+    def test_brand_revalidates_without_mutating_the_source(self):
+        original = self.client.validate(DECK)
+        result = self.client.brand(original, b"PK")
+        self.assertNotIn("brand", original["deck"])
+        self.assertTrue(result["deck"]["brand"]["logo"])
+        self.assertEqual(
+            [p.removeprefix(PATH) for p, _, _ in self.server.calls[-3:]],
+            ["/resume", "/brand", "/resume"],
+        )
+        self.assertTrue(all(not key for _, _, key in self.server.calls))
+        self.assertIsNone(
+            self.client.brand(original, b"PK", include_logo=False)["deck"]["brand"][
+                "logo"
+            ]
+        )
+        original["deck"]["slides"][0]["locked"] = True
+        with self.assertRaisesRegex(SlideError, "locked_slides"):
+            self.client.brand(original, b"PK")
+        self.assertEqual(self.server.calls[-1][0], PATH + "/resume")
+
+    def test_proof_typed_summary_and_no_notes(self):
+        original = self.client.validate(DECK)
+        report = self.client.proof(original)
+        self.assertTrue(report["available"])
+        self.assertEqual(report["changed"], [0])
+        self.assertEqual(report["pages"][0]["before"]["issue_count"], 1)
+        self.assertEqual(report["pages"][0]["after"]["score"], 90)
+        self.assertNotIn("private", json.dumps(report))
+        path, submitted, key = self.server.calls[-1]
+        self.assertEqual(path, PATH + "/proof")
+        self.assertNotIn("private-notes", json.dumps(submitted))
+        self.assertIsNone(key)
+        self.assertEqual(original["deck"], DECK)
+        self.server.proof = {
+            "available": False,
+            "pages": [],
+            "message": "private-error",
+        }
+        self.assertEqual(
+            self.client.proof(original),
+            {"available": False, "changed": [], "pages": []},
+        )
+
+    def test_proof_rejects_misleading_results(self):
+        page = self.server.proof["pages"][0]
+        for d, k, v in [
+            (page, "index", 1),
+            (page, "layout", "action"),
+            (page, "proposed", "private"),
+            (page["after"], "score", "private"),
+            (page["after"], "score", 101),
+            (page["after"], "score", 79),
+            (page["after"], "collisions", 2),
+            (page["after"], "blocked", True),
+        ]:
+            with (
+                self.subTest(k=k),
+                patch.dict(d, {k: v}),
+                self.assertRaisesRegex(SlideError, "invalid_proof"),
+            ):
+                self.client.proof(DECK)
+        with (
+            patch.dict(DECK["slides"][0], locked=True),
+            self.assertRaisesRegex(SlideError, "invalid_proof"),
+        ):
+            self.client.proof(DECK)
 
     def test_no_redirect_or_cleartext_remote(self):
         self.server.redirect = True
@@ -311,6 +417,29 @@ class SlideTools(unittest.TestCase):
         self.assertEqual(len(self.server.calls), before)
         self.assertEqual(self.cli(*request)["craft"]["layout"], "journey")
 
+    def test_cli_brand_proof_scope(self):
+        save("deck.json", self.client.validate(DECK))
+        save("template.pptx", b"PK")
+        args = [
+            "brand",
+            "--input",
+            "deck.json",
+            "--template",
+            "template.pptx",
+            "--out",
+            "themed.json",
+            "--no-logo",
+        ]
+        result = self.cli(*args)
+        self.assertTrue(result["brand_applied"])
+        self.assertFalse(result["has_logo"])
+        self.assertNotIn("private", json.dumps(result))
+        self.assertNotIn("brand", read("deck.json")["deck"])
+        self.assertIn("output_exists", self.cli(*args, code=2))
+        report = self.cli("proof", "--input", "themed.json")
+        self.assertEqual(report["changed"], [0])
+        self.assertNotIn("private", json.dumps(report))
+
     def test_cli_flow_and_sanitized_errors(self):
         (self.root / "request.json").write_text('{"prompt":"Pilot"}')
         self.assertTrue(self.cli("probe", "--provider", "test")["ready"])
@@ -367,7 +496,7 @@ class SlideTools(unittest.TestCase):
             ):
                 await session.initialize()
                 tools = await session.list_tools()
-                self.assertEqual(len(tools.tools), 7)
+                self.assertEqual(len(tools.tools), 9)
 
                 async def call(name, fail=False, **args):
                     result = await session.call_tool("slides_" + name, args)
@@ -377,6 +506,7 @@ class SlideTools(unittest.TestCase):
                         KEY,
                         "private-notes",
                         "private-excerpt",
+                        "private-",
                         "private-material",
                     ):
                         self.assertNotIn(private, text)
@@ -453,5 +583,22 @@ class SlideTools(unittest.TestCase):
                     "Next steps", await call("inspect", input_file="copy.json")
                 )
                 await call("inspect", True, input_file="../file.json")
+                adopted = await call(
+                    "brand",
+                    input_file="authored.json",
+                    template_file="proof.pptx",
+                    out="adopted.json",
+                )
+                self.assertTrue(json.loads(adopted)["has_logo"])
+                await call(
+                    "brand",
+                    True,
+                    input_file="authored.json",
+                    template_file="../proof.pptx",
+                    out="bad.json",
+                )
+                report = await call("proof", input_file="adopted.json")
+                self.assertEqual(json.loads(report)["changed"], [0])
+                self.assertNotIn("private-", report)
 
         asyncio.run(asyncio.wait_for(run(), timeout=120))

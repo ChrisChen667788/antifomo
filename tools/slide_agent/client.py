@@ -48,6 +48,81 @@ def _secret(value):
     return value
 
 
+_LAYOUTS = ("cover", "brief", "compare", "flow", "action", *COMPOSITIONS[1:])
+
+
+def _metrics(raw):
+    """Project a render report onto a small safe schema. Never relay server text."""
+    code = "invalid_proof"
+    _check(isinstance(raw, dict) and isinstance(raw.get("issues"), list), code)
+    out = {"issue_count": len(raw["issues"])}
+    for key in ("score", "density", "balance", "hierarchy", "collisions"):
+        v = raw.get(key)
+        if key in {"score", "collisions"}:
+            _check(
+                type(v) is int and 0 <= v <= (100 if key == "score" else 2_000_000),
+                code,
+            )
+        else:
+            _check(type(v) in (int, float) and 0 <= v <= 100, code)
+        out[key] = v
+    _check(
+        type(raw.get("blocked")) is bool and raw.get("effectiveLayout") in _LAYOUTS,
+        code,
+    )
+    return {
+        **out,
+        "blocked": raw["blocked"],
+        "effective_layout": raw["effectiveLayout"],
+    }
+
+
+def _proof_summary(report, slides):
+    code = "invalid_proof"
+    ready, pages = report.get("available"), report.get("pages")
+    _check(type(ready) is bool and isinstance(pages, list), code)
+    _check(len(pages) == (len(slides) if ready else 0), code)
+    result = {"available": ready, "pages": [], "changed": []}
+    for i, page in enumerate(pages):
+        _check(
+            isinstance(page, dict)
+            and type(page.get("index")) is int
+            and page["index"] == i,
+            code,
+        )
+        layout, proposed = page.get("layout"), page.get("proposed")
+        _check(
+            layout == slides[i].get("layout")
+            and layout in _LAYOUTS
+            and proposed in _LAYOUTS,
+            code,
+        )
+        before, after = _metrics(page.get("before")), _metrics(page.get("after"))
+        if layout != proposed:
+            _check(
+                slides[i].get("locked") is False
+                and not slides[i].get("image")
+                and not slides[i].get("chart")
+                and layout != "cover"
+                and not after["blocked"]
+                and after["score"] > before["score"]
+                and after["collisions"] == 0
+                and proposed == after["effective_layout"],
+                code,
+            )
+            result["changed"].append(i)
+        result["pages"].append(
+            {
+                "index": i,
+                "layout": layout,
+                "proposed": proposed,
+                "before": before,
+                "after": after,
+            }
+        )
+    return result
+
+
 class SlideClient:
     """Reads AF_SLIDES_* connection settings exactly once. No persisted tokens."""
 
@@ -251,6 +326,56 @@ class SlideClient:
             },
         )
         return self._bind({"deck": deck}, version)
+
+    def brand(self, source, template: bytes, *, include_logo=True, lang="zh"):
+        """Extract a PPTX theme into a new validated deck at the original revision."""
+        _check(
+            isinstance(template, bytes) and 0 < len(template) <= FILE_MAX,
+            "invalid_file_size",
+        )
+        _check(
+            type(include_logo) is bool and lang in ("zh", "en"), "invalid_brand_options"
+        )
+        copy = self.validate(source)
+        deck = copy["deck"]
+        _check(
+            all(page.get("locked") is False for page in deck["slides"]), "locked_slides"
+        )
+        data = self._request(
+            "/brand",
+            {
+                "revision": copy["revision"],
+                "lang": lang,
+                "content": base64.b64encode(template).decode("ascii"),
+            },
+        )
+        brand = data.get("brand")
+        _check(isinstance(brand, dict) and brand, "invalid_brand")
+        if not include_logo:
+            brand = {**brand, "logo": None}
+        return self.validate({**copy, "deck": {**deck, "brand": brand}})
+
+    def proof(self, source, *, lang="zh"):
+        """Return diagnostic numbers and proposed layouts only. Never apply a change."""
+        _check(lang in ("zh", "en"), "invalid_proof_options")
+        body = self._source(source)
+        deck = body["deck"]
+        _check(
+            isinstance(deck, dict)
+            and isinstance(deck.get("slides"), list)
+            and 1 <= len(deck["slides"]) <= 32
+            and all(isinstance(p, dict) for p in deck["slides"]),
+            "invalid_deck",
+        )
+        slides = [{**p, "notes": ""} for p in deck["slides"]]
+        clean = {
+            **deck,
+            "title": "Presentation review",
+            "slides": slides,
+            "warnings": [],
+        }
+        report = self._request("/proof", {**body, "lang": lang, "deck": clean})
+        return _proof_summary(report, slides)
 
     def validate(self, source):
         body = self._source(source)

@@ -1,0 +1,157 @@
+"""Semantic diagrams depend on authored roles. Keep office text editable."""
+
+from io import BytesIO
+from itertools import combinations
+
+import pytest
+from pptx import Presentation
+
+from app.services import commercial_slides_pptx as office
+from app.services import commercial_slides_scene as scene
+
+RETRIEVAL = [
+    "服务台｜展示匹配条款。",
+    "检索服务｜先按门店权限和日期筛选。",
+    "制度库｜保留制度原文和版本。",
+]
+REVIEW = [
+    "还原订单｜遮盖姓名与电话。",
+    "查找制度｜比对订单日期。",
+    "复核例外｜版本冲突时转交店长。",
+    "留存结果｜记录复核意见。",
+]
+LOOP = [
+    "收集原题｜保留交易日。",
+    "定位偏差｜核对答复与当期条款。",
+    "修改规则｜核准后发布新版本。",
+    "重放验证｜回到第一步，用同一订单复查。",
+]
+
+
+def slide(layout, items, full=True):
+    return {
+        "title": "试点验证",
+        "body": ["演练样本", *items, "待负责人核实。"] if full else items,
+        "layout": layout,
+        "source": "测试样本",
+        "image": "",
+        "notes": "核对输出顺序。",
+        "locked": True,
+    }
+
+
+@pytest.mark.parametrize(
+    ("kind", "layout", "items", "full"),
+    [
+        ("retrieval", "layers", RETRIEVAL, True),
+        ("retrievalUp", "layers", RETRIEVAL[::-1], False),
+        ("retrieval", "layers", ["UI｜A", "Search｜B", "Knowledge base｜C"], False),
+        ("gate", "journey", REVIEW, True),
+        ("gate", "journey", ["Request｜A", "Review｜B", "Issue｜C"], False),
+        ("cycle", "journey", LOOP, True),
+        ("cycle", "journey", [*LOOP[:3], "Repeat｜Return to step 1."], True),
+    ],
+)
+def test_semantic_editable_diagram(kind, layout, items, full):
+    page = slide(layout, items, full)
+    _, profile = scene.fields(page, 1, 1)
+    assert profile == (kind, len(items), full)
+    ops = scene.recipe(*profile)
+    assert scene.snapshot()[f"{kind}-{len(items)}-{int(full)}"] == ops
+    assert ops != scene.recipe(layout, len(items), full)
+    deck = {"title": "演练", "theme": "midnight", "slides": [page], "warnings": []}
+    data = office.export_pptx(deck)
+    assert office.import_pptx(data)["slides"] == [page]
+    presentation = Presentation(BytesIO(data))
+    shapes = presentation.slides[0].shapes
+    captions = [s for s in shapes if s.name == "af:item-label"]
+    assert [s.text for s in captions] == [x.split("｜")[0] for x in items]
+    for shape in shapes:
+        assert shape.left >= 0 and shape.top >= 0
+        assert shape.left + shape.width <= presentation.slide_width + 2
+        assert shape.top + shape.height <= presentation.slide_height + 2
+        assert shape.name.startswith("af:")
+    captions[1].text = "更改"
+    out = BytesIO()
+    presentation.save(out)
+    expected = page["body"].copy()
+    expected[int(full) + 1] = "更改｜" + items[1].split("｜")[1]
+    assert office.import_pptx(out.getvalue())["slides"][0]["body"] == expected
+
+
+@pytest.mark.parametrize(
+    ("layout", "items"),
+    [
+        ("layers", [RETRIEVAL[0], "检索服务", RETRIEVAL[2]]),
+        ("layers", [RETRIEVAL[1], RETRIEVAL[0], RETRIEVAL[2]]),
+        ("layers", ["前端｜问答", "检索｜原文", "交付｜说明"]),
+        ("journey", [*REVIEW[:2], "核验｜此项无需复核。", REVIEW[-1]]),
+        ("journey", [*REVIEW[:2], "跳过复核｜直接按旧稿。", REVIEW[-1]]),
+        ("journey", [*REVIEW[:3], "禁止签发｜转人工处理。"]),
+        ("journey", [*LOOP[:3], "结束｜不回到第一步。"]),
+        ("journey", [*LOOP[:3], "退回｜如有问题，返回起点。"]),
+        ("journey", [*LOOP[:3], "Verify｜Do not return to step 1."]),
+        ("journey", [*LOOP[:3], "Verify｜Don't return to step 1."]),
+        ("layers", [RETRIEVAL[0], "跳过检索｜仅演示。", RETRIEVAL[2]]),
+        ("journey", [*LOOP[:3], "重放验证｜记录结果。"]),
+    ],
+)
+def test_ambiguous_or_exempt_does_not_invent_a_diagram(layout, items):
+    page = slide(layout, items)
+    page["notes"] = "服务台 检索服务 制度库 复核 留存 回到第一步"
+    assert scene.fields(page, 1, 1)[1] == (layout, len(items), True)
+
+
+def test_independent_text_regions_in_every_semantic_scene():
+    for key, ops in scene.snapshot().items():
+        if key.split("-")[0] not in ("retrieval", "retrievalUp", "cycle", "gate"):
+            continue
+        labels = [op for op in ops if op[0] == "text"]
+        for a, b in combinations(labels, 2):
+            x, y, w, h = a[2:6]
+            xx, yy, ww, hh = b[2:6]
+            assert x + w <= xx or xx + ww <= x or y + h <= yy or yy + hh <= y, (
+                key,
+                a[6],
+                b[6],
+            )
+
+
+def test_event_alignment_with_independent_owners():
+    events = [
+        "原截止｜6 月 28 日。",
+        "原授权｜6月30日。",
+        "变更｜7 月 5 日，同年。",
+        "分工｜商务核对，渠道补件。",
+    ]
+    page = slide("evidence", events)
+    _, key = scene.fields(page, 1, 1)
+    assert key == ("timeline", 4, True)
+    ops = scene.recipe(*key)
+    centers = {o[6]: o[3] + o[5] / 2 for o in ops if o[0] == "text"}
+    for i in range(3):
+        assert centers[f"head{i}"] == pytest.approx(centers[f"date{i}"], abs=0.02)
+    assert centers["head3"] > centers["date2"] + 45
+    for altered in (
+        events[::-1],
+        events[:2] + ["变更｜同年7月5日或6月30日。", events[-1]],
+    ):
+        assert scene.fields(slide("evidence", altered), 1, 1)[1][0] == "dates"
+    deck = {"theme": "azure", "title": "Review", "slides": [page], "warnings": []}
+    assert office.import_pptx(office.export_pptx(deck))["slides"] == [page]
+
+
+def test_literal_event_prefix_is_moved_once_and_roundtrips():
+    events = [
+        "原截止｜6 月 28 日，同年原截止日。",
+        "原授权｜06月30日，未覆盖新截止日。",
+        "更正｜延期至7月5日，须补件。",
+    ]
+    page = slide("evidence", events)
+    values, key = scene.fields(page, 1, 1)
+    assert key == ("timeline", 3, True)
+    assert values["date1"] == "06月30日" and values["text1"] == "未覆盖新截止日。"
+    assert values["text2"] == "延期至7月5日，须补件。"
+    deck = {"theme": "azure", "title": "Review", "slides": [page], "warnings": []}
+    raw = office.export_pptx(deck)
+    assert office.import_pptx(raw)["slides"] == [page]

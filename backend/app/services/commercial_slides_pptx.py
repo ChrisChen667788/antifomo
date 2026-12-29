@@ -27,6 +27,7 @@ from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
 from pptx.oxml.xmlchemy import OxmlElement
 from pptx.util import Pt
 
+from app.services import commercial_slides_brand as branding
 from app.services import commercial_slides_chart as charts
 from app.services import commercial_slides_master as master
 from app.services import commercial_slides_scene as scene
@@ -411,7 +412,7 @@ class _Canvas:
                 base = key.rstrip("0123456789")
                 role = {
                     "num": "index",
-                    "date": "index",
+                    "date": "event-date" if values.get("moved" + key[4:]) else "index",
                     "lead": "body",
                     "decision": "body",
                     "plain": "body",
@@ -511,7 +512,7 @@ class _Canvas:
             self.rows(body, action=layout == "action")
 
 
-def export_pptx(deck: dict) -> bytes:
+def export_pptx(deck: dict, *, fallback_pages: set[int] | None = None) -> bytes:
     """Create a new presentation. The calling service validates the deck schema."""
     book = Presentation()
     book.slide_width, book.slide_height = Pt(960), Pt(540)
@@ -546,6 +547,12 @@ def export_pptx(deck: dict) -> bytes:
             and not image
             and canvas.crafted(data, page_no, len(pages))
         ):
+            if (
+                fallback_pages is not None
+                and not image
+                and data["layout"] in scene.LAYOUTS
+            ):
+                fallback_pages.add(page_no - 1)
             canvas.frame(page_no, len(pages), data["source"])
             canvas.content(
                 data
@@ -557,6 +564,8 @@ def export_pptx(deck: dict) -> bytes:
         if data["notes"]:
             slide.notes_slide.notes_text_frame.text = data["notes"]
     out = BytesIO()
+    if deck.get("brand"):
+        branding.apply_brand(book, deck["brand"], theme)
     book.save(out)
     _require(out.tell() <= MAX_BYTES, "pptx_too_large")
     return out.getvalue()
@@ -810,6 +819,7 @@ def _extract(tree, links, native):
     images = []
     flattened = False
     previous_label = False
+    pending_date = None
     for shape, name in _objects(tree):
         if shape.tag == _P + "pic":
             images.append(_picture(shape, links))
@@ -836,12 +846,22 @@ def _extract(tree, links, native):
             items[-1] += "\n".join(lines)
             previous_label = False
             continue
+        if native and name == "af:event-date":
+            # Retain an edited or orphaned date even when its label was deleted.
+            items.append("\n".join(lines))
+            pending_date = len(items) - 1
+            previous_label = False
+            continue
         if native and name == "af:item-label":
             items.append("\n".join(lines))
             previous_label = True
             continue
         if previous_label and native and name == "af:item-copy" and items:
-            items[-1] += "｜" + "\n".join(lines)
+            prefix = ""
+            if pending_date == len(items) - 2:
+                prefix = items.pop(-2) + "，"
+            pending_date = None
+            items[-1] += "｜" + prefix + "\n".join(lines)
             previous_label = False
             continue
         previous_label = False
@@ -877,6 +897,9 @@ def _read(archive, lang):
     order = parts[_MAIN].findall("p:sldIdLst/p:sldId", _NS)
     _require(0 < len(order) <= 32, "slide_count_limit")
     deck = {"title": "", "theme": "azure", "slides": [], "warnings": []}
+    brand = branding.native_brand(parts, rels, archive)
+    if brand is not None:
+        deck["brand"] = brand
     messages = deck["warnings"]
     seen = set()
     image_bytes = 0
@@ -886,8 +909,8 @@ def _read(archive, lang):
 
     messages.append(
         tr(
-            "按放映顺序重排文字和每页一张主图。仅恢复本工作台支持的图表与转场。原母版、版式、对象动画、音视频和批注不保留。请复核文字顺序和讲者备注。",
-            "Reflowed text and up to one main image per slide in presentation order. Only supported studio charts and transitions are restored. Masters, layout, object animations, AV and comments are not retained. Review reading order and notes.",
+            "按放映顺序重排文字和每页一张主图。仅恢复本工作台支持的图表与转场。限工作台生成的品牌主题可恢复。外部母版、版式、对象动画、音视频和批注不保留。请复核文字顺序和讲者备注。",
+            "Reflowed text and up to one main image per slide in presentation order. Only supported studio charts and transitions are restored. Only studio brand profiles are restored. External masters, layout, object animations, AV and comments are not retained. Review reading order and notes.",
         )
     )
     main = rels.get("ppt/_rels/presentation.xml.rels", {})

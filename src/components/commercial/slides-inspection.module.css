@@ -1,0 +1,302 @@
+.tools,
+.tools > div,
+.sheet header,
+.sheet footer,
+.paints,
+.paints span,
+.tag,
+.switcher {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.tools {
+  justify-content: space-between;
+  border-block: 1px solid var(--ss-line);
+  padding: 10px 0;
+}
+.tools small {
+  flex-basis: 100%;
+  color: var(--ss-sub);
+}
+.tools i,
+.sheet i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--ss-line);
+  display: inline-block;
+}
+.tools :is(button, select),
+.sheet button {
+  appearance: auto;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.45;
+  min-height: 36px;
+  color: var(--ss-text);
+  background: var(--ss-surface);
+  border-radius: 7px;
+  border: 1px solid var(--ss-line);
+  padding: 7px 11px;
+  max-width: 100%;
+}
+.tools :disabled,
+.sheet button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.tools :is(button, select):enabled:hover,
+.sheet button:enabled:hover,
+.sheet button[aria-pressed="true"],
+.tools .outline {
+  border-color: var(--ss-accent);
+  background: var(--ss-tint);
+  color: var(--ss-accent);
+}
+.tools :is(button, select):focus-visible,
+.sheet :is(button, input):focus-visible {
+  outline: 2px solid var(--ss-accent);
+  outline-offset: 2px;
+}
+.tag,
+.paints span {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.sheet {
+  padding: 0;
+  inset: 0;
+  margin: auto;
+  border: 1px solid var(--ss-line);
+  border-radius: 16px;
+  color: var(--ss-text);
+  background: var(--ss-surface);
+  width: min(1110px, 96vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  box-shadow: 0 22px 68px #05163132;
+  overflow: hidden;
+  line-height: 1.55;
+  font-size: 14px;
+  text-align: left;
+}
+.sheet[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.sheet::backdrop {
+  background: #09152982;
+}
+.sheet header,
+.sheet footer {
+  background: var(--ss-surface);
+  padding: 13px 20px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--ss-line);
+}
+.sheet footer {
+  border-top: 1px solid var(--ss-line);
+  border-bottom: 0;
+  justify-content: flex-end;
+}
+.sheet h3,
+.sheet h4 {
+  margin: 0;
+  font-weight: 650;
+  letter-spacing: 0;
+  font-size: 16px;
+  color: var(--ss-text);
+}
+.sheet h4 {
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.sheet .apply {
+  background: var(--ss-accent);
+  border-color: var(--ss-accent);
+  color: var(--work-on-accent, #fff);
+}
+.sheet p,
+.sheet small,
+.sheet ul {
+  margin: 8px 0;
+  color: var(--ss-sub);
+  overflow-wrap: anywhere;
+}
+.sheet small {
+  font-size: 12px;
+  display: block;
+}
+.sheet ul {
+  padding-inline-start: 1.25em;
+}
+.scroller {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px 20px;
+  scrollbar-gutter: stable;
+}
+.pair,
+.review {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.pair > div > span {
+  outline: 1px solid var(--ss-line);
+}
+.sheet .paints {
+  margin-block: 18px 12px;
+  gap: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.review {
+  grid-template-columns: minmax(146px, 19%) minmax(0, 1fr);
+  align-items: start;
+}
+.review nav {
+  display: grid;
+  gap: 9px;
+  max-height: calc(94dvh - 185px);
+  overflow-y: auto;
+  position: sticky;
+  top: 0;
+  scrollbar-width: thin;
+  padding: 3px;
+  min-width: 0;
+}
+.review nav button {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  text-align: left;
+  padding: 7px;
+}
+.review nav span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.review nav small {
+  font-size: 12px;
+  margin: 0;
+}
+.review .photo {
+  display: block;
+  width: 100%;
+  max-height: 52dvh;
+  object-fit: contain;
+  outline: 1px solid var(--ss-line);
+  background: color-mix(in srgb, var(--ss-line) 42%, transparent);
+}
+.switcher {
+  min-height: 36px;
+  margin-bottom: 10px;
+}
+.switcher strong {
+  margin-right: auto;
+}
+.findings dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0 6px;
+}
+.findings dl > div {
+  border-inline-start: 1px solid var(--ss-line);
+  padding-inline-start: 9px;
+}
+.findings dt {
+  font-size: 12px;
+  color: var(--ss-sub);
+}
+.findings dd {
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+@media (max-width: 720px) {
+  .sheet header,
+  .sheet footer,
+  .scroller {
+    padding: 10px 12px;
+  }
+  .sheet header h3 {
+    font-size: 14px;
+  }
+  .sheet footer {
+    gap: 5px;
+  }
+  .sheet button,
+  .tools :is(select, button) {
+    min-height: 44px;
+    padding: 6px 8px;
+  }
+  .review,
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .review nav {
+    display: flex;
+    position: static;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    max-height: none;
+  }
+  .review nav button {
+    flex: 0 0 105px;
+    scroll-snap-align: start;
+  }
+  .findings dl {
+    grid-template-columns: 1fr 1fr;
+  }
+  .sheet {
+    border-radius: 12px;
+    max-height: 96dvh;
+  }
+}
+@media (max-height: 510px) {
+  .sheet[open] {
+    display: block;
+    overflow: auto;
+  }
+  .review nav {
+    position: static;
+    max-height: 220px;
+  }
+  .scroller {
+    overflow: visible;
+  }
+}
+.fonts {
+  display: flex;
+  gap: 5px 22px;
+  flex-wrap: wrap;
+  color: var(--ss-sub);
+  overflow-wrap: anywhere;
+  margin-block: 10px;
+}
+@media (max-width: 720px) {
+  .review nav[data-short="true"] {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+  .review nav[data-short="true"] button {
+    padding: 5px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .review nav[data-short="true"] span {
+    white-space: normal;
+  }
+}

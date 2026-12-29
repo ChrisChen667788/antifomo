@@ -14,6 +14,7 @@ import type {
   SlideTheme,
 } from "./slides-types";
 import { SlidePreview, SlidesEditor, chartNotesFont } from "./slides-editor";
+import { SlidesInspection } from "./slides-inspection";
 import { SlidesStage } from "./slides-stage";
 import {
   BriefPreview,
@@ -589,7 +590,7 @@ export function SlidesStudio(props: ReviewProps) {
         notes(false);
         notify(
           isDraft
-            ? t("已恢复工作稿。", "Working copy restored.")
+            ? t("已恢复工作稿。工作稿不保存起稿原文和引用映射，选版按当前页判断。", "Working copy restored. Original briefs and citation maps are not saved. Layouts use the current slide.")
             : t(
                 "已提取可编辑内容，原件未改动。请核对排版和来源。",
                 "Editable content extracted. Check layout and sources. The original is untouched.",
@@ -1096,6 +1097,7 @@ export function SlidesStudio(props: ReviewProps) {
                   <SlidePreview
                     slide={d.slides[compareAt]}
                     theme={d.theme}
+                    brand={d.brand}
                     index={compareAt}
                     total={d.slides.length}
                     lang={lang}
@@ -1461,7 +1463,7 @@ export function SlidesStudio(props: ReviewProps) {
                   theme={currentTheme}
                   select={(next) => commit({ ...deck, theme: next })}
                   t={t}
-                  disabled={anyLocked}
+                  disabled={anyLocked || !!deck.brand}
                 />
                 {anyLocked && (
                   <span className={styles.hint}>
@@ -1474,6 +1476,22 @@ export function SlidesStudio(props: ReviewProps) {
               </div>
               {modelControl}
             </div>
+            <SlidesInspection
+              deck={deck}
+              index={index}
+              lang={lang}
+              goal={
+                deck.slides.length === 1 ? draft?.source?.prompt : undefined
+              }
+              run={run}
+              validate={validate}
+              commit={commit}
+              selectSlide={select}
+              alert={fail}
+              send={(route, data, signal) =>
+                commercialRequest(base + "/" + route, token, post(data, signal))
+              }
+            />
             <SlidesEditor
               designGoal={
                 deck.slides.length === 1 ? draft?.source?.prompt : undefined

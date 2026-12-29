@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { isCraftLayout, type Slide, type SlideDeck } from "./slides-types";
 import { CoverIllustration, CraftPreview } from "./slides-craft-preview";
 import { CompositionPicker, CompositionRows } from "./slides-composition";
@@ -11,6 +11,7 @@ import styles from "./slides-editor.module.css";
 
 type Lang = "zh" | "en";
 type Preview = {
+  brand?: SlideDeck["brand"];
   slide: Slide;
   theme: SlideDeck["theme"];
   index: number;
@@ -112,7 +113,49 @@ function clean(text: string) {
 }
 
 /** Same in-memory content for full slides, comparison cards, and thumbnails. */
-export function SlidePreview({ slide, theme, index, total, lang }: Preview) {
+export function SlidePreview({ brand, ...props }: Preview) {
+  if (!brand) return <SlideCanvas {...props} />;
+  const { paper, ink, accent, logo } = brand;
+  const blend = (other: string, weight: number) =>
+    "#" +
+    [0, 2, 4]
+      .map((k) => {
+        const a = parseInt(paper.slice(k, k + 2), 16),
+          b = parseInt(other.slice(k, k + 2), 16);
+        return Math.round((a * (100 - weight) + b * weight) / 100)
+          .toString(16)
+          .padStart(2, "0");
+      })
+      .join("");
+  const font = (latin: string, ea: string) =>
+    [latin, ea].map((s) => JSON.stringify(s)).join(",") + ",sans-serif";
+  const tokens = {
+    "--bp": "#" + paper,
+    "--bi": "#" + ink,
+    "--ba": "#" + accent,
+    "--bf": blend(accent, 10),
+    "--br": blend(ink, 24),
+    "--bs": blend(ink, 69),
+    "--b-heading": font(brand.headingLatin, brand.heading),
+    "--b-body": font(brand.bodyLatin, brand.body),
+  } as CSSProperties;
+  return (
+    <span className={styles.branded} data-logo={!!logo} style={tokens}>
+      <SlideCanvas {...props} />
+      {logo && (
+        <span
+          aria-hidden="true"
+          className={styles.masterSymbol}
+          style={{
+            ...bounds(logo.x, logo.y, logo.w, logo.h),
+            backgroundImage: 'url("' + logo.image + '")',
+          }}
+        />
+      )}
+    </span>
+  );
+}
+function SlideCanvas({ slide, theme, index, total, lang }: Preview) {
   const image = imageURL.test(slide.image) ? slide.image : "";
   if (slide.chart) {
     const chart = slide.chart;
@@ -790,7 +833,7 @@ export function SlidesEditor(props: Props) {
       );
   }, [index, total]);
   if (!slide) return null;
-  const preview = { theme, slide, index, total, lang };
+  const preview = { theme, slide, index, total, lang, brand: deck.brand };
   const full = total >= 32;
   const copyOverflow =
     deck.slides.reduce(

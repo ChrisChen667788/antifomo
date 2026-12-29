@@ -375,3 +375,49 @@ def test_rejected_single_page_recovers_from_source_only(external_api, monkeypatc
     assert calls == [1]
     assert send("plan", **cloud(**opts, material="")).status_code == 502
     assert calls == [1, 1]
+
+
+def test_brand_and_proof_remain_project_bound(studio, monkeypatch):
+    from test_commercial_slides_brand import template
+
+    from app.services import commercial_slides_proof as proof
+
+    send, revision = studio
+    raw = base64.b64encode(template()).decode("ascii")
+    assert send("brand", "external", lang="zh", content=raw).status_code in (403, 404)
+    assert (
+        send("brand", lang="zh", content=raw, revision=revision + 1).status_code == 409
+    )
+    assert send("brand", lang="zh", content="eHh4").status_code == 422
+    r = send("brand", lang="zh", content=raw)
+    assert r.status_code == 200 and "NOT_FOR_EXPORT" not in r.text
+    brand = r.json()["brand"]
+    assert brand["logo"] and brand["accent"] == "126F48"
+    deck = send("plan", **request(use_ai=False)).json()["deck"]
+    deck["brand"] = brand
+    deck["slides"][0]["notes"] = "PRIVATE_SPEECH"
+    captured = []
+
+    def render(source, lang):
+        captured.append(source)
+        assert all(not p["notes"] for p in source["slides"])
+        return {"available": False, "message": "No render", "pages": [], "changed": []}
+
+    monkeypatch.setattr(proof, "proof", render)
+    assert send("proof", "external", deck=deck).status_code in (403, 404)
+    assert send("proof", deck=deck, revision=revision + 1).status_code == 409
+    assert not captured
+    assert send("proof", deck=deck).json()["available"] is False
+    assert captured[0]["brand"] == brand
+    res = send("export", deck=deck)
+    assert res.status_code == 200
+    back = send(
+        "import", content=base64.b64encode(res.content).decode(), lang="zh"
+    ).json()
+    assert back["brand"] == brand and not back["slides"][0]["notes"]
+    assert (
+        send("plan", **request(mode="beautify", deck=deck, use_ai=False)).json()[
+            "deck"
+        ]["brand"]
+        == brand
+    )

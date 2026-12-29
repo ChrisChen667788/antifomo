@@ -100,6 +100,26 @@ export function rankDesigns(slide: Slide, lang: Locale, goal = ""): Advice[] {
         ),
       };
     }
+    if (frame?.key.startsWith("retrieval-"))
+      reason = t(
+        "按答复、检索与原文来源分别核对。",
+        "Trace the answer, lookup and source independently.",
+      );
+    if (frame?.key.startsWith("cycle-"))
+      reason = t(
+        "最后一步明确回到起点，适合画出回路。",
+        "Show the explicit return to the first step.",
+      );
+    if (frame?.key.startsWith("gate-"))
+      reason = t(
+        "突出办理过程中的人工核验环节。",
+        "Highlight the verification step.",
+      );
+    if (frame?.key.startsWith("timeline-"))
+      reason = t(
+        "时间线逐行对齐日期与对应事件。",
+        "Each event aligns with its own date.",
+      );
     if (frame?.key.startsWith("dates-"))
       reason = t(
         "三处同年日期可放在时间线上。",

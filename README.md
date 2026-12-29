@@ -147,6 +147,8 @@
 
 **用同一份材料比较五种版式。** 复盘试点时，从表格粘贴真实数值，做成可在 PowerPoint 中编辑数据的柱状图或折线图。打开试讲计时，发现哪一页难讲就直接退回那一页修改。[从两列数据到可编辑图表，附试讲步骤](./docs/slide-studio/native-workflow.md)
 
+**让投标负责人一眼看清截止日和分工。** 同年的三个时间节点按日期对齐，办理责任另列。可读取品牌模板中的主题色、字体和页眉标志，按受众实测最多三种版式。服务器安装 LibreOffice 和 Poppler 后，还能逐页查看实际渲染和改排对照。[查看适用范围和实操样例](./docs/slide-studio/visual-design.md)
+
 可选本地 Ollama 或[登记自定义模型 API](./docs/slide-studio/providers.md)，未配置模型时使用规则编排。已有 Agent 可通过 [Python SDK、命令行或 MCP](./tools/slide_agent/README.md) 自己写稿或调用团队模型。旧稿按内容重建，复杂母版和动画不会原样保留。下列样稿均为合成案例，含演讲备注。
 
 [五套岗位样稿与使用指南](./docs/slide-studio/README.md) · [下载试点稿](./docs/slide-studio/samples/02-reviewed.pptx) · [下载补件评审稿](./docs/slide-studio/samples/04-bid.pptx)

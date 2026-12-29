@@ -24,6 +24,7 @@ export interface Slide {
   image: string;
 }
 export interface SlideDeck {
+  brand?: SlideBrand;
   title: string;
   theme: SlideTheme;
   slides: Slide[];
@@ -43,4 +44,41 @@ export interface SlideResult {
   };
   route: string;
   message: string;
+}
+
+export interface SlideBrand {
+  paper: string;
+  ink: string;
+  accent: string;
+  heading: string;
+  body: string;
+  headingLatin: string;
+  bodyLatin: string;
+  logo?: { image: string; x: number; y: number; w: number; h: number } | null;
+}
+export interface SlideMetrics {
+  blocked: boolean;
+  effectiveLayout: SlideLayout;
+  issues: string[];
+  density: number;
+  balance: number;
+  hierarchy: number;
+  collisions: number;
+  score: number;
+}
+export interface RenderPage {
+  index: number;
+  layout: SlideLayout;
+  proposed: SlideLayout;
+  preview: string;
+  revised: string;
+  before: SlideMetrics;
+  after: SlideMetrics;
+  action: string;
+}
+export interface RenderReview {
+  available: boolean;
+  message: string;
+  pages: RenderPage[];
+  changed: number[];
 }

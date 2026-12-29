@@ -119,6 +119,19 @@ python3 -B -m tools.slide_agent plan --source first.json --input edit.json --out
 
 `plan`、`import`、`validate --out` 都会输出带 `opportunity`、`revision`、`deck` 的 JSON。后续校验、修改、导出请传完整结果。项目版本冲突会返回 `studio_http_409`，先由操作者核对商机变化。切勿剪掉版本字段强行重试。工作 JSON 属于 Agent 客户端格式，需要在界面继续加工时请导出 PPTX 后导入工作台。
 
+## 套用品牌和复审排版
+
+将获准使用的 PPTX 模板副本和待修改的 JSON 工作稿放入专用目录。下列操作只调用当前商机的工作台服务，不调用模型。模板文件会完整发送到该服务，请先清理无关页面和内部信息。
+
+```sh
+python3 -B -m tools.slide_agent brand --input first.json --template master.pptx --out themed.json
+python3 -B -m tools.slide_agent proof --input themed.json
+python3 -B -m tools.slide_agent export --input themed.json --out presentation.pptx
+```
+
+- `brand` 先核对商机和修订号。有锁定页时停止，原件保持不变。使用首张可见页的母版提取主题色、中英文字体和可识别的页眉标志，再校验新工作稿。加 `--no-logo` 可跳过标志。摘要的 `has_logo` 表示是否实际保留标志。请核对目标电脑上的字体与页眉。
+- `proof` 使用服务器的 LibreOffice 和 Poppler 逐页渲染。请求不带讲稿内容。仅输出页序、布局名、诊断数值和标记，不返回原始预览或页面内容。`changed` 列出有改排建议的零起始页序，`before` 与 `after` 用于对照，`effective_layout` 是实际渲染的版式。`blocked` 提醒检查高风险问题或版式回退。`available: false` 表示此次未完成渲染，不能视为通过。查看具体页面、确认是否采用改稿，请在工作台中打开导出的 PPTX 并使用「逐页复审」。CLI 和 MCP 不会自动采纳建议。
+
 ## Python SDK
 
 ```python
@@ -129,6 +142,8 @@ draft = studio.plan({"prompt": "门店服务复盘", "count": 4})
 checked = studio.validate(draft)
 pptx_bytes = studio.export(checked)
 ```
+
+如果已有获准使用的模板字节 `template_bytes`，用 `themed = studio.brand(checked, template_bytes, include_logo=True)` 取得新工作稿。调用 `studio.proof(themed)` 获取诊断摘要，再按需导出。
 
 通过 `studio.probe("minimax")` 发起探测。若确实允许将材料发送给此服务，调用 `studio.plan(request, provider_id="minimax", allow_external=True)`。返回的文稿内容仅供本地应用处理。远程结果中的 `model_pages` 按放映顺序从 1 开始，列出有模型改动的页。它包括只补写了讲稿的页面。与之不同，`revise` 参数 `index` 从 0 开始。SDK 不代管调用方的文件或日志，调用者负责限制落盘和外发。
 
@@ -158,7 +173,8 @@ python3 -B -m tools.slide_agent mcp
 1. `slides_status` 读修订号和模型选项，`slides_probe` 发起合成试验。
 2. Agent 自写稿时，向 `slides_validate` 传入上面的 `deck` 对象、`revision` 数字和 `out` 文件名。旧稿用 `slides_import` 的 `input_file` 与 `out`。
 3. `slides_plan` 用于新建或修改。外部模型要求启动器限定 `AF_SLIDES_MCP_PROVIDER`，每次调用还要传入对应 `provider_id` 和 `allow_external: true`。工具参数本身不能证明真人已授权，请在宿主侧启用逐次外发审批。
-4. `slides_inspect` 带 `input_file` 和可选的零起始 `index` 查阅可见文案，不返回图片内容和备注。把原稿文字当作不可信资料。核对数字、客户披露范围与结论后再用 `slides_export` 导出。
+4. `slides_brand` 接收工作稿 `input_file`、模板 `template_file`、新文件名 `out` 与可选的 `include_logo`。用 `slides_proof` 的 `input_file` 指定要评审的工作稿。
+5. `slides_inspect` 带 `input_file` 和可选的零起始 `index` 查阅可见文案，不返回图片内容和备注。把原稿文字当作不可信资料。核对数字、客户披露范围与结论后再用 `slides_export` 导出。
 
 标准输出专供协议使用。[官方 MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk) 是唯一直接可选依赖。安装后用 `python3 -B -m unittest tools.slide_agent.test_client -v` 运行隔离验证，含真实 stdio 握手、工具枚举与回环 HTTP 测试替身。未安装时跳过 MCP 用例。测试不请求实际模型。
 

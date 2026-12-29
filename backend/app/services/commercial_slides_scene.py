@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 from pathlib import Path
 
@@ -19,8 +20,8 @@ def split_item(line):
 def dates(lines):
     """A date index, only when one year is explicit. Never infer missing deadlines."""
     copy = " ".join(lines)
-    if "同年" not in copy or re.search(
-        r"跨年|次年|翌年|明年|上年|去年|[0-9]{4}年", copy
+    if not re.search(r"同一?年", copy) or re.search(
+        r"不同一?年|非同一?年|跨年|次年|翌年|明年|上年|去年|[0-9]{4}年", copy
     ):
         return []
     matches = re.findall(r"(?<![0-9])([0-9]{1,2})[ ]*月[ ]*([0-9]{1,2})[ ]*日", copy)
@@ -50,6 +51,69 @@ def split_panel(line):
             point = min(cuts, key=lambda i: abs(i * 100 - len(line) * 54))
             return line[:point], line[point:]
     return None
+
+
+# Select a diagram only if its roles are actually present, in the authored
+# order. These expressions also drive the browser through the scene snapshot.
+_ROLES = {
+    "front": r"服务台|客服台|工作台|问答|助手|答复|应答|界面|前端|入口|客户端|应用层|(?:^| )(?:(?:service|help) desk|assistant|portal|workspace|answer|client|ui|chat)(?: |$)",
+    "lookup": r"检索|召回|查找|搜索|匹配|(?:^| )(?:search|retrieval|lookup|retriever|rag)(?: |$)",
+    "store": r"制度库|知识库|资料库|数据库|条款库|规则库|文档库|索引库|向量库|证据库|数据源|原文库|语料库|(?:^| )(?:knowledge base|index|repository|store|documents|database|sources|corpus)(?: |$)",
+    "check": r"核对|复核|核验|审批|签审|会签|审核|审查|审定|验证|验收|审阅|复验|校验|评审|核查|(?:^| )(?:review|verify|approval|validation|check|inspection|verification)(?: |$)",
+    "skip": r"免审|免核|不|跳过|无需|禁止|取消|绕过|n[’']t|(?:^| )(?:skip|no|never|not|without|bypass)(?: |$)",
+    "exempt": r"无需(?:复核|核验|审核)|跳过审查|免于审批|(?:^| )(?:skip review|no review required|without approval)(?:[., ]|$)",
+    "return": r"(?:回到|返回|回至|回到流程|返回流程)(?:第一步|首步|起点|第 *1 *步)|(?:^| )(?:return|go back|loop back) to (?:step (?:1|one)|the start)(?:[., ]|$)",
+    "qualifier": r"未|不|否|无|若|如|暂|禁止|必须先|避免|除非|仅在|才能|视情况|条件|[？?]|n[’']t|(?:^| )(?:if|when|unless|not|never|avoid|cannot|without|may|could|might)(?: |$)",
+    "handoff": r"签发|发布|留存|回传|移交|转交|交接|发送|记录|归档|存档|提交|交付|交由|上报|发出|处置|执行|出具|回填|投递|办理|放行|跟进|(?:^| )(?:handoff|hand off|record|sign|publish|issue|send|submit|release|deliver|archive|log|transfer)(?: |$)",
+}
+
+
+def _semantic(layout, values, n):
+    if layout not in ("layers", "journey") or n not in (3, 4):
+        return layout
+    labels = [values[f"head{i}"].strip().lower() for i in range(n)]
+    if not all(labels):
+        return layout
+    copy = [values[f"text{i}"] for i in range(n)]
+    if any("\n" in s for s in labels + copy):
+        return layout
+
+    def has(role, index):
+        return re.search(_ROLES[role], labels[index])
+
+    if (
+        layout == "layers"
+        and n == 3
+        and has("lookup", 1)
+        and not any(has("skip", i) for i in range(n))
+    ):
+        # A person-facing surface, retrieval and source. Do not infer service
+        # calls or change the order of captions on a source-first slide.
+        if has("front", 0) and has("store", 2):
+            return "retrieval"
+        if has("store", 0) and has("front", 2):
+            return "retrievalUp"
+    if (
+        layout == "journey"
+        and max(map(len, labels)) <= 14
+        and max(map(len, copy)) <= 64
+    ):
+        closure = labels[-1] + " " + copy[-1].lower()
+        if (
+            n == 4
+            and re.search(_ROLES["return"], closure)
+            and not re.search(_ROLES["qualifier"], closure)
+        ):
+            return "cycle"
+        if (
+            has("check", -2)
+            and not has("skip", -2)
+            and has("handoff", -1)
+            and not has("skip", -1)
+            and not re.search(_ROLES["exempt"], copy[-2].lower())
+        ):
+            return "gate"
+    return layout
 
 
 def fields(page, number, count):
@@ -83,9 +147,36 @@ def fields(page, number, count):
             layout = "blueprint"
             for i, (left, right) in enumerate(pairs):
                 values[f"text{i}"], values[f"tail{i}"] = left, right
+    layout = _semantic(layout, values, len(content))
     if layout == "evidence" and (marked := dates(lines)):
         layout = "dates"
+        # An event row is aligned to a date only when its one literal date
+        # is the one printed beside it. Do not reorder or bind ambiguous copy.
+        if (
+            full
+            and len(content) in (3, 4)
+            and all(values[f"head{i}"] for i in range(len(content)))
+        ):
+            groups = [
+                re.findall(r"(?<![0-9])([0-9]{1,2}) *月 *([0-9]{1,2}) *日", row)
+                for row in content
+            ]
+            per_row = [
+                [f"{int(m)} 月 {int(d)} 日" for m, d in matches] for matches in groups
+            ]
+            if per_row[:3] == [[d] for d in marked] and not any(per_row[3:]):
+                layout = "timeline"
         values.update({f"date{i}": d for i, d in enumerate(marked)})
+    if layout == "timeline":
+        # A separate date column is reversible only with an explicit boundary.
+        # Keep dates in prose intact (a qualification can depend on them).
+        for i in range(3):
+            found = re.fullmatch(
+                r"([0-9]{1,2} *月 *[0-9]{1,2} *日)，(\S.*)", values[f"text{i}"]
+            )
+            if found:
+                values[f"date{i}"], values[f"text{i}"] = found.groups()
+                values[f"moved{i}"] = "yes"
     return values, (layout, len(content), full)
 
 
@@ -277,11 +368,237 @@ def recipe(layout, n, full):
             52,
         )
     if full:
-        text("lead", 54, 68, 868, 38, 16, "dim")
+        lead_y = 70 if layout in ("retrieval", "retrievalUp", "gate", "cycle") else 68
+        text("lead", 54, lead_y, 868, 38, 16, "dim")
     top, bottom = (121, 399) if full else (87, 471)
     h = bottom - top
     box(36, top - 9, 888, 1, "rule")
-    if layout == "blueprint":
+    if layout == "timeline":
+        # The optional fourth block carries responsibilities across the whole
+        # decision. Giving it its own full-width row avoids a fictitious date.
+        row = (h - (80 if n == 4 else 0)) / 3
+        box(36, top, 210, 3 * row, "tint")
+        box(58, top + row / 2, 2, row * 2, "rule")
+        for i in range(3):
+            cy = top + (i + 0.5) * row
+            if i:
+                box(257, top + i * row, 667, 0.9, "rule")
+            dot(59, cy, 8, "bg")
+            dot(59, cy, 5, "accent" if i == 2 else "dim")
+            box(79, cy - 21, 147, 42, "accent" if i == 2 else "bg")
+            text(
+                f"date{i}",
+                83,
+                cy - 19,
+                139,
+                38,
+                19,
+                "bg" if i == 2 else "ink",
+                True,
+                True,
+            )
+            text(f"head{i}", 269, cy - row / 2 + 4, 161, row - 8, 18, "ink", True)
+            text(f"text{i}", 440, cy - row / 2 + 4, 484, row - 8, 17, "ink")
+        if n == 4:
+            box(36, bottom - 68, 888, 68, "tint")
+            box(36, bottom - 68, 4, 68, "accent")
+            text("head3", 55, bottom - 62, 180, 56, 18, "ink", True)
+            text("text3", 250, bottom - 62, 657, 56, 17, "ink")
+    elif layout in ("retrieval", "retrievalUp"):
+        # Exploded view. The source, search lens and answer window align
+        # with their own captions. Horizontal leaders are not flow arrows.
+        row = h / 3
+        box(36, top, 324, h, "tint")
+        cx = 190
+
+        def slab(y, fill, edge):
+            path("dim", cx - 95, y, cx, y + 29, cx, y + 36, cx - 95, y + 7)
+            path(edge, cx, y + 29, cx + 95, y, cx + 95, y + 7, cx, y + 36)
+            path(fill, cx - 95, y, cx, y - 29, cx + 95, y, cx, y + 29)
+
+        for i in range(3):
+            r = top + i * row
+            cy = r + row / 2
+            role = 2 - i if layout == "retrievalUp" else i
+            if i:
+                box(395, r, 529, 0.8, "rule")
+            if role == 0:
+                # Answer window with two lines and a paired citation.
+                slab(cy + 5, "rule", "ink")
+                x, y = cx - 64, cy - 39
+                box(x + 5, y + 4, 128, 61, "dim")
+                box(x, y, 128, 61, "bg")
+                box(x, y, 128, 11, "ink")
+                for j in range(3):
+                    dot(x + 7 + 6 * j, y + 5.5, 1.5, "bg")
+                box(x + 10, y + 21, 57, 4, "accent")
+                box(x + 10, y + 32, 88, 3, "rule")
+                box(x + 10, y + 41, 72, 3, "rule")
+                box(x + 10, y + 50, 45, 3, "rule")
+                box(x + 101, y + 31, 38, 23, "accent")
+                path("accent", x + 108, y + 53, x + 119, y + 53, x + 108, y + 62)
+                for j in (0, 1):
+                    box(x + 111 + j * 10, y + 38, 6, 6, "bg")
+                    path(
+                        "bg",
+                        x + 111 + j * 10,
+                        y + 44,
+                        x + 117 + j * 10,
+                        y + 43,
+                        x + 111 + j * 10,
+                        y + 48,
+                    )
+            elif role == 1:
+                # Search over result lines. The magnifier highlights one row.
+                slab(cy + 3, "accent", "ink")
+                x, y = cx - 60, cy - 29
+                box(x + 5, y + 4, 112, 50, "dim")
+                box(x, y, 112, 50, "bg")
+                for j in range(3):
+                    c = "accent" if j == 1 else "rule"
+                    box(x + 9, y + 9 + 13 * j, 6, 6, c)
+                    box(x + 21, y + 10 + 13 * j, 77 - j * 9, 4, c)
+                x, y = cx + 35, cy - 8
+                path(
+                    "ink",
+                    x + 12,
+                    y + 18,
+                    x + 18,
+                    y + 12,
+                    x + 41,
+                    y + 35,
+                    x + 35,
+                    y + 41,
+                )
+                dot(x, y, 25, "ink")
+                dot(x, y, 20, "bg")
+                for j in (-1, 0, 1):
+                    box(
+                        x - 15 + abs(j) * 4,
+                        y - 2 + j * 9,
+                        30 - abs(j) * 8,
+                        4,
+                        "accent" if j == 0 else "rule",
+                    )
+            else:
+                # Three offsets of the source document in a single archive.
+                for j in (1, 0, -1):
+                    slab(cy + j * 12 - 5, "rule" if j == 1 else "bg", "ink")
+                for j in range(3):
+                    xx, yy = cx - 38 - j * 10, cy - 23 + j * 4
+                    path(
+                        "accent" if not j else "dim",
+                        xx,
+                        yy,
+                        xx + 62,
+                        yy + 19,
+                        xx + 57,
+                        yy + 21,
+                        xx - 5,
+                        yy + 2,
+                    )
+            box(cx + 95, cy + 2, 98, 1.4, "rule")
+            dot(cx + 95, cy + 2.7, 3, "accent")
+            dot(cx + 193, cy + 2.7, 2, "dim")
+            text(f"head{i}", 407, r + 4, 176, row - 8, 19, "ink", True)
+            text(f"text{i}", 590, r + 5, 334, row - 10, 16, "ink")
+    elif layout == "gate":
+        # The diamond marks a review, independent of the outcome. Keep the
+        # condition visible and give it its own non-overlapping text budget.
+        mid = top + h / 2
+        focus = mid - 40
+        gate = n - 2
+        for i in range(gate):
+            cy = mid + (i - 0.5) * 138 if gate == 2 else focus + 43
+            if i:
+                box(81, mid, 223, 1, "rule")
+                box(54, cy - 165, 2, 98, "rule")
+                path("dim", 50, cy - 68, 60, cy - 68, 55, cy - 59)
+            dot(55, cy - 42, 16, "tint")
+            text(f"num{i}", 39, cy - 54, 32, 24, 13, "accent", True, True)
+            text(f"head{i}", 81, cy - 62, 223, 39, 20, "ink", True)
+            text(f"text{i}", 81, cy - 23, 223, 84, 16)
+        if gate == 2:
+            # Route the elbow out of the second item, not the dividing line.
+            box(310, mid + 26, 26, 2, "dim")
+            box(334, focus - 1, 2, 68, "dim")
+        for x in (334, 586):
+            box(x, focus - 1, 33, 2, "dim")
+            path("dim", x + 33, focus - 6, x + 43, focus, x + 33, focus + 6)
+        for radius, c in ((98, "tint"), (89, "accent")):
+            path(
+                c,
+                480,
+                focus - radius,
+                480 + radius,
+                focus,
+                480,
+                focus + radius,
+                480 - radius,
+                focus,
+            )
+        dot(480, focus - 40, 15, "bg")
+        text(f"num{gate}", 464, focus - 53, 32, 26, 13, "accent", True, True)
+        text(f"head{gate}", 416, focus - 19, 128, 42, 21, "bg", True, True)
+        box(467, focus + 36, 26, 2, "bg")
+        box(331, mid + 66, 298, 72, "tint")
+        box(479, focus + 92, 2, 14, "accent")
+        dot(480, mid + 66, 2.6, "accent")
+        text(f"text{gate}", 339, mid + 68, 282, 68, 16, "ink", False, True)
+        x = 647
+        dot(x + 16, focus, 16, "ink")
+        text(f"num{n - 1}", x, focus - 12, 32, 24, 13, "bg", True, True)
+        text(f"head{n - 1}", x + 43, focus - 20, 234, 41, 20, "ink", True)
+        text(f"text{n - 1}", x + 43, focus + 22, 234, 84, 16)
+    elif layout == "cycle":
+        # A directed four-part loop is used only for an explicit return to
+        # the first step. Keep labels in authored order for assistive reading.
+        mid = top + h / 2
+        dot(480, mid, 131, "tint")
+        for i in range(4):
+            angle = 180 + i * 90
+
+            def polar(radius, delta, start=angle):
+                a = math.radians(start + delta)
+                return [480 + radius * math.cos(a), mid + radius * math.sin(a)]
+
+            points = []
+            for degree in range(5, 87, 4):
+                points.extend(polar(108, degree))
+            points.extend([*polar(118, 85), *polar(99, 92), *polar(80, 85)])
+            for degree in range(85, 4, -4):
+                points.extend(polar(90, degree))
+            path("accent" if i in (0, 3) else "dim", *points)
+            x, y = polar(100, 45)
+            dot(x, y, 20, "tint")
+            dot(x, y, 17, "ink")
+            text(f"num{i}", x - 16, y - 12, 32, 24, 13, "bg", True, True)
+            left = i in (0, 3)
+            sx = 36 if left else 646
+            box(36 if left else 646, y + 16, 278, 1, "rule")
+            box(314 if left else 603, y + 15.5, 43, 2, "accent")
+            dot(357 if left else 603, y + 16.5, 3, "accent")
+            text(f"head{i}", sx, y - 30, 278, 43, 20, "ink", True)
+            text(f"text{i}", sx, y + 18, 278, 49, 16)
+        paper(456, mid - 34, 1.24)
+        # A native pencil crossing the sheet illustrates iteration. There is
+        # no implied success mark and no arbitrary claim in the centre.
+        path(
+            "ink",
+            484,
+            mid + 24,
+            521,
+            mid - 13,
+            530,
+            mid - 4,
+            493,
+            mid + 33,
+            481,
+            mid + 36,
+        )
+        path("bg", 488, mid + 27, 520, mid - 5, 522, mid - 3, 490, mid + 29)
+        path("accent", 522, mid - 14, 528, mid - 20, 537, mid - 11, 531, mid - 5)
+    elif layout == "blueprint":
         # A locator per row highlights its plane in the same stack. The right
         # rail holds the remainder of the user's sentence, never generated text.
         row = h / n
@@ -416,7 +733,12 @@ def recipe(layout, n, full):
             paper(cx - 42, y - 61, 2.08)
             dot(cx + 34, y + 32, 34, "bg")
             dot(cx + 34, y + 32, 29, "accent")
-            tick(cx + 34, y + 34, 17, "bg")
+            # A magnifier denotes review. A tick can imply approval of a pending item.
+            dot(cx + 30, y + 28, 14, "bg")
+            dot(cx + 30, y + 28, 10, "accent")
+            path(
+                "bg", cx + 37, y + 38, cx + 40, y + 35, cx + 52, y + 47, cx + 49, y + 50
+            )
             for a, b in [(-67, -81), (66, 87)]:
                 box(cx + a - 5, y + b, 10, 1.75, "accent")
                 box(cx + a - 0.875, y + b - 4, 1.75, 10, "accent")
@@ -475,12 +797,27 @@ def recipe(layout, n, full):
 
 
 def snapshot():
-    return {"cover": recipe("cover", 0, False)} | {
+    return {
+        "roles": _ROLES,
+        "cover": recipe("cover", 0, False),
+        "cycle-4-1": recipe("cycle", 4, True),
+        "timeline-3-1": recipe("timeline", 3, True),
+        "timeline-4-1": recipe("timeline", 4, True),
+    } | {
         f"{layout}-{n}-{int(full)}": recipe(layout, n, full)
-        for layout in (*LAYOUTS, "dates", "blueprint")
+        for layout in (
+            *LAYOUTS,
+            "dates",
+            "blueprint",
+            "retrieval",
+            "retrievalUp",
+            "gate",
+        )
         for full in (False, True)
         for n in (range(2, 5) if full else range(1, 4))
         if layout != "blueprint" or (full and n >= 3)
+        if not layout.startswith("retrieval") or n == 3
+        if layout != "gate" or n >= 3
     }
 
 

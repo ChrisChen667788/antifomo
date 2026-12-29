@@ -1,0 +1,148 @@
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, expect, it } from "vitest";
+import { CraftPreview } from "./slides-craft-preview";
+import { prepareCraft } from "./slides-design-fit";
+import type { Slide } from "./slides-types";
+
+afterEach(cleanup);
+const retrieval = [
+  "服务台｜展示匹配条款。",
+  "检索服务｜按日期筛选。",
+  "制度库｜保留版本。",
+];
+const review = [
+  "还原订单｜遮盖姓名。",
+  "查找制度｜比对日期。",
+  "复核例外｜交由店长处理。",
+  "留存结果｜记录复核意见。",
+];
+const cycle = [
+  "收集原题｜保留交易日。",
+  "定位偏差｜核实原文。",
+  "修改规则｜核准后发布。",
+  "重放验证｜回到第一步，用同一订单复查。",
+];
+function frame(layout: Slide["layout"], body: string[]) {
+  const slide: Slide = {
+    layout,
+    title: "门店演练",
+    body,
+    source: "演练题",
+    locked: false,
+    notes: "回到第一步",
+    image: "",
+  };
+  return { slide, index: 0, total: 1 };
+}
+const full = (items: string[]) => ["本轮复测", ...items, "请核实。"];
+it.each([
+  ["retrieval-3-1", "layers", full(retrieval)],
+  ["retrievalUp-3-0", "layers", [...retrieval].reverse()],
+  [
+    "retrieval-3-0",
+    "layers",
+    ["Service desk｜A", "Search｜B", "Knowledge base｜C"],
+  ],
+  ["gate-4-1", "journey", full(review)],
+  ["gate-3-0", "journey", ["Submit｜A", "Review｜B", "Issue｜C"]],
+  ["cycle-4-1", "journey", full(cycle)],
+  [
+    "cycle-4-1",
+    "journey",
+    full([...cycle.slice(0, 3), "Repeat｜Return to step 1."]),
+  ],
+] as const)(
+  "selects %s with original text in reading order",
+  (key, layout, items) => {
+    const props = frame(layout, [...items]);
+    const scene = prepareCraft(props);
+    expect(scene?.key).toBe(key);
+    expect(scene?.sizes.get("text")).toBeGreaterThanOrEqual(13);
+    const { container } = render(
+      <CraftPreview {...props} theme="azure" lang="zh" />,
+    );
+    const heads = items
+      .filter((line) => line.includes("｜"))
+      .map((line) => line.split("｜")[0]);
+    expect(
+      Array.from(
+        container.querySelectorAll('[data-slot^="head"]'),
+        (el) => el.textContent,
+      ),
+    ).toEqual(heads);
+    expect(screen.getByRole("img")).toHaveAccessibleName(
+      ["第 1 页", props.slide.title, ...items, props.slide.source].join(" · "),
+    );
+  },
+);
+
+it("does not infer a closed loop or approval from absent, conditional or negative copy", () => {
+  const ordinary = (items: string[]) =>
+    prepareCraft(frame("journey", full(items)))?.key;
+  for (const end of [
+    "归档｜不得返回起点。",
+    "重放｜如有问题，回到第一步。",
+    "归档｜回到第二步。",
+    "End｜Don't return to step 1.",
+    "End｜Return to step 11.",
+  ]) {
+    expect(ordinary([...cycle.slice(0, 3), end])).toBe("journey-4-1");
+  }
+  for (const gate of [
+    "跳过复核｜登记。",
+    "核验｜无需复核。",
+    "不审核｜示例。",
+    "Review｜No review required.",
+  ]) {
+    expect(ordinary([...review.slice(0, 2), gate, review[3]])).toBe(
+      "journey-4-1",
+    );
+  }
+  expect(
+    prepareCraft(frame("layers", ["服务台｜工单", "检索服务", "制度库｜条款"]))
+      ?.key,
+  ).toBe("layers-3-0");
+  expect(
+    prepareCraft(frame("layers", [retrieval[1], retrieval[0], retrieval[2]]))
+      ?.key,
+  ).toBe("layers-3-0");
+});
+
+it("uses a separate responsibility strip only after three ordered date rows", () => {
+  const events = [
+    "原截止｜6 月 28 日。",
+    "授权｜6月30日。",
+    "更正｜同年7月5日。",
+    "分工｜商务补件。",
+  ];
+  expect(prepareCraft(frame("evidence", full(events)))?.key).toBe(
+    "timeline-4-1",
+  );
+  expect(
+    prepareCraft(frame("evidence", full([...events].reverse())))?.key,
+  ).toBe("dates-4-1");
+  expect(
+    prepareCraft(
+      frame("evidence", full(events.map((s) => s.replace("同年", "不同年")))),
+    )?.key,
+  ).toBe("evidence-4-1");
+});
+
+it("moves a delimited date prefix to the timeline and leaves dates in sentences intact", () => {
+  const page = prepareCraft(
+    frame(
+      "evidence",
+      full([
+        "原截止｜6 月 28 日，同年原截止日。",
+        "原授权｜06月30日，未覆盖新截止日。",
+        "更正｜延期至7月5日，须补件。",
+      ]),
+    ),
+  );
+  expect(page?.key).toBe("timeline-3-1");
+  expect(page?.values).toMatchObject({
+    date1: "06月30日",
+    text1: "未覆盖新截止日。",
+    text2: "延期至7月5日，须补件。",
+  });
+});

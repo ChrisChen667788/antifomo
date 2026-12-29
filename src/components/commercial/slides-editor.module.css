@@ -813,3 +813,32 @@
     padding-inline: 4px;
   }
 }
+
+.branded {
+  display: block;
+  position: relative;
+  aspect-ratio: 16/9;
+  width: 100%;
+  background: var(--bp);
+  overflow: hidden;
+}
+.branded > .preview[data-theme] {
+  --paper: var(--bp);
+  --ink: var(--bi);
+  --key: var(--ba);
+  --faint: var(--bf);
+  --rule: var(--br);
+  --secondary: var(--bs);
+  font-family: var(--b-body);
+}
+.branded[data-logo="true"] > .preview {
+  transform-origin: bottom center;
+  transform: scale(0.94);
+}
+.branded :is(.heading, [data-slot="title"]) {
+  font-family: var(--b-heading);
+}
+.masterSymbol {
+  position: absolute;
+  background: center / contain no-repeat;
+}

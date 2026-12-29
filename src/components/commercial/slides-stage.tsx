@@ -176,6 +176,7 @@ export function SlidesStage({ deck, start, lang, onExit, onEffect }: Props) {
               index={index}
               total={n}
               theme={deck.theme}
+              brand={deck.brand}
               lang={lang}
             />
           </div>

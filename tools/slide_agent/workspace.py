@@ -69,6 +69,9 @@ def summary(result, name=None):
     if isinstance(result, bytes):
         return {"file": name, "size": len(result)}
     info = {"slides": len(result["deck"]["slides"]), "revision": result["revision"]}
+    if result["deck"].get("brand"):
+        info["brand_applied"] = True
+        info["has_logo"] = bool(result["deck"]["brand"].get("logo"))
     if name:
         info["file"] = name
     for key in ("engine", "route", "message", "model_pages"):

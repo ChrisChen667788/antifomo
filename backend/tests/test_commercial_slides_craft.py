@@ -262,3 +262,47 @@ def test_verbatim_source_divider_is_not_a_new_field(monkeypatch):
     value["blocks"][0]["text"] = "原公告｜虚构的原文"
     with pytest.raises(api.ProviderError):
         trial(monkeypatch, value)
+
+
+def test_dedicated_evidence_for_decision_and_literal_matching(monkeypatch):
+    row = writing()
+    row.update(decision="尚未签发。", decision_refs=[4])
+    result = trial(monkeypatch, row)
+    assert (
+        result.craft.covered == [1, 3, 4] and result.craft.citations[-1].label == "结论"
+    )
+    source = "无依据时转交店长处理。"
+    used = set()
+    assert craft.literal_citations("", source, {1: source}, used, False) == [
+        {"label": "结论", "lines": [1]}
+    ]
+    assert used == {1}
+    assert not craft.literal_citations("", source, {1: source, 2: source}, set(), False)
+    assert not craft.literal_citations("", source[:-2], {1: source}, set(), False)
+
+
+@pytest.mark.parametrize("bad", [[99], [True], "4", [0]])
+def test_reject_out_of_scope_decision_references(monkeypatch, bad):
+    with pytest.raises(api.ProviderError):
+        trial(monkeypatch, {**writing(), "decision_refs": bad})
+
+
+def test_timelines_need_positive_same_year_statement():
+    items = ["6 月 28 日", "6 月 30 日", "7 月 5 日"]
+    assert scene.dates([*items, "以上为同一年"])
+    assert not scene.dates([*items, "不同年"])
+    assert not scene.dates([*items, "非同一年"])
+
+
+def test_same_year_note_must_be_verbatim_and_grounded():
+    rows = ["原截止｜6 月 28 日。", "授权｜6月30日。", "更正｜7 月 5 日。"]
+    scope = " ".join(rows) + "以上为同年日期。"
+    note = craft.retain_date_context
+    assert note("核查授权", rows, scope).endswith("以上为同年日期。")
+    for other in (
+        scope.replace("28", "29"),
+        scope.replace("同年", "跨年"),
+        scope.replace("以上为", "未确认"),
+    ):
+        assert note("核查授权", rows, other) == "核查授权"
+    assert note("跨年", rows, scope) == "跨年"

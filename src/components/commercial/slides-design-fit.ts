@@ -25,6 +25,58 @@ function splitPanel(line: string) {
       return [chars.slice(0, best).join(""), chars.slice(best).join("")];
   }
 }
+// Role patterns are authored next to the PowerPoint recipes and shared by
+// both engines. Only explicit, ordered headings can opt into a diagram.
+const matches = (role: keyof typeof recipes.roles, text: string) =>
+  new RegExp(recipes.roles[role], "u").test(text);
+
+function semanticLayout(
+  layout: string,
+  values: Record<string, string>,
+  n: number,
+) {
+  if ((layout !== "layers" && layout !== "journey") || (n !== 3 && n !== 4))
+    return layout;
+  const labels = Array.from({ length: n }, (_, i) =>
+    values["head" + i].trim().toLowerCase(),
+  );
+  const copy = labels.map((_, i) => values["text" + i]);
+  if (
+    !labels.every(Boolean) ||
+    [...labels, ...copy].some((s) => s.includes("\n"))
+  )
+    return layout;
+  if (
+    layout === "layers" &&
+    n === 3 &&
+    matches("lookup", labels[1]) &&
+    !labels.some((s) => matches("skip", s))
+  ) {
+    if (matches("front", labels[0]) && matches("store", labels[2]))
+      return "retrieval";
+    if (matches("store", labels[0]) && matches("front", labels[2]))
+      return "retrievalUp";
+  }
+  if (
+    layout === "journey" &&
+    labels.every((s) => Array.from(s).length <= 14) &&
+    copy.every((s) => Array.from(s).length <= 64)
+  ) {
+    const closure = labels[n - 1] + " " + copy[n - 1].toLowerCase();
+    if (n === 4 && matches("return", closure) && !matches("qualifier", closure))
+      return "cycle";
+    if (
+      matches("check", labels[n - 2]) &&
+      !matches("skip", labels[n - 2]) &&
+      matches("handoff", labels[n - 1]) &&
+      !matches("skip", labels[n - 1]) &&
+      !matches("exempt", copy[n - 2].toLowerCase())
+    )
+      return "gate";
+  }
+  return layout;
+}
+
 function fields({ slide, index, total }: Frame) {
   const lines = slide.body.map((x) => x.trim()).filter(Boolean);
   const full = lines.length >= 4;
@@ -67,6 +119,7 @@ function fields({ slide, index, total }: Frame) {
       });
     }
   }
+  layout = semanticLayout(layout, values, items.length);
   const raw = lines.join(" ");
   const ordered = [
     ...new Set(
@@ -78,8 +131,8 @@ function fields({ slide, index, total }: Frame) {
   ].sort((a, b) => a - b);
   const dates =
     slide.layout === "evidence" &&
-    raw.includes("同年") &&
-    !/跨年|次年|翌年|明年|上年|去年|[0-9]{4}年/.test(raw) &&
+    /同一?年/.test(raw) &&
+    !/不同一?年|非同一?年|跨年|次年|翌年|明年|上年|去年|[0-9]{4}年/.test(raw) &&
     ordered.length === 3 &&
     ordered.every(
       (d) =>
@@ -91,13 +144,42 @@ function fields({ slide, index, total }: Frame) {
             Math.floor(d / 100)
           ],
     );
+  const aligned =
+    dates &&
+    full &&
+    (items.length === 3 || items.length === 4) &&
+    items.every((item, i) => {
+      const found = Array.from(
+        item.matchAll(/(?<![0-9])([0-9]{1,2}) *月 *([0-9]{1,2}) *日/g),
+        (m) => Number(m[1]) * 100 + Number(m[2]),
+      );
+      return (
+        !!values["head" + i] &&
+        (i < 3
+          ? found.length === 1 && found[0] === ordered[i]
+          : found.length === 0)
+      );
+    });
   if (dates)
     ordered.forEach((d, i) => {
       values["date" + i] = Math.floor(d / 100) + " 月 " + (d % 100) + " 日";
+      if (aligned) {
+        const match = /^([0-9]{1,2} *月 *[0-9]{1,2} *日)，(\S.*)$/.exec(
+          values["text" + i],
+        );
+        if (match) {
+          values["date" + i] = match[1];
+          values["text" + i] = match[2];
+        }
+      }
     });
   return {
     values,
-    key: [dates ? "dates" : layout, items.length, Number(full)].join("-"),
+    key: [
+      aligned ? "timeline" : dates ? "dates" : layout,
+      items.length,
+      Number(full),
+    ].join("-"),
   };
 }
 function measure(text: string, width: number, height: number, limit: number) {
