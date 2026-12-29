@@ -321,3 +321,56 @@ def test_608_correct_once_per_source_and_category(admin, author, kind, response)
     assert job["checkpoint"] == result["checkpoint"]
     reject(admin, state, cmd)
     reject({**author, "now": "2026-12-30T00:01:00Z"}, state, resume)
+
+
+def test_609_archive_fallback_and_native_receipt(admin, author, monkeypatch):
+    state = install(admin)
+    old = command(author, state, "draft")
+    draft = tools.run(author, state, old)
+    assert draft["status"] == "paused"
+    resume = command(author, state, "resume")
+    tools.run(admin, state, command(admin, state, "rollback"))
+    archive = command(author, state, "history")
+    assert tools.run(author, state, archive)["retired"]
+    changed = {**author, "basis": "c" * 64}
+    stale = tools.run(changed, state, archive)
+    assert stale["stale"] and all("text" not in s for s in stale["steps"])
+    reject(author, state, resume)
+
+    def blocked(*args):
+        raise AssertionError("retired tool called")
+
+    monkeypatch.setattr(guarded, "operate", blocked)
+    first = tools.run(author, state, old)
+    assert first["status"] == "native_fallback" and not first["sent"]
+    assert first == tools.run(author, state, old)
+    assert (
+        len(state["native"]) == 1
+        and "ticket" not in tools.visible(admin, state)["native"][0]
+    )
+    finish = command(author, state, "complete_native")
+    reject(author, state, finish)
+    finish["receipt"] = "5" * 64
+    reject(admin, state, finish)
+    reject(changed, state, finish)
+    reject({**author, "_tickets": {author["actor"]: "new"}}, state, finish)
+    assert not tools.run(author, state, finish)["approved"]
+    reject(author, state, finish)
+    assert tools.run(author, state, old)["progress"] == "recorded"
+
+
+def test_609_retired_history_is_pinned_to_original_installation(admin, author):
+    state = install(admin)
+    tools.run(author, state, command(author, state, "draft"))
+    trace = command(author, state, "trace")
+    resume = command(author, state, "resume")
+    upgrade = command(admin, state, "install")
+    upgrade["plugin"]["version"] = "1.1.0"
+    tools.run(admin, state, upgrade)
+    report = tools.run(author, state, trace)
+    assert report["retired"] and report["version"] == "1.0.0"
+    reject(author, state, resume)
+    reject(author, state, {**trace, "job": "unknown"})
+    reject(dict(author, region="GB", project=str(uuid4())), state, trace)
+    state["runs"][0]["checkpoint"]["version"] = "1.1.0"
+    reject(author, state, trace)

@@ -43,6 +43,20 @@ def examples(ctx, state):
                 "rollback",
                 fingerprint=state["active"]["fingerprint"],
             )
+    active_id = (state.get("active") or {}).get("generation")
+    for job in reversed(state.get("runs", [])):
+        if job["generation"] != active_id:
+            add("查看退役前的核查记录", "history", archive=job["id"])
+    if not active_id and state.get("retired"):
+        add("转交原生人工复核", "draft", remove=[], stop_after=1)
+    for case in state.get("native", []):
+        if (
+            case["status"] == "pending"
+            and case["basis"] == ctx["basis"]
+            and case["owner"] == ctx["actor"]
+            and case.get("ticket") == ctx["_tickets"].get(ctx["actor"])
+        ):
+            add("记录人工办理依据", "complete_native", case=case["id"], receipt="")
     if state.get("active"):
         add("检查将使用的项目字段", "preview", remove=[])
         add("试写本地草案", "draft", remove=[], stop_after=1)
@@ -130,6 +144,101 @@ def envelope(ctx, active, remove, actor_type):
     }
 
 
+NATIVE = {
+    "qualification": "核对客户资格与准入条件",
+    "visit_preparation": "准备首访问题并确认下一步",
+    "customer": "核对客户主档与责任人",
+    "contract": "送商务人员核对合同条件",
+    "issue": "交给签发负责人核对依据",
+}
+
+
+def manual(ctx, state, cmd):
+    """Queue a human task; never reuse a plugin result or re-send a paused action."""
+    actor = ctx["actor"]
+    grant = ctx["_tickets"].get(actor)
+    ensure(grant)
+    cases = state.get("native", [])
+    if cmd["action"] == "complete_native":
+        ensure(set(cmd) == {"action", "case", "receipt"})
+        case = next((x for x in cases if x["id"] == cmd["case"]), None)
+        ensure(
+            case
+            and case["owner"] == actor
+            and case["ticket"] == grant
+            and case["basis"] == ctx["basis"]
+            and case["status"] == "pending"
+        )
+        proof = cmd["receipt"]
+        ensure(
+            isinstance(proof, str)
+            and len(proof) == 64
+            and set(proof) <= set("abcdef0123456789")
+        )
+        case.update(status="recorded", receipt=proof, recorded=ctx["now"])
+        return {
+            "status": "recorded",
+            "approved": False,
+            "sent": False,
+            "case": case["id"],
+        }
+    latest = state["retired"][-1]
+    manifest = latest["manifest"]
+    ensure(digest(manifest) == latest["fingerprint"])
+    ensure(
+        set(cmd) == {"action", "remove", "stop_after"}
+        and isinstance(cmd["remove"], list)
+        and set(cmd["remove"]) <= set(manifest["optional"])
+        and type(cmd["stop_after"]) is int
+        and cmd["stop_after"] >= 0
+    )
+    task = manifest["task"]
+    identity = digest(
+        [
+            ctx["space"],
+            ctx["project"],
+            ctx["region"],
+            ctx["basis"],
+            actor,
+            grant,
+            latest["generation"],
+        ]
+    )
+    case = next((x for x in cases if x["id"] == identity), None)
+    if not case:
+        ensure(len(cases) < 500)
+        case = {
+            "id": identity,
+            "basis": ctx["basis"],
+            "owner": actor,
+            "ticket": grant,
+            "task": task,
+            "instruction": NATIVE[task],
+            "status": "pending",
+            "at": ctx["now"],
+        }
+        state.setdefault("native", []).append(case)
+    return {
+        "status": "native_fallback",
+        "case": identity,
+        "task": task,
+        "instruction": NATIVE[task],
+        "progress": case["status"],
+        "approved": False,
+        "sent": False,
+    }
+
+
+def visible(ctx, state):
+    public = dict(state)
+    for key in ("runs", "native"):
+        if key in state:
+            public[key] = [
+                {k: v for k, v in row.items() if k != "ticket"} for row in state[key]
+            ]
+    return public
+
+
 def run(ctx, state, cmd):
     action = cmd["action"]
     admin = ctx["actor"] in ctx["admins"]
@@ -146,7 +255,9 @@ def run(ctx, state, cmd):
         previous = state.get("active")
         if previous:
             ensure(previous["fingerprint"] != tool["fingerprint"])
-            state.setdefault("retired", []).append(previous)
+            state.setdefault("retired", []).append(
+                {**previous, "retired_by": ctx["actor"], "retired_at": ctx["now"]}
+            )
         state["active"] = {
             **tool,
             "budget": budget,
@@ -155,6 +266,30 @@ def run(ctx, state, cmd):
         }
         return tool
     active = state.get("active")
+    if action == "history":
+        ensure(set(cmd) == {"action", "archive"})
+        cmd = {"action": "trace", "job": cmd["archive"]}
+        action = "trace"
+    archived = False
+    if action == "complete_native" or (
+        not active and action == "draft" and state.get("retired")
+    ):
+        return manual(ctx, state, cmd)
+    if action == "trace":
+        previous = next(
+            (j for j in state.get("runs", []) if j["id"] == cmd.get("job")), None
+        )
+        ensure(previous)
+        if not active or previous["generation"] != active["generation"]:
+            archived = True
+            active = next(
+                (
+                    item
+                    for item in state.get("retired", [])
+                    if item["generation"] == previous["generation"]
+                ),
+                None,
+            )
     ensure(active and guarded.digest(active["manifest"]) == active["fingerprint"])
     if action == "rollback":
         ensure(
@@ -163,7 +298,13 @@ def run(ctx, state, cmd):
             and cmd["fingerprint"] == active["fingerprint"]
         )
         restored = guarded.rollback({k: active[k] for k in ("manifest", "fingerprint")})
-        state.setdefault("retired", []).append(state.pop("active"))
+        state.setdefault("retired", []).append(
+            {
+                **state.pop("active"),
+                "retired_at": ctx["now"],
+                "retired_by": ctx["actor"],
+            }
+        )
         return restored
     ensure(action in {"preview", "draft", "resume", "trace", "correct"})
     job = None
@@ -198,6 +339,7 @@ def run(ctx, state, cmd):
         if action in ("trace", "correct"):
             base["grant"]["review_subject"] = job["checkpoint"]["subject"]
             if action == "trace":
+                base["grant"]["retired"] = archived
                 report = guarded.operate("history", base)
                 if not report["stale"]:
                     for step in report["steps"]:
