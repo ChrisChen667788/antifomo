@@ -441,7 +441,16 @@
           retention: ["get", "report", "ack"],
           evidence: ["get", "list"],
           partner: ["get"],
-          "partner-pdf": ["status", "upload", "withdraw", "open", "ack"],
+          "partner-pdf": [
+            "status",
+            "upload",
+            "withdraw",
+            "open",
+            "ack",
+            "dispute",
+            "respond",
+            "resolve",
+          ],
         };
         let profile,
           version,
@@ -1318,7 +1327,7 @@
               call("partner-pdf", { lot: item.lot, ...data }, item.invite);
             const read = () =>
               run(async (call) => show(await send(call, { action: "status" })));
-            function show(data) {
+            function show(data, verifiedReceipt = null) {
               const f = data.file,
                 revision = data.revision;
               const pane = out();
@@ -1340,6 +1349,159 @@
                       f.acknowledged ? "已签收" : "未签收",
                       f.acknowledged ? "good" : "warn",
                     ),
+                  ),
+                );
+              const cases = data.cases || [];
+              const last = cases.at(-1);
+              const current = f && last?.version === f.version ? last : null;
+              const pending =
+                current && ["frozen", "reviewed"].includes(current.stage);
+              const needsReplacement =
+                current?.stage === "resolved" && current.decision === "replace";
+              const mayAcknowledge =
+                f &&
+                !host &&
+                !data.blocked &&
+                !f.acknowledged &&
+                (!current ||
+                  (current.stage === "resolved" &&
+                    current.decision === "retain"));
+              const issue = (label, details) =>
+                btn(label, () =>
+                  confirm(
+                    label + "？",
+                    "争议将冻结此版本并清除原签收状态。双方的复核记录将保留。",
+                    () =>
+                      run(async (call) =>
+                        show(
+                          await send(call, {
+                            revision,
+                            ...reference,
+                            ...details,
+                          }),
+                        ),
+                      ),
+                  ),
+                );
+              const reasons = {
+                scope: "范围不符",
+                wrong_version: "版本不符",
+                incomplete: "缺件",
+              };
+              const stages = {
+                frozen: "已冻结",
+                reviewed: "待伙伴确认",
+                resolved: "已解决",
+                withdrawn: "已撤回",
+              };
+              for (const item of cases) {
+                const entry = article(
+                  "争议 · 版本 " + num(item.version),
+                  stages[item.stage],
+                  item.stage === "resolved",
+                );
+                entry.append(
+                  node(
+                    "p",
+                    reasons[item.reason] + " · " + instant(item.opened_at),
+                  ),
+                );
+                if (item.decision)
+                  entry.append(
+                    node(
+                      "p",
+                      item.decision === "retain" ? "保留原版" : "应重新交付",
+                    ),
+                  );
+                if (item.review_ref)
+                  entry.append(
+                    node("small", "主办方复核 · " + instant(item.reviewed_at)),
+                    node("code", item.review_ref),
+                  );
+                if (item.resolution_ref)
+                  entry.append(
+                    node("small", "伙伴确认 · " + instant(item.closed_at)),
+                    node("code", item.resolution_ref),
+                  );
+                pane.append(entry);
+              }
+              if (f && !current && !host)
+                pane.append(
+                  row(
+                    ...Object.entries(reasons).map(([reason, title]) =>
+                      issue("提出争议 · " + title, {
+                        action: "dispute",
+                        reason,
+                      }),
+                    ),
+                  ),
+                );
+              const canReview = host && current?.stage === "frozen";
+              const canConfirm =
+                !host &&
+                current?.stage === "reviewed" &&
+                ["retain", "replace"].includes(current.decision);
+              if (!data.blocked && (canReview || canConfirm)) {
+                const ref = input(
+                  "复核凭证摘要（64 位小写十六进制）",
+                  "caseRef",
+                  "text",
+                );
+                ref.lastChild.pattern = "[a-f0-9]{64}";
+                const decisions = host
+                  ? ["retain", "replace"]
+                  : [current.decision];
+                pane.append(
+                  ref,
+                  row(
+                    ...decisions.map((decision) =>
+                      btn(
+                        (host ? "提议" : "确认") +
+                          (decision === "retain" ? "保留原版" : "重新交付"),
+                        () => {
+                          const evidence = val("caseRef");
+                          if (!/^[a-f0-9]{64}$/.test(evidence))
+                            return display("请核对复核凭证摘要。", true);
+                          confirm(
+                            "确认记录复核意见？",
+                            "不会自动签收文件。",
+                            () =>
+                              run(async (call) =>
+                                show(
+                                  await send(call, {
+                                    action: host ? "respond" : "resolve",
+                                    revision,
+                                    ...reference,
+                                    decision,
+                                    evidence,
+                                  }),
+                                ),
+                              ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                );
+              }
+              if (pending)
+                pane.append(
+                  node(
+                    "p",
+                    host
+                      ? "争议处理期间暂停替换与签收，仍可安全撤回。"
+                      : "争议处理期间仅可下载核对，暂停签收。",
+                    "warn",
+                  ),
+                );
+              if (needsReplacement)
+                pane.append(
+                  node(
+                    "p",
+                    host
+                      ? "请交付重新审核的新版本，原版不能签收。"
+                      : "请等待主办方重新交付。原版仅供核对，不能签收。",
+                    "warn",
                   ),
                 );
               if (host) {
@@ -1376,7 +1538,7 @@
                     );
                   },
                 );
-                pane.append(upload);
+                if (!pending && !data.blocked) pane.append(upload);
                 if (f)
                   pane.append(
                     row(
@@ -1398,7 +1560,7 @@
                       ),
                     ),
                   );
-              } else if (f) {
+              } else if (f && !data.blocked) {
                 pane.append(
                   row(
                     btn(
@@ -1430,6 +1592,17 @@
                             !/^[a-f0-9]{64}$/.test(receipt)
                           )
                             throw new Failure(409);
+                          // A dispute, withdrawal or replacement may have arrived during download.
+                          const latest = await send(call, { action: "status" });
+                          if (
+                            latest.blocked ||
+                            latest.revision !== revision ||
+                            latest.file?.link !== f.link ||
+                            latest.file?.version !== f.version ||
+                            latest.file?.sha256 !== hash ||
+                            latest.file?.size !== data.byteLength
+                          )
+                            throw new Failure(409);
                           const link = node("a");
                           link.href = URL.createObjectURL(
                             new Blob([data], { type: "application/pdf" }),
@@ -1440,37 +1613,38 @@
                             () => URL.revokeObjectURL(link.href),
                             30000,
                           );
-                          if (!f.acknowledged) {
-                            const ack = btn(
-                              "签收附件",
-                              () =>
-                                confirm(
-                                  "已核对并收到附件？",
-                                  "请先确认下载成功且版本正确。签收仅对应本次校验的版本。",
-                                  () =>
-                                    run(async (apply) => {
-                                      show(
-                                        await send(apply, {
-                                          action: "ack",
-                                          revision,
-                                          receipt,
-                                          confirmed: true,
-                                          ...reference,
-                                        }),
-                                      );
-                                    }, "已签收当前版本。"),
-                                ),
-                              true,
-                            );
-                            pane.replaceChildren(
-                              node(
-                                "h3",
-                                "版本 " + num(f.version) + " · 文件校验通过",
-                              ),
-                              row(ack),
-                            );
-                          }
+                          show(latest, receipt);
                         }, "已发起下载，请核对本地文件。"),
+                      true,
+                    ),
+                  ),
+                );
+              }
+              if (verifiedReceipt && mayAcknowledge) {
+                pane.append(
+                  node("h3", "版本 " + num(f.version) + " · 文件校验通过"),
+                  row(
+                    btn(
+                      "签收附件",
+                      () =>
+                        confirm(
+                          "已核对并收到附件？",
+                          "请先确认下载成功且版本正确。签收仅对应本次校验的版本。",
+                          () =>
+                            run(
+                              async (apply) =>
+                                show(
+                                  await send(apply, {
+                                    action: "ack",
+                                    revision,
+                                    receipt: verifiedReceipt,
+                                    confirmed: true,
+                                    ...reference,
+                                  }),
+                                ),
+                              "已签收当前版本。",
+                            ),
+                        ),
                       true,
                     ),
                   ),

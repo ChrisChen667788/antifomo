@@ -64,12 +64,24 @@ class Acknowledge(Write, Reference):
     confirmed: bool
 
 
+class Dispute(Write, Reference):
+    action: Literal["dispute"]
+    reason: Literal["wrong_version", "incomplete", "scope"]
+
+
+class Decide(Write, Reference):
+    action: Literal["respond", "resolve"]
+    decision: Literal["retain", "replace"]
+    evidence: str = Field(pattern="^[a-f0-9]{64}$")
+
+
 class Withdraw(Write, Reference):
     action: Literal["withdraw"]
 
 
 Command = Annotated[
-    Status | Upload | Open | Acknowledge | Withdraw, Field(discriminator="action")
+    Status | Upload | Open | Acknowledge | Withdraw | Dispute | Decide,
+    Field(discriminator="action"),
 ]
 
 
@@ -108,9 +120,9 @@ def authorize(db, actor, oid, key, cmd):
     allow(c.status(scope) == "active" and "read" in c.grants(scope)[0])
     if c.host:
         allow(c.me["role"] == "manager" and c.ticket() == scope["issuer"])
-        allow(cmd.action in {"status", "upload", "withdraw"})
+        allow(cmd.action in {"status", "upload", "withdraw", "respond"})
     else:
-        allow(cmd.action in {"status", "open", "ack"})
+        allow(cmd.action in {"status", "open", "ack", "dispute", "resolve"})
     binding = digest(
         [scope[k] for k in ("basis", "issuer", "accepted", "registry", "template")]
     )
@@ -137,6 +149,8 @@ def partner_pdf(
     def view(basis):
         revision, item = current()
         result = {"revision": revision, "lot": cmd.lot, "file": None}
+        if item and item.get("binding") == basis:
+            result["cases"] = item.get("cases", [])
         if item and not item.get("withdrawn"):
             allow(item["binding"] == basis)
             if item["sha256"] not in pins():
@@ -181,8 +195,12 @@ def partner_pdf(
         raw, checksum = pdf_bytes(cmd.pdf, pins())
 
     def change(_id, old):
+        cases = old.get("cases", []) if old.get("binding") == binding else []
+        active = cases and cases[-1]["stage"] in ("frozen", "reviewed")
         if isinstance(cmd, Upload):
+            expect(not active, "partner_file_frozen")
             return {
+                "cases": cases,
                 "binding": binding,
                 "link": str(uuid4()),
                 "version": old.get("version", 0) + 1,
@@ -193,7 +211,65 @@ def partner_pdf(
                 "receipt": secrets.token_hex(32),
             }
         check_target(old)
+        if isinstance(cmd, Withdraw):
+            # Safety removal always wins, including when a pin is no longer valid.
+            if active:
+                cases = [
+                    *cases[:-1],
+                    {**cases[-1], "stage": "withdrawn", "at": c.now.isoformat()},
+                ]
+            return {
+                "binding": binding,
+                "version": old["version"],
+                "withdrawn": True,
+                "cases": cases,
+            }
+        allow(old["sha256"] in pins())
+        if isinstance(cmd, (Dispute, Decide)):
+            at = c.now.isoformat()
+            if isinstance(cmd, Dispute):
+                expect(not cases or cases[-1]["version"] < cmd.version)
+                row = {
+                    "stage": "frozen",
+                    "reason": cmd.reason,
+                    "opened_at": at,
+                    "version": cmd.version,
+                    "sha256": cmd.sha256,
+                }
+            else:
+                expect(active and cases[-1]["version"] == cmd.version)
+                row = cases[-1]
+                cases = cases[:-1]
+                if cmd.action == "respond":
+                    expect(row["stage"] == "frozen")
+                    row = {
+                        **row,
+                        "stage": "reviewed",
+                        "reviewed_at": at,
+                        "review_ref": cmd.evidence,
+                        "decision": cmd.decision,
+                    }
+                else:
+                    expect(
+                        row["stage"] == "reviewed" and row["decision"] == cmd.decision
+                    )
+                    row = {
+                        **row,
+                        "stage": "resolved",
+                        "closed_at": at,
+                        "resolution_ref": cmd.evidence,
+                    }
+            return {**old, "cases": [*cases, row], "acknowledged": False}
         if isinstance(cmd, Acknowledge):
+            expect(
+                not active
+                and not (
+                    cases
+                    and cases[-1]["version"] == cmd.version
+                    and cases[-1].get("decision") == "replace"
+                ),
+                "partner_file_frozen",
+            )
             allow(
                 cmd.confirmed
                 and old["sha256"] in pins()
@@ -201,7 +277,7 @@ def partner_pdf(
             )
             expect(not old["acknowledged"])
             return {**old, "acknowledged": True, "acknowledged_at": c.now.isoformat()}
-        return {"version": old["version"], "withdrawn": True}
+        raise HTTPException(422, "unknown_command")
 
     records.write(
         db,

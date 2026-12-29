@@ -197,3 +197,46 @@ def test_reject_dangerous_pinned_documents():
         with pytest.raises(HTTPException) as error:
             pdf_bytes(encoded(raw), frozenset([sha256(raw).hexdigest()]))
         assert error.value.status_code == 422
+
+
+@pytest.mark.parametrize("decision", ["retain", "replace"])
+def test_509_frozen_review_and_resolution(files, decision):
+    f = files
+    a = f.start()
+    _, receipt = f.send("open", **a)
+    f.send("dispute", revision=1, reason="scope", **a)
+    f.put(f.second, revision=2, code=409)
+    f.send("ack", code=409, revision=2, receipt=receipt, confirmed=True, **a)
+    d = dict(evidence="c" * 64, decision=decision, **a)
+    f.send("respond", code=403, revision=2, **d)
+    f.send("resolve", code=409, revision=2, **d)
+    f.send("respond", "admin", revision=2, **d)
+    f.send(
+        "resolve",
+        code=409,
+        revision=3,
+        **{**d, "decision": "replace" if decision == "retain" else "retain"},
+    )
+    done = f.send("resolve", revision=3, **d)
+    case = done["cases"][0]
+    assert case["stage"] == "resolved" and case["sha256"] == a["sha256"]
+    assert case["opened_at"] <= case["reviewed_at"] <= case["closed_at"]
+    f.send(
+        "ack",
+        code=409 if decision == "replace" else 200,
+        revision=4,
+        receipt=receipt,
+        confirmed=True,
+        **a,
+    )
+    assert f.put(f.second, revision=4 if decision == "replace" else 5)["cases"] == [
+        case
+    ]
+
+
+def test_509_withdraw_while_frozen(files):
+    a = files.start()
+    files.send("dispute", revision=1, reason="incomplete", **a)
+    files.send("withdraw", "admin", revision=2, **a)
+    files.send("open", code=409, **a)
+    assert files.put(files.second, revision=3)["cases"][0]["stage"] == "withdrawn"
