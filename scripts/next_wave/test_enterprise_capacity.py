@@ -16,8 +16,11 @@ def ctx():
     return {
         "actor": OWNER,
         "project": PROJECT,
+        "region": "LOCAL",
+        "basis": "a" * 64,
         "space": SPACE,
         "editors": [OWNER, PEER, OPS],
+        "_tickets": {who: "membership-" + who for who in (OWNER, PEER, OPS)},
         "admins": [OPS],
         "now": NOW,
         "rev": 0,
@@ -324,3 +327,86 @@ def test_read_time_projection_is_current_and_never_writes(ctx, active):
     with pytest.raises(ValueError):
         visible(dict(ctx, project=OTHER), s)
     assert s == before
+
+
+@pytest.mark.parametrize("who", [OWNER, PEER])
+def test_535_source_or_reviewer_regrant_cannot_revive_even_without_refresh(
+    ctx, active, who
+):
+    call(ctx, active, "signal", signal=signal(kind="feedback", gap="query"))
+    call(dict(ctx, actor=PEER), active, "verify", id="case")
+    call(ctx, active, "nominate", id="case")
+    call(ctx, active, "complete", role="service", receipt="signed")
+    before = deepcopy(active)
+    for team in ([p for p in ctx["editors"] if p != who], ctx["editors"]):
+        person = dict(
+            ctx, actor=OPS, editors=team, _tickets={**ctx["_tickets"], who: "new"}
+        )
+        shown = visible(person, active)
+        assert (
+            "case" in shown["withdrawn"]
+            and not shown["done"]
+            and not shown["nominations"]
+        )
+        assert "case" not in shown["sources"]
+        denied(person, active, "nominate", id="case")
+    assert active == before
+    call(person, active, "refresh")
+    assert (
+        "case" in active["withdrawn"]
+        and not active["done"]
+        and not active["nominations"]
+    )
+
+
+def test_536_stale_assignments_and_receipts_require_reassignment(ctx, active):
+    call(ctx, active, "complete", role="service", receipt="r1")
+    new = dict(ctx, _tickets={**ctx["_tickets"], OWNER: "reissued"})
+    shown = visible(new, active)
+    assert "service" not in shown["job"]["owners"] and not shown["done"]
+    denied(new, active, "complete", role="service", receipt="r2")
+    call(dict(new, actor=OPS), active, "assign", role="service", owner=OWNER)
+    call(new, active, "complete", role="service", receipt="r2")
+    assert visible(new, active)["done"]["service"]["receipt"] == "r2"
+    expired = dict(new, now="2031-06-01T00:00:00Z")
+    assert not visible(expired, active)["done"]
+    denied(expired, active, "complete", role="service", receipt="r3")
+
+
+def test_537_expiring_signal_checks_strict_cutoff_masks_stamps_and_expired_approvals(
+    ctx, active
+):
+    cutoff = "2031-01-19T08:00:00+08:00"
+    call(
+        ctx,
+        active,
+        "signal",
+        signal=signal(kind="feedback", gap="records", valid_until=cutoff),
+    )
+    call(dict(ctx, actor=PEER), active, "verify", id="case")
+    call(ctx, active, "nominate", id="case")
+    call(ctx, active, "complete", role="service", receipt="r1")
+    shown = visible(ctx, active)
+    assert "case" in shown["nominations"] and "case" in shown["sources"]
+    for k in ("_author", "_reviewer", "_assignments"):
+        assert json.dumps(k) not in json.dumps(shown)
+    late = dict(ctx, now="2031-01-19T00:00:00Z")
+    shown = visible(late, active)
+    assert (
+        "case" in shown["withdrawn"] and not shown["done"] and not shown["nominations"]
+    )
+    denied(late, active, "signal", signal=signal(id="new", valid_until=cutoff))
+    denied(late, active, "nominate", id="case")
+
+
+def test_537_nominator_only_revoked_and_unpinned_legacy_state_fail_closed(ctx, active):
+    call(ctx, active, "signal", signal=signal(kind="feedback", gap="records"))
+    call(dict(ctx, actor=PEER), active, "verify", id="case")
+    call(dict(ctx, actor=OPS), active, "nominate", id="case")
+    fresh = dict(ctx, _tickets={**ctx["_tickets"], OPS: "new-ticket"})
+    assert not visible(fresh, active)["nominations"]
+    assert "case" in visible(fresh, active)["sources"]
+    del active["sources"]["case"]["_author"]
+    del active["_assignments"]
+    shown = visible(ctx, active)
+    assert "case" in shown["withdrawn"] and not shown["job"]["owners"]

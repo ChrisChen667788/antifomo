@@ -9,6 +9,7 @@ from datetime import timedelta
 from typing import Literal
 from zoneinfo import ZoneInfo
 
+import enterprise_value
 from capacity import Snapshot, review, sample
 from capacity_schedule import Booking, Code, Person, Request, Row, Stage, minute
 from capacity_value import (
@@ -22,6 +23,7 @@ from capacity_value import (
     matched,
 )
 from forecast_io import day, ensure, instant
+from guarded import digest
 from pydantic import Field
 
 
@@ -228,6 +230,30 @@ def _calendar(ctx, raw):
     return plan
 
 
+def _stamp(ctx, actor):
+    """A renewed membership is a different authorization, even for the same user."""
+    ticket = ctx.get("_tickets", {}).get(actor)
+    if actor not in ctx["editors"] or not isinstance(ticket, str) or not ticket:
+        return None
+    return digest([ctx["space"], ctx["project"], ctx.get("region"), actor, ticket])
+
+
+def _pin(ctx, actor):
+    stamp = _stamp(ctx, actor)
+    ensure(stamp)
+    return stamp
+
+
+def _live(ctx, actor, pin):
+    return bool(pin and pin == _stamp(ctx, actor))
+
+
+def _expired(ctx, s):
+    return instant(ctx["now"]).astimezone(ZoneInfo(s["zone"])).date() > day(
+        s["job"]["expires"]
+    )
+
+
 def _refresh(ctx, s):
     job = s["job"]
     team = set(ctx["editors"])
@@ -235,14 +261,35 @@ def _refresh(ctx, s):
     # must be explicitly re-submitted, never restored by re-adding the account.
     for item in job["evidence"][:]:
         att = s["sources"].get(item["id"])
-        if att and (
-            att["by"] not in team or att.get("reviewer", ctx["actor"]) not in team
+        if not att:
+            # Only the canned synthetic fixtures have no submitting account.
+            if s["kind"] != "synthetic":
+                _forget(s, item)
+            continue
+        if (
+            not _live(ctx, att["by"], att.get("_author"))
+            or (
+                item["verified"]
+                and not _live(ctx, att.get("reviewer"), att.get("_reviewer"))
+            )
+            or (
+                "valid_until" in att
+                and instant(ctx["now"]) >= instant(att["valid_until"])
+            )
         ):
             _forget(s, item)
+    assignments = s.setdefault("_assignments", {})
     for role, who in list(job["owners"].items()):
-        if who not in team:
+        if not _live(ctx, who, assignments.get(role)):
             del job["owners"][role]
-            s["done"].pop(role, None)
+            assignments.pop(role, None)
+    for role, row in list(s["done"].items()):
+        if (
+            _expired(ctx, s)
+            or job["owners"].get(role) != row["by"]
+            or not _live(ctx, row["by"], row.get("_author"))
+        ):
+            del s["done"][role]
     plan = Calendar.model_validate(s["calendar"])
     # A former employee can retain historical bookings but cannot receive work.
     active = {p.id for p in plan.people if p.id in team}
@@ -297,7 +344,11 @@ def _refresh(ctx, s):
             alert["owner"] = target if target in team else None
             item["escalate_to"] = alert["owner"]
     visible = {g["basis"] for g in result["projects"][0]["expansion_candidates"]}
-    s["nominations"] = {k: v for k, v in s["nominations"].items() if k in visible}
+    s["nominations"] = {
+        k: v
+        for k, v in s["nominations"].items()
+        if k in visible and _live(ctx, v["by"], v.get("_author"))
+    }
     # Restrict monetary aggregates to integers a browser can represent exactly.
     _safe_numbers(result)
     s["report"] = result
@@ -422,7 +473,11 @@ def _act(ctx, s, action, fields):
         line["status"] = att.outcome
     elif action == "signal":
         _only(fields, "signal")
-        signal = Evidence.model_validate(fields["signal"])
+        raw = fields["signal"]
+        ensure(type(raw) is dict)
+        signal = Evidence.model_validate(
+            {k: v for k, v in raw.items() if k != "valid_until"}
+        )
         ensure(signal.authorized and not signal.verified)
         ensure(minute(signal.observed_at) <= _clock(ctx))
         ensure(
@@ -430,7 +485,11 @@ def _act(ctx, s, action, fields):
             and all(e["id"] != signal.id for e in job["evidence"])
         )
         ensure(signal.gap is None or signal.kind == "feedback")
-        s["sources"][signal.id] = {"by": actor, "at": ctx["now"]}
+        source = {"by": actor, "at": ctx["now"], "_author": _pin(ctx, actor)}
+        if "valid_until" in raw:
+            ensure(instant(raw["valid_until"]) > instant(ctx["now"]))
+            source["valid_until"] = raw["valid_until"]
+        s["sources"][signal.id] = source
         job["evidence"].append(signal.model_dump(exclude_none=True))
     elif action in ("verify", "withdraw", "nominate"):
         key = Reference.model_validate(fields).id
@@ -439,7 +498,9 @@ def _act(ctx, s, action, fields):
         if action == "verify":
             ensure(source and source["by"] != actor and not row["verified"])
             row["verified"] = True
-            source.update(reviewer=actor, reviewed=ctx["now"])
+            source.update(
+                reviewer=actor, reviewed=ctx["now"], _reviewer=_pin(ctx, actor)
+            )
             s["done"].clear()
         elif action == "withdraw":
             ensure(
@@ -453,18 +514,29 @@ def _act(ctx, s, action, fields):
         else:
             _one(s["report"]["projects"][0]["expansion_candidates"], "basis", key)
             ensure(key not in s["nominations"])
-            s["nominations"][key] = {"by": actor, "at": ctx["now"]}
+            s["nominations"][key] = {
+                "by": actor,
+                "at": ctx["now"],
+                "_author": _pin(ctx, actor),
+            }
     elif action == "assign":
         ensure(admin or actor == s["planner"])
         assignment = Assignment.model_validate(fields)
         ensure(assignment.owner in ctx["editors"])
         ensure(job["owners"].get(assignment.role) != assignment.owner)
         job["owners"][assignment.role] = assignment.owner
+        s["_assignments"][assignment.role] = _pin(ctx, assignment.owner)
         s["done"].pop(assignment.role, None)
     elif action == "complete":
         sign = Completion.model_validate(fields)
         ensure(job["owners"].get(sign.role) == actor and sign.role not in s["done"])
-        s["done"][sign.role] = {"receipt": sign.receipt, "by": actor, "at": ctx["now"]}
+        ensure(not _expired(ctx, s))
+        s["done"][sign.role] = {
+            "receipt": sign.receipt,
+            "by": actor,
+            "at": ctx["now"],
+            "_author": _pin(ctx, actor),
+        }
     elif action == "register":
         pair = Pair.model_validate(fields)
         rows = s["study"]["rows"]
@@ -499,6 +571,12 @@ def visible(ctx, state):
     rendered = deepcopy(state)
     if rendered:
         _refresh(ctx, rendered)
+        rendered.pop("_assignments", None)
+        for field in ("sources", "done", "nominations"):
+            for row in rendered[field].values():
+                row.pop("_author", None)
+                row.pop("_reviewer", None)
+        enterprise_value.project(ctx, rendered)
     return rendered
 
 
@@ -533,6 +611,9 @@ def run(ctx, state, cmd):
                 cost_authors={},
                 changes={},
             )
+            s["_assignments"] = {
+                role: _pin(ctx, owner) for role, owner in s["job"]["owners"].items()
+            }
             for item in s["job"]["changes"]:
                 s["changes"][item["id"]] = {
                     "by": ctx["actor"],
@@ -541,12 +622,14 @@ def run(ctx, state, cmd):
                 }
         else:
             s = deepcopy(state)
+            if action in ("replay_radar", "compare_period", "attest_period"):
+                return enterprise_value.run(ctx, state, cmd)
             if action == "sensitivity":
                 rates = Rates.model_validate(data)
                 result = matched(Study(**rates.model_dump(), rows=s["study"]["rows"]))
                 _safe_numbers(result)
                 return result
-            if action in ("accept", "nominate", "verify", "complete"):
+            if action in ("accept", "nominate", "verify", "complete", "assign"):
                 _refresh(ctx, s)
             _act(ctx, s, action, data)
         _refresh(ctx, s)
@@ -616,6 +699,19 @@ def examples(ctx, state):
         missing_upper_seconds=7200,
     )
     add("重新核验排期与授权", "refresh")
+    add(
+        "复算历史公告成本",
+        "replay_radar",
+        rates={"seconds": 90, "hourly_fen": 12000, "capture_fen": 20},
+    )
+    period = state.get("value_observation")
+    add(
+        "登记同期对照",
+        "compare_period",
+        window=period["window"] if period else enterprise_value.sample(),
+    )
+    if period and period.get("can_attest"):
+        add("复核同期凭据", "attest_period", stamp=period["stamp"], receipt="")
     plan = state["calendar"]
     taken = {
         r["id"] for section in ("bookings", "requests", "stages") for r in plan[section]
@@ -677,7 +773,11 @@ def examples(ctx, state):
                 add("分配续费任务", "assign", owner=alternative, role=role)
                 break
     for role in ("service", "delivery", "commercial"):
-        if job["owners"].get(role) == actor and role not in state["done"]:
+        if (
+            job["owners"].get(role) == actor
+            and role not in state["done"]
+            and not _expired(ctx, state)
+        ):
             add("登记续费任务完成", "complete", role=role, receipt="review-" + role)
             break
     taken = {t["id"] for t in job["expenses"]}

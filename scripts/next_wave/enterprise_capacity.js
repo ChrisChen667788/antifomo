@@ -46,6 +46,11 @@ const work = [
   ["due", "最晚完成时间"],
 ];
 const forms = {
+  replay_radar: [["rates", "每条筛选秒数、每小时人力及每条采集成本（分）"]],
+  compare_period: [
+    ["window", "同期等规模样本、成本和独立凭据。演练请保留 synthetic"],
+  ],
+  attest_period: [["receipt", "独立复核凭据 SHA-256"]],
   request: [
     ...work,
     ["respond_by", "响应期限"],
@@ -360,4 +365,79 @@ export function render(view, ui) {
   costs(ui, view, p);
   renewal(ui, view, p);
   study(ui, view);
+  if (!view.examples.some((item) => item.cmd.action === "compare_period"))
+    return;
+  ui.heading("线索成本与经营对照");
+  ui.note(
+    "公告历史重放与项目回款分别计算。收入须扣除退款和直接成本，金额单位为人民币分。",
+  );
+  if (view.result?.historical) {
+    const h = view.result.all;
+    ui.table(
+      ["筛选方式", "入选", "确认有效", "误报", "漏报", "估算成本（元）"],
+      [
+        ["首轮", h.first],
+        ["含补检", h.first_and_rescue],
+        ["优先队列", h.priority],
+      ].map(([label, d]) => [
+        label,
+        d.selected,
+        d.tp,
+        d.fp,
+        d.fn,
+        d.estimated_cny,
+      ]),
+    );
+    ui.note(
+      "历史样本 " +
+        h.first.total +
+        " 条，暂不计入判断 " +
+        h.first.excluded +
+        " 条。工时与采集成本来自输入假设。",
+    );
+  }
+  const period = s.value_observation;
+  if (period) {
+    const t = period.summary;
+    ui.note(
+      period.period +
+        " · " +
+        (period.population === "synthetic" ? "合成情境" : "申报材料") +
+        " · " +
+        (!period.current
+          ? "项目或权限已变化"
+          : period.reviewed
+            ? "已由另一人核对"
+            : "待独立复核"),
+    );
+    const percent = (v) => (v === null ? "暂不计算" : v + "%");
+    ui.table(
+      [
+        "分组",
+        "核实有效率",
+        "待判",
+        "新增前总成本（分）",
+        "扣除直接成本后贡献（分）",
+      ],
+      [
+        ["对照", t.baseline],
+        ["试点", t.pilot],
+      ].map(([label, d]) => [
+        label,
+        percent(d.precision_pct),
+        d.unjudged,
+        d.cost_fen,
+        d.contribution_fen,
+      ]),
+    );
+    ui.metrics([
+      ["增量净收益（分）", t.net_fen],
+      ["试算回报率", percent(t.scenario_pct)],
+      ["人工核对口径", percent(t.organizational_roi)],
+    ]);
+    ui.note(
+      "缺少判定或增量成本不为正时暂不计算回报率。合成项目不能计为真实组织收益。",
+    );
+  }
+  controls(ui, view, "replay_radar", "compare_period", "attest_period");
 }
