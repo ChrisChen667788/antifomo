@@ -1,0 +1,646 @@
+import { render as crm } from "./crm.js";
+import { render as commerce } from "./commerce.js";
+import { render as capacity } from "./capacity.js";
+
+const $ = (id) => document.getElementById(id);
+const parts = {
+  crm: [
+    "客户与管道",
+    "核对主数据、同步缺口与字段变更。默认只读，不触发 CRM 回写。",
+    crm,
+  ],
+  commerce: [
+    "商务与到账",
+    "分清试算、会签、开票与到账。流水须由另一名项目成员核对。",
+    commerce,
+  ],
+  capacity: [
+    "资源与收益",
+    "核对排期、成本、续约和可比样本。模拟收益单独呈现。",
+    capacity,
+  ],
+  ops: [
+    "运行与恢复",
+    "管理当前区域的项目分区。只有空间负责人可以导出租户快照。",
+    operations,
+  ],
+  tools: [
+    "工具复核",
+    "只读核对当前商机字段，保留证据，所有结果只生成草案。",
+    tools,
+  ],
+};
+function el(tag, text, cls) {
+  const x = document.createElement(tag);
+  if (text !== undefined) x.textContent = text ?? "—";
+  if (cls) x.className = cls;
+  return x;
+}
+function button(label, fn, cls) {
+  const b = el("button", label, cls);
+  b.type = "button";
+  b.onclick = fn;
+  return b;
+}
+function show(text, error = false) {
+  $("notice").textContent = text;
+  $("notice").className = error ? "error" : "";
+}
+let moduleName = "crm",
+  omissions = null,
+  session = null,
+  view = null,
+  target = null,
+  busy = false,
+  retry = null,
+  changed = false,
+  controller;
+function reset() {
+  controller?.abort();
+  session = view = retry = target = omissions = null;
+  changed = busy = false;
+  $("start").hidden = false;
+  $("workspace").hidden = $("exit").hidden = true;
+  for (const key of ["title", "tenant", "detail", "output", "advanced", "rev"])
+    $(key).replaceChildren();
+  $("connect").reset();
+  $("verify").onclose = null;
+  $("prompt").textContent = "";
+  $("summary").textContent = "";
+  $("verify").close();
+  show("");
+  $("project").focus();
+}
+function renderPanel() {
+  $("detail").replaceChildren();
+  $("output").replaceChildren();
+  $("advanced").replaceChildren();
+  const { ctx, examples, result } = view;
+  if (
+    moduleName === "tools" &&
+    omissions &&
+    omissions.basis === ctx.basis &&
+    omissions.generation === view.state.active?.generation
+  ) {
+    for (const { cmd } of examples)
+      if (["preview", "draft"].includes(cmd.action))
+        cmd.remove = omissions.fields.slice();
+  }
+  $("start").hidden = true;
+  $("workspace").hidden = $("exit").hidden = false;
+  $("tenant").textContent =
+    ctx.region +
+    "   /   " +
+    (ctx.admins.includes(ctx.actor) ? "空间负责人" : "项目编辑") +
+    "   /   " +
+    (ctx.names[ctx.actor] || ctx.actor.slice(0, 8));
+  $("title").textContent = ctx.title;
+  $("rev").textContent = (ctx.readonly ? "只读 · " : "") + "修订 " + ctx.rev;
+  $("intro").textContent = parts[moduleName][1];
+  for (const entry of $("nav").children) {
+    if (entry.dataset.module === moduleName)
+      entry.setAttribute("aria-current", "page");
+    else entry.removeAttribute("aria-current");
+  }
+  target = $("detail");
+  if (result?.package) {
+    target = $("output");
+    ui.heading("导出文件已就绪");
+    ui.note("请将摘要与备份分开保存。仅在有权限的设备上查看。");
+    ui.note("校验摘要　" + result.package.digest);
+    ui.download("保存租户备份", "enterprise-backup.json", result.package);
+    target = $("detail");
+  }
+  parts[moduleName][2](view, ui);
+  const a = el("details");
+  a.append(el("summary", "高级操作与原始结果"));
+  if (result && !result.package)
+    a.append(el("pre", JSON.stringify(result, null, 2)));
+  if (examples.length) {
+    const select = el("select");
+    select.setAttribute("aria-label", "选择操作");
+    examples.forEach(({ label }, i) => {
+      const opt = el("option", label);
+      opt.value = i;
+      select.append(opt);
+    });
+    const area = el("textarea");
+    area.rows = 10;
+    area.spellcheck = false;
+    area.setAttribute("aria-label", "请求内容");
+    select.onchange = () => {
+      area.value = JSON.stringify(examples[select.value].cmd, null, 2);
+    };
+    select.onchange();
+    a.append(
+      select,
+      area,
+      button("检查并提交", () => {
+        try {
+          const value = JSON.parse(area.value);
+          if (value.action !== examples[select.value].cmd.action) throw Error();
+          submit(select.selectedOptions[0].textContent, value);
+        } catch {
+          show("请检查 JSON 格式。", true);
+        }
+      }),
+    );
+  }
+  $("advanced").append(a);
+  changed = false;
+}
+function editable(path, title, cmd) {
+  const segments = path.split(".");
+  const v = segments.reduce((acc, k) => acc[k], cmd);
+  if (
+    typeof v === "string" &&
+    Object.hasOwn(view.ctx.names, v) &&
+    (path.startsWith("reviewers.") ||
+      ["reviewer", "person", "assignee", "owner"].includes(path))
+  ) {
+    const label = el("label", title),
+      select = el("select");
+    for (const id of view.ctx.editors) {
+      const opt = el("option", view.ctx.names[id] + " · " + id.slice(0, 8));
+      opt.value = id;
+      select.append(opt);
+    }
+    select.value = v;
+    label.append(select);
+    return {
+      label,
+      apply(obj) {
+        const owner = segments.slice(0, -1).reduce((acc, k) => acc[k], obj);
+        owner[segments.at(-1)] = select.value;
+      },
+    };
+  }
+  const asJSON = typeof v !== "string";
+  const val = asJSON ? JSON.stringify(v, null, 2) : v;
+  const multi = typeof v === "object" || val.includes("\n") || val.length > 95;
+  const label = el("label", title),
+    input = el(multi ? "textarea" : "input");
+  if (multi) input.rows = Math.min(12, Math.max(3, val.split("\n").length));
+  if (!multi && typeof v === "number") input.inputMode = "numeric";
+  input.value = val;
+  input.spellcheck = false;
+  input.autocomplete = "off";
+  label.append(input);
+  return {
+    label,
+    apply(obj) {
+      const owner = segments.slice(0, -1).reduce((acc, k) => acc[k], obj);
+      owner[segments.at(-1)] = asJSON ? JSON.parse(input.value) : input.value;
+    },
+  };
+}
+const ui = {
+  heading(text) {
+    target = el("section");
+    target.append(el("h2", text));
+    $("detail").append(target);
+  },
+  note(text) {
+    target.append(el("p", text));
+  },
+  metrics(items) {
+    const strip = el("div", undefined, "metrics");
+    for (const [k, v] of items) {
+      const d = el("div");
+      d.append(el("small", k), el("strong", v));
+      strip.append(d);
+    }
+    target.append(strip);
+  },
+  table(headers, rows) {
+    const box = el("div", undefined, "scroll");
+    box.tabIndex = 0;
+    box.setAttribute("role", "region");
+    box.setAttribute("aria-label", headers.join("、"));
+    const t = el("table"),
+      tr = el("tr"),
+      thead = el("thead"),
+      body = el("tbody");
+    for (const title of headers) {
+      const th = el("th", title);
+      th.scope = "col";
+      tr.append(th);
+    }
+    thead.append(tr);
+    for (const row of rows) {
+      const r = el("tr");
+      for (const cell of row) {
+        const person =
+          typeof cell === "string" && Object.hasOwn(view.ctx.names, cell);
+        const td = el("td", person ? view.ctx.names[cell] : cell);
+        if (person) td.title = cell;
+        r.append(td);
+      }
+      body.append(r);
+    }
+    t.append(thead, body);
+    box.append(t);
+    target.append(box);
+  },
+  action(label, cmd) {
+    target.append(button(label, () => submit(label, cmd)));
+  },
+  download(label, name, obj) {
+    target.append(
+      button(label, () => {
+        const link = el("a");
+        link.href = URL.createObjectURL(
+          new Blob([JSON.stringify(obj, null, 2)], {
+            type: "application/json",
+          }),
+        );
+        link.download = name;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      }),
+    );
+  },
+  form(label, cmd, fields) {
+    const details = el("details"),
+      form = el("form");
+    const controls = fields.map(([path, caption]) =>
+      editable(path, caption, cmd),
+    );
+    for (const x of controls) form.append(x.label);
+    const send = el("button", label, "primary");
+    send.type = "submit";
+    form.append(send);
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      try {
+        const data = structuredClone(cmd);
+        controls.forEach((c) => c.apply(data));
+        submit(label, data);
+      } catch {
+        show("请检查数值、选项和数组的格式。", true);
+        $("notice").focus();
+      }
+    };
+    details.append(el("summary", label), form);
+    target.append(details);
+  },
+};
+function operations({ state: s, examples, result: r }, u) {
+  u.heading("项目分区");
+  const rows = r?.queue || s.queue || [];
+  u.metrics([
+    ["等待领取", rows.filter((j) => j.status === "queued").length],
+    ["需要处理", rows.filter((j) => j.alert).length],
+    ["已核验", rows.filter((j) => j.status === "done").length],
+    ["附件", Object.keys(s.documents || {}).length],
+  ]);
+  if (r?.objects)
+    u.note(
+      "已在独立 SQLite 中恢复 " +
+        r.objects +
+        " 个对象，耗时 " +
+        r.milliseconds +
+        " 毫秒。与当前记录差异 " +
+        r.differences.length +
+        " 项。",
+    );
+  if (r?.priorities)
+    u.table(
+      ["队列", "待处理", "最长等待（秒）", "重试", "预警"],
+      Object.entries(r.priorities).map(([key, row]) => [
+        { urgent: "紧急", normal: "常规", batch: "批处理" }[key],
+        row.pending,
+        row.oldest_seconds,
+        row.retries,
+        row.alerts,
+      ]),
+    );
+  if (r?.events) u.table(["事件", "次数"], Object.entries(r.events));
+  const labels = {
+    urgent: "紧急",
+    normal: "常规",
+    batch: "批处理",
+    running: "执行中",
+    changed: "项目变化",
+    queued: "待领取",
+    expired: "待接管",
+    revoked: "已撤权",
+    done: "已核验",
+    exhausted: "重试用尽",
+  };
+  if (rows.length)
+    u.table(
+      ["任务", "优先级", "当前状态", "等待秒数", "重试", "提醒"],
+      rows.map((j) => [
+        j.id.slice(0, 8),
+        labels[j.priority],
+        labels[j.status],
+        j.waiting_seconds,
+        j.retries,
+        j.alert ? "需处理" : "—",
+      ]),
+    );
+  for (const { cmd, label } of examples) {
+    if (cmd.action === "document")
+      u.form(label, cmd, [
+        ["label", "附件代号"],
+        ["source", "授权来源"],
+        ["attachment", "文件内容（Base64）"],
+      ]);
+    else if (cmd.action === "enqueue")
+      u.form(label, cmd, [["priority", "优先级 · urgent / normal / batch"]]);
+    else u.action(label, cmd);
+  }
+  if (view.ctx.admins.includes(view.ctx.actor)) {
+    u.heading("与上次备份比较");
+    u.note(
+      "在独立数据库演练，保留当前项目。大于 480 KiB 的快照请用本地恢复命令。",
+    );
+    const sample = el("input"),
+      pin = el("input");
+    sample.type = "file";
+    sample.accept = ".json";
+    sample.setAttribute("aria-label", "读取备份");
+    pin.placeholder = "备份时单独保存的摘要";
+    pin.setAttribute("aria-label", "预期摘要");
+    target.append(
+      sample,
+      pin,
+      button("检查恢复差异", async () => {
+        const f = sample.files[0];
+        if (!f || f.size > 480 * 1024 || !/^[0-9a-f]{64}$/.test(pin.value)) {
+          show("请检查备份大小、类型及校验摘要。", true);
+          return;
+        }
+        const previous = view;
+        try {
+          const data = JSON.parse(await f.text());
+          if (view === previous)
+            submit("检查恢复差异", {
+              action: "restore",
+              package: data,
+              expected: pin.value,
+            });
+        } catch {
+          show("无法解析备份。", true);
+        }
+      }),
+    );
+  }
+}
+function tools({ state: s, examples, result: r }, u) {
+  u.heading("输入范围与草案");
+  if (s.active)
+    u.metrics([
+      ["当前工具", s.active.manifest.name],
+      ["版本", s.active.manifest.version],
+      ["调用上限", s.active.budget.calls],
+      ["记录", s.runs?.length || 0],
+    ]);
+  else u.note("当前没有启用的清单。请由空间负责人检查字段和权限后登记。");
+  if (r?.rows)
+    u.table(
+      ["旧工具", "版本", "处理", "差异"],
+      r.rows.map((row) => [
+        row.plugin.name,
+        row.plugin.version,
+        row.status === "block" ? "阻止" : "待人工核对",
+        row.issues.join("、"),
+      ]),
+    );
+  if (r?.fields || r?.verified_fields)
+    u.table(
+      ["项目字段", "内容"],
+      Object.entries(r.fields || r.verified_fields),
+    );
+  if (r?.steps)
+    u.table(
+      ["步骤", "当前原文", "来源摘要", "工具版本"],
+      r.steps.map((step) => [
+        step.field,
+        step.text || "快照已变化",
+        step.address.ref,
+        r.version,
+      ]),
+    );
+  if (r?.status === "external_blocked")
+    u.note("默认离线，已阻止外部访问。依赖 " + r.dependencies.join("、"));
+  if (r?.status === "limited") u.note("超出预算，未生成草案。" + r.reason);
+  if (r?.next) u.note("已登记复核意见。后续处理 " + r.next);
+  if (r?.status === "draft_only")
+    u.note("已生成本地草案。须由另一位负责人核对，未签发或发送。");
+  const fields = {
+    inventory: [["inventory", "插件与调用权限清单"]],
+    install: [
+      ["plugin", "工具描述"],
+      ["declaration", "字段与权限声明"],
+      ["budget", "预算上限"],
+    ],
+    draft: [
+      ["remove", '去除可选字段，例如 ["next_action"]'],
+      ["stop_after", "暂停前的核对步数"],
+    ],
+    preview: [["remove", '去除可选字段，例如 ["next_action"]']],
+    correct: [
+      ["link", "核对步骤编号"],
+      ["kind", "误引 misquote、错算 calculation、越权 authority、过时 stale"],
+      ["note", "复核意见"],
+    ],
+  };
+  if (s.runs?.length) {
+    const status = {
+      paused: "已暂停",
+      draft_only: "仅草案",
+      needs_revision: "待修正",
+    };
+    u.table(
+      ["草案", "状态", "已核查", "工具版本"],
+      s.runs
+        .slice()
+        .reverse()
+        .map((j) => [
+          j.id.slice(0, 8),
+          status[j.status],
+          j.checkpoint.steps.length + " / " + j.checkpoint.planned,
+          j.checkpoint.version,
+        ]),
+    );
+  }
+  for (const { cmd, label } of examples) {
+    const title = label + (cmd.job ? " · " + cmd.job.slice(0, 8) : "");
+    if (fields[cmd.action]) u.form(title, cmd, fields[cmd.action]);
+    else u.action(title, cmd);
+  }
+}
+function ask(title, description, fn) {
+  const d = $("verify");
+  $("prompt").textContent = title;
+  $("summary").textContent = description;
+  const previous = session,
+    record = view;
+  d.returnValue = "";
+  d.onclose = () => {
+    d.onclose = null;
+    if (
+      d.returnValue === "proceed" &&
+      session &&
+      previous === session &&
+      record === view
+    )
+      fn();
+  };
+  d.showModal();
+}
+function submit(label, cmd) {
+  if (busy || !view) return;
+  if (typeof cmd.action !== "string") return;
+  const fields =
+    (cmd.action === "draft" || cmd.action === "preview") &&
+    view.state.active &&
+    Array.isArray(cmd.remove)
+      ? " · 使用字段 " +
+        [
+          ...view.state.active.manifest.required,
+          ...view.state.active.manifest.optional.filter(
+            (k) => !cmd.remove.includes(k),
+          ),
+        ].join("、")
+      : "";
+  const body = {
+    revision: view.ctx.rev,
+    basis: view.ctx.basis,
+    idempotency_key: crypto.randomUUID(),
+    cmd,
+  };
+  ask(
+    label,
+    view.ctx.title +
+      " · " +
+      parts[moduleName][0] +
+      " · 修订 " +
+      body.revision +
+      " · " +
+      cmd.action +
+      fields,
+    () => request(moduleName, body),
+  );
+}
+async function request(name, body) {
+  if (busy || !session) return;
+  busy = true;
+  show("正在核对项目权限与当前修订…");
+  const handle = (controller = new AbortController());
+  try {
+    const res = await fetch(
+      "/api/commercial/opportunities/" +
+        session.project +
+        "/enterprise/" +
+        name,
+      {
+        method: body ? "POST" : "GET",
+        headers: {
+          Authorization: "Bearer " + session.token,
+          "Content-Type": "application/json",
+        },
+        body: body ? JSON.stringify(body) : undefined,
+        signal: handle.signal,
+        credentials: "omit",
+        cache: "no-store",
+        redirect: "error",
+      },
+    );
+    if (handle !== controller) return;
+    if (!res.ok) {
+      if ([401, 403, 404].includes(res.status)) {
+        reset();
+        show("会话或项目权限不可用，请核对后重新连接。", true);
+        return;
+      }
+      const errors = {
+        409: "修订或授权已变化，请保存输入内容后重新读取。",
+        423: "维护期间只开放读取。",
+        413: "内容超过此操作的容量限制。",
+      };
+      show(
+        errors[res.status] ||
+          "操作未通过。请核对字段、责任人、凭证与当前阶段。",
+        true,
+      );
+      $("notice").focus();
+      return;
+    }
+    const next = await res.json();
+    if (handle !== controller) return;
+    const oldRev = view?.ctx.rev;
+    moduleName = name;
+    if (
+      name === "tools" &&
+      body?.cmd?.action === "preview" &&
+      next.result?.status === "preview"
+    ) {
+      omissions = {
+        basis: next.ctx.basis,
+        generation: next.state.active.generation,
+        fields: body.cmd.remove,
+      };
+    }
+    view = next;
+    retry = null;
+    renderPanel();
+    show(
+      body
+        ? view.result?.replayed
+          ? "已核对先前提交，没有重复保存。"
+          : oldRev === view.ctx.rev
+            ? "核对完成，原记录未变。"
+            : "已保存到项目修订 " + view.ctx.rev + "。"
+        : "",
+    );
+    if (body) $("notice").focus();
+  } catch {
+    if (handle !== controller || handle.signal.aborted) return;
+    show("读取或提交中断，请核对连接。", true);
+    if (body) {
+      retry = body;
+      $("notice").append(
+        button("用原请求核对结果", () => request(name, retry)),
+      );
+    }
+  } finally {
+    if (controller === handle) busy = false;
+  }
+}
+function navigate(name) {
+  if (!session || busy) return;
+  const go = () => request(name);
+  if (changed) ask("离开当前表单？", "尚未提交的输入会丢失。", go);
+  else go();
+}
+for (const [name, [title]] of Object.entries(parts)) {
+  const item = button(title, () => navigate(name));
+  item.dataset.module = name;
+  $("nav").append(item);
+}
+$("connect").onsubmit = (e) => {
+  e.preventDefault();
+  if (busy) return;
+  const project = $("project").value.trim().toLowerCase(),
+    token = $("token").value.trim();
+  if (
+    !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(project) ||
+    !/^[-A-Za-z0-9_]{43}$/.test(token)
+  ) {
+    show("请核对商机编号及团队会话。", true);
+    return;
+  }
+  session = { project, token };
+  $("token").value = "";
+  request("crm");
+};
+$("exit").onclick = reset;
+$("refresh").onclick = () => navigate(moduleName);
+for (const key of ["advanced", "detail"])
+  $(key).addEventListener("input", () => {
+    changed = true;
+  });
+window.addEventListener("pagehide", reset);

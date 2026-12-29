@@ -1,0 +1,394 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f4f6f9;
+  --panel: #fff;
+  --text: #17253a;
+  --soft: #53647b;
+  --stroke: #dce2eb;
+  --signal: #1556ce;
+  --tint: #edf4ff;
+  --bad: #a4391f;
+  --line: #ecf0f6;
+  --radius: 10px;
+  font:
+    15px/1.56 -apple-system,
+    BlinkMacSystemFont,
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11161e;
+    --panel: #19212d;
+    --text: #edf3ff;
+    --soft: #b0bed2;
+    --stroke: #394353;
+    --signal: #95bcff;
+    --tint: #1d3554;
+    --bad: #ffac97;
+    --line: #2d3543;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+header,
+.brand,
+.top,
+nav,
+dialog form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header {
+  padding: 12px 4vw;
+  min-height: 65px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--stroke);
+}
+.brand {
+  font-size: 1.1rem;
+  letter-spacing: -0.4px;
+  font-weight: 680;
+}
+header span {
+  color: var(--soft);
+  font-size: 0.91rem;
+}
+#tag {
+  margin-left: auto;
+}
+main {
+  width: min(1190px, 92vw);
+  margin: 32px auto 100px;
+  overflow-wrap: anywhere;
+}
+h1,
+h2 {
+  line-height: 1.4;
+  margin: 6px 0;
+  font-weight: 640;
+}
+h1 {
+  font-size: 1.7rem;
+}
+h2 {
+  font-size: 1.18rem;
+  margin-bottom: 14px;
+}
+small,
+p,
+label,
+td {
+  font-size: 0.94rem;
+}
+small,
+p,
+#rev {
+  color: var(--soft);
+}
+p {
+  margin: 8px 0 14px;
+}
+small {
+  display: block;
+}
+#start,
+section,
+dialog,
+.result,
+#advanced details {
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  background: var(--panel);
+  padding: clamp(16px, 2.4vw, 27px);
+  margin: 16px 0;
+  min-width: 0;
+}
+#start {
+  max-width: 510px;
+  margin: 9vh auto 15px;
+  padding: clamp(20px, 4vw, 40px);
+  box-shadow: 0 10px 32px #15335b08;
+}
+.sectionMark {
+  color: var(--signal);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+#start button {
+  width: 100%;
+  margin: 8px 0 18px;
+}
+button,
+summary {
+  cursor: pointer;
+  font-weight: 550;
+}
+button {
+  border: 1px solid var(--stroke);
+  padding: 8px 15px;
+  background: var(--panel);
+  border-radius: 7px;
+  min-height: 39px;
+  margin: 4px 6px 4px 0;
+  font-size: 0.93rem;
+  transition: background 0.14s;
+}
+button:hover,
+summary:hover {
+  background: var(--tint);
+  color: var(--signal);
+}
+button.primary {
+  background: #225ed9;
+  color: #fff;
+  border-color: #225ed9;
+}
+button.primary:hover {
+  background: #174ab0;
+}
+button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 3px;
+}
+.top {
+  justify-content: space-between;
+  gap: 14px;
+}
+.top > *:last-child {
+  flex: none;
+}
+nav {
+  border-bottom: 1px solid var(--stroke);
+  margin: 16px 0;
+  gap: 17px;
+  overflow: auto;
+  padding: 4px 1px 0;
+  scrollbar-width: thin;
+}
+nav button {
+  margin: 0;
+  background: transparent;
+  border: 0;
+  color: var(--soft);
+  border-bottom: 3px solid transparent;
+  padding: 8px 4px 12px;
+  white-space: nowrap;
+  border-radius: 0;
+}
+nav button[aria-current="page"] {
+  color: var(--signal);
+  border-color: var(--signal);
+}
+#notice:not(:empty) {
+  background: var(--tint);
+  color: var(--signal);
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin: 10px auto;
+  max-width: 1190px;
+}
+#notice.error {
+  color: var(--bad);
+}
+#notice:focus {
+  outline-offset: 2px;
+}
+label {
+  display: grid;
+  gap: 6px;
+  margin: 13px 0;
+  font-weight: 550;
+  min-width: 0;
+}
+input,
+textarea,
+select {
+  width: 100%;
+  min-width: 0;
+  border-radius: 6px;
+  border: 1px solid var(--stroke);
+  padding: 10px 12px;
+  background: var(--panel);
+  font-size: 1rem;
+  font-weight: 400;
+}
+textarea,
+pre {
+  white-space: pre-wrap;
+  font:
+    0.9rem/1.55 ui-monospace,
+    monospace;
+  resize: vertical;
+  overflow-wrap: anywhere;
+}
+details {
+  border-top: 1px solid var(--line);
+  margin-top: 8px;
+  padding: 4px 0;
+}
+summary {
+  padding: 10px 4px;
+}
+details form {
+  padding: 0 8px 10px;
+  max-width: 840px;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+.metrics div {
+  background: var(--bg);
+  padding: 14px 18px;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+strong {
+  display: block;
+  font-size: 1.35rem;
+  font-weight: 600;
+  margin-top: 4px;
+}
+.scroll {
+  overflow: auto;
+  border: 1px solid var(--stroke);
+  border-radius: 7px;
+  margin: 16px 0;
+  max-height: 430px;
+}
+table {
+  width: 100%;
+  border-spacing: 0;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  padding: 11px 14px;
+  min-width: 92px;
+  max-width: 330px;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 550;
+}
+tr:last-child td {
+  border: 0;
+}
+tr:hover {
+  background: var(--tint);
+}
+dialog {
+  width: min(438px, 91vw);
+  margin: auto;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+dialog::backdrop {
+  background: #11223a66;
+}
+dialog form {
+  margin-top: 16px;
+  justify-content: flex-end;
+}
+@media (max-width: 620px) {
+  header {
+    gap: 9px;
+  }
+  #tag {
+    display: none;
+  }
+  #exit {
+    margin-left: auto;
+  }
+  main {
+    margin-top: 20px;
+  }
+  .top {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #intro {
+    margin: 0;
+  }
+  h1 {
+    font-size: 1.4rem;
+  }
+  button,
+  summary {
+    min-height: 44px;
+  }
+  .brand {
+    font-size: 1rem;
+  }
+  .metrics div {
+    padding: 12px;
+  }
+  nav {
+    gap: 12px;
+  }
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
+}
+@media (max-width: 620px) {
+  nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(86px, 1fr));
+    gap: 4px 6px;
+    border: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  nav button {
+    white-space: normal;
+    line-height: 1.3;
+    border: 1px solid var(--stroke);
+    border-radius: 7px;
+    background: var(--panel);
+    padding: 7px 3px;
+  }
+  nav button[aria-current="page"] {
+    background: var(--tint);
+  }
+  #rev {
+    margin-bottom: 7px;
+  }
+  .scroll:focus-visible {
+    outline-offset: 1px;
+  }
+}

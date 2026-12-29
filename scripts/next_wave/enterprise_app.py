@@ -1,0 +1,464 @@
+"""Isolated team candidate for existing opportunities, never mounted on the public API."""
+
+import os
+import re
+from copy import deepcopy
+from datetime import UTC, datetime
+from pathlib import Path
+from uuid import UUID
+
+import enterprise_capacity
+import enterprise_commerce
+import enterprise_crm
+import enterprise_ops as ops
+import enterprise_tools
+from app.api.commercial_bidroom import DB, Actor, BidRoute, private
+from app.models.commercial_business import CommercialOpportunity
+from app.models.commercial_work_record import WorkRecord, WorkRecordRevision
+from app.services import commercial_business as business
+from app.services import commercial_people as people
+from app.services import commercial_v5_org as org
+from app.services import commercial_work_record as records
+from app.services.commercial_identity import Principal, require_role
+from app.services.commercial_playbook import locked_opp
+from app.services.commercial_r7_sales import require_open_space
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from guarded import digest
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import and_, select
+from sqlalchemy.exc import OperationalError
+
+ROOT = Path(__file__).resolve().parent
+PREFIX = "/api/commercial/opportunities/{oid}/enterprise"
+MODULES = {
+    "crm": enterprise_crm,
+    "commerce": enterprise_commerce,
+    "capacity": enterprise_capacity,
+    "tools": enterprise_tools,
+    "ops": ops,
+}
+KINDS = {key: "enterprise_" + key for key in MODULES}
+ASSETS = {
+    "index.html": "text/html",
+    "index.css": "text/css",
+    "index.js": "text/javascript",
+    **{k + ".js": "text/javascript" for k in ("crm", "commerce", "capacity")},
+}
+READS = {
+    "queue",
+    "export",
+    "drill",
+    "restore",
+    "preview",
+    "trace",
+    "inventory",
+    "simulate",
+    "close_check",
+    "sensitivity",
+    "invoice",
+}
+
+
+class Change(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    revision: int = Field(ge=0, le=2147483647)
+    basis: str = Field(pattern="^[0-9a-f]{64}$")
+    idempotency_key: str = Field(pattern="^[a-zA-Z0-9_-]{12,64}$")
+    cmd: dict = Field(min_length=1, max_length=50)
+
+
+def deny(status=403, code="access_denied"):
+    raise HTTPException(status, {"code": code})
+
+
+def identity(db, actor, opp, region, *, directory=True):
+    """Audience is internal. Reject externally bound accounts even with old editor ACLs."""
+    sid = opp.space_id
+    space = require_role(db, sid, actor, "editor")
+    owner = str(space.owner_user_id)
+    users = people.directory(db, actor, sid)
+    orgr, roles = people.load(db, sid)
+    pr, project = people.load(db, sid, opp.id)
+    now = datetime.now(UTC)
+    jobs = people.effective(users, roles, project, now)
+    registry = org.state(db, actor, sid)
+    external = {
+        row["account"]
+        for group in registry["data"].get("organizations", {}).values()
+        for row in group["members"].values()
+        if row["role"] == "partner"
+    }
+    uid = str(actor.user_id)
+    editors = {}
+    for key, person in users.items():
+        if key in external or not jobs.get(key) or (not directory and key != uid):
+            continue
+        if key != uid:
+            try:
+                business._opportunity(
+                    db,
+                    Principal(UUID(key), persona=person["persona"]),
+                    opp.id,
+                    "editor",
+                )
+            except HTTPException as exc:
+                if exc.status_code in (403, 404):
+                    continue
+                raise
+        editors[key] = digest(
+            [key, person["pin"], sorted(jobs[key]), orgr, pr, registry["revision"]]
+        )
+    if uid not in editors:
+        deny()
+    fields = {
+        "revision": opp.revision,
+        "title": opp.title,
+        "stage": opp.stage,
+        "next_action": opp.next_action,
+    }
+    ctx = {
+        "space": str(sid),
+        "project": str(opp.id),
+        "actor": uid,
+        "admins": [owner] if owner in editors else [],
+        "editors": sorted(editors),
+        "names": {k: users[k]["name"] for k in editors},
+        "region": region,
+        "now": now.isoformat(),
+        "basis": digest([region, str(sid), str(opp.id), fields]),
+        "_source": fields,
+        "_tickets": editors,
+    }
+    return ctx
+
+
+def key(ctx, module):
+    return digest([ctx["space"], ctx["project"], ctx["region"], module])
+
+
+def partition(db, actor, opp, ctx):
+    rows = db.execute(
+        select(
+            WorkRecord.kind,
+            WorkRecord.object_key,
+            WorkRecord.revision,
+            WorkRecordRevision.data,
+        )
+        .join(
+            WorkRecordRevision,
+            and_(
+                WorkRecordRevision.record_id == WorkRecord.id,
+                WorkRecordRevision.revision == WorkRecord.revision,
+            ),
+        )
+        .where(
+            WorkRecord.space_id == opp.space_id,
+            WorkRecord.opportunity_id == opp.id,
+            WorkRecord.kind.in_(KINDS.values()),
+            WorkRecord.object_key.in_([key(ctx, k) for k in MODULES]),
+        )
+    )
+    index = {(kind, object_key): (rev, data) for kind, object_key, rev, data in rows}
+    return {k: index.get((kind, key(ctx, k)), (0, {})) for k, kind in KINDS.items()}
+
+
+def collect(db, actor, opp, ctx):
+    if ctx["actor"] not in ctx["admins"]:
+        deny()
+    items = []
+    ids = db.scalars(
+        select(CommercialOpportunity.id)
+        .where(CommercialOpportunity.space_id == opp.space_id)
+        .order_by(CommercialOpportunity.id)
+        .limit(501)
+    ).all()
+    if len(ids) > 500:
+        deny(413, "partition_limit")
+    size = 0
+    for oid in ids:
+        # Fail closed on partial tenant access; never silently omit inaccessible rows.
+        unit = business._opportunity(db, actor, oid, "owner")
+        current = identity(db, actor, unit, ctx["region"], directory=False)
+        state = partition(db, actor, unit, current)
+        size += len(ops.raw(state))
+        if size > 32 * 1024**2:
+            deny(413, "partition_limit")
+        items.append((str(oid), current["_source"], state))
+    return ops.snapshot(ctx, items)
+
+
+def view(module, ctx, records_by_kind, result=None):
+    rev, state = records_by_kind[module]
+    ops_state = records_by_kind["ops"][1]
+    ctx = {**ctx, "rev": rev, "readonly": ops_state.get("readonly", False)}
+    info = {k: v for k, v in ctx.items() if not k.startswith("_")}
+    info.update(title=ctx["_source"]["title"], stage=ctx["_source"]["stage"])
+    if module == "ops":
+        state = {**state, "queue": ops.queue(ctx, state)}
+        state["jobs"] = {
+            k: {
+                field: value
+                for field, value in row.items()
+                if field not in ("authorization", "ticket")
+            }
+            for k, row in state.get("jobs", {}).items()
+        }
+    elif module == "capacity":
+        state = enterprise_capacity.visible(ctx, state)
+    elif module == "tools" and "runs" in state:
+        state = {
+            **state,
+            "runs": [
+                {k: v for k, v in j.items() if k != "ticket"} for j in state["runs"]
+            ],
+        }
+    return {
+        "ctx": info,
+        "state": state,
+        "module": module,
+        "result": result,
+        "examples": MODULES[module].examples(ctx, state),
+    }
+
+
+def process(db, actor, oid, region, module, change=None):
+    if module not in MODULES:
+        deny(404, "module_unknown")
+    if change:
+        opp = locked_opp(db, actor, oid)
+        require_open_space(db, opp.space_id)
+    else:
+        opp = business._opportunity(db, actor, oid, "editor")
+    ctx = identity(db, actor, opp, region)
+    rows = partition(db, actor, opp, ctx)
+    if not change:
+        return view(module, ctx, rows)
+    rev, state = rows[module]
+    ctx["rev"] = rev
+    cmd = change.cmd
+    action = cmd.get("action")
+    if not isinstance(action, str) or not re.fullmatch("[a-z][a-z0-9_]{0,39}", action):
+        deny(422, "invalid_action")
+    if len(ops.raw(cmd)) > 524288:
+        deny(413, "command_too_large")
+    if change.basis != ctx["basis"]:
+        deny(409, "project_changed")
+    maintenance = rows["ops"][1].get("readonly", False)
+    if (
+        maintenance
+        and action not in READS
+        and (module, action) != ("ops", "maintenance")
+    ):
+        deny(423, "readonly")
+    if change.revision != rev:
+        # Never disclose an earlier response or accept a key reused for other content.
+        existing = db.scalar(
+            select(WorkRecordRevision.request_digest)
+            .join(WorkRecord, WorkRecord.id == WorkRecordRevision.record_id)
+            .where(
+                WorkRecord.kind == KINDS[module],
+                WorkRecord.space_id == opp.space_id,
+                WorkRecord.opportunity_id == oid,
+                WorkRecord.object_key == key(ctx, module),
+                WorkRecordRevision.actor_id == actor.user_id,
+                WorkRecordRevision.request_key == change.idempotency_key,
+            )
+        )
+        if existing == records.digest(change.model_dump(mode="json")):
+            return view(module, ctx, rows, {"replayed": True})
+        deny(409, "revision_changed")
+    next_state = deepcopy(state)
+    if module == "ops" and action in ("export", "drill", "restore"):
+        if set(cmd) != (
+            {"action", "package", "expected"} if action == "restore" else {"action"}
+        ):
+            deny(422, "invalid_action")
+        snap = collect(db, actor, opp, ctx)
+        if action == "export":
+            result = {"package": snap}
+        else:
+            prior = cmd.get("package", snap)
+            result = ops.restore(
+                prior,
+                space=ctx["space"],
+                region=region,
+                expected=cmd.get("expected", snap["digest"]),
+                current=snap,
+            )
+    else:
+        result = MODULES[module].run(ctx, next_state, cmd)
+    if next_state != state:
+        if maintenance and (module, action) != ("ops", "maintenance"):
+            deny(423, "readonly")
+        if len(ops.raw(next_state)) > 2 * 1024**2:
+            deny(413, "workspace_full")
+        trial = {**rows, module: (rev + 1, next_state)}
+        # Verify that the next UI and examples really serialize before committing.
+        ops.raw(view(module, ctx, trial, result))
+
+        def change_state(_, previous):
+            if previous != state:
+                deny(409, "revision_changed")
+            live = identity(
+                db, actor, business._opportunity(db, actor, oid, "editor"), region
+            )
+            if live["_tickets"] != ctx["_tickets"] or live["basis"] != ctx["basis"]:
+                deny(409, "authority_changed")
+            return next_state
+
+        records.write(
+            db,
+            actor,
+            space_id=opp.space_id,
+            opportunity_id=oid,
+            kind=KINDS[module],
+            object_key=key(ctx, module),
+            command=change,
+            expected=rev,
+            create_data=change_state,
+            role="editor",
+        )
+        fresh = business._opportunity(db, actor, oid, "editor")
+        ctx = identity(db, actor, fresh, region)
+        rows = partition(db, actor, fresh, ctx)
+    return view(module, ctx, rows, result)
+
+
+VERSIONS = {5: "5.49.0-alpha.1", 6: "6.8.0-alpha.1"}
+
+
+def commercial_app():
+    """V5 permits plugin inventory only. The newer execution protocol is not implicit."""
+    return create_app(generation=5)
+
+
+def create_app(region=None, *, generation=6, spaces=None):
+    if generation not in VERSIONS:
+        raise ValueError("invalid_generation")
+    region = region or os.getenv("AF_ENTERPRISE_REGION", "LOCAL")
+    if spaces is None:
+        spaces = [
+            v.strip()
+            for v in os.getenv("AF_ENTERPRISE_SPACES", "").split(",")
+            if v.strip()
+        ]
+    allowed = frozenset(str(UUID(str(s))) for s in spaces)
+    if not allowed and region != "LOCAL":
+        raise ValueError("region_requires_explicit_spaces")
+    if not re.fullmatch("[A-Z][A-Z0-9_-]{1,15}", region):
+        raise ValueError("invalid_region")
+    app = FastAPI(
+        title="Anti-FOMO Enterprise",
+        version=VERSIONS[generation],
+        docs_url=None,
+        openapi_url=None,
+        redoc_url=None,
+        redirect_slashes=False,
+    )
+
+    @app.middleware("http")
+    async def privacy(request: Request, call_next):
+        response = await call_next(request)
+        response.headers.update(
+            {
+                "Cache-Control": "private, no-store",
+                "Referrer-Policy": "no-referrer",
+                "X-Content-Type-Options": "nosniff",
+                "X-AF-Region": region,
+                "X-AF-Contract": app.version,
+                "Content-Security-Policy": "default-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'",
+            }
+        )
+        return response
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid(request, exc):
+        return JSONResponse({"detail": {"code": "invalid_request"}}, status_code=422)
+
+    @app.get("/console")
+    def console():
+        return asset("index.html")
+
+    @app.get("/assets/{filename}")
+    def asset(filename: str):
+        if filename not in ASSETS:
+            deny(404, "unknown_asset")
+        return Response(
+            (ROOT / ("enterprise_" + filename)).read_bytes(),
+            media_type=ASSETS[filename],
+        )
+
+    router = APIRouter(
+        prefix=PREFIX, dependencies=[Depends(private)], route_class=BidRoute
+    )
+
+    def request(db, actor, oid, module, change=None):
+        try:
+            if (
+                allowed
+                and str(
+                    db.scalar(
+                        select(CommercialOpportunity.space_id).where(
+                            CommercialOpportunity.id == oid
+                        )
+                    )
+                )
+                not in allowed
+            ):
+                deny(403)
+            if generation == 5 and module == "tools":
+                if change and change.cmd.get("action") != "inventory":
+                    deny(403)
+                data = process(db, actor, oid, region, module, change)
+                data["state"] = {}
+                data["examples"] = [
+                    item
+                    for item in data["examples"]
+                    if item["cmd"]["action"] == "inventory"
+                ]
+                return data
+            return process(db, actor, oid, region, module, change)
+        except HTTPException as exc:
+            return JSONResponse(
+                {
+                    "detail": {
+                        "code": {
+                            401: "session",
+                            403: "forbidden",
+                            409: "conflict",
+                            423: "readonly",
+                            413: "size",
+                            404: "not_found",
+                        }.get(exc.status_code, "invalid")
+                    }
+                },
+                status_code=exc.status_code,
+            )
+        except OperationalError:
+            db.rollback()
+            deny(409, "busy")
+        except (
+            KeyError,
+            TypeError,
+            ValueError,
+            IndexError,
+            StopIteration,
+            AttributeError,
+            ArithmeticError,
+            RecursionError,
+        ):
+            db.rollback()
+            deny(422, "invalid_or_out_of_scope")
+
+    @router.get("/{module}")
+    def show(oid: UUID, module: str, db: DB, actor: Actor):
+        return request(db, actor, oid, module)
+
+    @router.post("/{module}")
+    def command(oid: UUID, module: str, change: Change, db: DB, actor: Actor):
+        return request(db, actor, oid, module, change)
+
+    app.include_router(router)
+    return app

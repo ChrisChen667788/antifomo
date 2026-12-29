@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>经营协同 · Anti-FOMO</title>
+  <link rel="stylesheet" href="/assets/index.css" />
+  <header>
+    <div class="brand">
+      <svg width="27" height="27" viewBox="0 0 28 28" aria-hidden="true">
+        <rect width="28" height="28" rx="8" fill="#2866ed" />
+        <path d="m6 20 7-14h3l6 14h-4l-4-9-4 9z" fill="white" />
+        <path d="m12 20 2-4 2 4z" fill="#9ff8d8" /></svg
+      >Anti-FOMO
+    </div>
+    <span>经营协同</span><span id="tag">团队试用</span
+    ><button id="exit" hidden>断开会话</button>
+  </header>
+  <main>
+    <section id="start">
+      <div class="sectionMark">团队工作区</div>
+      <h1>打开项目</h1>
+      <p>使用隔离团队服务签发的短期会话。项目权限会在每次操作时重新检查。</p>
+      <form id="connect" autocomplete="off">
+        <label
+          >商机编号<input
+            id="project"
+            required
+            placeholder="项目 UUID"
+            maxlength="36"
+            autocapitalize="none"
+            spellcheck="false"
+        /></label>
+        <label
+          >团队会话<input
+            id="token"
+            type="password"
+            required
+            placeholder="仅本次连接有效"
+            autocomplete="off"
+            maxlength="43"
+        /></label>
+        <button class="primary">进入工作区</button>
+      </form>
+      <small
+        >只在本页内存中使用会话。请用合成项目试用，避免录入真实账户和客户资料。</small
+      >
+    </section>
+    <div id="workspace" hidden>
+      <div class="top">
+        <div>
+          <small id="tenant"></small>
+          <h1 id="title"></h1>
+        </div>
+        <button id="refresh">重新读取</button>
+      </div>
+      <nav id="nav" aria-label="按团队任务切换"></nav>
+      <div class="top">
+        <p id="intro"></p>
+        <span id="rev"></span>
+      </div>
+    </div>
+    <div id="notice" role="status" aria-live="polite" tabindex="-1"></div>
+    <div id="output"></div>
+    <div id="detail"></div>
+    <div id="advanced"></div>
+  </main>
+  <dialog id="verify" aria-labelledby="prompt">
+    <h2 id="prompt">确认提交</h2>
+    <p id="summary"></p>
+    <small
+      >请检查当前项目和修订号。此操作不发送客户消息，也不会对外回写或过账。</small
+    >
+    <form method="dialog">
+      <button value="cancel" autofocus>返回检查</button
+      ><button class="primary" value="proceed">确认操作</button>
+    </form>
+  </dialog>
+  <script type="module" src="/assets/index.js"></script>
+</html>
