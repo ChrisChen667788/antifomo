@@ -590,7 +590,10 @@ export function SlidesStudio(props: ReviewProps) {
         notes(false);
         notify(
           isDraft
-            ? t("已恢复工作稿。工作稿不保存起稿原文和引用映射，选版按当前页判断。", "Working copy restored. Original briefs and citation maps are not saved. Layouts use the current slide.")
+            ? t(
+                "已恢复工作稿。工作稿不保存起稿原文和引用映射，选版按当前页判断。",
+                "Working copy restored. Original briefs and citation maps are not saved. Layouts use the current slide.",
+              )
             : t(
                 "已提取可编辑内容，原件未改动。请核对排版和来源。",
                 "Editable content extracted. Check layout and sources. The original is untouched.",
@@ -1027,6 +1030,28 @@ export function SlidesStudio(props: ReviewProps) {
                   }
                 />
               </label>
+              {!composition && (
+                <details className={styles.materialGuide}>
+                  <summary>
+                    {t(
+                      "怎样按原文自动排版？",
+                      "How to preserve a structured outline",
+                    )}
+                  </summary>
+                  <p>
+                    {t(
+                      "用「# 标题」开头，每行一项，空行分页。页数与段落数保持一致。可用指标、输入与输出、问题诊断或前后对照。关闭文案模型时保留原句。",
+                      "Start with # and a heading, one fact per line. Use blank lines between slides and match the slide count. Turn off copy generation to keep your wording.",
+                    )}
+                  </p>
+                  <pre>
+                    {t(
+                      "# 答复依据\n输入：脱敏问题\n推理：核对有效条款\n输出：附上出处的答复草稿\n\n# 复核工作量\n待核对：12 条\n已处理：8 条",
+                      "# Evidence\nInput: Redacted question\nInference: Check valid terms\nOutput: Draft with citations\n\n# Review workload\nPending: 12\nReviewed: 8",
+                    )}
+                  </pre>
+                </details>
+              )}
               {!composition && finish}
             </div>
             {composition ? (

@@ -1,4 +1,4 @@
-import { prepareCraft } from "./slides-design-fit";
+import { designReason, prepareCraft } from "./slides-design-fit";
 import { isCraftLayout, type CraftLayout, type Slide } from "./slides-types";
 
 export type DesignLayout = CraftLayout | "brief" | "compare";
@@ -130,11 +130,20 @@ export function rankDesigns(slide: Slide, lang: Locale, goal = ""): Advice[] {
         "分层呈现长段说明，按标点分栏。",
         "Break long layer descriptions at punctuation.",
       );
+    const specific = frame && designReason(frame.key, lang);
+    if (specific) {
+      reason = specific;
+      tradeoff = t(
+        "更换标题或删去一项后，版式会重新匹配。",
+        "Changing a label or removing an item may switch the layout.",
+      );
+    }
     const matched = intent[id];
     const goalHit = matched.test(goal);
     const topic = matched.test(slide.title);
     const weight =
       base +
+      (specific ? 22 : 0) +
       (goalHit ? 24 : 0) +
       (topic ? 12 : 0) +
       Math.min(4, rows.filter((s) => matched.test(s)).length) * 2;

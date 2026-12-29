@@ -2,6 +2,8 @@
 
 在仓库根目录运行。SDK 和命令行使用 Python 3.11 标准库。MCP 另装官方 Python SDK。三种入口都调用运行中的 Anti-FOMO 团队后端，复用商机权限、项目修订检查和 PPTX 生成服务。无需修改业务数据库。
 
+**按用户材料自动排版**　SDK、MCP 和 CLI 共用 [结构化大纲与选型规则](../../docs/slide-studio/auto-design.md)。保留用户写明的标题、数字和来源，不要把推断补成事实。
+
 ## 启动前
 
 先按[团队指南](../../docs/r5/team-quickstart.md)启动环境。给 Agent 分配权限最小化的账号，需对目标商机有复核或更高权限。由可信启动器调用 `POST /api/commercial/auth/login`，以进程环境注入短期 `access_token`。任务结束后撤销会话。不要把令牌、密钥或密码放进命令参数、MCP 工具请求、环境配置示例、聊天或工作稿。不要向不可信的 Agent 开放主机 shell、环境读取权限或原始日志。

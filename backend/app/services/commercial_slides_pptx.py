@@ -377,6 +377,8 @@ class _Canvas:
                 if kind != "text" or not (value := values[args[0]]):
                     continue
                 pt = _size(value, width, height, args[1])
+                if profile[0] == "indicators" and args[0].startswith("text"):
+                    pt = min(pt, int(0.92 * width / sum(map(_unit_width, value))))
                 if pt < 10:
                     return False
                 family = args[0].rstrip("0123456789")
@@ -388,6 +390,14 @@ class _Canvas:
 
     def _paint(self, ops, values, sizes):
         for kind, shade, x, y, w, h, *args in ops:
+            if kind == "symbol":
+                start = len(self.shapes)
+                symbol = shade
+                continue
+            if kind == "end":
+                group = self.shapes.add_group_shape(list(self.shapes)[start:])
+                group.name = "af:symbol-" + symbol
+                continue
             colour = getattr(self, shade)
             if kind == "path":
                 coords = [w, h, *args]
@@ -420,6 +430,10 @@ class _Canvas:
                     "text": "item-copy",
                     "tail": "item-tail",
                 }.get(base, base)
+                if base == "head":
+                    role = {"：": "label-zh", ": ": "label-en"}.get(
+                        values.get("join" + key[4:]), role
+                    )
                 self.label(
                     value,
                     x,
@@ -858,16 +872,16 @@ def _extract(tree, links, native):
             pending_date = len(items) - 1
             previous_label = False
             continue
-        if native and name == "af:item-label":
+        if native and name in ("af:item-label", "af:label-zh", "af:label-en"):
             items.append("\n".join(lines))
-            previous_label = True
+            previous_label = {"af:label-zh": "：", "af:label-en": ": "}.get(name, "｜")
             continue
         if previous_label and native and name == "af:item-copy" and items:
             prefix = ""
             if pending_date == len(items) - 2:
                 prefix = items.pop(-2) + "，"
             pending_date = None
-            items[-1] += "｜" + prefix + "\n".join(lines)
+            items[-1] += previous_label + prefix + "\n".join(lines)
             previous_label = False
             continue
         previous_label = False

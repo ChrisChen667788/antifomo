@@ -7,12 +7,25 @@ import math
 import re
 from pathlib import Path
 
+if __package__:
+    from . import commercial_slides_dispatch as dispatch
+    from . import commercial_slides_illustrate as illustration
+else:
+    import commercial_slides_dispatch as dispatch
+    import commercial_slides_illustrate as illustration
+
 LAYOUTS = ("evidence", "journey", "layers")
 
 
 def split_item(line):
     label, divider, text = line.partition("｜")
-    if divider and 0 < len(label.strip()) <= 18 and text.strip():
+    if (
+        divider
+        and label.strip() == label
+        and text.strip() == text
+        and 0 < len(label) <= 18
+        and text
+    ):
         return label, text
     return "", line
 
@@ -122,7 +135,11 @@ def _semantic(layout, values, n):
 
 def fields(page, number, count):
     lines = [s.strip() for s in page["body"] if s.strip()]
-    full = len(lines) >= 4
+    if page["layout"] in LAYOUTS and dispatch.ambiguous_metrics(lines):
+        return {}, None
+    full = len(lines) >= 4 and not (
+        len(lines) == 4 and dispatch.detect(lines, page["layout"])
+    )
     content = lines[1:-1] if full else lines
     if not content:
         return {}, None
@@ -140,6 +157,15 @@ def fields(page, number, count):
         values[f"plain{i}"] = line if not label else ""
         values[f"num{i}"] = f"{i + 1:02}"
     layout = page["layout"]
+    special = dispatch.detect(content, layout)
+    if special:
+        name, pairs = special
+        for i, (label, detail, sep) in enumerate(pairs):
+            values[f"head{i}"] = label
+            values[f"text{i}"] = detail
+            values[f"join{i}"] = sep
+            values[f"plain{i}"] = ""
+        return values, (name, len(content), full)
     if (
         layout == "layers"
         and full
@@ -412,12 +438,14 @@ def recipe(layout, n, full):
             52,
         )
     if full:
-        lead_y = 70 if layout in ("retrieval", "retrievalUp", "gate", "cycle") else 68
+        lead_y = 70
         text("lead", 54, lead_y, 868, 38, 16, "dim")
     top, bottom = (121, 399) if full else (87, 471)
     h = bottom - top
     box(36, top - 9, 888, 1, "rule")
-    if layout == "alternatives":
+    if layout in (*dispatch.CONTRACTS, "indicators"):
+        illustration.draw(layout, n, top, h, box, dot, path, text, op)
+    elif layout == "alternatives":
         # Both options have exactly the same color, geometry and weight.
         for i in range(2):
             x = 36 + i * 455
@@ -914,6 +942,20 @@ def recipe(layout, n, full):
 def snapshot():
     return {
         "roles": _ROLES,
+        "patterns": dispatch.PATTERNS,
+        "contracts": {k: list(v) for k, v in dispatch.CONTRACTS.items()},
+        "pair": dispatch.PAIR,
+        **{
+            f"{kind}-{n}-{int(full)}": recipe(kind, n, full)
+            for kind in (*dispatch.CONTRACTS, "indicators")
+            for n in (
+                range(2, 5)
+                if kind == "indicators"
+                else (len(dispatch.CONTRACTS[kind]) - 1,)
+            )
+            for full in (True, False)
+            if full or n <= 3 or kind == "indicators"
+        },
         "cover": recipe("cover", 0, False),
         "cycle-4-1": recipe("cycle", 4, True),
         "alternatives-2-1": recipe("alternatives", 2, True),

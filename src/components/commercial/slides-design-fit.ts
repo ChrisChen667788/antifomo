@@ -77,9 +77,94 @@ function semanticLayout(
   return layout;
 }
 
+// Match only complete contracts in authored order. The patterns are
+// compiled with the PowerPoint recipes, never supplied by a service.
+export function structuredFrame(layout: string, items: string[]) {
+  if (items.length < 2 || items.length > 4) return;
+  const pairs = items.map((row) => {
+    if (row.includes("\n")) return ["", ""];
+    const at = row.indexOf("｜");
+    if (at >= 0) return [row.slice(0, at), row.slice(at + 1)];
+    const m = row.match(new RegExp(recipes.pair, "u"));
+    return m ? [m[1], m[3]] : ["", ""];
+  });
+  const heads = pairs.map(([label]) => label.trim().toLowerCase());
+  if (
+    new Set(heads).size !== heads.length ||
+    pairs.some(
+      ([label, body]) =>
+        !label.trim() ||
+        !body.trim() ||
+        label.trim() !== label ||
+        body.trim() !== body ||
+        Array.from(label.trim()).length > 18,
+    )
+  )
+    return;
+  const match = (k: string, text: string) =>
+    new RegExp(recipes.patterns[k as keyof typeof recipes.patterns], "u").test(
+      text,
+    );
+  for (const [name, [base, ...keys]] of Object.entries(recipes.contracts)) {
+    if (
+      base === layout &&
+      keys.length === heads.length &&
+      keys.every((k, i) => match(k, heads[i]))
+    )
+      return { name, pairs };
+  }
+  if (
+    layout === "evidence" &&
+    pairs.every(
+      ([a, b]) =>
+        Array.from(a.trim()).length <= 13 &&
+        Array.from(b.trim()).length <= 14 &&
+        match("metric", b.trim().toLowerCase()),
+    )
+  )
+    return { name: "indicators", pairs };
+}
+
+export function designReason(key: string, lang: "zh" | "en") {
+  const hints: Record<string, [string, string]> = {
+    indicators: [
+      "指标并列，各自保留单位，不共用刻度。",
+      "Independent metrics keep their own units without a shared scale.",
+    ],
+    inference: [
+      "输入、处理和输出按原文顺序排列，图标可在 PPT 中单独移动。",
+      "Input, processing and output follow the source order. Each icon moves as one group.",
+    ],
+    diagnosis: [
+      "按现象、原因和处置分行，方便核对每项依据。",
+      "Check the symptom, diagnosis and response separately.",
+    ],
+    change: [
+      "两种状态等宽对照，不预设改善幅度。",
+      "Equal space for both states, without implying the size of a change.",
+    ],
+  };
+  return hints[key.split("-")[0]]?.[lang === "zh" ? 0 : 1];
+}
+
+export function ambiguousMetrics(lines: string[]) {
+  const metric = new RegExp(recipes.patterns.metric, "u");
+  return (
+    lines.length >= 4 &&
+    lines.every((row) => {
+      const m = row.match(/^[^｜：:]+(?:｜|：|: )(.+)$/u);
+      return m && metric.test(m[1].trim().toLowerCase());
+    }) &&
+    !structuredFrame("evidence", lines)
+  );
+}
 function fields({ slide, index, total }: Frame) {
   const lines = slide.body.map((x) => x.trim()).filter(Boolean);
-  const full = lines.length >= 4;
+  if (isCraftLayout(slide.layout) && ambiguousMetrics(lines))
+    return { values: {} as Record<string, string>, key: "fallback" };
+  const full =
+    lines.length >= 4 &&
+    !(lines.length === 4 && structuredFrame(slide.layout, lines));
   const items = full ? lines.slice(1, -1) : lines;
   const values: Record<string, string> = {
     title: slide.title,
@@ -94,6 +179,8 @@ function fields({ slide, index, total }: Frame) {
     const both =
       j > 0 &&
       label.trim() &&
+      label.trim() === label &&
+      item.slice(j + 1).trim() === item.slice(j + 1) &&
       Array.from(label.trim()).length <= 18 &&
       item.slice(j + 1).trim();
     values["num" + i] = pad(i + 1);
@@ -101,6 +188,18 @@ function fields({ slide, index, total }: Frame) {
     values["text" + i] = both ? item.slice(j + 1) : "";
     values["plain" + i] = both ? "" : item;
   });
+  const special = structuredFrame(slide.layout, items);
+  if (special) {
+    special.pairs.forEach(([head, text], i) => {
+      values["head" + i] = head;
+      values["text" + i] = text;
+      values["plain" + i] = "";
+    });
+    return {
+      values,
+      key: [special.name, items.length, Number(full)].join("-"),
+    };
+  }
   let layout: string = slide.layout;
   if (
     layout === "layers" &&
@@ -226,7 +325,13 @@ function fields({ slide, index, total }: Frame) {
     ].join("-"),
   };
 }
-function measure(text: string, width: number, height: number, limit: number) {
+function measure(
+  text: string,
+  width: number,
+  height: number,
+  limit: number,
+  oneLine = false,
+) {
   const lengths = text
     .split("\n")
     .map((line) =>
@@ -243,6 +348,7 @@ function measure(text: string, width: number, height: number, limit: number) {
       ),
     );
   const max = Math.max(...lengths);
+  if (oneLine) limit = Math.min(limit, Math.floor((0.92 * width) / max));
   if (limit >= 16 && max * limit >= width * 0.95 && max * limit <= width * 1.2)
     limit = Math.max(14, Math.floor((0.94 * width) / max));
   for (let pt = limit; pt >= 10; pt--) {
@@ -269,7 +375,13 @@ export function prepareCraft(props: Frame) {
       text = values[name]?.trim();
     if (!text) continue;
     const family = name.replace(/\d+$/, "");
-    const size = measure(text, Number(op[4]), Number(op[5]), Number(op[7]));
+    const size = measure(
+      text,
+      Number(op[4]),
+      Number(op[5]),
+      Number(op[7]),
+      family === "text" && key.startsWith("indicators-"),
+    );
     if (!size) return;
     sizes.set(family, Math.min(sizes.get(family) ?? size, size));
   }

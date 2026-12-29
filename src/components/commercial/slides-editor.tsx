@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { isCraftLayout, type Slide, type SlideDeck } from "./slides-types";
-import { prepareCraft } from "./slides-design-fit";
+import { designReason, prepareCraft } from "./slides-design-fit";
 import { CoverIllustration, CraftPreview } from "./slides-craft-preview";
 import { CompositionPicker, CompositionRows } from "./slides-composition";
 import { ChartPicker, ChartPlot, chartTitle } from "./slides-chart";
@@ -588,10 +588,16 @@ function EditFields(props: Props) {
     !slide.chart && !slide.image && isCraftLayout(slide.layout)
       ? slide.layout
       : null;
+  const frame =
+    craft && prepareCraft({ slide, index, total: deck.slides.length });
+  const reason = frame && designReason(frame.key, lang);
   const addPoint = () => {
     const body = [...slide.body];
     const filled = body.flatMap((row, i) => (row.trim() ? [i] : []));
-    const at = craft && filled.length >= 4 ? filled.at(-1)! : body.length;
+    const at =
+      craft && filled.length >= 4 && frame?.key !== "indicators-4-0"
+        ? filled.at(-1)!
+        : body.length;
     body.splice(at, 0, "");
     patch({ body });
   };
@@ -654,6 +660,7 @@ function EditFields(props: Props) {
                 {t("添加要点", "Add point")}
               </button>
             </div>
+            {reason && <span className={styles.hint}>{reason}</span>}
             {craft ? (
               <CompositionRows
                 lang={lang}

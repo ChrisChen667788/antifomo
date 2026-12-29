@@ -64,7 +64,8 @@ def _parse(raw, expected):
 def _page(before, row, req, sources, en):
     creating = req["mode"] == "create"
     prompt = req["prompt"]
-    script_only = not creating and bool(local._ONLY_SCRIPT.search(prompt))
+    authored = local._outline_page(req, before)
+    script_only = authored or (not creating and bool(local._ONLY_SCRIPT.search(prompt)))
     title_only = not creating and bool(local._ONLY_TITLE.search(prompt))
     refs = row.get("refs", [])
     if (
@@ -74,6 +75,11 @@ def _page(before, row, req, sources, en):
     ):
         raise ValueError("reference")
     refs = list(dict.fromkeys(refs))
+    if authored and not set(refs).issubset(
+        set(map(int, re.findall(r"[0-9]+", before["source"])))
+    ):
+        raise ValueError("unrelated source")
+
     original = " ".join([before["title"], *before["body"]])
     support = " ".join([prompt, *(sources[x] for x in refs)]) if creating else original
 
@@ -135,6 +141,8 @@ def _page(before, row, req, sources, en):
             )
     speech = text(row["speech"], 900)
     prior = "" if creating else req["deck"]["slides"][row["i"] - 1]["notes"]
+    if authored:
+        prior = before["notes"]
     if prior:
         speech = (
             prior + "\n" + ("Suggested script · " if en else "建议讲稿 · ") + speech
@@ -214,6 +222,9 @@ def plan(req, provider):
         slides[i]["layout"] in ("evidence", "journey", "layers") for i in selected
     ):
         style = " For evidence, journey and layers layouts, keep each existing body line in its role. Preserve the number of lines and all full-width ｜ separators."
+    from_outline = create and all(local._outline_page(req, slides[i]) for i in selected)
+    if from_outline:
+        style = " The slides are already authored. Return a speaker script for each slide, citing only the lines used on that page. Leave titles and bodies unchanged."
     raw = api.chat(
         provider,
         _SYSTEM + style,
@@ -234,7 +245,8 @@ def plan(req, provider):
     if not used:
         raise api.ProviderError("invalid")
     if create:
-        deck["title"] = deck["slides"][0]["title"]
+        if not from_outline:
+            deck["title"] = deck["slides"][0]["title"]
         # Recalculate coverage after model repagination, rather than reporting
         # old placement from the deterministic outline.
         if sources:

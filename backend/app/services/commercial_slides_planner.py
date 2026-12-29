@@ -303,9 +303,52 @@ def _recipe(steps, n, rows):
     return (steps + rest)[: n - 2] + ["close"]
 
 
+def _sections(req, en, title):
+    """A supplied outline is indivisible. Don't guess missing titles, captions or closing claims."""
+    from .commercial_slides_dispatch import structure
+
+    groups = []
+    block = []
+    for i, line in enumerate(req["material"].splitlines(), 1):
+        if line.strip():
+            block.append((i, line.strip()))
+        elif block:
+            groups.append(block)
+            block = []
+    if block:
+        groups.append(block)
+    if not 1 <= len(groups) <= 16:
+        return None
+    if (req["count"] or _COUNT.search(req["prompt"])) and _size(req) != len(groups):
+        return None
+    slides = []
+    for group in groups:
+        ids = ", ".join(str(i) for i, _ in group)
+        titled = group[0][1].startswith("# ")
+        name = title
+        if titled:
+            name = group[0][1][2:].strip()
+            group = group[1:]
+        elif len(groups) > 1:
+            return None
+        rows = [line for _, line in group]
+        if not name or len(name) > 96 or not rows or max(map(len, rows)) > 140:
+            return None
+        layout = structure(rows)
+        if not layout:
+            if not titled:
+                return None
+            layout = "brief"
+        source = f"Supplied text · lines {ids}" if en else f"所附材料 · 第 {ids} 行"
+        slides.append(_slide(name, layout, rows, "\n".join(rows), source))
+    return {"title": title, "theme": req["theme"], "slides": slides, "warnings": []}
+
+
 def _new(req, en):
     brief, material = req["prompt"], req["material"]
     presentation = _brief(brief, en)
+    if outline := _sections(req, en, presentation):
+        return outline, ("From source outline" if en else "按材料结构排版")
     session, steps = _meeting(brief, material, en)
     n = _size(req)
     pages = []
@@ -440,6 +483,11 @@ def _layout(page, feedback):
     if page["image"]:
         return "brief"
     lines = page["body"]
+    if not page.get("chart"):
+        from .commercial_slides_dispatch import structure
+
+        if layout := structure(lines):
+            return layout
     for exp, value in _LAYOUTS:
         if re.search(exp, page["title"], re.IGNORECASE):
             return value
@@ -803,6 +851,15 @@ def _polished(old, new):
     return new
 
 
+def _outline_page(req, page):
+    # Only _sections emits the complete set of source rows as notes.
+    return (
+        req["mode"] == "create"
+        and bool(page["source"])
+        and page["notes"] == "\n".join(page["body"])
+    )
+
+
 def _apply(deck, req, proposals, en):
     made = []
     script_only = bool(_ONLY_SCRIPT.search(req["prompt"]))
@@ -810,9 +867,12 @@ def _apply(deck, req, proposals, en):
     for key, changes in proposals.items():
         page = deck["slides"][int(key) - 1]
         before = deepcopy(page)
+        authored = _outline_page(req, page)
         keep_title = (
-            page["layout"] == "cover" and not title_only
-        ) or _KEEP_TITLE.search(req["prompt"])
+            authored
+            or (page["layout"] == "cover" and not title_only)
+            or _KEEP_TITLE.search(req["prompt"])
+        )
         if (
             not script_only
             and not keep_title
@@ -824,10 +884,14 @@ def _apply(deck, req, proposals, en):
                 made.append(key)
             continue
         editing = req["mode"] != "create"
-        if not script_only and not re.search(
-            r"只改标题|保留原文(?!中的)|不改正文|title only|keep (the )?text",
-            req["prompt"],
-            re.IGNORECASE,
+        if (
+            not authored
+            and not script_only
+            and not re.search(
+                r"只改标题|保留原文(?!中的)|不改正文|title only|keep (the )?text",
+                req["prompt"],
+                re.IGNORECASE,
+            )
         ):
             body = page["body"]
             if not editing:
@@ -841,6 +905,8 @@ def _apply(deck, req, proposals, en):
                 body[-1] = _polished(body[-1], changes["body"])
         # Retain authored notes intact. Any AI supplement is clearly marked.
         prior = req["deck"]["slides"][int(key) - 1]["notes"] if editing else ""
+        if authored:
+            prior = before["notes"]
         addition = changes["speech"]
         if prior:
             addition = (

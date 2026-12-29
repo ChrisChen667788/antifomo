@@ -188,3 +188,73 @@ it("keeps the shared decision outside both alternatives and distinguishes peers"
     )?.key,
   ).toBe("peers-3-1");
 });
+
+it.each([
+  [
+    "indicators-4-0",
+    "evidence",
+    ["覆盖：48 家", "确认：83%", "待复核：3 项", "响应：120 ms"],
+  ],
+  [
+    "indicators-3-1",
+    "evidence",
+    full(["覆盖｜48 家", "确认｜83%", "待复核｜3 项"]),
+  ],
+  [
+    "change-2-0",
+    "evidence",
+    ["Before: Re-key entries", "After: Review changes"],
+  ],
+  [
+    "diagnosis-3-0",
+    "evidence",
+    ["现象：查询慢", "原因：队列积压", "处置：限流"],
+  ],
+  [
+    "inference-3-1",
+    "layers",
+    full(["输入：脱敏问题", "推理：匹配条款", "输出：附出处的答复"]),
+  ],
+] as const)(
+  "shares editable design %s with the native exporter",
+  (key, layout, items) => {
+    const args = frame(layout, [...items]);
+    const result = prepareCraft(args);
+    expect(result?.key).toBe(key);
+    const { container } = render(
+      <CraftPreview {...args} theme="azure" lang="zh" />,
+    );
+    expect(screen.getByRole("img").getAttribute("data-scene")).toBe(key);
+    expect(container.querySelectorAll("[data-slot^=head]").length).toBe(
+      result?.ops.filter(
+        (x) => x[0] === "text" && String(x[6]).startsWith("head"),
+      ).length,
+    );
+    expect(container.querySelector("[data-slot=text0]")?.textContent).toBe(
+      result?.values.text0,
+    );
+    expect(container.querySelector('rect[width="0"]')).toBeNull();
+  },
+);
+it("preserves authored ambiguity instead of inferring metrics or a technical pipeline", () => {
+  for (const items of [
+    ["售前：12天", "售前：3天"],
+    ["处理：10天", "周期：待确认"],
+    ["输入：提问", "跳过推理：不处理", "输出：未定"],
+  ]) {
+    const result = prepareCraft(frame("evidence", items));
+    expect(result?.key).toMatch(/^evidence-/);
+  }
+});
+it("does not promote duplicate or excess figures into a lead or closing claim", () => {
+  const first = ["A: 4", "B: 6", "C: 2"];
+  expect(prepareCraft(frame("evidence", [...first, "A: 2"]))).toBeUndefined();
+  expect(
+    prepareCraft(frame("evidence", [...first, "D: 9", "E: 7"])),
+  ).toBeUndefined();
+  const valid = prepareCraft(
+    frame("evidence", [...first, "D: 123456.1234万元"]),
+  );
+  expect(valid?.key).toBe("indicators-4-0");
+  expect(valid?.sizes.get("text")).toBeLessThan(20);
+});

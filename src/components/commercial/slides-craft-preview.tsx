@@ -35,6 +35,7 @@ export function CraftPreview(props: Props) {
     copy = [];
   for (const [id, op] of ops.entries()) {
     const [type, role] = op;
+    if (type === "symbol" || type === "end") continue;
     const [x, y, w, h] = op.slice(2, 6).map(Number),
       fill = colors[role];
     if (type === "text") {
@@ -84,6 +85,7 @@ export function CraftPreview(props: Props) {
         .join(" · ")}
       data-theme={theme}
       data-layout={slide.layout}
+      data-scene={frame.key}
     >
       <svg
         aria-hidden="true"

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { ambiguousMetrics, structuredFrame } from "./slides-design-fit";
 import { CommercialIcon } from "./icons";
 import { isCraftLayout, type CraftLayout, type Slide } from "./slides-types";
 import styles from "./slides-editor.module.css";
@@ -288,13 +289,30 @@ export function CompositionRows({ body, lang, layout, onChange }: PointProps) {
     at: number;
     value: string;
     missing: "heading" | "detail";
+    sep?: string;
   }>();
   const zh = lang === "zh";
   const label = rowLabels[layout][zh ? 0 : 1];
   // Export uses non-empty rows. Keep a blank row editable without changing
   // which existing facts count as the introduction or conclusion.
   const filled = body.flatMap((row, i) => (row.trim() ? [i] : []));
-  const framed = filled.length >= 4;
+  const four =
+    filled.length === 4 &&
+    !!structuredFrame(
+      layout,
+      filled.map((i) => body[i].trim()),
+    );
+  const rows = filled.map((i) => body[i].trim());
+  const ambiguous = ambiguousMetrics(rows);
+  const framed = filled.length >= 4 && !four && !ambiguous;
+  const separator = (i: number) => {
+    const m = body[i].match(/^([^：:｜]{1,18})(：|: )\S/u);
+    return (
+      (!body[i].includes("｜") && m?.[2]) ||
+      (partial?.at === i && partial?.value === body[i] && partial?.sep) ||
+      "｜"
+    );
+  };
   const first = framed ? filled[0] : -1;
   const last = framed ? filled.at(-1)! : -1;
   const update = (i: number, v: string) =>
@@ -310,20 +328,30 @@ export function CompositionRows({ body, lang, layout, onChange }: PointProps) {
         ? detail
         : missing === "detail"
           ? heading
-          : heading + "｜" + detail;
-    setPartial(missing ? { at: i, value, missing } : undefined);
+          : heading + separator(i) + detail;
+    setPartial(
+      missing ? { at: i, value, missing, sep: separator(i) } : undefined,
+    );
     update(i, value);
   };
   return (
     <>
       <span className={styles.hint}>
-        {framed
+        {ambiguous
           ? zh
-            ? "首尾分别作导语和结论。中间每项可用「短标题｜说明」分开。"
-            : "First and last rows frame the slide. Use Heading｜Detail between them."
-          : zh
-            ? "每项可写成「短标题｜说明」。满四项时首尾转为导语和结论。"
-            : "Use Heading｜Detail for each item. With four or more, the first and last become the lead and conclusion."}
+            ? "请给指标使用不同名称，每页最多展示四个。已按普通要点显示。"
+            : "Use distinct labels and up to four metrics. Showing plain text."
+          : four
+            ? zh
+              ? "四项指标会并排保留各自的单位。"
+              : "All four values keep their own units."
+            : framed
+              ? zh
+                ? "首尾分别作导语和结论。中间每项可用「短标题｜说明」分开。"
+                : "First and last rows frame the slide. Use Heading｜Detail between them."
+              : zh
+                ? "每项可写成「短标题｜说明」。满四项时首尾转为导语和结论。"
+                : "Use Heading｜Detail for each item. With four or more, the first and last become the lead and conclusion."}
       </span>
       {body.map((line, i) => {
         const num = i + 1 - (framed && i > first ? 1 : 0);
@@ -347,7 +375,14 @@ export function CompositionRows({ body, lang, layout, onChange }: PointProps) {
             ? { heading: line, detail: "" }
             : !middle || missing === "heading"
               ? { heading: "", detail: line }
-              : parts(line);
+              : separator(i) !== "｜"
+                ? {
+                    heading: line.slice(0, line.indexOf(separator(i))),
+                    detail: line.slice(
+                      line.indexOf(separator(i)) + separator(i).length,
+                    ),
+                  }
+                : parts(line);
         const split = !!heading || !!missing;
         const remove = zh ? "删除" + role : "Remove " + role;
         const details = split
@@ -405,7 +440,7 @@ export function CompositionRows({ body, lang, layout, onChange }: PointProps) {
                 value={heading}
                 maxLength={Math.max(
                   heading.length,
-                  Math.min(18, 139 - detail.length),
+                  Math.min(18, 140 - separator(i).length - detail.length),
                 )}
                 onChange={(e) => writePair(i, e.target.value, detail)}
               />
@@ -422,7 +457,9 @@ export function CompositionRows({ body, lang, layout, onChange }: PointProps) {
                     : "Heading｜Detail"
               }
               value={detail}
-              maxLength={split ? 139 - heading.length : 140}
+              maxLength={
+                split ? 140 - separator(i).length - heading.length : 140
+              }
               onChange={(e) =>
                 split
                   ? writePair(i, heading, e.target.value)

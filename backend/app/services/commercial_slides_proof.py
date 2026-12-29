@@ -134,6 +134,8 @@ def _sizes(blob, page):
             "af:body",
             "af:item-copy",
             "af:item-label",
+            "af:label-zh",
+            "af:label-en",
             "af:item-tail",
         }:
             continue

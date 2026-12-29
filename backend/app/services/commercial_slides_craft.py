@@ -53,7 +53,7 @@ Never turn writing instructions, slide count, or the audience description into b
 """
 
 
-def select(req):
+def legacy_select(req):
     choice = req["composition"]
     if choice != "auto":
         return choice
@@ -62,6 +62,49 @@ def select(req):
             if re.search(pattern, text, re.IGNORECASE):
                 return name
     return "evidence"
+
+
+def select(req):
+    if req["composition"] != "auto":
+        return req["composition"]
+    from .commercial_slides_dispatch import structure
+    from .commercial_slides_intent import suggest
+
+    prompt = req["prompt"].strip()
+    # A subject such as a pilot or a renewal is weaker than an explicit
+    # request for a process diagram. Never involve a provider to break a tie.
+    excluded = set()
+    requests = []
+    for name, pattern in (
+        ("layers", r"分层图|架构图|架构页|architecture diagram"),
+        ("journey", r"流程图|流程页|步骤图|process diagram|flowchart"),
+        ("evidence", r"对照页|对比页|证据页|evidence slide"),
+    ):
+        for m in re.finditer(pattern, prompt, re.IGNORECASE):
+            if re.search(
+                r"(?:不要|不用|避免|禁止|别|取消|不使用|无需|不要用|no |not |avoid |without ) *(?:画|做|用|使用|做成|use )? *$",
+                prompt[: m.start()],
+                re.IGNORECASE,
+            ):
+                excluded.add(name)
+            else:
+                requests.append((m.start(), name))
+    for _, name in sorted(requests, reverse=True):
+        if name not in excluded:
+            return name
+    layout = structure(req["material"].splitlines())
+    if layout and layout not in excluded:
+        return layout
+    proposed = suggest(prompt or req["material"][:256])
+    if proposed and proposed not in excluded:
+        return proposed
+    if not excluded:
+        return legacy_select(req)
+    for text in (prompt, req["material"]):
+        for name, pattern in ROUTES:
+            if name not in excluded and re.search(pattern, text, re.IGNORECASE):
+                return name
+    return next((v for v in NAMES if v not in excluded), "evidence")
 
 
 def _calendar(s):

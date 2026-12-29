@@ -560,3 +560,35 @@
 .citations p b {
   font-variant-numeric: tabular-nums;
 }
+
+.materialGuide {
+  color: var(--ss-sub);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.materialGuide summary {
+  cursor: pointer;
+  color: var(--ss-accent);
+  min-height: 32px;
+  padding-block: 5px;
+  width: fit-content;
+}
+.materialGuide summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.materialGuide p {
+  max-width: 58ch;
+  margin: 4px 0 8px;
+}
+.materialGuide pre {
+  background: var(--ss-tint);
+  color: var(--ss-text);
+  margin: 0;
+  border-inline-start: 2px solid var(--ss-accent);
+  padding: 10px 14px;
+  white-space: pre-wrap;
+  font: inherit;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
