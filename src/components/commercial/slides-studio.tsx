@@ -1,0 +1,1119 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import {
+  commercialRequest,
+  commercialResponse,
+  CommercialApiError,
+} from "@/lib/api/commercial";
+import { useReturnState, useWorkspaceUnsaved } from "./workspace-navigation";
+import type { ReviewProps } from "./wave-lab";
+import type {
+  SlideDeck,
+  SlideMode,
+  SlideResult,
+  SlideTheme,
+} from "./slides-types";
+import { SlidePreview, SlidesEditor } from "./slides-editor";
+import {
+  changedSlides,
+  downloadFile,
+  fileBytes,
+  filename,
+  reviewSlides,
+  samplePage,
+  studioExample,
+  themes,
+} from "./slides-workflow";
+import { CommercialIcon } from "./icons";
+import styles from "./slides-studio.module.css";
+
+type Brief = { prompt: string; material: string; origin: string };
+type Frame = { deck: SlideDeck; index: number; source?: Brief };
+type Draft = Frame & { dirty: boolean };
+type Proposal = SlideResult & { changed: number[] };
+type Status = { model: string | null; revision: number };
+type T = (zh: string, en: string) => string;
+const blank = { prompt: "", material: "" };
+const styleName = (id: SlideTheme, en: boolean) =>
+  themes.find((t) => t[0] === id)?.[en ? 2 : 1];
+
+function StylePicker({
+  theme,
+  select,
+  t,
+  disabled = false,
+}: {
+  theme: SlideTheme;
+  select: (theme: SlideTheme) => void;
+  t: T;
+  disabled?: boolean;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label={t("全稿主题", "Deck theme")}
+      className={styles.styles}
+    >
+      {themes.map(([id, zh, en, colour]) => (
+        <button
+          type="button"
+          disabled={disabled}
+          key={id}
+          aria-pressed={id === theme}
+          onClick={() => select(id)}
+        >
+          <i style={{ background: colour }} />
+          {t(zh, en)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function SlidesStudio(props: ReviewProps) {
+  const {
+    language: lang,
+    opportunity: opp,
+    space,
+    userId,
+    token,
+    onExpired,
+    onForbidden,
+  } = props;
+  const en = lang === "en";
+  const t: T = (z, e) => (en ? e : z);
+  const base =
+    "/api/commercial/opportunities/" +
+    encodeURIComponent(opp.id) +
+    "/review-lab/slides";
+  const scope = JSON.stringify([
+    "slides",
+    space.space_id,
+    userId,
+    space.role,
+    opp.id,
+    opp.revision,
+  ]);
+  const [draft, save] = useReturnState<Draft | null>(scope, null);
+  const [brief, setBrief] = useReturnState(scope + "-brief", blank);
+  const [past, setPast] = useState<Frame[]>([]),
+    [future, setFuture] = useState<Frame[]>([]);
+  const [theme, setTheme] = useState<SlideTheme>("azure");
+  const [count, setCount] = useState(0);
+  const [status, setStatus] = useState<Status>();
+  const [retry, refresh] = useState(0);
+  const [unavailable, block] = useState(false);
+  const [withModel, chooseModel] = useState(true);
+  const [busy, setBusy] = useState("");
+  const [error, fail] = useState("");
+  const [notice, notify] = useState("");
+  const [proposal, propose] = useState<Proposal>();
+  const [compareAt, compare] = useState(0);
+  const [feedback, requestEdit] = useState("");
+  const [includeNotes, notes] = useState(false);
+  const [showCheck, check] = useState(false);
+  const [starting, start] = useState(false);
+  const picker = useRef<HTMLInputElement>(null);
+  const studio = useRef<HTMLDivElement>(null);
+  const request = useRef<AbortController | null>(null);
+  const deck = draft?.deck,
+    index = draft?.index ?? 0;
+  const issues = deck ? reviewSlides(deck, en) : [];
+  const anyLocked = deck?.slides.some((s) => s.locked),
+    allLocked = deck?.slides.every((s) => s.locked);
+  const usingAi = !!status?.model && withModel;
+  const name = deck ? filename(deck.title) : "Anti-FOMO";
+  const dirty =
+    !!draft?.dirty || !!proposal || !!(brief.prompt || brief.material);
+  useWorkspaceUnsaved(dirty);
+  const auth = useRef({ onExpired, onForbidden });
+  useEffect(() => {
+    auth.current = { onExpired, onForbidden };
+  }, [onExpired, onForbidden]);
+  useEffect(() => {
+    const abort = new AbortController();
+    commercialRequest<Status>(base, token, { signal: abort.signal })
+      .then((r) => {
+        if (abort.signal.aborted) return;
+        setStatus(r);
+      })
+      .catch((e) => {
+        if (abort.signal.aborted) return;
+        block(true);
+        if (e instanceof CommercialApiError) {
+          if (e.status === 401) auth.current.onExpired();
+          if (e.status === 403) auth.current.onForbidden();
+        }
+      });
+    return () => {
+      abort.abort();
+      request.current?.abort();
+    };
+  }, [base, token, opp.revision, retry]);
+  useEffect(() => {
+    if (!dirty) return;
+    const stop = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = true;
+    };
+    window.addEventListener("beforeunload", stop);
+    return () => window.removeEventListener("beforeunload", stop);
+  }, [dirty]);
+  const focus = () =>
+    requestAnimationFrame(() =>
+      studio.current?.focus({ preventScroll: false }),
+    );
+  function commit(
+    next: SlideDeck,
+    at = index,
+    dirty = true,
+    source: Brief | null | undefined = draft?.source,
+  ) {
+    if (draft)
+      setPast((list) => [
+        ...list.slice(-14),
+        { deck: draft.deck, index: draft.index, source: draft.source },
+      ]);
+    setFuture([]);
+    save({
+      deck: next,
+      source: source ?? undefined,
+      index: Math.min(next.slides.length - 1, Math.max(0, at)),
+      dirty,
+    });
+    propose(undefined);
+    check(false);
+    notes(false);
+    start(false);
+    fail("");
+    notify("");
+  }
+  function select(next: number) {
+    if (draft) save({ ...draft, index: next });
+  }
+  function step(back: boolean) {
+    if (!draft) return;
+    const list = back ? past : future,
+      frame = list.at(-1);
+    if (!frame) return;
+    (back ? setPast : setFuture)(list.slice(0, -1));
+    (back ? setFuture : setPast)((rows) => [
+      ...rows,
+      { deck: draft.deck, index, source: draft.source },
+    ]);
+    save({ ...frame, dirty: true });
+    fail("");
+    notify("");
+    check(false);
+  }
+  function validate() {
+    if (!deck) return false;
+    const bad = deck.slides.findIndex((p) => !p.title.trim());
+    if (bad >= 0) select(bad);
+    if (!deck.title.trim() || bad >= 0) {
+      fail(
+        t(
+          "请先补齐文稿名称和各页标题。",
+          "Name the deck and title each slide first.",
+        ),
+      );
+      return false;
+    }
+    return true;
+  }
+  async function run(
+    label: string,
+    work: (signal: AbortSignal) => Promise<void>,
+  ) {
+    if (request.current || !status || unavailable) return;
+    const ctrl = new AbortController();
+    request.current = ctrl;
+    setBusy(label);
+    fail("");
+    notify("");
+    try {
+      await work(ctrl.signal);
+    } catch (e) {
+      if (ctrl.signal.aborted) {
+        notify(t("已取消，原稿未变。", "Cancelled. Your deck is unchanged."));
+        return;
+      }
+      if (e instanceof CommercialApiError) {
+        if (e.status === 409) {
+          // Recheck permission for this project before offering recovery.
+          setStatus(undefined);
+          refresh((n) => n + 1);
+          return;
+        }
+        if ([401, 403, 404].includes(e.status)) {
+          block(true);
+          if (e.status === 401) onExpired();
+          if (e.status === 403) onForbidden();
+          return;
+        }
+        if (e.status === 429) {
+          fail(
+            t("工作台忙，请稍后重试。", "Studio is busy. Try again shortly."),
+          );
+          return;
+        }
+        if (e.status === 413) {
+          fail(
+            t(
+              "材料超过大小上限，请减小图片或拆分文件。",
+              "Reduce image sizes or split the source file.",
+            ),
+          );
+          return;
+        }
+        if (e.code === "slides_layout_invalid") {
+          fail(
+            t(
+              "此页内容过密，请拆页或移到演讲备注。",
+              "Split dense slides or move details into notes.",
+            ),
+          );
+          return;
+        }
+        if (e.code === "slides_file_invalid") {
+          fail(
+            t(
+              "无法安全提取原稿。请另存为无加密、无宏、最多 32 页的 PPTX，或直接粘贴文案。",
+              "Use an unencrypted, macro-free PPTX of up to 32 slides or paste the text.",
+            ),
+          );
+          return;
+        }
+      }
+      fail(
+        t(
+          "未能完成这次操作。请检查文件、标题和网络后重试，现有内容仍保留。",
+          "Check the file, titles and connection, then retry. Your current work is intact.",
+        ),
+      );
+    } finally {
+      if (request.current === ctrl) {
+        request.current = null;
+        setBusy("");
+      }
+    }
+  }
+  const post = (data: object, signal: AbortSignal): RequestInit => ({
+    method: "POST",
+    signal,
+    body: JSON.stringify({ revision: opp.revision, ...data }),
+  });
+  function generate(mode: SlideMode, instruction = "") {
+    const create = mode === "create";
+    if (!create && !validate()) return;
+    const prompt = (create ? brief.prompt : instruction).trim();
+    if (!prompt) {
+      fail(
+        t(
+          "先说说主题、听众或希望改进的地方。",
+          "Describe the topic, audience or desired changes.",
+        ),
+      );
+      return;
+    }
+    const ai = usingAi && mode !== "beautify";
+    void run(
+      ai
+        ? t(
+            "本地 AI 正在起草，完成后请核对原文…",
+            "Local AI is drafting. Check the result against the source.",
+          )
+        : t("正在编排页面…", "Composing slides…"),
+      async (signal) => {
+        const result = await commercialRequest<SlideResult>(
+          base + "/plan",
+          token,
+          post(
+            {
+              prompt,
+              mode,
+              lang,
+              theme: create ? theme : deck?.theme,
+              count: create ? count : 0,
+              use_ai: ai,
+              material: create ? brief.material : "",
+              deck: create ? null : deck,
+              index: mode === "revise" ? index : null,
+            },
+            signal,
+          ),
+        );
+        if (signal.aborted) return;
+        if (create) {
+          commit(result.deck, 0, true, { ...brief, origin: result.message });
+          setBrief(blank);
+          requestEdit("");
+          notes(false);
+        } else if (deck) {
+          const changed = changedSlides(deck, result.deck);
+          if (changed.length) {
+            propose({ ...result, changed });
+            compare(changed.includes(index) ? index : changed[0]);
+            check(false);
+          } else if (result.engine !== "fallback") {
+            notify(
+              t(
+                "本次没有可见修改，原稿未变。可以指定某页的标题、布局或要点。",
+                "No changes. Try a specific title, layout or point.",
+              ),
+            );
+            return;
+          }
+        }
+        notify([result.route, result.message].filter(Boolean).join(" · "));
+        focus();
+      },
+    );
+  }
+  function loadFile(file: File) {
+    if (!file) return;
+    const isDraft = /\.afslides$/i.test(file.name);
+    if (
+      file.size > 10 * 1024 * 1024 ||
+      (!isDraft && !/\.pptx$/i.test(file.name))
+    ) {
+      fail(
+        t(
+          "请选择不超过 10 MiB 的 PPTX 或 .afslides 工作稿。",
+          "Choose a PPTX or .afslides file up to 10 MiB.",
+        ),
+      );
+      return;
+    }
+    void run(
+      t(
+        "正在检查文件结构和可复用内容…",
+        "Checking the file and reusable content…",
+      ),
+      async (signal) => {
+        let data;
+        if (isDraft) {
+          const raw = JSON.parse(await file.text());
+          if (
+            raw?.format !== "af.slides.1" ||
+            raw.project !== opp.id ||
+            raw.space !== space.space_id
+          ) {
+            fail(
+              t(
+                "该工作稿不属于当前商机，或格式不受支持。",
+                "This working copy belongs to a different project or format.",
+              ),
+            );
+            return;
+          }
+          data = { deck: raw.deck };
+        } else data = { content: await fileBytes(file), lang };
+        const parsed = await commercialRequest<SlideDeck>(
+          base + (isDraft ? "/resume" : "/import"),
+          token,
+          post(data, signal),
+        );
+        if (signal.aborted) return;
+        commit(parsed, 0, !isDraft, null);
+        setBrief(blank);
+        requestEdit("");
+        notes(false);
+        notify(
+          isDraft
+            ? t("已恢复工作稿。", "Working copy restored.")
+            : t(
+                "已提取可编辑内容，原件未改动。请核对排版和来源。",
+                "Editable content extracted. Check layout and sources. The original is untouched.",
+              ),
+        );
+        focus();
+      },
+    );
+  }
+  function storeCopy() {
+    if (!deck || !validate()) return;
+    void run(
+      t("正在保存工作稿…", "Preparing your working copy…"),
+      async (signal) => {
+        const copy = await commercialRequest<SlideDeck>(
+          base + "/resume",
+          token,
+          post({ deck, revision: status?.revision ?? opp.revision }, signal),
+        );
+        if (signal.aborted) return;
+        downloadFile(
+          new Blob(
+            [
+              JSON.stringify({
+                format: "af.slides.1",
+                project: opp.id,
+                space: space.space_id,
+                deck: copy,
+              }),
+            ],
+            { type: "application/json" },
+          ),
+          name + ".afslides",
+        );
+        save({ deck, index, source: draft?.source, dirty: false });
+        notify(
+          t(
+            "工作稿含备注和图片，请保存在受控位置。",
+            "Working copies include notes and images. Store securely.",
+          ),
+        );
+      },
+    );
+  }
+  function exportDeck() {
+    if (!deck || !validate()) return;
+    void run(
+      t("正在生成 PowerPoint 文件…", "Building the PowerPoint file…"),
+      async (signal) => {
+        const response = await commercialResponse(
+          base + "/export",
+          token,
+          post({ deck, include_notes: includeNotes }, signal),
+        );
+        const file = await response.blob();
+        if (signal.aborted) return;
+        if (!file.size || !file.type.includes("presentationml.presentation"))
+          throw Error("unexpected format");
+        notes(false);
+        downloadFile(file, name + ".pptx");
+        check(false);
+        notify(
+          t(
+            "已生成可编辑 PPTX。请在目标设备确认字体与分页。",
+            "Editable PPTX generated. Check fonts and pagination on your device.",
+          ),
+        );
+      },
+    );
+  }
+  if (unavailable)
+    return (
+      <div className={styles.error} role="alert">
+        {t(
+          "项目版本或访问权限可能已变化。请重新打开商机后再试。",
+          "The project or your access may have changed. Reopen the opportunity.",
+        )}{" "}
+        <button
+          type="button"
+          className="cu-button cu-button-secondary"
+          onClick={() => {
+            setStatus(undefined);
+            block(false);
+            refresh((n) => n + 1);
+          }}
+        >
+          {t("重新核对", "Recheck")}
+        </button>
+      </div>
+    );
+  if (!status)
+    return (
+      <p role="status">{t("正在确认项目权限…", "Checking project access…")}</p>
+    );
+  if (status.revision !== opp.revision)
+    return (
+      <div className={styles.root}>
+        <div className={styles.warning} role="alert">
+          {t(
+            "商机已更新，已暂停编辑。请先另存当前工作稿，再重新打开商机核对资料。",
+            "The project changed. Save this working copy, then reopen the project to check the latest information.",
+          )}
+        </div>
+        {deck && (
+          <button
+            type="button"
+            className={styles.secondary}
+            onClick={storeCopy}
+            disabled={!!busy}
+          >
+            {t("另存工作稿", "Recover working copy")}
+          </button>
+        )}
+        {notice && <p role="status">{notice}</p>}
+        {error && <p role="alert">{error}</p>}
+      </div>
+    );
+  const tNew = t("新建文稿", "New presentation");
+  const currentTheme = deck?.theme ?? theme;
+  const openPanel = !deck || starting;
+  const chooseFile = (
+    <button
+      type="button"
+      className={styles.secondary}
+      onClick={() => picker.current?.click()}
+    >
+      <CommercialIcon name="import" size={16} />
+      {t("导入 PPTX 或工作稿", "Open PPTX or working copy")}
+    </button>
+  );
+  const modelControl = status.model ? (
+    <label className={styles.check}>
+      <input
+        type="checkbox"
+        checked={withModel}
+        onChange={(e) => chooseModel(e.target.checked)}
+      />
+      {t("用服务端本地 AI", "Use server-local AI")} · {status.model}
+    </label>
+  ) : (
+    <span className={styles.hint}>
+      {t("使用本地编排规则 · 未配置模型", "Local rules · no model configured")}
+    </span>
+  );
+  return (
+    <div className={styles.root} tabIndex={-1} ref={studio}>
+      <input
+        ref={picker}
+        type="file"
+        hidden
+        accept=".pptx,.afslides"
+        aria-label={t("选择演示文件", "Select a presentation")}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (file) loadFile(file);
+        }}
+      />
+      {error && (
+        <p role="alert" className={styles.error}>
+          {error}
+        </p>
+      )}
+      {busy ? (
+        <div className={styles.progress} role="status">
+          <span>{busy}</span>
+          <button type="button" onClick={() => request.current?.abort()}>
+            {t("取消", "Cancel")}
+          </button>
+        </div>
+      ) : (
+        notice && (
+          <p className={styles.notice} role="status">
+            {notice}
+          </p>
+        )
+      )}
+      <fieldset disabled={!!busy} className={styles.fieldset}>
+        {openPanel ? (
+          <div className={styles.start}>
+            <div className={styles.write}>
+              <div className={styles.row}>
+                <h2>{t("AI 演示文稿", "AI presentation studio")}</h2>
+                {deck && (
+                  <button
+                    type="button"
+                    className={styles.ghost}
+                    onClick={() => start(false)}
+                  >
+                    {t("返回原稿", "Back to deck")}
+                  </button>
+                )}
+              </div>
+              <label className={styles.label}>
+                {t(
+                  "这次给谁讲，想推动什么决定？",
+                  "Who is the audience and what should they decide?",
+                )}
+                <textarea
+                  rows={3}
+                  maxLength={1600}
+                  placeholder={t(
+                    "例如，给运营负责人做 5 页门店知识库试点方案，重点讲清怎么验收。",
+                    "For example, pitch a five-slide store pilot to operations. Focus on acceptance criteria.",
+                  )}
+                  value={brief.prompt}
+                  onChange={(e) =>
+                    setBrief({ ...brief, prompt: e.target.value })
+                  }
+                />
+              </label>
+              <div className={styles.line}>
+                <button
+                  type="button"
+                  className={styles.ghost}
+                  disabled={!!(brief.prompt || brief.material)}
+                  onClick={() => {
+                    setBrief(studioExample(en));
+                    setCount(5);
+                  }}
+                >
+                  {t("试用门店案例", "Try a store pilot")}
+                </button>
+                <button
+                  type="button"
+                  className={styles.ghost}
+                  disabled={
+                    !opp.title ||
+                    brief.material.includes(opp.title) ||
+                    brief.material.length +
+                      opp.title?.length +
+                      (opp.next_action?.length ?? 0) +
+                      60 >
+                      12000
+                  }
+                  onClick={() =>
+                    setBrief({
+                      ...brief,
+                      material: [brief.material, opp.title, opp.next_action]
+                        .filter(Boolean)
+                        .join("\n"),
+                    })
+                  }
+                >
+                  {t(
+                    "带入商机名称与下一步",
+                    "Insert project title and next step",
+                  )}
+                </button>
+              </div>
+              <label className={styles.label}>
+                {t("参考材料", "Source material")}
+                <textarea
+                  rows={4}
+                  maxLength={12000}
+                  placeholder={t(
+                    "每行写一条事实、客户原话或验收条件。请只使用有权处理的内容。",
+                    "One fact, quote or criterion per line. Only include authorized material.",
+                  )}
+                  value={brief.material}
+                  onChange={(e) =>
+                    setBrief({ ...brief, material: e.target.value })
+                  }
+                />
+              </label>
+              <div className={styles.row}>
+                <StylePicker theme={theme} t={t} select={setTheme} />
+                <select
+                  aria-label={t("页数", "Slide count")}
+                  value={count}
+                  onChange={(e) => setCount(+e.target.value)}
+                >
+                  <option value={0}>{t("自动页数", "Auto length")}</option>
+                  {Array.from({ length: 16 }, (_, i) => (
+                    <option key={i} value={i + 1}>
+                      {i + 1}
+                      {t(" 页", " slides")}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className={styles.row}>
+                {modelControl}
+                <button
+                  type="button"
+                  className={styles.primary}
+                  disabled={!brief.prompt.trim()}
+                  onClick={() => generate("create")}
+                >
+                  <CommercialIcon name="spark" size={16} />
+                  {usingAi
+                    ? t("AI 生成初稿", "Draft with AI")
+                    : t("生成初稿", "Create draft")}
+                </button>
+              </div>
+              {!status.model && (
+                <details className={styles.help}>
+                  <summary>{t("如何启用 AI？", "Enable AI")}</summary>
+                  {t(
+                    "由管理员在后端配置本地 Ollama 模型及校验摘要。未启用时可按场景规则编排和导出。",
+                    "Configure server-side Ollama and the installed model digest. Drafting and export also work with local rules.",
+                  )}{" "}
+                  <code>COMMERCIAL_LOCAL_MODEL · COMMERCIAL_LOCAL_DIGEST</code>
+                </details>
+              )}
+            </div>
+            <div className={styles.preview}>
+              <div className={styles.row}>
+                <strong>{t("版式示例", "Layout example")}</strong>
+                <span>{styleName(theme, en)} · 16∶9</span>
+              </div>
+              <SlidePreview
+                slide={samplePage(en)}
+                theme={theme}
+                index={1}
+                total={5}
+                lang={lang}
+              />
+              <div className={styles.import}>
+                <h3>{t("已有一份 PPT？", "Start with your deck")}</h3>
+                <p>
+                  {t(
+                    "提取文字、备注和可用主图，重新编排成可编辑页面。原文件不变。复杂母版、图表和动画不会原样保留。",
+                    "Rebuild editable slides from text, notes and supported images. The original stays intact. Masters, charts and animations may not transfer.",
+                  )}
+                </p>
+                {chooseFile}
+                <small>
+                  {t(
+                    "原稿最多 10 MiB，工作台最多 32 页。草稿不自动存到服务器。",
+                    "Up to 10 MiB and 32 slides. No automatic server storage.",
+                  )}
+                </small>
+              </div>
+            </div>
+          </div>
+        ) : proposal ? (
+          <div className={styles.panel}>
+            <div className={styles.row}>
+              <h2>{t("核对建议稿", "Review proposed changes")}</h2>
+              <span>
+                {proposal.changed.length}
+                {t(" 页有变化", " changed slides")}
+              </span>
+            </div>
+            <div className={styles.line}>
+              {proposal.changed.map((i) => (
+                <button
+                  type="button"
+                  aria-pressed={compareAt === i}
+                  className={styles.secondary}
+                  key={i}
+                  onClick={() => compare(i)}
+                >
+                  {t("第 ", "Slide ")}
+                  {i + 1}
+                  {t(" 页", "")}
+                </button>
+              ))}
+            </div>
+            <div className={styles.pair}>
+              {[deck, proposal.deck].map((d, j) => (
+                <div key={j} className={styles.side}>
+                  <strong>
+                    {j ? t("建议稿", "Proposed") : t("当前稿", "Current")}
+                  </strong>
+                  <SlidePreview
+                    slide={d.slides[compareAt]}
+                    theme={d.theme}
+                    index={compareAt}
+                    total={d.slides.length}
+                    lang={lang}
+                  />
+                  <p>{d.slides[compareAt].source}</p>
+                  <p>{d.slides[compareAt].notes}</p>
+                </div>
+              ))}
+            </div>
+            <div className={styles.line}>
+              <button
+                type="button"
+                className={styles.primary}
+                onClick={() => {
+                  commit(proposal.deck, compareAt);
+                  requestEdit("");
+                  notify(
+                    t(
+                      "已采用，可撤销。",
+                      "Changes applied. Undo is available.",
+                    ),
+                  );
+                }}
+              >
+                {t("采用全部修改", "Apply all")}
+              </button>
+              {proposal.changed.length > 1 && (
+                <button
+                  type="button"
+                  className={styles.secondary}
+                  onClick={() => {
+                    commit(
+                      {
+                        ...deck,
+                        slides: deck.slides.map((s, i) =>
+                          i === compareAt ? proposal.deck.slides[i] : s,
+                        ),
+                      },
+                      compareAt,
+                    );
+                    notify(
+                      t(
+                        "仅采用本页，其他页保持原样。",
+                        "Applied this page only.",
+                      ),
+                    );
+                  }}
+                >
+                  {t("仅采用本页", "Apply this slide only")}
+                </button>
+              )}
+              <button
+                type="button"
+                className={styles.ghost}
+                onClick={() => {
+                  propose(undefined);
+                  notify(t("已保留原稿。", "Kept the original."));
+                }}
+              >
+                {t("保留原稿", "Keep original")}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className={styles.toolbar}>
+              <input
+                className={styles.title}
+                aria-label={t("文稿名称", "Deck title")}
+                maxLength={120}
+                value={deck.title}
+                onChange={(e) => commit({ ...deck, title: e.target.value })}
+              />
+              <div className={styles.line}>
+                <button
+                  type="button"
+                  className={styles.ghost}
+                  disabled={!past.length}
+                  onClick={() => step(true)}
+                >
+                  {t("撤销", "Undo")}
+                </button>
+                <button
+                  type="button"
+                  className={styles.ghost}
+                  disabled={!future.length}
+                  onClick={() => step(false)}
+                >
+                  {t("重做", "Redo")}
+                </button>
+                <button
+                  type="button"
+                  className={styles.ghost}
+                  onClick={() => {
+                    start(true);
+                    check(false);
+                    notify("");
+                    fail("");
+                  }}
+                >
+                  {tNew}
+                </button>
+                <button
+                  type="button"
+                  className={styles.secondary}
+                  onClick={storeCopy}
+                >
+                  {t("保存工作稿", "Save working copy")}
+                </button>
+                <button
+                  type="button"
+                  className={styles.primary}
+                  onClick={() => {
+                    if (validate()) {
+                      notes(false);
+                      check(!showCheck);
+                      fail("");
+                    }
+                  }}
+                  aria-expanded={showCheck}
+                >
+                  {t("检查与导出", "Check & export")}
+                </button>
+              </div>
+            </div>
+            {draft?.source && (
+              <details className={styles.sources}>
+                <summary>
+                  {t(
+                    "核对原始要求与材料",
+                    "Check the original brief and sources",
+                  )}
+                </summary>
+                <p>{draft.source.origin}</p>
+                <p>{draft.source.prompt}</p>
+                {draft.source.material && (
+                  <ol>
+                    {draft.source.material.split("\n").map((line, n) => (
+                      <li key={n}>{line || "—"}</li>
+                    ))}
+                  </ol>
+                )}
+                <small>
+                  {t(
+                    "仅在当前会话保留原始输入。文件仅保存已写入页面的内容。",
+                    "The original input stays in this session. Files contain only slide content.",
+                  )}
+                </small>
+                <div>
+                  <button
+                    type="button"
+                    className={styles.secondary}
+                    onClick={() => {
+                      if (!draft.source) return;
+                      setBrief({
+                        prompt: draft.source.prompt,
+                        material: draft.source.material,
+                      });
+                      setCount(Math.min(deck.slides.length, 16));
+                      setTheme(deck.theme);
+                      check(false);
+                      start(true);
+                    }}
+                    disabled={!!(brief.prompt || brief.material)}
+                  >
+                    {t("用原材料重新编排", "Reuse the original brief")}
+                  </button>
+                </div>
+              </details>
+            )}
+            {deck.warnings.length > 0 && (
+              <details className={styles.warning}>
+                <summary>
+                  {t("材料处理提示", "Source notices")} · {deck.warnings.length}
+                </summary>
+                <ul>
+                  {deck.warnings.map((s, i) => (
+                    <li key={i}>{s}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
+            {showCheck && (
+              <div className={styles.panel}>
+                <h3>{t("交付前核对", "Before sharing")}</h3>
+                <p>
+                  {t(
+                    "出处将显示在页面上。以下提示只检查文字特征，请人工确认数据、承诺、配图元数据和对外范围。",
+                    "Sources appear on slides. These are text checks. Verify figures, claims, images and disclosure before sharing.",
+                  )}
+                </p>
+                <div className={styles.line}>
+                  {issues.length ? (
+                    issues.map((x) => (
+                      <button
+                        type="button"
+                        className={styles.secondary}
+                        key={x.index}
+                        onClick={() => {
+                          select(x.index);
+                          check(false);
+                        }}
+                      >
+                        {x.index + 1} · {x.issues.join(" / ")}
+                      </button>
+                    ))
+                  ) : (
+                    <span>
+                      {t("未发现常见文字问题。", "No common text flags found.")}
+                    </span>
+                  )}
+                </div>
+                <div className={styles.row}>
+                  <label className={styles.check}>
+                    <input
+                      type="checkbox"
+                      checked={includeNotes}
+                      onChange={(e) => notes(e.target.checked)}
+                    />
+                    {t(
+                      "包含演讲备注（可能含内部信息）",
+                      "Include speaker notes (may contain internal details)",
+                    )}
+                  </label>
+                  <button
+                    type="button"
+                    className={styles.primary}
+                    onClick={exportDeck}
+                  >
+                    {t("下载可编辑 PPTX", "Download editable PPTX")}
+                  </button>
+                </div>
+              </div>
+            )}
+            <div className={styles.row}>
+              <div className={styles.line}>
+                <StylePicker
+                  theme={currentTheme}
+                  select={(next) => commit({ ...deck, theme: next })}
+                  t={t}
+                  disabled={anyLocked}
+                />
+                {anyLocked && (
+                  <span className={styles.hint}>
+                    {t(
+                      "锁定页保留整稿配色",
+                      "Unlock all slides to change theme",
+                    )}
+                  </span>
+                )}
+              </div>
+              {modelControl}
+            </div>
+            <SlidesEditor
+              deck={deck}
+              index={index}
+              lang={lang}
+              disabled={!!busy}
+              onChange={commit}
+              onSelect={select}
+              onRevise={(s) => generate("revise", s)}
+            />
+            <div className={styles.panel}>
+              <div className={styles.row}>
+                <h3>{t("整稿优化", "Refine the deck")}</h3>
+                <button
+                  type="button"
+                  disabled={allLocked}
+                  className={styles.secondary}
+                  onClick={() =>
+                    generate(
+                      "beautify",
+                      t(
+                        "只调整构图，保留全部文字",
+                        "Improve composition without changing copy",
+                      ),
+                    )
+                  }
+                >
+                  {t("只美化版式", "Restyle only")}
+                </button>
+              </div>
+              <div className={styles.line}>
+                <textarea
+                  aria-label={t("整稿修改要求", "Deck instructions")}
+                  maxLength={1600}
+                  disabled={allLocked}
+                  value={feedback}
+                  onChange={(e) => requestEdit(e.target.value)}
+                  placeholder={t(
+                    "如，改成给业务负责人讲，精简要点，补充演讲提示。",
+                    "Adapt for executives. Shorten points and add speaking cues.",
+                  )}
+                  rows={2}
+                />
+                <button
+                  type="button"
+                  className={styles.primary}
+                  disabled={allLocked}
+                  onClick={() =>
+                    generate(
+                      "rewrite",
+                      feedback ||
+                        t(
+                          "精简表述并补充演讲提示",
+                          "Tighten wording and add speaking cues",
+                        ),
+                    )
+                  }
+                >
+                  {t("预览优化稿", "Preview edits")}
+                </button>
+              </div>
+              <small>
+                {t(
+                  "锁定页不会改写。建议稿经你确认后才替换当前内容。关闭页面前请保存工作稿，文件包含图片、来源及备注。",
+                  "Locked pages stay unchanged. Review before applying. Save before closing. Working copies include pictures, sources and notes.",
+                )}
+              </small>
+            </div>
+          </>
+        )}
+      </fieldset>
+    </div>
+  );
+}

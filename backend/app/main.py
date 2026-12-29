@@ -85,6 +85,7 @@ from app.api.commercial_intelligence import router as commercial_intelligence_ro
 from app.api.commercial_business import router as commercial_business_router
 from app.api.commercial_memory import router as commercial_memory_router
 from app.api.commercial_connectors import router as commercial_connector_router
+from app.api.commercial_slides import router as commercial_slides_router
 from app.api.commercial_wave import router as commercial_wave_router
 from app.api.commercial_wave_bid import router as commercial_wave_bid_router
 from app.api.commercial_wave_coach import router as commercial_wave_coach_router
@@ -137,6 +138,8 @@ app.add_middleware(
 # Team deployments expose only migrated, identity-bound contracts. Legacy
 # single-user handlers are deliberately not made multi-tenant by adding a token.
 app.add_middleware(CommercialTeamModeMiddleware, allowed_routes=[
+    ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/review-lab/slides"),
+    ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/review-lab/slides/(?:plan|import|resume|export)"),
     ("GET", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/review-lab/(?:followup|evidence|coach|partner)"),
     ("POST", r"/api/commercial/opportunities/[0-9a-fA-F-]{36}/review-lab/(?:bid|delivery|followup|scan|runtime|evidence|coach|partner)"),
     ("POST", r"/api/commercial/spaces/[0-9a-fA-F-]{36}/review-lab/radar"),
@@ -427,6 +430,7 @@ app.include_router(commercial_r12_radar_router)
 app.include_router(commercial_r10_work_router)
 app.include_router(commercial_source_catalog_router)
 app.include_router(commercial_outcomes_router)
+app.include_router(commercial_slides_router)
 app.include_router(commercial_wave_router)
 app.include_router(commercial_wave_bid_router)
 app.include_router(commercial_wave_delivery_router)

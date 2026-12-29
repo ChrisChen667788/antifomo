@@ -137,6 +137,16 @@
 
 </details>
 
+### 售前见客户之前，怎么把材料讲成一个决定？
+
+**同一份退款制度，销售要问清问题，售前要讲清试点，交付要说清怎么验。** 打开商机，搜索 `PPTX` 进入「AI 演示文稿」。输入听众、希望会议作出的决定和获准使用的材料，或把旧稿导入重排。确认过的页可以锁住，其他页逐页看差异，再决定采用哪一版。导出的文字和图形可在 PowerPoint 里继续改。
+
+[![查看门店试点的修改前后对照](./docs/slide-studio/compare.png)](./docs/slide-studio/README.md)
+
+当前源码包含该模块。可选本地 Ollama，未配置模型时使用规则编排。旧稿按内容重建，复杂母版和动画不会原样保留。下列样稿均为合成案例，含演讲备注。
+
+[五套岗位样稿与使用指南](./docs/slide-studio/README.md) · [下载试点稿](./docs/slide-studio/samples/02-reviewed.pptx) · [下载补件评审稿](./docs/slide-studio/samples/04-bid.pptx)
+
 <a id="bids"></a>
 
 ## 售前 · 有一份授权书，能覆盖这个标包吗？

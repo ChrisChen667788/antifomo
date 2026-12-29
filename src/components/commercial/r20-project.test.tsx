@@ -50,7 +50,7 @@ afterEach(() => {
 });
 
 it("finds all tools by their current names, Chinese tasks, or normalized English terms", () => {
-  expect(findTools("", true)).toHaveLength(23);
+  expect(findTools("", true)).toHaveLength(24);
   for (const tool of sections) {
     expect(findTools(toolLabel(tool), true)[0]?.tool.id).toBe(tool.id);
   }
@@ -60,6 +60,7 @@ it("finds all tools by their current names, Chinese tasks, or normalized English
     ["启动与复验", "deliveryCheck"],
     ["原文核对", "evidenceCheck"],
     ["经验与练习", "coachCheck"],
+    ["PPTX", "slides"],
     ["伙伴范围", "partnerCheck"],
     ["补件", "responseBook"],
     ["售前申请", "meetings"],
@@ -112,7 +113,7 @@ it("suppresses navigation during IME composition and blank results, restores foc
   fireEvent.keyDown(box, { key: "Enter" });
   expect(screen.getByText("没有匹配的工具。")).toBeVisible();
   fireEvent.click(screen.getByText("查看全部工具"));
-  expect(screen.getAllByRole("option")).toHaveLength(23);
+  expect(screen.getAllByRole("option")).toHaveLength(24);
   fireEvent.change(box, { target: { value: "售前申请" } });
   fireEvent.keyDown(box, { key: "Enter", isComposing: true });
   expect(open).not.toHaveBeenCalled();

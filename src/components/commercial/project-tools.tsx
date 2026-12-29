@@ -276,7 +276,8 @@ export function ProjectTools(props: ProjectProps) {
                   .filter(
                     (item) =>
                       isReview(item.id) &&
-                      (item.id === "followupCheck" ||
+                      (item.id === "slides" ||
+                        item.id === "followupCheck" ||
                         item.id === "evidenceCheck" ||
                         item.id ===
                           (["won", "lost"].includes(props.opportunity.stage)

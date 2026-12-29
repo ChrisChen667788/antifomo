@@ -137,6 +137,16 @@ Sales checks skills, language, time zone and availability. A scheduling conflict
 
 </details>
 
+### What decision should the next presentation lead to?
+
+**Sales needs the right questions. Presales needs a pilot scope. Delivery needs an acceptance test.** Open an opportunity and search for `PPTX`. Start from approved material or import a deck, lock agreed slides, and compare changes before applying them. Text and shapes remain editable in PowerPoint.
+
+[![Side-by-side review in the presentation studio, Chinese example](./docs/slide-studio/compare.png)](./docs/slide-studio/README.md)
+
+Included in this source tree. Local Ollama is optional. Rule-based drafting works without a model. Imports reflow supported content and do not preserve complex masters or animations. The sample decks contain fictional cases and speaker notes.
+
+[Guide and five editable examples in Chinese](./docs/slide-studio/README.md) · [Pilot deck](./docs/slide-studio/samples/02-reviewed.pptx) · [Bid review deck](./docs/slide-studio/samples/04-bid.pptx)
+
 <a id="bids"></a>
 
 ## Presales · Does the authorization letter cover this lot?

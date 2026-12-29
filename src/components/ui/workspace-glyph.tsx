@@ -10,6 +10,7 @@ const eye =
   "M1.75 10Q5 4.5 10 4.5T18.25 10Q15 15.5 10 15.5T1.75 10ZM12.5 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z";
 const paths = {
   // Project workflows. Each is recognisable without a colour or a badge.
+  slides: "M2 3h16M3.5 3v9.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V3M10 13.5v2m-3.5 2.25L10 15.5l3.5 2.25M6 10l2.75-2.75L11 9l3-3",
   network: "M12.5 4.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM7 15.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Zm11 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM10 7v3M4.5 13v-2q0-1 1-1h9q1 0 1 1v2",
   agreement: sheet + "M7 8h2m-2 4 2 2 4-4",
   coaching: "M2 7l8-4 8 4-8 4-8-4ZM5 9v5q5 4 10 0V9m3-2v6",

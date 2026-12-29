@@ -9,6 +9,10 @@ import styles from "./wave-lab.module.css";
 export type ReviewProps = ProjectProps & { language: "zh" | "en" };
 const loading = () => <p role="status">正在读取工作区… / Opening review…</p>;
 const cases = {
+  slides: dynamic<ReviewProps>(
+    () => import("./slides-studio").then((m) => m.SlidesStudio),
+    { loading },
+  ),
   followupCheck: dynamic<ReviewProps>(
     () => import("./wave-sales").then((m) => m.WaveSales),
     { loading },
@@ -64,7 +68,14 @@ export function WaveLab({
     <div className={styles.root} lang={language === "en" ? "en" : "zh-CN"}>
       <div className={styles.bar}>
         <span>
-          {language === "en" ? "Project review" : "项目核对"}　/　
+          {section === "slides"
+            ? language === "en"
+              ? "Presentations"
+              : "演示文稿"
+            : language === "en"
+              ? "Project review"
+              : "项目核对"}
+          　/　
           {props.opportunity.title}
         </span>
         <button

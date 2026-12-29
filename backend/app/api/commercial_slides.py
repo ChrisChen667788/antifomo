@@ -1,0 +1,269 @@
+"""Project-bound presentation studio. Files and working copies are request-local."""
+
+import base64
+import binascii
+import re
+import threading
+from contextlib import contextmanager
+from typing import Annotated, Literal, Self
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.routing import APIRoute
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+from sqlalchemy.orm import Session
+
+from app.db.session import get_db
+from app.services import commercial_business as business
+from app.services import commercial_local_inference as inference
+from app.services.commercial_identity import Principal, current_principal
+
+# Includes the base64 envelope for an input up to 10 MiB. The stream bound
+# applies to chunked uploads too. Never echo a submitted slide on a 422.
+MAX_REQUEST = 14_100_000
+PPTX = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+_slots = threading.BoundedSemaphore(2)
+
+
+class SlidesRoute(APIRoute):
+    def get_route_handler(self):
+        handler = super().get_route_handler()
+
+        async def guarded(request: Request):
+            size = 0
+
+            async def receive():
+                nonlocal size
+                event = await request.receive()
+                size += len(event.get("body", b""))
+                if size > MAX_REQUEST:
+                    raise HTTPException(413, {"code": "slides_too_large"})
+                return event
+
+            try:
+                res = await handler(Request(request.scope, receive))
+            except (
+                RequestValidationError,
+                ValidationError,
+                RecursionError,
+                UnicodeError,
+            ):
+                raise HTTPException(422, {"code": "slides_invalid"}) from None
+            res.headers["Cache-Control"] = "private, no-store"
+            res.headers["X-Content-Type-Options"] = "nosniff"
+            return res
+
+        return guarded
+
+
+router = APIRouter(
+    prefix="/api/commercial/opportunities/{oid}/review-lab/slides",
+    tags=["commercial-slides"],
+    route_class=SlidesRoute,
+)
+DB = Annotated[Session, Depends(get_db)]
+Actor = Annotated[Principal, Depends(current_principal)]
+Theme = Literal["azure", "jade", "midnight"]
+Lang = Literal["zh", "en"]
+
+
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+
+def printable(value: str):
+    if re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]", value):
+        raise ValueError("invalid_text")
+    return value
+
+
+class Slide(Strict):
+    title: str = Field(min_length=1, max_length=96)
+    layout: Literal["cover", "brief", "flow", "compare", "action"]
+    body: list[Annotated[str, Field(max_length=140)]] = Field(max_length=6)
+    notes: str = Field(max_length=1800)
+    source: str = Field(max_length=280)
+    locked: bool
+    image: str = Field(max_length=2_000_032)
+
+
+class Deck(Strict):
+    title: str = Field(min_length=1, max_length=120)
+    theme: Theme
+    slides: list[Slide] = Field(min_length=1, max_length=32)
+    warnings: list[Annotated[str, Field(max_length=300)]] = Field(max_length=64)
+
+    @model_validator(mode="after")
+    def check_content(self) -> Self:
+        from app.services.commercial_slides_pptx import TOTAL_IMAGES, validate_image
+
+        if not printable(self.title).strip():
+            raise ValueError("empty_title")
+        for warning in self.warnings:
+            printable(warning)
+        total = 0
+        for page in self.slides:
+            if not printable(page.title).strip():
+                raise ValueError("empty_slide")
+            for value in (*page.body, page.source, page.notes):
+                printable(value)
+            if page.image:
+                total += len(validate_image(page.image))
+                if total > TOTAL_IMAGES:
+                    raise ValueError("too_many_images")
+        return self
+
+
+class Project(Strict):
+    revision: int = Field(ge=0)
+
+
+class Plan(Project):
+    mode: Literal["create", "rewrite", "beautify", "revise"]
+    lang: Lang
+    theme: Theme
+    count: int = Field(ge=0, le=16)
+    use_ai: bool
+    material: str = Field(max_length=12000)
+    prompt: str = Field(min_length=1, max_length=1600)
+    deck: Deck | None = None
+    index: int | None = Field(default=None, ge=0, lt=32)
+
+    @model_validator(mode="after")
+    def check_selection(self) -> Self:
+        printable(self.material)
+        if not printable(self.prompt).strip():
+            raise ValueError("empty_prompt")
+        if (self.mode == "create") != (self.deck is None):
+            raise ValueError("invalid_operation")
+        if (self.mode == "revise") != (self.index is not None):
+            raise ValueError("invalid_selection")
+        if self.deck is not None:
+            pages = self.deck.slides
+            if self.index is not None:
+                if self.index >= len(pages) or pages[self.index].locked:
+                    raise ValueError("locked_or_missing")
+            elif all(s.locked for s in pages):
+                raise ValueError("all_locked")
+        return self
+
+
+class Planned(Strict):
+    deck: Deck
+    engine: Literal["local", "ollama", "fallback"]
+    route: str
+    message: str
+
+
+class File(Project):
+    lang: Lang
+    content: str = Field(min_length=4, max_length=13_981_016)
+
+
+class Copy(Project):
+    deck: Deck
+
+
+class Export(Copy):
+    include_notes: bool = False
+
+
+def authorize(db, actor, oid, revision=None):
+    project = business._opportunity(db, actor, oid, "reviewer")
+    if revision is not None and project.revision != revision:
+        raise HTTPException(409, {"code": "slides_project_changed"})
+    return project.revision
+
+
+@contextmanager
+def operation(db, actor, oid, revision):
+    authorize(db, actor, oid, revision)
+    # Release the read transaction during inference. Recheck access and the
+    # project revision on a fresh snapshot before returning any material.
+    db.rollback()
+    if not _slots.acquire(blocking=False):
+        raise HTTPException(429, {"code": "slides_busy"})
+    try:
+        yield
+    finally:
+        _slots.release()
+    authorize(db, actor, oid, revision)
+
+
+@router.get("")
+def capabilities(oid: UUID, db: DB, actor: Actor):
+    revision = authorize(db, actor, oid)
+    model = inference.configured()
+    return {"revision": revision, "model": model[0] if model else None}
+
+
+@router.post("/plan")
+def plan(oid: UUID, cmd: Plan, db: DB, actor: Actor):
+    from app.services import commercial_slides_planner as planner
+
+    with operation(db, actor, oid, cmd.revision):
+        try:
+            result = Planned.model_validate(
+                planner.plan(cmd.model_dump(exclude={"revision"}))
+            )
+        except (ValueError, TypeError, KeyError):
+            raise HTTPException(422, {"code": "slides_plan_invalid"}) from None
+        if cmd.deck:
+            before, after = cmd.deck.slides, result.deck.slides
+            if len(before) != len(after):
+                raise HTTPException(422, {"code": "slides_scope"})
+            for i, (old, new) in enumerate(zip(before, after)):
+                protected = old.locked or (cmd.index is not None and i != cmd.index)
+                if (
+                    (protected and (old != new or cmd.deck.theme != result.deck.theme))
+                    or old.image != new.image
+                    or old.locked != new.locked
+                    or (
+                        cmd.mode == "beautify"
+                        and old.model_copy(update={"layout": new.layout}) != new
+                    )
+                ):
+                    raise HTTPException(422, {"code": "slides_scope"})
+    return result
+
+
+@router.post("/import")
+def load(oid: UUID, cmd: File, db: DB, actor: Actor):
+    from app.services.commercial_slides_pptx import MAX_BYTES, import_pptx
+
+    with operation(db, actor, oid, cmd.revision):
+        try:
+            data = base64.b64decode(cmd.content, validate=True)
+            if len(data) > MAX_BYTES:
+                raise HTTPException(413, {"code": "slides_too_large"})
+            result = Deck.model_validate(import_pptx(data, cmd.lang))
+        except (ValueError, TypeError, binascii.Error):
+            raise HTTPException(422, {"code": "slides_file_invalid"}) from None
+    return result
+
+
+@router.post("/resume")
+def resume(oid: UUID, cmd: Copy, db: DB, actor: Actor):
+    authorize(db, actor, oid, cmd.revision)
+    return cmd.deck
+
+
+@router.post("/export")
+def export(oid: UUID, cmd: Export, db: DB, actor: Actor):
+    from app.services.commercial_slides_pptx import export_pptx
+
+    with operation(db, actor, oid, cmd.revision):
+        deck = cmd.deck.model_dump()
+        if not cmd.include_notes:
+            for slide in deck["slides"]:
+                slide["notes"] = ""
+        try:
+            content = export_pptx(deck)
+        except ValueError:
+            raise HTTPException(422, {"code": "slides_layout_invalid"}) from None
+    return Response(
+        content,
+        media_type=PPTX,
+        headers={"Content-Disposition": 'attachment; filename="presentation.pptx"'},
+    )

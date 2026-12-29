@@ -249,7 +249,10 @@ it("preserves business project and group context across languages without exposi
   const { reviewLinks } = await import("./wave-links");
   const cn = reviewLinks(props.space, "one", false);
   const en = reviewLinks(props.space, "one", true);
-  expect(cn).toHaveLength(6);
+  expect(cn).toHaveLength(7);
+  expect(en.find((item) => item.label === "AI presentation studio")?.route).toEqual({
+    tab: "business", section: "presales", opportunityId: "one", tool: "slides",
+  });
   expect(cn.map((x) => x.route)).toEqual(en.map((x) => x.route));
   expect(cn.find((x) => x.label === "原文核对")?.route).toEqual({
     tab: "business",

@@ -17,7 +17,11 @@ import { fileURLToPath } from "node:url";
 import { setTimeout as wait } from "node:timers/promises";
 
 const repo = fileURLToPath(new URL("../..", import.meta.url));
-const out = join(repo, "output/rollout-100/browser");
+const slides = process.argv.includes("--slides");
+const localTrial = slides && process.argv.includes("--local-ollama");
+if (localTrial && !(process.env.COMMERCIAL_LOCAL_MODEL && process.env.COMMERCIAL_LOCAL_DIGEST))
+  throw Error("Set the local model and digest for the optional Ollama trial");
+const out = join(repo, slides ? "output/slide-studio/browser" : "output/rollout-100/browser");
 process.umask(0o077);
 mkdirSync(out, { recursive: true });
 const ip = "127.0.0.1",
@@ -62,8 +66,8 @@ async function start() {
       PYTHONDONTWRITEBYTECODE: "1",
       COMMERCIAL_TEAM_MODE: "true",
       COMMERCIAL_REFERENCE_REHEARSAL: "false",
-      COMMERCIAL_LOCAL_MODEL: "",
-      COMMERCIAL_LOCAL_DIGEST: "",
+      COMMERCIAL_LOCAL_MODEL: localTrial ? process.env.COMMERCIAL_LOCAL_MODEL : "",
+      COMMERCIAL_LOCAL_DIGEST: localTrial ? process.env.COMMERCIAL_LOCAL_DIGEST : "",
       COMMERCIAL_MEMORY_CONFIG_PATH: "",
       WECHAT_AGENT_AUTO_START: "false",
       WECHAT_URL_SEARCH_ENABLED: "false",
@@ -149,7 +153,10 @@ async function start() {
       origin(web) + "/commercial",
     );
     Object.assign(process.env, { R26_TMP: tmp, R26_PORTS: env.R26_PORTS });
-    await runChecks();
+    if (slides) {
+      const { exerciseSlides } = await import("./slides_smoke.mjs");
+      await exerciseSlides(out, localTrial);
+    } else await runChecks();
   } finally {
     for (const child of stop.reverse()) {
       if (child.exitCode === null) {

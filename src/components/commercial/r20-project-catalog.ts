@@ -10,6 +10,7 @@ export const groups = [
 
 export const sections = [
   { id: "plan", group: "overview", label: "六卡与行动" },
+  { id: "slides", group: "presales", label: "AI 演示文稿" },
   { id: "firstVisit", group: "presales", label: "商机首访单" },
   { id: "meetings", group: "presales", label: "拜访准备与记录" },
   { id: "decision", group: "presales", label: "投标决策" },
@@ -56,6 +57,7 @@ export const catalog: Record<
   Key,
   { icon: CommercialIconName; task: string; aliases: string }
 > = {
+  slides: { icon: "slides", task: "用项目资料制作、改写和美化可编辑 PPT", aliases: "PPTX 幻灯片 方案汇报 路演 讲稿 slides powerpoint presentation" },
   followupCheck: { icon: "people", task: "对客查重、归还任务、锁定预测", aliases: "联系 回访 代岗 follow-up forecast duplicates" },
   tenderCheck: { icon: "agreement", task: "复核报价、印章与答疑", aliases: "分包 续页 报价 回传 tender pricing" },
   deliveryCheck: { icon: "handoff", task: "检查排期、复验条件与值班", aliases: "启动 复验 跨班 kickoff retest" },
@@ -166,7 +168,7 @@ export function findTools(query: string, reviewer: boolean) {
   const results: { tool: Tool; task: string; score: number }[] = [];
   for (const group of groups) {
     for (const tool of sections) {
-      if (tool.group !== group.id) continue;
+      if (tool.group !== group.id || (!reviewer && tool.id === "slides")) continue;
       // Read-only members cannot see the staffing widget inside meeting notes.
       const viewOnly = !reviewer && tool.id === "meetings";
       const { task, aliases } = viewOnly

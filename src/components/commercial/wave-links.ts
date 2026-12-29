@@ -3,6 +3,7 @@ import { canReview } from "./ui";
 import type { CommercialSpace } from "@/lib/api/commercial";
 
 const names = {
+  slides: "AI presentation studio",
   followupCheck: "Follow-up and cover",
   tenderCheck: "Bid checks",
   evidenceCheck: "Check original sources",
