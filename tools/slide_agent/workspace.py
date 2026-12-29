@@ -74,6 +74,15 @@ def summary(result, name=None):
     for key in ("engine", "route", "message", "model_pages"):
         if key in result:
             info[key] = result[key]
+    craft = result.get("craft")
+    if isinstance(craft, dict):
+        # Keep raw slide text, source excerpts and any future diagnostic fields
+        # inside the private work file, outside the CLI and MCP transcripts.
+        info["craft"] = {
+            key: craft[key]
+            for key in ("layout", "covered", "missing", "flags")
+            if key in craft
+        }
     return info
 
 

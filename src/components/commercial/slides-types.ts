@@ -1,5 +1,10 @@
 export type SlideTheme = "azure" | "jade" | "midnight";
-export type SlideLayout = "cover" | "brief" | "flow" | "compare" | "action";
+export type CraftLayout = "evidence" | "journey" | "layers";
+export type SlideLayout =
+  "cover" | "brief" | "flow" | "compare" | "action" | CraftLayout;
+export function isCraftLayout(layout: SlideLayout): layout is CraftLayout {
+  return layout === "evidence" || layout === "journey" || layout === "layers";
+}
 export interface Slide {
   title: string;
   layout: SlideLayout;
@@ -20,6 +25,13 @@ export interface SlideResult {
   deck: SlideDeck;
   engine: "local" | "ollama" | "fallback" | "api";
   model_pages?: number[];
+  craft?: {
+    layout: string;
+    citations?: { label: string; lines: number[] }[];
+    covered: number[];
+    missing: number[];
+    flags: string[];
+  };
   route: string;
   message: string;
 }

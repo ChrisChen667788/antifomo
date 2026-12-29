@@ -95,15 +95,31 @@ def _page(before, row, req, sources, en):
         if not isinstance(row["body"], list) or not 1 <= len(row["body"]) <= 6:
             raise ValueError("body")
         lines = [text(x, 140) for x in row["body"]]
+        if (
+            before["layout"] in ("evidence", "journey", "layers")
+            and not creating
+            and (
+                len(lines) != len(before["body"])
+                or any(
+                    ("｜" in a) != ("｜" in b) for a, b in zip(before["body"], lines)
+                )
+            )
+        ):
+            lines = before["body"]
         if creating or local._polished(
             " ".join(before["body"]), " ".join(lines)
         ) == " ".join(lines):
             out["body"] = lines
             layout = row.get("layout")
-            if layout in ("cover", "brief", "compare", "flow", "action") and (
-                creating
-                or not any(
-                    re.search(expr, prompt, re.IGNORECASE) for expr, _ in local._LAYOUTS
+            if (
+                before["layout"] not in ("evidence", "journey", "layers")
+                and layout in ("cover", "brief", "compare", "flow", "action")
+                and (
+                    creating
+                    or not any(
+                        re.search(expr, prompt, re.IGNORECASE)
+                        for expr, _ in local._LAYOUTS
+                    )
                 )
             ):
                 out["layout"] = layout
@@ -129,6 +145,10 @@ def _page(before, row, req, sources, en):
 
 
 def plan(req, provider):
+    if req.get("composition"):
+        from app.services.commercial_slides_craft import compose
+
+        return compose(req, provider)
     # Local deterministic edits remain available even with a provider selected.
     result = local.plan({**req, "use_ai": False})
     mode = req["mode"]
@@ -189,8 +209,16 @@ def plan(req, provider):
         raise api.ProviderError("budget")
     if not selected:
         return result
+    style = ""
+    if not create and any(
+        slides[i]["layout"] in ("evidence", "journey", "layers") for i in selected
+    ):
+        style = " For evidence, journey and layers layouts, keep each existing body line in its role. Preserve the number of lines and all full-width ｜ separators."
     raw = api.chat(
-        provider, _SYSTEM, content, max_tokens=min(16384, 3072 + len(selected) * 640)
+        provider,
+        _SYSTEM + style,
+        content,
+        max_tokens=min(16384, 3072 + len(selected) * 640),
     )
     changes = _parse(raw, [i + 1 for i in selected])
     used = []

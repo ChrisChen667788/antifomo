@@ -81,7 +81,9 @@ def printable(value: str):
 
 class Slide(Strict):
     title: str = Field(min_length=1, max_length=96)
-    layout: Literal["cover", "brief", "flow", "compare", "action"]
+    layout: Literal[
+        "cover", "brief", "flow", "compare", "action", "evidence", "journey", "layers"
+    ]
     body: list[Annotated[str, Field(max_length=140)]] = Field(max_length=6)
     notes: str = Field(max_length=1800)
     source: str = Field(max_length=280)
@@ -128,6 +130,7 @@ class Probe(Project):
 
 
 class Plan(Project):
+    composition: Literal["auto", "evidence", "journey", "layers"] | None = None
     provider_id: ProviderId | None = None
     external_consent: bool = False
     mode: Literal["create", "rewrite", "beautify", "revise"]
@@ -142,6 +145,8 @@ class Plan(Project):
 
     @model_validator(mode="after")
     def check_selection(self) -> Self:
+        if self.composition and (self.mode != "create" or self.count != 1):
+            raise ValueError("single_slide_only")
         if (self.provider_id is not None) != self.external_consent or (
             self.provider_id and (not self.use_ai or self.mode == "beautify")
         ):
@@ -163,7 +168,21 @@ class Plan(Project):
         return self
 
 
+class BlockCitation(Strict):
+    label: str
+    lines: list[int]
+
+
+class Craft(Strict):
+    citations: list[BlockCitation] | None = None
+    layout: Literal["evidence", "journey", "layers"]
+    covered: list[int]
+    missing: list[int]
+    flags: list[str]
+
+
 class Planned(Strict):
+    craft: Craft | None = None
     deck: Deck
     engine: Literal["local", "ollama", "fallback", "api"]
     model_pages: list[int] = Field(default_factory=list)
@@ -259,7 +278,7 @@ def probe(oid: UUID, cmd: Probe, request: Request, db: DB, actor: Actor):
     return {"ready": True, "model": target.model}
 
 
-@router.post("/plan")
+@router.post("/plan", response_model_exclude_none=True)
 def plan(oid: UUID, cmd: Plan, request: Request, db: DB, actor: Actor):
     from app.services import commercial_slides_planner as planner
 
@@ -272,9 +291,29 @@ def plan(oid: UUID, cmd: Plan, request: Request, db: DB, actor: Actor):
             if cmd.provider_id:
                 from app.services import commercial_slides_remote as remote
 
-                result = Planned.model_validate(
-                    remote.plan(data, provider.resolve(cmd.provider_id, key))
-                )
+                profile = provider.resolve(cmd.provider_id, key)
+                try:
+                    draft = remote.plan(data, profile)
+                except provider.ProviderError as invalid:
+                    if not cmd.composition or str(invalid) not in {
+                        "invalid",
+                        "incomplete",
+                    }:
+                        raise
+                    # A rejected single-page reply must never enter the draft.
+                    # Work exclusively from the original brief, without a second call.
+                    draft = planner.plan({**data, "use_ai": False})
+                    if not draft["craft"]["covered"]:
+                        raise
+                    notice = (
+                        "The model draft failed validation. Only the original input was used."
+                        if cmd.lang == "en"
+                        else "模型稿未通过校验，已按原文排版，未采用模型文案。"
+                    )
+                    draft.update(engine="fallback", model_pages=[], message=notice)
+                    draft["craft"]["flags"].insert(0, notice)
+                    draft["deck"]["warnings"] = list(draft["craft"]["flags"])
+                result = Planned.model_validate(draft)
             elif key is not None:
                 raise HTTPException(422, {"code": "slides_provider_config"})
             else:

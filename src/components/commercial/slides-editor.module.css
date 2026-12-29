@@ -571,3 +571,272 @@
     overflow-wrap: anywhere;
   }
 }
+
+/* Current content is always the proof. Only an explicit application writes
+   a slide into the studio's existing undo history. */
+.editor .actions {
+  gap: 2px;
+}
+.editor .actions button {
+  background: transparent;
+  border-color: transparent;
+  padding-inline: 9px;
+}
+.editor .actions button[aria-pressed="true"] {
+  background: var(--work-selected);
+  border-color: transparent;
+}
+.editor .actions button:last-child:hover:not(:disabled) {
+  color: var(--work-danger);
+}
+.editor .compareTrigger {
+  color: var(--work-accent);
+  background: var(--work-surface);
+  border-color: var(--work-border);
+  gap: 7px;
+  padding: 7px 10px;
+  min-height: 38px;
+}
+.editor .compareTrigger[data-active="true"] {
+  background: var(--work-selected);
+  border-color: color-mix(in srgb, var(--work-accent) 35%, var(--work-border));
+}
+.compareTrigger strong {
+  border-inline-end: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  padding-inline-end: 7px;
+}
+.editor .composition {
+  width: min(1040px, 96vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  margin: auto;
+  color: var(--work-text);
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--work-surface);
+  border: 1px solid var(--work-border);
+  border-radius: var(--work-panel-radius, 14px);
+  box-shadow: 0 18px 60px
+    color-mix(in srgb, var(--work-shadow, #132537) 26%, transparent);
+  font-size: 14px;
+}
+.composition::backdrop {
+  background: var(--work-scrim, #0d1737aa);
+}
+.reviewHead,
+.reviewFoot,
+.reviewHead > div,
+.reviewFoot > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.reviewHead,
+.reviewFoot {
+  position: sticky;
+  background: var(--work-surface);
+  z-index: 1;
+  padding: 12px clamp(12px, 2vw, 22px);
+}
+.reviewHead {
+  top: 0;
+  border-bottom: 1px solid var(--work-border);
+}
+.reviewFoot {
+  bottom: 0;
+  border-top: 1px solid var(--work-border);
+}
+.reviewHead h3 {
+  font-size: 17px;
+  font-weight: 620;
+  margin: 0;
+}
+.reviewHead > div > span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--work-muted);
+  border-inline-end: 1px solid var(--work-border);
+  padding-inline-end: 10px;
+}
+.editor .reviewHead > button {
+  padding-inline: 8px;
+  color: var(--work-muted);
+  border-color: transparent;
+}
+.reviewFoot > div {
+  margin-inline-start: auto;
+}
+.reviewBody {
+  display: grid;
+  grid-template-columns: minmax(235px, 31%) minmax(0, 1fr);
+  gap: clamp(12px, 2vw, 22px);
+  align-items: start;
+  padding: clamp(12px, 2vw, 22px);
+}
+.choices,
+.proof,
+.choiceText,
+.structuredPoint {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.editor .choices button {
+  display: grid;
+  grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+  text-align: start;
+  align-items: center;
+  border: 1px solid var(--work-border);
+  padding: 12px 10px;
+  gap: 10px;
+  min-height: 96px;
+  border-radius: var(--work-item-radius, 10px);
+  font-weight: 400;
+}
+.editor .choices button[aria-checked="true"] {
+  background: var(--work-selected);
+  border-color: var(--work-accent);
+  box-shadow: inset 0 0 0 0.5px var(--work-accent);
+}
+.choiceText {
+  gap: 5px;
+  line-height: 1.5;
+  color: var(--work-muted);
+  font-size: 12px;
+}
+.choiceText strong {
+  color: var(--work-text);
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 14px;
+}
+.choices button[aria-checked="true"] strong {
+  color: var(--work-accent);
+}
+.mini,
+.proofFrame {
+  overflow: hidden;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--work-inset);
+  outline: 1px solid var(--work-border);
+  box-shadow: 0 2px 8px var(--work-shadow);
+}
+.proof strong {
+  font-size: 13px;
+  font-weight: 550;
+}
+.structuredPoint {
+  border-top: 1px solid var(--work-border);
+  gap: 4px;
+  padding-block-start: 3px;
+}
+.structuredPoint .row > span {
+  color: var(--work-muted);
+  font-size: 12px;
+  font-weight: 560;
+}
+.editor .structuredPoint button {
+  color: var(--work-muted);
+  min-width: 30px;
+  min-height: 30px;
+  padding: 4px;
+}
+.editor .structuredPoint button:hover:not(:disabled) {
+  color: var(--work-danger);
+}
+.editor .structuredPoint textarea {
+  padding: 6px 8px;
+  font-size: 13px;
+  field-sizing: content;
+  min-height: 34px;
+  max-height: 11rem;
+}
+.editor .structuredPoint .topic {
+  font-weight: 590;
+}
+@container editor (min-width:781px) {
+  .stage {
+    position: sticky;
+    top: 84px;
+  }
+}
+@container editor (max-width:520px) {
+  .editor .compareTrigger {
+    width: 100%;
+  }
+}
+@media (max-width: 720px) {
+  .reviewBody {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .proof {
+    grid-row: 1;
+    gap: 5px;
+  }
+  .choices {
+    gap: 6px;
+  }
+  .editor .choices button {
+    grid-template-columns: minmax(0, min(27%, 108px)) minmax(0, 1fr);
+    min-height: 68px;
+    padding: 7px 9px;
+  }
+  .choiceText {
+    gap: 2px;
+  }
+  .reviewFoot > div {
+    width: 100%;
+  }
+  .reviewFoot > div button {
+    flex: 1;
+  }
+  .reviewHead,
+  .reviewFoot {
+    padding-block: 8px;
+    gap: 6px;
+  }
+  .editor .reviewHead > button {
+    min-width: 42px;
+  }
+}
+@media (max-height: 540px) {
+  .reviewHead,
+  .reviewFoot {
+    position: static;
+  }
+}
+@media (max-width: 620px), (pointer: coarse) {
+  .editor .structuredPoint textarea {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  .editor .structuredPoint button {
+    min-width: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .editor .choices button[aria-checked="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+}
+.structuredPoint .row > span {
+  margin-inline-end: auto;
+}
+.editor .structuredPoint .addHeading {
+  color: var(--work-accent);
+  font-size: 12px;
+  min-width: 0;
+}
+@container editor (min-width: 781px) and (max-width: 880px) {
+  .previewBar .tabs button {
+    padding-inline: 4px;
+  }
+}

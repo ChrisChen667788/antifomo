@@ -15,6 +15,12 @@ import type {
 } from "./slides-types";
 import { SlidePreview, SlidesEditor } from "./slides-editor";
 import {
+  BriefPreview,
+  singleExample,
+  isSingleExample,
+  type Composition,
+} from "./slides-brief";
+import {
   localChoice,
   providerHeaders,
   SlidesProvider,
@@ -33,7 +39,13 @@ import {
 import { CommercialIcon } from "./icons";
 import styles from "./slides-studio.module.css";
 
-type Brief = { prompt: string; material: string; origin: string };
+type Brief = {
+  prompt: string;
+  material: string;
+  origin: string;
+  composition?: Composition;
+  craft?: SlideResult["craft"];
+};
 type Frame = { deck: SlideDeck; index: number; source?: Brief };
 type Draft = Frame & { dirty: boolean };
 type Proposal = SlideResult & { changed: number[] };
@@ -110,6 +122,12 @@ export function SlidesStudio(props: ReviewProps) {
     [future, setFuture] = useState<Frame[]>([]);
   const [theme, setTheme] = useState<SlideTheme>("azure");
   const [count, setCount] = useState(0);
+  const [composition, setComposition] = useReturnState<Composition | null>(
+    scope + "-composition",
+    null,
+  );
+  const example = composition && singleExample(en, composition);
+  const canClearExample = !!composition && isSingleExample(brief);
   const [status, setStatus] = useState<Status>();
   const [retry, refresh] = useState(0);
   const [unavailable, block] = useState(false);
@@ -126,6 +144,7 @@ export function SlidesStudio(props: ReviewProps) {
   const [starting, start] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
   const studio = useRef<HTMLDivElement>(null);
+  const editorProvider = useRef<HTMLDivElement>(null);
   const request = useRef<AbortController | null>(null);
   const deck = draft?.deck,
     index = draft?.index ?? 0;
@@ -137,6 +156,26 @@ export function SlidesStudio(props: ReviewProps) {
   const usingAi = !!provider || (!!status?.model && withModel);
   const needsApproval = !!provider && !(choice.verified && choice.consent);
   const name = deck ? filename(deck.title) : "Anti-FOMO";
+  function invalidateConsent() {
+    // An edited request needs fresh approval, but the verified provider stays.
+    setChoice((current) =>
+      current.consent ? { ...current, consent: false } : current,
+    );
+  }
+  function resetConsent() {
+    invalidateConsent();
+    fail("");
+    notify("");
+  }
+  function updateInput(input: typeof blank) {
+    resetConsent();
+    setBrief(input);
+  }
+  function chooseComposition(next: Composition | null) {
+    if (composition === next) return;
+    resetConsent();
+    setComposition(next);
+  }
   const dirty =
     !!draft?.dirty || !!proposal || !!(brief.prompt || brief.material);
   useWorkspaceUnsaved(dirty);
@@ -179,12 +218,20 @@ export function SlidesStudio(props: ReviewProps) {
     requestAnimationFrame(() =>
       studio.current?.focus({ preventScroll: false }),
     );
+  function focusApproval() {
+    const consent = editorProvider.current?.querySelector<HTMLInputElement>(
+      'input[type="checkbox"]',
+    );
+    if (consent) consent.focus();
+    else focus();
+  }
   function commit(
     next: SlideDeck,
     at = index,
     dirty = true,
     source: Brief | null | undefined = draft?.source,
   ) {
+    invalidateConsent();
     if (draft)
       setPast((list) => [
         ...list.slice(-14),
@@ -205,6 +252,7 @@ export function SlidesStudio(props: ReviewProps) {
     notify("");
   }
   function select(next: number) {
+    if (next !== index) invalidateConsent();
     if (draft) save({ ...draft, index: next });
   }
   function step(back: boolean) {
@@ -212,6 +260,7 @@ export function SlidesStudio(props: ReviewProps) {
     const list = back ? past : future,
       frame = list.at(-1);
     if (!frame) return;
+    invalidateConsent();
     (back ? setPast : setFuture)(list.slice(0, -1));
     (back ? setFuture : setPast)((rows) => [
       ...rows,
@@ -400,10 +449,10 @@ export function SlidesStudio(props: ReviewProps) {
           "Test the model and allow this request, or switch to local processing.",
         ),
       );
-      focus();
+      focusApproval();
       return;
     }
-    if (choice.consent) setChoice({ ...choice, consent: false });
+    invalidateConsent();
     void run(
       external
         ? t("正在使用所选模型处理文稿…", "Working with the selected model…")
@@ -428,7 +477,8 @@ export function SlidesStudio(props: ReviewProps) {
                 mode,
                 lang,
                 theme: create ? theme : deck?.theme,
-                count: create ? count : 0,
+                count: create ? (composition ? 1 : count) : 0,
+                ...(create && composition ? { composition } : {}),
                 use_ai: ai,
                 material: create ? brief.material : "",
                 deck: create ? null : deck,
@@ -441,7 +491,11 @@ export function SlidesStudio(props: ReviewProps) {
         );
         if (signal.aborted) return;
         if (create) {
-          commit(result.deck, 0, true, { ...brief, origin: result.message });
+          commit(result.deck, 0, true, {
+            ...brief,
+            origin: result.message,
+            ...(composition && { composition, craft: result.craft }),
+          });
           setBrief(blank);
           requestEdit("");
           notes(false);
@@ -461,7 +515,11 @@ export function SlidesStudio(props: ReviewProps) {
             return;
           }
         }
-        notify([result.route, result.message].filter(Boolean).join(" · "));
+        notify(
+          result.craft
+            ? result.message
+            : [result.route, result.message].filter(Boolean).join(" · "),
+        );
         focus();
       },
       external
@@ -645,6 +703,16 @@ export function SlidesStudio(props: ReviewProps) {
     );
   const tNew = t("新建文稿", "New presentation");
   const currentTheme = deck?.theme ?? theme;
+  const craft = draft?.source?.craft;
+  const inputLines =
+    draft?.source?.material.split(/\r\n?|\n|\u2028|\u2029/u) ?? [];
+  const missing = craft?.missing ?? [];
+  const missingSet = new Set(missing);
+  const warnings = (deck?.warnings ?? []).filter(
+    (warning) => !craft?.flags.includes(warning),
+  );
+  const lineNumbers = (lines: number[]) =>
+    lines.slice(0, 10).join(en ? ", " : "、") + (lines.length > 10 ? "…" : "");
   const openPanel = !deck || starting;
   const chooseFile = (
     <button
@@ -655,6 +723,24 @@ export function SlidesStudio(props: ReviewProps) {
       <CommercialIcon name="import" size={16} />
       {t("导入 PPTX 或工作稿", "Open PPTX or working copy")}
     </button>
+  );
+  const existing = (
+    <div className={styles.import}>
+      <h3>{t("已有一份 PPT？", "Start with your deck")}</h3>
+      <p>
+        {t(
+          "提取文字、备注和可用主图，重新编排成可编辑页面。原文件不变。复杂母版、图表和动画不会原样保留。",
+          "Rebuild editable slides from text, notes and supported images. The original stays intact. Masters, charts and animations may not transfer.",
+        )}
+      </p>
+      {chooseFile}
+      <small>
+        {t(
+          "原稿最多 10 MiB，工作台最多 32 页。草稿不自动存到服务器。",
+          "Up to 10 MiB and 32 slides. No automatic server storage.",
+        )}
+      </small>
+    </div>
   );
   const localControl = status.model ? (
     <label className={styles.check}>
@@ -685,6 +771,69 @@ export function SlidesStudio(props: ReviewProps) {
     />
   ) : (
     localControl
+  );
+  const finish = (
+    <>
+      <div className={styles.row}>
+        <StylePicker
+          theme={theme}
+          t={t}
+          select={(next) => {
+            if (next !== theme) resetConsent();
+            setTheme(next);
+          }}
+        />
+        {!composition && (
+          <select
+            aria-label={t("页数", "Slide count")}
+            value={count}
+            onChange={(e) => {
+              resetConsent();
+              setCount(+e.target.value);
+            }}
+          >
+            <option value={0}>{t("自动页数", "Auto length")}</option>
+            {Array.from({ length: 16 }, (_, i) => (
+              <option key={i} value={i + 1}>
+                {i + 1}
+                {t(" 页", " slides")}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+      <div className={styles.row}>
+        {modelControl}
+        <button
+          type="button"
+          className={styles.primary}
+          disabled={!brief.prompt.trim() || needsApproval}
+          onClick={() => generate("create")}
+        >
+          <CommercialIcon name="spark" size={16} />
+          {usingAi
+            ? t("AI 生成初稿", "Draft with AI")
+            : t("生成初稿", "Create draft")}
+        </button>
+      </div>
+      {!status.model && !providers.length && (
+        <details className={styles.help}>
+          <summary>{t("如何启用 AI？", "Enable AI")}</summary>
+          {t(
+            "由管理员在后端配置本地 Ollama 模型及校验摘要。未启用时可按场景规则编排和导出。",
+            "Configure server-side Ollama and the installed model digest. Drafting and export also work with local rules.",
+          )}{" "}
+          <code>COMMERCIAL_LOCAL_MODEL · COMMERCIAL_LOCAL_DIGEST</code>
+          <p>
+            {t(
+              "如需自定义模型 API，请管理员在后端配置服务列表。",
+              "For a custom model API, ask an administrator to configure the server's provider list.",
+            )}{" "}
+            <code>COMMERCIAL_SLIDES_PROVIDERS</code>
+          </p>
+        </details>
+      )}
+    </>
   );
   return (
     <div className={styles.root} tabIndex={-1} ref={studio}>
@@ -721,15 +870,38 @@ export function SlidesStudio(props: ReviewProps) {
       )}
       <fieldset disabled={!!busy} className={styles.fieldset}>
         {openPanel ? (
-          <div className={styles.start}>
+          <div className={styles.start} data-single={!!composition}>
             <div className={styles.write}>
               <div className={styles.row}>
                 <h2>{t("AI 演示文稿", "AI presentation studio")}</h2>
+                <div
+                  className={styles.mode}
+                  role="group"
+                  aria-label={t("起稿方式", "Draft format")}
+                >
+                  <button
+                    type="button"
+                    aria-pressed={!composition}
+                    onClick={() => chooseComposition(null)}
+                  >
+                    {t("整套演示", "Full deck")}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={!!composition}
+                    onClick={() => chooseComposition(composition || "auto")}
+                  >
+                    {t("单页精作", "Single slide")}
+                  </button>
+                </div>
                 {deck && (
                   <button
                     type="button"
                     className={styles.ghost}
-                    onClick={() => start(false)}
+                    onClick={() => {
+                      setChoice(localChoice);
+                      start(false);
+                    }}
                   >
                     {t("返回原稿", "Back to deck")}
                   </button>
@@ -741,15 +913,22 @@ export function SlidesStudio(props: ReviewProps) {
                   "Who is the audience and what should they decide?",
                 )}
                 <textarea
-                  rows={3}
+                  rows={composition ? 2 : 3}
                   maxLength={1600}
-                  placeholder={t(
-                    "例如，给运营负责人做 5 页门店知识库试点方案，重点讲清怎么验收。",
-                    "For example, pitch a five-slide store pilot to operations. Focus on acceptance criteria.",
-                  )}
+                  placeholder={
+                    composition
+                      ? t(
+                          "给谁看？想用哪句话让对方做什么决定？可用《》标出标题。",
+                          "Name the audience, main point and decision. Put a proposed title in quotes.",
+                        )
+                      : t(
+                          "例如，给运营负责人做 5 页门店知识库试点方案，重点讲清怎么验收。",
+                          "For example, pitch a five-slide store pilot to operations. Focus on acceptance criteria.",
+                        )
+                  }
                   value={brief.prompt}
                   onChange={(e) =>
-                    setBrief({ ...brief, prompt: e.target.value })
+                    updateInput({ ...brief, prompt: e.target.value })
                   }
                 />
               </label>
@@ -757,13 +936,27 @@ export function SlidesStudio(props: ReviewProps) {
                 <button
                   type="button"
                   className={styles.ghost}
-                  disabled={!!(brief.prompt || brief.material)}
+                  disabled={
+                    !canClearExample && !!(brief.prompt || brief.material)
+                  }
                   onClick={() => {
-                    setBrief(studioExample(en));
-                    setCount(5);
+                    if (canClearExample) updateInput(blank);
+                    else if (example)
+                      updateInput({
+                        prompt: example.prompt,
+                        material: example.material,
+                      });
+                    else {
+                      updateInput(studioExample(en));
+                      setCount(5);
+                    }
                   }}
                 >
-                  {t("试用门店案例", "Try a store pilot")}
+                  {canClearExample
+                    ? t("清空案例", "Clear example")
+                    : example
+                      ? example.name
+                      : t("试用门店案例", "Try a store pilot")}
                 </button>
                 <button
                   type="button"
@@ -778,7 +971,7 @@ export function SlidesStudio(props: ReviewProps) {
                       12000
                   }
                   onClick={() =>
-                    setBrief({
+                    updateInput({
                       ...brief,
                       material: [brief.material, opp.title, opp.next_action]
                         .filter(Boolean)
@@ -797,93 +990,59 @@ export function SlidesStudio(props: ReviewProps) {
                 <textarea
                   rows={4}
                   maxLength={12000}
-                  placeholder={t(
-                    "每行写一条事实、客户原话或验收条件。请只使用有权处理的内容。",
-                    "One fact, quote or criterion per line. Only include authorized material.",
-                  )}
+                  placeholder={
+                    composition
+                      ? t(
+                          "一行一条，写明事实、条件和下一步。可用「小标题｜依据」分组。",
+                          "One fact, condition or action per line. Use “Heading｜Detail” to group evidence.",
+                        )
+                      : t(
+                          "每行写一条事实、客户原话或验收条件。请只使用有权处理的内容。",
+                          "One fact, quote or criterion per line. Only include authorized material.",
+                        )
+                  }
                   value={brief.material}
                   onChange={(e) =>
-                    setBrief({ ...brief, material: e.target.value })
+                    updateInput({ ...brief, material: e.target.value })
                   }
                 />
               </label>
-              <div className={styles.row}>
-                <StylePicker theme={theme} t={t} select={setTheme} />
-                <select
-                  aria-label={t("页数", "Slide count")}
-                  value={count}
-                  onChange={(e) => setCount(+e.target.value)}
-                >
-                  <option value={0}>{t("自动页数", "Auto length")}</option>
-                  {Array.from({ length: 16 }, (_, i) => (
-                    <option key={i} value={i + 1}>
-                      {i + 1}
-                      {t(" 页", " slides")}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className={styles.row}>
-                {modelControl}
-                <button
-                  type="button"
-                  className={styles.primary}
-                  disabled={!brief.prompt.trim() || needsApproval}
-                  onClick={() => generate("create")}
-                >
-                  <CommercialIcon name="spark" size={16} />
-                  {usingAi
-                    ? t("AI 生成初稿", "Draft with AI")
-                    : t("生成初稿", "Create draft")}
-                </button>
-              </div>
-              {!status.model && !providers.length && (
-                <details className={styles.help}>
-                  <summary>{t("如何启用 AI？", "Enable AI")}</summary>
-                  {t(
-                    "由管理员在后端配置本地 Ollama 模型及校验摘要。未启用时可按场景规则编排和导出。",
-                    "Configure server-side Ollama and the installed model digest. Drafting and export also work with local rules.",
-                  )}{" "}
-                  <code>COMMERCIAL_LOCAL_MODEL · COMMERCIAL_LOCAL_DIGEST</code>
-                  <p>
-                    {t(
-                      "如需自定义模型 API，请管理员在后端配置服务列表。",
-                      "For a custom model API, ask an administrator to configure the server's provider list.",
-                    )}{" "}
-                    <code>COMMERCIAL_SLIDES_PROVIDERS</code>
-                  </p>
-                </details>
-              )}
+              {!composition && finish}
             </div>
-            <div className={styles.preview}>
-              <div className={styles.row}>
-                <strong>{t("版式示例", "Layout example")}</strong>
-                <span>{styleName(theme, en)} · 16∶9</span>
+            {composition ? (
+              <>
+                <div className={styles.preview}>
+                  <BriefPreview
+                    input={brief}
+                    composition={composition}
+                    choose={chooseComposition}
+                    theme={theme}
+                    en={en}
+                  />
+                </div>
+                <div className={`${styles.write} ${styles.finish}`}>
+                  {finish}
+                </div>
+                <div className={`${styles.preview} ${styles.file}`}>
+                  {existing}
+                </div>
+              </>
+            ) : (
+              <div className={styles.preview}>
+                <div className={styles.row}>
+                  <strong>{t("版式示例", "Layout example")}</strong>
+                  <span>{styleName(theme, en)} · 16∶9</span>
+                </div>
+                <SlidePreview
+                  slide={samplePage(en)}
+                  theme={theme}
+                  index={1}
+                  total={5}
+                  lang={lang}
+                />
+                {existing}
               </div>
-              <SlidePreview
-                slide={samplePage(en)}
-                theme={theme}
-                index={1}
-                total={5}
-                lang={lang}
-              />
-              <div className={styles.import}>
-                <h3>{t("已有一份 PPT？", "Start with your deck")}</h3>
-                <p>
-                  {t(
-                    "提取文字、备注和可用主图，重新编排成可编辑页面。原文件不变。复杂母版、图表和动画不会原样保留。",
-                    "Rebuild editable slides from text, notes and supported images. The original stays intact. Masters, charts and animations may not transfer.",
-                  )}
-                </p>
-                {chooseFile}
-                <small>
-                  {t(
-                    "原稿最多 10 MiB，工作台最多 32 页。草稿不自动存到服务器。",
-                    "Up to 10 MiB and 32 slides. No automatic server storage.",
-                  )}
-                </small>
-              </div>
-            </div>
+            )}
           </div>
         ) : proposal ? (
           <div className={styles.panel}>
@@ -1045,19 +1204,77 @@ export function SlidesStudio(props: ReviewProps) {
               </div>
             </div>
             {draft?.source && (
-              <details className={styles.sources}>
+              <details
+                className={styles.sources}
+                data-review={!!(missing.length || craft?.flags.length)}
+                open={!!(missing.length || craft?.flags.length) || undefined}
+              >
                 <summary>
                   {t(
                     "核对原始要求与材料",
                     "Check the original brief and sources",
                   )}
                 </summary>
-                <p>{draft.source.origin}</p>
+                {craft && (
+                  <div className={styles.coverage}>
+                    <strong>
+                      {t("起稿时的原文引用", "Source references at generation")}
+                    </strong>
+                    {craft.covered.length > 0 && (
+                      <span>
+                        {t("已引用第 ", "Cited lines ")}
+                        {lineNumbers(craft.covered)}
+                        {t(" 行", "")}
+                      </span>
+                    )}
+                    {missing.length > 0 && (
+                      <span>
+                        {t("第 ", "Lines ")}
+                        {lineNumbers(missing)}
+                        {t(
+                          " 行未标注引用，请核查。",
+                          " are uncited. Check the source.",
+                        )}
+                      </span>
+                    )}
+                    {craft.flags.map((tip, i) => (
+                      <p key={i}>{tip}</p>
+                    ))}
+                  </div>
+                )}
+                {craft?.citations?.length ? (
+                  <div className={styles.citations}>
+                    {craft.citations.map(({ label, lines }, i) => (
+                      <details key={i}>
+                        <summary>
+                          {label}
+                          <span>
+                            {t("原文第 ", "Lines ")}
+                            {lineNumbers(lines)}
+                            {t(" 行", "")}
+                          </span>
+                        </summary>
+                        {lines.map((n) => (
+                          <p key={n}>
+                            <b>{n}</b>
+                            {inputLines[n - 1]}
+                          </p>
+                        ))}
+                      </details>
+                    ))}
+                  </div>
+                ) : null}
+                {notice !== draft.source.origin && <p>{draft.source.origin}</p>}
                 <p>{draft.source.prompt}</p>
                 {draft.source.material && (
                   <ol>
-                    {draft.source.material.split("\n").map((line, n) => (
-                      <li key={n}>{line || "—"}</li>
+                    {inputLines.map((line, n) => (
+                      <li key={n} data-missing={missingSet.has(n + 1)}>
+                        {line || "—"}
+                        {missingSet.has(n + 1) && (
+                          <strong>{t("未引用", "Uncited")}</strong>
+                        )}
+                      </li>
                     ))}
                   </ol>
                 )}
@@ -1077,7 +1294,12 @@ export function SlidesStudio(props: ReviewProps) {
                         prompt: draft.source.prompt,
                         material: draft.source.material,
                       });
-                      setCount(Math.min(deck.slides.length, 16));
+                      setComposition(draft.source.composition ?? null);
+                      setCount(
+                        draft.source.composition
+                          ? 0
+                          : Math.min(deck.slides.length, 16),
+                      );
                       setTheme(deck.theme);
                       setChoice(localChoice);
                       check(false);
@@ -1090,13 +1312,13 @@ export function SlidesStudio(props: ReviewProps) {
                 </div>
               </details>
             )}
-            {deck.warnings.length > 0 && (
+            {warnings.length > 0 && (
               <details className={styles.warning}>
                 <summary>
-                  {t("材料处理提示", "Source notices")} · {deck.warnings.length}
+                  {t("材料处理提示", "Source notices")} · {warnings.length}
                 </summary>
                 <ul>
-                  {deck.warnings.map((s, i) => (
+                  {warnings.map((s, i) => (
                     <li key={i}>{s}</li>
                   ))}
                 </ul>
@@ -1154,7 +1376,7 @@ export function SlidesStudio(props: ReviewProps) {
                 </div>
               </div>
             )}
-            <div className={styles.row}>
+            <div className={styles.row} ref={editorProvider}>
               <div className={styles.line}>
                 <StylePicker
                   theme={currentTheme}
@@ -1180,6 +1402,7 @@ export function SlidesStudio(props: ReviewProps) {
               disabled={!!busy}
               onChange={commit}
               onSelect={select}
+              onInstructionChange={invalidateConsent}
               onRevise={(s) => generate("revise", s)}
             />
             <div className={styles.panel}>
@@ -1208,7 +1431,10 @@ export function SlidesStudio(props: ReviewProps) {
                   maxLength={1600}
                   disabled={allLocked}
                   value={feedback}
-                  onChange={(e) => requestEdit(e.target.value)}
+                  onChange={(e) => {
+                    invalidateConsent();
+                    requestEdit(e.target.value);
+                  }}
                   placeholder={t(
                     "如，改成给业务负责人讲，精简要点，补充演讲提示。",
                     "Adapt for executives. Shorten points and add speaking cues.",
@@ -1233,6 +1459,15 @@ export function SlidesStudio(props: ReviewProps) {
                   {t("预览优化稿", "Preview edits")}
                 </button>
               </div>
+              {needsApproval && choice.verified && !allLocked && (
+                <button
+                  type="button"
+                  className={styles.ghost}
+                  onClick={focusApproval}
+                >
+                  {t("前往确认本次发送", "Review permission for this request")}
+                </button>
+              )}
               <small>
                 {t(
                   "锁定页不会改写。建议稿经你确认后才替换当前内容。关闭页面前请保存工作稿，文件包含图片、来源及备注。",

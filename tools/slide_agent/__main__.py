@@ -3,7 +3,7 @@
 import argparse
 import sys
 
-from .client import SlideClient, SlideError, encode
+from .client import COMPOSITIONS, SlideClient, SlideError, encode
 from .workspace import check_available, read, save, summary
 
 
@@ -27,6 +27,11 @@ def main():
         if name == "plan":
             cmd.add_argument(
                 "--source", help="Result file to edit without advancing its revision"
+            )
+            cmd.add_argument(
+                "--composition",
+                choices=COMPOSITIONS,
+                help="Create one slide from a brief (no --source). Omit count or set it to 1.",
             )
             cmd.add_argument("--provider", help="Server-registered provider ID")
             cmd.add_argument("--allow-external", action="store_true")
@@ -53,6 +58,11 @@ def main():
             check_available(args.out, pptx=args.action == "export")
         value = read(args.input, pptx=args.action == "import")
         if args.action == "plan":
+            requested = value.get("composition", args.composition)
+            if args.composition and requested != args.composition:
+                raise SlideError("conflicting_compositions")
+            if args.composition:
+                value["composition"] = args.composition
             result = client.plan(
                 value,
                 source=read(args.source) if args.source else None,

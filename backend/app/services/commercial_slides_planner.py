@@ -435,8 +435,8 @@ def _layout(page, feedback):
     )
     if explicit:
         return explicit
-    if page["layout"] == "cover":
-        return "cover"
+    if page["layout"] in ("cover", "evidence", "journey", "layers"):
+        return page["layout"]
     if page["image"]:
         return "brief"
     lines = page["body"]
@@ -880,6 +880,10 @@ def plan(request: dict) -> dict:
         "count": 0,
         **request,
     }
+    if req.get("composition"):
+        from app.services.commercial_slides_craft import compose
+
+        return compose(req)
     en = req["lang"] == "en"
     mode = req["mode"]
     engine = "local"

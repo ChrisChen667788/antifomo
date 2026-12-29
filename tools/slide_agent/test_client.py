@@ -34,6 +34,12 @@ DECK = {
         }
     ],
 }
+REVIEW = {
+    "layout": "evidence",
+    "covered": [1, 3],
+    "missing": [2],
+    "flags": ["check_source"],
+}
 OID = "a5daf4d3-29b6-45ff-a923-f76ca9286caa"
 PATH = f"/api/commercial/opportunities/{OID}/review-lab/slides"
 
@@ -77,6 +83,19 @@ class Handler(BaseHTTPRequestHandler):
                 "route": "Pilot",
                 "message": "ok",
             }
+            if "composition" in body:
+                layout = body["composition"]
+                if layout == "auto":
+                    layout = "evidence"
+                value["craft"] = {
+                    **REVIEW,
+                    "layout": layout,
+                    "unexpected": "private-excerpt",
+                }
+                value["deck"] = {
+                    **DECK,
+                    "slides": [{**DECK["slides"][0], "layout": layout}],
+                }
         if server.echo:
             value = {"error": KEY}
         binary = route == "/export"
@@ -148,6 +167,59 @@ class SlideTools(unittest.TestCase):
             self.assertNotIn(KEY, json.dumps(body))
             self.assertEqual(key, KEY if path.endswith(("/probe", "/plan")) else None)
 
+    def test_one_slide_uses_only_the_requested_layout_and_provider(self):
+        for composition in ("auto", "evidence", "journey", "layers"):
+            with self.subTest(composition=composition):
+                brief = {"prompt": "Review", "composition": composition}
+                result = self.client.plan(brief)
+                self.assertNotIn("count", brief)
+                _, body, key = self.server.calls[-1]
+                self.assertEqual(body["composition"], composition)
+                self.assertEqual(body["count"], 1)
+                self.assertFalse(body["use_ai"])
+                self.assertNotIn("provider_id", body)
+                self.assertIsNone(key)
+                self.assertEqual(result["craft"]["missing"], [2])
+                self.client.export(result)
+                self.assertNotIn("craft", self.server.calls[-1][1])
+        self.client.plan({"prompt": "Review"})
+        self.assertEqual(self.server.calls[-1][1]["count"], 0)
+        self.assertNotIn("composition", self.server.calls[-1][1])
+        with self.assertRaisesRegex(SlideError, "external_consent_required"):
+            self.client.plan(brief, provider_id="test")
+        self.client.plan({**brief, "count": 1}, provider_id="test", allow_external=True)
+        _, body, key = self.server.calls[-1]
+        self.assertEqual(key, KEY)
+        self.assertTrue(body["external_consent"])
+        self.assertTrue(body["use_ai"])
+
+    def test_rejects_bad_single_slide_requests_before_any_network_call(self):
+        brief = {"prompt": "Review", "composition": "layers"}
+        for override in [
+            {"mode": "rewrite"},
+            {"mode": "beautify"},
+            {"mode": "revise"},
+            {"index": 0},
+            {"deck": DECK},
+            {"composition": "cover"},
+            {"composition": None},
+            {"composition": []},
+            {"count": True},
+            {"count": 0},
+            {"count": 1.0},
+            {"count": 2},
+        ]:
+            with (
+                self.subTest(override=override),
+                self.assertRaisesRegex(SlideError, "invalid_single_slide_request"),
+            ):
+                self.client.plan(
+                    {**brief, **override}, provider_id="test", allow_external=True
+                )
+        with self.assertRaisesRegex(SlideError, "invalid_single_slide_request"):
+            self.client.plan(brief, source=DECK)
+        self.assertEqual(self.server.calls, [])
+
     def test_revision_and_opportunity_binding(self):
         source = self.client.import_pptx(b"PK")
         self.server.version += 1
@@ -214,6 +286,31 @@ class SlideTools(unittest.TestCase):
         self.assertEqual(r.returncode, code, r.stderr[:160])
         return r.stderr if code else json.loads(r.stdout)
 
+    def test_cli_single_slide_summary_and_conflicts(self):
+        brief = self.root / "brief.json"
+        brief.write_text('{"prompt":"Review","material":"private-material"}')
+        plan = ["plan", "--input", brief.name, "--out", "decision.json"]
+        result = self.cli(*plan, "--composition", "auto")
+        self.assertEqual(result["craft"], REVIEW)
+        self.assertEqual(self.server.calls[-1][1]["count"], 1)
+        for hidden in [
+            "private-excerpt",
+            "private-notes",
+            "private-material",
+            "Next steps",
+        ]:
+            self.assertNotIn(hidden, json.dumps(result))
+        self.assertEqual(read("decision.json")["craft"]["missing"], [2])
+        brief.write_text('{"prompt":"Review","composition":"journey"}')
+        request = [*plan[:-1], "second.json"]
+        before = len(self.server.calls)
+        self.assertIn(
+            "conflicting_compositions",
+            self.cli(*request, "--composition", "layers", code=2),
+        )
+        self.assertEqual(len(self.server.calls), before)
+        self.assertEqual(self.cli(*request)["craft"]["layout"], "journey")
+
     def test_cli_flow_and_sanitized_errors(self):
         (self.root / "request.json").write_text('{"prompt":"Pilot"}')
         self.assertTrue(self.cli("probe", "--provider", "test")["ready"])
@@ -275,7 +372,13 @@ class SlideTools(unittest.TestCase):
                 async def call(name, fail=False, **args):
                     result = await session.call_tool("slides_" + name, args)
                     text = result.content[0].text
-                    for private in (TOKEN, KEY, "private-notes"):
+                    for private in (
+                        TOKEN,
+                        KEY,
+                        "private-notes",
+                        "private-excerpt",
+                        "private-material",
+                    ):
                         self.assertNotIn(private, text)
                     self.assertEqual(bool(result.isError), fail, text[:120])
                     return text
@@ -294,6 +397,43 @@ class SlideTools(unittest.TestCase):
                     prompt="Pilot",
                     out="ai.json",
                 )
+                self.assertEqual(self.server.calls[-1][1]["count"], 0)
+                report = await call(
+                    "plan",
+                    prompt="Review",
+                    composition="layers",
+                    out="layer.json",
+                    material="private-material",
+                    provider_id="test",
+                    allow_external=True,
+                )
+                self.assertEqual(
+                    json.loads(report)["craft"], {**REVIEW, "layout": "layers"}
+                )
+                _, body, key = self.server.calls[-1]
+                self.assertEqual(body["count"], 1)
+                self.assertEqual(body["composition"], "layers")
+                self.assertEqual(key, KEY)
+                before = len(self.server.calls)
+                await call(
+                    "plan",
+                    True,
+                    prompt="Review",
+                    composition="auto",
+                    count=2,
+                    out="invalid.json",
+                )
+                await call(
+                    "plan",
+                    True,
+                    prompt="Review",
+                    composition="auto",
+                    mode="rewrite",
+                    source_file="layer.json",
+                    out="invalid.json",
+                )
+                self.assertEqual(len(self.server.calls), before)
+                self.assertFalse((self.root / "invalid.json").exists())
                 await call("export", input_file="authored.json", out="proof.pptx")
                 self.assertFalse(self.server.calls[-1][1]["include_notes"])
                 await call("import", input_file="proof.pptx", out="copy.json")

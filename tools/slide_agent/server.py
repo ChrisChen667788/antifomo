@@ -8,7 +8,7 @@ from typing import Literal
 
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
-from pydantic import StrictBool
+from pydantic import StrictBool, StrictInt
 
 from .client import SlideClient, SlideError
 from .workspace import check_available, read, save
@@ -69,12 +69,13 @@ def serve(client: SlideClient):
         index: int | None = None,
         lang: Literal["zh", "en"] = "zh",
         theme: Literal["azure", "jade", "midnight"] | None = None,
-        count: int = 0,
+        count: StrictInt | None = None,
+        composition: Literal["auto", "evidence", "journey", "layers"] | None = None,
         use_ai: StrictBool = False,
         provider_id: str | None = None,
         allow_external: StrictBool = False,
     ) -> dict:
-        """Write a new JSON result. Supply a source file to edit; revise uses zero-based index. No provider means rules or local AI. External AI requires approved provider_id and user consent per call."""
+        """Write a new JSON result. For a single new slide use composition auto, evidence (compare), journey (process) or layers (architecture). Omit count or set it to 1. Check craft.missing and craft.flags before export. Edits use a source file without composition. Revise uses zero-based index. No provider means rules or local AI. External AI requires approved provider_id and user consent per call."""
         if provider_id is not None:
             check_provider(provider_id)
         check_available(out)
@@ -82,11 +83,14 @@ def serve(client: SlideClient):
             "mode": mode,
             "prompt": prompt,
             "material": material,
-            "count": count,
             "lang": lang,
             "index": index,
             "use_ai": use_ai,
         }
+        if count is not None:
+            request["count"] = count
+        if composition is not None:
+            request["composition"] = composition
         if theme:
             request["theme"] = theme
         result = client.plan(
@@ -134,7 +138,7 @@ def serve(client: SlideClient):
     @server.tool()
     @safe
     def slides_validate(deck: dict, out: str, revision: int) -> dict:
-        """Save an agent-authored Deck at the revision returned by status. Require title, theme (azure/jade/midnight), warnings: [], slides. Each slide requires title, layout (cover/brief/compare/flow/action), body (string list), notes, source, image (empty or PNG/JPEG data URI), locked (boolean)."""
+        """Save an agent-authored Deck at the revision returned by status. Require title, theme (azure/jade/midnight), warnings: [], slides. Each slide requires title, layout (cover/brief/compare/flow/action/evidence/journey/layers), body (string list), notes, source, image (empty or PNG/JPEG data URI), locked (boolean). For evidence/journey/layers use 4 to 6 body lines: lead, 2 to 4 "Label｜Detail" items, and a decision. A shorter body contains only items."""
         check_available(out)
         return save(
             out,

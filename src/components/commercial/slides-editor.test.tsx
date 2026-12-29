@@ -277,3 +277,195 @@ it("rejects renamed files and oversized dimensions before applying valid picture
     vi.unstubAllGlobals();
   }
 });
+
+const supportingSlide: Slide = {
+  ...slide,
+  layout: "journey",
+  title: "Prove the answer",
+  body: [
+    "Check the evidence",
+    "Scope｜Use the original order",
+    "Review｜Verify the rule",
+    "Escalate missing cases",
+  ],
+};
+
+it("compares three live directions locally, keeps the original on cancel and applies only the selected layout", () => {
+  const onChange = vi.fn();
+  const onRevise = vi.fn();
+  render(
+    <SlidesEditor
+      lang="en"
+      deck={deck}
+      index={0}
+      disabled={false}
+      onSelect={vi.fn()}
+      onChange={onChange}
+      onRevise={onRevise}
+    />,
+  );
+  click("Compare layouts");
+  const picker = within(
+    screen.getByRole("dialog", { name: "Compare layouts" }),
+  );
+  const options = picker.getAllByRole("radio");
+  expect(options).toHaveLength(3);
+  for (const candidate of options) {
+    expect(candidate.querySelector("[data-layout]")).toBeTruthy();
+  }
+  expect(options[0]).toHaveFocus();
+  fireEvent.keyDown(options[0], { key: "End" });
+  expect(options[2]).toHaveFocus();
+  expect(options[2]).toHaveAttribute("aria-checked", "true");
+  fireEvent.keyDown(options[2], { key: "ArrowRight" });
+  expect(options[0]).toHaveFocus();
+  click("View original");
+  expect(picker.getByRole("button", { name: "Apply to slide" })).toBeDisabled();
+  expect(
+    picker.getByRole("img", { name: /Review the pilot.*Collect evidence/ }),
+  ).toHaveAttribute("data-layout", "brief");
+  click("Keep original");
+  expect(screen.queryByRole("dialog", { name: "Compare layouts" })).toBeNull();
+  expect(onChange).not.toHaveBeenCalled();
+  click("Compare layouts");
+  fireEvent.click(screen.getByRole("radio", { name: "Layers" }));
+  click("Apply to slide");
+  expect(onRevise).not.toHaveBeenCalled();
+  expect(onChange).toHaveBeenCalledTimes(1);
+  expect(onChange.mock.calls[0][0]).toEqual({
+    ...deck,
+    slides: [{ ...slide, layout: "layers" }, deck.slides[1]],
+  });
+});
+
+it("edits heading and detail independently, inserts before the conclusion and preserves the text in standard layouts", () => {
+  render(<Session initial={{ ...deck, slides: [supportingSlide] }} />);
+  expect(screen.getByRole("textbox", { name: "Lead" })).toHaveValue(
+    "Check the evidence",
+  );
+  expect(screen.getByRole("textbox", { name: "Step 2 heading" })).toHaveValue(
+    "Review",
+  );
+  edit("Step 2 heading", "Match");
+  edit("Step 2 details", "Compare the source｜Keep this suffix");
+  click("Add point");
+  edit("Step 3", "Ask the manager");
+  expect(screen.getByRole("textbox", { name: "Decision" })).toHaveValue(
+    "Escalate missing cases",
+  );
+  click("Brief");
+  expect(screen.getByRole("textbox", { name: "Point 3" })).toHaveValue(
+    "Match｜Compare the source｜Keep this suffix",
+  );
+  expect(screen.getByRole("textbox", { name: "Point 4" })).toHaveValue(
+    "Ask the manager",
+  );
+  expect(screen.getByRole("textbox", { name: "Point 5" })).toHaveValue(
+    "Escalate missing cases",
+  );
+});
+
+it("keeps unsplit details and empty rows editable, with no accidental title when the prefix is too long", () => {
+  const long = "A much longer title than requested｜Keep every word";
+  render(
+    <Session
+      initial={{
+        ...deck,
+        slides: [
+          {
+            ...supportingSlide,
+            layout: "layers",
+            body: [long, "", "Second item", "Last item"],
+          },
+        ],
+      }}
+    />,
+  );
+  expect(screen.queryByRole("textbox", { name: "Lead" })).toBeNull();
+  expect(screen.getByRole("textbox", { name: "Layer 1" })).toHaveValue(long);
+  click("Compare layouts");
+  expect(screen.getByRole("radio", { name: "Layers" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  expect(screen.getByRole("button", { name: "Apply to slide" })).toBeDisabled();
+  click("Keep original");
+});
+
+it("preserves the image composition and the chosen layout through image removal and page locking", () => {
+  render(
+    <Session
+      initial={{
+        ...deck,
+        slides: [{ ...supportingSlide, image: "data:image/png;base64,aaaa" }],
+      }}
+    />,
+  );
+  const button = () => screen.getByRole("button", { name: "Compare layouts" });
+  expect(button()).toBeDisabled();
+  expect(screen.getByRole("textbox", { name: "Point 2" })).toHaveValue(
+    "Scope｜Use the original order",
+  );
+  click("Image");
+  click("Remove image");
+  expect(button()).toBeEnabled();
+  click("Content");
+  expect(screen.getByRole("textbox", { name: "Step 1 heading" })).toHaveValue(
+    "Scope",
+  );
+  click("Lock");
+  expect(button()).toBeDisabled();
+  expect(
+    screen.getByRole("textbox", { name: "Step 1 details" }),
+  ).toBeDisabled();
+});
+
+it("closes stale comparisons when the target is replaced", () => {
+  const change = vi.fn();
+  const props = {
+    lang: "zh" as const,
+    deck,
+    index: 0,
+    disabled: false,
+    onSelect: vi.fn(),
+    onChange: change,
+    onRevise: vi.fn(),
+  };
+  const { rerender } = render(<SlidesEditor {...props} />);
+  click("比较版式");
+  fireEvent.click(screen.getByRole("radio", { name: "分层架构" }));
+  rerender(
+    <SlidesEditor
+      {...props}
+      deck={{ ...deck, slides: [{ ...slide, locked: true }] }}
+    />,
+  );
+  expect(screen.queryByRole("dialog", { name: "比较版式" })).toBeNull();
+  expect(change).not.toHaveBeenCalled();
+});
+
+it("adds and refills an optional heading without losing its paired text", async () => {
+  render(
+    <Session
+      initial={{
+        ...deck,
+        slides: [
+          { ...supportingSlide, layout: "evidence", body: ["One condition"] },
+        ],
+      }}
+    />,
+  );
+  click("Add heading to Evidence 1");
+  const caption = screen.getByRole("textbox", { name: "Evidence 1 heading" });
+  await waitFor(() => expect(caption).toHaveFocus());
+  edit("Evidence 1 heading", "Scope");
+  edit("Evidence 1 details", "");
+  expect(caption).toHaveValue("Scope");
+  edit("Evidence 1 details", "New condition");
+  edit("Evidence 1 heading", "");
+  edit("Evidence 1 heading", "Access");
+  click("Brief");
+  expect(screen.getByRole("textbox", { name: "Point 1" })).toHaveValue(
+    "Access｜New condition",
+  );
+});

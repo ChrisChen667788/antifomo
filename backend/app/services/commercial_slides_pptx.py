@@ -27,6 +27,8 @@ from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
 from pptx.oxml.xmlchemy import OxmlElement
 from pptx.util import Pt
 
+from app.services import commercial_slides_scene as scene
+
 MAX_BYTES = 10 * 1024 * 1024
 IMAGE_LIMIT = 1_500_000
 TOTAL_IMAGES = 6_000_000
@@ -36,7 +38,16 @@ THEMES = {
     "jade": ("FBFAF6", "163833", "087765", "E2F1E8", "C8DDD2", "4C6B63"),
     "midnight": ("0D1C38", "F0F6FF", "70B8FF", "1D365E", "324F7C", "AFC7E8"),
 }
-LAYOUTS = {"cover", "brief", "flow", "compare", "action"}
+LAYOUTS = {
+    "evidence",
+    "journey",
+    "layers",
+    "cover",
+    "brief",
+    "flow",
+    "compare",
+    "action",
+}
 _UNSAFE_TEXT = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ud800-\udfff\ufffe\uffff]")
 
 
@@ -145,6 +156,7 @@ class _Canvas:
         inset=0,
         form=MSO_SHAPE.RECTANGLE,
         offset=0,
+        measured=False,
     ):
         text = "\n".join(line.strip() for line in text.splitlines() if line.strip())
         box = (
@@ -164,7 +176,7 @@ class _Canvas:
         paragraph.alignment = align
         paragraph.space_after = paragraph.space_before = Pt(0)
         paragraph._p.get_or_add_pPr().set("latinLnBrk", "1")
-        actual = _size(text, w - 2 * inset, h - offset, size)
+        actual = size if measured else _size(text, w - 2 * inset, h - offset, size)
         paragraph.line_spacing = Pt(actual * 1.21)
         for i, line in enumerate(text.split("\n")):
             if i:
@@ -365,6 +377,82 @@ class _Canvas:
                 line._element.spPr.get_or_add_ln().append(arrow)
             prev = box
 
+    def crafted(self, page, number, count):
+        values, profile = scene.fields(page, number, count)
+        if profile is None:
+            return False
+        ops = scene.recipe(*profile)
+        # Keep sibling labels and paragraphs at a shared point size. Preflight
+        # all regions before painting, so fallback never leaves partial objects.
+        sizes = {}
+        try:
+            for kind, _, _, _, width, height, *args in ops:
+                if kind != "text" or not (value := values[args[0]]):
+                    continue
+                pt = _size(value, width, height, args[1])
+                if pt < 10:
+                    return False
+                family = args[0].rstrip("0123456789")
+                sizes[family] = min(sizes.get(family, pt), pt)
+        except ValueError:
+            return False
+        for kind, shade, x, y, w, h, *args in ops:
+            colour = getattr(self, shade)
+            if kind == "path":
+                coords = [w, h, *args]
+                pen = self.shapes.build_freeform(Pt(x), Pt(y))
+                pen.add_line_segments(
+                    [(Pt(a), Pt(b)) for a, b in zip(coords[::2], coords[1::2])],
+                    close=True,
+                )
+                obj = pen.convert_to_shape()
+                obj.fill.solid()
+                obj.fill.fore_color.rgb = _colour(colour)
+                obj.line.fill.background()
+                obj.shadow.inherit = False
+                for item in obj._element.xpath("./p:style/a:effectRef"):
+                    item.set("idx", "0")
+                obj.name = "af:decoration"
+            elif kind == "text":
+                key, pt, weight, center = args
+                value = values[key]
+                if not value:
+                    continue
+                base = key.rstrip("0123456789")
+                role = {
+                    "num": "index",
+                    "date": "index",
+                    "lead": "body",
+                    "decision": "body",
+                    "plain": "body",
+                    "head": "item-label",
+                    "text": "item-copy",
+                    "tail": "item-tail",
+                }.get(base, base)
+                self.label(
+                    value,
+                    x,
+                    y,
+                    w,
+                    h,
+                    sizes[base],
+                    name="af:" + role,
+                    measured=True,
+                    colour=colour,
+                    bold=bool(weight),
+                    align=PP_ALIGN.CENTER if center else PP_ALIGN.LEFT,
+                )
+            else:
+                self.block(
+                    x,
+                    y,
+                    w,
+                    h,
+                    colour,
+                    MSO_SHAPE.OVAL if kind == "oval" else MSO_SHAPE.RECTANGLE,
+                )
+        return True
+
     def content(self, data, image):
         layout, title = data["layout"], data["title"]
         body = [item for item in data["body"] if item.strip()]
@@ -414,8 +502,18 @@ def export_pptx(deck: dict) -> bytes:
         locked = ":locked" if data.get("locked") else ""
         slide._element.cSld.set("name", f"af:{theme}:{data['layout']}{locked}")
         canvas = _Canvas(slide, theme)
-        canvas.frame(page_no, len(pages), data["source"])
-        canvas.content(data, image)
+        if not (
+            data["layout"] in scene.LAYOUTS
+            and not image
+            and canvas.crafted(data, page_no, len(pages))
+        ):
+            canvas.frame(page_no, len(pages), data["source"])
+            canvas.content(
+                data
+                if data["layout"] not in scene.LAYOUTS
+                else {**data, "layout": "brief"},
+                image,
+            )
         if data["notes"]:
             slide.notes_slide.notes_text_frame.text = data["notes"]
     out = BytesIO()
@@ -594,6 +692,7 @@ def _extract(tree, links, native):
     items = []
     images = []
     flattened = False
+    previous_label = False
     for shape, name in _objects(tree):
         if shape.tag == _P + "pic":
             images.append(_picture(shape, links))
@@ -616,6 +715,19 @@ def _extract(tree, links, native):
             continue
         if native and name in ("af:folio", "af:index"):
             continue
+        if native and name == "af:item-tail" and items and "｜" in items[-1]:
+            items[-1] += "\n".join(lines)
+            previous_label = False
+            continue
+        if native and name == "af:item-label":
+            items.append("\n".join(lines))
+            previous_label = True
+            continue
+        if previous_label and native and name == "af:item-copy" and items:
+            items[-1] += "｜" + "\n".join(lines)
+            previous_label = False
+            continue
+        previous_label = False
         if native and name == "af:source" and not source:
             source = "\n".join(lines)
             _require(len(source) <= 280)

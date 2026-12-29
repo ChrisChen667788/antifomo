@@ -13,6 +13,7 @@ from uuid import UUID
 PPTX = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
 FILE_MAX = 10 * 1024 * 1024
 JSON_MAX = 14_100_000
+COMPOSITIONS = ("auto", "evidence", "journey", "layers")
 
 
 class SlideError(Exception):
@@ -174,7 +175,12 @@ class SlideClient:
         )
 
     def plan(self, request, *, source=None, provider_id=None, allow_external=False):
-        """Accept Plan fields. Configure remote inference only via explicit arguments."""
+        """Create or edit a deck. A composition selects one new decision slide.
+
+        Use request["composition"] = "auto", "evidence", "journey" or "layers".
+        A composition defaults to one page and never enables external AI on its
+        own. Remote inference requires separate provider and consent arguments.
+        """
         _check(
             isinstance(request, dict)
             and set(request)
@@ -183,6 +189,7 @@ class SlideClient:
                 "lang",
                 "theme",
                 "count",
+                "composition",
                 "use_ai",
                 "material",
                 "prompt",
@@ -196,11 +203,22 @@ class SlideClient:
             "mode": "create",
             "lang": "zh",
             "theme": "azure",
-            "count": 0,
+            "count": 1 if "composition" in request else 0,
             "use_ai": False,
             "material": "",
             **request,
         }
+        if "composition" in request:
+            _check(
+                body["composition"] in COMPOSITIONS
+                and body["mode"] == "create"
+                and type(body["count"]) is int
+                and body["count"] == 1
+                and body.get("deck") is None
+                and body.get("index") is None
+                and source is None,
+                "invalid_single_slide_request",
+            )
         if source is not None:
             _check(
                 "deck" not in request and "revision" not in request,

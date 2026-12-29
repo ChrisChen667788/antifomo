@@ -346,3 +346,32 @@ def test_provider_failures_are_sanitized_and_revocation_blocks_probe(
     monkeypatch.setattr(provider, "probe", lambda target: None)
     result = send("probe", provider_id="hosted")
     assert result.status_code == 403 and "ready" not in result.text
+
+
+@pytest.mark.parametrize("bad", ["invalid", "incomplete"])
+def test_rejected_single_page_recovers_from_source_only(external_api, monkeypatch, bad):
+    send, _, _ = external_api
+    calls = []
+
+    def fail(*a, **kw):
+        calls.append(1)
+        if bad == "incomplete":
+            raise provider.ProviderError("incomplete")
+        return '{"title":"虚构承诺","blocks":[]}'
+
+    monkeypatch.setattr(provider, "chat", fail)
+    opts = {"provider_id": "hosted", "composition": "evidence"}
+    material = "原件在法务部。\n需先签字再提交。"
+    response = send("plan", **cloud(**opts, material=material))
+    assert response.status_code == 200
+    value = response.json()
+    assert value["engine"] == "fallback" and value["model_pages"] == []
+    assert value["craft"]["covered"] == [1, 2]
+    assert value["deck"]["slides"][0]["body"] == material.splitlines()
+    assert value["message"] in value["deck"]["warnings"] == value["craft"]["flags"]
+    assert "未采用模型文案" in value["message"] and "虚构承诺" not in response.text
+    assert calls == [1]
+    assert send("plan", **cloud(**opts, material="api_key=secret")).status_code == 422
+    assert calls == [1]
+    assert send("plan", **cloud(**opts, material="")).status_code == 502
+    assert calls == [1, 1]

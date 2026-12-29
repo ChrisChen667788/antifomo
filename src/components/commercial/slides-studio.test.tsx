@@ -12,6 +12,7 @@ import {
   commercialResponse,
 } from "@/lib/api/commercial";
 import { SlidesStudio } from "./slides-studio";
+import { sketchBrief } from "./slides-brief";
 import type { ReviewProps } from "./wave-lab";
 import type { SlideDeck } from "./slides-types";
 import { changedSlides, reviewSlides, samplePage } from "./slides-workflow";
@@ -224,6 +225,72 @@ it("probes with sample data only and consumes consent once, even if the model fa
   expect(document.body.textContent).not.toContain("fake-for-test");
 });
 
+it("binds approval to the selected slide, edited deck and both instructions without probing again", async () => {
+  await startRemote();
+  req
+    .mockResolvedValueOnce({ ready: true, model: "demo" })
+    .mockResolvedValueOnce(created);
+  await click("检测模型");
+  const consent = () => screen.getByLabelText("同意本次发送");
+  fireEvent.click(await screen.findByLabelText("同意本次发送"));
+  await click("AI 生成初稿");
+  await screen.findByText(/试点 · 模型未响应/);
+  const approve = () => {
+    expect(consent()).not.toBeChecked();
+    fireEvent.click(consent());
+    expect(consent()).toBeChecked();
+  };
+  approve();
+  await click("第 2 页 · 试点");
+  approve();
+  fireEvent.change(screen.getByLabelText("要点 1"), {
+    target: { value: "重新核对门店范围" },
+  });
+  approve();
+  await click("撤销");
+  approve();
+  await click("重做");
+  approve();
+  fireEvent.change(screen.getByLabelText("整稿修改要求"), {
+    target: { value: "精简标题" },
+  });
+  expect(screen.getByRole("button", { name: "预览优化稿" })).toBeDisabled();
+  await click("前往确认本次发送");
+  expect(consent()).toHaveFocus();
+  approve();
+  fireEvent.change(screen.getByLabelText("单页修改意见"), {
+    target: { value: "补充负责人" },
+  });
+  expect(consent()).not.toBeChecked();
+  await click("只改本页");
+  expect(consent()).toHaveFocus();
+  expect(req).toHaveBeenCalledTimes(3);
+  approve();
+  req.mockResolvedValueOnce({
+    ...created,
+    engine: "api",
+    deck: {
+      ...deck,
+      slides: [
+        deck.slides[0],
+        { ...deck.slides[1], title: "请门店负责人核对范围" },
+      ],
+    },
+  });
+  await click("只改本页");
+  await screen.findByRole("button", { name: "采用全部修改" });
+  expect(req).toHaveBeenCalledTimes(4);
+  expect(JSON.parse(String(req.mock.calls[3][2]?.body))).toMatchObject({
+    mode: "revise",
+    index: 1,
+    prompt: "补充负责人",
+    external_consent: true,
+  });
+  await click("采用全部修改");
+  expect(screen.getByLabelText("本页标题")).toHaveValue("请门店负责人核对范围");
+  expect(consent()).not.toBeChecked();
+});
+
 it("invalidates a probe on a key change and forgets the key when switching providers", async () => {
   await startRemote();
   req
@@ -266,4 +333,149 @@ it("does not echo provider errors or accept a mismatched probe and lets users re
   await click("检测模型");
   expect(await screen.findByLabelText("同意本次发送")).not.toBeChecked();
   expect(screen.queryByRole("alert")).toBeNull();
+});
+
+it("previews single-slide options locally, binds consent to the brief and shows missing lines", async () => {
+  req
+    .mockResolvedValueOnce(remoteStatus)
+    .mockResolvedValueOnce({ ready: true, model: "team" })
+    .mockResolvedValueOnce({
+      ...created,
+      engine: "api",
+      model_pages: [1],
+      message: "试用模型参与第 1 页。",
+      deck: { ...deck, slides: [{ ...samplePage(false), layout: "evidence" }] },
+      craft: {
+        layout: "evidence",
+        covered: [1, 2],
+        missing: [3],
+        flags: ["请复核授权主体"],
+        citations: [{ label: "授权期限参考", lines: [2] }],
+      },
+    });
+  render(<SlidesStudio {...props} />);
+  await click("单页精作");
+  expect(screen.queryByRole("combobox", { name: "页数" })).toBeNull();
+  expect(screen.getByRole("button", { name: "自动选择" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await click("试用投标案例");
+  const source = screen.getByRole("textbox", { name: "参考材料" });
+  const text = (source as HTMLTextAreaElement).value;
+  expect(text).toContain("7 月 5 日");
+  await click("流程推演");
+  expect(source).toHaveValue(text);
+  expect(req).toHaveBeenCalledTimes(1);
+  chooseProvider("org");
+  await click("检测模型");
+  const consent = await screen.findByLabelText("同意本次发送");
+  fireEvent.click(consent);
+  await click("证据对照");
+  expect(consent).not.toBeChecked();
+  fireEvent.click(consent);
+  fireEvent.change(source, { target: { value: text + "\n仍需核实" } });
+  expect(consent).not.toBeChecked();
+  await click("AI 生成初稿");
+  expect(req).toHaveBeenCalledTimes(2);
+  fireEvent.click(consent);
+  await click("AI 生成初稿");
+  const raw = String(req.mock.calls[2][2]?.body);
+  expect(JSON.parse(raw)).toMatchObject({
+    count: 1,
+    mode: "create",
+    composition: "evidence",
+    material: text + "\n仍需核实",
+    external_consent: true,
+    provider_id: "org",
+  });
+  expect(raw).not.toMatch(/机密项目|内部事项/);
+  expect(await screen.findByText("请复核授权主体")).toBeVisible();
+  expect(screen.getByText(/第 3 行未标注引用/)).toBeVisible();
+  const entry = screen.getByText("授权期限参考");
+  fireEvent.click(entry);
+  expect(entry.closest("details")).toHaveTextContent("6 月 30 日");
+  expect(entry.closest("details")).not.toHaveTextContent("7 月 5 日");
+  expect(screen.getByLabelText("同意本次发送")).not.toBeChecked();
+  await click("用原材料重新编排");
+  expect(screen.getByRole("button", { name: "证据对照" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  expect(screen.getByRole("textbox", { name: "参考材料" })).toHaveValue(
+    text + "\n仍需核实",
+  );
+  expect(screen.getByRole("combobox", { name: "模型服务" })).toHaveValue("");
+});
+
+it("retains the full deck request and slide count when switching back, with no single-slide metadata", async () => {
+  req
+    .mockResolvedValueOnce({ model: null, revision: 4 })
+    .mockResolvedValueOnce(created);
+  render(<SlidesStudio {...props} language="en" />);
+  await click("Try a store pilot");
+  const original = screen.getByRole("textbox", {
+    name: "Source material",
+  }) as HTMLTextAreaElement;
+  const text = original.value;
+  await click("Single slide");
+  await click("Layers");
+  expect(screen.getByRole("textbox", { name: "Source material" })).toHaveValue(
+    text,
+  );
+  await click("Full deck");
+  expect(screen.getByRole("combobox", { name: "Slide count" })).toHaveValue(
+    "5",
+  );
+  await click("Create draft");
+  await screen.findByRole("textbox", { name: "Deck title" });
+  const body = JSON.parse(String(req.mock.calls[1][2]?.body));
+  expect(body).toMatchObject({ count: 5, material: text, use_ai: false });
+  expect(body).not.toHaveProperty("composition");
+});
+
+it("switches empty examples without using the sample in a custom brief", async () => {
+  req
+    .mockResolvedValueOnce({ model: null, revision: 4 })
+    .mockResolvedValueOnce(created);
+  render(<SlidesStudio {...props} />);
+  await click("单页精作");
+  await click("分层架构");
+  await click("试用架构案例");
+  expect(
+    (screen.getByLabelText("参考材料") as HTMLTextAreaElement).value,
+  ).toContain("应用层");
+  await click("清空案例");
+  expect(screen.getByLabelText("参考材料")).toHaveValue("");
+  fireEvent.change(screen.getByRole("textbox", { name: /这次给谁讲/ }), {
+    target: { value: "给产品负责人讲系统设计" },
+  });
+  await click("生成初稿");
+  await screen.findByRole("textbox", { name: "文稿名称" });
+  const body = JSON.parse(String(req.mock.calls[1][2]?.body));
+  expect(body).toMatchObject({
+    composition: "layers",
+    count: 1,
+    prompt: "给产品负责人讲系统设计",
+    material: "",
+    use_ai: false,
+  });
+});
+
+it("preserves explicit structure, routes by brief first and keeps preview clipping local", () => {
+  const raw = {
+    prompt: "《试点流程》",
+    material: "第一层架构\n第二行\n第三行\n第四行\n第五行\n第六行\n第七行",
+  };
+  const auto = sketchBrief(raw, "auto", false);
+  expect(auto.layout).toBe("journey");
+  expect(auto.count).toBe(7);
+  expect(auto.page.title).toBe("试点流程");
+  expect(auto.page.body).toHaveLength(6);
+  expect(auto.page.body.at(-1)).toBe("第七行");
+  expect(raw.material).toContain("第六行");
+  expect(sketchBrief({ ...raw, prompt: "开会" }, "auto", false).layout).toBe(
+    "layers",
+  );
+  expect(sketchBrief(raw, "evidence", false).layout).toBe("evidence");
 });

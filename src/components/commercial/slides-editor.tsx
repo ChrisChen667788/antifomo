@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Slide, SlideDeck } from "./slides-types";
+import { isCraftLayout, type Slide, type SlideDeck } from "./slides-types";
+import { CraftPreview } from "./slides-craft-preview";
+import { CompositionPicker, CompositionRows } from "./slides-composition";
 import { CommercialIcon } from "./icons";
 import styles from "./slides-editor.module.css";
 
@@ -21,6 +23,7 @@ type Props = {
   onChange: (deck: SlideDeck, index?: number) => void;
   onSelect: (index: number) => void;
   onRevise: (instruction: string) => void;
+  onInstructionChange?: () => void;
 };
 const layouts = {
   cover: ["封面", "Cover"],
@@ -29,7 +32,7 @@ const layouts = {
   compare: ["对照", "Compare"],
   action: ["行动", "Actions"],
 };
-const layoutKeys = Object.keys(layouts) as Slide["layout"][];
+const layoutKeys = Object.keys(layouts) as (keyof typeof layouts)[];
 const num = (n: number) => String(n).padStart(2, "0");
 const imageLimit = 1_500_000;
 const totalLimit = 6_000_000;
@@ -93,6 +96,17 @@ function clean(text: string) {
 /** Same in-memory content for full slides, comparison cards, and thumbnails. */
 export function SlidePreview({ slide, theme, index, total, lang }: Preview) {
   const image = imageURL.test(slide.image) ? slide.image : "";
+  if (!image && isCraftLayout(slide.layout)) {
+    return (
+      <CraftPreview
+        slide={slide}
+        theme={theme}
+        index={index}
+        total={total}
+        lang={lang}
+      />
+    );
+  }
   const cover = slide.layout === "cover";
   const flow = slide.layout === "flow" && !image;
   const numbered = !image && slide.layout === "action";
@@ -422,6 +436,15 @@ function EditFields(props: Props) {
         ),
       });
   };
+  const craft =
+    !slide.image && isCraftLayout(slide.layout) ? slide.layout : null;
+  const addPoint = () => {
+    const body = [...slide.body];
+    const filled = body.flatMap((row, i) => (row.trim() ? [i] : []));
+    const at = craft && filled.length >= 4 ? filled.at(-1)! : body.length;
+    body.splice(at, 0, "");
+    patch({ body });
+  };
   const fields = [
     ["copy", t("内容", "Content")],
     ["notes", t("讲稿与依据", "Notes & sources")],
@@ -472,46 +495,55 @@ function EditFields(props: Props) {
               <button
                 type="button"
                 disabled={slide.body.length >= 6}
-                onClick={() => patch({ body: [...slide.body, ""] })}
+                onClick={addPoint}
               >
                 <CommercialIcon name="plus" size={15} />
                 {t("添加要点", "Add point")}
               </button>
             </div>
-            {slide.body.map((line, i) => {
-              const label =
-                slide.layout === "cover" && i === 0
-                  ? t("副标题", "Subtitle")
-                  : t("要点 ", "Point ") + (i + 1);
-              return (
-                <div key={i} className={styles.pointRow}>
-                  <textarea
-                    aria-label={label}
-                    placeholder={label}
-                    rows={2}
-                    maxLength={140}
-                    value={line}
-                    onChange={(e) =>
-                      patch({
-                        body: slide.body.map((x, j) =>
-                          i === j ? e.target.value : x,
-                        ),
-                      })
-                    }
-                  />
-                  <button
-                    type="button"
-                    aria-label={t("删除", "Remove ") + label}
-                    title={t("删除", "Remove ") + label}
-                    onClick={() =>
-                      patch({ body: slide.body.filter((_, j) => i !== j) })
-                    }
-                  >
-                    <CommercialIcon name="close" size={15} />
-                  </button>
-                </div>
-              );
-            })}
+            {craft ? (
+              <CompositionRows
+                lang={lang}
+                body={slide.body}
+                layout={craft}
+                onChange={(body) => patch({ body })}
+              />
+            ) : (
+              slide.body.map((line, i) => {
+                const label =
+                  slide.layout === "cover" && i === 0
+                    ? t("副标题", "Subtitle")
+                    : t("要点 ", "Point ") + (i + 1);
+                return (
+                  <div key={i} className={styles.pointRow}>
+                    <textarea
+                      aria-label={label}
+                      placeholder={label}
+                      rows={2}
+                      maxLength={140}
+                      value={line}
+                      onChange={(e) =>
+                        patch({
+                          body: slide.body.map((x, j) =>
+                            i === j ? e.target.value : x,
+                          ),
+                        })
+                      }
+                    />
+                    <button
+                      type="button"
+                      aria-label={t("删除", "Remove ") + label}
+                      title={t("删除", "Remove ") + label}
+                      onClick={() =>
+                        patch({ body: slide.body.filter((_, j) => i !== j) })
+                      }
+                    >
+                      <CommercialIcon name="close" size={15} />
+                    </button>
+                  </div>
+                );
+              })
+            )}
             {slide.layout === "compare" && !slide.image && (
               <span className={styles.hint}>
                 {t(
@@ -568,7 +600,8 @@ function PagePrompt({
   lang,
   disabled,
   onRevise,
-}: Pick<Props, "lang" | "disabled" | "onRevise">) {
+  onInstructionChange,
+}: Pick<Props, "lang" | "disabled" | "onRevise" | "onInstructionChange">) {
   const [instruction, set] = useState("");
   const zh = lang === "zh";
   const apply = () => {
@@ -587,7 +620,10 @@ function PagePrompt({
             ? "例如，将本页改成三步流程，保留原文中的数字"
             : "Try “Turn this slide into a three-step flow and keep all figures”"
         }
-        onChange={(e) => set(e.target.value)}
+        onChange={(e) => {
+          onInstructionChange?.();
+          set(e.target.value);
+        }}
         onKeyDown={(e) => {
           if (
             (e.metaKey || e.ctrlKey) &&
@@ -904,6 +940,17 @@ export function SlidesEditor(props: Props) {
                 </button>
               ))}
             </div>
+            <CompositionPicker
+              key={index}
+              slide={slide}
+              index={index}
+              lang={lang}
+              disabled={disabled}
+              preview={(candidate) => (
+                <SlidePreview {...preview} slide={candidate} />
+              )}
+              onApply={(layout) => patch({ layout })}
+            />
           </div>
           <div className={styles.canvas}>
             <SlidePreview {...preview} />
@@ -924,6 +971,7 @@ export function SlidesEditor(props: Props) {
             lang={lang}
             disabled={disabled || slide.locked}
             onRevise={onRevise}
+            onInstructionChange={props.onInstructionChange}
           />
         </div>
         <EditFields {...props} />

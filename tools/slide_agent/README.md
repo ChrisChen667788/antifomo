@@ -17,9 +17,53 @@
 
 将文件目录按商机和会话隔离。CLI、MCP 的文件参数只接受该目录中的单个非隐藏文件名，拒绝路径、软链接、多重硬链接输入、覆写和非预期后缀。请勿在此放置业务密钥或未批准的文件。工作 JSON 会包含不可外发的备注及原图。调用 `slides_inspect` 会把页面可见文字交给 Agent 所在环境，先核准该环境的资料使用范围。
 
+## 单页精作
+
+评审会上只有一页空间时，先明确听众要判断什么。新建时通过 `composition` 选择表达方式。同一个问题可以用不同结构来讲。
+
+| 选项 | 适合的问题 | 合成示例 |
+| --- | --- | --- |
+| `auto` | 给定听众、材料和待定事项后，希望工作台选结构 | 用下方 SDK 示例 |
+| `evidence` | 现有条款能支持这次退货吗？ | [已核实的事实与缺失的依据](examples/evidence-brief.json) |
+| `journey` | 谁还原原题、谁找原文、谁复核答复？ | [客服、店长与主管的处理顺序](examples/journey-deck.json) |
+| `layers` | 店员怎样从答复追溯到具体制度版本？ | [工作台、检索与资料库分工](examples/layers-deck.json) |
+
+**用自己的 Agent 写单页**　`journey-deck.json` 和 `layers-deck.json` 可直接交给 `validate`，也可作为 MCP 的 `slides_validate` 参数 `deck`。三种具体布局都支持分段正文。4 到 6 行时第一行是导语，最后一行写结论或待定动作，中间 2 到 4 行按「短标题｜细节」写，使用全角竖线。只有 1 到 3 行时每行都是一个要点。`auto` 只用于请求，不能填入页面 `layout`。
+
+**让工作台起稿**　`composition` 限新建单页。SDK、CLI 和 MCP 收到该字段后，省略 `count` 等同于填 1。指定其他页数、同时传原稿或改稿指令都会被拒绝。未设置 `composition` 时沿用原有流程。选择布局本身不会启用远程服务。
+
+以下命令先把示例复制到已设置的独立工作目录。请先读审核摘要、检查材料行号，再决定是否导出。
+
+```sh
+cp -n tools/slide_agent/examples/*.json "${AF_SLIDES_DIR:?}/"
+python3 -B -m tools.slide_agent plan --input evidence-brief.json --out review.json
+python3 -B -m tools.slide_agent validate --input journey-deck.json --out route.json
+python3 -B -m tools.slide_agent export --input route.json --out route.pptx
+```
+
+CLI 也支持 `--composition journey` 等参数。输入 JSON 若已指定另一种结构，命令会返回 `conflicting_compositions` 并停止。要对比不同方向，使用一份不含 `composition` 和 `count` 的需求，分别选择布局并给出不同的 `--out` 文件名。每次外部生成都要单独取得授权，可能产生费用。
+
+```python
+from tools.slide_agent import SlideClient
+
+studio = SlideClient()
+result = studio.plan(
+    {
+        "composition": "auto",
+        "prompt": "给客服主管准备一页评审稿，确认缺少门店制度时该怎么答复顾客。",
+        "material": "这笔订单在门店完成。\n现有条款只适用于线上交易。\n店长应先补齐门店原文，再由主管复核。",
+    }
+)
+print({k: result["craft"][k] for k in ("layout", "covered", "missing", "flags")})
+```
+
+MCP 的 `slides_plan` 直接接收同样的字段，并要求另传 `out`，例如 `"out":"review.json"`。外部调用还须满足下文的服务授权要求。后续只改这一页时使用 `mode="revise"`、`index=0` 和原稿文件，不再传 `composition`。
+
+**核对依据**　单页返回的 `craft.layout` 是实际布局，`covered` 和 `missing` 标示已覆盖和仍待核对的材料行号，`flags` 提供复核提醒。CLI 和 MCP 的起稿摘要只选取上述四个复核字段，不展示正文、备注或原始材料。请对照原文核实限制条件和结论。覆盖行号并不证明引用正确。复核记录对应起稿时的版本，改稿后请重新核对。
+
 ## 路线一　让 Agent 自己的模型写稿
 
-Agent 可以自行生成下面这样的 `deck.json`。每页允许的布局为 `cover`、`brief`、`flow`、`compare`、`action`。主题可选 `azure`、`jade`、`midnight`。
+Agent 可以自行生成下面这样的 `deck.json`。每页允许的布局为 `cover`、`brief`、`flow`、`compare`、`action`、`evidence`、`journey`、`layers`。主题可选 `azure`、`jade`、`midnight`。
 
 ```json
 {
