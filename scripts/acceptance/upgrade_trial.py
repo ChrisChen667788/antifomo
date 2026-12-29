@@ -373,10 +373,15 @@ def main():
     if not __debug__:
         raise SystemExit("Run without -O so all integrity checks are active")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    methods = parser.add_mutually_exclusive_group(required=True)
+    methods.add_argument(
+        "--sqlite-only",
+        action="store_true",
+        help="Exercise both archived SQLite baselines only, in TMPDIR",
+    )
+    methods.add_argument(
         "--pg-bin",
         type=Path,
-        required=True,
         help="Directory containing postgres, pg_ctl, and initdb",
     )
     parser.add_argument(
@@ -386,8 +391,12 @@ def main():
     target = args.output or (OUT / "upgrade.json")
     if args.output and (target.exists() or target.is_symlink()):
         parser.error("Choose a new receipt path")
-    pg_bin = args.pg_bin.resolve(strict=True)
-    if any(not (pg_bin / exe).is_file() for exe in ("postgres", "initdb", "pg_ctl")):
+    if args.sqlite_only and not args.output:
+        parser.error("Explicit --output required in SQLite mode")
+    pg_bin = args.pg_bin.resolve(strict=True) if args.pg_bin else None
+    if pg_bin and any(
+        not (pg_bin / exe).is_file() for exe in ("postgres", "initdb", "pg_ctl")
+    ):
         parser.error("Incomplete PostgreSQL installation")
     isolate()
     sys.path.insert(0, str(ROOT / "scripts"))
@@ -399,11 +408,16 @@ def main():
         "started": datetime.now(timezone.utc).isoformat(),
         "cases": [],
     }
+    engines = ("sqlite",) if args.sqlite_only else ("sqlite", "postgresql")
+    summary["tested_engines"] = list(engines)
+    summary["production_approved"] = False
     for rev, expected in [
         ("2d616a1224c027c01c6886fcb44ea9cf958a7553", "20261118_0048"),
         ("e44181eb18237bc7b569102e346e6c819caf9987", "20261213_0052"),
     ]:
-        with tempfile.TemporaryDirectory(prefix="af-upgrade-", dir="/tmp") as folder:
+        with tempfile.TemporaryDirectory(
+            prefix="af-upgrade-", dir=None if args.sqlite_only else "/tmp"
+        ) as folder:
             path = Path(folder)
             base = path / "code"
             base.mkdir()
@@ -421,7 +435,7 @@ def main():
                 cwd=ROOT,
             )
             subprocess.run(["tar", "xf", "-"], cwd=base, input=data, check=True)
-            for engine in ("sqlite", "postgresql"):
+            for engine in engines:
                 print(engine, expected, "starting", flush=True)
                 entry = run_legacy(path, base, rev, expected, engine, pg_bin)
                 print(

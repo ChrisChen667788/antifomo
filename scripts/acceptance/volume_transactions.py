@@ -323,7 +323,8 @@ def test_transactions(reader, tmp_path, cluster_url, restricted_lots):  # noqa: 
 
 def report_file(pg, restricted):
     suffix = ("-pg" if pg else "") + ("-restricted" if restricted else "")
-    return ROOT / f"output/acceptance/volume{suffix}.json"
+    directory = Path(os.environ.get("AF_VOLUME_OUTPUT_DIR", ROOT / "output/acceptance"))
+    return directory / f"volume{suffix}.json"
 
 
 def launch(folder, url=None):
@@ -377,6 +378,13 @@ if __name__ == "__main__":
     cli.add_argument("--restrict-lots", action="store_true")
     args = cli.parse_args()
     REPORT = report_file(bool(args.pg_bin), args.restrict_lots)
+    if os.getenv("AF_VOLUME_OUTPUT_DIR") and (
+        REPORT.exists()
+        or REPORT.is_symlink()
+        or REPORT.with_suffix(".partial").exists()
+        or REPORT.with_suffix(".partial").is_symlink()
+    ):
+        cli.error("choose a new output directory for this trial")
     with TemporaryDirectory(
         prefix="af-vol-", dir="/tmp" if args.pg_bin else None
     ) as scratch:

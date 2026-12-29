@@ -119,11 +119,11 @@ def matrix(data):
 
 
 def upgrade(data):
-    expected = {
-        (e, r)
-        for e in ("sqlite", "postgresql")
-        for r in ("20261118_0048", "20261213_0052")
-    }
+    return _upgrade(data, ("sqlite", "postgresql"))
+
+
+def _upgrade(data, engines):
+    expected = {(e, r) for e in engines for r in ("20261118_0048", "20261213_0052")}
     ensure(data.get("result") == "passed" and data.get("synthetic") is True)
     for row in data["cases"]:
         key = (row["engine"], row["start"])
@@ -149,7 +149,7 @@ def upgrade(data):
         ensure(len(set(before["source_digests"])) == 2)
     ensure(not expected)
     return {
-        "verified_legacy_paths": 4,
+        "verified_legacy_paths": 2 * len(engines),
         "target": "20261227_0055",
         "v4_to_v6_validated": False,
         "production_approved": False,
@@ -157,7 +157,17 @@ def upgrade(data):
 
 
 def rollback(data):
-    result = upgrade(data)
+    return _rollback(data, upgrade(data))
+
+
+def sqlite_rollback(data):
+    ensure(
+        data["tested_engines"] == ["sqlite"] and data["production_approved"] is False
+    )
+    return _rollback(data, _upgrade(data, ("sqlite",)))
+
+
+def _rollback(data, result):
     for row in data["cases"]:
         proof = row.get("rollback")
         ensure(isinstance(proof, dict))
@@ -183,7 +193,11 @@ def rollback(data):
             and app.get("outsider_status") == 403
             and app.get("source_digests") == row["before"]["source_digests"]
         )
-    return dict(result, cold_restore_paths=4, post_backup_writes_retained=False)
+    return dict(
+        result,
+        cold_restore_paths=result["verified_legacy_paths"],
+        post_backup_writes_retained=False,
+    )
 
 
 def volume(data):
