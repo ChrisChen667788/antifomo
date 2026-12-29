@@ -13,6 +13,7 @@ import {
   rankRendered,
 } from "./slides-audience";
 import { SlidesInspection } from "./slides-inspection";
+import { directSlide } from "./slides-director";
 import {
   localStyleWeights,
   localStyleBrand,
@@ -354,4 +355,356 @@ it("uses ranking locally and omits the learning profile from render requests", a
   fireEvent.click(screen.getByText("清除本地风格"));
   fireEvent.click(screen.getByText("实测选版"));
   expect(send.mock.calls[1][1].deck.slides[0].layout).toBe("brief");
+});
+
+it("compares masters and can opt out of graphics separately from the logo", async () => {
+  const dark: SlideBrand = {
+    ...brand,
+    paper: "112540",
+    ink: "F4F8FF",
+    accent: "84D5F1",
+    graphics: [
+      {
+        layer: "master",
+        shape: "rect",
+        color: "337FC9",
+        x: 0,
+        y: 0,
+        w: 20,
+        h: 540,
+      },
+      {
+        layer: "layout",
+        shape: "ellipse",
+        color: "FFFFA0",
+        x: 20,
+        y: 2,
+        w: 20,
+        h: 20,
+      },
+    ],
+  };
+  const { commit } = show(
+    { ...deck, slides: [slide] },
+    {
+      firstPage: 1,
+      brand,
+      warnings: [],
+      alternatives: [{ firstPage: 3, brand: dark, warnings: ["Preview only"] }],
+    },
+  );
+  fireEvent.change(screen.getByLabelText("品牌模板文件"), {
+    target: { files: [new File(["PPTX"], "example.pptx")] },
+  });
+  const modal = await screen.findByRole("dialog", { name: "确认品牌样式" });
+  const view = within(modal);
+  fireEvent.click(view.getByRole("button", { name: /母版 2/ }));
+  expect(view.getByText("深色母版")).toBeInTheDocument();
+  expect(view.getByText("Preview only")).toBeInTheDocument();
+  expect(modal.querySelectorAll("[data-layer]")).toHaveLength(2);
+  const paper = modal.querySelector<HTMLElement>('[data-graphics="true"]');
+  expect(paper?.style.getPropertyValue("--b-dark")).toBe("#112540");
+  expect(paper?.style.getPropertyValue("--b-light")).toBe("#F4F8FF");
+  fireEvent.click(view.getByRole("checkbox", { name: /继承母版/ }));
+  expect(modal.querySelector("[data-layer]")).toBeNull();
+  expect(commit).not.toHaveBeenCalled();
+  fireEvent.click(view.getByText("应用到全稿"));
+  expect(commit.mock.calls[0][0].brand).toEqual({ ...dark, graphics: [] });
+});
+
+it("holds local choices until one commit, even across locked or illustrated pages", () => {
+  const first: Slide = { ...slide, title: "第一章 任务", transition: "fade" };
+  const end = { ...slide, title: "三栏并列" };
+  const data = {
+    ...deck,
+    brand,
+    slides: [first, deck.slides[1], { ...slide, image: "attached" }, end],
+  };
+  const { commit, send } = show(data, null);
+  fireEvent.click(screen.getByText("整稿自动选版"));
+  const dialog = screen.getByRole("dialog");
+  const sheet = within(dialog);
+  const candidate = (name: string) => sheet.getByRole("button", { name });
+  expect(candidate("浅色章节")).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(candidate("深色章节"));
+  expect(
+    dialog.querySelector('[data-scene="sectionDark-3-0"]'),
+  ).toBeInTheDocument();
+  fireEvent.click(candidate("下一候选页"));
+  expect(candidate("并列三栏")).toHaveAttribute("aria-pressed", "true");
+  expect(candidate("下一候选页")).toBeDisabled();
+  fireEvent.click(candidate("上一候选页"));
+  expect(candidate("深色章节")).toHaveAttribute("aria-pressed", "true");
+  expect(commit).not.toHaveBeenCalled();
+  fireEvent.click(candidate("采用整稿选版"));
+  expect(send).not.toHaveBeenCalled();
+  expect(commit).toHaveBeenCalledTimes(1);
+  expect(commit).toHaveBeenCalledWith(
+    {
+      ...data,
+      slides: [
+        { ...first, layout: "evidence", treatment: "sectionDark" },
+        data.slides[1],
+        data.slides[2],
+        { ...end, layout: "evidence", treatment: "columns" },
+      ],
+    },
+    0,
+  );
+  expect(data.slides[0].layout).toBe("brief");
+});
+
+it("applies only the chosen slide and discards stale local previews", () => {
+  const data = { ...deck, slides: [slide, { ...slide, title: "Section 2" }] };
+  const { commit, ui, props } = show(data, null);
+  fireEvent.click(screen.getByText("本页返工"));
+  fireEvent.click(screen.getByRole("button", { name: "并列三栏" }));
+  const updated = { ...data, theme: "midnight" as const };
+  ui.rerender(<SlidesInspection {...props} deck={updated} lang="en" />);
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(commit).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText("Auto-layout deck"));
+  fireEvent.click(screen.getByRole("button", { name: "Next" }));
+  expect(screen.getByRole("button", { name: "Dark section" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  fireEvent.click(
+    screen.getByRole("button", { name: "Apply this slide only" }),
+  );
+  expect(commit).toHaveBeenCalledWith(
+    {
+      ...updated,
+      slides: [
+        slide,
+        { ...updated.slides[1], layout: "evidence", treatment: "sectionDark" },
+      ],
+    },
+    1,
+  );
+});
+
+it("uses the actual master and only offers diagrams supported by the copy", () => {
+  const plain = {
+    ...slide,
+    title: "第一章 上线核验",
+    body: ["权限｜核对适用人群", "规则｜检查出处", "验收｜提交核查意见"],
+  };
+  const doc: SlideDeck = { ...deck, theme: "midnight", brand, slides: [plain] };
+  for (const audience of ["delivery", "engineering"] as const) {
+    const result = directSlide(doc, 0, "zh", audience)!;
+    expect(result.suggested.id).toBe("sectionLight");
+    expect(result.suggested.reason).toContain("浅色母版");
+    expect(result.choices[1]).toBe(result.suggested);
+    expect(result.choices.map((c) => c.id)).not.toContain("journey");
+    expect(result.choices.map((c) => c.id)).not.toContain("layers");
+  }
+  const choose = (patch: Partial<Slide>) =>
+    directSlide({ ...doc, slides: [{ ...plain, ...patch }] }, 0, "zh", "auto");
+  expect(choose({ title: "核查清单" })!.suggested.slide.layout).toBe("action");
+  expect(choose({ title: "交付流程" })!.suggested.id).toBe("journey");
+  expect(
+    choose({ layout: "evidence", treatment: "sectionDark" })!.suggested.id,
+  ).toBe("keep");
+  expect(
+    choose({ body: ["一", "二"] })!.choices.some((c) =>
+      c.id.startsWith("section"),
+    ),
+  ).toBe(false);
+  expect(
+    choose({ body: ["一\n".repeat(50), "二", "三"] })!.choices.some(
+      (c) => c.id === "columns",
+    ),
+  ).toBe(false);
+  expect(choose({ locked: true })).toBeUndefined();
+  expect(choose({ image: "attached" })).toBeUndefined();
+  expect(choose({ layout: "cover" })).toBeUndefined();
+  expect(
+    choose({
+      chart: {
+        kind: "line",
+        series: "t",
+        unit: "m",
+        points: [
+          { value: 0, label: "A" },
+          { value: 1, label: "B" },
+        ],
+      },
+    }),
+  ).toBeUndefined();
+});
+
+it("reviews only the current icon and title and clears advice on replacement or navigation", async () => {
+  const current = {
+    ...slide,
+    image: "data:image/png;base64,AAAA",
+    title: "客服回访",
+  };
+  const data = { ...deck, slides: [current, { ...current, locked: true }] };
+  const { ui, props, commit, send } = show(data, {
+    status: "conflict",
+    observed: "chip",
+    intent: "headset",
+    issues: [
+      "text_icon_mismatch",
+      "flat_shading",
+      "palette_shift",
+      "low_resolution",
+    ],
+  });
+  expect(screen.queryByText("核对图标")).toBeNull();
+  const renderAt = (index: number, page = current) =>
+    ui.rerender(
+      <SlidesInspection
+        {...props}
+        index={index}
+        iconReview
+        deck={{ ...data, slides: [page, data.slides[1]] }}
+      />,
+    );
+  for (const edit of [
+    { title: "身份认证" },
+    { image: "data:image/jpeg;base64,BBBB" },
+  ]) {
+    renderAt(0);
+    fireEvent.click(screen.getByText("核对图标"));
+    expect(await screen.findByText("图标与标题可能不符")).toBeVisible();
+    expect(screen.getByText(/请在「配图」中更换图标/)).toBeVisible();
+    expect(screen.getAllByRole("listitem")).toHaveLength(4);
+    expect(send).toHaveBeenLastCalledWith(
+      "icon-review",
+      { title: current.title, image: current.image },
+      expect.any(AbortSignal),
+    );
+    renderAt(0, { ...current, ...edit });
+    expect(screen.queryByRole("status")).toBeNull();
+  }
+  renderAt(0);
+  fireEvent.click(screen.getByText("核对图标"));
+  await screen.findByRole("status");
+  renderAt(1);
+  expect(screen.queryByRole("status")).toBeNull();
+  renderAt(0);
+  expect(screen.queryByRole("status")).toBeNull();
+  expect(commit).not.toHaveBeenCalled();
+});
+
+it("offers a session-only projection preset and preserves manual choices across toggles", () => {
+  const first: Slide = {
+    ...slide,
+    title: "第一章 试点",
+    body: ["范围｜仅两家门店", "对象｜受邀员工", "周期｜两周"],
+  };
+  const second = { ...first, title: "检查清单" };
+  const data: SlideDeck = {
+    ...deck,
+    theme: "midnight",
+    slides: [first, second],
+  };
+  const { commit, send } = show(data, null);
+  fireEvent.click(screen.getByText("整稿自动选版"));
+  const sheet = within(screen.getByRole("dialog"));
+  const toggle = sheet.getByRole("checkbox", { name: "投影阅读" });
+  const option = (name: string) => sheet.getByRole("button", { name });
+  expect(toggle).not.toBeChecked();
+  expect(option("深色章节")).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(toggle);
+  expect(option("浅色章节")).toHaveAttribute("aria-pressed", "true");
+  expect(sheet.getByText(/正文和母版配色保持不变/)).toBeVisible();
+  fireEvent.click(option("深色章节"));
+  fireEvent.click(option("下一候选页"));
+  expect(option("并列三栏")).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(toggle);
+  expect(option("横向逐条")).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(option("左图右文"));
+  fireEvent.click(toggle);
+  expect(option("左图右文")).toHaveAttribute("aria-pressed", "true");
+  expect(sheet.getByText(/保留手选构图/)).toBeVisible();
+  fireEvent.click(option("上一候选页"));
+  expect(option("深色章节")).toHaveAttribute("aria-pressed", "true");
+  expect(send).not.toHaveBeenCalled();
+  expect(commit).not.toHaveBeenCalled();
+  fireEvent.click(option("采用整稿选版"));
+  expect(commit).toHaveBeenCalledWith(
+    {
+      ...data,
+      slides: [
+        { ...first, layout: "evidence", treatment: "sectionDark" },
+        { ...second, layout: "evidence", treatment: "focus" },
+      ],
+    },
+    0,
+  );
+  fireEvent.click(screen.getByText("本页返工"));
+  expect(screen.getByRole("checkbox", { name: "投影阅读" })).toBeChecked();
+});
+
+it("only promotes short static labelled checks and leaves logical relationships intact", () => {
+  const body = [
+    "账号｜核对使用者与所属门店",
+    "范围｜不得跨店读取订单",
+    "时限｜当天收回临时授权",
+  ];
+  const original: Slide = { ...slide, title: "核查清单", body };
+  const project = (update: Partial<Slide>, projection = true) =>
+    directSlide(
+      { ...deck, slides: [{ ...original, ...update }] },
+      0,
+      "en",
+      "auto",
+      "",
+      undefined,
+      projection,
+    )!.suggested;
+  expect(project({}, false).id).toBe("rows");
+  expect(project({}).id).toBe("columns");
+  expect(
+    project({
+      title: "Inspection checklist",
+      body: ["Site: New York", "Scope: Internal", "Deadline: Friday"],
+    }).id,
+  ).toBe("columns");
+  expect(
+    project({ body: ["名称｜" + "甲".repeat(17), ...body.slice(1)] }).id,
+  ).toBe("columns");
+  expect(
+    project({ body: ["名称｜" + "甲".repeat(18), ...body.slice(1)] }).id,
+  ).toBe("rows");
+  expect(project({ body: ["范围｜内容", ...body.slice(1)] }).id).toBe("rows");
+  expect(project({ body: ["无标签", ...body.slice(1)] }).id).toBe("rows");
+  const nouns = [
+    "施工条件｜登记施工环境",
+    "时间｜确认最后一班车",
+    "备注｜列出异常原因",
+  ];
+  expect(project({ body: nouns }).id).toBe("columns");
+  expect(project({ title: "第一章 场地", body: nouns }).id).toBe(
+    "sectionLight",
+  );
+  expect(
+    project({
+      body: [
+        "支持｜与现场人员逐一核实试运行环境的使用条件和可用时段",
+        ...nouns.slice(1),
+      ],
+    }).id,
+  ).toBe("rows");
+  for (const update of [
+    { layout: "journey" as const },
+    { layout: "layers" as const },
+    { layout: "evidence" as const, treatment: "focus" as const },
+    { title: "检查流程" },
+    { title: "架构核验" },
+    { title: "满足条件后才能申请" },
+    ...[
+      "条件｜如果不足请补交",
+      "复核｜未通过时退回登记",
+      "门槛｜达到指标后方可送审",
+      "决策｜上线取决于复核结果",
+      "原因｜设备故障",
+      "步骤｜先申请再核验",
+      "State: If denied, stop",
+    ].map((item) => ({ body: [item, ...body.slice(1)] })),
+  ])
+    expect(project(update).id).toBe("keep");
 });

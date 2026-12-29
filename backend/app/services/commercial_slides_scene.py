@@ -15,6 +15,8 @@ else:
     import commercial_slides_illustrate as illustration
 
 LAYOUTS = ("evidence", "journey", "layers")
+TRIPLE = ("columns", "sectionLight", "sectionDark")
+TREATMENTS = ("focus", *TRIPLE)
 
 
 def split_item(line):
@@ -158,6 +160,16 @@ def fields(page, number, count):
         values[f"plain{i}"] = line if not label else ""
         values[f"num{i}"] = f"{i + 1:02}"
     layout = page["layout"]
+    # An explicit three-point composition never turns a lead or a decision
+    # into a third point. Temporarily incompatible edits use normal layouts.
+    if (
+        layout == "evidence"
+        and page.get("treatment") in TRIPLE
+        and len(lines) == 3
+        and not page.get("chart")
+        and not page.get("image")
+    ):
+        return values, (page["treatment"], 3, False)
     # Explicit opt-in to the illustrated evidence treatment. It keeps the
     # literal rows and cannot override process or architecture contracts.
     if (
@@ -452,6 +464,40 @@ def recipe(layout, n, full):
         else:
             for j, h in enumerate((12, 22, 34)):
                 box(x - 18 + j * 14, y + 16 - h, 8, h, "dim" if j == 0 else "accent")
+
+    if layout in TRIPLE:
+        # Parallel points have no connectors or implied recommendation.
+        # Every text and number remains a native, independently editable run.
+        if layout == "columns":
+            box(36, 41, 6, 36, "accent")
+            text("title", 56, 16, 866, 84, 33, "ink", True)
+            for i in range(3):
+                x = 36 + i * 304
+                box(x, 126, 280, 1, "rule")
+                box(x, 124, 49, 5, "accent")
+                text(f"num{i}", x, 141, 140, 66, 42, "accent", True)
+                text(f"head{i}", x, 209, 268, 72, 23, "ink", True)
+                text(f"text{i}", x, 285, 268, 179, 18)
+                text(f"plain{i}", x, 207, 268, 244, 21)
+        else:
+            # Resolve the title pair against the effective brand, even when
+            # a midnight base deck is switched to a light master or vice versa.
+            dark = layout == "sectionDark"
+            box(36, 20, 888, 124, "dark" if dark else "light")
+            box(36, 20, 8, 124, "accent")
+            text("title", 68, 27, 828, 110, 35, "light" if dark else "dark", True)
+            for i in range(3):
+                y = 154 + i * 113
+                if i:
+                    box(36, y, 888, 1, "rule")
+                text(f"num{i}", 42, y + 9, 60, 96, 26, "accent", True)
+                text(f"head{i}", 114, y + 9, 213, 96, 21, "ink", True)
+                text(f"text{i}", 348, y + 9, 568, 96, 18)
+                text(f"plain{i}", 114, y + 9, 802, 96, 20)
+        box(36, 502, 888, 0.9, "rule")
+        text("source", 36, 504, 800, 33, 11, "dim")
+        text("folio", 843, 504, 81, 33, 12, "accent", True, True)
+        return ops
 
     # Editorial header and signature.
     box(36, 27, 5, 30, "accent")
@@ -984,6 +1030,7 @@ def snapshot():
             for n in range(2, 5)
             for full in (False, True)
         },
+        **{f"{kind}-3-0": recipe(kind, 3, False) for kind in TRIPLE},
         "focusChoice-2-1": recipe("focusChoice", 2, True),
         "focusPeople-3-1": recipe("focusPeople", 3, True),
         "cover": recipe("cover", 0, False),

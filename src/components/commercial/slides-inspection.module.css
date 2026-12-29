@@ -327,3 +327,106 @@
 .profileActions {
   gap: 6px;
 }
+.masters,
+.masters button,
+.masters button > span,
+.inherit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.masters {
+  margin-bottom: 14px;
+}
+.masters button > span {
+  border-radius: 4px;
+  border: 1px solid var(--ss-line);
+  padding: 4px 7px;
+  font-size: 16px;
+}
+.inherit {
+  min-height: 36px;
+  cursor: pointer;
+}
+.inherit input {
+  accent-color: var(--ss-accent);
+  width: 16px;
+  height: 16px;
+}
+.switcher select {
+  cursor: pointer;
+  max-width: min(100%, 31em);
+  min-height: 38px;
+  min-width: 0;
+  padding-inline: 10px;
+  font-size: 14px;
+  color: var(--ss-text);
+  background: var(--ss-surface);
+  border-radius: 7px;
+  border: 1px solid var(--ss-line);
+}
+.switcher select:focus-visible {
+  outline: 2px solid var(--ss-accent);
+}
+.variants {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(103px, 100%), 1fr));
+  gap: 6px;
+  margin: 12px 0;
+}
+.variants button {
+  min-width: 0;
+  padding: 6px;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+.variants button > span {
+  display: block;
+  width: 100%;
+  max-width: 180px;
+  outline: 1px solid var(--ss-line);
+}
+.variants b {
+  font-size: 11px;
+  color: var(--ss-accent);
+}
+@media (min-width: 721px) and (max-width: 1079px) {
+  .variants {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (max-width: 720px) {
+  .compare > div:first-child {
+    display: none;
+  }
+  .variants {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .variants button {
+    padding: 4px;
+    overflow-wrap: anywhere;
+  }
+  .switcher select {
+    min-height: 44px;
+    flex-basis: 100%;
+  }
+}
+.iconResult {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  line-height: 1.6;
+  color: var(--ss-text);
+}
+.iconResult ul {
+  flex-basis: 100%;
+  list-style-type: disc;
+  padding-inline-start: 1.25em;
+  margin: 0;
+}

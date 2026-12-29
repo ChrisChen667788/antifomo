@@ -421,3 +421,52 @@ def test_brand_and_proof_remain_project_bound(studio, monkeypatch):
         ]["brand"]
         == brand
     )
+
+
+def test_selected_master_and_single_page_treatment_survive_revise_and_export(studio):
+    from test_commercial_slides_brand import deck, save
+    from test_commercial_slides_design import edge, example, second_master
+
+    send, _ = studio
+    book = example()
+    another = second_master(book)
+    edge(another, "roundRect", "995633")
+    book.slides.add_slide(another)
+    response = send("brand", content=base64.b64encode(save(book)).decode(), lang="zh")
+    assert response.status_code == 200 and "NOT_FOR_EXPORT" not in response.text
+    (candidate,) = response.json()["alternatives"]
+    assert candidate["firstPage"] == 2
+    brand = candidate["brand"]
+    assert brand["graphics"][0]["color"] == "995633" and brand["accent"] == "8B2650"
+    spec = deck(brand)
+    page = {
+        **spec["slides"][0],
+        "layout": "evidence",
+        "body": ["产品｜版本记录", "渠道｜服务范围", "人员｜复核责任"],
+    }
+    spec["slides"] = [
+        {**page, "locked": True, "treatment": "sectionDark"},
+        {**page, "treatment": "columns"},
+        {**page, "treatment": "sectionLight"},
+    ]
+    assert send("resume", deck=spec).json() == spec
+    result = send(
+        "plan",
+        **request(deck=spec, mode="revise", index=1, prompt="标题改为核对服务范围"),
+    )
+    assert result.status_code == 200
+    revised = result.json()["deck"]
+    assert revised["brand"] == brand
+    for i in (0, 2):
+        assert revised["slides"][i] == spec["slides"][i]
+    assert revised["slides"][1]["title"] == "核对服务范围"
+    assert revised["slides"][1]["treatment"] == "columns"
+    blob = send("export", deck=revised)
+    assert blob.status_code == 200
+    restored = send(
+        "import", content=base64.b64encode(blob.content).decode(), lang="zh"
+    )
+    assert restored.json()["slides"] == revised["slides"]
+    assert restored.json()["brand"] == brand
+    revised["brand"]["graphics"][0]["y"] = 135
+    assert send("export", deck=revised).status_code == 422

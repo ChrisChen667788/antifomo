@@ -55,6 +55,7 @@ type Status = {
   model: string | null;
   revision: number;
   providers?: SlideProvider[];
+  icon_review?: boolean;
 };
 type T = (zh: string, en: string) => string;
 const blank = { prompt: "", material: "" };
@@ -373,6 +374,15 @@ export function SlidesStudio(props: ReviewProps) {
           );
           return;
         }
+        if (e.code === "slides_icon_unavailable") {
+          fail(
+            t(
+              "图标核对服务暂不可用，请稍后重试或手动核对。文稿未改动。",
+              "Icon review is unavailable. Retry later or check manually. The deck is unchanged.",
+            ),
+          );
+          return;
+        }
         if (e.code === "slides_layout_invalid") {
           fail(
             t(
@@ -638,7 +648,7 @@ export function SlidesStudio(props: ReviewProps) {
       },
     );
   }
-  function exportDeck() {
+  function exportDeck(withNotes: boolean) {
     if (!deck || !validate()) return;
     if (overflow >= 0) {
       select(overflow);
@@ -658,7 +668,18 @@ export function SlidesStudio(props: ReviewProps) {
         const response = await commercialResponse(
           base + "/export",
           token,
-          post({ deck, include_notes: includeNotes }, signal),
+          post(
+            {
+              deck: withNotes
+                ? deck
+                : {
+                    ...deck,
+                    slides: deck.slides.map((page) => ({ ...page, notes: "" })),
+                  },
+              include_notes: withNotes,
+            },
+            signal,
+          ),
         );
         const file = await response.blob();
         if (signal.aborted) return;
@@ -669,8 +690,14 @@ export function SlidesStudio(props: ReviewProps) {
         check(false);
         notify(
           t(
-            "已生成可编辑 PPTX。请在目标设备确认字体与分页。",
-            "Editable PPTX generated. Check fonts and pagination on your device.",
+            (withNotes
+              ? "已生成含讲稿的可编辑 PPTX。"
+              : "已生成不含讲稿的可编辑 PPTX。") +
+              "请在目标设备确认字体与分页。",
+            (withNotes
+              ? "Editable PPTX includes notes. "
+              : "Editable PPTX excludes notes. ") +
+              "Check fonts and pagination on your device.",
           ),
         );
       },
@@ -1246,7 +1273,7 @@ export function SlidesStudio(props: ReviewProps) {
                 </button>
                 <button
                   type="button"
-                  className={styles.primary}
+                  className={styles.secondary}
                   onClick={() => {
                     if (validate()) {
                       notes(false);
@@ -1257,6 +1284,17 @@ export function SlidesStudio(props: ReviewProps) {
                   aria-expanded={showCheck}
                 >
                   {t("检查与导出", "Check & export")}
+                </button>
+                <button
+                  type="button"
+                  className={styles.primary}
+                  title={t(
+                    "下载可编辑文稿，保留页面出处，排除演讲备注",
+                    "Download editable slides with visible sources and no speaker notes",
+                  )}
+                  onClick={() => exportDeck(false)}
+                >
+                  {t("一键导出 PPTX", "Quick export PPTX")}
                 </button>
               </div>
             </div>
@@ -1475,7 +1513,7 @@ export function SlidesStudio(props: ReviewProps) {
                   <button
                     type="button"
                     className={styles.primary}
-                    onClick={exportDeck}
+                    onClick={() => exportDeck(includeNotes)}
                   >
                     {t("下载可编辑 PPTX", "Download editable PPTX")}
                   </button>
@@ -1502,6 +1540,7 @@ export function SlidesStudio(props: ReviewProps) {
               {modelControl}
             </div>
             <SlidesInspection
+              iconReview={status.icon_review === true}
               deck={deck}
               index={index}
               lang={lang}

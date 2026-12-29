@@ -1,5 +1,7 @@
 # 让一份项目资料变成能在会上讲的 PPT
 
+[品牌模板、自动选版与单页返工](visual-editor.md) · [图标与画面关系复核](scene-vision.md)
+
 [批量盲选与个人校准](panel.md) · [复杂架构图与图标](blueprint.md) · [改判与设计经验](design-graph.md) · [原生验收](native-acceptance.md)
 
 [试用多方案选稿台、个人偏好与本地视觉复审](choiceboard.md)　支持退回条件、四层架构、独立选稿记录与可撤回的改判。

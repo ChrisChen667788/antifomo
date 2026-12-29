@@ -479,3 +479,111 @@ it("preserves explicit structure, routes by brief first and keeps preview clippi
   );
   expect(sketchBrief(raw, "evidence", false).layout).toBe("evidence");
 });
+
+it("undoes and redoes local rework, then retries quick export without any notes", async () => {
+  const page = {
+    ...deck.slides[0],
+    notes: "INTERNAL NOTE",
+    transition: "wipe",
+  };
+  req
+    .mockResolvedValueOnce({ model: null, revision: 4 })
+    .mockResolvedValueOnce({
+      ...created,
+      deck: { ...deck, slides: [page, { ...deck.slides[1], locked: true }] },
+    });
+  render(<SlidesStudio {...props} />);
+  await click("试用门店案例");
+  await click("生成初稿");
+  await click("本页返工");
+  await click("并列三栏");
+  await click("仅采用本页");
+  const active = () => document.querySelector('[data-scene="columns-3-0"]');
+  expect(active()).not.toBeNull();
+  await click("撤销");
+  expect(active()).toBeNull();
+  await click("重做");
+  expect(active()).not.toBeNull();
+  await click("检查与导出");
+  fireEvent.click(screen.getByLabelText(/包含演讲备注/));
+  response.mockRejectedValueOnce(new CommercialApiError(429, {}));
+  await click("一键导出 PPTX");
+  expect(await screen.findByRole("alert")).toHaveTextContent("工作台忙");
+  expect(active()).not.toBeNull();
+  const first = String(response.mock.calls[0][2]?.body);
+  expect(first).not.toContain("INTERNAL NOTE");
+  expect(JSON.parse(first)).toMatchObject({
+    revision: 4,
+    include_notes: false,
+    deck: {
+      slides: [
+        { ...page, layout: "evidence", treatment: "columns", notes: "" },
+        { ...deck.slides[1], locked: true, notes: "" },
+      ],
+    },
+  });
+  const download = vi
+    .spyOn(HTMLAnchorElement.prototype, "click")
+    .mockImplementation(() => {});
+  const url = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:example");
+  try {
+    response.mockResolvedValueOnce(
+      new Response("PPTX", {
+        headers: {
+          "Content-Type":
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        },
+      }),
+    );
+    await click("一键导出 PPTX");
+    expect(await screen.findByText(/不含讲稿/)).toBeVisible();
+    expect(response.mock.calls[1][2]?.body).toBe(first);
+    expect(download).toHaveBeenCalledTimes(1);
+    await click("讲稿与依据");
+    expect(screen.getByDisplayValue("INTERNAL NOTE")).toBeVisible();
+  } finally {
+    download.mockRestore();
+    url.mockRestore();
+  }
+});
+
+it("gates icon inspection on capability and sends no notes, deck or model credentials", async () => {
+  const page = {
+    ...deck.slides[0],
+    title: "Unclear",
+    image: "data:image/jpeg;base64,AAAA",
+    notes: "PRIVATE",
+  };
+  req
+    .mockResolvedValueOnce({ ...remoteStatus, icon_review: true })
+    .mockResolvedValueOnce({ ...created, deck: { ...deck, slides: [page] } })
+    .mockResolvedValueOnce({
+      status: "review",
+      observed: null,
+      intent: null,
+      issues: ["unrecognized", "unclear_intent"],
+    })
+    .mockResolvedValueOnce({
+      status: "pass",
+      observed: "gate",
+      intent: "gate",
+      issues: [],
+    });
+  render(<SlidesStudio {...props} language="en" />);
+  await click("Try a store pilot");
+  await click("Create draft");
+  await click("Check icon");
+  expect(await screen.findByText("Review the icon")).toBeVisible();
+  expect(screen.getByText(/The title is ambiguous/)).toBeVisible();
+  const [path, , request] = req.mock.calls[2];
+  expect(path).toMatch(/\/slides\/icon-review$/);
+  expect(request?.headers).toBeUndefined();
+  expect(JSON.parse(String(request?.body))).toEqual({
+    revision: 4,
+    title: page.title,
+    image: page.image,
+  });
+  await click("Check icon");
+  expect(await screen.findByText("Icon matches the title")).toBeVisible();
+  expect(screen.queryByText("Review the icon")).toBeNull();
+});

@@ -13,7 +13,7 @@ export interface SlideChart {
 }
 export type SlideTransition = "fade" | "push" | "wipe";
 export interface Slide {
-  treatment?: "focus";
+  treatment?: "focus" | "columns" | "sectionLight" | "sectionDark";
   chart?: SlideChart | null;
   transition?: SlideTransition | null;
   title: string;
@@ -47,7 +47,30 @@ export interface SlideResult {
   message: string;
 }
 
+export interface MasterGraphic {
+  layer: "master" | "layout";
+  shape: "rect" | "roundRect" | "ellipse";
+  color: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
 export interface SlideBrand {
+  graphics?: MasterGraphic[];
+  themeColors?: Record<
+    | "dk2"
+    | "lt2"
+    | "accent2"
+    | "accent3"
+    | "accent4"
+    | "accent5"
+    | "accent6"
+    | "hlink"
+    | "folHlink",
+    string
+  >;
   paper: string;
   ink: string;
   accent: string;

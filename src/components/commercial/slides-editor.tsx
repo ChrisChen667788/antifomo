@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { isCraftLayout, type Slide, type SlideDeck } from "./slides-types";
 import { designReason, prepareCraft } from "./slides-design-fit";
+import { relativeLuminance } from "./slides-learning";
+import { variants } from "./slides-director";
 import { CoverIllustration, CraftPreview } from "./slides-craft-preview";
 import { CompositionPicker, CompositionRows } from "./slides-composition";
 import { ChartPicker, ChartPlot, chartTitle } from "./slides-chart";
@@ -116,7 +118,10 @@ function clean(text: string) {
 /** Same in-memory content for full slides, comparison cards, and thumbnails. */
 export function SlidePreview({ brand, ...props }: Preview) {
   if (!brand) return <SlideCanvas {...props} />;
-  const { paper, ink, accent, logo } = brand;
+  const { paper, ink, accent, graphics = [] } = brand;
+  const logo =
+    brand.logo && imageURL.test(brand.logo.image) ? brand.logo : null;
+  const dark = relativeLuminance(paper) < relativeLuminance(ink);
   const blend = (other: string, weight: number) =>
     "#" +
     [0, 2, 4]
@@ -128,20 +133,70 @@ export function SlidePreview({ brand, ...props }: Preview) {
           .padStart(2, "0");
       })
       .join("");
+  function contrast(a: string, b: string) {
+    const first = relativeLuminance(a) + 0.05,
+      second = relativeLuminance(b) + 0.05;
+    return Math.max(first, second) / Math.min(first, second);
+  }
+  const secondary = blend(ink, 69).slice(1);
+  const tint = blend(accent, 10).slice(1);
   const font = (latin: string, ea: string) =>
     [latin, ea].map((s) => JSON.stringify(s)).join(",") + ",sans-serif";
   const tokens = {
     "--bp": "#" + paper,
+    "--b-light": "#" + (dark ? ink : paper),
+    "--b-dark": "#" + (dark ? paper : ink),
     "--bi": "#" + ink,
     "--ba": "#" + accent,
-    "--bf": blend(accent, 10),
+    "--bf":
+      "#" +
+      (contrast(ink, tint) >= 4.5 && contrast(accent, tint) >= 4.5
+        ? tint
+        : paper),
     "--br": blend(ink, 24),
-    "--bs": blend(ink, 69),
+    "--bs": "#" + (contrast(paper, secondary) >= 4.5 ? secondary : ink),
     "--b-heading": font(brand.headingLatin, brand.heading),
     "--b-body": font(brand.bodyLatin, brand.body),
   } as CSSProperties;
   return (
-    <span className={styles.branded} data-logo={!!logo} style={tokens}>
+    <span
+      className={styles.branded}
+      data-logo={!!logo}
+      data-graphics={graphics.length > 0}
+      style={tokens}
+    >
+      {graphics.length > 0 && (
+        <svg
+          aria-hidden="true"
+          className={styles.masterGraphics}
+          viewBox="0 0 960 540"
+        >
+          {graphics.map(({ x, y, w, h, color, shape, layer }, i) =>
+            shape === "ellipse" ? (
+              <ellipse
+                key={i}
+                data-layer={layer}
+                fill={"#" + color}
+                cx={x + w / 2}
+                cy={y + h / 2}
+                rx={w / 2}
+                ry={h / 2}
+              />
+            ) : (
+              <rect
+                key={i}
+                data-layer={layer}
+                fill={"#" + color}
+                x={x}
+                y={y}
+                width={w}
+                height={h}
+                rx={shape === "roundRect" ? Math.min(w, h) / 6 : 0}
+              />
+            ),
+          )}
+        </svg>
+      )}
       <SlideCanvas {...props} />
       {logo && (
         <span
@@ -591,6 +646,13 @@ function EditFields(props: Props) {
   const frame =
     craft && prepareCraft({ slide, index, total: deck.slides.length });
   const reason = frame && designReason(frame.key, lang);
+  const treatments: ("auto" | keyof typeof variants)[] = ["auto", "focus"];
+  if (
+    craft === "evidence" &&
+    slide.body.filter((row) => row.trim()).length === 3
+  ) {
+    treatments.push("columns", "sectionLight", "sectionDark");
+  }
   const addPoint = () => {
     const body = [...slide.body];
     const filled = body.flatMap((row, i) => (row.trim() ? [i] : []));
@@ -675,14 +737,31 @@ function EditFields(props: Props) {
                 className={styles.tabs}
                 aria-label={t("页面构图", "Composition")}
               >
-                {(["auto", "focus"] as const).map((style) => (
+                {treatments.map((style) => (
                   <button
                     type="button"
                     key={style}
+                    aria-label={
+                      style !== "auto" && craft === "evidence"
+                        ? t(
+                            "切换至" + variants[style][0],
+                            "Switch to " + variants[style][1],
+                          )
+                        : undefined
+                    }
+                    disabled={
+                      style !== "auto" &&
+                      craft === "evidence" &&
+                      !prepareCraft({
+                        slide: { ...slide, treatment: style },
+                        index,
+                        total: deck.slides.length,
+                      })
+                    }
                     aria-pressed={(slide.treatment ?? "auto") === style}
                     onClick={() =>
                       patch({
-                        treatment: style === "auto" ? undefined : "focus",
+                        treatment: style === "auto" ? undefined : style,
                       })
                     }
                   >
@@ -690,10 +769,28 @@ function EditFields(props: Props) {
                       ? t("按内容排版", "Automatic")
                       : craft === "journey"
                         ? t("步骤清单", "Step list")
-                        : t("左图右文", "Illustrated list")}
+                        : variants[style][lang === "zh" ? 0 : 1]}
                   </button>
                 ))}
               </div>
+            )}
+            {slide.treatment &&
+              !treatments.includes(slide.treatment) &&
+              craft === "evidence" && (
+                <span className={styles.hint}>
+                  {t(
+                    "此构图需要三条非空正文，当前按内容排版。",
+                    "This layout needs three nonempty items. Using automatic layout for now.",
+                  )}
+                </span>
+              )}
+            {craft && !frame && (
+              <span className={styles.hint}>
+                {t(
+                  "当前内容无法放入所选构图，已按普通要点预览。请精简长行或拆页。",
+                  "This composition does not fit. Showing a brief instead. Shorten long lines or split the slide.",
+                )}
+              </span>
             )}
             {reason && <span className={styles.hint}>{reason}</span>}
             {craft ? (
@@ -1147,7 +1244,9 @@ export function SlidesEditor(props: Props) {
                       type="button"
                       aria-pressed={slide.layout === key}
                       disabled={disabled || slide.locked}
-                      onClick={() => patch({ layout: key })}
+                      onClick={() =>
+                        patch({ layout: key, treatment: undefined })
+                      }
                     >
                       {layouts[key][lang === "zh" ? 0 : 1]}
                     </button>
@@ -1163,7 +1262,7 @@ export function SlidesEditor(props: Props) {
                   preview={(candidate) => (
                     <SlidePreview {...preview} slide={candidate} />
                   )}
-                  onApply={(layout) => patch({ layout })}
+                  onApply={(layout) => patch({ layout, treatment: undefined })}
                 />
               </>
             )}

@@ -21,12 +21,16 @@ const columns: Record<DesignLayout, number> = {
 };
 const maxBytes = 16 * 1024;
 
-function readableOnWhite(hex: string) {
+export function relativeLuminance(hex: string) {
   const [r, g, b] = [0, 2, 4].map((offset) => {
     const v = parseInt(hex.slice(offset, offset + 2), 16) / 255;
     return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
   });
-  return 1.05 / (0.05 + r * 0.2126 + g * 0.7152 + b * 0.0722) >= 4.5;
+  return r * 0.2126 + g * 0.7152 + b * 0.0722;
+}
+
+function readableOnWhite(hex: string) {
+  return 1.05 / (0.05 + relativeLuminance(hex)) >= 4.5;
 }
 
 function count(value: unknown, min: number): value is number {

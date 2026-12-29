@@ -71,6 +71,10 @@ export function proofInput(
     ? options.map((option) => ({
         ...deck.slides[index],
         layout: option.id,
+        treatment:
+          option.id === deck.slides[index].layout
+            ? deck.slides[index].treatment
+            : undefined,
         locked: true,
       }))
     : deck.slides;
@@ -125,7 +129,9 @@ export function applyReflow(
       s.layout === "cover"
     )
       return s;
-    return { ...s, layout: next };
+    const updated = { ...s, layout: next };
+    delete updated.treatment;
+    return updated;
   });
   return { ...deck, slides };
 }

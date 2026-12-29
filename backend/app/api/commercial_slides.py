@@ -18,6 +18,7 @@ from app.db.session import get_db
 from app.services import commercial_business as business
 from app.services import commercial_local_inference as inference
 from app.services import commercial_slides_brand as branding
+from app.services import commercial_slides_icons as icons
 from app.services import commercial_slides_provider as provider
 from app.services.commercial_identity import Principal, current_principal
 
@@ -100,8 +101,8 @@ class Chart(Strict):
 
 
 class Slide(Strict):
-    treatment: Literal["focus"] | None = Field(
-        default=None, exclude_if=lambda v: v is None
+    treatment: Literal["focus", "columns", "sectionLight", "sectionDark"] | None = (
+        Field(default=None, exclude_if=lambda v: v is None)
     )
     chart: Chart | None = Field(default=None, exclude_if=lambda v: v is None)
     transition: Literal["fade", "wipe", "push"] | None = Field(
@@ -221,6 +222,11 @@ class Planned(Strict):
     message: str
 
 
+class IconReview(Project):
+    image: str = Field(min_length=1, max_length=2_000_032)
+    title: str = Field(max_length=96)
+
+
 class File(Project):
     lang: Lang
     content: str = Field(min_length=4, max_length=13_981_016)
@@ -272,6 +278,7 @@ def capabilities(oid: UUID, db: DB, actor: Actor):
         "revision": revision,
         "model": model[0] if model else None,
         "providers": active,
+        **({"icon_review": True} if icons.configuration() else {}),
     }
 
 
@@ -391,6 +398,19 @@ def load(oid: UUID, cmd: File, db: DB, actor: Actor):
         except (ValueError, TypeError, binascii.Error):
             raise HTTPException(422, {"code": "slides_file_invalid"}) from None
     return result
+
+
+@router.post("/icon-review")
+def icon_review(oid: UUID, cmd: IconReview, db: DB, actor: Actor):
+    with operation(db, actor, oid, cmd.revision):
+        try:
+            return icons.review(printable(cmd.title), cmd.image)
+        except icons.Unavailable:
+            raise HTTPException(503, {"code": "slides_icon_unavailable"}) from None
+        except icons.Busy:
+            raise HTTPException(429, {"code": "slides_busy"}) from None
+        except ValueError:
+            raise HTTPException(422, {"code": "slides_invalid"}) from None
 
 
 @router.post("/brand")

@@ -127,6 +127,18 @@ export function structuredFrame(layout: string, items: string[]) {
 
 export function designReason(key: string, lang: "zh" | "en") {
   const hints: Record<string, [string, string]> = {
+    columns: [
+      "三项等宽并排，适合独立核查。请确认没有先后关系。",
+      "Three equal columns suit independent items. Check that no sequence is implied.",
+    ],
+    sectionLight: [
+      "浅色标题区引入本节，三项内容沿用原文顺序。",
+      "A light heading introduces the section. The three points keep their order.",
+    ],
+    sectionDark: [
+      "深色标题区标记章节切换，正文与整稿配色一致。",
+      "A dark heading marks a section break. Body colors follow the deck.",
+    ],
     datePairs: [
       "日期与事项成对展示，保持原顺序，不推断先后。",
       "Dates stay with their events in the original order.",
@@ -220,6 +232,16 @@ function fields({ slide, index, total }: Frame) {
     values["text" + i] = both ? item.slice(j + 1) : "";
     values["plain" + i] = both ? "" : item;
   });
+  if (
+    slide.layout === "evidence" &&
+    lines.length === 3 &&
+    !slide.image &&
+    !slide.chart &&
+    (slide.treatment === "columns" ||
+      slide.treatment === "sectionLight" ||
+      slide.treatment === "sectionDark")
+  )
+    return { values, key: slide.treatment + "-3-0" };
   if (
     slide.layout === "evidence" &&
     slide.treatment === "focus" &&

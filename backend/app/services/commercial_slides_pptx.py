@@ -126,9 +126,15 @@ def _colour(value):
 class _Canvas:
     """All coordinates are in points on a 960 × 540 canvas."""
 
-    def __init__(self, slide, theme):
+    def __init__(self, slide, theme, brand=None):
         self.shapes = slide.shapes
         self.bg, self.ink, self.accent, self.tint, self.rule, self.dim = THEMES[theme]
+        paper, ink = (brand["paper"], brand["ink"]) if brand else (self.bg, self.ink)
+        self.light, self.dark = (
+            (self.bg, self.ink)
+            if branding.is_light(paper, ink)
+            else (self.ink, self.bg)
+        )
         slide.background.fill.solid()
         slide.background.fill.fore_color.rgb = _colour(self.bg)
 
@@ -552,11 +558,13 @@ def export_pptx(
         slide = book.slides.add_slide(book.slide_layouts[6])
         # Editor metadata is a convenience for round-trips, never an ACL.
         locked = ":locked" if data.get("locked") else ""
-        treatment = ":focus" if data.get("treatment") == "focus" else ""
+        selected = data.get("treatment")
+        _require(selected is None or selected in scene.TREATMENTS)
+        treatment = f":{selected}" if selected else ""
         slide._element.cSld.set(
             "name", f"af:{theme}:{data['layout']}{locked}{treatment}"
         )
-        canvas = _Canvas(slide, theme)
+        canvas = _Canvas(slide, theme, deck.get("brand"))
         if data.get("chart") is not None:
             _require(not image, "one_main_visual")
             charts.add_chart(slide, data["chart"], theme)
@@ -959,9 +967,11 @@ def _read(archive, lang):
         _require(shape_tree is not None)
         refs = rels.get("ppt/slides/_rels/" + posixpath.basename(path) + ".rels", {})
         marker = cs.get("name", "").split(":")
-        focus = len(marker) in (4, 5) and marker[-1] == "focus"
-        if focus:
+        treatment = (
             marker.pop()
+            if len(marker) in (4, 5) and marker[-1] in scene.TREATMENTS
+            else None
+        )
         native = (
             (len(marker) == 3 or (len(marker) == 4 and marker[3] == "locked"))
             and marker[0] == "af"
@@ -1040,7 +1050,11 @@ def _read(archive, lang):
                     "notes": notes if not i else "",
                     "source": source if native else locator,
                     "locked": native and len(marker) == 4,
-                    **({"treatment": "focus"} if native and focus and not i else {}),
+                    **(
+                        {"treatment": treatment}
+                        if native and treatment and not i
+                        else {}
+                    ),
                     "image": image if not i else "",
                 }
             )

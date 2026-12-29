@@ -18,18 +18,28 @@ import {
 } from "./slides-audience";
 import { directionLabels } from "./slides-design";
 import {
+  relativeLuminance,
   localStyleBrand,
   readLocalStyle,
   type LocalStyle,
 } from "./slides-learning";
 import { SlidePreview } from "./slides-editor";
 import { fileBytes } from "./slides-workflow";
+import { canDirect } from "./slides-director";
+import { DirectorReview } from "./slides-director-review";
+import { IconCheck, type IconReview } from "./slides-icon-review";
 import css from "./slides-inspection.module.css";
 
 type Label = (zh: string, en: string) => string;
 type Plan = ReturnType<typeof audienceOptions>;
-type BrandResult = { brand: SlideBrand; warnings: string[] };
+type BrandOption = {
+  brand: SlideBrand;
+  warnings: string[];
+  firstPage?: number;
+};
+type BrandResult = BrandOption & { alternatives?: BrandOption[] };
 type Modal =
+  | { type: "director"; single: boolean }
   | { type: "brand"; result: BrandResult; local?: boolean }
   | { type: "proof"; report: RenderReview; options?: Plan; audience: Audience };
 type Props = {
@@ -37,13 +47,14 @@ type Props = {
   index: number;
   lang: "zh" | "en";
   goal?: string;
+  iconReview?: boolean;
   run: (
     label: string,
     work: (signal: AbortSignal) => Promise<void>,
     failure: string,
   ) => void;
   send: <T>(
-    route: "brand" | "proof",
+    route: "brand" | "proof" | "icon-review",
     body: object,
     signal: AbortSignal,
   ) => Promise<T>;
@@ -149,9 +160,11 @@ export function SlidesInspection({
   selectSlide,
   alert,
   goal,
+  iconReview,
 }: Props) {
   const t: Label = (z, e) => (lang === "zh" ? z : e);
   const [audience, choose] = useState<Audience>("auto");
+  const [projection, setProjection] = useState(false);
   const [view, open] = useState<{
     data: Modal;
     deck: SlideDeck;
@@ -159,7 +172,9 @@ export function SlidesInspection({
   }>();
   const [at, select] = useState(0),
     [revised, toggle] = useState(false),
-    [logo, include] = useState(true);
+    [logo, include] = useState(true),
+    [ornaments, setOrnaments] = useState(true),
+    [master, setMaster] = useState(0);
   const picker = useRef<HTMLInputElement>(null);
   const profilePicker = useRef<HTMLInputElement>(null);
   const [style, setStyle] = useState<LocalStyle>();
@@ -240,7 +255,9 @@ export function SlidesInspection({
           signal,
         );
         if (signal.aborted) return;
+        setMaster(0);
         include(true);
+        setOrnaments(true);
         open({ deck, index, data: { type: "brand", result } });
       },
       t(
@@ -248,6 +265,10 @@ export function SlidesInspection({
         "Check the master, contrast and links. The draft is unchanged.",
       ),
     );
+  }
+  function direct(single: boolean) {
+    if (!validate()) return;
+    open({ deck, index, data: { type: "director", single } });
   }
   function inspect(plan?: Plan) {
     if (!validate() || (plan && plan.length < 2)) return;
@@ -300,12 +321,17 @@ export function SlidesInspection({
     );
   }
   const isLocal = item?.type === "brand" && item.local;
-  const theme =
+  const masters =
     item?.type === "brand" && !(isLocal && preserveBrand)
-      ? item.result
-      : undefined;
+      ? [item.result, ...(item.result.alternatives ?? [])]
+      : [];
+  const theme = masters[isLocal ? 0 : master];
   const brand = theme
-    ? { ...theme.brand, logo: logo ? theme.brand.logo : null }
+    ? {
+        ...theme.brand,
+        logo: logo ? theme.brand.logo : null,
+        ...(!ornaments && theme.brand.graphics?.length ? { graphics: [] } : {}),
+      }
     : undefined;
   const report = item?.type === "proof" ? item.report : undefined;
   const ranked =
@@ -426,17 +452,30 @@ export function SlidesInspection({
           </select>
           <button
             type="button"
+            className={css.outline}
+            aria-haspopup="dialog"
+            disabled={!deck.slides.some(canDirect)}
+            onClick={() => direct(false)}
+          >
+            {t("整稿自动选版", "Auto-layout deck")}
+          </button>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            disabled={!canDirect(current)}
+            onClick={() => direct(true)}
+          >
+            {t("本页返工", "Rework slide")}
+          </button>
+          <button
+            type="button"
             title={options.length < 2 ? need : undefined}
             disabled={options.length < 2}
             onClick={() => inspect(options)}
           >
             {t("实测选版", "Test layouts")}
           </button>
-          <button
-            type="button"
-            className={css.outline}
-            onClick={() => inspect()}
-          >
+          <button type="button" onClick={() => inspect()}>
             {t("逐页复审", "Review renders")}
           </button>
         </div>
@@ -465,8 +504,8 @@ export function SlidesInspection({
               <span>Noto Sans CJK SC / Liberation Sans</span>
               <small>
                 {t(
-                  "仅在本次编辑中调整实测选版顺序，文件不上传。",
-                  "Local ranking is active for this session only. The file stays on your device.",
+                  "仅在本次编辑中调整选版顺序，文件不上传。",
+                  "Layout ranking is active for this session only. The file stays on your device.",
                 )}{" "}
                 {deck.brand
                   ? t("已保留文稿品牌。", "The existing brand is protected.")
@@ -501,8 +540,64 @@ export function SlidesInspection({
             </div>
           </div>
         )}
-        {options.length < 2 && <small>{need}</small>}
+        {iconReview && current.image ? (
+          <IconCheck
+            key={index}
+            slide={current}
+            lang={lang}
+            check={(done) =>
+              run(
+                t(
+                  "正在核对图标与标题…",
+                  "Checking the icon against the title…",
+                ),
+                async (signal) => {
+                  const result = await send<IconReview>(
+                    "icon-review",
+                    {
+                      title: current.title,
+                      image: current.image,
+                    },
+                    signal,
+                  );
+                  if (!signal.aborted) done(result);
+                },
+                t(
+                  "图标核对未完成。请检查图片后重试，原稿未改动。",
+                  "Could not check the icon. Check the image and retry. The slide is unchanged.",
+                ),
+              )
+            }
+          />
+        ) : (
+          options.length < 2 && <small>{need}</small>
+        )}
       </div>
+      {item?.type === "director" && (
+        <Sheet
+          t={t}
+          dismiss={dismiss}
+          label={
+            item.single
+              ? t("本页返工", "Rework slide")
+              : t("整稿自动选版", "Auto-layout deck")
+          }
+        >
+          <DirectorReview
+            deck={deck}
+            index={index}
+            lang={lang}
+            audience={audience}
+            goal={goal}
+            style={style}
+            single={item.single}
+            projection={projection}
+            setProjection={setProjection}
+            apply={apply}
+            dismiss={dismiss}
+          />
+        </Sheet>
+      )}
       {brand && theme && (
         <Sheet
           t={t}
@@ -514,6 +609,41 @@ export function SlidesInspection({
           dismiss={dismiss}
         >
           <div className={css.scroller}>
+            {masters.length > 1 && (
+              <div
+                className={css.masters}
+                role="group"
+                aria-label={t("选择母版", "Choose a master")}
+              >
+                {masters.map(({ brand: b, firstPage }, i) => (
+                  <button
+                    type="button"
+                    key={i}
+                    aria-pressed={master === i}
+                    onClick={() => setMaster(i)}
+                  >
+                    <span
+                      style={{
+                        backgroundColor: "#" + b.paper,
+                        color: "#" + b.ink,
+                      }}
+                    >
+                      Aa <i style={{ backgroundColor: "#" + b.accent }} />
+                    </span>
+                    {t("母版 ", "Master ")}
+                    {i + 1}
+                    {firstPage && (
+                      <small>
+                        {t(
+                          "始于第 " + firstPage + " 页",
+                          "From slide " + firstPage,
+                        )}
+                      </small>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className={css.pair}>
               {[deck.brand, brand].map((b, i) => (
                 <div key={i}>
@@ -532,6 +662,13 @@ export function SlidesInspection({
               ))}
             </div>
             <p className={css.paints}>
+              {!isLocal && (
+                <strong>
+                  {relativeLuminance(brand.paper) < relativeLuminance(brand.ink)
+                    ? t("深色母版", "Dark master")
+                    : t("浅色母版", "Light master")}
+                </strong>
+              )}
               {[brand.paper, brand.ink, brand.accent].map((c, i) => (
                 <span key={i}>
                   <i style={{ background: "#" + c }} />#{c}
@@ -546,8 +683,19 @@ export function SlidesInspection({
                 {t("正文", "Body")}　{brand.body} / {brand.bodyLatin}
               </span>
             </div>
+            {!!theme.brand.graphics?.length && (
+              <label className={css.inherit}>
+                <input
+                  type="checkbox"
+                  checked={ornaments}
+                  onChange={(e) => setOrnaments(e.target.checked)}
+                />
+                {t("继承母版与版式边饰", "Inherit master and layout graphics")}{" "}
+                · {theme.brand.graphics.length}
+              </label>
+            )}
             {theme.brand.logo && (
-              <label>
+              <label className={css.inherit}>
                 <input
                   type="checkbox"
                   checked={logo}

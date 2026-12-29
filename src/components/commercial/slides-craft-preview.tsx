@@ -15,6 +15,8 @@ type Props = {
 };
 const colors: Record<string, string> = {
   bg: "var(--paper)",
+  light: "var(--light)",
+  dark: "var(--dark)",
   tint: "var(--faint)",
   accent: "var(--key)",
   ink: "var(--ink)",

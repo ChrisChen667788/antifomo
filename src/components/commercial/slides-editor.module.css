@@ -2,6 +2,8 @@
    independent of the desktop's light/dark preference. */
 .preview {
   --paper: #fff;
+  --light: var(--paper);
+  --dark: var(--ink);
   --ink: #122950;
   --key: #185adb;
   --faint: #e9f0fd;
@@ -35,6 +37,8 @@
 }
 .preview[data-theme="midnight"] {
   --paper: #0d1c38;
+  --light: var(--ink);
+  --dark: var(--paper);
   --ink: #f0f6ff;
   --key: #70b8ff;
   --faint: #1d365e;
@@ -399,6 +403,9 @@
 .inspector .tabs {
   display: grid;
   grid-template-columns: auto auto auto;
+}
+.inspector .fields .tabs {
+  grid-template-columns: repeat(auto-fit, minmax(min(88px, 100%), 1fr));
 }
 .tabs {
   padding: 3px;
@@ -824,6 +831,8 @@
 }
 .branded > .preview[data-theme] {
   --paper: var(--bp);
+  --light: var(--b-light);
+  --dark: var(--b-dark);
   --ink: var(--bi);
   --key: var(--ba);
   --faint: var(--bf);
@@ -834,6 +843,18 @@
 .branded[data-logo="true"] > .preview {
   transform-origin: bottom center;
   transform: scale(0.94);
+}
+.branded[data-graphics="true"] > .preview {
+  /* The exporter reserves 48 pt on either side and 32.4 pt above. */
+  transform-origin: 50% 60%;
+  transform: scale(0.9);
+}
+.masterGraphics {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 .branded :is(.heading, [data-slot="title"]) {
   font-family: var(--b-heading);
