@@ -1,6 +1,6 @@
 # Anti-FOMO 统一主线的后续 200 个版本
 
-> 本页保留 rc.10 时点的研发基线。rc.10 已推送至 GitHub 和 ModelScope。最新一轮覆盖第 10 至 109 项，参见[工作台交付说明](../native-wave/README.md)及[逐版本核对表](../native-wave/matrix.md)。下文历史状态以当时记录为准。
+> 本页保留 rc.10 时点的研发基线。rc.10 已推送至 GitHub 和 ModelScope。rc.11 阶段覆盖第 10 至 109 项，参见[工作台交付说明](../native-wave/README.md)及[逐版本核对表](../native-wave/matrix.md)。第 110 至 159 项已进入[经营协同候选](../enterprise-wave/README.md)，请按[逐项核对表](../enterprise-wave/matrix.md)查看最新实现和隔离验证。下文历史状态以当时记录为准。
 
 这份开发序列从已同步 GitHub 和 ModelScope 的 R48（3.0.0-rc.1）之后开始。按仓库的[升级规则](../../PUBLISHING.md)管理版本，原[合并前研发编号](../next/README.md)只用于查历史。这里选取的是 200 个**独立交付目标**，每行有功能与验收条件。只有带提交及验证记录的行进入本地候选。测试用例、分组和版本号不能充当发布凭证。
 

@@ -1,0 +1,312 @@
+{
+  "base": "fd2ad16540afa9f8b2a747a662aacaa997d86215",
+  "implementation": "30fdfca024d7cefb0b23257c06ef6a8a9f4191d9",
+  "targets": [
+    110,
+    159
+  ],
+  "environment": "synthetic, isolated SQLite, local candidate only",
+  "production_accepted": false,
+  "full_main_regression": false,
+  "domain_tests": {
+    "passed": 371,
+    "skipped": 0,
+    "by_module": {
+      "test_capacity": 39,
+      "test_check_offline": 27,
+      "test_commerce": 11,
+      "test_crm": 24,
+      "test_crm_export": 1,
+      "test_enterprise_capacity": 16,
+      "test_enterprise_commerce": 29,
+      "test_enterprise_crm": 21,
+      "test_enterprise_offline": 23,
+      "test_enterprise_ops": 28,
+      "test_enterprise_tools": 24,
+      "test_guarded": 38,
+      "test_ops": 19,
+      "test_partner": 71
+    }
+  },
+  "team_tests": {
+    "passed": 2,
+    "overlap_with_domains": 1,
+    "cases": [
+      "test_team_durable_cross_account_and_restore",
+      "test_fixture_reader_and_lost_write_receipt"
+    ],
+    "concurrent_claim_statuses": [
+      200,
+      409
+    ]
+  },
+  "partner_file_tests": {
+    "passed": 10,
+    "scope": "ASGI with migrated accounts and synthetic PDF"
+  },
+  "console": [
+    {
+      "name": "crm",
+      "engine": "chromium",
+      "width": 1360,
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "commerce",
+      "engine": "chromium",
+      "width": 1360,
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "capacity",
+      "engine": "chromium",
+      "width": 1360,
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "ops",
+      "engine": "chromium",
+      "width": 1360,
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "tools",
+      "engine": "chromium",
+      "width": 1360,
+      "theme": "light",
+      "overflow": 0
+    },
+    {
+      "name": "crm",
+      "engine": "webkit",
+      "width": 390,
+      "theme": "dark",
+      "overflow": 0
+    },
+    {
+      "name": "commerce",
+      "engine": "webkit",
+      "width": 390,
+      "theme": "dark",
+      "overflow": 0
+    },
+    {
+      "name": "capacity",
+      "engine": "webkit",
+      "width": 390,
+      "theme": "dark",
+      "overflow": 0
+    },
+    {
+      "name": "ops",
+      "engine": "webkit",
+      "width": 390,
+      "theme": "dark",
+      "overflow": 0
+    },
+    {
+      "name": "tools",
+      "engine": "webkit",
+      "width": 390,
+      "theme": "dark",
+      "overflow": 0
+    }
+  ],
+  "partner_console_intercepted": [
+    "1-frozen",
+    "1-host",
+    "1-reviewed",
+    "1-confirm",
+    "1-resolved",
+    "1-replace-no-ack",
+    "2-frozen",
+    "2-host",
+    "2-reviewed",
+    "2-confirm",
+    "2-resolved",
+    "2-retain-ack",
+    "3-concurrent-change",
+    "3-blocked",
+    "3-withdrawn"
+  ],
+  "recovery_drills_with_one_intentional_difference": {
+    "first": [
+      {
+        "attachments": 1,
+        "bytes": 12255,
+        "differences": 1,
+        "milliseconds": 254.94,
+        "objects": 6,
+        "projects": 1,
+        "target": "isolated_sqlite"
+      },
+      {
+        "attachments": 100,
+        "bytes": 1119245,
+        "differences": 1,
+        "milliseconds": 3100.84,
+        "objects": 24,
+        "projects": 4,
+        "target": "isolated_sqlite"
+      },
+      {
+        "attachments": 300,
+        "bytes": 3357965,
+        "differences": 1,
+        "milliseconds": 7231.65,
+        "objects": 72,
+        "projects": 12,
+        "target": "isolated_sqlite"
+      }
+    ],
+    "final": [
+      {
+        "attachments": 1,
+        "bytes": 12255,
+        "differences": 1,
+        "milliseconds": 396.99,
+        "objects": 6,
+        "projects": 1,
+        "target": "isolated_sqlite"
+      },
+      {
+        "attachments": 100,
+        "bytes": 1119245,
+        "differences": 1,
+        "milliseconds": 3194.29,
+        "objects": 24,
+        "projects": 4,
+        "target": "isolated_sqlite"
+      },
+      {
+        "attachments": 300,
+        "bytes": 3357965,
+        "differences": 1,
+        "milliseconds": 3208.91,
+        "objects": 72,
+        "projects": 12,
+        "target": "isolated_sqlite"
+      }
+    ]
+  },
+  "offline_run": {
+    "fresh_python_install": true,
+    "install_ms": 33366,
+    "install_sandbox": "macOS deny network*",
+    "journey": {
+      "accepted_items": 1,
+      "approved_downloads": 2,
+      "captured_utc": "2026-12-29T16:59:18.139976+00:00",
+      "database": {
+        "empty_to_head": "20261227_0055",
+        "engine": "sqlite",
+        "integrity": "ok",
+        "read_only_reopen": true
+      },
+      "duplicates_blocked": 1,
+      "first_visit": {
+        "assignee": "sa",
+        "assignment_count": 1,
+        "operator": "sales",
+        "retry_equal": true,
+        "same_project": true,
+        "source_pinned": true,
+        "visit_count": 1
+      },
+      "fresh_dependency_install": false,
+      "memory_requests": 0,
+      "network_connects": 0,
+      "network_probe_errno": 1,
+      "pdf_pages": 1,
+      "production_accepted": false,
+      "programs": [
+        "pdffonts",
+        "pdftoppm",
+        "pdftotext",
+        "soffice"
+      ],
+      "provider_attempts": 0,
+      "real_model_exit": false,
+      "response_count": 1,
+      "revoked_downloads": 0,
+      "revoked_statuses": [
+        403,
+        403
+      ],
+      "sandbox": "macOS deny network*",
+      "schema": "af-640-offline/1",
+      "self_approval_denied": true,
+      "separate_sources": true,
+      "signed_source_verified": true,
+      "source": {
+        "count": 734,
+        "sha256": "db58885bfc5c5d3803bdf479717a2a3e8131a55f34a34dbc3c5c29894539aac6"
+      },
+      "steps": [
+        {
+          "elapsed_ms": 22112.24,
+          "operator_role": "sales",
+          "result": "passed",
+          "step_id": "claim"
+        },
+        {
+          "elapsed_ms": 11166.412,
+          "operator_role": "sa",
+          "result": "passed",
+          "step_id": "check_lot"
+        },
+        {
+          "elapsed_ms": 97.818,
+          "operator_role": "sa",
+          "result": "passed",
+          "step_id": "create_card"
+        },
+        {
+          "elapsed_ms": 463.53,
+          "operator_role": "sales",
+          "result": "passed",
+          "step_id": "independent_review"
+        },
+        {
+          "elapsed_ms": 21318.082,
+          "operator_role": "sa+sales",
+          "result": "passed",
+          "step_id": "issue_word_pdf"
+        },
+        {
+          "elapsed_ms": 4314.946,
+          "operator_role": "delivery",
+          "result": "passed",
+          "step_id": "delivery_accept"
+        },
+        {
+          "elapsed_ms": 1751.797,
+          "operator_role": "service",
+          "result": "passed",
+          "step_id": "service_first_response"
+        }
+      ],
+      "synthetic": true,
+      "visible_chinese_word_boxes": 13,
+      "wechat_enabled": false
+    },
+    "journey_ms": 139822,
+    "lock_sha256": "4a4e8fc7a95b864a18eb5bea64c3b2ce1d40880cf588eca06a83eb4625e02715",
+    "media_sha256": "e1cc8ebeeb42aab21d0ecebe9e1f76121654607c434a8e5bf6e02261187b7bf2",
+    "office_and_poppler_preinstalled": true,
+    "package_count": 79,
+    "production_accepted": false,
+    "python_runtime_preinstalled": true,
+    "schema": "af.enterprise.offline.1",
+    "synthetic": true
+  },
+  "offline_receipt_sha256": "0835471eae8f624d5e68c1e24896cf9e5edd0b74aa6dae1684af90ac24696a0d",
+  "previous_candidate_console": {
+    "checks": 20,
+    "mode": "synthetic, browser requests bridged to local ASGI"
+  }
+}
