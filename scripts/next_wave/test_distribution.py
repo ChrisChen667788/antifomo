@@ -89,3 +89,33 @@ def test_exact_tree_policy(tmp_path: Path):
     alt = commit("preview.md", "parallel")
     assert dist.relationship(other, alt, tmp_path) == "diverged"
     assert dist.relationship("--all", alt, tmp_path) == "unknown"
+
+    # Nested galleries require absolute URLs on ModelScope. A caption change,
+    # a different image, missing file or changed mode must still fail comparison.
+    (tmp_path / dist.GALLERY).parent.mkdir(parents=True)
+    text = "[Guide](../../guide.md) ![Review](proof.png) [Top](#top) [Web](https://example.org)"
+    base = commit(dist.GALLERY, text)
+    expected = (
+        "[Guide](https://modelscope.cn/models/haozi667788/antifomo/file/view/master/docs/guide.md) "
+        "![Review](https://modelscope.cn/api/v1/models/haozi667788/antifomo/repo?"
+        "Revision=master&FilePath=docs/media/rc11/proof.png) [Top](#top) [Web](https://example.org)"
+    )
+    adapted = commit(dist.GALLERY, expected)
+    assert dist.compare(base, adapted, tmp_path)["aligned"]
+    for change in (expected + "!", expected.replace("proof.png", "other.png")):
+        assert not dist.compare(base, commit(dist.GALLERY, change), tmp_path)["aligned"]
+    commit(dist.GALLERY, expected)
+    run("update-index", "--chmod=+x", dist.GALLERY)
+    run("commit", "-qm", "changed mode")
+    assert not dist.compare(base, run("rev-parse", "HEAD"), tmp_path)["aligned"]
+    run("rm", "--cached", "-q", dist.GALLERY)
+    run("commit", "-qm", "removed gallery")
+    assert not dist.compare(base, run("rev-parse", "HEAD"), tmp_path)["aligned"]
+
+
+def test_gallery_rewrite_is_idempotent():
+    original = (dist.ROOT / dist.GALLERY).read_text(encoding="utf-8")
+    transformed = dist.modelscope_gallery(original)
+    assert "FilePath=docs/media/rc11/evidence.png" in transformed
+    assert dist.modelscope_gallery(transformed) == transformed
+    assert "file/view/master/README.en.md" in transformed

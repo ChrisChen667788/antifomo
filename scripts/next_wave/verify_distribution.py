@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import posixpath
 import re
 import subprocess
 import sys
@@ -83,6 +84,41 @@ def refs(text):
     return found
 
 
+GALLERY = "docs/media/rc11/gallery.md"
+MODEL_PAGE = "https://modelscope.cn/models/haozi667788/antifomo"
+
+
+def modelscope_gallery(markdown: str) -> str:
+    """ModelScope resolves images from repository root even in nested Markdown."""
+
+    def resolve(match):
+        url = match[1]
+        if url.startswith(("#", "/")) or ":" in url:
+            return match[0]
+        path = posixpath.normpath(posixpath.join(posixpath.dirname(GALLERY), url))
+        if path.startswith("../") or path == "..":
+            raise ValueError("gallery_link_outside_repository")
+        if path.endswith(".md"):
+            return f"]({MODEL_PAGE}/file/view/master/{path})"
+        return (
+            "](https://modelscope.cn/api/v1/models/haozi667788/antifomo/"
+            f"repo?Revision=master&FilePath={path})"
+        )
+
+    return re.sub(r"\]\(([^)\s]+)\)", resolve, markdown)
+
+
+def gallery_matches(base, mirror, root):
+    # No wildcard media exception. Only a deterministic URL rewrite is valid.
+    for rev in (base, mirror):
+        entry = git("ls-tree", rev, "--", GALLERY, root=root)
+        if not entry.startswith("100644 blob "):
+            return False
+    before = git("show", f"{base}:{GALLERY}", root=root)
+    after = git("show", f"{mirror}:{GALLERY}", root=root)
+    return modelscope_gallery(before) == after
+
+
 def compare(base, mirror, root=ROOT):
     if not all(HEX.fullmatch(x) for x in (base, mirror)):
         raise ValueError("invalid_commit")
@@ -98,12 +134,15 @@ def compare(base, mirror, root=ROOT):
         root=root,
     )
     changed = set(diff.split("\0")) - {""}
+    presentation = changed & ADAPTED
+    if GALLERY in changed and gallery_matches(base, mirror, root):
+        presentation.add(GALLERY)
     version = json.loads(git("show", base + ":package.json", root=root))["version"]
     return {
         "version": version,
-        "presentation_changes": len(changed & ADAPTED),
-        "unexpected_changes": len(changed - ADAPTED),
-        "aligned": not (changed - ADAPTED),
+        "presentation_changes": len(presentation),
+        "unexpected_changes": len(changed - presentation),
+        "aligned": not (changed - presentation),
     }
 
 
