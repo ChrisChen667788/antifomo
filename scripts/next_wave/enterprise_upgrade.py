@@ -97,6 +97,73 @@ def run(package, *, space, region, expected, direction, original=None):
     }
 
 
+def rehearse(package, *, space, region, expected):
+    """Upgrade to the newest format and reverse every hop using independent receipts.
+
+    Each station is validated in a separate SQLite file. Only the candidate at the
+    top is returned, without replacing an existing partition or writing to production.
+    """
+    schemas = list(ops.SCHEMAS)
+    ensure(isinstance(package, dict) and package.get("schema") in schemas[:-1])
+    steps = len(schemas) - 1 - schemas.index(package["schema"])
+    source = package
+    retained = []
+    receipt = []
+    with TemporaryDirectory(prefix="af-rehearse-") as directory:
+
+        def station(data, trusted):
+            report = ops.restore(
+                data,
+                space=space,
+                region=region,
+                expected=trusted,
+                path=Path(directory) / f"station-{len(receipt)}.sqlite",
+            )
+            receipt.append(
+                {
+                    "schema": data["schema"],
+                    "digest": trusted,
+                    "projects": report["projects"],
+                    "objects": report["objects"],
+                    "attachments": report["attachments"],
+                }
+            )
+
+        station(source, expected)
+        for _ in range(steps):
+            retained.append(expected)
+            source = convert(
+                source,
+                space=space,
+                region=region,
+                expected=expected,
+                direction="forward",
+            )
+            expected = source["digest"]
+            station(source, expected)
+        candidate = source
+        for old in reversed(retained):
+            source = convert(
+                source,
+                space=space,
+                region=region,
+                expected=expected,
+                direction="rollback",
+                original=old,
+            )
+            station(source, old)
+            expected = old
+        ensure(ops.raw(source) == ops.raw(package))
+    return candidate, {
+        "stations": receipt,
+        "digest": candidate["digest"],
+        "roundtrip": True,
+        "original_unchanged": True,
+        "activated": False,
+        "production_approved": False,
+    }
+
+
 def publish(target, dest):
     # No overwrite; link only after a complete, verified write on the same volume.
     with TemporaryDirectory(dir=dest.parent, prefix=".af-649-") as directory:
@@ -112,7 +179,7 @@ def publish(target, dest):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("direction", choices=["forward", "rollback"])
+    parser.add_argument("direction", choices=["forward", "rollback", "rehearse"])
     parser.add_argument("source", type=Path)
     parser.add_argument("dest", type=Path)
     for field in ("space", "region", "expected"):
@@ -121,13 +188,18 @@ def main():
     args = parser.parse_args()
     try:
         ensure((args.direction == "rollback") == bool(args.original))
-        result, receipt = run(
+        operation = rehearse if args.direction == "rehearse" else run
+        extra = (
+            {}
+            if operation is rehearse
+            else {"direction": args.direction, "original": args.original}
+        )
+        result, receipt = operation(
             read_package(args.source),
             space=args.space,
             region=args.region,
             expected=args.expected,
-            direction=args.direction,
-            original=args.original,
+            **extra,
         )
         publish(result, args.dest)
     except (

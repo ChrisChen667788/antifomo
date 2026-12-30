@@ -44,7 +44,10 @@ def serve():
             team = next(data)
             url, auth = session(team)
             if os.getenv("AF_BROWSER_LINKED") == "1":
-                from test_enterprise_field_team import exercise
+                if os.getenv("AF_BROWSER_GENERATION") == "10":
+                    from test_enterprise_operations_team import exercise
+                else:
+                    from test_enterprise_field_team import exercise
 
                 exercise(team, url, auth, preview=True)
             candidate = create_app(
@@ -78,7 +81,8 @@ def serve():
                                             "authorization"
                                         ].split()[1]
                                     }
-                                    if os.getenv("AF_BROWSER_GENERATION") == "8"
+                                    if os.getenv("AF_BROWSER_GENERATION")
+                                    in ("8", "9", "10")
                                     else {}
                                 ),
                                 "port": sock.getsockname()[1],

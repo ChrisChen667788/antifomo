@@ -186,23 +186,57 @@ export function render({ state: s, ctx, examples, result: r }, ui) {
       ),
     );
     if (r.available) {
-      for (const item of r.citations)
-        extra.append(node("small", item.key), node("blockquote", item.quote));
+      const checks = [];
+      for (const item of r.citations) {
+        if (s.explicit_selection)
+          checks.push([
+            field(extra, "允许本地排序 · " + item.key, false, "checkbox"),
+            item.key,
+          ]);
+        else extra.append(node("small", item.key));
+        extra.append(node("blockquote", item.quote));
+      }
       extra.append(
         node(
           "small",
-          s.ranker
-            ? "已配置本地排序。只向受信函数传递这个引用包。"
-            : "未配置本地模型，沿用规则或手工排序。",
+          !s.ranker
+            ? "未配置本地模型，沿用规则或手工排序。"
+            : s.explicit_selection
+              ? "只在本机处理你的问题及勾选的 1–6 条原文。结果须人工复核。"
+              : "已配置本地排序。只向受信函数传递这个引用包。",
         ),
       );
-      action(extra, "核对本地排序", () =>
+      const selected = () =>
+        checks.filter(([x]) => x.checked).map(([, key]) => key);
+      const rank = action(extra, "核对本地排序", () =>
         send("核对本地排序", {
-          action: "local_rank",
+          ...(s.explicit_selection
+            ? { action: "order_selected", keys: selected() }
+            : { action: "local_rank" }),
           ...pack(),
           stamp: r.stamp,
         }),
       );
+      if (s.explicit_selection) {
+        rank.disabled = true;
+        for (const input of [query, role, sector, budget, reserve]) {
+          input.addEventListener("input", () => {
+            rank.disabled = true;
+            for (const [box] of checks) {
+              box.checked = false;
+              box.disabled = true;
+            }
+            rank.textContent = "条件已改，请重新准备引用包";
+          });
+        }
+        for (const [box] of checks) {
+          box.disabled = !s.ranker;
+          box.onchange = () => {
+            rank.disabled =
+              !s.ranker || !selected().length || selected().length > 6;
+          };
+        }
+      }
       const selection = field(
         extra,
         "候选次序 · 仅接受包内编号，每行一个",

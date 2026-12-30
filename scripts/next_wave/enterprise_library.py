@@ -15,6 +15,7 @@ READS = {
     "resolve_card",
     "pack_cards",
     "rank_cards",
+    "order_selected",
     "local_rank",
     "check_fifo",
     "compare_search",
@@ -279,6 +280,7 @@ def visible(ctx, state):
         if ready
         and not any(c["stamp"] == ready["stamp"] for c in state.get("origins", []))
         else None,
+        "explicit_selection": ctx.get("_generation", 0) >= 10,
         "ranker": callable(ctx.get("_ranker")),
         "last_check": state.get("check"),
     }
@@ -438,13 +440,23 @@ def _run(ctx, s, c):
         s["check"] = {**report, "at": ctx["now"]}
         return s["check"]
     cards = pool(ctx, s)
-    if action in ("find_cards", "pack_cards", "rank_cards", "local_rank"):
+    if action in (
+        "find_cards",
+        "pack_cards",
+        "rank_cards",
+        "local_rank",
+        "order_selected",
+    ):
         keys = {"action", "role", "query", "sector", "limit"}
         if action != "find_cards":
             keys |= {"budget", "reserve"}
         if action == "rank_cards":
             keys.add("selection")
+        if action == "order_selected":
+            ensure(ctx.get("_generation", 0) >= 10)
+            keys.update(("stamp", "keys"))
         if action == "local_rank":
+            ensure(ctx.get("_generation", 0) < 10)
             keys.add("stamp")
         ensure(set(c) == keys)
         hits = retrieval.search(cards, c["query"], c["role"], c["sector"], c["limit"])
@@ -464,6 +476,31 @@ def _run(ctx, s, c):
                 "abstained": not hits or any(r["conflict"] for r in hits),
             }
         pack = retrieval.evidence(hits, c["budget"], c["reserve"], min(10, c["limit"]))
+        if ctx.get("_generation", 0) >= 10:
+            pack["stamp"] = digest(
+                [
+                    pack["stamp"],
+                    *[
+                        c[k]
+                        for k in (
+                            "query",
+                            "role",
+                            "sector",
+                            "limit",
+                            "budget",
+                            "reserve",
+                        )
+                    ],
+                ]
+            )
+        if action == "order_selected":
+            import enterprise_order
+
+            ensure(pack["available"] and pack["stamp"] == c["stamp"])
+            limited = enterprise_order.selected(
+                pack, clean(c["query"]), c["keys"], c["budget"], c["reserve"]
+            )
+            return enterprise_order.order(limited, ctx.get("_ranker"))
         if action == "local_rank":
             ensure(pack["stamp"] == c["stamp"])
             return quality.rank_local(pack, ctx.get("_ranker"))
@@ -547,9 +584,17 @@ def run(ctx, state, cmd):
         raise ValueError("invalid_reference") from exc
     if cmd["action"] not in READS:
         state.update(copy)
-    if cmd["action"] in {"find_cards", "pack_cards", "rank_cards", "local_rank"}:
+    if cmd["action"] in {
+        "find_cards",
+        "pack_cards",
+        "rank_cards",
+        "local_rank",
+        "order_selected",
+    }:
         result["request"] = {
-            k: v for k, v in cmd.items() if k not in {"action", "selection", "stamp"}
+            k: v
+            for k, v in cmd.items()
+            if k not in {"action", "selection", "stamp", "keys"}
         }
     return result
 

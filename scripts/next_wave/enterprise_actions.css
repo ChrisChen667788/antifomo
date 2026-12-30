@@ -1,0 +1,150 @@
+.af-actions .af-filters,
+.af-actions .af-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+  margin: 14px 0;
+}
+.af-actions .af-filters {
+  grid-template-columns: 2fr 1fr 1fr auto;
+}
+.af-actions label,
+.af-actions input,
+.af-actions select {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  margin: 0;
+}
+.af-actions input,
+.af-actions select {
+  background: var(--panel);
+  min-height: 42px;
+  margin-top: 5px;
+}
+.af-actions .af-fields button,
+.af-actions .af-filters button {
+  margin: 0;
+  min-height: 42px;
+  justify-self: start;
+}
+.af-actions .af-entry {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1.3fr auto;
+  align-items: center;
+  text-align: left;
+  gap: 14px;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 14px 8px;
+  font-weight: 450;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.af-entry:hover,
+.af-entry:focus-visible {
+  background: var(--tint);
+}
+.af-entry span,
+.af-entry small,
+.af-entry strong {
+  display: block;
+  min-width: 0;
+}
+.af-actions .af-list {
+  margin: 8px 0 24px;
+  border-top: 1px solid var(--stroke);
+}
+.af-actions small {
+  font-size: 0.85rem;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.af-actions .af-late {
+  color: var(--bad);
+}
+.af-actions .af-link {
+  color: var(--signal);
+  font-weight: 550;
+}
+.af-actions .af-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: var(--tint);
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  margin: 0 0 14px;
+}
+.af-actions .af-task {
+  padding: 12px 0;
+  border-top: 1px solid var(--stroke);
+  margin: 8px 0;
+}
+.af-actions .af-edit {
+  margin: 10px 0;
+}
+.af-actions summary {
+  min-height: 42px;
+  padding: 9px 4px;
+  color: var(--signal);
+  font-weight: 560;
+  cursor: pointer;
+}
+.af-actions .af-task > summary {
+  color: var(--text);
+}
+@media (min-width: 1030px) {
+  #steps:has(button:nth-child(7)):not(:empty) {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  #steps:has(button:nth-child(7)) button {
+    grid-template-columns: 25px auto;
+    column-gap: 7px;
+    padding: 10px 8px;
+  }
+  #steps:has(button:nth-child(7)) small {
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 740px) {
+  .af-actions .af-filters,
+  .af-actions .af-fields,
+  .af-actions .af-entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .af-actions .af-entry {
+    gap: 6px;
+  }
+  .af-actions .af-entry,
+  .af-actions .af-edit,
+  .af-actions .af-task {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .af-actions button {
+    min-height: 44px;
+  }
+  #steps:has(button:nth-child(7)):not(:empty) {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding: 4px;
+    gap: 5px;
+  }
+  #steps:has(button:nth-child(7)) button {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+    grid-template-columns: auto;
+    padding: 9px;
+  }
+  #steps:has(button:nth-child(7)) button b {
+    display: none;
+  }
+}

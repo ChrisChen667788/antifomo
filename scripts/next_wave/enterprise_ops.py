@@ -23,11 +23,15 @@ MODULES = ("crm", "commerce", "capacity", "ops", "tools")
 EXTENDED = (*MODULES, "region", "desk")
 BID = (*EXTENDED, "pursuit", "response")
 FIELD = (*BID, "fulfil", "library")
+GROWTH = (*FIELD, "sourcing", "strategy")
+OPERATIONS = (*GROWTH, "success", "actions")
 SCHEMAS = {
     "af.partition.1": MODULES,
     "af.partition.2": EXTENDED,
     "af.partition.3": BID,
     "af.partition.4": FIELD,
+    "af.partition.5": GROWTH,
+    "af.partition.6": OPERATIONS,
 }
 MAX_JOBS = 200
 MAX_ATTEMPTS = 6
@@ -95,6 +99,13 @@ def _snapshot(ctx, items):
     ensure(items)
     schema = next((k for k, v in SCHEMAS.items() if set(items[0][2]) == set(v)), None)
     ensure(schema)
+    # HTTP callers pin the reader generation. A homogeneous but incomplete
+    # projection is still lossy, even when its module set matches an earlier schema.
+    if "_generation" in ctx:
+        generation = ctx["_generation"]
+        ensure(
+            type(generation) is int and generation == 5 + list(SCHEMAS).index(schema)
+        )
     for project, fields, records in sorted(items, key=lambda x: x[0]):
         ensure(set(records) == set(SCHEMAS[schema]))
         modules = {

@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from uuid import UUID
 
+import enterprise_actions
 import enterprise_capacity
 import enterprise_coach
 import enterprise_commerce
@@ -18,6 +19,9 @@ import enterprise_ops as ops
 import enterprise_pursuit
 import enterprise_region
 import enterprise_response
+import enterprise_sourcing
+import enterprise_strategy
+import enterprise_success
 import enterprise_tools
 from app.api.commercial_bidroom import DB, Actor, BidRoute, private
 from app.models.commercial_business import CommercialOpportunity
@@ -53,12 +57,20 @@ MODULES = {
     "pursuit": enterprise_pursuit,
     "response": enterprise_response,
     "fulfil": enterprise_fulfil,
+    "actions": enterprise_actions,
+    "sourcing": enterprise_sourcing,
+    "strategy": enterprise_strategy,
+    "success": enterprise_success,
     "library": enterprise_library,
 }
 FIELD_READS = {
     "pursuit": {"brief", "window", "quality", "explain", "archive"},
     "response": enterprise_response.READS,
     "fulfil": set(),
+    "actions": enterprise_actions.READS,
+    "sourcing": enterprise_sourcing.READS,
+    "strategy": enterprise_strategy.READS,
+    "success": enterprise_success.READS,
     "library": enterprise_library.READS,
 }
 KINDS = {key: "enterprise_" + key for key in MODULES}
@@ -263,6 +275,41 @@ def cross_sources(db, actor, ctx, rows, change):
     return peers
 
 
+def portfolio(db, actor, opp, ctx):
+    """Limit displayed peers to authorized opportunities. Never write from this aggregate."""
+    results = []
+    ids = db.scalars(
+        select(CommercialOpportunity.id)
+        .join(WorkRecord, WorkRecord.opportunity_id == CommercialOpportunity.id)
+        .where(
+            WorkRecord.kind == KINDS["actions"],
+            WorkRecord.revision > 0,
+            WorkRecord.space_id == opp.space_id,
+            CommercialOpportunity.space_id == opp.space_id,
+            CommercialOpportunity.id != opp.id,
+        )
+        .distinct()
+        .order_by(CommercialOpportunity.id)
+    )
+    for oid in ids:
+        try:
+            peer = business._opportunity(db, actor, oid, "editor")
+            other = identity(db, actor, peer, ctx["region"])
+        except HTTPException as exc:
+            if exc.status_code not in (403, 404):
+                raise
+            continue
+        data = partition(db, actor, peer, other)
+        if not data["actions"][0]:
+            continue
+        info = enterprise_actions.summary(linked(other, data), data["actions"][1])
+        if info["tasks"]:
+            if len(results) == 30:
+                return {"projects": results, "limited": True}
+            results.append(info)
+    return {"projects": results, "limited": False}
+
+
 def contextual(module, ctx, rows):
     if module in FIELD_LEVEL:
         return linked(ctx, rows)
@@ -327,13 +374,24 @@ def process(
         and change.cmd.get("action") in tuple(VALUE_ACTIONS)
     ):
         deny(403)
-    if change:
+    advisory = bool(
+        generation == 10
+        and module == "library"
+        and change
+        and change.cmd.get("action") == "order_selected"
+    )
+    if change and not advisory:
         opp = locked_opp(db, actor, oid)
         require_open_space(db, opp.space_id)
     else:
         opp = business._opportunity(db, actor, oid, "editor")
+    if advisory:
+        require_open_space(db, opp.space_id)
     ctx = identity(db, actor, opp, region)
     rows = partition(db, actor, opp, ctx)
+    ctx["_generation"] = generation
+    if module == "actions":
+        ctx["_portfolio"] = portfolio(db, actor, opp, ctx)
     if module == "library":
         ctx["_ranker"] = local_ranker
         ctx["_peers"] = cross_sources(db, actor, ctx, rows, change)
@@ -395,6 +453,30 @@ def process(
             )
     else:
         result = MODULES[module].run(contextual(module, ctx, rows), next_state, cmd)
+    if advisory:
+        # The local worker may wait. Finish the read and verify the same evidence
+        # under a new transaction before returning any citations.
+        if next_state != state:
+            deny(409, "read_only")
+        db.rollback()
+        fresh = business._opportunity(db, actor, oid, "editor")
+        require_open_space(db, fresh.space_id)
+        live = identity(db, actor, fresh, region)
+        current = partition(db, actor, fresh, live)
+        live.update(
+            _generation=generation,
+            _ranker=local_ranker,
+            _peers=cross_sources(db, actor, live, current, None),
+        )
+        if (
+            live["basis"] != ctx["basis"]
+            or live["_tickets"] != ctx["_tickets"]
+            or current[module][0] != rev
+            or enterprise_library.pool(linked(live, current), current[module][1])
+            != enterprise_library.pool(linked(ctx, rows), state)
+        ):
+            deny(409, "authority_changed")
+        return view(module, live, current, result, generation=generation)
     if next_state != state:
         if maintenance and (module, action) != ("ops", "maintenance"):
             deny(423, "readonly")
@@ -423,7 +505,16 @@ def process(
                 live_rows[module] = (rev, previous)
                 before = linked(ctx, rows)
                 current = linked(live, live_rows)
-                for upstream in ("_pursuit", "_response", "_fulfil"):
+                for upstream in (
+                    "_pursuit",
+                    "_response",
+                    "_fulfil",
+                    "_sourcing",
+                    "_strategy",
+                    "_success",
+                    "_origin_pins",
+                    "_milestones",
+                ):
                     if before[upstream] != current[upstream]:
                         deny(409, "authority_changed")
                 if module == "library":
@@ -451,6 +542,9 @@ def process(
         fresh = business._opportunity(db, actor, oid, "editor")
         ctx = identity(db, actor, fresh, region)
         rows = partition(db, actor, fresh, ctx)
+        ctx["_generation"] = generation
+        if module == "actions":
+            ctx["_portfolio"] = portfolio(db, actor, fresh, ctx)
         if module == "library":
             ctx["_ranker"] = local_ranker
             ctx["_peers"] = cross_sources(db, actor, ctx, rows, None)
@@ -462,7 +556,19 @@ VERSIONS = {
     6: "6.49.0-alpha.1",
     7: "7.49.0-alpha.1",
     8: "8.49.0-alpha.1",
+    9: "9.49.0-alpha.1",
+    10: "10.49.0-alpha.1",
 }
+
+
+def growth_app():
+    return create_app(generation=9)
+
+
+def operations_app():
+    from enterprise_order import configured
+
+    return create_app(generation=10, local_ranker=configured())
 
 
 def bid_app():
@@ -479,7 +585,9 @@ def commercial_app():
 
 
 def create_app(region=None, *, generation=6, spaces=None, local_ranker=None):
-    if local_ranker is not None and (generation != 8 or not callable(local_ranker)):
+    if local_ranker is not None and (
+        generation not in (8, 10) or not callable(local_ranker)
+    ):
         raise ValueError("invalid_local_ranker")
     if generation not in VERSIONS:
         raise ValueError("invalid_generation")

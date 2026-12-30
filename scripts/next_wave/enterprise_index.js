@@ -1,3 +1,7 @@
+import { render as sourcing } from "./sourcing.js";
+import { render as success } from "./success.js";
+import { render as strategy } from "./strategy.js";
+import { render as actions } from "./actions.js";
 import { render as pursuit } from "./pursuit.js";
 import { render as response } from "./response.js";
 import { render as fulfil } from "./fulfil.js";
@@ -11,6 +15,17 @@ import { render as capacity } from "./capacity.js";
 
 const $ = (id) => document.getElementById(id);
 const stages = {
+  sourcing: [
+    "订阅雷达",
+    "核查公开公告的来源与更正，确认后交给商机负责人。",
+    sourcing,
+  ],
+  strategy: [
+    "竞标策略",
+    "用项目证据比较方案、准备异议并确定下一步。",
+    strategy,
+  ],
+  success: ["客户成功", "结合履约结果复核客户目标与续约计划。", success],
   pursuit: ["商机资格", "从公告核对采购条件、截止窗口与跟进责任。", pursuit],
   response: ["应标签收", "逐条核对依据与承诺。完成内部会审后交接。", response],
   fulfil: ["履约复盘", "逐项验收交付承诺，记录服务反馈和复验结果。", fulfil],
@@ -22,6 +37,11 @@ const stages = {
 };
 const parts = {
   ...stages,
+  actions: [
+    "项目行动台",
+    "跨项目查看待办，在所属项目认领、交接与验收。",
+    actions,
+  ],
   desk: ["项目审阅", "并排对照依据、客户与报价，按条款记录意见。", desk],
   crm: [
     "客户与管道",
@@ -83,6 +103,8 @@ let moduleName = "crm",
   controller;
 function reset() {
   controller?.abort();
+  ui.actionFilters = {};
+  $("back-home").hidden = true;
   session = view = retry = target = omissions = null;
   changed = busy = false;
   $("start").hidden = false;
@@ -243,6 +265,10 @@ function editable(path, title, cmd) {
   };
 }
 const ui = {
+  actionFilters: {},
+  openProject(project, name) {
+    if (Object.hasOwn(parts, name)) navigate(name, project);
+  },
   mount(node) {
     target.append(node);
   },
@@ -646,17 +672,14 @@ function submit(label, cmd) {
     () => request(moduleName, body),
   );
 }
-async function request(name, body) {
+async function request(name, body, project = session?.project) {
   if (busy || !session) return;
   busy = true;
   show("正在核对项目权限与当前修订…");
   const handle = (controller = new AbortController());
   try {
     const res = await fetch(
-      "/api/commercial/opportunities/" +
-        session.project +
-        "/enterprise/" +
-        name,
+      "/api/commercial/opportunities/" + project + "/enterprise/" + name,
       {
         method: body ? "POST" : "GET",
         headers: {
@@ -696,10 +719,19 @@ async function request(name, body) {
     const next = await res.json();
     if (handle !== controller) return;
     const contract = res.headers.get("X-AF-Contract") || "";
+    const modern = contract.startsWith("10.");
+    if (modern && !view && name === "crm" && !body) {
+      busy = false;
+      return request("actions");
+    }
+    if (session.project !== project) omissions = null;
+    session.project = project;
+    $("back-home").hidden = project === session.home;
     for (const link of $("nav").children)
       link.hidden =
-        contract.startsWith("5.") &&
-        ["desk", "coach", "region"].includes(link.dataset.module);
+        (link.dataset.module === "actions" && !modern) ||
+        (contract.startsWith("5.") &&
+          ["desk", "coach", "region"].includes(link.dataset.module));
     const oldRev = view?.ctx.rev;
     moduleName = name;
     if (
@@ -739,9 +771,9 @@ async function request(name, body) {
     if (controller === handle) busy = false;
   }
 }
-function navigate(name) {
+function navigate(name, project = session?.project) {
   if (!session || busy) return;
-  const go = () => request(name);
+  const go = () => request(name, undefined, project);
   if (changed || $("detail").querySelector('.afdesk[data-dirty="true"]'))
     ask("离开当前表单？", "尚未提交的输入会丢失。", go);
   else go();
@@ -764,14 +796,15 @@ $("connect").onsubmit = (e) => {
     show("请核对商机编号及团队会话。", true);
     return;
   }
-  session = { project, token };
+  session = { project, token, home: project };
   $("token").value = "";
   request("crm");
 };
+$("back-home").onclick = () => navigate("actions", session.home);
 $("exit").onclick = reset;
 $("refresh").onclick = () => navigate(moduleName);
 for (const key of ["advanced", "detail"])
-  $(key).addEventListener("input", () => {
-    changed = true;
+  $(key).addEventListener("input", (event) => {
+    if (!event.target.closest("[data-live]")) changed = true;
   });
 window.addEventListener("pagehide", reset);
