@@ -1,0 +1,126 @@
+.str-section {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.str-section small {
+  display: block;
+  color: var(--soft);
+}
+.str-section details {
+  padding: 6px 0;
+}
+.str-section details[open] > summary {
+  color: var(--signal);
+}
+.str-section form {
+  min-width: 0;
+  padding: 6px 0;
+}
+.str-section label {
+  margin: 9px 0;
+  display: block;
+}
+.str-section :is(input, textarea, select) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  color: var(--text);
+  font: inherit;
+}
+.str-section textarea {
+  line-height: 1.5;
+}
+.str-section button {
+  margin: 8px 9px 6px 0;
+}
+.str-section li {
+  margin-block: 6px;
+}
+.str-section ul {
+  padding-inline-start: 21px;
+}
+.str-section blockquote {
+  margin: 10px 0;
+  padding: 12px 14px;
+  border-inline-start: 3px solid var(--signal);
+  background: var(--bg);
+  white-space: pre-wrap;
+}
+.str-section .str-error {
+  color: var(--bad);
+}
+.str-chart {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  margin-bottom: 10px;
+}
+.str-chart > small {
+  grid-column: 1/-1;
+}
+.str-row {
+  min-width: 0;
+  border: 1px solid var(--stroke);
+  padding: 16px;
+  border-radius: var(--radius);
+}
+.str-row:first-of-type {
+  border-color: var(--signal);
+}
+.str-row strong small {
+  font-weight: 500;
+  display: inline-block;
+  color: var(--signal);
+}
+.str-number {
+  font-feature-settings: "tnum";
+  font-weight: 620;
+  display: block;
+  font-size: 1.35rem;
+  margin: 7px 0;
+}
+.str-score {
+  display: grid;
+  margin-block: 9px;
+}
+.str-score progress {
+  width: 100%;
+  height: 9px;
+  appearance: none;
+  grid-area: 1/1;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.str-score progress::-webkit-progress-bar {
+  background: transparent;
+}
+.str-score progress.str-high::-webkit-progress-value {
+  background: var(--stroke);
+}
+.str-score progress.str-low::-webkit-progress-value {
+  background: var(--signal);
+}
+.str-score progress.str-high::-moz-progress-bar {
+  background: var(--stroke);
+}
+.str-score progress.str-low::-moz-progress-bar {
+  background: var(--signal);
+}
+.str-row > details {
+  margin-top: 12px;
+}
+@media (max-width: 560px) {
+  .str-section summary,
+  .str-section button {
+    min-height: 44px;
+  }
+  .str-section :is(input, textarea, select) {
+    font-size: 16px;
+  }
+  .str-row {
+    padding: 12px;
+  }
+}
