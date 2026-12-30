@@ -3,7 +3,7 @@ import styles from "./project-form.module.css";
 import { FormCompletion } from "./r41-form-completion";
 import { CommercialIcon } from "./icons";
 import { useSkillField, type SkillRef, type SkillTarget } from "./skill-field";
-import { type ReactNode, type FormEvent, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, type FormEvent, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { buttonClass, Field, fieldClass } from "./ui";
 import {
   useWorkspaceNavigation,
@@ -78,7 +78,8 @@ export function ProjectForm({
   const [failure, setFailure] = useState<"declined" | "unknown" | null>(null);
   const failureRef = useRef<HTMLParagraphElement>(null);
   const focusOnReply = useRef(false);
-  useEffect(() => {
+  // Place focus in the same commit that reveals the correction, before paint.
+  useLayoutEffect(() => {
     if (saving || busy || !focusOnReply.current || (!failure && !fieldError)) return;
     // A later background refresh must not re-focus an already handled reply.
     focusOnReply.current = false;

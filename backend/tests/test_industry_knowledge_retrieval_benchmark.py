@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from types import SimpleNamespace
 
 from app.services import industry_knowledge_retrieval_benchmark as benchmark
@@ -385,6 +386,9 @@ def test_latest_persisted_benchmark_overlays_only_a_review_bound_to_its_digest(t
         entry["report_artifact_path"] = f"reports/{entry['case_id']}-{entry['strategy']}.md"
         entry["human_review_score"] = 4.5 if entry["strategy"] == "prefilter_weighted_rerank" else 4.0
     review_path.write_text(json.dumps(template, ensure_ascii=False), encoding="utf-8")
+    # Reproduce a same-tick edit even on a nanosecond-resolution filesystem.
+    for path in (artifact_path, review_path):
+        os.utime(path, (1750000000, 1750000000))
 
     before_overlay_calls = len(calls)
     latest = benchmark.load_latest_industry_knowledge_retrieval_benchmark(
@@ -395,6 +399,11 @@ def test_latest_persisted_benchmark_overlays_only_a_review_bound_to_its_digest(t
 
     assert latest["benchmark_digest"] == persisted["benchmark_digest"]
     assert latest["promotion"]["completed_human_review_case_count"] == 6
+    os.utime(review_path, (1749999990, 1749999990))
+    previous = benchmark.load_latest_industry_knowledge_retrieval_benchmark(
+        dataset_path=dataset_path, artifact_path=artifact_path, review_path=review_path
+    )
+    assert previous["promotion"]["completed_human_review_case_count"] == 0
     assert len(calls) == before_overlay_calls
     assert not any("尚未生成或完成报告人工评分" in warning for warning in latest["warnings"])
 
@@ -439,6 +448,9 @@ def test_latest_persisted_benchmark_rejects_review_with_a_different_digest(tmp_p
         entry["report_artifact_path"] = f"reports/{entry['case_id']}-{entry['strategy']}.md"
         entry["human_review_score"] = 5.0
     review_path.write_text(json.dumps(template, ensure_ascii=False), encoding="utf-8")
+    # Reproduce a same-tick edit even on a nanosecond-resolution filesystem.
+    for path in (artifact_path, review_path):
+        os.utime(path, (1750000000, 1750000000))
 
     latest = benchmark.load_latest_industry_knowledge_retrieval_benchmark(
         dataset_path=dataset_path,

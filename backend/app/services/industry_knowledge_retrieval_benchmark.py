@@ -1064,7 +1064,9 @@ def load_latest_industry_knowledge_retrieval_benchmark(
             ):
                 if (
                     not resolved_review_path.is_file()
-                    or resolved_review_path.stat().st_mtime <= resolved_artifact_path.stat().st_mtime
+                    # Removable volumes may give a later edit exactly the same mtime.
+                    # On a tie the dataset and run digests must still match below.
+                    or resolved_review_path.stat().st_mtime_ns < resolved_artifact_path.stat().st_mtime_ns
                 ):
                     return payload
                 overlay = _overlay_bound_review_scores(payload, review_path=resolved_review_path)
