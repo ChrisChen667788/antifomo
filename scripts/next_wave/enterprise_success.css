@@ -1,0 +1,121 @@
+.af-success {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.af-success .cs-tiles,
+.af-success .cs-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(148px, 100%), 1fr));
+  gap: 10px;
+  margin-block: 16px;
+}
+.af-success .cs-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(228px, 100%), 1fr));
+  align-items: end;
+}
+.af-success .cs-fields label {
+  margin: 0;
+}
+.af-success .cs-fields input,
+.af-success .cs-fields select {
+  color: var(--text);
+  min-height: 44px;
+  max-width: 100%;
+  min-width: 0;
+}
+.af-success .cs-fields .cs-wide,
+.af-success .cs-fields .cs-file {
+  grid-column: 1/-1;
+}
+.af-success .cs-file {
+  font-size: 0.85rem;
+  color: var(--soft);
+}
+.af-success .cs-tiles > div {
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 13px 15px;
+}
+.af-success .cs-tiles strong {
+  margin: 3px 0;
+}
+.af-success .cs-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(84px, 0.6fr);
+  gap: 8px;
+  padding: 12px 0;
+  align-items: center;
+  border-top: 1px solid var(--line);
+}
+.af-success .cs-line small {
+  text-align: right;
+}
+.af-success .cs-alert,
+.af-success [role="alert"] {
+  color: var(--bad);
+}
+.af-success .cs-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  margin: 14px 10px 10px 0;
+  background: var(--bg);
+  font-weight: 600;
+  color: var(--soft);
+}
+.af-success .cs-badge[data-health="green"] {
+  background: var(--tint);
+  color: var(--signal);
+}
+.af-success .cs-badge:is([data-health="amber"], [data-health="red"]) {
+  color: var(--bad);
+  border: 1px solid currentColor;
+}
+.af-success .cs-report {
+  background: var(--bg);
+  white-space: pre-wrap;
+  border-inline-start: 3px solid var(--signal);
+  padding: 16px;
+  line-height: 1.88;
+  margin: 14px 0;
+}
+.af-success details[open] > summary {
+  color: var(--signal);
+}
+.af-success details details {
+  margin-inline-start: 12px;
+}
+.af-success summary {
+  min-height: 44px;
+}
+.af-success button {
+  margin: 5px 8px 5px 0;
+  min-height: 44px;
+}
+@media (max-width: 540px) {
+  .af-success input,
+  .af-success select {
+    font-size: 16px;
+  }
+  .af-success .cs-line {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .af-success .cs-line span {
+    grid-row: 2;
+    grid-column: 1/-1;
+    color: var(--soft);
+  }
+  .af-success .cs-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .af-success .cs-tiles > div {
+    padding: 9px;
+  }
+  .af-success .cs-tiles strong {
+    font-size: 1.15rem;
+  }
+  .af-success details form {
+    padding: 0 0 8px;
+  }
+}
