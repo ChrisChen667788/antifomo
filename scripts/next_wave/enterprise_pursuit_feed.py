@@ -187,6 +187,12 @@ def current(row):
 
 
 def valid_source(ctx, s, row):
+    origin = row.get("source_link")
+    if (
+        origin is not None
+        and ctx.get("_origin_pins", {}).get(origin["id"]) != origin["stamp"]
+    ):
+        return False
     entry = current(row)
     host = s["sources"].get(entry["host"])
     return bool(
@@ -226,6 +232,7 @@ def ingest(ctx, s, cmd):
             added += 1
             continue
         row = s["items"][key]
+        ensure("source_link" not in row)
         latest = current(row)
         ensure("withdrawn" not in row and _content(latest) == _content(record))
         if record["stamp"] == latest["stamp"] or any(
@@ -264,7 +271,7 @@ def reset_work(ctx, s, row, why):
         s.pop("selected")
 
 
-def amend(ctx, s, row, cmd):
+def amend(ctx, s, row, cmd, *, renewal=False):
     check_fields(cmd, "id", "stamp", "notice", "reason")
     prior = current(row)
     ensure(
@@ -274,7 +281,12 @@ def amend(ctx, s, row, cmd):
     )
     key, entry = publication(ctx, s, cmd["notice"])
     ensure(key == row["id"] and entry["host"] == prior["host"])
-    ensure(instant(entry["data"]["published"]) > instant(prior["data"]["published"]))
+    # The same published copy may return after an explicit revocation and fresh
+    # two-person sign-off. Never revive any of its prior assignments or labels.
+    ensure(
+        instant(entry["data"]["published"]) > instant(prior["data"]["published"])
+        or (renewal and entry["data"] == prior["data"])
+    )
     delta = sorted(k for k in NOTICE_FIELDS if prior["data"][k] != entry["data"][k])
     entry.update(reason=text(cmd["reason"]), changed=delta, anchors={})
     reset_work(ctx, s, row, "amended")

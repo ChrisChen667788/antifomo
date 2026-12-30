@@ -1,0 +1,86 @@
+.src-inbox {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.src-inbox .src-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 0 16px;
+}
+.src-inbox :is(label, small, summary) {
+  display: block;
+  min-width: 0;
+}
+.src-inbox small {
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 400;
+  margin-block: 5px;
+}
+.src-inbox :is(input:not([type="checkbox"]), textarea) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  display: block;
+  margin-top: 5px;
+  font-family: inherit;
+  line-height: 1.65;
+}
+.src-inbox button {
+  margin: 7px 8px 7px 0;
+}
+.src-inbox p[role="alert"] {
+  color: var(--bad);
+}
+.src-inbox label {
+  margin: 8px 0;
+}
+.src-inbox input[type="checkbox"] {
+  height: 20px;
+  width: 20px;
+  vertical-align: middle;
+  margin-inline-start: 10px;
+}
+.src-inbox details {
+  margin-top: 8px;
+}
+.src-inbox .src-list summary {
+  position: relative;
+  padding: 11px 25px 11px 0;
+  font-size: 16px;
+  line-height: 1.5;
+  cursor: pointer;
+  color: var(--text);
+}
+.src-inbox summary::after {
+  content: "＋";
+  color: var(--signal);
+  margin-inline-start: 8px;
+}
+.src-inbox details[open] > summary::after {
+  content: "－";
+}
+.src-inbox .src-list summary::after {
+  position: absolute;
+  inset-inline-end: 5px;
+  top: 12px;
+}
+.src-inbox details[open] > summary {
+  color: var(--signal);
+}
+.src-inbox blockquote,
+.src-inbox .src-approved {
+  margin: 12px 0;
+  padding: 12px;
+  background: var(--tint);
+  border-radius: var(--radius);
+}
+.src-inbox .src-approved strong {
+  display: block;
+}
+@media (max-width: 540px) {
+  .src-inbox input,
+  .src-inbox textarea {
+    font-size: 16px;
+  }
+}

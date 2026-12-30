@@ -20,6 +20,7 @@ from enterprise_pursuit_feed import (
     live,
     norm,
     policy,
+    publication,
     register_buyer,
     reset_work,
     scope,
@@ -493,9 +494,121 @@ def _job(ctx, s, row, cmd):
     raise ValueError("unknown_command")
 
 
+def _offer(ctx, state):
+    """Limit proposals to a fresh, explicitly approved server-side lead."""
+    ref = ctx.get("_sourcing")
+    if not ref or ctx["actor"] not in ctx["admins"] or ref["expired"]:
+        return None
+    source = state.get("sources", {}).get(ref["host"])
+    if source and not (source["enabled"] and live(ctx, source, admin=True)):
+        return None
+    prior = next(
+        (
+            r
+            for r in state.get("items", {}).values()
+            if r.get("source_link", {}).get("id") == ref["id"]
+        ),
+        None,
+    )
+    if prior and (
+        prior.get("withdrawn") or prior["source_link"]["stamp"] == ref["stamp"]
+    ):
+        return None
+    return {
+        "stamp": ref["stamp"],
+        "buyer": ref["notice"]["buyer"],
+        "title": ref["notice"]["title"],
+        "host": ref["host"],
+        "lot": ref["notice"]["lot"],
+        "tender": ref["notice"]["tender"],
+        "due": ref["notice"]["due"],
+        "prior": prior["id"] if prior else None,
+    }
+
+
+def _accept_source(ctx, s, cmd):
+    check_fields(cmd, "stamp")
+    offer = _offer(ctx, s)
+    ensure(offer and cmd["stamp"] == offer["stamp"])
+    ref = ctx["_sourcing"]
+    notice = ref["notice"]
+    host = ref["host"]
+    if host not in s["sources"]:
+        authorize_source(
+            ctx,
+            s,
+            {
+                "action": "source",
+                "host": host,
+                "enabled": True,
+                "evidence": ref["evidence"],
+            },
+        )
+    buyer = notice["buyer"]
+    if not any(norm(buyer) in map(norm, names) for names in s["buyers"].values()):
+        ensure(ref["buyer_code"] not in s["buyers"])
+        register_buyer(
+            s,
+            {
+                "action": "buyer",
+                "name": buyer,
+                "aliases": [],
+                "code": ref["buyer_code"],
+            },
+        )
+    key, snapshot = publication(ctx, s, notice)
+    ensure(snapshot["host"] == host)
+    if offer["prior"]:
+        ensure(key == offer["prior"])
+        row = s["items"][key]
+        amend(
+            ctx,
+            s,
+            row,
+            {
+                "action": "amend",
+                "id": key,
+                "notice": notice,
+                "stamp": current(row)["stamp"],
+                "reason": "采购订阅已复核，重新核准",
+            },
+            renewal=True,
+        )
+    else:
+        # Never convert an independently entered project or replay a manual batch.
+        batch = "intake-" + ref["stamp"][:48]
+        ensure(key not in s["items"] and batch not in s["batches"])
+        ingest(ctx, s, {"action": "ingest", "batch": batch, "rows": [notice]})
+        row = s["items"][key]
+    s["focus"][ctx["actor"]] = key
+    link = {"id": ref["id"], "stamp": ref["stamp"]}
+    row["source_link"] = link
+    snap = current(row)
+    snap.update(
+        source_link=link,
+        origin_hash=ref["evidence"],
+        stamp=digest([snap["stamp"], link]),
+    )
+    if host == DEMO_HOST:
+        cite(
+            ctx,
+            row,
+            {
+                "action": "cite",
+                "id": key,
+                "stamp": snap["stamp"],
+                "spans": _spans(notice["body"]),
+            },
+        )
+        s["demo"] = True
+    return {"origin": link, "id": key, "version": len(row["revisions"])}
+
+
 def _dispatch(ctx, s, cmd):
     a = cmd["action"]
     admin = ctx["actor"] in ctx["admins"]
+    if a == "accept_source":
+        return _accept_source(ctx, s, cmd)
     if a == "demo":
         check_fields(cmd)
         ensure(admin)
@@ -538,7 +651,7 @@ def _dispatch(ctx, s, cmd):
         prior = row["revisions"][ver - 1]
         return {"archive": prior, "history": _public(row["history"])}
     if a == "amend":
-        ensure(admin)
+        ensure(admin and "source_link" not in row)
         return amend(ctx, s, row, cmd)
     if a == "recall":
         check_fields(cmd, "id", "stamp", "reason")
@@ -669,6 +782,7 @@ def _view_row(ctx, s, row):
         "version": len(row["revisions"]),
         "stamp": entry["stamp"],
         "body_hash": entry["body_hash"],
+        "source_link": row.get("source_link"),
         "changed": entry.get("changed", []),
         "copies": row["copies"],
         "buyer_code": entry["buyer_code"],
@@ -691,7 +805,8 @@ def _view_row(ctx, s, row):
 
 def visible(ctx, state):
     if not state:
-        return {}
+        offer = _offer(ctx, {})
+        return {"offer": offer} if offer else {}
     ensure(ctx["actor"] in ctx["editors"] and state.get("scope") == scope(ctx))
     rows = [_view_row(ctx, state, row) for row in state["items"].values()]
     rows.sort(
@@ -705,6 +820,7 @@ def visible(ctx, state):
     active = state["focus"].get(ctx["actor"], rows[0]["id"] if rows else None)
     return {
         "rules": state["rules"],
+        "offer": _offer(ctx, state),
         "policy_version": state["policy_version"],
         "buyers": state["buyers"],
         "sources": {
@@ -735,6 +851,14 @@ def examples(ctx, state):
     rules = state.get("rules", DEFAULT_RULES)
     rows = state.get("rows", [])
     if admin:
+        if offer := state.get("offer"):
+            add(
+                "核准来源和采购人并转入商机"
+                if not offer["prior"]
+                else "核准更新并重新分派",
+                "accept_source",
+                stamp=offer["stamp"],
+            )
         if (
             not state.get("sources")
             and not state.get("buyers")
@@ -811,7 +935,7 @@ def examples(ctx, state):
     op("查看历史版本", "archive", version=max(1, r["version"] - 1))
     if r["withdrawn"]:
         return menu
-    if admin:
+    if admin and not r.get("source_link"):
         op(
             "登记更正公告",
             "amend",
@@ -819,6 +943,7 @@ def examples(ctx, state):
             reason="",
             stamp=stamp,
         )
+    if admin:
         op("登记撤回", "withdraw", stamp=stamp, reason="", reference="")
         if r["work"].get("release"):
             op("收回应标交接", "recall", stamp=r["work"]["release"]["stamp"], reason="")

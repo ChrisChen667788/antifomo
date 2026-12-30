@@ -240,6 +240,19 @@ export function render({ ctx, state: s, result: r, examples: menu }, ui) {
   );
   const yesNo = { true: "是", false: "否" };
   ui.heading("商机跟进");
+  if (s.offer) {
+    const { buyer, host, title, tender, lot, due, prior } = s.offer;
+    ui.heading(prior ? "订阅公告有更新" : "待转入的采购公告");
+    ui.note(
+      [title, tender + " / " + lot, buyer, host, "截止 " + due].join(" · "),
+    );
+    ui.note(
+      prior
+        ? "确认后归档原跟进记录并清空旧分派与引文，请重新核实。"
+        : "确认后登记来源和采购人，转入公告。商机资格仍须单独复核。",
+    );
+    show("accept_source");
+  }
   if (!rows.length) {
     ui.note(
       "先核准公告来源和采购方别名，再导入脱敏快照。管理员也可以从两份标包演练开始。这里只核对本地资料，不访问链接。",
@@ -271,6 +284,12 @@ export function render({ ctx, state: s, result: r, examples: menu }, ui) {
       ]),
     );
     ui.heading("来源与命中依据");
+    if (row.source_link)
+      ui.note(
+        row.trusted
+          ? "已关联采购订阅 · " + row.source_link.stamp.slice(0, 12)
+          : "采购订阅授权已失效，请核对撤销或更正记录。",
+      );
     ui.note(
       "第 " +
         row.version +
