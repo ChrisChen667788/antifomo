@@ -1,10 +1,10 @@
 # Anti-FOMO · 当前能力 / Current product status
 
+**3.0.0-rc.11 · 统一候选版**　[产品首页](../README.md) · [新版实机图集](media/rc11/gallery.md) · [候选版测试摘要](native-wave/rc11-checks.json)
+
 [第 301–400 项 · 订阅雷达、竞标策略、客户成功与项目行动台](operations-wave/README.md)
 
 [第 201–300 项 · 商机、应标、履约与经验库候选](field-wave/README.md)
-
-**3.0.0-rc.11 · 统一候选版**　[产品首页](../README.md) · [新版实机图集](media/rc11/gallery.md) · [候选版测试摘要](native-wave/rc11-checks.json)
 
 经典流程、工作台和原来的预览功能都在同一套前后端运行。独立候选操作台需要[另行启动](native-wave/profiles.md)。[升级和版本关系](../PUBLISHING.md) · [合并验证](releases/3.0.0-rc.1.md)
 
