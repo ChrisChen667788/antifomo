@@ -645,14 +645,17 @@ def test_changed_displaced_candidate_cannot_hide_new_urgency(
     from app.services import commercial_worklist as queue
 
     w = practice_desk
-    ids = [UUID(key) for key in _roster(w, 13)]
+    # Match the shortlist's UUID tie-break. Give the first candidate a
+    # worse live rank so the thirteenth must be evaluated and evict it.
+    ids = sorted(UUID(key) for key in _roster(w, 13))
+    displaced = ids[0]
     monkeypatch.setattr(queue, "_shortlist", lambda *_: [(i, 0, None, 1) for i in ids])
     monkeypatch.setattr(
         practice,
         "priority",
         lambda db, actor, oid, sid, **kw: {
             "id": str(oid),
-            "rank": 1 if oid == ids[-1] else 0,
+            "rank": 1 if oid == displaced else 0,
             "deadline": None,
         },
     )
@@ -662,8 +665,8 @@ def test_changed_displaced_candidate_cannot_hide_new_urgency(
     def race(*args):
         current = original(*args)
         attempts.append(1)
-        if len(attempts) > 1 and ids[-1] in current:
-            current[ids[-1]]["records"]["bid"] = 2
+        if len(attempts) > 1 and displaced in current:
+            current[displaced]["records"]["bid"] = 2
         return current
 
     monkeypatch.setattr(queue, "_versions", race)
