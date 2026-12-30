@@ -1,5 +1,7 @@
 # Anti-FOMO 统一主线的后续 200 个版本
 
+[第 301–400 项 · 订阅雷达、竞标策略、客户成功与项目行动台](../operations-wave/README.md)
+
 [第 201–300 项 · 商机、应标、履约与经验库候选](../field-wave/README.md)
 
 > 本页保留 rc.10 时点的研发基线。rc.10 已推送至 GitHub 和 ModelScope。rc.11 阶段覆盖第 10 至 109 项，参见[工作台交付说明](../native-wave/README.md)及[逐版本核对表](../native-wave/matrix.md)。第 110 至 159 项已进入[经营协同候选](../enterprise-wave/README.md)，请按[逐项核对表](../enterprise-wave/matrix.md)查看最新实现和隔离验证。第 160 至 200 项的[交付与验收边界](../enterprise-wave/final.md)和[逐项核对](../enterprise-wave/final-matrix.md)已独立登记。下文历史状态以当时记录为准。
