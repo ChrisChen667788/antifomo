@@ -21,6 +21,10 @@ LABELS = {
     "library": "经验发布",
 }
 NEW_STAGES = {
+    "scope": "需求变更",
+    "estimate": "变更报价",
+    "signoff": "变更验收",
+    "variance": "变更复盘",
     "mutual": "客户计划",
     "pilot": "售前验证",
     "rollout": "分批上线",

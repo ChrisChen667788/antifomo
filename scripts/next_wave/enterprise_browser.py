@@ -44,7 +44,9 @@ def serve():
             team = next(data)
             url, auth = session(team)
             if os.getenv("AF_BROWSER_LINKED") == "1":
-                if os.getenv("AF_BROWSER_GENERATION") in ("11", "12"):
+                if os.getenv("AF_BROWSER_GENERATION") in ("13", "14"):
+                    from test_enterprise_resolution_team import exercise
+                elif os.getenv("AF_BROWSER_GENERATION") in ("11", "12"):
                     from test_enterprise_assurance_team import exercise
                 elif os.getenv("AF_BROWSER_GENERATION") == "10":
                     from test_enterprise_operations_team import exercise
@@ -84,7 +86,7 @@ def serve():
                                         ].split()[1]
                                     }
                                     if os.getenv("AF_BROWSER_GENERATION")
-                                    in ("8", "9", "10", "11", "12")
+                                    in ("8", "9", "10", "11", "12", "13", "14")
                                     else {}
                                 ),
                                 "port": sock.getsockname()[1],

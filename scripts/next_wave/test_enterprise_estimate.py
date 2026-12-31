@@ -2,9 +2,8 @@
 
 from copy import deepcopy
 
-import pytest
-
 import enterprise_estimate as estimate
+import pytest
 
 NOW = "2030-01-01T00:00:00Z"
 SCOPE = {

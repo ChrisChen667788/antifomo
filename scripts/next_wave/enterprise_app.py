@@ -13,6 +13,7 @@ import enterprise_coach
 import enterprise_commerce
 import enterprise_crm
 import enterprise_desk
+import enterprise_estimate
 import enterprise_fulfil
 import enterprise_library
 import enterprise_mutual
@@ -23,10 +24,13 @@ import enterprise_pursuit
 import enterprise_region
 import enterprise_response
 import enterprise_rollout
+import enterprise_scope
+import enterprise_signoff
 import enterprise_sourcing
 import enterprise_strategy
 import enterprise_success
 import enterprise_tools
+import enterprise_variance
 from app.api.commercial_bidroom import DB, Actor, BidRoute, private
 from app.models.commercial_business import CommercialOpportunity
 from app.models.commercial_work_record import WorkRecord, WorkRecordRevision
@@ -50,6 +54,10 @@ ROOT = Path(__file__).resolve().parent
 PREFIX = "/api/commercial/opportunities/{oid}/enterprise"
 VALUE_ACTIONS = {"compare_period", "attest_period", "replay_radar"}
 MODULES = {
+    "scope": enterprise_scope,
+    "estimate": enterprise_estimate,
+    "signoff": enterprise_signoff,
+    "variance": enterprise_variance,
     "mutual": enterprise_mutual,
     "pilot": enterprise_pilot,
     "rollout": enterprise_rollout,
@@ -72,6 +80,10 @@ MODULES = {
     "library": enterprise_library,
 }
 FIELD_READS = {
+    "scope": enterprise_scope.READS,
+    "estimate": enterprise_estimate.READS,
+    "signoff": enterprise_signoff.READS,
+    "variance": enterprise_variance.READS,
     "mutual": enterprise_mutual.READS,
     "pilot": enterprise_pilot.READS,
     "rollout": enterprise_rollout.READS,
@@ -315,6 +327,12 @@ def portfolio(db, actor, opp, ctx, module="actions"):
         other["_generation"] = ctx["_generation"]
         if not data[module][0]:
             continue
+        if module == "variance":
+            if (card := linked(other, data)["_variance"]) and card["lessons"]:
+                if len(results) == 30:
+                    return {"projects": results, "limited": True}
+                results.append(card["lessons"])
+            continue
         if module == "outlook":
             if len(results) == 29:
                 return {"rows": results, "limited": True}
@@ -421,6 +439,8 @@ def process(
         ctx["_ranker"] = local_ranker
         if change and change.cmd.get("action") == "meeting":
             ctx["_forecasts"] = portfolio(db, actor, opp, ctx, "outlook")
+    if module == "variance" and change and change.cmd.get("action") == "learn":
+        ctx["_lessons"] = portfolio(db, actor, opp, ctx, "variance")
     if not change:
         return view(module, ctx, rows, generation=generation)
     rev, state = rows[module]
@@ -557,6 +577,10 @@ def process(
                     "_pilot",
                     "_rollout",
                     "_outlook",
+                    "_scope",
+                    "_estimate",
+                    "_signoff",
+                    "_variance",
                     "_rollout_started",
                     "_linked_stages",
                     "_origin_pins",
@@ -607,6 +631,8 @@ VERSIONS = {
     10: "10.49.0-alpha.1",
     11: "11.49.0-alpha.1",
     12: "12.49.0-alpha.1",
+    13: "13.49.0-alpha.1",
+    14: "14.49.0-alpha.1",
 }
 
 
@@ -632,6 +658,18 @@ def assurance_app():
     return create_app(generation=12, local_ranker=configured())
 
 
+def pricing_app():
+    from enterprise_order import configured
+
+    return create_app(generation=13, local_ranker=configured())
+
+
+def resolution_app():
+    from enterprise_order import configured
+
+    return create_app(generation=14, local_ranker=configured())
+
+
 def bid_app():
     return create_app(generation=7)
 
@@ -647,7 +685,7 @@ def commercial_app():
 
 def create_app(region=None, *, generation=6, spaces=None, local_ranker=None):
     if local_ranker is not None and (
-        generation not in (8, 10, 11, 12) or not callable(local_ranker)
+        generation not in (8, 10, 11, 12, 13, 14) or not callable(local_ranker)
     ):
         raise ValueError("invalid_local_ranker")
     if generation not in VERSIONS:

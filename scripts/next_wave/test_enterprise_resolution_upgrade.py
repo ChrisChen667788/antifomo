@@ -22,7 +22,10 @@ def v12():
 
 def test_1446_new_modules_restore_data_and_are_mandatory(tmp_path):
     snap = v12()
-    for generation, names in [(13, ("scope", "estimate")), (14, ("signoff", "variance"))]:
+    for generation, names in [
+        (13, ("scope", "estimate")),
+        (14, ("signoff", "variance")),
+    ]:
         rows = _items(snap)
         for k in names:
             rows[0][2][k] = (1, {"check": [k, "核准", 0]})
@@ -63,7 +66,10 @@ def test_1447_v12_roundtrip_and_reject_edited_reversion():
     assert [r["objects"] for r in receipt["stations"]] == [40, 44, 48, 44, 40]
     assert receipt["stations"] == receipt["stations"][::-1]
     assert all(r["attachments"] == 27 for r in receipt["stations"])
-    for generation, keys in [(14, ["signoff", "variance"]), (13, ["scope", "estimate"])]:
+    for generation, keys in [
+        (14, ["signoff", "variance"]),
+        (13, ["scope", "estimate"]),
+    ]:
         expected = receipt["stations"][generation - 13]["digest"]
         for key in keys:
             # Even a deleted draft represents a new revision that must not be dropped.

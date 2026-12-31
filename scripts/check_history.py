@@ -35,6 +35,7 @@ MATRICES = (
     ("field-wave/matrix", 201, 300),
     ("operations-wave/matrix", 301, 400),
     ("assurance-wave/matrix", 401, 500),
+    ("resolution-wave/matrix", 501, 600),
 )
 
 

@@ -1,6 +1,7 @@
 """Live, account-specific handoffs. No client-provided stage decisions."""
 
 import enterprise_actions
+import enterprise_estimate
 import enterprise_fulfil
 import enterprise_library
 import enterprise_mutual
@@ -9,9 +10,12 @@ import enterprise_pilot
 import enterprise_pursuit
 import enterprise_response
 import enterprise_rollout
+import enterprise_scope
+import enterprise_signoff
 import enterprise_sourcing
 import enterprise_strategy
 import enterprise_success
+import enterprise_variance
 from guarded import digest
 
 MODULES = {
@@ -20,6 +24,10 @@ MODULES = {
     "fulfil": enterprise_fulfil,
 }
 FIELD_LEVEL = {
+    "scope": 13,
+    "estimate": 13,
+    "signoff": 14,
+    "variance": 14,
     "pursuit": 7,
     "response": 7,
     "fulfil": 8,
@@ -69,12 +77,22 @@ def linked(ctx, rows):
     result["_linked_stages"] = {
         m: bool(rows.get(m, (0, {}))[1].get("source")) for m in ("pilot", "rollout")
     }
+    accepted = rows.get("signoff", (0, {}))[1]
+    result["_controllers"] = {
+        k["by"]
+        for field in ("_owner", "_reviewer")
+        if (k := accepted.get(field)) and enterprise_response.live(ctx, k)
+    }
     result["_rollout_started"] = bool(rows.get("rollout", (0, {}))[0])
     for name, mod in (
         ("mutual", enterprise_mutual),
         ("pilot", enterprise_pilot),
         ("rollout", enterprise_rollout),
         ("outlook", enterprise_outlook),
+        ("scope", enterprise_scope),
+        ("estimate", enterprise_estimate),
+        ("signoff", enterprise_signoff),
+        ("variance", enterprise_variance),
     ):
         state = rows.get(name, (0, {}))[1]
         result["_" + name] = (
@@ -87,6 +105,10 @@ def linked(ctx, rows):
 
 
 HINTS = {
+    "scope": "区分原范围与新增要求，确认本轮可报价条目。",
+    "estimate": "逐项估算投入，核对折让、授权与客户接受记录。",
+    "signoff": "复查交付缺陷，逐项登记客户验收和实际成本。",
+    "variance": "核对毛利差额，跟踪整改结果，查找其他项目的处理经验。",
     "mutual": "核对双方行动与客户确认记录",
     "pilot": "安排可复验的技术验证",
     "rollout": "检查上线窗口与回滚条件",
@@ -116,6 +138,10 @@ def _stages(live, rows):
         "success",
         "library",
         "outlook",
+        "scope",
+        "estimate",
+        "signoff",
+        "variance",
     ):
         if FIELD_LEVEL[name] > live.get("_generation", 10):
             continue

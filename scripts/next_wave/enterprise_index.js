@@ -17,8 +17,25 @@ import { render as mutual } from "./mutual.js";
 import { render as pilot } from "./pilot.js";
 import { render as rollout } from "./rollout.js";
 import { render as outlook } from "./outlook.js";
+import { render as scope } from "./scope.js";
+import { render as estimate } from "./estimate.js";
+import { render as signoff } from "./signoff.js";
+import { render as variance } from "./variance.js";
 const $ = (id) => document.getElementById(id);
 const stages = {
+  scope: ["需求变更", "区分原范围与新增要求，确认本轮可报价条目。", scope],
+  estimate: [
+    "变更报价",
+    "逐项估算投入，核对折让、授权与客户接受记录。",
+    estimate,
+  ],
+  signoff: ["变更验收", "复查交付缺陷，逐项登记客户验收和实际成本。", signoff],
+  variance: [
+    "变更复盘",
+    "核对毛利差额，跟踪整改结果，查找其他项目的处理经验。",
+    variance,
+  ],
+
   mutual: [
     "客户计划",
     "确认业务目标与双方分工，倒排决策前的关键路径。",
