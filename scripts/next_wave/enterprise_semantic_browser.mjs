@@ -265,7 +265,7 @@ async function exercise(engine, width, theme, boot) {
         assert.equal(missing.comparison.status, "ambiguous");
         assert.equal(missing.guidance.origin, "ledger");
         assert(!missing.routes.stable);
-        await record("pending", detail.locator(".ff-results"));
+        await record("billing-open", detail.locator(".ff-results"));
       }
       await field("question").fill(
         "预算十万，实际花了十万，还得免费给两家店开权限",

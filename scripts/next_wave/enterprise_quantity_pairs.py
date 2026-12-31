@@ -42,7 +42,7 @@ def questions(group):
                 check(
                     len(set(labels)) == len(labels) > 0
                     and set(labels)
-                    <= set(["scope", "rework", "dependency", "estimate", "reuse"])
+                    <= {"scope", "rework", "dependency", "estimate", "reuse"}
                 )
         for prompt, gold in variants:
             check(0 < len(prompt) <= 160)
@@ -58,7 +58,14 @@ def worker(folder):
     stamp = fingerprint()
     responses = []
     for text, role in json.load(sys.stdin):
-        result = finder.search({"_generation": 20}, text, role)
+        try:
+            result = finder.search({"_generation": 20}, text, role)
+        except ValueError as exc:
+            if str(exc) != "invalid_or_out_of_scope":
+                raise
+            # Preserve original punctuation and the full denominator.
+            responses.append({"routes": [], "status": "rejected", "ask": False})
+            continue
         responses.append(
             {
                 "routes": sorted(result["routes"]),
@@ -95,10 +102,11 @@ def evaluate(folder, items):
                     and (want == "ambiguous") == r["ask"]
                 )
             else:
-                ok = want == r["routes"]
+                ok = want == r["routes"] and r["status"] != "rejected"
             rows.append(dict(r, family=i, role=role, gold=want, ok=ok))
         stats = {
             "observations": len(rows),
+            "rejected": sum(r["status"] == "rejected" for r in rows),
             "full_families": sum(
                 all(r["ok"] for r in rows[j : j + size])
                 for j in range(0, len(rows), size)
