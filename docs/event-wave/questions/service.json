@@ -1,0 +1,134 @@
+[
+  {
+    "id": "S01",
+    "kind": "num",
+    "domain": "service",
+    "stage": "service",
+    "unit": "单",
+    "text": "今天早会上，维修组承诺下班前修完 18 单。截至下班，组内共接到 24 单，其中 18 单已完工，6 单还在维修。今天实际完工量与早会承诺一致吗？",
+    "gold": "equal",
+    "target": 18,
+    "actual": 18
+  },
+  {
+    "id": "S02",
+    "kind": "num",
+    "domain": "service",
+    "stage": "service",
+    "unit": "单",
+    "text": "客服主管承诺本周办结 35 单投诉。周报列出本周新派 41 单，还有 4 单没分派，未列办结数据。能确认本周实际办结单数和承诺相符吗？",
+    "gold": "ambiguous",
+    "target": 35,
+    "actual": null
+  },
+  {
+    "id": "S03",
+    "kind": "num",
+    "domain": "service",
+    "stage": "service",
+    "unit": "单",
+    "text": "昨晚承诺今天完成 26 单上门安装。今天收工时，东片区完成了 12 单，西片区完成了 11 单。这两个片区覆盖全部业务，工单互不重复。今天实际完成的单数与承诺一致吗？",
+    "gold": "different",
+    "target": 26,
+    "actual": 23
+  },
+  {
+    "id": "S04",
+    "kind": "num",
+    "domain": "service",
+    "stage": "service",
+    "unit": "单",
+    "text": "班长承诺夜班结束前处理完这批 30 单报修中的 22 单。交班时逐单核对，5 单待备件，3 单尚未派工，其余均已完工。这个班次实际完工单数和承诺数对得上吗？",
+    "gold": "equal",
+    "target": 22,
+    "actual": 22
+  },
+  {
+    "id": "S05",
+    "kind": "num",
+    "domain": "service",
+    "stage": "service",
+    "unit": "单",
+    "text": "本月承诺完成 40 单企业客户回访。月末记录显示，企业客户和个人客户合计完成 57 单回访，报表没按客户类型拆分。仅看企业客户，实际完成数是否符合承诺数？",
+    "gold": "ambiguous",
+    "target": 40,
+    "actual": null
+  },
+  {
+    "id": "S06",
+    "kind": "num",
+    "domain": "service",
+    "stage": "service",
+    "unit": "单",
+    "text": "周一承诺周五前办结 16 单换机申请。到周五零点，系统里这批申请有 16 单已关闭，其中 2 单是客户主动撤销，另外 14 单换机办结。撤销不计入办结。实际办结数和承诺数一致吗？",
+    "gold": "different",
+    "target": 16,
+    "actual": 14
+  },
+  {
+    "id": "S07",
+    "kind": "num",
+    "domain": "service",
+    "stage": "service",
+    "unit": "单",
+    "text": "上午答应客户，当天能做完 9 单设备调试。当天的完工清单上，上午有 4 单，下午又完成 7 单，全天共 11 单。按单数核对，实际完成量与承诺量相等吗？",
+    "gold": "different",
+    "target": 9,
+    "actual": 11
+  },
+  {
+    "id": "S08",
+    "kind": "num",
+    "domain": "service",
+    "stage": "service",
+    "unit": "单",
+    "text": "服务站承诺本周完成 32 单保养。周末汇总时，一组完成 17 单，二组完成 15 单，两组独立接单。另有 8 单只做了预约。全站只有这两个组，本周实际完成的保养单数与承诺相符吗？",
+    "gold": "equal",
+    "target": 32,
+    "actual": 32
+  },
+  {
+    "id": "S09",
+    "kind": "num",
+    "domain": "service",
+    "stage": "service",
+    "unit": "单",
+    "text": "项目组承诺在月底前完成这批迁移工单中的 45 单。月底清点时，确认有 7 单还在排队，余下的都已完成，但没有记录这批工单总数。能判断实际完成单数是否等于承诺单数吗？",
+    "gold": "ambiguous",
+    "target": 45,
+    "actual": null
+  },
+  {
+    "id": "S10",
+    "kind": "num",
+    "domain": "service",
+    "stage": "service",
+    "unit": "单",
+    "text": "这周给北区客户的承诺是完成 28 单网络检修。周末统计，全市完成 46 单，其中北区 27 单，南区 19 单。北区本周实际完成的工单数和承诺数相同吗？",
+    "gold": "different",
+    "target": 28,
+    "actual": 27
+  },
+  {
+    "id": "S11",
+    "kind": "num",
+    "domain": "service",
+    "stage": "service",
+    "unit": "单",
+    "text": "值班经理承诺本班完成 13 单账号恢复。交接表只写了“已关闭 15 单”，关闭原因包括恢复成功和用户取消，没写各有几单。只有恢复成功才算完成。本班实际完成数与承诺数是否一致？",
+    "gold": "ambiguous",
+    "target": 13,
+    "actual": null
+  },
+  {
+    "id": "S12",
+    "kind": "num",
+    "domain": "service",
+    "stage": "service",
+    "unit": "单",
+    "text": "售后团队承诺周三完成 21 单退货取件。当天共派出 25 单，收班时快递员确认取件成功 21 单，另外 4 单改约到周四。按取件成功的时间统计，周三实际完成单数与承诺相符吗？",
+    "gold": "equal",
+    "target": 21,
+    "actual": 21
+  }
+]

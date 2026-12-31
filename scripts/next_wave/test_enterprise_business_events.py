@@ -220,3 +220,33 @@ def test_weekend_scope_filter_rejects_undated_work():
     value = compare(base + "周一补做了1单。" + q)
     assert (value.target, value.actual) == (20, 19)
     assert compare(base + "又完成1单。" + q).status == "ambiguous"
+
+
+@pytest.mark.parametrize(
+    "sequence", list(permutations(("派工31单", "24单已完成", "7单还没处理")))
+)
+def test_assigned_and_pending_are_not_completions(sequence):
+    value = compare(
+        "上门维修承诺办结31单，" + "，".join(sequence) + "。实际办结数和承诺相同吗？"
+    )
+    assert (value.stage, value.target, value.actual) == ("service", 31, 24)
+
+
+@pytest.mark.parametrize(
+    "notes",
+    [
+        "系统派单40单",
+        "系统派单40单，已完成36单，其他4单是否完成还未确认",
+        "系统派单40单，已完成40单，其中32单客服完成，8单售后完成",
+    ],
+)
+def test_no_completion_evidence_or_unresolved_grouping(notes):
+    value = compare("维修承诺完成40单，" + notes + "。实际完成量与承诺一致吗？")
+    assert value.status == "ambiguous" and value.actual is None
+
+
+def test_completion_subset_of_dispatch():
+    value = compare(
+        "维修承诺完成40单，系统派单42单，其中32单已办结，10单待办。实际完成量与承诺一致吗？"
+    )
+    assert (value.stage, value.target, value.actual) == ("service", 40, 32)

@@ -585,7 +585,25 @@ def _which_side(domain, r, suffix, prev, clause, prefix):
     return "unbound", stage, ""
 
 
-def _events(body, domain, entries, clauses):
+# A dispatched work order is an earlier snapshot of the same population.
+# Never count it as an additional completion, even if it precedes the target.
+DISPATCH = re.compile(r"派(?:发|出|单|工|给|了|到)|分派|分配|下发|接单|已受理")
+OPEN_ORDER = re.compile(
+    r"还没(?:取|办|做|完|上门|处理)|未(?:完|办|取|处理|上门|结)|待(?:办|取|处理|上门|完工)|处理中"
+)
+FINISHED = re.compile(r"完成|办完|做完|办结|完工|关单|结单|结案|处理完|取完")
+
+
+def _dispatch_only(left, suffix):
+    local = left + suffix
+    if not DISPATCH.search(local) or CHANGE.search(local) or DEBIT.search(local):
+        return False
+    return not FINISHED.search(local) and not re.search(
+        "要求|承诺|约定|计划|目标", local
+    )
+
+
+def _events(body, domain, entries, clauses, separate_dispatch):
     prev = None
     owner = ""
     for r, clause, suffix in entries:
@@ -601,6 +619,19 @@ def _events(body, domain, entries, clauses):
         if re.match("每批|每车|每趟", r.before) and prefix:
             r = replace(r, before=prefix + r.before)
         following = clauses[r.part] if r.part < len(clauses) else ""
+        if separate_dispatch and r.unit == "单":
+            if _dispatch_only(r.before, suffix):
+                continue
+            # Unfinished rows name residual work. They cannot add to or be
+            # subtracted from a separately observed completion count.
+            local = r.before + suffix
+            if OPEN_ORDER.search(local) and not (
+                CHANGE.search(local)
+                or DEBIT.search(local)
+                or PENDING.search(local)
+                or re.search("能否|是否|不清楚|可能|未确认|待确认|未核实", local)
+            ):
+                continue
         side, stage, action = _which_side(domain, r, suffix, prev, clause, prefix)
         if domain == "service" and re.search(
             "班都报|组都报|人都报|重复计|多报了|重复登记", clause
@@ -918,7 +949,7 @@ def project_events(raw):
             domain, "receipt" if domain == "income" else "", (), issue=issue
         )
     if domain == "service" and not re.search(
-        "任务|要求|应当|应给|要办结|计划|目标|应[完办做]|达标|任务|定的|排了|周报|月报|原定|委托|约了|约好|答应|约定|考核|要回访|完成量|按协议|合同签|包年|接下了",
+        "承诺.{0,10}(?:完成|完工|办结|结单)|任务|要求|应当|应给|要办结|计划|目标|应[完办做]|达标|任务|定的|排了|周报|月报|原定|委托|约了|约好|答应|约定|考核|要回访|完成量|按协议|合同签|包年|接下了",
         body,
     ):
         return None
@@ -999,10 +1030,30 @@ def project_events(raw):
                     n - lost + restored,
                 )
         return Projection(domain, "service", (), issue="scope")
+    separate_dispatch = (
+        domain == "service"
+        and FINISHED.search(body)
+        and any(
+            r.unit == "单" and _dispatch_only(r.before, end) for r, _, end in entries
+        )
+    )
+    # "其中" can partition assigned orders or repeat a completed subtotal.
+    # Resolve it only when it directly qualifies a dispatch count. A total
+    # plus its subgroups must never pass to the generic additive fallback.
+    scope_text = body
+    if separate_dispatch and "其中" in body:
+        for i, (r, clause, _) in enumerate(entries):
+            if "其中" not in clause:
+                continue
+            if i == 0 or not _dispatch_only(
+                entries[i - 1][0].before, entries[i - 1][2]
+            ):
+                return Projection(domain, "service", (), issue="scope")
+        scope_text = body.replace("其中", "")
     if domain == "service" and (
         re.search(
             "预约.{0,25}(?:改期|移至|其余|取消)|其余|其中(?!.*(?:移到下|重复|多报|重合))|只看上门|改期|安排在下|另有.+电话|移至下",
-            body,
+            scope_text,
         )
         or len({r.month for r, _, _ in entries if r.month}) > 1
     ):
@@ -1020,7 +1071,7 @@ def project_events(raw):
         body,
     ):
         return None
-    events = tuple(_events(body, domain, entries, clauses))
+    events = tuple(_events(body, domain, entries, clauses, separate_dispatch))
     if not events:
         return None
     question = _question(clauses, entries)

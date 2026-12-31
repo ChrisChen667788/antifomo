@@ -42,18 +42,28 @@ def load(root, names):
         data = (root / name).read_bytes()
         rel.require(sha256(data).hexdigest() == seals[name])
         batch = json.loads(data)
-        rel.require(len(batch) == 48)
-        if name in (
+        if name == "service.json":
+            rel.require(len(batch) == 12)
+            rel.require(
+                Counter(x["gold"] for x in batch)
+                == {"equal": 4, "different": 4, "ambiguous": 4}
+            )
+            rel.require(
+                all(x["kind"] == "num" and x["domain"] == "service" for x in batch)
+            )
+        elif name in (
             "duties.json",
             "continuity.json",
             "novel.json",
             "final-state.json",
             "exam-state.json",
         ):
+            rel.require(len(batch) == 48)
             rel.require(
                 Counter(x["kind"] for x in batch) == {"state": 32, "boundary": 16}
             )
         else:
+            rel.require(len(batch) == 48)
             rel.require(
                 Counter((x["domain"], x["gold"]) for x in batch)
                 == {
@@ -169,7 +179,7 @@ def main():
     cli.add_argument("--questions", type=Path, default=DOCS / "questions")
     cli.add_argument(
         "--batch",
-        choices=("first", "second", "third", "last", "all", "exam"),
+        choices=("first", "second", "third", "last", "all", "exam", "service"),
         required=True,
     )
     cli.add_argument("--output", type=Path, required=True)
@@ -180,6 +190,7 @@ def main():
         "second": ["verify.json", "continuity.json"],
         "third": ["fresh.json", "novel.json"],
         "last": ["last.json", "final-state.json"],
+        "service": ["service.json"],
         "exam": ["exam.json", "exam-state.json"],
         "all": [
             "amounts.json",
