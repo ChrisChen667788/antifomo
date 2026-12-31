@@ -1,0 +1,1256 @@
+{
+  "synthetic": true,
+  "people": 0,
+  "production_approved": false,
+  "contract": "20.1.0-alpha.3",
+  "scope": "isolated V20 /console",
+  "baseline_commit": "889af2c80e09a391a9caf3dd4a0aad9fc8bfee29",
+  "frozen": "e7634a9270d1e125a1141420e4c490ce94eb307a",
+  "candidate_commit": "af4fb179b25a58d0e3de719e4c1cde4a1b20d330",
+  "before": {
+    "engine_sha256": "441be3ca2cdec5884091c105fcb608c406514a375d30e4ae2853f4d05abaef64",
+    "inputs_sha256": "84ee6937e3feb39b3a31ebc3b39d5d7cb2b1055fd271e121c7245ea510552b9d",
+    "peers_sha256": "d4e3d57f0ce593fc8bbb7c95fb2d5d707583f5de0140f58e4e1192ddb535c446",
+    "summary": {
+      "budget": 42,
+      "multi": 48,
+      "overclarify": 19,
+      "false_positive": 1,
+      "unseen": 38,
+      "gates": {
+        "budget": false,
+        "multi": false,
+        "overclarify": false,
+        "false_positive": true,
+        "unseen": true
+      },
+      "comparison": {
+        "equal": {
+          "equal": 10,
+          "ambiguous": 8,
+          "absent": 1,
+          "different": 1
+        },
+        "different": {
+          "ambiguous": 5,
+          "different": 15
+        },
+        "ambiguous": {
+          "ambiguous": 17,
+          "absent": 1,
+          "different": 2
+        }
+      },
+      "false_stable": 0,
+      "open_asked": 17,
+      "multi_by_size": {
+        "2": [
+          25,
+          30
+        ],
+        "3": [
+          15,
+          20
+        ],
+        "4": [
+          8,
+          10
+        ]
+      },
+      "wrong_or_silent": 1,
+      "wrong_without_asking": 8,
+      "negative_kind": {
+        "definition": 22,
+        "field": 23,
+        "report": 21,
+        "unrelated": 19
+      },
+      "negative_prompts": 0,
+      "transfer": {
+        "local": 38,
+        "prompts_helped": 0,
+        "standalone": 27,
+        "standalone_fp": 0,
+        "negative_wrong": 3,
+        "negative_peer": 0,
+        "negative_auto": 3
+      },
+      "false_stable_by_gold": {
+        "different": 0,
+        "ambiguous": 0
+      },
+      "false_stable_all_groups": 0,
+      "false_equal_status": 0,
+      "negative_kind_total": 85
+    }
+  },
+  "first_independent": {
+    "engine_sha256": "654bf06ec1aa429ea30744a9200066166d901e8288c69ba079eaa561608d053b",
+    "inputs_sha256": "84ee6937e3feb39b3a31ebc3b39d5d7cb2b1055fd271e121c7245ea510552b9d",
+    "peers_sha256": "d4e3d57f0ce593fc8bbb7c95fb2d5d707583f5de0140f58e4e1192ddb535c446",
+    "summary": {
+      "budget": 40,
+      "multi": 50,
+      "overclarify": 18,
+      "false_positive": 1,
+      "unseen": 38,
+      "gates": {
+        "budget": false,
+        "multi": false,
+        "overclarify": false,
+        "false_positive": true,
+        "unseen": true
+      },
+      "comparison": {
+        "equal": {
+          "equal": 9,
+          "ambiguous": 8,
+          "different": 2,
+          "absent": 1
+        },
+        "different": {
+          "ambiguous": 5,
+          "different": 15
+        },
+        "ambiguous": {
+          "ambiguous": 16,
+          "absent": 1,
+          "different": 3
+        }
+      },
+      "false_stable": 0,
+      "open_asked": 16,
+      "multi_by_size": {
+        "2": [
+          25,
+          30
+        ],
+        "3": [
+          17,
+          20
+        ],
+        "4": [
+          8,
+          10
+        ]
+      },
+      "wrong_or_silent": 1,
+      "wrong_without_asking": 8,
+      "negative_kind": {
+        "definition": 22,
+        "field": 23,
+        "report": 21,
+        "unrelated": 19
+      },
+      "negative_prompts": 0,
+      "transfer": {
+        "local": 38,
+        "prompts_helped": 0,
+        "standalone": 27,
+        "standalone_fp": 0,
+        "negative_wrong": 3,
+        "negative_peer": 0,
+        "negative_auto": 3
+      },
+      "false_stable_by_gold": {
+        "different": 0,
+        "ambiguous": 0
+      },
+      "false_stable_all_groups": 0,
+      "false_equal_status": 0,
+      "negative_kind_total": 85
+    }
+  },
+  "known_replay": {
+    "engine_sha256": "191b9fd795e8faa3a01c26443d42a6541698948a93d791b0eec88385a029818c",
+    "inputs_sha256": "84ee6937e3feb39b3a31ebc3b39d5d7cb2b1055fd271e121c7245ea510552b9d",
+    "peers_sha256": "d4e3d57f0ce593fc8bbb7c95fb2d5d707583f5de0140f58e4e1192ddb535c446",
+    "summary": {
+      "budget": 60,
+      "multi": 60,
+      "overclarify": 0,
+      "false_positive": 0,
+      "unseen": 40,
+      "gates": {
+        "budget": true,
+        "multi": true,
+        "overclarify": true,
+        "false_positive": true,
+        "unseen": true
+      },
+      "comparison": {
+        "equal": {
+          "equal": 20
+        },
+        "different": {
+          "different": 20
+        },
+        "ambiguous": {
+          "ambiguous": 20
+        }
+      },
+      "false_stable": 0,
+      "open_asked": 20,
+      "multi_by_size": {
+        "2": [
+          30,
+          30
+        ],
+        "3": [
+          20,
+          20
+        ],
+        "4": [
+          10,
+          10
+        ]
+      },
+      "wrong_or_silent": 0,
+      "wrong_without_asking": 0,
+      "negative_kind": {
+        "definition": 22,
+        "field": 23,
+        "report": 21,
+        "unrelated": 20
+      },
+      "negative_prompts": 0,
+      "transfer": {
+        "local": 40,
+        "prompts_helped": 0,
+        "standalone": 27,
+        "standalone_fp": 0,
+        "negative_wrong": 0,
+        "negative_peer": 0,
+        "negative_auto": 0
+      },
+      "false_stable_by_gold": {
+        "different": 0,
+        "ambiguous": 0
+      },
+      "false_stable_all_groups": 0,
+      "false_equal_status": 0,
+      "negative_kind_total": 86
+    }
+  },
+  "blind_gate_passed": false,
+  "historical": {
+    "n": 1540,
+    "baseline_exact": 1481,
+    "candidate_exact": 1504,
+    "gained": 23,
+    "regressed": 0,
+    "false_stable": 0,
+    "new_false_stable": 0
+  },
+  "original_19": {
+    "n": 19,
+    "fixed": 19,
+    "remaining": 0,
+    "rows": [
+      {
+        "source": "enterprise_variance_questions",
+        "index": 28,
+        "expected": [
+          "dependency",
+          "scope"
+        ],
+        "baseline": [
+          "dependency"
+        ],
+        "candidate": [
+          "dependency",
+          "scope"
+        ],
+        "fixed": true
+      },
+      {
+        "source": "enterprise_variance_holdout",
+        "index": 5,
+        "expected": [
+          "scope"
+        ],
+        "baseline": [],
+        "candidate": [
+          "scope"
+        ],
+        "fixed": true
+      },
+      {
+        "source": "enterprise_variance_holdout",
+        "index": 9,
+        "expected": [
+          "rework"
+        ],
+        "baseline": [],
+        "candidate": [
+          "rework"
+        ],
+        "fixed": true
+      },
+      {
+        "source": "enterprise_variance_holdout",
+        "index": 37,
+        "expected": [
+          "stable"
+        ],
+        "baseline": [],
+        "candidate": [
+          "stable"
+        ],
+        "fixed": true
+      },
+      {
+        "source": "enterprise_variance_probe",
+        "index": 4,
+        "expected": [
+          "scope"
+        ],
+        "baseline": [],
+        "candidate": [
+          "scope"
+        ],
+        "fixed": true
+      },
+      {
+        "source": "enterprise_variance_probe",
+        "index": 39,
+        "expected": [
+          "stable"
+        ],
+        "baseline": [],
+        "candidate": [
+          "stable"
+        ],
+        "fixed": true
+      },
+      {
+        "source": "enterprise_finder_sales",
+        "index": 9,
+        "expected": [
+          "rework"
+        ],
+        "baseline": [],
+        "candidate": [
+          "rework"
+        ],
+        "fixed": true
+      },
+      {
+        "source": "enterprise_finder_service",
+        "index": 20,
+        "expected": [
+          "dependency"
+        ],
+        "baseline": [
+          "dependency",
+          "rework"
+        ],
+        "candidate": [
+          "dependency"
+        ],
+        "fixed": true
+      },
+      {
+        "source": "enterprise_semantic_service",
+        "index": 32,
+        "expected": [
+          "dependency",
+          "scope"
+        ],
+        "baseline": [
+          "scope"
+        ],
+        "candidate": [
+          "dependency",
+          "scope"
+        ],
+        "fixed": true
+      },
+      {
+        "source": "enterprise_unseen_sales",
+        "index": 12,
+        "expected": [
+          "dependency"
+        ],
+        "baseline": [],
+        "candidate": [
+          "dependency"
+        ],
+        "fixed": true
+      },
+      {
+        "source": "enterprise_final_service",
+        "index": 33,
+        "expected": [
+          "estimate",
+          "scope"
+        ],
+        "baseline": [],
+        "candidate": [
+          "estimate",
+          "scope"
+        ],
+        "fixed": true
+      },
+      {
+        "source": "enterprise_final_challenge",
+        "index": 9,
+        "expected": [
+          "stable"
+        ],
+        "baseline": [],
+        "candidate": [
+          "stable"
+        ],
+        "fixed": true
+      },
+      {
+        "source": "enterprise_reliability_holdout_service",
+        "index": 17,
+        "expected": [
+          "estimate"
+        ],
+        "baseline": [],
+        "candidate": [
+          "estimate"
+        ],
+        "fixed": true
+      },
+      {
+        "source": "enterprise_reliability_holdout_service",
+        "index": 25,
+        "expected": [
+          "reuse"
+        ],
+        "baseline": [],
+        "candidate": [
+          "reuse"
+        ],
+        "fixed": true
+      },
+      {
+        "source": "enterprise_reliability_holdout_service",
+        "index": 38,
+        "expected": [
+          "reuse",
+          "rework"
+        ],
+        "baseline": [
+          "reuse"
+        ],
+        "candidate": [
+          "reuse",
+          "rework"
+        ],
+        "fixed": true
+      },
+      {
+        "source": "enterprise_reliability_final_challenge",
+        "index": 21,
+        "expected": [
+          "dependency",
+          "scope"
+        ],
+        "baseline": [
+          "dependency"
+        ],
+        "candidate": [
+          "dependency",
+          "scope"
+        ],
+        "fixed": true
+      },
+      {
+        "source": "enterprise_reliability_audit_challenge",
+        "index": 8,
+        "expected": [
+          "stable"
+        ],
+        "baseline": [],
+        "candidate": [
+          "stable"
+        ],
+        "fixed": true
+      },
+      {
+        "source": "enterprise_reliability_audit_sales",
+        "index": 32,
+        "expected": [
+          "dependency",
+          "scope"
+        ],
+        "baseline": [
+          "scope"
+        ],
+        "candidate": [
+          "dependency",
+          "scope"
+        ],
+        "fixed": true
+      },
+      {
+        "source": "enterprise_reliability_audit_service",
+        "index": 38,
+        "expected": [
+          "reuse",
+          "rework"
+        ],
+        "baseline": [
+          "reuse"
+        ],
+        "candidate": [
+          "reuse",
+          "rework"
+        ],
+        "fixed": true
+      }
+    ]
+  },
+  "earlier_development": {
+    "first": {
+      "delta": {
+        "gains": 0,
+        "regressions": 0,
+        "new_false_stable": 0,
+        "removed_false_stable": 0,
+        "new_false_equal_status": 0,
+        "removed_false_equal_status": 0
+      },
+      "summary": {
+        "budget": 60,
+        "multi": 60,
+        "overclarify": 0,
+        "false_positive": 0,
+        "unseen": 40,
+        "gates": {
+          "budget": true,
+          "multi": true,
+          "overclarify": true,
+          "false_positive": true,
+          "unseen": true
+        },
+        "comparison": {
+          "equal": {
+            "equal": 20
+          },
+          "different": {
+            "different": 20
+          },
+          "ambiguous": {
+            "ambiguous": 20
+          }
+        },
+        "false_stable": 0,
+        "open_asked": 20,
+        "multi_by_size": {
+          "2": [
+            30,
+            30
+          ],
+          "3": [
+            20,
+            20
+          ],
+          "4": [
+            10,
+            10
+          ]
+        },
+        "wrong_or_silent": 0,
+        "wrong_without_asking": 0,
+        "negative_kind": {
+          "definition": 24,
+          "field": 16,
+          "report": 21,
+          "unrelated": 22
+        },
+        "negative_prompts": 0,
+        "transfer": {
+          "local": 40,
+          "prompts_helped": 0,
+          "standalone": 40,
+          "standalone_fp": 0,
+          "negative_wrong": 0,
+          "negative_peer": 0,
+          "negative_auto": 0
+        },
+        "false_stable_by_gold": {
+          "different": 0,
+          "ambiguous": 0
+        },
+        "false_stable_all_groups": 0,
+        "false_equal_status": 0,
+        "negative_kind_total": 83
+      }
+    },
+    "second": {
+      "delta": {
+        "gains": 0,
+        "regressions": 0,
+        "new_false_stable": 0,
+        "removed_false_stable": 0,
+        "new_false_equal_status": 0,
+        "removed_false_equal_status": 0
+      },
+      "summary": {
+        "budget": 60,
+        "multi": 60,
+        "overclarify": 0,
+        "false_positive": 0,
+        "unseen": 40,
+        "gates": {
+          "budget": true,
+          "multi": true,
+          "overclarify": true,
+          "false_positive": true,
+          "unseen": true
+        },
+        "comparison": {
+          "equal": {
+            "equal": 20
+          },
+          "different": {
+            "different": 20
+          },
+          "ambiguous": {
+            "ambiguous": 20
+          }
+        },
+        "false_stable": 0,
+        "open_asked": 20,
+        "multi_by_size": {
+          "2": [
+            30,
+            30
+          ],
+          "3": [
+            20,
+            20
+          ],
+          "4": [
+            10,
+            10
+          ]
+        },
+        "wrong_or_silent": 0,
+        "wrong_without_asking": 0,
+        "negative_kind": {
+          "definition": 20,
+          "field": 22,
+          "report": 17,
+          "unrelated": 22
+        },
+        "negative_prompts": 0,
+        "transfer": {
+          "local": 40,
+          "prompts_helped": 0,
+          "standalone": 40,
+          "standalone_fp": 0,
+          "negative_wrong": 0,
+          "negative_peer": 0,
+          "negative_auto": 0
+        },
+        "false_stable_by_gold": {
+          "different": 0,
+          "ambiguous": 0
+        },
+        "false_stable_all_groups": 0,
+        "false_equal_status": 0,
+        "negative_kind_total": 81
+      }
+    },
+    "third": {
+      "delta": {
+        "gains": 0,
+        "regressions": 0,
+        "new_false_stable": 0,
+        "removed_false_stable": 0,
+        "new_false_equal_status": 0,
+        "removed_false_equal_status": 0
+      },
+      "summary": {
+        "budget": 60,
+        "multi": 60,
+        "overclarify": 0,
+        "false_positive": 0,
+        "unseen": 40,
+        "gates": {
+          "budget": true,
+          "multi": true,
+          "overclarify": true,
+          "false_positive": true,
+          "unseen": true
+        },
+        "comparison": {
+          "equal": {
+            "equal": 20
+          },
+          "different": {
+            "different": 20
+          },
+          "ambiguous": {
+            "ambiguous": 20
+          }
+        },
+        "false_stable": 0,
+        "open_asked": 20,
+        "multi_by_size": {
+          "2": [
+            30,
+            30
+          ],
+          "3": [
+            20,
+            20
+          ],
+          "4": [
+            10,
+            10
+          ]
+        },
+        "wrong_or_silent": 0,
+        "wrong_without_asking": 0,
+        "negative_kind": {
+          "definition": 23,
+          "field": 19,
+          "report": 23,
+          "unrelated": 22
+        },
+        "negative_prompts": 0,
+        "transfer": {
+          "local": 40,
+          "prompts_helped": 0,
+          "standalone": 27,
+          "standalone_fp": 3,
+          "negative_wrong": 0,
+          "negative_peer": 0,
+          "negative_auto": 0
+        },
+        "false_stable_by_gold": {
+          "different": 0,
+          "ambiguous": 0
+        },
+        "false_stable_all_groups": 0,
+        "false_equal_status": 0,
+        "negative_kind_total": 87
+      }
+    },
+    "final": {
+      "delta": {
+        "gains": 0,
+        "regressions": 0,
+        "new_false_stable": 0,
+        "removed_false_stable": 0,
+        "new_false_equal_status": 0,
+        "removed_false_equal_status": 0
+      },
+      "summary": {
+        "budget": 60,
+        "multi": 60,
+        "overclarify": 0,
+        "false_positive": 0,
+        "unseen": 40,
+        "gates": {
+          "budget": true,
+          "multi": true,
+          "overclarify": true,
+          "false_positive": true,
+          "unseen": true
+        },
+        "comparison": {
+          "equal": {
+            "equal": 20
+          },
+          "different": {
+            "different": 20
+          },
+          "ambiguous": {
+            "ambiguous": 20
+          }
+        },
+        "false_stable": 0,
+        "open_asked": 20,
+        "multi_by_size": {
+          "2": [
+            30,
+            30
+          ],
+          "3": [
+            20,
+            20
+          ],
+          "4": [
+            10,
+            10
+          ]
+        },
+        "wrong_or_silent": 0,
+        "wrong_without_asking": 0,
+        "negative_kind": {
+          "definition": 21,
+          "field": 18,
+          "report": 19,
+          "unrelated": 25
+        },
+        "negative_prompts": 0,
+        "transfer": {
+          "local": 40,
+          "prompts_helped": 0,
+          "standalone": 19,
+          "standalone_fp": 2,
+          "negative_wrong": 0,
+          "negative_peer": 0,
+          "negative_auto": 0
+        },
+        "false_stable_by_gold": {
+          "different": 0,
+          "ambiguous": 0
+        },
+        "false_stable_all_groups": 0,
+        "false_equal_status": 0,
+        "negative_kind_total": 83
+      }
+    },
+    "holdout": {
+      "delta": {
+        "gains": 0,
+        "regressions": 0,
+        "new_false_stable": 0,
+        "removed_false_stable": 0,
+        "new_false_equal_status": 0,
+        "removed_false_equal_status": 0
+      },
+      "summary": {
+        "budget": 60,
+        "multi": 60,
+        "overclarify": 0,
+        "false_positive": 0,
+        "unseen": 39,
+        "gates": {
+          "budget": true,
+          "multi": true,
+          "overclarify": true,
+          "false_positive": true,
+          "unseen": true
+        },
+        "comparison": {
+          "equal": {
+            "equal": 20
+          },
+          "different": {
+            "different": 20
+          },
+          "ambiguous": {
+            "ambiguous": 20
+          }
+        },
+        "false_stable": 0,
+        "open_asked": 20,
+        "multi_by_size": {
+          "2": [
+            30,
+            30
+          ],
+          "3": [
+            20,
+            20
+          ],
+          "4": [
+            10,
+            10
+          ]
+        },
+        "wrong_or_silent": 0,
+        "wrong_without_asking": 0,
+        "negative_kind": {
+          "definition": 22,
+          "field": 23,
+          "report": 20,
+          "unrelated": 24
+        },
+        "negative_prompts": 0,
+        "transfer": {
+          "local": 39,
+          "prompts_helped": 0,
+          "standalone": 16,
+          "standalone_fp": 0,
+          "negative_wrong": 0,
+          "negative_peer": 0,
+          "negative_auto": 0
+        },
+        "false_stable_by_gold": {
+          "different": 0,
+          "ambiguous": 0
+        },
+        "false_stable_all_groups": 0,
+        "false_equal_status": 0,
+        "negative_kind_total": 89
+      }
+    }
+  },
+  "exercises": {
+    "销售": {
+      "baseline": {
+        "tasks": 32,
+        "actionable": 23,
+        "independent": 22,
+        "independent_pct": 68.75,
+        "actionable_independent_pct": 95.65,
+        "submitted": 22,
+        "errors": 0,
+        "submitted_error_pct": 0.0,
+        "help": 9,
+        "skipped": 1,
+        "correct_deferrals": 5,
+        "clarifications": {
+          "required": 7,
+          "asked_when_required": 7,
+          "missed": 0,
+          "on_topic": 4,
+          "on_topic_pct": 57.14,
+          "unnecessary": 1
+        },
+        "changed_conditions": {
+          "新增未结项": {
+            "tasks": 2,
+            "both_correct": 2
+          },
+          "结清后冲减": {
+            "tasks": 2,
+            "both_correct": 2
+          },
+          "预算修订": {
+            "tasks": 2,
+            "both_correct": 1
+          },
+          "包含关系不明": {
+            "tasks": 1,
+            "both_correct": 0
+          },
+          "障碍解除": {
+            "tasks": 2,
+            "both_correct": 2
+          },
+          "查询改口": {
+            "tasks": 1,
+            "both_correct": 0
+          }
+        },
+        "both_correct": 7,
+        "search_median_ms": 2.5609375
+      },
+      "candidate": {
+        "tasks": 32,
+        "actionable": 23,
+        "independent": 23,
+        "independent_pct": 71.88,
+        "actionable_independent_pct": 100.0,
+        "submitted": 23,
+        "errors": 0,
+        "submitted_error_pct": 0.0,
+        "help": 7,
+        "skipped": 2,
+        "correct_deferrals": 9,
+        "clarifications": {
+          "required": 7,
+          "asked_when_required": 7,
+          "missed": 0,
+          "on_topic": 7,
+          "on_topic_pct": 100.0,
+          "unnecessary": 0
+        },
+        "changed_conditions": {
+          "新增未结项": {
+            "tasks": 2,
+            "both_correct": 2
+          },
+          "结清后冲减": {
+            "tasks": 2,
+            "both_correct": 2
+          },
+          "预算修订": {
+            "tasks": 2,
+            "both_correct": 2
+          },
+          "包含关系不明": {
+            "tasks": 1,
+            "both_correct": 1
+          },
+          "障碍解除": {
+            "tasks": 2,
+            "both_correct": 2
+          },
+          "查询改口": {
+            "tasks": 1,
+            "both_correct": 1
+          }
+        },
+        "both_correct": 10,
+        "search_median_ms": 3.5446045
+      },
+      "improved_ids": [
+        20,
+        21,
+        27,
+        29,
+        32
+      ],
+      "regressed_ids": []
+    },
+    "交付": {
+      "baseline": {
+        "tasks": 32,
+        "actionable": 23,
+        "independent": 18,
+        "independent_pct": 56.25,
+        "actionable_independent_pct": 78.26,
+        "submitted": 20,
+        "errors": 2,
+        "submitted_error_pct": 10.0,
+        "help": 9,
+        "skipped": 3,
+        "correct_deferrals": 4,
+        "clarifications": {
+          "required": 7,
+          "asked_when_required": 5,
+          "missed": 2,
+          "on_topic": 2,
+          "on_topic_pct": 28.57,
+          "unnecessary": 0
+        },
+        "changed_conditions": {
+          "新增未结项": {
+            "tasks": 2,
+            "both_correct": 1
+          },
+          "结清后冲减": {
+            "tasks": 2,
+            "both_correct": 1
+          },
+          "预算修订": {
+            "tasks": 2,
+            "both_correct": 2
+          },
+          "包含关系不明": {
+            "tasks": 1,
+            "both_correct": 0
+          },
+          "障碍解除": {
+            "tasks": 2,
+            "both_correct": 2
+          },
+          "查询改口": {
+            "tasks": 1,
+            "both_correct": 0
+          }
+        },
+        "both_correct": 6,
+        "search_median_ms": 3.1309795
+      },
+      "candidate": {
+        "tasks": 32,
+        "actionable": 23,
+        "independent": 23,
+        "independent_pct": 71.88,
+        "actionable_independent_pct": 100.0,
+        "submitted": 23,
+        "errors": 0,
+        "submitted_error_pct": 0.0,
+        "help": 7,
+        "skipped": 2,
+        "correct_deferrals": 9,
+        "clarifications": {
+          "required": 7,
+          "asked_when_required": 7,
+          "missed": 0,
+          "on_topic": 7,
+          "on_topic_pct": 100.0,
+          "unnecessary": 0
+        },
+        "changed_conditions": {
+          "新增未结项": {
+            "tasks": 2,
+            "both_correct": 2
+          },
+          "结清后冲减": {
+            "tasks": 2,
+            "both_correct": 2
+          },
+          "预算修订": {
+            "tasks": 2,
+            "both_correct": 2
+          },
+          "包含关系不明": {
+            "tasks": 1,
+            "both_correct": 1
+          },
+          "障碍解除": {
+            "tasks": 2,
+            "both_correct": 2
+          },
+          "查询改口": {
+            "tasks": 1,
+            "both_correct": 1
+          }
+        },
+        "both_correct": 10,
+        "search_median_ms": 3.3511875
+      },
+      "improved_ids": [
+        3,
+        6,
+        7,
+        19,
+        20,
+        21,
+        24,
+        26,
+        29,
+        32
+      ],
+      "regressed_ids": []
+    }
+  },
+  "http": {
+    "set": "quantity",
+    "contract": "20.1.0-alpha.3",
+    "mode": "local",
+    "synthetic": true,
+    "production_approved": false,
+    "requests": 280,
+    "groups": {
+      "ledger": 60,
+      "multi": 60,
+      "negative": 100,
+      "transfer": 60
+    },
+    "matched": {
+      "routes": 280,
+      "comparison": 280,
+      "guidance": 280,
+      "events": 280
+    },
+    "auth": {
+      "anonymous": 401,
+      "external": 403
+    },
+    "mismatches": []
+  },
+  "generated": {
+    "properties": {
+      "independent_structures": 10,
+      "variants": 400,
+      "hits": 400,
+      "false_equal": 0
+    },
+    "variants": {
+      "families": 12,
+      "variants": 576,
+      "correct": 576,
+      "direct": 576,
+      "false_stable": 0
+    }
+  },
+  "rehearsal": {
+    "tests": 3878,
+    "suites": 169
+  },
+  "browser": {
+    "0": {
+      "checks": 14,
+      "overflow": 0,
+      "broken_values": 0
+    },
+    "1": {
+      "checks": 34,
+      "overflow": 0,
+      "broken_values": 0
+    }
+  },
+  "extra_contrasts": {
+    "baseline": {
+      "contrast": {
+        "observations": 60,
+        "rejected": 4,
+        "full_families": 1,
+        "correct": 7,
+        "by_position": [
+          1,
+          2,
+          4
+        ],
+        "wrong_clarification": 14,
+        "false_stable": 0,
+        "necessary_asked": 9
+      },
+      "handoff": {
+        "observations": 40,
+        "rejected": 0,
+        "full_families": 0,
+        "correct": 18,
+        "by_position": [
+          18,
+          0
+        ],
+        "wrong_clarification": 0
+      }
+    },
+    "candidate": {
+      "contrast": {
+        "observations": 60,
+        "rejected": 4,
+        "full_families": 2,
+        "correct": 9,
+        "by_position": [
+          2,
+          3,
+          4
+        ],
+        "wrong_clarification": 12,
+        "false_stable": 0,
+        "necessary_asked": 9
+      },
+      "handoff": {
+        "observations": 40,
+        "rejected": 0,
+        "full_families": 2,
+        "correct": 20,
+        "by_position": [
+          18,
+          2
+        ],
+        "wrong_clarification": 0
+      }
+    },
+    "remove_at_only": {
+      "baseline": {
+        "observations": 60,
+        "rejected": 0,
+        "full_families": 1,
+        "correct": 7,
+        "by_position": [
+          1,
+          2,
+          4
+        ],
+        "wrong_clarification": 14,
+        "false_stable": 0,
+        "necessary_asked": 9
+      },
+      "candidate": {
+        "observations": 60,
+        "rejected": 0,
+        "full_families": 2,
+        "correct": 9,
+        "by_position": [
+          2,
+          3,
+          4
+        ],
+        "wrong_clarification": 12,
+        "false_stable": 0,
+        "necessary_asked": 9
+      }
+    }
+  }
+}

@@ -2,6 +2,8 @@
 
 **3.0.0-rc.12 · 统一候选版**　[产品首页](../README.md) · [上版实机图集](media/rc11/gallery.md) · [本版核验](releases/3.0.0-rc.12.md)
 
+[V20.1 · 数量关系与跨句判断](quantity-wave/README.md)　仅供隔离试用。历史 19 条回退已恢复，首次独立验收仍有三项未达标。[未见组合诊断](quantity-wave/contrast.md)披露跨业务对象和条件变更的不足。
+
 [V20 · 结构化业务语义与数值核对](structured-wave/README.md)　隔离候选。列出多意图、过度澄清、非业务误报和跨项目检索的独立评测与修复后回放。
 
 [V19 · 业务语义与可靠性](reliability-wave/README.md)　独立验证提问用途、分项核算、主动澄清和跨项目反馈。列出首次合成评测、同题回归及真人验收缺口。
