@@ -122,7 +122,10 @@ export function render({ state: s, ctx, result: r }, ui, question = "") {
   const picked = new Set();
   let resultView;
   function invalidate() {
-    if (resultView && s.reliable) resultView.hidden = true;
+    if (resultView && s.reliable) {
+      resultView.hidden = true;
+      resultView.querySelectorAll(".ff-review").forEach((el) => el.remove());
+    }
   }
   const controls = node("div", undefined, "ff-line");
   function menu(name, label, values) {
@@ -282,6 +285,9 @@ export function render({ state: s, ctx, result: r }, ui, question = "") {
         if (guide.origin === "ledger") aside.append(ledgerPanel());
         panel.append(aside);
       }
+      if (r.proof) panel.append(localProof24(r.proof));
+      if (r.handoff?.length)
+        panel.append(tasks24(r.handoff, r.more_tasks, s.causes));
       if (r.events?.length) panel.append(eventSummary(r, s, types));
       else if (r.segments.length) {
         const detail = node("details");
@@ -590,4 +596,326 @@ function ledgerPanel() {
   );
   panel.append(node("summary", "逐项核算"), body);
   return panel;
+}
+
+// A statement can be checked without sending customer identifiers or evidence
+// amounts with the search. These controls deliberately live outside the form.
+const stages24 = {
+  shipped: "发货",
+  delivered: "送达",
+  signed: "签收",
+  accepted: "验收通过",
+  receipt: "实际到账",
+  service: "服务完成",
+  stock: "实物盘点",
+};
+const categories24 = {
+  receipt: ["应收金额", "入账", "退款", "元"],
+  stock: ["账面结存", "实盘", "重复计数", "件"],
+  service: ["承诺数量", "完成", "重复或撤销", "单"],
+  goods: ["目标数量", "已核实", "作废", "台"],
+};
+const category24 = (step) =>
+  Object.hasOwn(categories24, step) ? step : "goods";
+
+// All arithmetic is on scaled integers. A zero observation must be explicit.
+export function verifyEntries(step, target, rows, sameScope) {
+  if (
+    !Object.hasOwn(stages24, step) ||
+    !Array.isArray(rows) ||
+    !rows.length ||
+    rows.length > 20
+  )
+    return { error: "请提供 1 至 20 笔同一环节的记录。" };
+  if (sameScope !== true) return { error: "请先确认核对范围。" };
+  const clean = (v) =>
+    typeof v === "string" ? v.normalize("NFKC").trim() : "";
+  function amount(v) {
+    const s = clean(v);
+    if (
+      !/^\d{1,18}(?:\.\d{1,2})?$/.test(s) ||
+      (step !== "receipt" && s.includes("."))
+    )
+      return null;
+    return ledgerAmount(s);
+  }
+  const expected = amount(target);
+  const hint =
+    step === "receipt" ? "填入非负金额，最多两位小数" : "填入非负整数";
+  if (expected === null) return { error: "目标请" + hint + "。" };
+  let counted = 0n,
+    removed = 0n,
+    observations = 0;
+  const ids = new Set();
+  for (const [i, row] of rows.entries()) {
+    const note = "第 " + (i + 1) + " 笔";
+    if (!row || row.stage !== step) return { error: note + "的环节不一致。" };
+    const ref = clean(row.ref).toUpperCase();
+    if (!/^[A-Z0-9_-]{1,12}$/.test(ref))
+      return { error: note + "需要 1 至 12 位匿名编号。" };
+    if (ids.has(ref)) return { error: note + "与前面的编号重复。" };
+    ids.add(ref);
+    if (row.kind === "pending")
+      return { error: note + "还未核实，不能按零计算。" };
+    const value = amount(row.amount);
+    if (value === null) return { error: note + "请" + hint + "。" };
+    if (row.kind === "credit") {
+      counted += value;
+      observations += 1;
+    } else if (row.kind === "debit") removed += value;
+    else return { error: note + "的凭证类型不明确。" };
+  }
+  if (!observations || removed > counted)
+    return { error: "请核实正向记录，扣减量不能超过已确认量。" };
+  const net = counted - removed;
+  const delta = net - expected;
+  return {
+    net: ledgerText(net),
+    removed: ledgerText(removed),
+    expected: ledgerText(expected),
+    delta: ledgerText(delta < 0n ? -delta : delta),
+    direction: delta === 0n ? "一致" : delta < 0n ? "少" : "多",
+  };
+}
+
+function localProof24(proof) {
+  const card = node("section", undefined, "ff-review");
+  card.setAttribute("aria-label", "凭证复核");
+  const label = node("div", undefined, "ff-check-title");
+  label.append(
+    node("strong", proof.title),
+    node("span", proof.blocked ? "待核实" : "按提问核对", "ff-tag"),
+  );
+  const goods = category24(proof.stage) === "goods";
+  card.append(label);
+  if (proof.stage && goods) {
+    const steps = node("ol", undefined, "ff-stage");
+    steps.setAttribute("aria-label", "本次核对环节");
+    for (const step of ["shipped", "delivered", "signed", "accepted"]) {
+      const el = node("li", stages24[step]);
+      if (step === proof.stage) el.setAttribute("aria-current", "step");
+      steps.append(el);
+    }
+    card.append(steps);
+  }
+  card.append(node("p", proof.check, "ff-note"));
+  if (!Object.hasOwn(stages24, proof.stage)) return card;
+  const box = node("details", undefined, "ff-check");
+  box.append(node("summary", "用手头的凭证复算"));
+  const stage = proof.stage;
+  const [title, credit, debit] = categories24[category24(stage)];
+  const unit = proof.unit || (stage === "receipt" ? "元" : "同一单位");
+  const makeNumber = (name) => {
+    const el = node("input");
+    el.type = "text";
+    el.inputMode = stage === "receipt" ? "decimal" : "numeric";
+    el.maxLength = 21;
+    el.autocomplete = "off";
+    el.setAttribute("aria-label", name);
+    el.placeholder = name;
+    return el;
+  };
+  const target = makeNumber(title);
+  const fields = node("label", title + "（" + unit + "）");
+  fields.append(target);
+  const rows = node("div", undefined, "ff-lines");
+  const result = node("output", undefined, "ff-math");
+  result.setAttribute("aria-live", "polite");
+  const check = node("input");
+  check.type = "checkbox";
+  check.autocomplete = "off";
+  const scope = node("label", undefined, "ff-scope");
+  scope.append(
+    check,
+    document.createTextNode("已确认同一对象、时段、环节和单位，明细完整"),
+  );
+  const resetResult = () => {
+    result.textContent = "";
+    check.checked = false;
+  };
+  const add = button("添加明细", () => append(true));
+  function relabel() {
+    Array.from(rows.children).forEach((line, i) => {
+      const prefix = "第 " + (i + 1) + " 笔";
+      line.querySelectorAll("input,select,button").forEach((el, j) => {
+        el.setAttribute(
+          "aria-label",
+          prefix + ["编号", "类型", "数值", "移除"][j],
+        );
+        if (j === 3) el.disabled = rows.children.length === 1;
+      });
+    });
+    add.disabled = rows.children.length >= 20;
+  }
+  function append(focus) {
+    if (rows.children.length >= 20) return;
+    resetResult();
+    const line = node("div", undefined, "ff-line24");
+    const ref = node("input");
+    ref.placeholder = "编号";
+    ref.maxLength = 12;
+    ref.autocomplete = "off";
+    const kind = node("select");
+    for (const [v, text] of [
+      ["credit", credit],
+      ["debit", debit],
+      ["pending", "待核实"],
+    ])
+      kind.add(new Option(text, v));
+    const value = makeNumber("数值");
+    const del = button("移除", () => {
+      if (rows.children.length === 1) return;
+      const other = line.nextElementSibling || line.previousElementSibling;
+      line.remove();
+      relabel();
+      resetResult();
+      other.querySelector("input").focus();
+    });
+    line.append(ref, kind, value, del);
+    rows.append(line);
+    relabel();
+    if (focus) ref.focus();
+  }
+  function reset() {
+    target.value = "";
+    rows.replaceChildren();
+    append(false);
+  }
+  rows.oninput = rows.onchange = target.oninput = resetResult;
+  check.onchange = () => {
+    result.textContent = "";
+  };
+  const calc = button("复算差额", () => {
+    const lines = Array.from(rows.children, (line) => {
+      const [ref, amount] = line.querySelectorAll("input");
+      return {
+        stage,
+        ref: ref.value,
+        amount: amount.value,
+        kind: line.querySelector("select").value,
+      };
+    });
+    const sum = verifyEntries(stage, target.value, lines, check.checked);
+    const suffix = unit === "同一单位" ? "" : unit;
+    result.textContent =
+      sum.error ||
+      stages24[stage] +
+        " " +
+        sum.net +
+        " " +
+        suffix +
+        "，已扣减 " +
+        sum.removed +
+        " " +
+        suffix +
+        "。与" +
+        title +
+        " " +
+        sum.expected +
+        " " +
+        suffix +
+        (sum.direction === "一致"
+          ? " 一致。"
+          : " 相比" + sum.direction + " " + sum.delta + " " + suffix + "。");
+  });
+  calc.className = "primary";
+  const controls = node("div", undefined, "ff-row");
+  controls.append(
+    add,
+    button("清空复算", () => {
+      reset();
+      target.focus();
+    }),
+    calc,
+  );
+  box.append(
+    node(
+      "p",
+      "仅在本页计算，不提交、不保存。请用 A1、A2 等匿名编号，勿填真实单号。",
+      "ff-note",
+    ),
+    fields,
+    rows,
+    scope,
+    controls,
+    result,
+  );
+  reset();
+  card.append(box);
+  return card;
+}
+
+function tasks24(items, more, causes) {
+  const card = node("section", undefined, "ff-review");
+  card.setAttribute("aria-label", "交接核对清单");
+  const row = node("div", undefined, "ff-check-title");
+  const status = node("span", undefined, "ff-tag");
+  status.setAttribute("role", "status");
+  row.append(node("strong", "交接前核对"), status);
+  const list = node("ul", undefined, "ff-handoffs");
+  const refresh = () => {
+    status.textContent =
+      "已核对 " +
+      list.querySelectorAll("input:checked").length +
+      " / " +
+      items.length;
+  };
+  for (const task of items) {
+    const item = node("li"),
+      l = node("label"),
+      check = node("input"),
+      detail = node("span");
+    check.type = "checkbox";
+    check.autocomplete = "off";
+    check.onchange = refresh;
+    const owner =
+      task.mode === "待认领" ? "待认领" : task.mode + " · " + task.owner;
+    detail.append(
+      node("strong", causes[task.cause] + "　" + owner),
+      node("span", task.action),
+    );
+    if (task.part)
+      detail.append(
+        node(
+          "small",
+          (task.moved ? "转交 · " : "") + "第 " + task.part + " 段",
+          "ff-note",
+        ),
+      );
+    l.append(check, detail);
+    item.append(l);
+    list.append(item);
+  }
+  refresh();
+  card.append(
+    row,
+    list,
+    node(
+      "p",
+      more
+        ? "仅列出前 12 项，请继续核查其余分句。"
+        : "勾选只用于本次阅读，不会派单或关闭任务。",
+      "ff-note",
+    ),
+  );
+  const actions = node("div", undefined, "ff-row");
+  actions.append(
+    button("只看未核对", (e) => {
+      const btn = e.currentTarget;
+      const only = btn.getAttribute("aria-pressed") !== "true";
+      btn.setAttribute("aria-pressed", String(only));
+      btn.textContent = only ? "显示全部" : "只看未核对";
+      for (const li of list.children)
+        li.hidden = only && li.querySelector("input").checked;
+      list.onchange = () => {
+        if (!only) return;
+        for (const li of list.children)
+          li.hidden = li.querySelector("input").checked;
+        (list.querySelector("li:not([hidden]) input") || btn).focus();
+      };
+    }),
+  );
+  actions.firstChild.setAttribute("aria-pressed", "false");
+  card.append(actions);
+  return card;
 }

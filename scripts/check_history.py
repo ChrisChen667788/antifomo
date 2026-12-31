@@ -39,6 +39,10 @@ MATRICES = (
     ("resolution-wave/matrix", 501, 600),
     ("retrieval-wave/matrix", 601, 700),
     ("semantic-wave/matrix", 701, 800),
+    ("logic-wave/goods", 801, 850),
+    ("logic-wave/settlement", 851, 900),
+    ("logic-wave/ownership", 901, 950),
+    ("logic-wave/review", 951, 1000),
 )
 
 
@@ -68,6 +72,18 @@ def matrix(cases):
                 raise ValueError(
                     f"Unverified test link at {doc} row {number}, {module}:{line}"
                 )
+            if doc.startswith("logic-wave/"):
+                major, minor = divmod(int(number) - 801, 50)
+                expected = f"{major + 21}.{minor}.0"
+                if (
+                    row.split("|", 1)[0].strip() != expected
+                    or not name.startswith(f"test_{major + 21}{minor:02d}_")
+                    or f"[{name}](" not in row
+                    or f"{module}::{name}" in evidence.values()
+                ):
+                    raise ValueError(
+                        f"Version or primary test mismatch at {doc} row {number}"
+                    )
             evidence[number] = f"{module}::{name}"
     return evidence
 

@@ -24,13 +24,6 @@ ENGINE = sorted(
             "object_pair",
             "reconciliation",
             "lifecycle",
-            "fulfillment21",
-            "settlement22",
-            "settlement22_cash",
-            "settlement22_ledger",
-            "settlement22_work",
-            "obligations23",
-            "obligations23_state",
             "business_events",
             "event_dimensions",
             "event_boundary",
@@ -58,7 +51,12 @@ ENGINE = sorted(
             "train_events",
         )
     }
-    | {"enterprise_frame_model.json"}
+    | {"enterprise_frame_model.json", "enterprise_review24.py"}
+    | {
+        p.name
+        for family in ("fulfillment21", "settlement22", "obligations23")
+        for p in HERE.glob(f"enterprise_{family}*.py")
+    }
 )
 
 

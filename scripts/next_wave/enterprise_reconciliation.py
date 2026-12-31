@@ -1,19 +1,21 @@
 """Deterministic comparison of business quantities. No action authority or persistence."""
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 
 from enterprise_business_events import LABEL, project_events
 from enterprise_fact_model import assist
 from enterprise_fulfillment21 import resolve as fulfill
-from enterprise_settlement22 import resolve as settle
 from enterprise_object_pair import META, bind
 from enterprise_quantity import Unresolved
+from enterprise_review24 import proof
 from enterprise_scope_projection import derived, project
+from enterprise_settlement22 import resolve as settle
 from enterprise_workload import workload
 
 PROMPTS = {
+    "reversal": "请核实撤销、重开或退款实际生效的批次和数量，更新后再计算。",
     "shipped": "请补充已发出的数量，备货不代表发货。",
     "delivered": "请补充已送达的数量，发货记录不能证明送达。",
     "signed": "请核实签收凭证上的数量，送达不代表签收。",
@@ -624,7 +626,7 @@ def solve(r):
         return Balance(r.domain, issue=str(exc))
 
 
-def _resolve(raw):
+def _calculate(raw):
     effort = workload(raw)
     if effort is not None:
         target, actual, method, issue = effort
@@ -649,6 +651,75 @@ def _resolve(raw):
     parsed = bind(raw)
     inferred = assist(parsed)
     return solve(inferred), parsed != inferred
+
+
+# A later cancellation may contain no numeral. It can reverse the result even
+# though a numeric parser has no new row to fold. Only infer zero when the
+# entire confirmed amount, at the chosen stage, was explicitly reversed.
+_REVERSE = {
+    "income": r"退款|退清|退还|退回款项|原路退回|冲正",
+    "accepted": r"撤销验收|取消验收|撤回验收|验收(?:结论)?(?:被)?(?:撤销|撤回|作废)",
+    "signed": r"撤销签收|签收(?:单)?(?:被)?作废",
+    "service": r"重开|重新打开|撤销结单|撤销办结|撤销完工",
+}
+
+
+def _resolve(raw):
+    value, assisted = _calculate(raw)
+    if value is None or value.issue:
+        return value, assisted
+    key = value.stage if value.domain == "goods" else value.domain
+    pattern = _REVERSE.get(key)
+    if not pattern or not re.search(pattern, raw):
+        return value, assisted
+    parts = re.split(r"[，,。；;？！!?]", raw)
+    for pos, clause in enumerate(parts):
+        if not re.search(pattern, clause):
+            continue
+        if not pos or re.search(
+            r"(?:并未|未曾|没有|未发生|未实际|未办理|尚未|不含|之前|之前已扣除)", clause
+        ):
+            continue
+        fail = replace(value, target=None, actual=None, method="", issue="reversal")
+        if re.search("驳回|拒绝|已撤销|已取消|未通过|待审批|申请中", clause):
+            return fail, False
+        if re.search(
+            r"[零一二三四五六七八九十百千万亿两\d]+(?:件|台|套|元|次|单|个|箱|份)",
+            clause,
+        ):
+            continue
+        if not re.search(
+            "后来|又|被|已|后续|全[部额]|全数|均|都|部分|有些|撤销|作废|重开|了", clause
+        ):
+            continue
+        if re.search("是否|吗|如何|排除|怎么|有没有|扣除后|扣完|净额|扣除的", clause):
+            continue
+        full = re.search("全[部额]|全数|均已|都已", clause)
+        if (
+            not full
+            or re.search(
+                "要|待|计划|同意|批准|应该|可能|拟|准备|还没|申请|如果|要求|提出|预计|希望|某|那笔|这笔|一笔|部分|批次|其中|原本|条件|[0-9]",
+                clause,
+            )
+            or re.search(
+                "未核实|待核|未确认|不清楚|各自|其中|另外|一笔|分批|第一|第二|[甲乙丙]方|[东西南北]区|之前",
+                raw,
+            )
+            or any(
+                re.search(
+                    r"[零一二三四五六七八九十百千万亿两\d]+(?:元|件|台|套|单|次)|到账|恢复|补发|复验|通过|撤回|作废|取消|重新",
+                    p,
+                )
+                for p in parts[pos + 1 :]
+            )
+        ):
+            return fail, False
+        return replace(
+            value,
+            actual=Fraction(),
+            method="依据整笔冲销或整批撤回记录，原实绩不再计入。",
+        ), False
+    return value, assisted
 
 
 def compare(raw):
@@ -676,6 +747,24 @@ def integrate(raw, result, protect):
             routes.pop(key)
     result["excluded"] = [k for k in result["excluded"] if k not in routes]
     result["comparison"] = comparison
+    record = proof(solved.stage, solved.issue, solved.status)
+    if record is not None:
+        if solved.unit in {
+            "元",
+            "件",
+            "台",
+            "单",
+            "次",
+            "套",
+            "只",
+            "箱",
+            "辆",
+            "份",
+            "张",
+            "个",
+        }:
+            record["unit"] = solved.unit
+        result["proof"] = record
     result["role_assisted"] = assisted
     result["operations"] = [solved.method] if solved.method else []
     if assisted:

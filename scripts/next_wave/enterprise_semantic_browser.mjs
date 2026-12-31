@@ -55,7 +55,9 @@ async function exercise(engine, width, theme, boot) {
     const notice = page.locator("#notice");
     async function settled(response) {
       assert.equal(response.status(), 200, step);
-      assert(response.headers()["x-af-contract"]?.startsWith(generation + "."));
+      const contract = response.headers()["x-af-contract"];
+      if (generation === "20") assert.equal(contract, "24.49.0-alpha.1");
+      else assert(contract?.startsWith(generation + "."));
       await page.waitForFunction(
         () =>
           !document.getElementById("notice").textContent.includes("正在核对"),
@@ -230,6 +232,19 @@ async function exercise(engine, width, theme, boot) {
       assert.equal(multi.cards[0].cause, "rework");
       await record("multi");
       if (generation === "20") {
+        const tasks = detail.locator(".ff-handoffs");
+        assert.equal(multi.handoff.length, 3);
+        const count = tasks.locator("li:not([hidden])");
+        await tasks.getByRole("checkbox").first().check();
+        await detail.getByRole("button", { name: "只看未核对" }).click();
+        assert.equal(await count.count(), 2);
+        await count.first().getByRole("checkbox").check();
+        assert.equal(await count.count(), 1);
+        await detail
+          .getByRole("button", { name: "显示全部", exact: true })
+          .click();
+        assert.equal(await count.count(), 3);
+        await record("handoff", detail.locator(".ff-review").first());
         const proof = detail.locator(".ff-events");
         assert(multi.events.some((e) => e.actor === "external"));
         await proof.locator("summary").focus();
@@ -248,8 +263,7 @@ async function exercise(engine, width, theme, boot) {
           settled.operations,
         );
         await record("math", detail.locator(".ff-results"));
-        const subscription =
-          "实施项目预算3600元，实际9个月每季度付1200元。";
+        const subscription = "实施项目预算3600元，实际9个月每季度付1200元。";
         await field("question").fill(subscription);
         const recurring = await read("查找经验");
         assert.equal(recurring.comparison.status, "equal");
@@ -312,6 +326,36 @@ async function exercise(engine, width, theme, boot) {
           }
           await record(name, result);
         }
+        const sheet = detail.locator(".ff-check");
+        await sheet.locator("summary").click();
+        const writes = [];
+        const watch = (req) => {
+          if (req.method() === "POST" || req.url().includes("A81"))
+            writes.push(req.method());
+        };
+        page.on("request", watch);
+        await sheet.getByLabel("目标数量", { exact: true }).fill("80");
+        await sheet.getByLabel("第 1 笔编号").fill("A81");
+        await sheet.getByLabel("第 1 笔数值").fill("75");
+        await sheet.getByRole("button", { name: "添加明细" }).click();
+        await sheet.getByLabel("第 2 笔编号").fill("A82");
+        await sheet.getByLabel("第 2 笔数值").fill("3");
+        const agree = sheet.getByRole("checkbox");
+        await agree.check();
+        await sheet.getByRole("button", { name: "复算差额" }).click();
+        const math = sheet.locator("output");
+        assert.match(await math.innerText(), /少 2/);
+        await record("local-proof", detail.locator(".ff-review").first());
+        await sheet.getByLabel("第 2 笔数值").fill("4");
+        assert.equal(await math.textContent(), "");
+        assert(!(await agree.isChecked()));
+        await sheet.getByLabel("第 2 笔移除").click();
+        await sheet.getByRole("button", { name: "清空复算" }).click();
+        assert.equal(await sheet.getByLabel("第 1 笔编号").inputValue(), "");
+        assert.deepEqual(writes, []);
+        page.off("request", watch);
+        await field("question").fill("换一个项目");
+        assert.equal(await sheet.count(), 0);
         await field("question").fill(
           "晴屿百货想让我们免费加个合同没写的跨店调班功能，已交的交班表又把夜班记重了。有没有跟客户谈清新增范围、把错表修好再验的经验？调班功能客户已经撤了，现在只想参考交班表怎么返工复验。",
         );

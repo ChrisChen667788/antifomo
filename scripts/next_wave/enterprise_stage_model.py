@@ -123,7 +123,7 @@ def lexical_scores(questions: list[str]) -> list[list[float]]:
     ]
 
 
-def bge_scores(questions: list[str]):
+def bge_features(questions: list[str]):
     # Set offline mode before importing either HF library, even in a fresh shell.
     os.environ.update(
         HF_HUB_OFFLINE="1",
@@ -163,20 +163,29 @@ def bge_scores(questions: list[str]):
     # Symmetric question-to-question matching with the snapshot's CLS pooling.
     references = encode([ref for _, ref in INDEX])
     indexed = time.perf_counter()
-    scores = (encode(questions) @ references.T).tolist()
+    features = encode(questions)
     end = time.perf_counter()
-    return scores, {
-        "name": MODEL,
-        "revision": getattr(model.config, "_commit_hash", None),
-        "torch": str(torch.__version__),
-        "transformers": transformers.__version__,
-        "device": "cpu",
-        "threads": torch.get_num_threads(),
-        "pooling": "normalized_cls",
-        "load_s": loaded - start,
-        "index_s": indexed - loaded,
-        "query_s": end - indexed,
-    }
+    return (
+        features,
+        references,
+        {
+            "name": MODEL,
+            "revision": getattr(model.config, "_commit_hash", None),
+            "torch": str(torch.__version__),
+            "transformers": transformers.__version__,
+            "device": "cpu",
+            "threads": torch.get_num_threads(),
+            "pooling": "normalized_cls",
+            "load_s": loaded - start,
+            "index_s": indexed - loaded,
+            "query_s": end - indexed,
+        },
+    )
+
+
+def bge_scores(questions: list[str]):
+    features, references, metadata = bge_features(questions)
+    return (features @ references.T).tolist(), metadata
 
 
 def predict(similarities):

@@ -18,13 +18,14 @@ from enterprise_frames import _DELIVERABLE, _MEASURE, _OFF, parse
 from enterprise_intent_context import _REASONS
 from enterprise_ledger_graph import assess
 from enterprise_library import clean
+from enterprise_obligations23 import refine
 from enterprise_purpose import meta_request
 from enterprise_quantity_flow import resolve
 from enterprise_reconciliation import integrate
 from enterprise_reliable import route as previous
 from enterprise_request_model import WORK, score
 from enterprise_responsibility import apply_responsibility
-from enterprise_obligations23 import refine
+from enterprise_review24 import apply_purpose, review
 from enterprise_vocabulary import matches
 
 
@@ -243,7 +244,11 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
         raw, advance(raw, result, role, human), role, protect=human
     )
     result = refine(raw, result, role, human)
-    return protect_boundary(raw, integrate(raw, result, human))
+    result = protect_boundary(raw, integrate(raw, result, human))
+    result = apply_purpose(raw, result)
+    if result["comparison"]["status"] == "absent":
+        result.pop("proof", None)
+    return review(raw, result, role)
 
 
 def _route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=()):

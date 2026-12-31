@@ -393,7 +393,20 @@ def _read(frames, focus, role):
             move = _MOVE.search(q)
             if (
                 resp._NEGATED.search(q)
-                or (move and _DECLINE.search(q[: move.start()]))
+                or (
+                    move
+                    and (
+                        _DECLINE.search(q[: move.start()])
+                        or re.search(
+                            "能不能|可不可以|该不该|行不行|能转吗|可以吗|好不好|行吗|是否合适",
+                            q,
+                        )
+                        or re.search(
+                            "未批|没批|拒绝|未获|不同意|不接受|没同意|待批|申请中|不通过|驳回|否决|待定|审批中|待确认",
+                            q[move.end() :],
+                        )
+                    )
+                )
                 or re.search(
                     "(?:没有|并未|尚未|没|未)(?:再|正式|明确)?(?:要求|提出|批准|申请|授权|允许)(?:.{0,4})(?:报价|免费|复用|沿用|追加|重报)",
                     q,

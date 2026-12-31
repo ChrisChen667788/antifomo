@@ -101,7 +101,14 @@ def replay(name, *, inputs=None):
                 if result.get("role") != role or result.get("cards") != []:
                     failures.append("role_or_cards")
                 for field in FIELDS + (
-                    ("operations", "transitions", "role_assisted")
+                    (
+                        "operations",
+                        "transitions",
+                        "role_assisted",
+                        "proof",
+                        "handoff",
+                        "more_tasks",
+                    )
                     if inputs is not None
                     else ()
                 ):

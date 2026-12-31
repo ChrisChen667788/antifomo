@@ -773,7 +773,8 @@ VERSIONS = {
     17: "17.49.0-alpha.1",
     18: "18.49.0-alpha.1",
     19: "19.0.0-alpha.7",
-    20: "20.13.0-alpha.7",
+    # Preserve generation 20's wire schema and storage keys for existing trials.
+    20: "24.49.0-alpha.1",
 }
 
 
