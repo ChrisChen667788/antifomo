@@ -1,0 +1,147 @@
+.ol-panel {
+  font-variant-numeric: tabular-nums;
+}
+.ol-panel :is(form, label, select, textarea, input) {
+  min-width: 0;
+  max-width: 100%;
+}
+.ol-heading,
+.ol-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ol-heading {
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.ol-heading h2 {
+  margin: 0;
+}
+.ol-badge,
+.ol-live {
+  color: var(--signal);
+  background: var(--tint);
+  padding: 8px 13px;
+  border-radius: 7px;
+}
+.ol-live {
+  display: block;
+  font-weight: 550;
+}
+.ol-panel .ol-error {
+  color: var(--bad);
+}
+.ol-panel .ol-error:not(:empty) {
+  padding: 10px 0;
+}
+.ol-fields,
+.ol-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(218px, 100%), 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+.ol-fields label {
+  margin: 0;
+}
+.ol-fields textarea {
+  font-family: inherit;
+}
+.ol-metrics {
+  background: var(--line);
+  gap: 1px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.ol-metrics > div {
+  padding: 14px;
+  background: var(--bg);
+}
+.ol-metrics strong {
+  display: block;
+  font-size: 1.12rem;
+  margin-top: 3px;
+}
+.ol-full {
+  grid-column: 1/-1;
+}
+.ol-panel blockquote {
+  margin: 15px 0 8px;
+  border-inline-start: 3px solid var(--signal);
+  padding: 5px 12px;
+}
+.ol-panel summary {
+  padding: 13px 2px;
+  line-height: 1.4;
+}
+.ol-panel details[open] > summary {
+  color: var(--signal);
+}
+.ol-risk {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) 2fr;
+  gap: 6px;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+  font-size: 0.94rem;
+}
+.ol-risk span {
+  color: var(--soft);
+}
+.ol-panel .ol-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 4px 0;
+}
+.ol-check input {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  accent-color: var(--signal);
+}
+.ol-panel h3 {
+  font-size: 1rem;
+  margin-bottom: 5px;
+}
+.ol-panel button {
+  min-height: 44px;
+  max-width: 100%;
+  margin: 0;
+}
+@media (max-width: 580px) {
+  .ol-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ol-metrics > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 12px;
+    padding: 9px 12px;
+  }
+  .ol-metrics strong {
+    margin-top: 0;
+    margin-inline-start: auto;
+    font-size: 1rem;
+  }
+  .ol-risk {
+    grid-template-columns: 1fr;
+  }
+  .ol-panel details form {
+    padding-inline: 0;
+  }
+  .ol-panel textarea {
+    font-size: 16px;
+  }
+}
+@media (min-width: 741px) {
+  #steps:has(button:nth-child(8)):not(:empty) {
+    grid-template-columns: repeat(auto-fit, minmax(142px, 1fr));
+  }
+}
