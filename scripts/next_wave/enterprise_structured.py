@@ -15,6 +15,7 @@ from enterprise_frames import _DELIVERABLE, _MEASURE, _OFF, parse
 from enterprise_intent_context import _REASONS
 from enterprise_ledger_graph import assess
 from enterprise_library import clean
+from enterprise_lifecycle import advance
 from enterprise_purpose import meta_request
 from enterprise_quantity_flow import resolve
 from enterprise_reconciliation import integrate
@@ -234,7 +235,7 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
     }
     if any(e["role"] == role and matches(e["phrase"], raw) for e in corrections):
         return result
-    return integrate(raw, result, human)
+    return integrate(raw, advance(raw, result, role, human), human)
 
 
 def _route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=()):

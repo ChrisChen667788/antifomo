@@ -310,3 +310,18 @@
     min-height: 44px;
   }
 }
+.ff-changes {
+  padding: 0.7rem 0.9rem;
+  background: var(--tint);
+  border-inline-start: 3px solid var(--signal);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.ff-changes ul {
+  padding-inline-start: 1.2rem;
+  margin: 0.35rem 0 0;
+}
+.ff-changes li + li {
+  margin-block-start: 0.25rem;
+}

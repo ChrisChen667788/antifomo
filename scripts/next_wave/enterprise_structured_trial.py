@@ -23,6 +23,7 @@ ENGINE = sorted(
             "structured",
             "object_pair",
             "reconciliation",
+            "lifecycle",
             "frames",
             "discourse",
             "quantity",

@@ -231,9 +231,11 @@ export function render({ state: s, ctx, result: r }, ui, question = "") {
         "h3",
         r.matched.length
           ? "已识别 " + r.matched.join("、")
-          : guide
-            ? types[guide.kind]
-            : "暂时无法确定分类",
+          : guide?.origin === "quantity"
+            ? "数量核对"
+            : guide
+              ? types[guide.kind]
+              : "暂时无法确定分类",
       );
       panel.append(diagnosis);
       if (guide && (!r.matched.length || guide.reason.includes("略过")))
@@ -247,6 +249,15 @@ export function render({ state: s, ctx, result: r }, ui, question = "") {
         panel.append(
           node("p", title + " · " + r.comparison.basis, "ff-balance"),
         );
+      }
+      if (r.transitions?.length) {
+        const changes = node("section", undefined, "ff-changes");
+        changes.setAttribute("aria-label", "本次条件变化");
+        changes.append(node("strong", "本次条件变化"));
+        const items = node("ul");
+        for (const line of r.transitions) items.append(node("li", line));
+        changes.append(items);
+        panel.append(changes);
       }
       if (guide?.question) {
         const aside = node("div", undefined, "ff-clarify");
