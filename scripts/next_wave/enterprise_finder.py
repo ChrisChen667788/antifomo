@@ -44,7 +44,10 @@ def search(c, question, role, selected=None, outcome="全部结果"):
     else:
         entries = (c.get("_vocabulary") or {}).get("entries", [])
         if c.get("_generation", 16) >= 17:
-            from enterprise_reasoning import route
+            if c["_generation"] >= 19:
+                from enterprise_reliable import route
+            else:
+                from enterprise_reasoning import route
 
             result = route(
                 question,
@@ -52,6 +55,11 @@ def search(c, question, role, selected=None, outcome="全部结果"):
                 c.get("_finder_model"),
                 role=role,
                 corrections=(c.get("_calibration") or {}).get("entries", []),
+                **(
+                    {"peers": c.get("_suggestions", [])}
+                    if c["_generation"] >= 19
+                    else {}
+                ),
             )
         else:
             result = classify(question, entries, c.get("_finder_model"))
@@ -177,6 +185,7 @@ def visible(c, s):
         "causes": {k: v[0] for k, v in CAUSES.items()},
         "outcomes": list(OUTCOMES),
         "semantic": c.get("_generation", 16) >= 17,
+        "reliable": c.get("_generation", 16) >= 19,
         "learning": c.get("_generation", 16) >= 18,
         "terms": len((c.get("_vocabulary") or {}).get("entries", [])),
         "enabled": bool(c.get("_finder_enabled")),

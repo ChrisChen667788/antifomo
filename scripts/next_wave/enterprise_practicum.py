@@ -122,7 +122,14 @@ def bridge(c, s):
 
 
 def _scope(c):
-    return digest(["practicum.1", c["region"], c["space"], c["project"]])
+    return digest(
+        [
+            "practicum.18-19" if c.get("_generation", 18) >= 19 else "practicum.1",
+            c["region"],
+            c["space"],
+            c["project"],
+        ]
+    )
 
 
 def _seal(s):
@@ -349,7 +356,9 @@ def _export(c, s):
     return {
         "report": {
             "schema": "af.practicum.1",
-            "arms": {"baseline": "V16", "candidate": "V18"},
+            "arms": {"baseline": "V18", "candidate": "V19"}
+            if c.get("_generation", 18) >= 19
+            else {"baseline": "V16", "candidate": "V18"},
             "human_min": HUMAN_MIN,
             "limit_s": SECONDS,
             "notice": "合成情境，真人身份与新人经历为自报。仅供内部试用，不代表生产验收。",

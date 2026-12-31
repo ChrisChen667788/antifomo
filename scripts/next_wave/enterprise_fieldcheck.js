@@ -66,7 +66,7 @@ export function render({ ctx, state: s, examples, result }, ui) {
     );
     root.append(title, section);
     for (const [id, label] of [
-      ["baseline", "V16 对照"],
+      ["baseline", (s.baseline || "V16") + " 对照"],
       ["candidate", "当前检索"],
     ]) {
       const row = response[id],

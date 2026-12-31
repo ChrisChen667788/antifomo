@@ -16,6 +16,7 @@ const routes = {
   pattern: "语境判断",
   similar: "相近说法",
   semantic: "本地向量",
+  learned: "本地分类器",
   project: "项目术语",
   selected: "手动选择",
   reviewed: "已复核反馈",
@@ -61,6 +62,10 @@ export function render({ state: s, ctx, result: r }, ui, question = "") {
   choices.setAttribute("role", "group");
   choices.setAttribute("aria-label", "手动选择一个或多个分类");
   const picked = new Set();
+  let resultView;
+  function invalidate() {
+    if (resultView && s.reliable) resultView.hidden = true;
+  }
   const controls = node("div", undefined, "ff-line");
   function menu(name, label, values) {
     const l = node("label", label);
@@ -104,6 +109,7 @@ export function render({ state: s, ctx, result: r }, ui, question = "") {
   }
   for (const [id, label] of Object.entries(s.causes)) {
     const b = button(label, () => {
+      invalidate();
       if (picked.has(id)) picked.delete(id);
       else picked.add(id);
       refresh();
@@ -112,10 +118,14 @@ export function render({ state: s, ctx, result: r }, ui, question = "") {
     choices.append(b);
   }
   q.oninput = () => {
+    invalidate();
     picked.clear();
     refresh();
   };
-  role.onchange = outcome.onchange = refresh;
+  role.onchange = outcome.onchange = () => {
+    invalidate();
+    refresh();
+  };
   if (r?.routes)
     for (const [k, v] of Object.entries(r.routes))
       if (v === "selected") picked.add(k);
@@ -138,6 +148,7 @@ export function render({ state: s, ctx, result: r }, ui, question = "") {
   root.append(top, form);
   if (r?.routes) {
     const out = node("div", undefined, "ff-results");
+    resultView = out;
     out.tabIndex = -1;
     out.setAttribute("role", "region");
     out.setAttribute("aria-label", "经验检索结果");
@@ -149,13 +160,26 @@ export function render({ state: s, ctx, result: r }, ui, question = "") {
     out.append(title);
     if (s.semantic && r.segments) {
       const panel = node("div", undefined, "ff-details");
+      const guide = r.guidance;
+      const types = {
+        field: "界面与字段",
+        report: "报表与记录",
+        definition: "术语解释",
+        unrelated: "其他事项",
+        business: "项目事项",
+        uncertain: "意图待确认",
+      };
       const diagnosis = node(
         "h3",
         r.matched.length
           ? "已识别 " + r.matched.join("、")
-          : "暂时无法确定分类",
+          : guide
+            ? types[guide.kind]
+            : "暂时无法确定分类",
       );
       panel.append(diagnosis);
+      if (guide && (!r.matched.length || guide.reason.includes("略过")))
+        panel.append(node("p", guide.reason, "ff-muted"));
       if (r.comparison?.status && r.comparison.status !== "absent") {
         const title = {
           equal: "持平",
@@ -165,6 +189,29 @@ export function render({ state: s, ctx, result: r }, ui, question = "") {
         panel.append(
           node("p", title + " · " + r.comparison.basis, "ff-balance"),
         );
+      }
+      if (guide?.question) {
+        const aside = node("div", undefined, "ff-clarify");
+        aside.append(node("strong", guide.question));
+        const replies = node("div", undefined, "ff-row");
+        for (const k of guide.options) {
+          const b = button("按「" + s.causes[k] + "」查", () => {
+            picked.clear();
+            picked.add(k);
+            refresh();
+            form.requestSubmit();
+          });
+          replies.append(b);
+        }
+        replies.append(
+          button("补充提问", () => {
+            q.focus();
+            q.setSelectionRange(q.value.length, q.value.length);
+          }),
+        );
+        aside.append(replies);
+        if (guide.origin === "ledger") aside.append(ledgerPanel());
+        panel.append(aside);
       }
       if (r.segments.length) {
         const detail = node("details");
@@ -204,7 +251,8 @@ export function render({ state: s, ctx, result: r }, ui, question = "") {
       );
     if (
       Object.values(r.routes).some(
-        (source) => source === "semantic" || source === "similar",
+        (source) =>
+          source === "semantic" || source === "learned" || source === "similar",
       )
     )
       out.append(
@@ -214,8 +262,10 @@ export function render({ state: s, ctx, result: r }, ui, question = "") {
           "ff-info",
         ),
       );
-    if (feedback[r.model]) out.append(node("p", feedback[r.model]));
-    if (hints[r.status]) out.append(node("p", hints[r.status], "ff-info"));
+    if (feedback[r.model] && (!r.guidance || r.model === "unavailable"))
+      out.append(node("p", feedback[r.model]));
+    if (hints[r.status] && !(r.guidance && r.status === "unknown"))
+      out.append(node("p", hints[r.status], "ff-info"));
     for (const c of r.cards) {
       const a = node("article");
       const h = node("div", undefined, "ff-row");
@@ -254,6 +304,7 @@ export function render({ state: s, ctx, result: r }, ui, question = "") {
           picked.clear();
           for (const k of Object.keys(r.routes)) picked.add(k);
           refresh();
+          invalidate();
           choices.firstChild.focus();
         }),
       );
@@ -298,4 +349,175 @@ export function render({ state: s, ctx, result: r }, ui, question = "") {
   if (s.learning) links.append(button("新人试用", () => ui.open("practicum")));
   root.append(list, links);
   ui.mount(root);
+}
+
+// Keep the scratchpad separate from the query form and ui.send.
+function ledgerAmount(text) {
+  const parts = /^([0-9]{1,18})(?:\.([0-9]{1,6}))?$/.exec(text.trim());
+  if (!parts) return null;
+  return BigInt(parts[1] + (parts[2] || "").padEnd(6, "0"));
+}
+function ledgerText(value) {
+  const digits = (value < 0n ? -value : value).toString().padStart(7, "0");
+  const fraction = digits.slice(-6).replace(/0+$/, "");
+  return (
+    (value < 0n ? "-" : "") +
+    digits.slice(0, -6) +
+    (fraction ? "." + fraction : "")
+  );
+}
+function ledgerPanel() {
+  const panel = node("details", undefined, "ff-ledger");
+  panel.dataset.live = "true";
+  const unit = node("select");
+  for (const name of ["元", "工时", "人日"]) unit.append(node("option", name));
+  const rows = node("div", undefined, "ff-stages");
+  const result = node("div", undefined, "ff-ledger-result");
+  result.setAttribute("role", "status");
+  result.setAttribute("aria-atomic", "true");
+  const stages = [];
+  function input(cls, type = "text") {
+    const field = node("input", undefined, cls);
+    field.type = type;
+    field.autocomplete = "off";
+    field.spellcheck = false;
+    return field;
+  }
+  function label(name, field) {
+    const wrap = node("label", name);
+    if (field.type === "checkbox") {
+      wrap.className = "ff-check";
+      wrap.prepend(field);
+    } else wrap.append(field);
+    return wrap;
+  }
+  const confirm = input("ff-confirm", "checkbox");
+  function clear(event) {
+    result.replaceChildren();
+    if (event?.target !== confirm) confirm.checked = false;
+  }
+  panel.oninput = panel.onchange = clear;
+  const add = button("添加阶段", () => appendStage().focus());
+  function updateStages() {
+    clear();
+    add.disabled = stages.length >= 6;
+    stages.forEach(({ legend, remove }, i) => {
+      legend.textContent = "第 " + (i + 1) + " 阶段";
+      remove.disabled = stages.length === 1;
+    });
+  }
+  function appendStage() {
+    const group = node("fieldset");
+    const legend = node("legend");
+    const name = input("ff-stage");
+    name.maxLength = 24;
+    name.placeholder = "可选";
+    const approved = input("ff-approved");
+    const actual = input("ff-actual");
+    approved.inputMode = actual.inputMode = "decimal";
+    const settled = input("ff-settled", "checkbox");
+    const remove = button("移除阶段", () => {
+      const index = stages.findIndex((s) => s.name === name);
+      stages.splice(index, 1);
+      group.remove();
+      updateStages();
+      (stages[index] || stages[index - 1]).name.focus();
+    });
+    const fields = node("div", undefined, "ff-stage-fields");
+    fields.append(
+      label("阶段名称", name),
+      label("最终批准额度", approved),
+      label("实际结算", actual),
+    );
+    const actions = node("div", undefined, "ff-row");
+    actions.append(label("已结清", settled), remove);
+    group.append(legend, fields, actions);
+    rows.append(group);
+    stages.push({ legend, name, approved, actual, settled, remove });
+    updateStages();
+    return name;
+  }
+  function warn(field, text) {
+    result.textContent = text;
+    field.focus();
+  }
+  function calculate() {
+    const open = stages.find((s) => !s.settled.checked);
+    if (open)
+      return warn(
+        open.settled,
+        open.legend.textContent + "未结清，暂不判断差额。",
+      );
+    if (!confirm.checked) return warn(confirm, "请先确认范围及单位一致。");
+    let approvedTotal = 0n;
+    let actualTotal = 0n;
+    let balanced = true;
+    const lines = node("ul");
+    const amount = (value) => ledgerText(value) + " " + unit.value;
+    for (const row of stages) {
+      const approved = ledgerAmount(row.approved.value);
+      const actual = ledgerAmount(row.actual.value);
+      const stage = row.legend.textContent;
+      if (approved === null || actual === null) {
+        const field = approved === null ? row.approved : row.actual;
+        return warn(
+          field,
+          stage +
+            "的" +
+            (approved === null ? "最终批准额度" : "实际结算") +
+            "请填非负数，整数最多 18 位，小数最多 6 位。",
+        );
+      }
+      approvedTotal += approved;
+      actualTotal += actual;
+      const delta = actual - approved;
+      if (delta !== 0n) balanced = false;
+      const name = row.name.value.trim();
+      lines.append(
+        node(
+          "li",
+          stage + (name ? " · " + name : "") + "　差额 " + amount(delta),
+        ),
+      );
+    }
+    const delta = actualTotal - approvedTotal;
+    const title = balanced
+      ? "逐阶段持平"
+      : delta === 0n
+        ? "合计持平但阶段互抵"
+        : "有差额";
+    result.replaceChildren(
+      node("strong", title),
+      node("div", "合计差额 " + amount(delta)),
+      node(
+        "div",
+        "最终批准 " +
+          amount(approvedTotal) +
+          " · 实际结算 " +
+          amount(actualTotal),
+      ),
+      lines,
+    );
+  }
+  appendStage();
+  appendStage();
+  const body = node("div", undefined, "ff-ledger-body");
+  body.append(
+    node(
+      "p",
+      "仅在当前页面核算，不保存、不发送，也不会改变检索结果。最多 6 个阶段，未勾选「已结清」按未结清处理。",
+    ),
+    label("统一单位", unit),
+    node(
+      "p",
+      "切换单位不会换算。请填写非负数，最多 6 位小数。差额按实际结算减最终批准额度计算。",
+    ),
+    rows,
+    add,
+    label("确认范围及单位一致", confirm),
+    button("核算差额", calculate),
+    result,
+  );
+  panel.append(node("summary", "逐项核算"), body);
+  return panel;
 }

@@ -226,6 +226,9 @@ def identity(db, actor, opp, region, *, directory=True):
 
 
 def key(ctx, module):
+    # Never pool participant state between different comparison arms.
+    if module == "practicum" and ctx.get("_generation", 18) >= 19:
+        module = "practicum.18-19"
     return digest([ctx["space"], ctx["project"], ctx["region"], module])
 
 
@@ -294,7 +297,8 @@ def collect(db, actor, opp, ctx, generation):
         if size > 32 * 1024**2:
             deny(413, "partition_limit")
         items.append((str(oid), current["_source"], state))
-    return ops.snapshot(ctx, items)
+    # V19 adds no module to the operational backup. Trial data remains excluded.
+    return ops.snapshot(dict(ctx, _generation=18) if generation == 19 else ctx, items)
 
 
 def cross_sources(db, actor, ctx, rows, change):
@@ -319,6 +323,40 @@ def cross_sources(db, actor, ctx, rows, change):
             if exc.status_code not in (403, 404):
                 raise
     return peers
+
+
+def suggestions(db, actor, opp, ctx):
+    # Use a bounded, complete window. A truncated majority cannot rule out a veto.
+    ids = db.scalars(
+        select(CommercialOpportunity.id)
+        .join(WorkRecord, WorkRecord.opportunity_id == CommercialOpportunity.id)
+        .where(
+            WorkRecord.kind == KINDS["calibration"],
+            WorkRecord.revision > 0,
+            WorkRecord.space_id == opp.space_id,
+            CommercialOpportunity.space_id == opp.space_id,
+            CommercialOpportunity.id != opp.id,
+        )
+        .distinct()
+        .order_by(CommercialOpportunity.id)
+        .limit(31)
+    ).all()
+    if not 2 <= len(ids) <= 30:
+        return []
+    sources = []
+    for oid in ids:
+        try:
+            peer = business._opportunity(db, actor, oid, "editor")
+            other = identity(db, actor, peer, ctx["region"])
+        except HTTPException as exc:
+            if exc.status_code not in (403, 404):
+                raise
+            continue
+        other["_generation"] = ctx["_generation"]
+        data = partition(db, actor, peer, other)
+        if entry := enterprise_calibration.shared(other, data["calibration"][1]):
+            sources.append(entry)
+    return sources
 
 
 def portfolio(db, actor, opp, ctx, module="actions"):
@@ -469,8 +507,8 @@ def process(
     if advisory:
         require_open_space(db, opp.space_id)
     ctx = identity(db, actor, opp, region)
-    rows = partition(db, actor, opp, ctx)
     ctx["_generation"] = generation
+    rows = partition(db, actor, opp, ctx)
     if module == "actions":
         ctx["_portfolio"] = portfolio(db, actor, opp, ctx)
     if module == "library":
@@ -483,6 +521,13 @@ def process(
     ctx["_finder_enabled"] = finder_model is not None
     if search:
         ctx["_finder_model"] = finder_model
+        if (
+            generation >= 19
+            and module == "finder"
+            and change.cmd.get("action") == "query"
+            and not change.cmd.get("selected")
+        ):
+            ctx["_suggestions"] = suggestions(db, actor, opp, ctx)
     if search or (
         module == "variance" and change and change.cmd.get("action") == "learn"
     ):
@@ -554,7 +599,9 @@ def process(
                 if arm not in ("baseline", "candidate"):
                     deny(422, "invalid_arm")
                 source = (
-                    context if arm == "candidate" else dict(context, _generation=16)
+                    context
+                    if arm == "candidate"
+                    else dict(context, _generation=18 if generation >= 19 else 16)
                 )
                 return enterprise_finder.search(source, question, role)
 
@@ -569,6 +616,7 @@ def process(
         fresh = business._opportunity(db, actor, oid, "editor")
         require_open_space(db, fresh.space_id)
         live = identity(db, actor, fresh, region)
+        live["_generation"] = generation
         current = partition(db, actor, fresh, live)
         live.update(
             _generation=generation,
@@ -593,6 +641,10 @@ def process(
                         module == "fieldcheck"
                         and enterprise_fieldcheck.phase(live, current[module][1])
                         != "open"
+                    )
+                    or (
+                        "_suggestions" in ctx
+                        and suggestions(db, actor, fresh, live) != ctx["_suggestions"]
                     )
                     or portfolio(db, actor, fresh, live, "variance") != ctx["_lessons"]
                 )
@@ -629,6 +681,7 @@ def process(
             if live["_tickets"] != ctx["_tickets"] or live["basis"] != ctx["basis"]:
                 deny(409, "authority_changed")
             if module in FIELD_LEVEL:
+                live["_generation"] = generation
                 live_rows = partition(db, actor, opp, live)
                 if any(
                     live_rows[k][0] != rows[k][0] for k in FIELD_LEVEL if k != module
@@ -691,8 +744,8 @@ def process(
         )
         fresh = business._opportunity(db, actor, oid, "editor")
         ctx = identity(db, actor, fresh, region)
-        rows = partition(db, actor, fresh, ctx)
         ctx["_generation"] = generation
+        rows = partition(db, actor, fresh, ctx)
         ctx["_finder_enabled"] = finder_model is not None
         if module == "actions":
             ctx["_portfolio"] = portfolio(db, actor, fresh, ctx)
@@ -717,6 +770,7 @@ VERSIONS = {
     16: "16.49.0-alpha.1",
     17: "17.49.0-alpha.1",
     18: "18.49.0-alpha.1",
+    19: "19.0.0-alpha.4",
 }
 
 
@@ -790,6 +844,15 @@ def learning_app():
     )
 
 
+def reliability_app():
+    from enterprise_finder_bge import local_model
+    from enterprise_order import configured
+
+    return create_app(
+        generation=19, local_ranker=configured(), finder_model=local_model()
+    )
+
+
 def bid_app():
     return create_app(generation=7)
 
@@ -807,11 +870,11 @@ def create_app(
     region=None, *, generation=6, spaces=None, local_ranker=None, finder_model=None
 ):
     if finder_model is not None and (
-        generation not in (15, 16, 17, 18) or not callable(finder_model)
+        generation not in (15, 16, 17, 18, 19) or not callable(finder_model)
     ):
         raise ValueError("invalid_finder_model")
     if local_ranker is not None and (
-        generation not in (8, 10, 11, 12, 13, 14, 15, 16, 17, 18)
+        generation not in (8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19)
         or not callable(local_ranker)
     ):
         raise ValueError("invalid_local_ranker")

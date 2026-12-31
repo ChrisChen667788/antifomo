@@ -56,6 +56,7 @@ def visible(c, s):
         s["lead"]["by"],
     )
     return {
+        "baseline": "V18" if c.get("_generation", 18) >= 19 else "V16",
         "phase": current
         if participating or admin or current in {"empty", "closed"}
         else "restricted",

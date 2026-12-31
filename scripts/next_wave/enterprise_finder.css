@@ -151,6 +151,23 @@
   }
 }
 
+.ff-results[hidden] {
+  display: none;
+}
+.ff-clarify {
+  display: grid;
+  gap: 0.625rem;
+  border-top: 1px solid var(--stroke);
+  padding-top: 0.75rem;
+  line-height: 1.55;
+}
+.ff-clarify button {
+  max-width: 100%;
+  min-height: 44px;
+  white-space: normal;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
 .ff-details {
   display: grid;
   gap: 0.6rem;
@@ -180,4 +197,67 @@
   color: var(--signal);
   border-radius: 6px;
   padding: 0.6rem 0.8rem;
+}
+.ff-ledger,
+.ff-ledger fieldset {
+  min-width: 0;
+}
+.ff-details .ff-ledger summary {
+  color: var(--signal);
+  font-weight: 600;
+  min-height: 44px;
+}
+.ff-ledger-body,
+.ff-stages,
+.ff-stage-fields {
+  display: grid;
+  gap: 0.65rem;
+}
+.ff-stage-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  margin-bottom: 0.65rem;
+}
+.ff-ledger fieldset {
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  margin: 0;
+  padding: 0.75rem;
+}
+.ff-ledger legend {
+  color: var(--signal);
+  padding: 0 0.3rem;
+}
+.ff-ledger label {
+  margin: 0;
+}
+.ff-ledger .ff-check {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+.ff-ledger input[type="checkbox"] {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0;
+  accent-color: var(--signal);
+  flex: none;
+}
+.ff-ledger :focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 2px;
+}
+.ff-ledger-result:not(:empty) {
+  padding: 0.8rem;
+  background: var(--tint);
+  border-radius: var(--radius);
+  font-variant-numeric: tabular-nums;
+}
+.ff-ledger-result strong {
+  color: var(--signal);
+}
+.ff-ledger-result ul {
+  padding-left: 1.3rem;
+  margin: 0.45rem 0 0;
 }

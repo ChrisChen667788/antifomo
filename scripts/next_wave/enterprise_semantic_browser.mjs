@@ -11,7 +11,7 @@ import { createInterface } from "node:readline";
 const { AF_BROWSER_GENERATION: generation, AF_BROWSER_LINKED } = process.env;
 assert(
   process.argv[2] &&
-    ["17", "18"].includes(generation) &&
+    ["17", "18", "19"].includes(generation) &&
     ["0", "1"].includes(AF_BROWSER_LINKED) &&
     process.env.AF_ENTERPRISE_TEST === "1" &&
     process.env.WECHAT_AGENT_AUTO_START === "false",
@@ -236,6 +236,81 @@ async function exercise(engine, width, theme, boot) {
       assert.equal(bal.comparison.status, "equal");
       assert.deepEqual(Object.keys(bal.routes).sort(), ["scope", "stable"]);
       await record("balance");
+      if (generation === "19") {
+        await field("question").fill("返工字段在哪里改颜色");
+        const uiOnly = await read("查找经验");
+        assert.equal(uiOnly.guidance.kind, "field");
+        assert.deepEqual(uiOnly.routes, {});
+        await record("field", detail.locator(".ff-results"));
+        await field("question").fill("这事卡着了");
+        assert.equal(await detail.locator(".ff-results").isVisible(), false);
+        const uncertain = await read("查找经验");
+        assert.deepEqual(uncertain.guidance.options, ["dependency"]);
+        assert.equal(uncertain.cards.length, 0);
+        await record("clarify", detail.locator(".ff-results"));
+        const confirmed = await read(
+          await detail.locator(".ff-clarify button").first().innerText(),
+        );
+        assert.deepEqual(confirmed.routes, { dependency: "selected" });
+        await field("question").fill(
+          "验收被打回，预算八万，已付八万，另有尾款未结清",
+        );
+        const pending = await read("查找经验");
+        assert.equal(pending.comparison.status, "ambiguous");
+        assert.deepEqual(Object.keys(pending.routes), ["rework"]);
+        await record("pending", detail.locator(".ff-results"));
+        const ledger = detail.locator(".ff-ledger");
+        await ledger.locator("summary").click();
+        const checked = ledger.locator(".ff-settled");
+        const confirm = ledger.locator(".ff-confirm");
+        const output = ledger.locator('[role="status"]');
+        const requests = [];
+        const track = (r) => requests.push(r.method());
+        page.on("request", track);
+        await button("核算差额").click();
+        assert((await output.innerText()).includes("未结清"));
+        for (const i of [0, 1]) {
+          await ledger.locator(".ff-approved").nth(i).fill("100.1");
+          await ledger
+            .locator(".ff-actual")
+            .nth(i)
+            .fill(i ? "100.2" : "100");
+          await checked.nth(i).check();
+        }
+        await confirm.check();
+        await button("核算差额").click();
+        assert((await output.innerText()).includes("合计持平但阶段互抵"));
+        assert((await output.innerText()).includes("-0.1 元"));
+        await record(
+          "ledger",
+          width < 500 ? ledger.locator(".ff-confirm") : ledger,
+        );
+        await ledger.locator(".ff-actual").nth(1).fill("100.21");
+        assert.equal(await output.textContent(), "");
+        assert(!(await confirm.isChecked()));
+        await confirm.check();
+        await button("核算差额").click();
+        assert((await output.innerText()).includes("差额 0.01 元"));
+        await button("添加阶段").click();
+        assert.equal(await ledger.locator("fieldset").count(), 3);
+        await ledger
+          .locator("fieldset")
+          .last()
+          .getByRole("button", { name: "移除阶段" })
+          .click();
+        assert.equal(await ledger.locator("fieldset").count(), 2);
+        assert.deepEqual(requests, []);
+        page.off("request", track);
+        await button("补充提问").click();
+        assert(
+          await field("question").evaluate(
+            (e) =>
+              e === document.activeElement &&
+              e.selectionStart === e.value.length &&
+              e.value.length > 0,
+          ),
+        );
+      }
       await switchTo("fieldcheck");
       await field("question").fill("预算十万，实际花了十万");
       await field("stable").check();
@@ -276,6 +351,11 @@ async function exercise(engine, width, theme, boot) {
       await switchTo("practicum");
       const data = await send("生成分组报告");
       assert.equal(data.result.report.groups.length, 1);
+      if (generation === "19")
+        assert.deepEqual(data.result.report.arms, {
+          baseline: "V18",
+          candidate: "V19",
+        });
       assert.deepEqual(
         await readDownload("下载分组报告", "practicum.json"),
         data.result.report,

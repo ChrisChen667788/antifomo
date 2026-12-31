@@ -23,6 +23,8 @@ const actions = {
   cancel: "撤销送审",
   report: "记录反馈",
   promote: "正式启用",
+  share: "同意跨项目提示",
+  unshare: "停止跨项目提示",
   withdraw: "撤回修订",
   disable: "禁用规则",
   lift: "解除禁用",
@@ -47,6 +49,8 @@ const hints = {
     "正例用包含短语的另一种说法。反例可以是相似但不应触发的情形。请勿粘贴客户原话。",
   revise: "保存后立即停用当前版。换复核人或授权变化时，需要重新补充样本。",
   inspect: "只试查当前可用的修订。输入不会写入反馈记录，也不会查询客户资料。",
+  share:
+    "提议人、复核人都同意后，仅向同时有权访问两边项目的同岗位查询提示分类。至少两个来源一致才会提示，不会展示原词和例句，也不会自动套用。",
   report: "请先在对应岗位实际试查。任何误判都会立即停用本条规则。",
   decide: "核对岗位、分类及正反例后再决定。核准后仅你与提议人可以试用。",
   disable: "立即停止使用并禁止修订。解除禁用后仍须重新验证。",
@@ -453,9 +457,29 @@ export function render(view, ui) {
       el(card, "p", "试用确认 " + r.confirmed + " / 2", "cal-result");
     if (r.phase === "active")
       el(card, "p", "启用后确认有效 " + r.confirmed + " 人，误判将立即停用。");
+    if (r.share_votes !== undefined)
+      el(
+        card,
+        "p",
+        "跨项目提示 · " +
+          (r.share_votes === 2
+            ? "已同意共享分类，可随时停止"
+            : "已同意 " + r.share_votes + " / 2，暂不共享"),
+        "cal-result",
+      );
     controls(
       card,
-      ["report", "promote", "revise", "withdraw", "disable", "lift", "retire"],
+      [
+        "report",
+        "promote",
+        "share",
+        "unshare",
+        "revise",
+        "withdraw",
+        "disable",
+        "lift",
+        "retire",
+      ],
       r,
     );
     return { card, r };

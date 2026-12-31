@@ -26,6 +26,8 @@ SCHEMA = {
     "decide": TARGET + " approve reason",
     "report": TARGET + " verdict",
     "promote": TARGET,
+    "share": TARGET,
+    "unshare": TARGET,
     "withdraw": TARGET + " reason",
     "disable": TARGET + " reason",
     "lift": TARGET,
@@ -258,6 +260,43 @@ def bridge(c, s):
     }
 
 
+def _shareable(c, s, row):
+    return (
+        c.get("_generation", 18) >= 19
+        and _phase(c, s, row) == "active"
+        and bool(row["expected"])
+        and "stable" not in (row["expected"], row["observed"])
+    )
+
+
+def _consents(c, row):
+    return {
+        who
+        for who, receipt in row.get("consents", {}).items()
+        if who in (row["author"]["by"], row["reviewer"]["by"])
+        and receipt["by"] == who
+        and live(c, receipt)
+        and receipt["seal"] == digest(row["release"])
+        and instant(row["release"]["at"]) <= instant(receipt["at"]) <= instant(c["now"])
+    }
+
+
+def shared(c, s):
+    """Server-only matcher input. No trial rules, samples or receipts leave via the API."""
+    if c.get("_generation", 18) < 19 or not bridge(c, s):
+        return None
+    items = [
+        r for r in _published(c, s) if _shareable(c, s, r) and len(_consents(c, r)) == 2
+    ]
+    if not items:
+        return None
+    return {
+        "source": digest([_partition(c), c["_tickets"][c["actor"]]]),
+        "seal": digest([[r["release"], r["consents"]] for r in items]),
+        "entries": [_entry(r) for r in items],
+    }
+
+
 def _stamp(c, record):
     # Bind actions to the viewing grant as well as the entire reviewed revision.
     return digest([record, c["basis"], c["actor"], c["_tickets"][c["actor"]]])
@@ -426,7 +465,23 @@ def _change(c, s, cmd, row):
         ensure(admin and phase in RETIRED)
         _retire(c, s, row)
         return
-    if op == "disable":
+    if op == "share":
+        ensure(
+            _shareable(c, s, row)
+            and (owner or reviewer)
+            and c["actor"] not in _consents(c, row)
+        )
+        row.setdefault("consents", {})[c["actor"]] = dict(
+            observer(c), seal=digest(row["release"])
+        )
+    elif op == "unshare":
+        ensure(
+            c.get("_generation", 18) >= 19
+            and (owner or reviewer or admin)
+            and row.get("consents")
+        )
+        row.pop("consents")
+    elif op == "disable":
         ensure(admin and phase != "disabled" and reason in REASONS)
         row["phase"] = "disabled"
     elif op == "lift":
@@ -575,6 +630,9 @@ def _item(c, s, row):
         "revision": row["revision"],
         "stamp": _stamp(c, row),
     }
+    if _shareable(c, s, row) and (owner or reviewer or c["actor"] in c["admins"]):
+        grants = _consents(c, row)
+        item.update(shared_by_me=c["actor"] in grants, share_votes=len(grants))
     if not (owner or reviewer or phase == "active"):
         return item
     for field in ("role", "phrase", "observed", "expected", "expires"):
@@ -709,6 +767,11 @@ def examples(c, view):
             add(label, "report", **target, verdict=VERDICTS[int(row["recorded"])])
             if phase == "trial" and row["reviewer"] and row["ready"] and row["fresh"]:
                 add("正式启用", "promote", **target)
+        if "share_votes" in row:
+            if (row["owner"] or row["reviewer"]) and not row["shared_by_me"]:
+                add("同意用于跨项目提示", "share", **target)
+            if row["share_votes"]:
+                add("停止跨项目提示", "unshare", **target)
         if peers and row["owner"] and phase != "review":
             add(
                 "修订并重新验证",

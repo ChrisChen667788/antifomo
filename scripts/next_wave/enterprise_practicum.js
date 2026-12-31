@@ -72,7 +72,11 @@ function report(root, data, state) {
         " / 已同意 " +
         group.enrolled +
         (group.arms
-          ? " 人 · 其中先试 V16 的有 " + group.baseline_first + " 人"
+          ? " 人 · 其中先试 " +
+            data.arms.baseline +
+            " 的有 " +
+            group.baseline_first +
+            " 人"
           : " 人"),
     );
     if (!group.arms) continue;
@@ -80,7 +84,10 @@ function report(root, data, state) {
     add(
       box,
       "b",
-      "V18 相比 V16 · 独立完成率 " +
+      data.arms.candidate +
+        " 相比 " +
+        data.arms.baseline +
+        " · 独立完成率 " +
         diff(group.change_pp) +
         " 个百分点 · 用时中位数 " +
         diff(group.change_median_s) +

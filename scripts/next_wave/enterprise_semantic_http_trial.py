@@ -1,4 +1,4 @@
-"""Replay the frozen synthetic sets through authenticated V18 without a real tenant."""
+"""Replay the frozen synthetic sets through authenticated V18/V19 without a real tenant."""
 
 import argparse
 import json
@@ -24,15 +24,23 @@ def replay(report, model):
 
     mode = "hybrid" if model is not None else "local"
     ensure(report["synthetic"] is True and report["production_approved"] is False)
+    generation = report.get("generation", 18)
+    ensure(generation in (18, 19))
+    from enterprise_reliability_trial import FILES
+
     for name in (
-        "enterprise_finder_language.py",
-        "enterprise_finder_bge.py",
-        "enterprise_balance.py",
-        "enterprise_quantities.py",
-        "enterprise_itemized.py",
-        "enterprise_reasoning.py",
-        "enterprise_variance.py",
-        "enterprise_finder_seeds.json",
+        FILES
+        if generation == 19
+        else (
+            "enterprise_finder_language.py",
+            "enterprise_finder_bge.py",
+            "enterprise_balance.py",
+            "enterprise_quantities.py",
+            "enterprise_itemized.py",
+            "enterprise_reasoning.py",
+            "enterprise_variance.py",
+            "enterprise_finder_seeds.json",
+        )
     ):
         ensure(sha256((HERE / name).read_bytes()).hexdigest() == report["engine"][name])
     counts = {}
@@ -44,7 +52,7 @@ def replay(report, model):
         team = next(seed)
         url, auth = session(team)
         candidate = create_app(
-            "LAB", generation=18, spaces=[team[1]["space"]], finder_model=model
+            "LAB", generation=generation, spaces=[team[1]["space"]], finder_model=model
         )
         candidate.dependency_overrides.update(app.dependency_overrides)
         with TestClient(candidate) as client:
@@ -56,7 +64,11 @@ def replay(report, model):
                 ("service", ("交付", "服务")),
                 ("challenge", ("服务", "售前")),
             ]:
-                source = HERE / f"enterprise_final_{group}.json"
+                source = HERE / (
+                    f"enterprise_reliability_audit_{group}.json"
+                    if generation == 19
+                    else f"enterprise_final_{group}.json"
+                )
                 ds = report["sets"][source.name]
                 cases = data(source)
                 ensure(
