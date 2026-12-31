@@ -1,0 +1,72 @@
+{
+  "kind": "synthetic_local",
+  "status": "passed",
+  "target_seconds": 86400,
+  "continuous_observed_seconds": 86402.12,
+  "max_heartbeat_gap_seconds": 125.0,
+  "updated_at": "2026-12-27T03:14:25.936520+00:00",
+  "segment_started_at": "2026-12-26T03:14:23.820096+00:00",
+  "total_cycles": 1521,
+  "continuous_cycles": 1440,
+  "jobs": 2880,
+  "successful_jobs": 2520,
+  "injected_failures": 240,
+  "verified_cancellations": 120,
+  "other_workspace_progress": true,
+  "peak_queued": 2,
+  "duration_ms": {
+    "duration_ms": {
+      "p50": 152.42,
+      "p95": 2251.24
+    },
+    "queue_ms": {
+      "p50": 7.06,
+      "p95": 139.14
+    },
+    "db_create_ms": {
+      "p50": 29.21,
+      "p95": 437.28
+    },
+    "parse_ms": {
+      "p50": 0.91,
+      "p95": 6.92
+    },
+    "recovery_ms": {
+      "p50": 1245.04,
+      "p95": 2120.53
+    }
+  },
+  "max_rss_native_units": 140460032,
+  "cpu_seconds_process": 169.07,
+  "parser_input_bytes": 156303360,
+  "real_model_latency_ms": null,
+  "deployment": {
+    "kind": "synthetic_local",
+    "duration_seconds": 86400,
+    "interval_seconds": 60.0,
+    "workers": 2,
+    "max_gap_seconds": 125.0,
+    "file_hashes": {
+      "r5_capacity_trial.py": "dab583199c7ca67b7ef8bdf1f8b670b856027743292b6f68e195153120816998",
+      "commercial_runtime.py": "966ac65aceff4161a2f8f45789ec15d86d0263f77562d74224651a1741a8ea0d",
+      "commercial_pilot.py": "eeff168c781dea8d998d3252640a76c7c8e9aaeb05ece9cdfb96318c305ad398",
+      "commercial_source_parsers.py": "4b1f94edea72c706369aee8aa9c71f5957ba977294655fde1f6683367cfa8f09"
+    },
+    "python": "3.11.2",
+    "sqlite": "3.39.4",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "cpus": 10,
+    "input_bytes": [
+      4096,
+      32768,
+      131072
+    ],
+    "external_requests": 0,
+    "model_calls": 0,
+    "acceptance": {
+      "unexpected_failures": 0,
+      "other_space_progress": true
+    },
+    "frozen_manifest_sha256": "aaa71d44eb68ae9cc9a6819c46d4f80f61356f0fefccb5f3b0ecbc5d661de6fd"
+  }
+}

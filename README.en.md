@@ -1,6 +1,6 @@
 # Anti-FOMO
 
-**An open-source AI workspace for bids and delivery** · `3.0.0-rc.11` · [简体中文](./README.md)
+**An open-source AI workspace for bids and delivery** · `3.0.0-rc.12` · [简体中文](./README.md) · [Release checks](./docs/releases/3.0.0-rc.12.md)
 
 Sales finds a tender. A sales engineer checks eligibility. Delivery needs to know exactly what was promised. Anti-FOMO keeps **source clauses, owners and acceptance evidence** in one project record so the next person can pick up the work.
 

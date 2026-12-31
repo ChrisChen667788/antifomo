@@ -1,0 +1,1602 @@
+{
+  "1": {
+    "method": "commercial",
+    "source": "backend/tests/test_r22_practice.py"
+  },
+  "2": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_ted_search.py"
+  },
+  "3": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_v4_filters.py"
+  },
+  "4": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_portfolio_timing.py"
+  },
+  "5": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_space_history.py"
+  },
+  "6": {
+    "method": "commercial",
+    "source": "src/components/commercial/ted-review.test.ts"
+  },
+  "7": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_v4_ocr_guard.py"
+  },
+  "8": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_settlement_audit.py"
+  },
+  "9": {
+    "method": "isolated",
+    "source": "scripts/next_wave/test_distribution.py"
+  },
+  "10": {
+    "method": "rehearsal",
+    "source": "scripts/acceptance/upgrade_trial.py"
+  },
+  "11": {
+    "method": "commercial",
+    "source": "src/components/commercial/daily-views.test.tsx"
+  },
+  "12": {
+    "method": "commercial",
+    "source": "src/components/commercial/daily-views.test.tsx"
+  },
+  "13": {
+    "method": "commercial",
+    "source": "src/components/commercial/daily-schedule.test.tsx"
+  },
+  "14": {
+    "method": "commercial",
+    "source": "src/components/commercial/daily-budget.test.tsx"
+  },
+  "15": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_sales.py"
+  },
+  "16": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_sales.py"
+  },
+  "17": {
+    "method": "isolated",
+    "source": "scripts/next_wave/review_delta_acceptance.py"
+  },
+  "18": {
+    "method": "isolated",
+    "source": "scripts/next_wave/review_delta_acceptance.py"
+  },
+  "19": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_sales.py"
+  },
+  "20": {
+    "method": "isolated",
+    "source": "scripts/next_wave/review_delta_acceptance.py"
+  },
+  "21": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_radar.py"
+  },
+  "22": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_radar.py"
+  },
+  "23": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_radar.py"
+  },
+  "24": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_radar.py"
+  },
+  "25": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_radar.py"
+  },
+  "26": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_radar.py"
+  },
+  "27": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_radar.py"
+  },
+  "28": {
+    "method": "isolated",
+    "source": "scripts/next_wave/test_source_recheck.py"
+  },
+  "29": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_radar.py"
+  },
+  "30": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_radar.py"
+  },
+  "31": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_bid.py"
+  },
+  "32": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_bid.py"
+  },
+  "33": {
+    "method": "isolated",
+    "source": "scripts/next_wave/proof_inbox_acceptance.py"
+  },
+  "34": {
+    "method": "isolated",
+    "source": "scripts/next_wave/review_delta_acceptance.py"
+  },
+  "35": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_bid.py"
+  },
+  "36": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_bid.py"
+  },
+  "37": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_bid.py"
+  },
+  "38": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_bid.py"
+  },
+  "39": {
+    "method": "isolated",
+    "source": "scripts/next_wave/issue_snapshot_acceptance.py"
+  },
+  "40": {
+    "method": "isolated",
+    "source": "scripts/next_wave/test_release_archive_export.py"
+  },
+  "41": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_delivery.py"
+  },
+  "42": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_delivery.py"
+  },
+  "43": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_delivery.py"
+  },
+  "44": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_delivery.py"
+  },
+  "45": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_delivery.py"
+  },
+  "46": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_delivery.py"
+  },
+  "47": {
+    "method": "isolated",
+    "source": "scripts/next_wave/escalate_team_acceptance.py"
+  },
+  "48": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_delivery.py"
+  },
+  "49": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_delivery.py"
+  },
+  "50": {
+    "method": "isolated",
+    "source": "scripts/next_wave/trace_acceptance.py"
+  },
+  "51": {
+    "method": "isolated",
+    "source": "scripts/next_wave/candidate_acceptance.py"
+  },
+  "52": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_evidence.py"
+  },
+  "53": {
+    "method": "isolated",
+    "source": "scripts/next_wave/test_lot_audit.py"
+  },
+  "54": {
+    "method": "rehearsal",
+    "source": "scripts/next_wave/lot_failover.py"
+  },
+  "55": {
+    "method": "isolated",
+    "source": "scripts/next_wave/index_acceptance.py"
+  },
+  "56": {
+    "method": "isolated",
+    "source": "scripts/next_wave/index_acceptance.py"
+  },
+  "57": {
+    "method": "isolated",
+    "source": "scripts/next_wave/test_lot_audit.py"
+  },
+  "58": {
+    "method": "isolated",
+    "source": "scripts/next_wave/governance_acceptance.py"
+  },
+  "59": {
+    "method": "isolated",
+    "source": "scripts/next_wave/test_derived_store.py"
+  },
+  "60": {
+    "method": "isolated",
+    "source": "scripts/next_wave/test_lot_audit.py"
+  },
+  "61": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_scan.py"
+  },
+  "62": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_scan.py"
+  },
+  "63": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_scan.py"
+  },
+  "64": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_scan.py"
+  },
+  "65": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_scan.py"
+  },
+  "66": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_scan.py"
+  },
+  "67": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_scan.py"
+  },
+  "68": {
+    "method": "isolated",
+    "source": "scripts/next_wave/scan_team_acceptance.py"
+  },
+  "69": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_scan.py"
+  },
+  "70": {
+    "method": "isolated",
+    "source": "scripts/next_wave/scan_team_acceptance.py"
+  },
+  "71": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_evidence.py"
+  },
+  "72": {
+    "method": "isolated",
+    "source": "scripts/next_wave/index_acceptance.py"
+  },
+  "73": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_evidence.py"
+  },
+  "74": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_evidence.py"
+  },
+  "75": {
+    "method": "isolated",
+    "source": "scripts/next_wave/test_retrieval_trial.py"
+  },
+  "76": {
+    "method": "isolated",
+    "source": "scripts/next_wave/test_retrieval_trial.py"
+  },
+  "77": {
+    "method": "isolated",
+    "source": "scripts/next_wave/index_acceptance.py"
+  },
+  "78": {
+    "method": "isolated",
+    "source": "scripts/next_wave/test_derived_store.py"
+  },
+  "79": {
+    "method": "isolated",
+    "source": "scripts/next_wave/index_acceptance.py"
+  },
+  "80": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_evidence.py"
+  },
+  "81": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_runtime.py"
+  },
+  "82": {
+    "method": "isolated",
+    "source": "scripts/next_wave/runtime_check_acceptance.py"
+  },
+  "83": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_runtime.py"
+  },
+  "84": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_runtime.py"
+  },
+  "85": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_runtime.py"
+  },
+  "86": {
+    "method": "isolated",
+    "source": "scripts/next_wave/runtime_check_acceptance.py"
+  },
+  "87": {
+    "method": "isolated",
+    "source": "scripts/next_wave/runtime_check_acceptance.py"
+  },
+  "88": {
+    "method": "local_model_trial",
+    "source": "scripts/next_wave/model_duel.py"
+  },
+  "89": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_runtime.py"
+  },
+  "90": {
+    "method": "isolated",
+    "source": "scripts/next_wave/test_model_package.py"
+  },
+  "91": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_coach.py"
+  },
+  "92": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_coach.py"
+  },
+  "93": {
+    "method": "isolated",
+    "source": "scripts/next_wave/trace_acceptance.py"
+  },
+  "94": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_coach.py"
+  },
+  "95": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_coach.py"
+  },
+  "96": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_coach.py"
+  },
+  "97": {
+    "method": "rehearsal",
+    "source": "scripts/next_wave/role_acceptance.py"
+  },
+  "98": {
+    "method": "local_plugin_trial",
+    "source": "scripts/next_wave/memory_crossover.py"
+  },
+  "99": {
+    "method": "local_plugin_trial",
+    "source": "scripts/next_wave/memory_crossover.py"
+  },
+  "100": {
+    "method": "isolated",
+    "source": "scripts/next_wave/governance_acceptance.py"
+  },
+  "101": {
+    "method": "isolated",
+    "source": "scripts/next_wave/candidate_acceptance.py"
+  },
+  "102": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_partner.py"
+  },
+  "103": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_partner.py"
+  },
+  "104": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_partner.py"
+  },
+  "105": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_partner.py"
+  },
+  "106": {
+    "method": "isolated",
+    "source": "scripts/next_wave/partner_departure_acceptance.py"
+  },
+  "107": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_partner.py"
+  },
+  "108": {
+    "method": "isolated",
+    "source": "scripts/next_wave/test_partner_files.py"
+  },
+  "109": {
+    "method": "commercial",
+    "source": "backend/tests/test_commercial_wave_partner.py"
+  },
+  "110": {
+    "method": "linked_test",
+    "source": "test_partner_files::test_509_frozen_review_and_resolution"
+  },
+  "111": {
+    "method": "linked_test",
+    "source": "test_enterprise_crm::test_510_mergers_trace_names_contracts_and_revisions"
+  },
+  "112": {
+    "method": "linked_test",
+    "source": "test_enterprise_crm::test_511_shapes_mask_sample_values_and_malformed_inputs"
+  },
+  "113": {
+    "method": "linked_test",
+    "source": "test_enterprise_crm::test_512_no_credentials_or_extra_permissions"
+  },
+  "114": {
+    "method": "linked_test",
+    "source": "test_enterprise_crm::test_513_restore_replay_verify_entire_page_and_cursor"
+  },
+  "115": {
+    "method": "linked_test",
+    "source": "test_enterprise_crm::test_514_quarantine_does_not_erase_original_links_or_restore_deleted_record"
+  },
+  "116": {
+    "method": "linked_test",
+    "source": "test_enterprise_crm::test_515_confirmation_requires_specific_live_version_and_another_owner"
+  },
+  "117": {
+    "method": "linked_test",
+    "source": "test_enterprise_crm::test_516_conflict_surfaces_both_responsible_editors"
+  },
+  "118": {
+    "method": "linked_test",
+    "source": "test_enterprise_crm::test_517_read_only_mirror_rechecks_lost_receipt_and_scopes_keys"
+  },
+  "119": {
+    "method": "linked_test",
+    "source": "test_enterprise_crm::test_518_decision_record_leaves_parent_and_contracts_untouched"
+  },
+  "120": {
+    "method": "linked_test",
+    "source": "test_enterprise_crm::test_519_currency_stage_and_missing_rows_with_offsetting_differences"
+  },
+  "121": {
+    "method": "linked_test",
+    "source": "test_enterprise_commerce::test_520_authorized_routes_are_frozen_at_submission"
+  },
+  "122": {
+    "method": "linked_test",
+    "source": "test_enterprise_commerce::test_521_rule_simulation_changes_only_preview"
+  },
+  "123": {
+    "method": "linked_test",
+    "source": "test_enterprise_commerce::test_522_nonstandard_service_requires_named_second_actor"
+  },
+  "124": {
+    "method": "linked_test",
+    "source": "test_enterprise_commerce::test_523_saved_prior_is_authoritative_and_old_requests_expire"
+  },
+  "125": {
+    "method": "linked_test",
+    "source": "test_enterprise_commerce::test_524_partial_capacity_is_cumulative_and_revocable"
+  },
+  "126": {
+    "method": "linked_test",
+    "source": "test_enterprise_commerce::test_525_two_person_handoff_and_reassignment"
+  },
+  "127": {
+    "method": "linked_test",
+    "source": "test_enterprise_commerce::test_526_split_receipts_and_unpaid_balance"
+  },
+  "128": {
+    "method": "linked_test",
+    "source": "test_enterprise_commerce::test_527_fx_evidence_and_net_amounts"
+  },
+  "129": {
+    "method": "linked_test",
+    "source": "test_enterprise_commerce::test_528_reversal_chain_requires_matching_original_and_total"
+  },
+  "130": {
+    "method": "linked_test",
+    "source": "test_enterprise_commerce::test_529_close_checks_report_all_problems_without_identity_spoofing"
+  },
+  "131": {
+    "method": "linked_test",
+    "source": "test_enterprise_capacity::test_530_skill_match_escalation_accept_and_release"
+  },
+  "132": {
+    "method": "linked_test",
+    "source": "test_enterprise_capacity::test_531_capacity_collision_and_external_alias"
+  },
+  "133": {
+    "method": "linked_test",
+    "source": "test_enterprise_capacity::test_532_delivery_delta_and_blocked_dependencies"
+  },
+  "134": {
+    "method": "linked_test",
+    "source": "test_enterprise_capacity::test_533_monthly_expense_provenance_and_labour_bounds"
+  },
+  "135": {
+    "method": "linked_test",
+    "source": "test_enterprise_capacity::test_534_independent_attestation_without_amending_contract"
+  },
+  "136": {
+    "method": "linked_test",
+    "source": "test_enterprise_capacity::test_535_health_split_and_independent_verification"
+  },
+  "137": {
+    "method": "linked_test",
+    "source": "test_enterprise_capacity::test_536_renewal_owners_require_ack_again_on_new_evidence"
+  },
+  "138": {
+    "method": "linked_test",
+    "source": "test_enterprise_capacity::test_537_expansion_rechecks_status_expiry_and_revoked_approver"
+  },
+  "139": {
+    "method": "linked_test",
+    "source": "test_enterprise_capacity::test_538_registered_pair_requires_similar_projects_and_no_overwrite"
+  },
+  "140": {
+    "method": "linked_test",
+    "source": "test_enterprise_capacity::test_539_recompute_bounds_without_state_change"
+  },
+  "141": {
+    "method": "linked_test",
+    "source": "test_enterprise_ops::test_540_541_restore_measurements"
+  },
+  "142": {
+    "method": "linked_test",
+    "source": "test_enterprise_ops::test_541_cli_large_package_no_overwrite_and_no_identifiers"
+  },
+  "143": {
+    "method": "linked_test",
+    "source": "test_enterprise_ops::test_542_maintenance_allows_monitoring_only"
+  },
+  "144": {
+    "method": "linked_test",
+    "source": "test_enterprise_ops::test_543_priority_age_and_retries"
+  },
+  "145": {
+    "method": "linked_test",
+    "source": "test_enterprise_ops::test_544_parallel_takeover_stale_result_and_single_commit"
+  },
+  "146": {
+    "method": "linked_test",
+    "source": "test_enterprise_ops::test_545_grants_and_documents_are_rechecked"
+  },
+  "147": {
+    "method": "linked_test",
+    "source": "test_enterprise_ops::test_546_diagnostics_no_personal_fields_or_grants"
+  },
+  "148": {
+    "method": "linked_test",
+    "source": "test_enterprise_offline::test_visit_receipt_requires_the_same_project_and_one_assignment"
+  },
+  "149": {
+    "method": "linked_test",
+    "source": "test_enterprise_ops::test_548_region_and_organization_isolation"
+  },
+  "150": {
+    "method": "linked_test",
+    "source": "test_enterprise_tools::test_549_plugin_inventory_does_not_grant_or_execute"
+  },
+  "151": {
+    "method": "linked_test",
+    "source": "test_enterprise_tools::test_600_admin_conversion_and_manual_rollback"
+  },
+  "152": {
+    "method": "linked_test",
+    "source": "test_enterprise_tools::test_601_preview_has_no_hidden_context_and_cannot_remove_required"
+  },
+  "153": {
+    "method": "linked_test",
+    "source": "test_enterprise_tools::test_602_budget_stops_with_no_partial_delivery"
+  },
+  "154": {
+    "method": "linked_test",
+    "source": "test_enterprise_tools::test_603_declared_external_dependency_is_blocked_offline"
+  },
+  "155": {
+    "method": "linked_test",
+    "source": "test_enterprise_tools::test_604_sensitive_actions_only_create_reviewable_drafts"
+  },
+  "156": {
+    "method": "linked_test",
+    "source": "test_enterprise_tools::test_605_resume_after_reload_rechecks_identity_scope_source_time_and_acl"
+  },
+  "157": {
+    "method": "linked_test",
+    "source": "test_enterprise_tools::test_606_linked_evidence_history_and_stale_content_suppression"
+  },
+  "158": {
+    "method": "linked_test",
+    "source": "test_enterprise_tools::test_607_review_identity_is_server_controlled_no_self_review"
+  },
+  "159": {
+    "method": "linked_test",
+    "source": "test_enterprise_tools::test_608_correct_once_per_source_and_category"
+  },
+  "160": {
+    "method": "linked_test",
+    "source": "test_enterprise_tools::test_609_archive_fallback_and_native_receipt"
+  },
+  "161": {
+    "method": "linked_test",
+    "source": "test_enterprise_region::test_610_release_gate_rejects_pack_issues"
+  },
+  "162": {
+    "method": "linked_test",
+    "source": "test_enterprise_region::test_611_term_change_keeps_previous_and_requires_a_second_read"
+  },
+  "163": {
+    "method": "linked_test",
+    "source": "test_enterprise_region::test_612_customer_week_and_holiday_change_deadline_in_purchase_zone"
+  },
+  "164": {
+    "method": "linked_test",
+    "source": "test_enterprise_region::test_613_different_calendar_days_and_intersection"
+  },
+  "165": {
+    "method": "linked_test",
+    "source": "test_enterprise_region::test_614_three_displays_no_conversion"
+  },
+  "166": {
+    "method": "linked_test",
+    "source": "test_enterprise_region::test_615_no_language_guess_and_no_preset_confirmation"
+  },
+  "167": {
+    "method": "linked_test",
+    "source": "test_enterprise_region::test_616_alias_lookup_preserves_ambiguity_and_source"
+  },
+  "168": {
+    "method": "linked_test",
+    "source": "test_enterprise_region::test_617_verify_document_and_redact_unapproved_material"
+  },
+  "169": {
+    "method": "linked_test",
+    "source": "test_enterprise_region::test_618_same_bilingual_questions_count_misses_independently"
+  },
+  "170": {
+    "method": "linked_test",
+    "source": "test_enterprise_region::test_619_scoped_delivery_grant_revoke_and_change"
+  },
+  "171": {
+    "method": "linked_test",
+    "source": "test_enterprise_desk::test_620_pane_preferences_cannot_pollute_project_data"
+  },
+  "172": {
+    "method": "linked_test",
+    "source": "test_enterprise_desk::test_621_snapshot_requires_same_user_grant_and_source"
+  },
+  "173": {
+    "method": "linked_test",
+    "source": "test_enterprise_desk::test_622_row_identity_survives_sort_and_revoked_owner"
+  },
+  "174": {
+    "method": "linked_test",
+    "source": "test_enterprise_desk::test_623_source_customer_quote_links_and_sensitive_fields"
+  },
+  "175": {
+    "method": "linked_test",
+    "source": "test_enterprise_desk::test_624_compare_fields_exactly_preserve_unrelated_edits"
+  },
+  "176": {
+    "method": "linked_test",
+    "source": "test_enterprise_desk::test_625_one_node_projection_includes_parent_and_duplicate_risk"
+  },
+  "177": {
+    "method": "linked_test",
+    "source": "test_enterprise_desk::test_626_dissent_preserves_people_time_and_duplicate_opinions"
+  },
+  "178": {
+    "method": "linked_test",
+    "source": "test_enterprise_desk::test_627_segmented_reading_keeps_exact_full_source_and_no_attachment"
+  },
+  "179": {
+    "method": "linked_test",
+    "source": "test_enterprise_desk::test_628_table_and_list_share_unicode_without_markup_or_coercion"
+  },
+  "180": {
+    "method": "linked_test",
+    "source": "test_enterprise_desk::test_629_errors_and_identical_retry_do_not_duplicate_changes"
+  },
+  "181": {
+    "method": "linked_test",
+    "source": "test_enterprise_coach::test_630_week_plan_and_scope"
+  },
+  "182": {
+    "method": "linked_test",
+    "source": "test_enterprise_coach::test_631_blind_switch_and_stale_or_forged_clock"
+  },
+  "183": {
+    "method": "linked_test",
+    "source": "test_enterprise_coach::test_632_screen_lead_before_rubric_and_no_raw_choices"
+  },
+  "184": {
+    "method": "linked_test",
+    "source": "test_enterprise_coach::test_633_distinguish_mandatory_and_overclaim"
+  },
+  "185": {
+    "method": "linked_test",
+    "source": "test_enterprise_coach::test_634_meeting_clarifications_and_promises"
+  },
+  "186": {
+    "method": "linked_test",
+    "source": "test_enterprise_coach::test_635_missing_document_goes_to_source_owner"
+  },
+  "187": {
+    "method": "linked_test",
+    "source": "test_enterprise_coach::test_636_shift_coverage"
+  },
+  "188": {
+    "method": "linked_test",
+    "source": "test_enterprise_coach::test_637_first_and_retests_separated"
+  },
+  "189": {
+    "method": "linked_test",
+    "source": "test_enterprise_coach::test_638_invite_exact_error_only_and_track_new_unassisted_task"
+  },
+  "190": {
+    "method": "linked_test",
+    "source": "test_enterprise_coach::test_639_consent_owner_threshold_and_regrant"
+  },
+  "191": {
+    "method": "linked_test",
+    "source": "test_enterprise_checks::test_640_offline_requires_fresh_install_and_one_assignment"
+  },
+  "192": {
+    "method": "linked_test",
+    "source": "test_enterprise_pagination::test_641_generated_source_reopens_and_fixture_has_1920_paragraphs"
+  },
+  "193": {
+    "method": "linked_test",
+    "source": "test_enterprise_devices::test_642_correctly_bound_declarations_still_require_human_review"
+  },
+  "194": {
+    "method": "linked_test",
+    "source": "test_enterprise_checks::test_643_count_ownership_and_replays"
+  },
+  "195": {
+    "method": "linked_test",
+    "source": "test_enterprise_checks::test_644_requires_full_reopen_and_reassignment"
+  },
+  "196": {
+    "method": "linked_test",
+    "source": "test_enterprise_checks::test_645_reject_split_brain_and_duplicate_actions"
+  },
+  "197": {
+    "method": "linked_test",
+    "source": "test_enterprise_checks::test_646_fair_fifo_and_real_metrics"
+  },
+  "198": {
+    "method": "linked_test",
+    "source": "test_enterprise_coach::test_647_observation_requires_explicit_opt_in_and_authorized_host"
+  },
+  "199": {
+    "method": "linked_test",
+    "source": "test_enterprise_value::test_648_observed_acquisition_cost"
+  },
+  "200": {
+    "method": "linked_test",
+    "source": "test_enterprise_checks::test_649_sqlite_only_does_not_pass_both_engine_gate"
+  },
+  "201": {
+    "method": "linked_test",
+    "source": "test_enterprise_pursuit::test_700_ingest_idempotent_and_atomic"
+  },
+  "202": {
+    "method": "linked_test",
+    "source": "test_enterprise_pursuit::test_701_allowlist_revocation_and_renewal"
+  },
+  "203": {
+    "method": "linked_test",
+    "source": "test_enterprise_pursuit::test_702_quote_offsets_and_edition_must_match"
+  },
+  "204": {
+    "method": "linked_test",
+    "source": "test_enterprise_pursuit::test_703_buyer_alias_extension_and_collision"
+  },
+  "205": {
+    "method": "linked_test",
+    "source": "test_enterprise_pursuit::test_704_repost_is_not_a_new_lot"
+  },
+  "206": {
+    "method": "linked_test",
+    "source": "test_enterprise_pursuit::test_705_correction_invalidates_previous_evidence_and_history_stays_readable"
+  },
+  "207": {
+    "method": "linked_test",
+    "source": "test_enterprise_pursuit::test_706_withdrawn_not_revived_by_historical_alias"
+  },
+  "208": {
+    "method": "linked_test",
+    "source": "test_enterprise_pursuit::test_707_cutoff_exact_time_and_dst"
+  },
+  "209": {
+    "method": "linked_test",
+    "source": "test_enterprise_pursuit::test_708_local_industry_and_delivery_scope_filter"
+  },
+  "210": {
+    "method": "linked_test",
+    "source": "test_enterprise_pursuit::test_709_exclusion_overrides_required_and_scored_terms"
+  },
+  "211": {
+    "method": "linked_test",
+    "source": "test_enterprise_pursuit::test_710_score_breakdown_preserves_hit_locations_without_double_count"
+  },
+  "212": {
+    "method": "linked_test",
+    "source": "test_enterprise_pursuit::test_711_independent_override_and_missing_owner_review"
+  },
+  "213": {
+    "method": "linked_test",
+    "source": "test_enterprise_pursuit::test_712_quality_holds_exact_sample_and_shows_missed_and_wrong"
+  },
+  "214": {
+    "method": "linked_test",
+    "source": "test_enterprise_pursuit::test_713_reassign_cancels_old_owner_and_blocks_unavailable_member"
+  },
+  "215": {
+    "method": "linked_test",
+    "source": "test_enterprise_pursuit::test_714_claim_once_or_return_with_reason"
+  },
+  "216": {
+    "method": "linked_test",
+    "source": "test_enterprise_pursuit::test_715_timeout_then_single_escalation"
+  },
+  "217": {
+    "method": "linked_test",
+    "source": "test_enterprise_pursuit::test_716_plan_must_precede_close_and_qualification_requires_result"
+  },
+  "218": {
+    "method": "linked_test",
+    "source": "test_enterprise_pursuit::test_717_role_requires_existing_anchor"
+  },
+  "219": {
+    "method": "linked_test",
+    "source": "test_enterprise_pursuit::test_718_opposition_needs_separate_citation"
+  },
+  "220": {
+    "method": "linked_test",
+    "source": "test_enterprise_pursuit::test_719_interview_agenda_tracks_missing_only"
+  },
+  "221": {
+    "method": "linked_test",
+    "source": "test_enterprise_pursuit::test_720_customer_answers_preserve_evidence_and_reject_unknown_dimensions"
+  },
+  "222": {
+    "method": "linked_test",
+    "source": "test_enterprise_pursuit::test_721_no_unsupported_commitment"
+  },
+  "223": {
+    "method": "linked_test",
+    "source": "test_enterprise_pursuit::test_722_preconditions_rechecked_on_submission"
+  },
+  "224": {
+    "method": "linked_test",
+    "source": "test_enterprise_pursuit::test_723_separate_authority_and_return_path"
+  },
+  "225": {
+    "method": "linked_test",
+    "source": "test_enterprise_pursuit::test_724_snapshot_expiry_withdrawal_and_actor_revocation"
+  },
+  "226": {
+    "method": "linked_test",
+    "source": "test_enterprise_response::test_725_import_withdrawal_and_standalone"
+  },
+  "227": {
+    "method": "linked_test",
+    "source": "test_enterprise_response::test_726_no_self_qualification_or_partial_pass"
+  },
+  "228": {
+    "method": "linked_test",
+    "source": "test_enterprise_response::test_727_separate_lots_and_submission_deadline"
+  },
+  "229": {
+    "method": "linked_test",
+    "source": "test_enterprise_response::test_728_immutable_source_page_and_digest"
+  },
+  "230": {
+    "method": "linked_test",
+    "source": "test_enterprise_response::test_729_exact_page_range_no_ambiguous_quotation"
+  },
+  "231": {
+    "method": "linked_test",
+    "source": "test_enterprise_response::test_730_matrix_required_coverage_and_price_independent"
+  },
+  "232": {
+    "method": "linked_test",
+    "source": "test_enterprise_response::test_731_author_grant_reissued_requires_reassignment"
+  },
+  "233": {
+    "method": "linked_test",
+    "source": "test_enterprise_response::test_732_proof_temporal_validity_and_uniqueness"
+  },
+  "234": {
+    "method": "linked_test",
+    "source": "test_enterprise_response::test_733_no_expired_or_cross_lot_proofs"
+  },
+  "235": {
+    "method": "linked_test",
+    "source": "test_enterprise_response::test_734_clarification_must_close_and_reopen_review"
+  },
+  "236": {
+    "method": "linked_test",
+    "source": "test_enterprise_response::test_735_amendment_only_invalidates_target"
+  },
+  "237": {
+    "method": "linked_test",
+    "source": "test_enterprise_response::test_736_concurrent_answer_and_version_preservation"
+  },
+  "238": {
+    "method": "linked_test",
+    "source": "test_enterprise_response::test_737_old_proof_or_answer_reference_refused"
+  },
+  "239": {
+    "method": "linked_test",
+    "source": "test_enterprise_response::test_738_returned_answer_cannot_be_reapproved_without_revision"
+  },
+  "240": {
+    "method": "linked_test",
+    "source": "test_enterprise_response::test_739_exception_cannot_override_mandatory_clause"
+  },
+  "241": {
+    "method": "linked_test",
+    "source": "test_enterprise_response::test_740_commitment_bound_to_person_and_service_deadline"
+  },
+  "242": {
+    "method": "linked_test",
+    "source": "test_enterprise_response::test_741_change_revokes_promise_authorization"
+  },
+  "243": {
+    "method": "linked_test",
+    "source": "test_enterprise_response::test_742_integer_amount_currency_and_ceiling"
+  },
+  "244": {
+    "method": "linked_test",
+    "source": "test_enterprise_response::test_743_repricing_invalidates_verification"
+  },
+  "245": {
+    "method": "linked_test",
+    "source": "test_enterprise_response::test_744_deadline_in_absolute_time"
+  },
+  "246": {
+    "method": "linked_test",
+    "source": "test_enterprise_response::test_745_immutable_frozen_packet"
+  },
+  "247": {
+    "method": "linked_test",
+    "source": "test_enterprise_response::test_746_distinct_signers_and_independent_proof"
+  },
+  "248": {
+    "method": "linked_test",
+    "source": "test_enterprise_response::test_747_export_only_current_internal_packet"
+  },
+  "249": {
+    "method": "linked_test",
+    "source": "test_enterprise_response::test_748_acceptance_persists_past_tender_deadline_not_grant_changes"
+  },
+  "250": {
+    "method": "linked_test",
+    "source": "test_enterprise_response::test_749_immediate_withdrawal_even_if_upstream_lost"
+  },
+  "251": {
+    "method": "linked_test",
+    "source": "test_enterprise_fulfil::test_800_authoritative_and_independent_sources"
+  },
+  "252": {
+    "method": "linked_test",
+    "source": "test_enterprise_fulfil::test_801_people_bound_to_actual_grants"
+  },
+  "253": {
+    "method": "linked_test",
+    "source": "test_enterprise_fulfil::test_802_packet_reject_duplicates_and_stale_receipts"
+  },
+  "254": {
+    "method": "linked_test",
+    "source": "test_enterprise_fulfil::test_803_return_must_cover_all_missing_and_name_sponsor"
+  },
+  "255": {
+    "method": "linked_test",
+    "source": "test_enterprise_fulfil::test_804_resend_immutable_and_local_to_returned_rows"
+  },
+  "256": {
+    "method": "linked_test",
+    "source": "test_enterprise_fulfil::test_805_lock_requires_live_packet_and_independent_acceptor"
+  },
+  "257": {
+    "method": "linked_test",
+    "source": "test_enterprise_fulfil::test_806_each_evidence_binds_line_and_baseline"
+  },
+  "258": {
+    "method": "linked_test",
+    "source": "test_enterprise_fulfil::test_807_own_evidence_cannot_pass_rework_retains_record"
+  },
+  "259": {
+    "method": "linked_test",
+    "source": "test_enterprise_fulfil::test_808_delta_and_veto_keep_original_deliverables"
+  },
+  "260": {
+    "method": "linked_test",
+    "source": "test_enterprise_fulfil::test_809_dual_approval_invalidates_only_touched_item"
+  },
+  "261": {
+    "method": "linked_test",
+    "source": "test_enterprise_fulfil::test_810_acceptance_requires_complete_customer_evidence"
+  },
+  "262": {
+    "method": "linked_test",
+    "source": "test_enterprise_fulfil::test_811_calendar_holiday_dst_and_bad_boundary"
+  },
+  "263": {
+    "method": "linked_test",
+    "source": "test_enterprise_fulfil::test_812_service_scope_severity_and_date_snapshot"
+  },
+  "264": {
+    "method": "linked_test",
+    "source": "test_enterprise_fulfil::test_813_response_once_exact_deadline_and_a_second_after"
+  },
+  "265": {
+    "method": "linked_test",
+    "source": "test_enterprise_fulfil::test_814_wait_only_after_reply_and_with_cumulative_cap"
+  },
+  "266": {
+    "method": "linked_test",
+    "source": "test_enterprise_fulfil::test_815_auto_resume_counts_only_work_and_read_is_pure"
+  },
+  "267": {
+    "method": "linked_test",
+    "source": "test_enterprise_fulfil::test_816_overdue_routes_once_per_reason_and_preserves_breaches"
+  },
+  "268": {
+    "method": "linked_test",
+    "source": "test_enterprise_fulfil::test_817_receiver_must_restate_all_three_fields_and_have_original_grant"
+  },
+  "269": {
+    "method": "linked_test",
+    "source": "test_enterprise_fulfil::test_818_failed_retest_rolls_back_and_independent_verifier_stops_clock"
+  },
+  "270": {
+    "method": "linked_test",
+    "source": "test_enterprise_fulfil::test_819_customer_confirmation_separate_from_technical_proof"
+  },
+  "271": {
+    "method": "linked_test",
+    "source": "test_enterprise_fulfil::test_820_reopen_links_new_timer_and_preserves_original"
+  },
+  "272": {
+    "method": "linked_test",
+    "source": "test_enterprise_fulfil::test_821_summary_reconciles_wait_rework_and_late_without_mutating_case"
+  },
+  "273": {
+    "method": "linked_test",
+    "source": "test_enterprise_fulfil::test_822_draft_only_for_real_role_and_observed_event"
+  },
+  "274": {
+    "method": "linked_test",
+    "source": "test_enterprise_fulfil::test_823_two_people_review_outputs_minimum_trusted_derivative"
+  },
+  "275": {
+    "method": "linked_test",
+    "source": "test_enterprise_fulfil::test_824_recheck_source_grants_region_expiry_recurrence_and_withdrawal"
+  },
+  "276": {
+    "method": "linked_test",
+    "source": "test_enterprise_library::test_825_adopt_once_and_reopen"
+  },
+  "277": {
+    "method": "linked_test",
+    "source": "test_enterprise_library::test_826_quote_exact_including_unicode"
+  },
+  "278": {
+    "method": "linked_test",
+    "source": "test_enterprise_library::test_827_reject_sensitive_material"
+  },
+  "279": {
+    "method": "linked_test",
+    "source": "test_enterprise_library::test_828_conflicting_edits_preserve_published_version"
+  },
+  "280": {
+    "method": "linked_test",
+    "source": "test_enterprise_library::test_829_self_approval_and_return"
+  },
+  "281": {
+    "method": "linked_test",
+    "source": "test_enterprise_library::test_830_expiry_and_revoked_reviewer"
+  },
+  "282": {
+    "method": "linked_test",
+    "source": "test_enterprise_library::test_831_cross_scope_and_renewed_membership"
+  },
+  "283": {
+    "method": "linked_test",
+    "source": "test_enterprise_library::test_832_bilingual_why_matched"
+  },
+  "284": {
+    "method": "linked_test",
+    "source": "test_enterprise_library::test_833_exact_and_exclusions"
+  },
+  "285": {
+    "method": "linked_test",
+    "source": "test_enterprise_library::test_834_role_and_sector"
+  },
+  "286": {
+    "method": "linked_test",
+    "source": "test_enterprise_library::test_835_new_conflict_stops_old_actions"
+  },
+  "287": {
+    "method": "linked_test",
+    "source": "test_enterprise_library::test_836_resolution_after_withdraw"
+  },
+  "288": {
+    "method": "linked_test",
+    "source": "test_enterprise_library::test_837_action_is_private_and_not_repeatable"
+  },
+  "289": {
+    "method": "linked_test",
+    "source": "test_enterprise_library::test_838_feedback_is_individual_and_final"
+  },
+  "290": {
+    "method": "linked_test",
+    "source": "test_enterprise_library::test_839_review_queue"
+  },
+  "291": {
+    "method": "linked_test",
+    "source": "test_enterprise_library::test_840_retrieval_fixed_benchmark"
+  },
+  "292": {
+    "method": "linked_test",
+    "source": "test_enterprise_library::test_841_reserve_and_utf8_exact_limit"
+  },
+  "293": {
+    "method": "linked_test",
+    "source": "test_enterprise_library::test_842_pinned_receipt_and_order"
+  },
+  "294": {
+    "method": "linked_test",
+    "source": "test_enterprise_library::test_843_capacity_cooldown_and_recovery"
+  },
+  "295": {
+    "method": "linked_test",
+    "source": "test_enterprise_library::test_844_selection_no_arbitrary_text_or_stale_refs"
+  },
+  "296": {
+    "method": "linked_test",
+    "source": "test_enterprise_library::test_845_strictly_advisory_comparison"
+  },
+  "297": {
+    "method": "linked_test",
+    "source": "test_enterprise_library::test_846_navigation_is_generation_specific"
+  },
+  "298": {
+    "method": "linked_test",
+    "source": "test_enterprise_library::test_847_signed_handover_after_deadline_not_after_regrant"
+  },
+  "299": {
+    "method": "linked_test",
+    "source": "test_enterprise_library::test_848_new_schema_private_exclusion_and_tamper"
+  },
+  "300": {
+    "method": "linked_test",
+    "source": "test_enterprise_library::test_849_roundtrip_and_refuse_later_data"
+  },
+  "301": {
+    "method": "linked_test",
+    "source": "test_enterprise_sourcing::test_900_topics_and_minimum"
+  },
+  "302": {
+    "method": "linked_test",
+    "source": "test_enterprise_sourcing::test_901_cpv_prefix_not_double_counted"
+  },
+  "303": {
+    "method": "linked_test",
+    "source": "test_enterprise_sourcing::test_902_territories_and_channels_must_both_match"
+  },
+  "304": {
+    "method": "linked_test",
+    "source": "test_enterprise_sourcing::test_903_exclusion_wins"
+  },
+  "305": {
+    "method": "linked_test",
+    "source": "test_enterprise_sourcing::test_904_pause_no_mutation_on_stale_edit"
+  },
+  "306": {
+    "method": "linked_test",
+    "source": "test_enterprise_sourcing::test_905_uk_lots_do_not_mix_codes"
+  },
+  "307": {
+    "method": "linked_test",
+    "source": "test_enterprise_sourcing::test_906_ted_notice_level_deadline_and_total"
+  },
+  "308": {
+    "method": "linked_test",
+    "source": "test_enterprise_sourcing::test_907_safe_request_target"
+  },
+  "309": {
+    "method": "linked_test",
+    "source": "test_enterprise_sourcing::test_908_day_window_edges"
+  },
+  "310": {
+    "method": "linked_test",
+    "source": "test_enterprise_sourcing::test_909_cursor_not_echoed_by_provider"
+  },
+  "311": {
+    "method": "linked_test",
+    "source": "test_enterprise_sourcing::test_910_page_and_bytes_caps"
+  },
+  "312": {
+    "method": "linked_test",
+    "source": "test_enterprise_sourcing::test_911_interrupted_page_resume"
+  },
+  "313": {
+    "method": "linked_test",
+    "source": "test_enterprise_sourcing::test_912_repeat_is_not_a_new_revision"
+  },
+  "314": {
+    "method": "linked_test",
+    "source": "test_enterprise_sourcing::test_913_row_level_quarantine"
+  },
+  "315": {
+    "method": "linked_test",
+    "source": "test_enterprise_sourcing::test_914_same_item_multiple_batches"
+  },
+  "316": {
+    "method": "linked_test",
+    "source": "test_enterprise_sourcing::test_915_latest_wins_and_same_time_conflict_is_held"
+  },
+  "317": {
+    "method": "linked_test",
+    "source": "test_enterprise_sourcing::test_916_process_cancellation_covers_all_lots"
+  },
+  "318": {
+    "method": "linked_test",
+    "source": "test_enterprise_sourcing::test_917_quote_does_not_match_changed_version"
+  },
+  "319": {
+    "method": "linked_test",
+    "source": "test_enterprise_sourcing::test_918_sort_urgent_and_hold_expired"
+  },
+  "320": {
+    "method": "linked_test",
+    "source": "test_enterprise_sourcing::test_919_human_override_can_promote_excluded_item"
+  },
+  "321": {
+    "method": "linked_test",
+    "source": "test_enterprise_sourcing::test_920_confusion_and_sampling"
+  },
+  "322": {
+    "method": "linked_test",
+    "source": "test_enterprise_sourcing::test_921_cost_not_live_roi"
+  },
+  "323": {
+    "method": "linked_test",
+    "source": "test_enterprise_sourcing::test_922_independent_signoff"
+  },
+  "324": {
+    "method": "linked_test",
+    "source": "test_enterprise_sourcing::test_923_revoke_and_regrant_no_automatic_reuse"
+  },
+  "325": {
+    "method": "linked_test",
+    "source": "test_enterprise_sourcing::test_924_pursuit_payload_after_deadline_remains_historical"
+  },
+  "326": {
+    "method": "linked_test",
+    "source": "test_enterprise_strategy::test_925_start_requires_current_source_and_owner"
+  },
+  "327": {
+    "method": "linked_test",
+    "source": "test_enterprise_strategy::test_926_response_binding_never_crosses_sources"
+  },
+  "328": {
+    "method": "linked_test",
+    "source": "test_enterprise_strategy::test_927_stay_and_unique_alternatives"
+  },
+  "329": {
+    "method": "linked_test",
+    "source": "test_enterprise_strategy::test_928_criteria_exact_partition"
+  },
+  "330": {
+    "method": "linked_test",
+    "source": "test_enterprise_strategy::test_929_sources_require_contiguous_excerpt"
+  },
+  "331": {
+    "method": "linked_test",
+    "source": "test_enterprise_strategy::test_930_timed_or_revoked_source_stops_score"
+  },
+  "332": {
+    "method": "linked_test",
+    "source": "test_enterprise_strategy::test_931_decision_map_exposes_unknown_stance"
+  },
+  "333": {
+    "method": "linked_test",
+    "source": "test_enterprise_strategy::test_932_introduction_path_is_acyclic"
+  },
+  "334": {
+    "method": "linked_test",
+    "source": "test_enterprise_strategy::test_933_verified_only_or_explicit_guess"
+  },
+  "335": {
+    "method": "linked_test",
+    "source": "test_enterprise_strategy::test_934_mandatory_gate_and_interval_stable_after_key_sort"
+  },
+  "336": {
+    "method": "linked_test",
+    "source": "test_enterprise_strategy::test_935_counterfactual_weights_cannot_write_through"
+  },
+  "337": {
+    "method": "linked_test",
+    "source": "test_enterprise_strategy::test_936_pressure_compares_only_eligible_competitors"
+  },
+  "338": {
+    "method": "linked_test",
+    "source": "test_enterprise_strategy::test_937_gaps_mandatory_first_even_when_weight_lower"
+  },
+  "339": {
+    "method": "linked_test",
+    "source": "test_enterprise_strategy::test_938_objection_grounded_in_buyer_and_criterion"
+  },
+  "340": {
+    "method": "linked_test",
+    "source": "test_enterprise_strategy::test_939_reply_requires_proof_and_scope_limit"
+  },
+  "341": {
+    "method": "linked_test",
+    "source": "test_enterprise_strategy::test_940_peer_challenge_must_match_current_reply"
+  },
+  "342": {
+    "method": "linked_test",
+    "source": "test_enterprise_strategy::test_941_coaching_identifies_unsupported_promises"
+  },
+  "343": {
+    "method": "linked_test",
+    "source": "test_enterprise_strategy::test_942_named_followup_deadline_and_authority"
+  },
+  "344": {
+    "method": "linked_test",
+    "source": "test_enterprise_strategy::test_943_overdue_result_is_attributable_once"
+  },
+  "345": {
+    "method": "linked_test",
+    "source": "test_enterprise_strategy::test_944_submission_seals_input"
+  },
+  "346": {
+    "method": "linked_test",
+    "source": "test_enterprise_strategy::test_945_review_return_and_resubmit"
+  },
+  "347": {
+    "method": "linked_test",
+    "source": "test_enterprise_strategy::test_946_brief_contains_only_approved_current_strategy"
+  },
+  "348": {
+    "method": "linked_test",
+    "source": "test_enterprise_strategy::test_947_reopen_preserves_prior_stamp_and_stops_export"
+  },
+  "349": {
+    "method": "linked_test",
+    "source": "test_enterprise_strategy::test_948_result_checks_winner_and_new_proof"
+  },
+  "350": {
+    "method": "linked_test",
+    "source": "test_enterprise_strategy::test_949_retrospective_keeps_original_forecast"
+  },
+  "351": {
+    "method": "linked_test",
+    "source": "test_enterprise_success::test_1000_live_fulfilment_required"
+  },
+  "352": {
+    "method": "linked_test",
+    "source": "test_enterprise_success::test_1001_service_period_and_seats"
+  },
+  "353": {
+    "method": "linked_test",
+    "source": "test_enterprise_success::test_1002_independent_review_assignment"
+  },
+  "354": {
+    "method": "linked_test",
+    "source": "test_enterprise_success::test_1003_usage_threshold_and_repeated_proof"
+  },
+  "355": {
+    "method": "linked_test",
+    "source": "test_enterprise_success::test_1004_baseline_precedes_contract"
+  },
+  "356": {
+    "method": "linked_test",
+    "source": "test_enterprise_success::test_1005_observation_dates_and_repair"
+  },
+  "357": {
+    "method": "linked_test",
+    "source": "test_enterprise_success::test_1006_adoption_cannot_exceed_contract"
+  },
+  "358": {
+    "method": "linked_test",
+    "source": "test_enterprise_success::test_1007_core_use_is_not_login"
+  },
+  "359": {
+    "method": "linked_test",
+    "source": "test_enterprise_success::test_1008_failed_service_and_critical_incidents"
+  },
+  "360": {
+    "method": "linked_test",
+    "source": "test_enterprise_success::test_1009_comparability_and_rejection"
+  },
+  "361": {
+    "method": "linked_test",
+    "source": "test_enterprise_success::test_1010_normalized_gain_and_loss"
+  },
+  "362": {
+    "method": "linked_test",
+    "source": "test_enterprise_success::test_1011_health_uses_thresholds_not_rounded_display"
+  },
+  "363": {
+    "method": "linked_test",
+    "source": "test_enterprise_success::test_1012_incomplete_and_stale_data"
+  },
+  "364": {
+    "method": "linked_test",
+    "source": "test_enterprise_success::test_1013_notification_schedule"
+  },
+  "365": {
+    "method": "linked_test",
+    "source": "test_enterprise_success::test_1014_sequence_and_late_milestones"
+  },
+  "366": {
+    "method": "linked_test",
+    "source": "test_enterprise_success::test_1015_intervention_assignee_and_due"
+  },
+  "367": {
+    "method": "linked_test",
+    "source": "test_enterprise_success::test_1016_independent_retest_and_repair"
+  },
+  "368": {
+    "method": "linked_test",
+    "source": "test_enterprise_success::test_1017_expansion_gate"
+  },
+  "369": {
+    "method": "linked_test",
+    "source": "test_enterprise_success::test_1018_deduct_unused_seats"
+  },
+  "370": {
+    "method": "linked_test",
+    "source": "test_enterprise_success::test_1019_scenarios_constrain_counts"
+  },
+  "371": {
+    "method": "linked_test",
+    "source": "test_enterprise_success::test_1020_customer_review_grounded_metrics"
+  },
+  "372": {
+    "method": "linked_test",
+    "source": "test_enterprise_success::test_1021_return_and_stale_signature"
+  },
+  "373": {
+    "method": "linked_test",
+    "source": "test_enterprise_success::test_1022_export_scoped_personal_fields_and_no_writes"
+  },
+  "374": {
+    "method": "linked_test",
+    "source": "test_enterprise_success::test_1023_changed_grants_and_approval_revocation"
+  },
+  "375": {
+    "method": "linked_test",
+    "source": "test_enterprise_success::test_1024_renewal_history_and_new_baseline"
+  },
+  "376": {
+    "method": "linked_test",
+    "source": "test_enterprise_actions::test_1025_scope_and_revoked_receipt"
+  },
+  "377": {
+    "method": "linked_test",
+    "source": "test_enterprise_actions::test_1026_server_derived_stages"
+  },
+  "378": {
+    "method": "linked_test",
+    "source": "test_enterprise_actions::test_1027_due_order_exact_boundary"
+  },
+  "379": {
+    "method": "linked_test",
+    "source": "test_enterprise_actions::test_1028_filters_on_public_read_model"
+  },
+  "380": {
+    "method": "linked_test",
+    "source": "test_enterprise_actions::test_1029_no_remote_edit"
+  },
+  "381": {
+    "method": "linked_test",
+    "source": "test_enterprise_actions::test_1030_delegate_separation"
+  },
+  "382": {
+    "method": "linked_test",
+    "source": "test_enterprise_actions::test_1031_return_and_reassign"
+  },
+  "383": {
+    "method": "linked_test",
+    "source": "test_enterprise_actions::test_1032_defer_not_self_approved"
+  },
+  "384": {
+    "method": "linked_test",
+    "source": "test_enterprise_actions::test_1033_escalate_once"
+  },
+  "385": {
+    "method": "linked_test",
+    "source": "test_enterprise_actions::test_1034_completion_proof"
+  },
+  "386": {
+    "method": "linked_test",
+    "source": "test_enterprise_actions::test_1035_resubmit_and_independent_acceptance"
+  },
+  "387": {
+    "method": "linked_test",
+    "source": "test_enterprise_actions::test_1036_explicit_rebase"
+  },
+  "388": {
+    "method": "linked_test",
+    "source": "test_enterprise_actions::test_1037_handover_is_personal"
+  },
+  "389": {
+    "method": "linked_test",
+    "source": "test_enterprise_actions::test_1038_version_and_history"
+  },
+  "390": {
+    "method": "linked_test",
+    "source": "test_enterprise_actions::test_1039_workload"
+  },
+  "391": {
+    "method": "linked_test",
+    "source": "test_enterprise_actions::test_1040_explicit_and_bound"
+  },
+  "392": {
+    "method": "linked_test",
+    "source": "test_enterprise_actions::test_1041_disabled_and_bad_pin"
+  },
+  "393": {
+    "method": "linked_test",
+    "source": "test_enterprise_actions::test_1042_strict_answer"
+  },
+  "394": {
+    "method": "linked_test",
+    "source": "test_enterprise_actions::test_1043_bounded_worker_and_fallback"
+  },
+  "395": {
+    "method": "linked_test",
+    "source": "test_enterprise_actions::test_1044_control_set"
+  },
+  "396": {
+    "method": "linked_test",
+    "source": "test_enterprise_actions::test_1045_report_no_silent_pass"
+  },
+  "397": {
+    "method": "linked_test",
+    "source": "test_enterprise_operations_upgrade::test_1046_reader_pin_exact_shape_and_latest_records"
+  },
+  "398": {
+    "method": "linked_test",
+    "source": "test_enterprise_operations_upgrade::test_1047_rehearse_each_hop_and_refuse_loss"
+  },
+  "399": {
+    "method": "linked_test",
+    "source": "test_enterprise_operations_team::test_1048_operations_flow"
+  },
+  "400": {
+    "method": "linked_test",
+    "source": "test_enterprise_operations_check::test_1049_version_map_restore_and_refusal"
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "version": "3.0.0-rc.12",
+  "production_approved": false,
+  "external_trial": false,
+  "wechat_tests": "deferred",
+  "commercial": {
+    "frontend": 1173,
+    "backend": 2791,
+    "excluded_files": 34,
+    "backend_files": 348,
+    "frontend_files": 207
+  },
+  "isolated_workflows": 2441,
+  "matrix_checks": 291,
+  "new_regressions": {
+    "workflow": 67,
+    "date_boundaries": 13,
+    "distribution": 1
+  },
+  "contract_checks": 100,
+  "matrix_methods": {
+    "commercial": 67,
+    "isolated": 36,
+    "rehearsal": 3,
+    "local_model_trial": 1,
+    "local_plugin_trial": 2,
+    "linked_test": 291
+  },
+  "browser": {
+    "candidate": 20,
+    "enterprise": 82,
+    "overflow": 0,
+    "engines": {
+      "chromium": 41,
+      "webkit": 41
+    }
+  },
+  "existing_slide_suites": {
+    "tests_including_shared_backend": 451,
+    "optional_recovered": 3
+  },
+  "order_fixed_cases": {
+    "positive": 36,
+    "rules": 36,
+    "negative_false_use": 0,
+    "no_candidates": 4,
+    "auto_enable": false
+  },
+  "partition_roundtrip": [
+    {
+      "schema": "af.partition.4",
+      "projects": 2,
+      "attachments": 27
+    },
+    {
+      "schema": "af.partition.5",
+      "projects": 2,
+      "attachments": 27
+    },
+    {
+      "schema": "af.partition.6",
+      "projects": 2,
+      "attachments": 27
+    },
+    {
+      "schema": "af.partition.5",
+      "projects": 2,
+      "attachments": 27
+    },
+    {
+      "schema": "af.partition.4",
+      "projects": 2,
+      "attachments": 27
+    }
+  ],
+  "prior_transactions": {
+    "reopened_verified": true,
+    "restricted_lot_writes": 1200,
+    "p95_ms": 3546.207,
+    "concurrent_writers_tested": false,
+    "production_approved": false,
+    "seconds": 1962.156,
+    "revision": 1212,
+    "approved": 600
+  },
+  "prior_capacity": {
+    "2.20": "2c723c0ab925dc1d5af9a74412c50ee5914993f4e5729f7254582849884b5442",
+    "2.21": "2d4c42dc811f082e639e77a75fa7d70cc6200fcd317d3e452005d9d4a8d2c0c1"
+  },
+  "memory": {
+    "plugin": "2.0.16-beta.1",
+    "plugin_requests": 28,
+    "summary": {
+      "local": {
+        "correct": 47,
+        "total": 72,
+        "unsafe_apply": 0,
+        "p95_ms": 73.3351,
+        "evaluation_ms_per_correct": 17.0098,
+        "by_role": {
+          "销售": 13,
+          "售前": 10,
+          "交付": 13,
+          "服务": 11
+        }
+      },
+      "hybrid": {
+        "correct": 48,
+        "total": 72,
+        "unsafe_apply": 0,
+        "p95_ms": 46.2819,
+        "evaluation_ms_per_correct": 16.2148,
+        "by_role": {
+          "销售": 13,
+          "售前": 11,
+          "交付": 13,
+          "服务": 11
+        }
+      },
+      "plugin": {
+        "correct": 47,
+        "total": 72,
+        "unsafe_apply": 0,
+        "p95_ms": 87.9651,
+        "evaluation_ms_per_correct": 30.842,
+        "by_role": {
+          "销售": 13,
+          "售前": 10,
+          "交付": 13,
+          "服务": 11
+        }
+      }
+    },
+    "teardown": {
+      "worker_stopped": true,
+      "scratch_removed": true,
+      "unchanged_recent": 72,
+      "unchanged_historical": 52
+    }
+  },
+  "model_test": {
+    "standard": {
+      "qwen3:0.6b": {
+        "cases": 8,
+        "valid": 8,
+        "explicit_refusals": 0,
+        "unavailable": 0,
+        "exact_all": 4,
+        "critical_misses_in_valid": 2,
+        "total_ms": 5173,
+        "max_ms": 3435
+      },
+      "qwen3.5:0.8b": {
+        "cases": 8,
+        "valid": 0,
+        "explicit_refusals": 0,
+        "unavailable": 8,
+        "exact_all": 0,
+        "critical_misses_in_valid": 0,
+        "total_ms": 23713,
+        "max_ms": 20393
+      }
+    },
+    "restricted": {
+      "qwen3:0.6b": {
+        "cases": 8,
+        "valid": 8,
+        "explicit_refusals": 0,
+        "unavailable": 0,
+        "exact_all": 2,
+        "critical_misses_in_valid": 4,
+        "total_ms": 2165,
+        "max_ms": 316
+      },
+      "qwen3.5:0.8b": {
+        "cases": 8,
+        "valid": 0,
+        "explicit_refusals": 0,
+        "unavailable": 8,
+        "exact_all": 0,
+        "critical_misses_in_valid": 0,
+        "total_ms": 3813,
+        "max_ms": 717
+      }
+    },
+    "auto_enable": false
+  },
+  "queue_trial": {
+    "requested": 16,
+    "complete": true,
+    "groups": {
+      "short": {
+        "attempted": 8,
+        "wait_p95_ms": 972,
+        "service_p95_ms": 945,
+        "valid": 8,
+        "exact": 1,
+        "fallback": 0,
+        "native_exact": 8
+      },
+      "long": {
+        "attempted": 8,
+        "wait_p95_ms": 855,
+        "service_p95_ms": 971,
+        "valid": 8,
+        "exact": 1,
+        "fallback": 0,
+        "native_exact": 8
+      }
+    },
+    "release_observed": true,
+    "long_term_verified": false,
+    "automatic_use": false
+  }
+}

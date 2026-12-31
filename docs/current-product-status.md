@@ -1,6 +1,6 @@
 # Anti-FOMO · 当前能力 / Current product status
 
-**3.0.0-rc.11 · 统一候选版**　[产品首页](../README.md) · [新版实机图集](media/rc11/gallery.md) · [候选版测试摘要](native-wave/rc11-checks.json)
+**3.0.0-rc.12 · 统一候选版**　[产品首页](../README.md) · [上版实机图集](media/rc11/gallery.md) · [本版核验](releases/3.0.0-rc.12.md)
 
 [第 301–400 项 · 订阅雷达、竞标策略、客户成功与项目行动台](operations-wave/README.md)
 
