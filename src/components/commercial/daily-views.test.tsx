@@ -4,6 +4,7 @@ import {
   cleanup,
   fireEvent,
   render,
+  waitFor,
   screen,
 } from "@testing-library/react";
 import { commercialRequest } from "@/lib/api/commercial";
@@ -288,7 +289,11 @@ it("requires explicit consent to merge allowed codes from a matching tab", async
     req.mockResolvedValue(page);
     const mounted = render(<DailyQueue {...props} />);
     fireEvent.click(await screen.findByText(/Personal views/));
-    expect(channel).toBe(key);
+    // The panel may be painted before React flushes its subscription effect.
+    await waitFor(() => {
+      expect(channel).toBe(key);
+      expect(bus.onmessage).toBeTypeOf("function");
+    });
     const clean = { category: 1, order: "priority", alert: "" };
     act(() =>
       bus.onmessage?.({
