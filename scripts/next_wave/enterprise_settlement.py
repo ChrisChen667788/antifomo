@@ -75,6 +75,13 @@ def settlement(raw, focus, prior, full):
         body,
     ):
         return _ask("明细和累计值可能重叠", "请分别确认分项和不重复的最终合计。")
+    if re.search(
+        r"(?:尾款|余款|运费|单价|费用|报价|金额|实际工时|开票额|实付额).{0,10}(?:还在等|待报价|还不知|没定|没有定|没出|没下来|没确认|仍在核实|未明确|待定|没谈妥|没确定|待核实)",
+        body,
+    ):
+        return _ask(
+            "有分项尚未确定", "请补充未定项目的金额或最终用时，再核对整体差额。"
+        )
     if _UNVERIFIED.search(body):
         return _ask("明细仍待核账或去重", "请核实重复项，去重后的最终支出是多少？")
     if _UNALLOCATED.search(body):
@@ -84,7 +91,8 @@ def settlement(raw, focus, prior, full):
             "存在暂付款或尚未核清的分项",
             "最终结算了多少？请先核对费用、退款和未报工时。",
         )
-    if _PARTIAL.search(body) or (
+    coverage = re.sub(r"只给(?=排了?\d+(?:个)?小时)", "", body)
+    if _PARTIAL.search(coverage) or (
         _PERIOD.search(body)
         and _SUBSET.search(body)
         and re.search(

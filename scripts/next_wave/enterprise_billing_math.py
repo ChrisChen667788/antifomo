@@ -341,26 +341,29 @@ def _lines(q, order, f, clock_parts):
             rf"{_PLAN}[^<]{{0,6}}<H>[^<]*(?:打卡|实际|实记|实耗|签退|已完工)[^<]*<H>[^<]+<H>",
             q,
         )
+    ) and not re.search(
+        "合计|总计|各|总共|每|扣除|调整|调减|调增|剩余|余额|差额|还余|省下|未用|少用|超支|扣完后|减去|节余|多用|节约",
+        q.split("<H>", 1)[1],
     ):
-        if not re.search(
-            "合计|总计|各|总共|每|扣除|调整|调减|调增|剩余|余额|差额|还余|省下|未用|少用|超支|扣完后|减去|节余|多用|节约",
-            q.split("<H>", 1)[1],
-        ):
-            return _result(f["H"][0], sum(f["H"][1:]), "按两段实际用时合并核对")
-    if order.startswith("HDH") and set(order[2:]) == {"H"} and _BOOKED.search(q):
-        if re.search(
+        return _result(f["H"][0], sum(f["H"][1:]), "按两段实际用时合并核对")
+    if (
+        order.startswith("HDH")
+        and set(order[2:]) == {"H"}
+        and _BOOKED.search(q)
+        and re.search(
             rf"(?:每天|一天|每人日|每人天)(?:折|算|按|计|折合)<H>[^<]*{_PLAN}[^<]*<D>[^<]*(?:实记|实报|实耗|实际)",
             q,
+        )
+    ):
+        hours = f["H"]
+        if 0 < hours[0] <= 24 and not re.search(
+            "合计|总计|每|各|小计", q.split("<D>")[1]
         ):
-            hours = f["H"]
-            if 0 < hours[0] <= 24 and not re.search(
-                "合计|总计|每|各|小计", q.split("<D>")[1]
-            ):
-                return _result(
-                    f["D"][0] * hours[0],
-                    sum(hours[1:]),
-                    "按明示日工时换算并合并实报明细",
-                )
+            return _result(
+                f["D"][0] * hours[0],
+                sum(hours[1:]),
+                "按明示日工时换算并合并实报明细",
+            )
     if len(set(order)) != 1 or order[0] not in "CHD":
         return None
     unit = order[0]
@@ -452,9 +455,207 @@ def _expand_units(q):
         )
 
     return re.sub(
-        r"((?:实付|付款|扣款|支付|实际|实耗|实记)(?:依次|分别)(?:为|是|记了|签了|用掉|花了|花费)?)(\d+(?:\.\d+)?(?:[、和及]\d+(?:\.\d+)?)+)(小时|工时|人天|人日|美元|欧元|元)",
+        r"((?:实付|付款|扣款|支付|实际|实耗|实记|实际费用,)(?:依次|分别)(?:为|是|记了|签了|用掉|花了|花费)?)(\d+(?:\.\d+)?(?:[、和及]\d+(?:\.\d+)?)+)(小时|工时|人天|人日|美元|欧元|元)",
         span,
         q,
+    )
+
+
+# A cash ledger is accepted only when every amount has a single role and
+# no open obligations remain. No guessing totals by trying +/- permutations.
+_RECEIPT = re.compile(
+    r"(?:已付清|付清|支付|已付|付出|付|结|花|实付|收取|扣款|扣了|支出|用|计费|实耗|打款)(?:了|是|为)?(?:尾款|运费|服务费|交通费)?$"
+)
+_HOLD = re.compile(
+    r"待|未|不明|没定|没有定|还没|缺|在途|还在|暂时|将|申请|另算|仍有|预计|大约|如果|比较|"
+    r"折扣|优惠|报价|预付|上限|含税|未税|税率|不同币种|折算|汇率|目标|最多|最少|尚|不确定|"
+    r"拒绝|还有|还需|漏|可能|取消|不包括|多计|多付|少付|不计入|分摊|含有|其中|未报|免除|保证金"
+)
+
+
+def _ledger(q, order, f, clock_parts):
+    if not re.search(
+        r"预算|原批|计划|原定|预留|核定|额度|批了|留了", q
+    ) or _HOLD.search(q):
+        return None
+    if not re.search(r"实际|最终|最后|合计|结清|付清|实付|实耗|结账|已付", q):
+        return None
+    if len(order) < 3 or re.search(
+        "人民币以外|总计<|合计<|小计<|共计<|差额<|仍欠|只算|忽略", q
+    ):
+        return None
+    # Allow the same role to repeat, including quantities in different units
+    # of time. A multiplier must account for every numeric token outside a tag.
+    before = q.split("<", 1)[0]
+    if not re.search(
+        "原批|预算|原定|预留|核定|额度|批了|留了|计划", before + q.split(">", 1)[1][:4]
+    ):
+        return None
+    if (
+        order == "CPCC"
+        and re.search(
+            r"<C>[^<]*(?:原数|原额|正式|批复|批准|核准)(上调|下调|增加|调增|调减|削减)了?<P>[^<]*",
+            q,
+        )
+        and not re.search(r"\d|各|每|退款|收入|已含|包含|原价|打折", q)
+    ):
+        direction = -1 if re.search(r"下调|调减|削减", q) else 1
+        rate = f["P"][0]
+        a, b, c = f["C"]
+        if 0 < rate <= 100 and all(
+            _RECEIPT.search(x) for x in q.split("<P>")[1].split("<C>")[:-1]
+        ):
+            return _result(
+                a * (1 + direction * rate / 100),
+                b + c,
+                "按生效调幅计算新额度并合并已付分期",
+            )
+    if len(set(order)) != 1 or order[0] not in "CH" or re.search(r"\d|每|各", before):
+        return None
+    code = order[0]
+    values = f[code]
+    parts = q.split("<" + code + ">")
+    if re.search(
+        r"\d|各|每|累计|含|免|冲|退|还|调整|减|已付", parts[-1]
+    ) and not re.search("都已付|均已付", parts[-1]):
+        return None
+    if (
+        code == "H"
+        and clock_parts == 1
+        and re.search(r"分开计时|分别计时|分段计时", q)
+        and all(
+            re.search(r"(?:实际|用了|耗时|记了|播了|用时|实记|^和$|^、$)", p)
+            for p in parts[1:-1]
+        )
+        and not re.search(r"各|每|减|扣|包含|包括|休息|重复|核减|调增|调减|\d", q)
+    ):
+        return _result(values[0], sum(values[1:]), "合并分别计时的时长并统一小时和分钟")
+    if code != "C" or not re.search("最后|最终|实付|付清|已付清|已结清", q):
+        return None
+    total = Fraction(0)
+    adjustment = False
+    saw_payment = False
+    for idx, (p, amount) in enumerate(zip(parts[1:-1], values[1:], strict=True), 1):
+        priced = re.search(
+            rf"({_NUMBER})(趟|车|件|场|份|套|台|次|天|小时|张|人)[\u4e00-\u9fff]{{0,4}},?每\2(?:收|付|计费|单价)?$",
+            p,
+        )
+        if priced and not re.search(
+            "减|退|省|含|免|已付|未付|另计|累计|\\d", p[: priced.start()]
+        ):
+            n = _number(priced[1])
+            if n <= 0 or n.denominator != 1 or n > 100000:
+                return None
+            total += n * amount
+        elif re.search(r"\d|各|每|调增|调减|申请|追加|节省|节约", p):
+            return None
+        elif (
+            idx == 2
+            and re.search("累计", parts[1])
+            and re.search(
+                r"(?:里面含|包含|已含|已包括)(?:启动款|定金|首付|预付款|首付款)?$", p
+            )
+            and amount <= values[1]
+        ):
+            adjustment = True
+            continue
+        elif idx > 1 and re.search(
+            r"(?:最终|已|完成)(?:冲销|冲减|退还|退款|核减)了?$|(?:结账|结算)(?:时|已)?减免了?$",
+            p,
+        ):
+            total -= amount
+            adjustment = True
+            continue
+        elif re.search(
+            "减免|冲销|退款|包含|已含|首付|折让|退还|费用另|(?:总计|共计|合计|小计|差额)$",
+            p,
+        ):
+            return None
+        elif (
+            _RECEIPT.search(p)
+            or (idx == 1 and re.search("原价$|实际费用,分别是$", p))
+            or (p in ("和", "及", "、") and "分别" in parts[idx - 1])
+        ):
+            total += amount
+            saw_payment = True
+            continue
+        else:
+            return None
+        adjustment = True
+        saw_payment = True
+    if adjustment and saw_payment and ("原价" not in q or "减免" in q):
+        return _result(values[0], total, "逐笔核对数量单价、已付金额及已确认的抵减项")
+    return None
+
+
+_CLOCK = r"(\d{1,2})(?:点|:)(半|\d{1,2})?分?"
+_SPAN = re.compile(
+    _CLOCK
+    + r"(?:一直)?(?:值到|干到|工作到|至|到|-|~)(次日|第二天)?(?:凌晨|上午|下午|晚上)?"
+    + _CLOCK
+)
+
+
+def _intervals(q):
+    """Only disjoint activity spans. Never infer crossing midnight or paid rest."""
+    spans = list(_SPAN.finditer(q))
+    if (
+        not spans
+        or "小时" not in q[: spans[0].start()]
+        or not re.search(r"预算|原定|计划|排了", q[: spans[0].start()])
+    ):
+        return None
+    if not re.search(r"实际|最终|实记|实报", q) or re.search(
+        "排班计划|其中|可能|大约|差不多|待|未|轮班|每人|每天|各|另计|补贴|交接|休息计入|其他时段|加班费",
+        q,
+    ):
+        return None
+    # Strip known activity intervals, then check for unallocated units.
+    body = _SPAN.sub("", q)
+    body = re.sub(
+        r"(?<![零一二三四五六七八九十百千万亿\d])(?:1|一)(?:个?人|名员工)(?!天|时|日)",
+        "",
+        body,
+    )
+    tokens, order, f, _ = _tokens(body)
+    if order not in ("H", "HH") or re.search(
+        r"\d|点|时刻|人天|半小时|人均|(?<!工)人(?:一起|同时|合计)", tokens
+    ):
+        return None
+    if "休息" in body:
+        if order != "HH" or not re.search(r"休息了?<H>[^<]{0,8}(?:不计|扣除)", tokens):
+            return None
+    elif order != "H":
+        return None
+    if len(spans) > 1 and not re.search(
+        r"分段计时|中间不算时间|中间不计|分别计时|只算两段", q
+    ):
+        return None
+    duration = 0
+    end = -1
+    for span in spans:
+        left, a, tomorrow, right, b = span.groups()
+        start_hour, end_hour = map(int, (left, right))
+        m, n = [30 if x == "半" else int(x or 0) for x in (a, b)]
+        if max(start_hour, end_hour) >= 24 or max(m, n) >= 60:
+            return None
+        if (
+            re.search(r"(?:下午|晚上)[^,。;]{0,6}$", q[: span.start()])
+            and start_hour < 12
+        ):
+            return None
+        if re.search("下午|晚上", span.group()) and end_hour < 12:
+            return None
+        start = start_hour * 60 + m
+        stop = end_hour * 60 + n + (1440 if tomorrow else 0)
+        if start < end or not 0 < stop - start <= 1440:
+            return None
+        end = stop
+        duration += stop - start
+    return _result(
+        f["H"][0],
+        Fraction(duration, 60) - sum(f["H"][1:]),
+        "按不重叠的实记时段扣除明确不计工时的休息",
     )
 
 
@@ -463,6 +664,13 @@ def reconcile(raw: str) -> dict | None:
     if not raw or len(raw) > 512:
         return None
     q = _normalized(raw).replace(" ", "")
+    if ("点" in q or ":" in q) and not any(
+        p.search(q.replace("中间不算时间", ""))
+        for p in (_BLOCK, _PENDING_COST, _PENDING, _INEXACT)
+    ):
+        spans = _intervals(q)
+        if spans:
+            return spans
     if (
         _BLOCK.search(q)
         or _PENDING_COST.search(q)
@@ -486,7 +694,9 @@ def reconcile(raw: str) -> dict | None:
     tokens = tokens.replace("兑<C>", "<C>")
     if "?" in order or len(order) < 2:
         return None
-    solved = _lines(tokens, order, fields, durations)
+    solved = _ledger(tokens, order, fields, durations) or _lines(
+        tokens, order, fields, durations
+    )
     if solved:
         return solved
     if "C" in order:

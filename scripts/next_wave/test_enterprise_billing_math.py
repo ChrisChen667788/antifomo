@@ -134,3 +134,44 @@ def test_declined_equation_cannot_be_restored_by_fallback(text):
     result = route(text)
     assert result["comparison"]["status"] == "ambiguous"
     assert "stable" not in result["routes"] and result["guidance"]["question"]
+
+
+@pytest.mark.parametrize(
+    "question,correct,off",
+    [
+        ("库存预算{}元，实际采购3件，每件100元，最后付了20元快递费。", 320, 320.01),
+        ("预算{}元，实际费用，分别是160和60元，最终冲销了20元", 200, 199),
+        ("项目预算{}元，累计已付150元，包含首付50元，最后付清50元", 200, 250),
+        ("工时预算1小时{}分，分段计时，实际记录30分钟和40分钟", 10, 11),
+        ("原预算{}元，正式下调10%，第一期支付了200元，第二期付清70元", 300, 301),
+        ("总预算{}小时，实际值班从23点到次日4点30分，中间休息30分钟不计工时", 5, 6),
+        ("排了{}小时，实际9点至11点，14点至17点，分段计时", 5, 4),
+    ],
+)
+def test_adjustments_leave_no_unallocated_quantity(question, correct, off):
+    from enterprise_reliable import route
+
+    for n, status in [(correct, "equal"), (off, "different")]:
+        value = question.format(n)
+        assert reconcile(value)["status"] == status
+        decisions = route(value)
+        assert decisions["comparison"]["status"] == status
+        assert ("stable" in decisions["routes"]) == (status == "equal")
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "原计划5小时，实际从21点到2点。",
+        "原计划5小时，实际从23点到次日4点，休息期间是否扣减未定。",
+        "原计划5小时，实际从9点到12点和11点到13点，分段计时。",
+        "原计划5小时，实际从9点到12点和下午1点到3点，分段计时。",
+        "总预算1万元，付清了1万元，运费还在等确认。",
+        "预算100元，支付100元，尾款还没有定数。",
+    ],
+)
+def test_missing_context_never_proves_an_equality(q):
+    from enterprise_reliable import route
+
+    assert reconcile(q) is None
+    assert "stable" not in route(q)["routes"]
