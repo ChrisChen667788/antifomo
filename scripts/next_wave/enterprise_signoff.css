@@ -1,0 +1,115 @@
+.signoff {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.signoff :is(button, select, textarea, input, summary) {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  font: inherit;
+}
+.signoff p {
+  white-space: pre-wrap;
+}
+.signoff summary {
+  font-weight: 560;
+  scroll-margin-top: 1rem;
+}
+.signoff :is(details[open] > summary) {
+  color: var(--signal);
+}
+.signoff progress {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--signal);
+}
+.signoff .so-row {
+  margin: 16px 0 0;
+  border-top: 1px solid var(--stroke);
+}
+.signoff .so-row > summary {
+  font-size: 1.08rem;
+  font-weight: 610;
+}
+.signoff .so-warn,
+.signoff .so-risk > summary {
+  color: var(--bad);
+}
+.signoff .so-warn:empty {
+  display: none;
+}
+.signoff .so-form,
+.so-stats,
+.so-samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+  gap: 12px;
+}
+.signoff .so-form {
+  align-items: end;
+  grid-template-columns: repeat(auto-fit, minmax(min(218px, 100%), 1fr));
+  padding-top: 4px;
+}
+.so-form label {
+  margin: 0;
+}
+.so-form :is(.so-wide, button) {
+  grid-column: 1/-1;
+}
+.so-form button {
+  justify-self: start;
+}
+.signoff .so-log {
+  border-inline-start: 2px solid var(--stroke);
+  padding-left: 12px;
+  margin-block: 12px;
+}
+.signoff .so-log p {
+  margin-top: 3px;
+}
+.signoff .so-strip {
+  background: var(--tint);
+  border-inline-start: 3px solid var(--signal);
+  border-radius: 5px;
+  padding: 11px 14px;
+  margin: 4px 0 12px;
+}
+.so-stats dd,
+.so-samples dd {
+  margin: 0;
+}
+.so-stats dd {
+  font-size: 1.17rem;
+  font-weight: 620;
+}
+.so-stats dt,
+.so-samples dt {
+  font-size: 0.93rem;
+  color: var(--soft);
+}
+.so-samples {
+  grid-template-columns: repeat(auto-fit, minmax(min(102px, 100%), 1fr));
+}
+@media (max-width: 480px) {
+  .signoff button {
+    width: 100%;
+    margin-inline-end: 0;
+  }
+  .signoff .so-form {
+    padding-inline: 0;
+  }
+  .so-stats {
+    gap: 6px;
+  }
+  .so-stats > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 8px;
+  }
+  .so-stats dd {
+    font-size: 1rem;
+  }
+}
