@@ -4,6 +4,7 @@ import re
 from dataclasses import dataclass
 from fractions import Fraction
 
+from enterprise_fact_model import assist
 from enterprise_object_pair import META, bind
 from enterprise_quantity import Unresolved
 
@@ -302,12 +303,12 @@ def aggregate(r):
         # A balance, a projection and a progress ratio describe the ledger.
         # None is another receipt. Apply even to lexically positive verbs.
         if re.search(
-            "未交|还没交|未发|未回|待付|待收|待交|还未|未做|未执行|未履|尚欠|还欠|剩余|还剩|余额|还差|缺口|待发|待完成|未做|仍欠|在途|未签收|未到账|未结算|未兑现|尚缺|还缺|未处理|缺少|未到|还要交|未收|待做|未完成|未付|未入账|未交付|尚未|未缴|未验|未送|未履行|还要补|待回款|预计|有望|下周将",
+            "未交|还没交|安排在下|未发|未回|待付|待收|待交|还未|未做|未执行|未履|尚欠|还欠|剩余|还剩|余额|还差|缺口|待发|待完成|未做|仍欠|在途|未签收|未到账|未结算|未兑现|尚缺|还缺|未处理|缺少|未到|还要交|未收|待做|未完成|未付|未入账|未交付|尚未|未缴|未验|未送|未履行|还要补|待回款|预计|有望|下周将",
             phrase,
         ):
             continue
         if re.search(
-            "如果|计划将|一旦|假设|若是|假如|可能|待确定|也许|预计将|暂估|打算",
+            "如果|计划将|一旦|假设|若是|假如|可能|待确定|也许|预计将|暂估|打算|明天|下周|尚未|事后会|准备|计划到|计划送|预计|将于|拟于|有望|打算",
             a.before,
         ):
             raise Unresolved("scope")
@@ -399,7 +400,7 @@ def aggregate(r):
                 or (
                     enumerating
                     and re.search(
-                        "首款|尾款|一期|二期|三期|首笔|第二笔|第三笔|首付|首期|次期|余款|第.批",
+                        "首款|尾款|一期|二期|三期|首笔|第二笔|第三笔|首付|首期|次期|余款|第.批|线上|线下|上门|远程|现场|电话|自助|普通|紧急|本地|异地",
                         a.before,
                     )
                 )
@@ -426,7 +427,7 @@ def aggregate(r):
                     in ("和", "及", "与", "以及", "加上", "另", "再", "还有")
                 )
                 and not re.search(
-                    "实|收到|回收|签|交|付款|到货|退|到账|付|汇|收|回款|补|入库|提供|货|运|首笔|二期|末期|进账|笔|已开|开出|完成|结清|供|目录价|第一|剩余|发|巡|做|次|上门|用|到账|处理|支持|消耗|结算|交付|开了|扣|耗|收妥|合格|第|首期|抵|款|还|返|刚好|履约|核销|派|结|解决|实到|打来|支付|确认|缴|验|冲|第二|补发|张|服务|维修|划来|打款|汇入|场|上周|本周|昨|前天|今天|本月|月初|月底|下午|上午|早班|晚班",
+                    "实|收到|回收|签|交|付款|到货|退|到账|付|汇|收|回款|补|入库|提供|货|运|首笔|二期|末期|进账|笔|已开|开出|完成|结清|供|目录价|第一|剩余|发|巡|做|次|上门|用|到账|处理|支持|消耗|结算|交付|开了|扣|耗|收妥|合格|第|首期|抵|款|还|返|刚好|履约|核销|派|结|解决|实到|打来|支付|确认|缴|验|冲|第二|补发|张|服务|维修|划来|打款|汇入|场|上周|本周|昨|前天|今天|本月|月初|月底|下午|上午|早班|晚班|[0-9一二三四五六七八九十]月",
                     phrase,
                 )
             ):
@@ -456,14 +457,16 @@ def solve(r):
 
 
 def compare(raw):
-    return solve(bind(raw))
+    return solve(assist(bind(raw)))
 
 
 def integrate(raw, result, protect):
     """Only publish direction and proof kind. A matching count isn't cost parity."""
     if "stable" in protect:
         return result
-    solved = compare(raw)
+    parsed = bind(raw)
+    inferred = assist(parsed)
+    solved = solve(inferred)
     if solved is None:
         return result
     routes = result["routes"]
@@ -480,7 +483,12 @@ def integrate(raw, result, protect):
             routes.pop(key)
     result["excluded"] = [k for k in result["excluded"] if k not in routes]
     result["comparison"] = comparison
+    result["role_assisted"] = parsed != inferred
     result["operations"] = [solved.method] if solved.method else []
+    if parsed != inferred:
+        result["operations"].insert(
+            0, "本地模型辅助识别数量角色。请核实目标与实绩是否对应。"
+        )
     result["guidance"].update(
         kind="business",
         reason="按本次陈述核对，结果不代表审批、财务或验收确认。",

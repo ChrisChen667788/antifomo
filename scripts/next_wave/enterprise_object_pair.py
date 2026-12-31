@@ -119,7 +119,7 @@ DOMAINS = {
     "conversion": r"签约率|转化率|达成率|通过率",
     "loans": r"借走|借出|借用.{0,7}\d|归还|借了",
     "points": r"服务包|扣点|点数|服务点|次卡",
-    "stock": r"库存|结存|盘点|在库|在手|存货|期初|期末|盘库|账面|仓库.{0,8}入库|月初.{0,8}未结|工单.{0,8}新进|出入库|盘存",
+    "stock": r"库存|结存|盘点|在库|在手|存货|期初|期末|盘库|账面|仓库.{0,8}入库|月初.{0,8}未结|工单.{0,8}新进|出入库|盘存|实盘|入库|出库|在账|账实",
     "invoice": r"应开|红票|红字|蓝票|蓝字",
     "income": r"回款|到账|实收|应收|收款|收回|收齐|进账|尾款|首款|收了|收到.{0,8}元|入账|收妥|回笼|落袋",
     "quote": r"报价|合同总额|合同金额|合同价",
@@ -135,7 +135,7 @@ BLOCK = re.compile(
     "字段|按钮|菜单|定义|怎么解释|例句|改名|什么意思|是什么意思|下拉|筛选|导出|术语|报表查询|界面|图标|怎么填|走势图|教科书|试卷|练习题|词条"
 )
 TARGET = re.compile(
-    "目标|预算|核定|应收|应交|计划|要求|约定|应付|应开|合同|报价|承诺|借走|借出|借了|上限|下限|至少|须交|要交|原定|配额|标准|验收线|需交|订购|下单|订了|要做|应完成|应到|规定|指标|下限|封顶|签了|应发|应做|考核|应有|需做|应送|订货|总额|买了|批了|保底|定下|订下|基准"
+    "目标|预算|核定|应收|应交|计划|要求|约定|应付|应开|合同|报价|承诺|借走|借出|借了|上限|下限|至少|须交|要交|原定|配额|标准|验收线|需交|订购|下单|订了|要做|应完成|应到|规定|指标|下限|封顶|签了|应发|应做|考核|应有|需做|应送|订货|订单|总额|买了|批了|保底|定下|订下|基准"
 )
 ACTUAL = re.compile(
     "实际|实收|实结|实测|实做|实发|实到|已[交收付开做签]|完成|成功|验收了|签收|发出|交付了|[到进入]账|归还|收到|收回|交了|做了|还了|共收|付了|结算|发了|已验收|回了|回款|收了|已做|缴了|累计|入库|出库|花了|达成|新进|结单|交齐"
@@ -285,6 +285,17 @@ def bind(raw):
         and domain not in ("invoice", "stock")
     ):
         domain = "income" if "income" in domains else "quote"
+    if (
+        cash
+        and domain in ("quote", "income")
+        and re.search(
+            "件数|台数|签收量|交齐|服务次数|发齐|数量.*差|差.*[件台场次]", body
+        )
+        and any(
+            a.role == "target" and a.unit not in ("元", "%", "月", "天") for a in rows
+        )
+    ):
+        domain = "goods"
     if not cash and domain in ("income", "quote", "invoice"):
         domain = next(
             (d for d in domains if d not in ("income", "quote", "invoice")), None
@@ -308,6 +319,16 @@ def bind(raw):
         "预算|实耗|人天|人日|成本|支出|实付|经费|报销|工时费|花费|实际花|花了", body
     ) and not re.search("应收|回款|实收|应开票|库存|首响|报价.{0,22}结算", body):
         return None
+    if (
+        domain in ("goods", "service")
+        and cash
+        and any(
+            x.unit not in ("月", "天", "元", "%") and x.role == "target" for x in rows
+        )
+        and re.search("件数|台数|数量|交付量|签收量|达标|次数|交齐|发齐|履约", body)
+    ):
+        rows = tuple(r for r in rows if r.unit != "元")
+        cash = False
     if domain in ("goods", "service") and (
         cash
         or not any(
@@ -386,6 +407,23 @@ def bind(raw):
             rows = tuple(x for x in rows if x.month in scoped)
         else:
             issue = "scope"
+    if domain == "income" and any(
+        re.search("应收|回款目标|到账目标|收款目标|收款任务|目标回款", x.before)
+        and x.unit == "元"
+        for x in rows
+    ):
+        rows = tuple(
+            x
+            for x in rows
+            if not (
+                re.search(
+                    "合同总额|合同金额|合同价|订单金额|合同总价|合同额|合同款总计",
+                    x.before,
+                )
+                and x.role == "target"
+                and not re.search("应收|目标", x.before)
+            )
+        )
     if re.search("美元|欧元|港元|美金|港币|外币", body):
         issue = "currency"
     if re.search(r"[-−负]\d+|\d+[-~至]\d+|大约|估摸|约莫|[大约近]约?\d+左右", body):

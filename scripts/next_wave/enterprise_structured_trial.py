@@ -25,6 +25,7 @@ ENGINE = sorted(
             "reconciliation",
             "lifecycle",
             "chain_state",
+            "fact_model",
             "frames",
             "discourse",
             "quantity",
