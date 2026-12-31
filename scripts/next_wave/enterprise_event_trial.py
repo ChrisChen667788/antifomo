@@ -43,7 +43,13 @@ def load(root, names):
         rel.require(sha256(data).hexdigest() == seals[name])
         batch = json.loads(data)
         rel.require(len(batch) == 48)
-        if name in ("duties.json", "continuity.json", "novel.json", "final-state.json"):
+        if name in (
+            "duties.json",
+            "continuity.json",
+            "novel.json",
+            "final-state.json",
+            "exam-state.json",
+        ):
             rel.require(
                 Counter(x["kind"] for x in batch) == {"state": 32, "boundary": 16}
             )
@@ -162,7 +168,9 @@ def main():
     cli.add_argument("--baseline", type=Path, required=True)
     cli.add_argument("--questions", type=Path, default=DOCS / "questions")
     cli.add_argument(
-        "--batch", choices=("first", "second", "third", "last", "all"), required=True
+        "--batch",
+        choices=("first", "second", "third", "last", "all", "exam"),
+        required=True,
     )
     cli.add_argument("--output", type=Path, required=True)
     args = cli.parse_args()
@@ -172,6 +180,7 @@ def main():
         "second": ["verify.json", "continuity.json"],
         "third": ["fresh.json", "novel.json"],
         "last": ["last.json", "final-state.json"],
+        "exam": ["exam.json", "exam-state.json"],
         "all": [
             "amounts.json",
             "duties.json",
