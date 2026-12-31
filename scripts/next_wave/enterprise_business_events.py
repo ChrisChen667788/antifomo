@@ -10,7 +10,7 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import Literal
 
-from enterprise_balance import _number
+from enterprise_event_dimensions import factor, metadata, period, rate_basis
 from enterprise_fact_model import predict
 from enterprise_frames import _OFF
 from enterprise_object_pair import ASK, BLOCK, TARGET, facts, norm
@@ -37,10 +37,10 @@ ASK_MORE = re.compile(
 )
 BASE = re.compile(
     TARGET.pattern
-    + "|该收|该交|定的是|定了|定下|得收|得做|得交|定要|应回|应到账|应签|应验|该到|该做|排了|排定|排班|排期|排的是|任务|谈定|谈好|说好|说定|约好|原价|原订|原本要|下了|订的|订了|订购|需发|须发|需送|需签|需验|需收|需完成|要发|要收|要送|要完成|要跑|要办|要上门|要回访|应办|应服务|定额|排了|排班表|派了|派给|派单|欠款|应结|得回|该回|应到账|协议|条款|清单要求|排了|任务量|约好"
+    + "|该收|该交|定的是|定了|定下|得收|得做|得交|定要|应回|应到账|应签|应验|该到|该做|排了|排定|排班|排期|排的是|任务|谈定|谈好|说好|说定|约好|约了|委托|答应|原价|原订|原本要|下了|订的|订了|订购|需发|须发|需送|需签|需验|需收|需完成|要发|要收|要送|要完成|要跑|要办|要上门|要回访|应办|应服务|定额|排了|排班表|派了|派给|派单|欠款|应结|得回|该回|应到账|协议|条款|清单要求|排了|任务量|约好"
 )
 CHANGE = re.compile(
-    "追加|调高|调低|另加|增订|增补|加订|追加单|加签|加购|加了|新增|加做|上调|调增|增加|减免|折让|下调|调减|核减|减掉|减了|扣掉|取消|减订|减去|少订|减单|免去|改[到为成]|调整[到为]|变更[为到]|更正[为到]|改签|追加|打折"
+    "追加|调高|调低|另加|增订|增补|加订|追加单|加签|加购|加了|新增|加做|上调|调增|增加|减免|减收|减少|折让|下调|调减|核减|减掉|减了|扣掉|取消|减订|减去|少订|减单|免去|改[到为成]|调整[到为]|变更[为到]|更正[为到]|改签|追加|打折"
 )
 CUT = re.compile("减|调低|折让|取消|下调|扣掉|少订|免去")
 RESET = re.compile(
@@ -56,7 +56,7 @@ PENDING = re.compile(
     "未决|尚待|待批|审批中|待审批|还在审批|等审批|待确认|待定|未定|没定|未定下|没敲定|没批|未批|未获|未签|没签|未生效|没生效|还没同意|口头|拟议|提议|尚未同意|待签|还在谈|是否批准|还没回复|没有答复|待核实|没确认|未确认|没谈妥|没落笔|没通过|未通过|没决定|未决定"
 )
 MISSING = re.compile(
-    "尚未清点|没告诉|查不到|不见了|没有数字|尚未明确|没查到|没点清|没数清|待清点|还没清|没统计|没回传|未回传|查不清|没报|没登记|没给|未给|没填|空白|空着|没写|记不清|没记|没拍到|只写|只记|查不出|未知|不明|不详|没查|不确定|待查|没数|看不清|模糊|没下文|缺失|没盘|待核|不清楚|尚不清|没出来|未提供|没提供|没拿到|没传|没同步|没说|暂缺|还未报|没收到新|没有记录|未核|未统计|待补|另行通知|没列|没标|漏记|未录|只有.{0,4}时间|没出来|不清晰|不完整|没分清|没分开|还没拆|数额不|数量不"
+    "尚未清点|没告诉|查不到|不见了|没有数字|尚未明确|没查到|没点清|没数清|待清点|还没清|没统计|没回传|未回传|查不清|没报|没登记|没给|未给|没填|空白|空着|没写|没留|没反馈|没回来|没回音|未反馈|没消息|还没出|没法查|没说|没分|没显示|漏了|记不清|没记|没拍到|只写|只记|查不出|未知|不明|不详|没查|不确定|待查|没数|看不清|模糊|没下文|缺失|没盘|待核|不清楚|尚不清|没出来|未提供|没提供|没拿到|没传|没同步|没说|暂缺|还未报|没收到新|没有记录|未核|未统计|待补|另行通知|没列|没标|漏记|未录|只有.{0,4}时间|没出来|不清晰|不完整|没分清|没分开|还没拆|数额不|数量不"
 )
 UNCERTAIN = re.compile(
     r"大概|大约|估计|可能有|预计|大致|暂估|差不多|估摸|左右|约有|将于|打算|如果|假设|倘若|视情况|有望|有可能|假如|大致|区间|[0-9][~到至-][0-9]|(?<![约合])约(?=\d)"
@@ -68,16 +68,16 @@ CASH = re.compile(
     "回款|收款|应收|该收|该回|应回|到账|收齐|收足|回笼|回账|入账|实收|打来|汇来|打款|已收|打入|进账|到款|原路退|收钱|回了|收回|银行流水|回到帐|已付|入了账|到账|付了|客户打|收了"
 )
 PAYMENT = re.compile(
-    "已收|实收|进账|先付|已付|回笼|到账|入账|到款|打了|打来|打进|打入|转了|转来|付了|收到|收了|回了|到手|汇来|汇入|汇了|进来|回款|交来|收妥|打款|首款|首笔|尾款|定金|首付|又收|补收|补了|转账|收回|流水|已回|进了|收下|收进|收足|回到|收款|实到"
+    "已收|实收|进账|先付|已付|回笼|到账|入账|到款|打了|打来|打进|打入|转了|转来|付了|收到|收了|回了|到手|汇来|汇入|汇了|余款|进来|回款|交来|收妥|打款|首款|首笔|尾款|定金|首付|又收|补收|补了|转账|收回|流水|已回|进了|收下|收进|收足|回到|收款|实到"
 )
 TASK = re.compile(
-    "巡检|巡查|巡店|巡维|维保|保养|维修|检修|工单|上门|培训|服务|回访|咨询|走访|辅导|维护|排班|客服|售后|接单|报修|办结|处理|派单|安装|巡回|巡诊|巡逻|派了|排了"
+    "巡检|巡查|巡店|巡维|维保|保养|维修|检修|工单|上门|培训|服务|回访|咨询|走访|辅导|维护|排班|客服|售后|接单|检测|消杀|清洗|报修|办结|处理|派单|安装|巡回|巡诊|巡逻|派了|排了"
 )
 DONE = re.compile(
     "完成|办完|做完|做了|处理完|处理了|办结|完工|跑了|跑完|上门了|结案|关单|销单|结单|回访了|巡了|干了|做过|执行了|结了|解决|实际|实做|已做|已办|做成|履行|做掉|已处理|做满|已上门|已巡|已服务|服务了|做完|已结|已跑|已回访|做成|结清|结束|执行|做过"
 )
 PHYSICAL = re.compile(
-    "清点|盘[清完点出库到存]|实盘|盘了|盘出来|实物|实地|实际数|实存|实点|数[了到完出]|点[到出完清]|手数|实数|实有|盘下|实查|点货|盘得|数出来|实测"
+    "清点|盘[清完点出库到存]|实盘|盘了|盘出来|点了|实物|实地|实际数|实存|实点|数[了到完出]|点[到出完清]|手数|实数|实有|盘下|实查|点货|盘得|数出来|实测"
 )
 BOOK = re.compile(
     "期初|账[上面册存本载]|台账|库存|账簿|账实|结存|期末|开账|上期|系统[显记]|账和实物|入库|出库|在库|库里|结账|调入|调出|存货|盘库|盘点|仓库|仓内|账有|账记|账里|账跟|仓里|仓中"
@@ -92,14 +92,11 @@ SUB = re.compile(
     "出库|调出|调走|转出|领[用走出取了]|发[出走了货]|报废|损坏|出仓|用掉|用去|售出|卖掉|发给|消耗|损耗|借走|借出|发放|下架|损失|退给|丢了|用[了掉]|领料|出了|转走|出货|发往|运走|拿走|发往|损耗|送出|领去|退货"
 )
 OWNER = re.compile(
-    r"(?:[甲乙丙丁东西南北A-Z][区仓库站店厂组单]|[甲乙丙丁A-Z]\d*(?:项目|合同|订单|标包|客户|仓库|单|批|库|仓|店|组)|(?:项目|合同|订单|标包|客户|仓库)[甲乙丙丁A-Z]\d*|[A-Z]{1,4}[-#]?\d{2,}(?!\d|[元件台单次]))"
+    r"(?:分店|总部|[甲乙丙丁东西南北A-Z][区仓库站店厂组单]|[甲乙丙丁A-Z]\d*(?:项目|合同|订单|标包|标段|客户|仓库|单|批|库|仓|店|组)|(?:项目|合同|订单|标包|标段|客户|仓库)[甲乙丙丁A-Z]\d*|[A-Z]{1,4}[-#]?\d{2,}(?!\d|[元件台单次]))"
 )
 PARTS = re.compile("[,。;!?、]")
 MERGE = re.compile(
     "合起来|合并|汇总|加起来|一起算|加总|一块算|总共|一共|合计|总数|总次数|二边|二家|二组|二店|总量|所有项目|整体"
-)
-MULTIPLIER = re.compile(
-    r"([一二三四五六七八九十百\d]+)(?:个)?(?:批|期|笔|天|组|周|月|次|班|家|趟|人|份)(?:都|分别)?(?:均|各|每(?:次|批|笔|期|天|月|周|人|家|组))"
 )
 
 
@@ -115,6 +112,7 @@ class Observation:
     certain: bool = True
     assisted: bool = False
     material: str = ""
+    installment: str = ""
 
 
 @dataclass(frozen=True)
@@ -141,7 +139,7 @@ def _domain(body, rows):
         ) and not re.search("应收|回款|实收|到账|收齐", body):
             return ""
         if re.search(
-            "预算|花费|成本|经费|开销|实付|支出|垫付|工时|费率|报价|结算价|补贴|每[天人月年]|含税|单价|租金|薪资|上限|封顶|应开|发票额",
+            "预算|花费|成本|经费|开销|实付|支出|垫付|工时|费率|报价|结算价|补贴|每[天人月年]|含税|单价|薪资|上限|封顶|应开|发票额",
             body,
         ):
             return ""
@@ -184,6 +182,8 @@ def _partition(body):
     clauses = PARTS.split(body)
     observations = list(facts(body))
     for i, r in enumerate(observations):
+        if metadata(r):
+            continue
         if r.unit in {
             "批",
             "笔",
@@ -226,6 +226,8 @@ def _goal(text):
 
 def _which_side(domain, r, suffix, prev, clause, prefix):
     left = r.before
+    if "各" in left and "各自" not in left and _goal(clause) and not _goal(left):
+        left = "约定" + left
     if re.fullmatch("分别是?|依次是?|分为|分成", left) and prefix and not _goal(left):
         left = prefix + left
     local = left + suffix
@@ -234,6 +236,12 @@ def _which_side(domain, r, suffix, prev, clause, prefix):
         local,
     ):
         return "ignore", "", "ignore"
+    if (
+        domain == "service"
+        and re.search("(?:移到|改到|推到|延期至|移至)下", suffix)
+        and re.search("同意|批准|确定|确认", left)
+    ):
+        return "baseline", "service", "subtract"
     if (
         domain == "service"
         and re.search("预约|下周|下月|下一周|明天|预约中|尚在排期", local)
@@ -246,6 +254,22 @@ def _which_side(domain, r, suffix, prev, clause, prefix):
         and not _goal(left)
     ):
         return "unbound", "shipped", ""
+    if re.search(
+        "别单|另单|其他订单|另外一单|在排队|排队中|未开工|尚未开始|尚未处理", local
+    ):
+        return "ignore", "", "ignore"
+    if domain == "income" and re.search("应另付|应另收|应加收|需另收|另计运费", local):
+        return "baseline", "receipt", "add"
+    if domain == "stock" and re.search("从.+(?:到|至)|内部调拨|库内调拨", suffix):
+        return "ignore", "", "ignore"
+    if (
+        domain == "stock"
+        and prev
+        and prev.side == "count"
+        and not (SUB.search(left) or ADD.search(left) or OPEN.search(left))
+        and (OWNER.fullmatch(left) or re.search("区|货架|柜|另有|库位", left))
+    ):
+        return "count", "stock", "add"
     if domain == "stock":
         match = _latest(
             left, [("movement+", ADD), ("movement-", SUB), ("count", PHYSICAL)]
@@ -288,6 +312,13 @@ def _which_side(domain, r, suffix, prev, clause, prefix):
     ):
         return "evidence", stage, "set"
     if domain == "goods" and re.search("不合格|没通过|未通过|未过验收", local):
+        if (
+            prev
+            and prev.stage == "accepted"
+            and prev.side == "evidence"
+            and re.search("另|余下|其余|剩下", left)
+        ):
+            return "ignore", "", "ignore"
         if (
             prev
             and prev.stage == "accepted"
@@ -357,8 +388,10 @@ def _which_side(domain, r, suffix, prev, clause, prefix):
     ):
         return "evidence", stage, "set" if TOTAL.search(left) else "add"
     goal = _goal(left) or (not left and _goal(suffix))
+    if CHANGE.search(clause) and "其中" in left and domain == "service":
+        goal = True
     if done and not re.search(
-        "计划|原定|应[当收付发签到验做交]|目标|需要|承诺|约定|须|要求|要[发验签交送收]|本应|得[收做交]|保底|谈定|定的是|定的|规定|指标|排定|考核|该[收做交]",
+        "计划|原定|应[当收付发签到验做交]|目标|需要|承诺|约定|须|要求|委托|答应|约了|要[发验签交送收]|本应|得[收做交]|保底|谈定|定的是|定的|规定|指标|排定|考核|该[收做交]",
         left,
     ):
         goal = False
@@ -401,6 +434,7 @@ def _events(body, domain, entries, clauses):
         if owners:
             owner = owners[-1]
         prefix = clauses[r.part - 2] if r.part > 1 else ""
+        following = clauses[r.part] if r.part < len(clauses) else ""
         side, stage, action = _which_side(domain, r, suffix, prev, clause, prefix)
         local = r.before + suffix
         certain = not (
@@ -461,15 +495,11 @@ def _events(body, domain, entries, clauses):
                 certain = False
             elif certain:
                 continue
-        m = MULTIPLIER.search(clause)
-        amount = r.value * (
-            _number(m[1])
-            if m
-            and m.end() <= clause.find(r.before) + len(r.before)
-            or m
-            and r.before.startswith(("各", "均", "每"))
-            else 1
-        )
+        scale = factor(body, clause, following, local, side)
+        if scale is None:
+            certain = False
+            scale = 1
+        amount = r.value * scale
         material = ""
         if (
             domain == "goods"
@@ -491,6 +521,14 @@ def _events(body, domain, entries, clauses):
             certain,
             assisted,
             material,
+            period(r.before)
+            or (
+                prev.installment
+                if prev and prev.part == r.part
+                else period(prefix)
+                if re.search("分别|依次", r.before)
+                else ""
+            ),
         )
         yield prev
 
@@ -559,8 +597,10 @@ def _conditions(clauses, stage):
             part,
         ):
             pending = False
-        elif PENDING.search(part) and (
-            not stages(part) or stage in stages(part) or CHANGE.search(part)
+        elif (
+            PENDING.search(part)
+            and not re.search("^(?:另|其余|余下|剩下).{1,6}(?:未通过|不合格)", part)
+            and (not stages(part) or stage in stages(part) or CHANGE.search(part))
         ):
             pending = True
         if (MISSING.search(part) or re.search("金额.{0,3}没确认", part)) and (
@@ -598,7 +638,7 @@ def project_events(raw):
     ):
         return None
     clauses = PARTS.split(body)
-    entries = list(_partition(body))
+    entries = rate_basis(list(_partition(body)))
     if not entries:
         return None
     domain = _domain(body, [r[0] for r in entries])
@@ -609,7 +649,7 @@ def project_events(raw):
     ):
         return None
     if domain == "service" and not re.search(
-        "计划|目标|应[完办做]|达标|任务|定的|排了|周报|月报|原定|约定|考核|要回访|完成量",
+        "计划|目标|应[完办做]|达标|任务|定的|排了|周报|月报|原定|委托|约了|答应|约定|考核|要回访|完成量",
         body,
     ):
         return None
@@ -620,16 +660,16 @@ def project_events(raw):
             "回笼|处理中|待清算|其中|已扣除|剩余|另有.+押金|上一单|合同(?:总价|金额).+目标",
             body,
         )
-        or len(set(re.findall(r"([一二三四五六七八九十0-9]+)[月期]", body))) > 1
+        or len(set(re.findall(r"([一二三四五六七八九十0-9]+)月", body))) > 1
     ):
         return None
     if domain == "stock" and re.search(
-        "可售|预留|待上架|零散|样机|库区|原包装|残次品|分别有", body
+        "可售|预留|待上架|零散|样机|库区分别|原包装|残次品|分别有", body
     ):
         return None
     if domain == "service" and (
         re.search(
-            "预约.{0,25}(?:改期|移至|其余|取消)|其余|其中|只看|改期|安排在下|另有.+电话|移至下",
+            "预约.{0,25}(?:改期|移至|其余|取消)|其余|其中(?!.*移到下)|只看上门|改期|安排在下|另有.+电话|移至下",
             body,
         )
         or len({r.month for r, _, _ in entries if r.month}) > 1
@@ -642,7 +682,7 @@ def project_events(raw):
     # Per-container expansion, calendar cutoffs, ratios and distinct-user
     # counts are owned by the existing specialist projections.
     if re.search(
-        "每(?:袋|箱|车|包|盒|套|组|捆|人)|折算|换算|[一二三四五六七八九十0-9]个?小时|分钟|去重人数|截止|截至|时限|另算|只看本周|昨[天日]接|包括上|其余全部|其余均|不重复|送验|二家超市|只合并|第一季度|第三季度|%|[一二三四五六七八九十]成|两家|二家的|分别汇总",
+        "每(?:袋|箱|车|包|盒|套|组|捆|人)|折算|换算|[一二三四五六七八九十0-9]个?小时|分钟|去重人数|截止|截至|时限|另算|只看本周|昨[天日]接|包括上|其余全部|其余均|不重复|送验|只合并|第一季度|第三季度|%|[一二三四五六七八九十]成|两家|二家的|分别汇总",
         body,
     ):
         return None
@@ -659,13 +699,41 @@ def project_events(raw):
     if domain == "goods" and not stage:
         return abstain("checkpoint")
     subjects = {e.subject for e in events if e.subject}
-    if len(subjects) > 1 and not MERGE.search(question):
-        requested = set(OWNER.findall(question))
+    requested = set(OWNER.findall(question))
+    selected_period = period(question)
+    periods = {e.installment for e in events if e.installment}
+    if len(periods) > 1:
+        requested_periods = {
+            e.installment for e in events if e.side == "baseline" and e.installment
+        }
+        if not selected_period and len(requested_periods) == 1:
+            selected_period = next(iter(requested_periods))
+        if not selected_period and not MERGE.search(question):
+            return abstain("owner")
+        if selected_period:
+            events = tuple(
+                e
+                for e in events
+                if not e.installment or e.installment == selected_period
+            )
+            if not events:
+                return abstain("owner")
+    if len(subjects) > 1 and (
+        len(requested) == 1
+        or not (
+            MERGE.search(question)
+            or "全库" in body
+            or "合用" in body
+            or "已完成的总量" in question
+        )
+    ):
         if len(requested) != 1 or any(not e.subject for e in events):
             return abstain("owner")
         events = tuple(e for e in events if e.subject in requested)
         if not events:
             return abstain("owner")
+    if not events:
+        return abstain("target")
     if len({e.unit for e in events}) > 1:
         return abstain("unit")
     issue = _conditions(clauses, stage)
@@ -690,15 +758,42 @@ def project_events(raw):
     if domain == "stock":
         counts = [e for e in events if e.side == "count"]
         moves = [e for e in events if e.side == "movement"]
-        if len(counts) != 1 or len(baseline) != 1:
+        # Physical snapshots must refer to the same closing time, even when
+        # the user explicitly requests the total across multiple warehouses.
+        times = {
+            t
+            for c in counts
+            for t in re.findall(
+                "上月|上周|上期|昨日|昨天|本月|本周|本期|今天|今日", clauses[c.part - 1]
+            )
+        }
+        if (
+            len(times) > 1
+            or any(t.startswith(("上", "昨")) for t in times)
+            and re.search("本[周月期]|今天|今日", question)
+        ):
             return abstain("inventory")
-        target = counts[0].amount
+        if (
+            len(counts) > 1
+            and len({c.subject for c in counts}) == 1
+            and all(c.action == "set" for c in counts)
+        ):
+            return abstain("inventory")
+        if (
+            not counts
+            or sum(c.action == "set" for c in counts) > 1
+            and not MERGE.search(question)
+            or len(baseline) != 1
+        ):
+            return abstain("inventory")
+        target = sum(c.amount for c in counts)
         actual = _fold([baseline[0], *moves])
     else:
         if (
             len(baseline) > 1
             and not MERGE.search(body)
             and not CHANGE.search(body)
+            and not re.search("应另付|应另收|另计运费", body)
             and not re.search("分[为成期]|第.期|分别|另有|二期|二笔", body)
         ):
             return abstain("owner")

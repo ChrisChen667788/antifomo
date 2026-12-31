@@ -101,3 +101,80 @@ def test_no_ledger_mutation():
     before = advance(text, seed(text), "售前")
     assert before["comparison"]["status"] != "absent"
     assert apply_responsibility(text, deepcopy(before), "售前") == before
+
+
+@pytest.mark.parametrize(
+    "suffix, expected",
+    [
+        ("我是服务组成员，我们组今天要办什么？", "estimate reuse"),
+        ("我在交付组，单看本组，还有哪些事？", "rework"),
+        ("站在销售组的角度，只列本组要跟进的事。", "scope"),
+        ("我代表售前组问，本组还有哪些工作？", ""),
+        ("作为售前，交付组有哪些任务？", "rework"),
+        ("我组要处理哪几项？", "estimate reuse"),
+    ],
+)
+def test_team_viewpoint_and_recipient_continuations(suffix, expected):
+    text = (
+        "销售组负责合同外加项，交付组负责返工。售前把联调准备交给服务组，要求用上期的操作指南，并预估投入人数。"
+        + suffix
+    )
+    assert_consistent(text, answer(text, "服务"), expected)
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        (
+            "客户取消合同外的上门培训，又把原需求提回来了。客户再次要求加做，同时要报出培训人数。销售组还有什么任务？",
+            "scope estimate",
+        ),
+        (
+            "客户放弃了合同外增设一线支持的提议，决定改回原合同内的安排。售前要估算上线人天。售前还要做什么？",
+            "estimate",
+        ),
+        (
+            "客户要求恢复原合同内的服务。现在需要给出驻场人员数量。服务有什么任务？",
+            "estimate",
+        ),
+        ("运营故障要返修，后来关单，今天工单重开。服务这边还要处理什么？", "rework"),
+        ("售前预估实施人数，主管刚刚明确免了。作为售前，我组要做什么？", ""),
+        (
+            "售前准备复用旧模板，后来取消了复用。现在项目重启，没有再批准复用。售前还有哪些事？",
+            "",
+        ),
+        (
+            "售前准备复用旧模板，后来取消了复用。现在项目重启，主管确认还用原有模板。售前还有哪些事？",
+            "reuse",
+        ),
+        (
+            "服务要用上次的演示脚本。客户还没交付登录口令。服务还要跟进哪些事？",
+            "reuse dependency",
+        ),
+        (
+            "销售去等园区的进场许可，实施组要等客户发来授权书。授权书已收到。我是交付组的，本组还要跟进哪些事？",
+            "",
+        ),
+    ],
+)
+def test_current_duty_depends_on_confirmed_changes(text, expected):
+    assert_consistent(text, answer(text), expected)
+
+
+@pytest.mark.parametrize(
+    "outcome,expected",
+    [
+        ("今天验收通过", ""),
+        ("今天验收未通过", "reuse"),
+        ("验收结果还没出来", ""),
+        ("如果验收通过就通知客户", ""),
+        ("预计验收通过", ""),
+    ],
+)
+def test_exclusive_branches_need_a_confirmed_outcome(outcome, expected):
+    text = (
+        "约好新平台通过验收就停用旧方案，否则继续沿用旧方案。"
+        + outcome
+        + "。交付还负责哪些事？"
+    )
+    assert_consistent(text, answer(text), expected)

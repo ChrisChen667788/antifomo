@@ -3,6 +3,7 @@
 import re
 from dataclasses import dataclass, field
 from enum import Enum, auto
+from itertools import pairwise
 
 import enterprise_chain_state as chain
 import enterprise_lifecycle as life
@@ -52,6 +53,7 @@ class Register:
     duties: dict[str, list[Duty]] = field(default_factory=dict)
     changed: set[str] = field(default_factory=set)
     recent: set[str] = field(default_factory=set)
+    recipient: Owner | None = None
 
     def accept(self, event: Event):
         bucket = self.duties.setdefault(event.label, [])
@@ -91,7 +93,9 @@ class Register:
             if label not in self.changed and not (focus and known):
                 continue
             active = [d for d in duties if d.active and d.owner != Owner.EXTERNAL]
-            if focus:
+            # A viewpoint restricts an explicit assignment. A missing actor
+            # is not evidence that the resumed work belongs to someone else.
+            if focus and known:
                 active = [d for d in active if d.owner in focus]
             parts = tuple(sorted({d.part for d in active}))
             if not parts and label not in routes:
@@ -131,10 +135,10 @@ _ALIASES = {
     "运维组": Owner.SERVICE,
 }
 _TEAM = re.compile(
-    "客户经理|销售|商务|售前|交付(?!的(?!待办|任务|工作|职责|事|分工)|物|件|后|前|给|过|了|量|完)|实施组|售后|服务(?!商|器|费|合同|期|项|台账)|客服|运维组"
+    "客户经理|销售|商务|售前|(?<![没未须已需能要])交付(?!的(?!待办|任务|工作|职责|事|分工)|物|件|后|前|给|过|了|量|完)|实施组|售后|服务(?!商|器|费|合同|期|项|台账)|客服|运维组"
 )
 _TRANSFER = re.compile(
-    r"转(?:交|给|由|至|到|归|回|派)|移交|交[给由回]|改[由让派归给]|换[成由给]|划归|退回给|分配给|指派给|重新派给"
+    r"转(?:交|给|由|至|到|归|回|派)|移交|交[给由回]|改[由让派归给]|另交|转(?=销售|售前|交付|服务)|换[成由给]|划归|退回给|分配给|指派给|重新派给"
 )
 _TAKE = re.compile("接手|接管|接回|接办|接下|接过|负责|承接|接替")
 _EXTERNAL = re.compile("甲方|客户(?!经理)|业主|对方|买方|第三方|外包商")
@@ -147,7 +151,7 @@ _NEGATED = re.compile(
 )
 _PAUSE = re.compile(
     life.WITHDRAW.pattern
-    + "|撤单|暂停|中止|终止|否决|搁下|先别做|先不做|先停|先算了|先放一放|不必再|不需要再|不用再|不用修|不用估|免掉|弃用|停用"
+    + "|撤单|暂停|中止|终止|否决|搁下|先别做|先不做|先停|先算了|先放一放|不必再|不需要再|不用再|不用修|不用估|免掉|免了|豁免|弃用|停用"
 )
 _RESUME = re.compile(
     r"恢复(?!前|后再|原合同|原约定)|重启|重开|重提|重新(?:发|修|提|开|启动|下单|要求|安排|确认|申请|委托|加|启用|批准|授权)|"
@@ -156,7 +160,7 @@ _RESUME = re.compile(
     r"(?:批准|同意|明确|确认|要求|决定).{0,4}(?:照旧|继续|照做|照办|重新|再做|启用)|仍有效|仍在|仍需|没变|照常$|继续$"
 )
 _DEFECT = re.compile(
-    r"故障|缺陷|错[字列行别账位]|[写标印填算弄接装贴录画]错|错误|有误|乱码|返修|返工|要修|得修|还没改|没改完|未修|没修|复发|漏[行发项印]"
+    r"故障|缺陷|纠错|误[填标写录发]|错[字列行别账位发]|[写标印填算弄接装贴录画]错|错误|有误|乱码|返修|返工|要修|得修|还没改|没改完|未修|没修|复发|漏[行发项印]"
 )
 _FINISHED = re.compile(
     r"(?:已(?:经)?|刚|确认|全部|都|现已).{0,6}(?:修好|修完|改好|改完|更正|修复|验收|关单|闭环|结案|办完|完成|处理完|修正|解决)"
@@ -170,20 +174,40 @@ _HANDOVER = re.compile(
 def _focus(raw, frames, role):
     last = frames[-1]
     q = last.text
+    # A team can be identified in the perspective clause before the
+    # actual question. "我们" alone still denotes the entire company.
+    context = "，".join(f.text for f in frames[-3:])
+    viewpoint = re.search(
+        r"(?:我是|我在|我代表|作为|站在|我属于|我目前在)(?:我们|本公司)?("
+        + _TEAM.pattern
+        + r")(?:组|团队|部|岗)?(?:的|成员|问|角度|这边|，|$)",
+        context,
+    )
+    group = re.search(
+        r"本组|我组|我们组|本部门|我方团队|我们团队|本岗位|我们部门|我所在的组", context
+    )
     exclusive = life._focus_part(raw) == last.part or re.search(
         r"(?:只|仅|专门)(?:想|需|需要|要)?(?:看|问|查|列|留|保留|关注|考虑|说|讨论|给|算|跟进|说说|列出|关心|处理)",
         q,
     )
     question = re.search("哪些|哪件|什么|哪几|哪项|还有啥|还要干嘛|还有没有", q)
-    if not (exclusive or question):
+    if not (
+        exclusive
+        or question
+        or (group and re.search("只看|单看|只列|只问|仅看|仅列", context))
+    ):
         return set()
     if re.search("全部|所有人|团队整体|全组|各岗位|大家|各自|分别", q):
         return set()
+    if viewpoint and (group or question) and not _TEAM.search(q):
+        return {_ALIASES[viewpoint[1]]}
+    if group and role in _ALIASES and not _TEAM.search(q):
+        return {_ALIASES[role]}
     if (
         question
         and not exclusive
         and not re.search(
-            "还要|还需|还得|还有|负责|跟进|接手|待办|处理|要做|该做|任务|职责|手里|这边|名下|该留|要管|要接|要盯",
+            "还要|还需|还得|还有|负责|跟进|接手|待办|处理|要做|该做|任务|职责|手里|这边|名下|该留|要管|要接|要盯|要办|还剩|接下|没办",
             q,
         )
     ):
@@ -219,6 +243,14 @@ def _owner(q, role):
     return None, False
 
 
+_STAFFING = re.compile(
+    r"(?:报出|报一下|上报|给出|还须报|估算|测算|核算|预估|评估|要算|算出|报个|需要|所需).{0,9}(?:人数|几人|人手|人力|人员数量)"
+)
+_REUSE_PRIOR = re.compile(
+    r"(?:直接|仍|还|指定|照旧|继续|须|要|要求|拿|使用|决定|确认|就|可以|来)(?:使)?用(?:了|的)?(?:第?[一二三]期|上(?:一)?(?:期|轮|回|次|批|季|届|年|版|个项目)|原来|以往|以前|去年|老项目|旧版|原有)"
+)
+
+
 def _labels(q):
     labels = set()
     if re.search(
@@ -226,12 +258,12 @@ def _labels(q):
         q,
     ):
         labels.add("scope")
-    if re.search(
+    if _STAFFING.search(q) or re.search(
         "估算|测算|重估|估工|估一|人天|人力|人日|人时|工时|工作量|排人|用工|估时|多少人|几个人|报工|别估|不用估",
         q,
     ):
         labels.add("estimate")
-    if re.search(
+    if _REUSE_PRIOR.search(q) or re.search(
         "复用|沿用|套用|借用|继续用|照旧用|照旧使用|启用旧|用回|照搬|旧模板|旧脚本|旧课件|利旧|弃用",
         q,
     ):
@@ -252,13 +284,13 @@ def _conditions(book, q, part, team, moved):
     if (
         chain._INTERNAL.search(q)
         or chain._CONDITIONAL.search(q)
-        and not re.search("没|未|还缺|要等|在等", q)
+        and not re.search("没|未|还缺|要等|在等|得等|必须等|还等|先等|等客户|等甲方", q)
     ):
         return False
     wait = bool(
         chain._WAIT.search(q)
         or re.search(
-            "还缺|未通|没来|未到|没到|不全|未齐|仍缺|未提供|还在等|没寄|未发|等(?:待)?(?:客户|供应商|厂家|甲方|原厂)",
+            "还缺|未通|没来|未到|没到|不全|未齐|仍缺|未提供|还在等|没寄|未发|等(?:待)?(?:客户|供应商|厂家|甲方|原厂|园区|物业|第三方|外协|对方)",
             q,
         )
     )
@@ -306,8 +338,16 @@ def _conditions(book, q, part, team, moved):
 
 def _reduce(book, q, part, role):
     team, moved = _owner(q, role)
+    if moved and team:
+        book.recipient = team
+    elif not team and re.match(r"并|同时|还要|要求|指定|需|还须|且|另外还", q):
+        team = book.recipient
+    elif team or not re.search("还要|还得|并|要求", q):
+        book.recipient = None
     has_condition = _conditions(book, q, part, team, moved)
     labels = _labels(q)
+    if "rework" in book.duties and re.search("修[图表]|改错|更正|补正|修订", q):
+        labels.add("rework")
     explicit = set(labels)
     if (
         re.search("需求|订单|撤单|撤回|原要求|这项要求|增补", q)
@@ -319,10 +359,30 @@ def _reduce(book, q, part, role):
         "rework" in labels
         and "estimate" in labels
         and re.search("估.{0,6}修|修.{0,5}(?:人天|工时)", q)
+        and not re.search("两项|两件|两份|修.{0,5}(?:并|和|以及|再|同时).{0,5}估", q)
     ):
         labels.discard("rework")
+    # Returning to the original contract cancels the change request, even
+    # if the same sentence uses a resumption verb for the original work.
+    if (
+        re.search("改回|回到|恢复|改为|还是按", q)
+        and re.search("合同(?:范围)?内|原合同|原约定|原协议|原范围", q)
+        and "scope" in book.duties
+        and "scope" not in explicit
+    ):
+        book.accept(Event(part, "scope", Action.CLOSE))
+        if not labels:
+            return
     paused = bool(_PAUSE.search(q))
     resume = bool(_RESUME.search(q))
+    # Restarting the project does not in itself reinstate every cancelled
+    # subtask. A later directive can explicitly resume a particular one.
+    if not labels and re.search(
+        "(?:重新启动|恢复|重启)(?:项目|实施|施工|演示|试点|联调|生产|业务|部署|运营)|"
+        "(?:项目|业务|计划|试点|演示|施工|运营)(?:已经|刚刚|又)?(?:重新启动|恢复|重启)",
+        q,
+    ):
+        resume = False
     if re.search("哪些|什么|哪件|哪项|哪条|怎么|如何", q) and not explicit:
         return
     if not labels and not has_condition:
@@ -339,6 +399,16 @@ def _reduce(book, q, part, role):
             and re.search("要加|加做|额外|免费增|无偿增|免费加", q)
         ):
             labels = {"scope"}
+    # An explicit, different object starts its own transfer. Only an
+    # elliptical transfer can inherit the immediately preceding duty.
+    if (
+        not labels
+        and moved
+        and re.search("把|将", q)
+        and not re.search("这项|该项|此项|这件|此事|这两|上述|该任务|全部|整体|整项", q)
+    ):
+        book.recent.clear()
+        return
     if not labels and not has_condition:
         if paused and _EXTERNAL.search(q) and "scope" in book.duties:
             labels = {"scope"}
@@ -348,7 +418,7 @@ def _reduce(book, q, part, role):
             or (
                 paused
                 and re.search(
-                    "这项|这个|它|该项|刚刚|决定|通知|说|原先|要求|客户|这件|任务|估算|工时|需求",
+                    "这项|这个|它|该项|刚刚|决定|通知|说|原先|要求|客户|这件|任务|估算|工时|需求|工单|免了|豁免",
                     q,
                 )
             )
@@ -390,9 +460,48 @@ def _reduce(book, q, part, role):
             "不再|不用|无需|并非|不必|不需|没要求|没有要求", q
         ):
             book.accept(Event(part, label, Action.START, team))
-        if team == Owner.EXTERNAL:
+        if (label == "estimate" and _STAFFING.search(q)) or team == Owner.EXTERNAL:
             book.changed.add(label)
     book.recent = labels
+
+
+_TEST_IF = re.compile(
+    r"(?:通过(?:了)?(?:验收|复验|复测|测试|评审)|(?:验收|复验|复测|测试|评审)(?:通过|合格))(?:后)?(?:就|则|才)(.+)"
+)
+_TEST_RESULT = re.compile(
+    r"(?:验收|复验|复测|测试|评审)(?:结果|最终|已经|已|还是|再次|仍然|仍|也)*(?P<result>通过|合格|没通过|未通过|不通过|失败|不合格|没过)"
+)
+
+
+def _alternatives(frames):
+    """Replace a conditional pair with the chosen branch at decision time."""
+    skip = set()
+    decisions = {}
+    pending = set()
+    for index, (first, other) in enumerate(pairwise(frames)):
+        rule = _TEST_IF.search(first.text)
+        if not rule or not other.text.startswith(("否则", "不然")):
+            continue
+        on_fail, on_pass = other.text[2:], rule[1]
+        stage = re.search("验收|复验|复测|测试|评审", first.text)[0]
+        pending.update(_labels(on_fail) | _labels(on_pass))
+        skip.update((first.part, other.part))
+        # If the outcome is unknown, neither alternative is an instruction.
+        for later in frames[index + 2 :]:
+            if _TEST_IF.search(later.text) or re.search(
+                "另一个|另一项|别的项目", later.text
+            ):
+                break
+            confirmed = _TEST_RESULT.search(later.text)
+            if (
+                confirmed
+                and confirmed[0].startswith(stage)
+                and not _UNCONFIRMED.search(later.text)
+            ):
+                passed = confirmed["result"] in ("通过", "合格")
+                decisions[later.part] = on_pass if passed else on_fail
+                break
+    return skip, decisions, pending
 
 
 def apply_responsibility(raw, result, role, protect=()):
@@ -414,10 +523,20 @@ def apply_responsibility(raw, result, role, protect=()):
     ):
         return result
     frames = parse(raw)
-    if not life.eligible(result, frames):
+    if not frames:
         return result
     body = "，".join(f.text for f in frames)
     focus = _focus(raw, frames, role)
+    if not life.eligible(result, frames) and not (
+        focus
+        and _STAFFING.search(body)
+        and result["guidance"]["kind"] == "unrelated"
+        and len(frames) == len(result["events"])
+        and all(f.intent in {"business", "uncertain"} for f in frames)
+        and re.search("合同|交接|交班|驻场|上线|工单", body)
+        and life.discourse_purpose(body) != "skip"
+    ):
+        return result
     handover = bool(_HANDOVER.search(body))
     if not focus and (
         life.SKIP.search(body)
@@ -438,14 +557,21 @@ def apply_responsibility(raw, result, role, protect=()):
     ):
         return result
     book = Register()
+    skip, decisions, pending = _alternatives(frames)
     conditional = False
     for f in frames:
         if (
-            f.intent == "definition"
+            f.part in skip
+            or f.intent == "definition"
             or (f.intent == "field" and not (handover and _DEFECT.search(f.text)))
             or (focus and f is frames[-1])
         ):
             continue
+        if f.part in decisions:
+            selected = decisions[f.part]
+            _reduce(book, selected, f.part, role)
+            book.changed.update(_labels(selected) & book.duties.keys())
+
         q = f.text
         consequence = conditional and re.match("就|才|则|那|再", q)
         conditional = bool(_UNCONFIRMED.search(q))
@@ -456,6 +582,8 @@ def apply_responsibility(raw, result, role, protect=()):
             q,
         ):
             _reduce(book, piece, f.part, role)
+    for label in pending - book.duties.keys():
+        book.accept(Event(min(skip), label, Action.CLOSE))
     if chain._EITHER.search(body):
         book.duties.pop("dependency", None)
     routes = set(result["routes"])
@@ -472,28 +600,45 @@ def apply_responsibility(raw, result, role, protect=()):
             ):
                 book.changed.add(label)
     updates = book.project(routes, focus)
+    if (
+        (focus or handover)
+        and "scope" in routes
+        and "scope" not in book.duties
+        and re.search(
+            "合同(?:范围)?内|仍在原合同|按原约定|原合同(?:已包含|已涵盖)|不算增项", body
+        )
+        and not re.search(
+            "额外|另加|合同(?:以|之)?外|新增|增项|免费加|合同未含|不在合同|合同不含",
+            body,
+        )
+    ):
+        updates["scope"] = life.Update((), "恢复的工作已在原合同范围内。")
     # A still-unfixed defect may have no original route after an unrelated
     # withdrawal. Conversely, renewing an order does not imply a failed test.
-    if handover and not focus:
-        repairs = book.duties.get("rework", [])
-        if (
+    repairs = book.duties.get("rework", [])
+    if (
+        handover
+        and not focus
+        and (
             "rework" not in routes
             and "rework" not in result["excluded"]
             and any(d.active for d in repairs)
             and re.search("故障|错[字列行]|没改|未改|未修|没修|要修|得修|返修", body)
-        ):
-            updates["rework"] = life.Update(
-                tuple(d.part for d in repairs if d.active), "仍有未解决的交付问题。"
-            )
-        if (
-            "scope" in book.changed
-            and "rework" in routes
-            and not repairs
-            and not (
-                life.DEFECT.search(body)
-                or life._BAD.search(body)
-                or life._REDO.search(body)
-            )
-        ):
-            updates["rework"] = life.Update((), "重新提出要求未涉及交付错误。")
+        )
+    ):
+        updates["rework"] = life.Update(
+            tuple(d.part for d in repairs if d.active), "仍有未解决的交付问题。"
+        )
+    if (
+        (handover or focus)
+        and "scope" in book.changed
+        and "rework" in routes
+        and not repairs
+        and not (
+            life.DEFECT.search(body)
+            or life._BAD.search(body)
+            or life._REDO.search(body)
+        )
+    ):
+        updates["rework"] = life.Update((), "重新提出要求未涉及交付错误。")
     return life.project(result, frames, protect, updates)

@@ -107,3 +107,39 @@ def test_provenance_is_local_and_report_query_not_evidence():
     assert "甲项目" not in json.dumps(public, ensure_ascii=False)
     assert "签收" in public["comparison"]["basis"]
     assert not project_events("报表的示例是订单10台签收10台，签收字段是什么意思？")
+
+
+@pytest.mark.parametrize(
+    "text,target,actual",
+    [
+        ("合同约定每周巡检4次，连续3周累计完成11次。总量和约定相符吗？", 12, 11),
+        (
+            "甲标段应交40台，甲标段签收32台，乙标段签收8台。甲标段签收总量是否一致？",
+            40,
+            32,
+        ),
+        ("合同总价4000元，本期应收一半，已到账2000元。和本期应收一致吗？", 2000, 2000),
+        ("订单按每件25元，共20件，另计运费60元。已到账560元，实收是否一致？", 560, 560),
+        (
+            "两家分店各约了6次检修，分店做完12次，总部另做了2次。分店的服务量一致吗？",
+            12,
+            12,
+        ),
+        ("月末总账有60件，东仓实盘40件，西仓实盘20件。合计账实相符吗？", 60, 60),
+    ],
+)
+def test_dimensions_bound_before_adding(text, target, actual):
+    answer = compare(text)
+    assert answer and (answer.target, answer.actual) == (target, actual), answer
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "总账结存80台，北仓实点50台，南仓上月实点30台。本月合计账实相符吗？",
+        "本批应发80件，东区先发50件，东西区联合发了30件，没留分区明细。东区发货对得上吗？",
+        "合同要求验收合格100台，通过验收100台，第二批还有4台签收，验收结果没反馈。验收量相同吗？",
+    ],
+)
+def test_no_blind_addition_of_uncertain_counts(text):
+    assert compare(text).status == "ambiguous"

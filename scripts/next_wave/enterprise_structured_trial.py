@@ -25,6 +25,8 @@ ENGINE = sorted(
             "reconciliation",
             "lifecycle",
             "business_events",
+            "event_dimensions",
+            "event_boundary",
             "responsibility",
             "workload",
             "chain_state",

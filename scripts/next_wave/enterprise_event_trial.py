@@ -43,7 +43,7 @@ def load(root, names):
         rel.require(sha256(data).hexdigest() == seals[name])
         batch = json.loads(data)
         rel.require(len(batch) == 48)
-        if name == "duties.json":
+        if name in ("duties.json", "continuity.json"):
             rel.require(
                 Counter(x["kind"] for x in batch) == {"state": 32, "boundary": 16}
             )
@@ -62,7 +62,7 @@ def load(root, names):
                 rel.require(r["stage"] in STAGES[r["domain"]])
                 if r["gold"] != "ambiguous":
                     rel.require((r["target"] == r["actual"]) == (r["gold"] == "equal"))
-                r["role"] = ROLES[i % len(ROLES)]
+                r["role"] = sorted(ROLES)[i % len(ROLES)]
             if r["kind"] == "state":
                 r["gold"] = sorted(r["gold"])
             rel.require(r["role"] in ROLES)
@@ -167,8 +167,8 @@ def main():
     rel.require(args.baseline.resolve() != HERE)
     names = {
         "first": ["amounts.json", "duties.json"],
-        "second": ["verify.json"],
-        "all": ["amounts.json", "duties.json", "verify.json"],
+        "second": ["verify.json", "continuity.json"],
+        "all": ["amounts.json", "duties.json", "verify.json", "continuity.json"],
     }[args.batch]
     rows = load(args.questions, names)
     before = collect(args.baseline, rows)
