@@ -31,7 +31,9 @@ _GOAL = re.compile(
     "原计划|订单|合同|基准|考核|要交|要[验发送签]|下单|合约|标准"
 )
 _SHIFT = r"(?:改|挪|推迟|顺延|调整|移)(?:到|至)了?下(?:一)?(?:批|期)"
-_REDUCTION = re.compile(rf"调减|核减|减订|下调|少发|少交|少送|{_SHIFT}")
+_REDUCTION = re.compile(
+    rf"调减|核减|减订|下调|少发|少交|少送|{_SHIFT}|(?:已签署?|签署?|生效的?)补充协议.{{0,5}}取消"
+)
 _ADJUST = re.compile(rf"调增|追加|加订|增订|上调|{_REDUCTION.pattern}")
 _CORRECT = re.compile("更正|纠正|修正|改报|改为|改成|调整为|变更为|勘误")
 _APPROVED = re.compile("已批准|已同意|已授权|已生效|已获批|正式通过|已签署")
@@ -63,7 +65,7 @@ _ADVANCED = re.compile(
     rf"{_SHIFT}|回单.{{0,6}}签收|分期验收|期独立验收|期合计通过|(?:追加|变更|调整|增订)前|(?:每期|各期|分期).{{0,10}}(?:附件|附表|明细|清单)"
 )
 _STOCK_ADVANCED = re.compile(
-    "销账|卖出|售出|寄存|代管|预留|拒收|整箱|搬到|移到|全仓数|楼点|层点|"
+    "销账|卖出|售出(?!库)|寄存|代管|预留|拒收|全仓数|楼点|层点|"
     "调拨|初盘|复盘|复点|重盘|重数|复核|退货|退还供应商|核销|更正|修正|改报|未入库|未出库|"
     "盘点表|盘点单|出库单|入库单|调拨单|(?:货柜|货架|柜子|库位|仓位|柜|架)分别|个区.{0,6}(?:全部|所有)|个数相|盘出来|零件[仓库]"
 )
@@ -637,6 +639,13 @@ def _goods(rows, stage, question, clauses):
                     ),
                     "pending",
                 )
+            if "取消" in row.text:
+                _require(
+                    not re.search(
+                        "未签|没签|拟签|未生效|打算|考虑|可能|暂不|不取消", row.text
+                    ),
+                    "pending",
+                )
             goals.append(replace(row, stage=stage))
             continue
         if not row.stage:
@@ -857,6 +866,17 @@ def _expand_lists(rows, clauses, stock):
                 )
                 result[j] = replace(row, text="实盘" + row.text, lot=f"{match[2]}{pos}")
             else:
+                if kind == "accepted" and pos > 1 and not row.stage:
+                    heading = rows[members[0]].text
+                    _require(
+                        _SUCCESS.search(heading)
+                        and not _FAIL.search(heading)
+                        and not _NEGATED.search(heading)
+                        and not _PREPARE.search(heading)
+                        and re.fullmatch("和|及|与|以及", row.text),
+                        "accepted",
+                    )
+                    row = replace(row, text="验收通过" + row.text)
                 result[j] = replace(row, stage=kind)
     return result
 
@@ -1094,6 +1114,10 @@ def resolve(raw):
     if (
         BLOCK.search(body)
         or _DEFER.search(body.replace("每箱", "") if packed else body)
+        # Existing stock projection handles loose inventory without a
+        # per-carton rate. A named carton area is not a count of cartons.
+        or not packed
+        and "零散货物" in body
         or "分别签" in body
         and not re.search("回单.{0,5}分别签", body)
         or "预留" in body
@@ -1104,7 +1128,7 @@ def resolve(raw):
     stock = bool(
         _BOOK.search(body)
         and (_COUNT.search(body) or _RECOUNT.search(body))
-        and _STOCK_ADVANCED.search(body)
+        and (_STOCK_ADVANCED.search(body) or packed or _ONLY_FLOORS.search(body))
     )
     if not stock and not (
         _GOAL.search(body) and (_ADVANCED.search(body) or len(_GOAL.findall(body)) > 1)

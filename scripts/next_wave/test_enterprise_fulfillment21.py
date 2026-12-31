@@ -623,3 +623,42 @@ def test_future_inspection_cannot_establish_a_passed_remainder():
         "accepted",
         "pending",
     )
+
+
+def test_signed_reduction_and_multilot_passed_heading():
+    q = "原合同要求验收合格52套，双方已签署补充协议取消4套。三批分别验收通过17套和14套和16套。验收数量与目标一致吗？"
+    _check(q, "accepted", 48, 47, "套")
+    _issue(q.replace("已签署", "未签署"), "accepted", "pending")
+    _issue(q.replace("三批", "四批"), "accepted", "allocation")
+
+
+@pytest.mark.parametrize(
+    "query,target,actual",
+    [
+        (
+            "两个库区共用一本账，期初账存70件，采购入库9件、销售出库12件，另有3件从甲区搬到乙区。甲区实点37件、乙区29件，合计账实相符吗？",
+            66,
+            67,
+        ),
+        (
+            "仓库账存50件，出库18件，退库7件。清点整箱区26件、零散区13件。全仓账实相符吗？",
+            39,
+            39,
+        ),
+        (
+            "仓库账存70件，收货入账15件，发货销账14件。清点整托货物65件，另有零散货物7件，实盘数和账面相符吗？",
+            72,
+            71,
+        ),
+    ],
+)
+def test_area_names_do_not_expand_cartons_or_duplicate_book_movements(
+    query, target, actual
+):
+    value = compare(query)
+    assert (value.domain, value.unit, value.target, value.actual) == (
+        "stock",
+        "件",
+        target,
+        actual,
+    )
