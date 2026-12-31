@@ -50,17 +50,20 @@ def bridge(c, s):
 def visible(c, s):
     observer(c)
     current = phase(c, s)
+    generation = c.get("_generation", 18)
     admin = c["actor"] in c["admins"]
     participating = current in {"pending", "open"} and c["actor"] in (
         s["peer"]["by"],
         s["lead"]["by"],
     )
+    stamp = digest([generation, s]) if generation == 20 else digest(s)
     return {
-        "baseline": "V18" if c.get("_generation", 18) >= 19 else "V16",
+        "baseline": {19: "V18", 20: "V19"}.get(generation, "V16"),
+        "candidate": f"V{generation}",
         "phase": current
         if participating or admin or current in {"empty", "closed"}
         else "restricted",
-        "stamp": digest(s) if participating or admin else "",
+        "stamp": stamp if participating or admin else "",
         "kind": s["kind"] if participating else "",
         "hours": s["hours"] if participating else 0,
         "cycle": s.get("cycle", 0),
@@ -119,6 +122,7 @@ def run(c, s, cmd):
             }
         return {
             "comparison": out,
+            "versions": {name: v[name] for name in out},
             "expected": sorted(labels),
             "role": cmd["role"],
             "kind": s["kind"],

@@ -228,7 +228,7 @@ def identity(db, actor, opp, region, *, directory=True):
 def key(ctx, module):
     # Never pool participant state between different comparison arms.
     if module == "practicum" and ctx.get("_generation", 18) >= 19:
-        module = "practicum.18-19"
+        module = "practicum.19-20" if ctx["_generation"] >= 20 else "practicum.18-19"
     return digest([ctx["space"], ctx["project"], ctx["region"], module])
 
 
@@ -298,7 +298,7 @@ def collect(db, actor, opp, ctx, generation):
             deny(413, "partition_limit")
         items.append((str(oid), current["_source"], state))
     # V19 adds no module to the operational backup. Trial data remains excluded.
-    return ops.snapshot(dict(ctx, _generation=18) if generation == 19 else ctx, items)
+    return ops.snapshot(dict(ctx, _generation=18) if generation >= 19 else ctx, items)
 
 
 def cross_sources(db, actor, ctx, rows, change):
@@ -601,7 +601,9 @@ def process(
                 source = (
                     context
                     if arm == "candidate"
-                    else dict(context, _generation=18 if generation >= 19 else 16)
+                    else dict(
+                        context, _generation=generation - 1 if generation >= 19 else 16
+                    )
                 )
                 return enterprise_finder.search(source, question, role)
 
@@ -771,6 +773,7 @@ VERSIONS = {
     17: "17.49.0-alpha.1",
     18: "18.49.0-alpha.1",
     19: "19.0.0-alpha.7",
+    20: "20.0.0-alpha.1",
 }
 
 
@@ -844,6 +847,15 @@ def learning_app():
     )
 
 
+def structured_app():
+    from enterprise_finder_bge import local_model
+    from enterprise_order import configured
+
+    return create_app(
+        generation=20, local_ranker=configured(), finder_model=local_model()
+    )
+
+
 def reliability_app():
     from enterprise_finder_bge import local_model
     from enterprise_order import configured
@@ -870,11 +882,11 @@ def create_app(
     region=None, *, generation=6, spaces=None, local_ranker=None, finder_model=None
 ):
     if finder_model is not None and (
-        generation not in (15, 16, 17, 18, 19) or not callable(finder_model)
+        generation not in (15, 16, 17, 18, 19, 20) or not callable(finder_model)
     ):
         raise ValueError("invalid_finder_model")
     if local_ranker is not None and (
-        generation not in (8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19)
+        generation not in (8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20)
         or not callable(local_ranker)
     ):
         raise ValueError("invalid_local_ranker")

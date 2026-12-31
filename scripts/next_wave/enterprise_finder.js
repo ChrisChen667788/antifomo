@@ -21,6 +21,7 @@ const routes = {
   selected: "手动选择",
   reviewed: "已复核反馈",
   relation: "业务关系",
+  event: "事件与约束",
   balance: "数值与口径",
 };
 const hints = {

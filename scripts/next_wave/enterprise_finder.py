@@ -44,7 +44,9 @@ def search(c, question, role, selected=None, outcome="全部结果"):
     else:
         entries = (c.get("_vocabulary") or {}).get("entries", [])
         if c.get("_generation", 16) >= 17:
-            if c["_generation"] >= 19:
+            if c["_generation"] >= 20:
+                from enterprise_structured import route
+            elif c["_generation"] >= 19:
                 from enterprise_reliable import route
             else:
                 from enterprise_reasoning import route

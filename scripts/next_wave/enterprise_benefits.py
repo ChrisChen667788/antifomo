@@ -6,10 +6,7 @@ import enterprise_practicum as trial
 from enterprise_response import number
 from forecast_io import Parser, ensure, load, run
 
-VERSIONS = {
-    18: {"baseline": "V16", "candidate": "V18"},
-    19: {"baseline": "V18", "candidate": "V19"},
-}
+VERSIONS = trial.VERSIONS
 COUNT = [
     "tasks",
     "submitted",
@@ -88,7 +85,27 @@ def _validate_arm(a, tasks):
         ensure(a["effort_mean"] is None)
 
 
-def _validate_group(g):
+def _validate_paired(p, arms):
+    ensure(type(p) is dict and set(p) == {"errors", "median_block_delta_ms"})
+    bound = trial.SECONDS * PER_ARM * 1000
+    delta = p["median_block_delta_ms"]
+    _bounded(delta, -bound, bound)
+    ensure(delta * 2 == int(delta * 2))
+    counts = p["errors"]
+    ensure(type(counts) is dict and set(counts) == set(trial.ARMS))
+    for arm, a in arms.items():
+        lower = max(
+            a["wrong_cause"],
+            a["wrong_action"],
+            a["submitted"] - a["unaided_correct"] - a["helped"],
+        )
+        upper = min(
+            a["wrong_cause"] + a["wrong_action"], a["submitted"] - a["unaided_correct"]
+        )
+        number(counts[arm], lower, upper)
+
+
+def _validate_group(g, paired_schema):
     ensure(type(g) is dict and g["mode"] in trial.MODES and g["role"] in trial.ROLES)
     human = g["mode"] == "human"
     fields = {"role", "mode"}
@@ -101,6 +118,8 @@ def _validate_group(g):
     if not paired:
         ensure(set(g) == fields)
         return
+    if paired_schema:
+        fields.add("paired_changes")
     ensure(
         set(g) == fields | {"baseline_first", "arms", "change_pp", "change_median_s"}
     )
@@ -109,6 +128,8 @@ def _validate_group(g):
     before, after = (g["arms"][arm] for arm in trial.ARMS)
     for a in (before, after):
         _validate_arm(a, paired * PER_ARM)
+    if paired_schema:
+        _validate_paired(g["paired_changes"], g["arms"])
     _bounded(g["change_pp"], -100, 100)
     _bounded(g["change_median_s"], -trial.SECONDS, trial.SECONDS)
     ensure(
@@ -124,7 +145,11 @@ def from_report(report, mode, role):
         and set(report)
         == {"schema", "arms", "human_min", "limit_s", "notice", "groups"}
     )
-    ensure(report["schema"] == "af.practicum.1" and report["arms"] in VERSIONS.values())
+    ensure(report["arms"] in VERSIONS.values())
+    paired_schema = report["arms"] == VERSIONS[20]
+    ensure(
+        report["schema"] == ("af.practicum.2" if paired_schema else "af.practicum.1")
+    )
     ensure(
         report["human_min"] == trial.HUMAN_MIN and report["limit_s"] == trial.SECONDS
     )
@@ -138,7 +163,7 @@ def from_report(report, mode, role):
     )
     by_key = {}
     for g in groups:
-        _validate_group(g)
+        _validate_group(g, paired_schema)
         key = (g["mode"], g["role"])
         ensure(key not in by_key)
         by_key[key] = g
@@ -167,6 +192,17 @@ def from_report(report, mode, role):
     if not g["paired"]:
         return out
     a, b = (g["arms"][arm] for arm in trial.ARMS)
+    if paired_schema:
+        p = g["paired_changes"]
+        out["paired_changes"] = {
+            "median_block_delta_s": p["median_block_delta_ms"] / 1000
+        }
+        out["submitted_error_pct"] = {
+            arm: round(100 * p["errors"][arm] / a["submitted"], 2)
+            if a["submitted"]
+            else None
+            for arm, a in g["arms"].items()
+        }
     checks = {
         "incomplete": bool(out["incomplete"]),
         "missing_order": g["baseline_first"] in (0, g["paired"]),
@@ -284,7 +320,11 @@ def from_practicum(ctx, state, mode, role, costs=None):
 
 
 def demo(generation=18):
-    """Fixed clock and exact retrieval fixture for arithmetic, no human measurements."""
+    """Legacy arithmetic fixture through V19. V20 runs the actual local search."""
+    if generation == 20:
+        from enterprise_paired20 import rehearse
+
+        return rehearse()
     from test_enterprise_practicum import Lab
 
     class FixedLab(Lab):

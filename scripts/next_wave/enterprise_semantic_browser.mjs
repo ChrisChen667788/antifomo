@@ -11,7 +11,7 @@ import { createInterface } from "node:readline";
 const { AF_BROWSER_GENERATION: generation, AF_BROWSER_LINKED } = process.env;
 assert(
   process.argv[2] &&
-    ["17", "18", "19"].includes(generation) &&
+    ["17", "18", "19", "20"].includes(generation) &&
     ["0", "1"].includes(AF_BROWSER_LINKED) &&
     process.env.AF_ENTERPRISE_TEST === "1" &&
     process.env.WECHAT_AGENT_AUTO_START === "false",
@@ -236,7 +236,7 @@ async function exercise(engine, width, theme, boot) {
       assert.equal(bal.comparison.status, "equal");
       assert.deepEqual(Object.keys(bal.routes).sort(), ["scope", "stable"]);
       await record("balance");
-      if (generation === "19") {
+      if (Number(generation) >= 19) {
         await field("question").fill("返工字段在哪里改颜色");
         const uiOnly = await read("查找经验");
         assert.equal(uiOnly.guidance.kind, "field");
@@ -351,10 +351,10 @@ async function exercise(engine, width, theme, boot) {
       await switchTo("practicum");
       const data = await send("生成分组报告");
       assert.equal(data.result.report.groups.length, 1);
-      if (generation === "19")
+      if (Number(generation) >= 19)
         assert.deepEqual(data.result.report.arms, {
-          baseline: "V18",
-          candidate: "V19",
+          baseline: "V" + (Number(generation)-1),
+          candidate: "V" + generation,
         });
       assert.deepEqual(
         await readDownload("下载分组报告", "practicum.json"),

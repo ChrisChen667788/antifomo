@@ -281,6 +281,17 @@ def _consents(c, row):
     }
 
 
+def _shared_entry(c, row):
+    entry = _entry(row)
+    # A negative without the anchor is invisible to the literal matcher.
+    # Do not transfer its broader action or copy extra samples into peers.
+    if c["_generation"] >= 20 and len(entry["exceptions"]) < sum(
+        not sample["positive"] for sample in row["samples"].values()
+    ):
+        entry["literal_only"] = True
+    return entry
+
+
 def shared(c, s):
     """Server-only matcher input. No trial rules, samples or receipts leave via the API."""
     if c.get("_generation", 18) < 19 or not bridge(c, s):
@@ -293,7 +304,7 @@ def shared(c, s):
     return {
         "source": digest([_partition(c), c["_tickets"][c["actor"]]]),
         "seal": digest([[r["release"], r["consents"]] for r in items]),
-        "entries": [_entry(r) for r in items],
+        "entries": [_shared_entry(c, r) for r in items],
     }
 
 

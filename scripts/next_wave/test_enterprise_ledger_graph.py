@@ -1,0 +1,152 @@
+"""Synthetic fixtures only. Change one amount and test incomplete variants separately."""
+
+import json
+from pathlib import Path
+
+import pytest
+from enterprise_ledger_graph import assess
+from enterprise_reliable import route
+
+
+def check(query, status):
+    baseline = route(query)["comparison"]
+    before = baseline.copy()
+    result = assess(query, baseline)
+    assert before == baseline
+    assert result["status"] == status, (query, result)
+    assert bool(result["clarify"]) == (status == "ambiguous")
+    assert not any(char.isdigit() for char in str(result))
+    return result
+
+
+@pytest.mark.parametrize(
+    "question,base",
+    [
+        (
+            "设备预算{}元，先划给营销80元，再转入30元。实际付款300元，另付运输费50元。",
+            400,
+        ),
+        (
+            "原批{}元，获批调减到550元，之后又补批30元。实际先付100元，最后付清480元。",
+            580,
+        ),
+        (
+            "预算{}元，先付启动款80元，中期累计已付230元，其中含启动款80元。最后另付尾款90元。",
+            320,
+        ),
+        ("预算{}元，实际支付900元，后来已退回140元，另付手续费40元。", 800),
+        ("预算{}元，原价450元，已减免70元，最终另付运费20元。", 400),
+        ("预算{}元，实际采购8件，每件37元，另付运输费4元。", 300),
+        (
+            "预算{}元，前5公里打包收30元，超出每公里4元，实际跑了12公里，另收停车费5元。",
+            63,
+        ),
+        ("预算{}元，最后实付300美元，按每美元7元入账，另收手续费20元。", 2120),
+        ("工时预算{}小时，实记8点到12点，下午从14点一直用到17点，分段计时。", 7),
+        ("预算{}人时，白班四人各干2小时，晚班两人每人干90分钟，最终核对实耗。", 11),
+        ("预算{}元，正式调增20%，分期实付300元和420元。", 600),
+        ("原批{}小时，批准下调10%，两期实际分别记了12和24小时。", 40),
+        ("本单预算{}元，实际付款350元，另加手续费2%，结清。", 357),
+        ("项目预算{}元，实际付了1180元，扣除已退回的180元。", 1000),
+        ("每人日折7小时，计划{}人日，实际上午用了4小时，下午用了180分钟。", 1),
+    ],
+)
+def test_boundary(question, base):
+    check(question.format(base), "equal")
+    if "调减到" not in question:
+        check(question.format(base + 0.01), "different")
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "预算123元，已付123元，另有运费还没确定。",
+        "预算1800元，已付1800元，其中是否含尾款尚未查清。",
+        "预算400元，先付定金400元，尾款待确认。",
+        "预算321元，实付321元，另收手续费。",
+        "计划8小时，实际9点到14点和11点到14点，分段计时。",
+        "预算440元，实付440美元，汇率还没定。",
+        "项目预算500元，申请调增100元，实际付款600元。",
+        "预算320元，先付220元，另付100元，合计300元。",
+        "原计划2人日，实耗16小时，未写明换算依据。",
+        "预算500元，先付200元，累计已付500元，其中含首付200元，尾款还没核定。",
+        "实际支付600元，另付200元，预算800元，退款还在核对。",
+    ],
+)
+def test_open_ledger(query):
+    check(query, "ambiguous")
+
+
+def test_replay_previous_contrasts():
+    for q, gold in json.loads(
+        Path(__file__).with_name("enterprise_ledger_contrasts.json").read_text()
+    ).items():
+        check(q, gold)
+
+
+def test_private_and_outside():
+    prior = {"status": "absent", "basis": "", "clarify": "", "scope": "unknown"}
+    for q in (
+        "工时表如何下载？",
+        "收入计划一万元，实际收入一万元",
+        "预算" + "8" * 170 + "元",
+    ):
+        assert assess(q, prior) is prior
+    a, b = [
+        check(f"{name}预算{n}元，先付{n - 7}元，另付7元。", "equal")
+        for n, name in [(317, "凌云"), (536, "沪东")]
+    ]
+    assert a == b
+
+
+def test_direction_and_withholding_scope():
+    a = "原批800元，转出120元，实际支出500元，另付180元。"
+    check(a, "equal")
+    check(a.replace("转出", "转入"), "different")
+    b = "预算500元，合同约定结算600元，暂扣质保金100元，实际付出跟预算一样吗？"
+    check(b, "equal")
+    check(b.replace("实际付出", "最终支出"), "ambiguous")
+    check("预算100元，先付100元，另有质保金20元暂扣未付。", "ambiguous")
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "预算100元，实付60元，尾款40元未到账",
+        "预算100元，实付60元，尾款40元未支付",
+        "预算100元，实付60元，尾款40元明天付",
+        "预算100元，实付120元，退款20元未到账",
+        "预算100元，实付120元，退款20元审批通过等银行打款",
+        "预算100元，实付120元，退款20元还没收到",
+        "预算100元，实付100元，另有手续费未计入",
+        "预算100元，实付100元，另有12元运费尚未算进",
+        "一期项目预算100元，二期项目最终支出100元",
+        "我方预算100元，客户最终支出100元",
+        "甲项目预算100元，甲项目实付60元，乙项目实付40元",
+        "不要看上期预算100元，这期最终支出100元",
+        "上期预算100元，本期实付100元",
+    ],
+)
+def test_preflight_vetoes_even_previous_equality(query):
+    check(query, "ambiguous")
+    prior = {"status": "equal", "scope": "budget", "basis": "", "clarify": ""}
+    assert assess(query, prior)["status"] == "ambiguous"
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "预算100元，实付60元，尾款40元已支付",
+        "预算100元，实付120元，退款20元已到账",
+        "预算100元，实付120元，退款20元审批通过，银行已打款并已到账",
+        "预算100元，实付90元，另付手续费10元，已结清",
+        "一期项目预算100元，一期项目最终支出100元",
+        "我方预算100元，我方最终支出100元",
+        "甲项目预算100元，甲项目实付60元，甲项目又付40元",
+        "本期预算100元，这期最终支出100元",
+        "项目总预算100元，一期实付60元，二期实付40元，两期合计已结清",
+        "两期合计预算10万，一期实付4万，二期实付6万",
+    ],
+)
+def test_preflight_respects_same_scope_and_settlement(query):
+    check(query, "equal")

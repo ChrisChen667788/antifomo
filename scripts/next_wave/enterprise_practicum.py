@@ -26,6 +26,12 @@ LIMIT = 80
 HUMAN_MIN = 5
 SECONDS = 600
 ARMS = ("baseline", "candidate")
+VERSIONS = {
+    18: {"baseline": "V16", "candidate": "V18"},
+    19: {"baseline": "V18", "candidate": "V19"},
+    20: {"baseline": "V19", "candidate": "V20"},
+}
+SCOPES = {18: "practicum.1", 19: "practicum.18-19", 20: "practicum.19-20"}
 MODES = {"synthetic": "合成演练", "human": "真人新人自报"}
 LABELS = {k: v[0] for k, v in CAUSES.items()}
 # Server-only answer key. Each scenario has one suitable, one off-target and one
@@ -121,15 +127,26 @@ def bridge(c, s):
     return None
 
 
+def _generation(c):
+    generation = c.get("_generation", 18)
+    ensure(type(generation) is int and generation in VERSIONS)
+    return generation
+
+
 def _scope(c):
     return digest(
         [
-            "practicum.18-19" if c.get("_generation", 18) >= 19 else "practicum.1",
+            SCOPES[_generation(c)],
             c["region"],
             c["space"],
             c["project"],
         ]
     )
+
+
+def _stamp(c, row):
+    # A migrated project may have matching grants, timestamps and trial IDs.
+    return digest([_scope(c), row]) if _generation(c) == 20 else digest(row)
 
 
 def _seal(s):
@@ -324,7 +341,23 @@ def _metrics(rows):
     }
 
 
-def _group(mode, role, rows):
+def _paired(complete):
+    # Same two tasks in each block, including skips. Compute the difference
+    # per person first so that the order of the two blocks cannot flip its sign.
+    elapsed = []
+    errors = dict.fromkeys(ARMS, 0)
+    for row in complete:
+        totals = dict.fromkeys(ARMS, 0)
+        for t in row["attempts"]:
+            arm = t["arm"]
+            totals[arm] += t["ms"]
+            if not t["skipped"] and (t["wrong_cause"] or t["wrong_action"]):
+                errors[arm] += 1
+        elapsed.append(totals["candidate"] - totals["baseline"])
+    return {"median_block_delta_ms": median(elapsed), "errors": errors}
+
+
+def _group(mode, role, rows, generation):
     complete = [r for r in rows if len(r["attempts"]) == TOTAL]
     base = {"mode": mode, "role": role}
     if mode == "human" and len(complete) < HUMAN_MIN:
@@ -337,6 +370,8 @@ def _group(mode, role, rows):
         arm: _metrics([t for r in complete for t in r["attempts"] if t["arm"] == arm])
         for arm in ARMS
     }
+    if generation == 20:
+        base["paired_changes"] = _paired(complete)
     before, after = (by_arm[k] for k in ARMS)
     return {
         **base,
@@ -349,20 +384,19 @@ def _group(mode, role, rows):
 
 def _export(c, s):
     ensure(c["actor"] in c["admins"])
+    generation = _generation(c)
     groups = defaultdict(list)
     for r in s["rows"].values():
         if "consented" in r and _live(c, r):
             groups[r["mode"], r["role"]].append(r)
     return {
         "report": {
-            "schema": "af.practicum.1",
-            "arms": {"baseline": "V18", "candidate": "V19"}
-            if c.get("_generation", 18) >= 19
-            else {"baseline": "V16", "candidate": "V18"},
+            "schema": "af.practicum.2" if generation == 20 else "af.practicum.1",
+            "arms": VERSIONS[generation].copy(),
             "human_min": HUMAN_MIN,
             "limit_s": SECONDS,
             "notice": "合成情境，真人身份与新人经历为自报。仅供内部试用，不代表生产验收。",
-            "groups": [_group(*key, groups[key]) for key in sorted(groups)],
+            "groups": [_group(*key, groups[key], generation) for key in sorted(groups)],
         }
     }
 
@@ -374,7 +408,7 @@ def _dispatch(c, s, cmd):
     if action == "export":
         return _export(c, s)
     r = s["rows"][cmd["id"]]
-    ensure(cmd["stamp"] == digest(r))
+    ensure(cmd["stamp"] == _stamp(c, r))
     mine = c["actor"] == r["person"]["by"] and live(c, r["person"])
     if action == "withdraw":
         ensure(mine or c["actor"] in c["admins"])
@@ -441,7 +475,7 @@ def visible(c, s):
         if not admin and not (c["actor"] == r["person"]["by"] and live(c, r["person"])):
             continue
         phase = _phase(c, r)
-        v = {"id": r["id"], "stamp": digest(r), "phase": phase}
+        v = {"id": r["id"], "stamp": _stamp(c, r), "phase": phase}
         view["rows"].append(v)
         if phase == "stale":
             continue

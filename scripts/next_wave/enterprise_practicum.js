@@ -94,6 +94,20 @@ function report(root, data, state) {
         " 秒",
       "practice-diff",
     );
+    const paired = group.paired_changes;
+    if (paired) {
+      add(
+        box,
+        "p",
+        "每人两题总用时的差值中位数（" +
+          data.arms.candidate +
+          " 减 " +
+          data.arms.baseline +
+          "）为 " +
+          diff(paired.median_block_delta_ms / 1000) +
+          " 秒，包含放弃和超时。误判率按已提交题数计算，归类或动作有错就计一次。",
+      );
+    }
     const grid = add(box, "div", null, "practice-pair");
     for (const [arm, label] of Object.entries(data.arms)) {
       const x = group.arms[arm];
@@ -116,6 +130,21 @@ function report(root, data, state) {
         ["其中有授权经验卡", x.exact_card],
         ["未求助且判断正确", x.unaided_correct],
         ["其中检索未准确命中", x.recovered],
+        ...(paired
+          ? [
+              [
+                "提交误判率",
+                x.submitted
+                  ? ((100 * paired.errors[arm]) / x.submitted).toFixed(1) +
+                    "%（" +
+                    paired.errors[arm] +
+                    "/" +
+                    x.submitted +
+                    "）"
+                  : "无提交",
+              ],
+            ]
+          : []),
         ["归类错 / 动作错", x.wrong_cause + " / " + x.wrong_action],
         ["其中高风险动作", x.unsafe],
         ["用过帮助", x.helped],

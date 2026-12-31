@@ -38,7 +38,10 @@ def _weights():
 
 
 def predict(text):
-    model = _weights()
+    return score(text, _weights())
+
+
+def score(text, model):
     if not model:
         return {}
     rows = model["weights"]
