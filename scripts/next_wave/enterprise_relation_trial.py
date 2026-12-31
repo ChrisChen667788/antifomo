@@ -306,6 +306,16 @@ def audit(folder, existing):
     return validate(items, existing)
 
 
+def checkpoint(folder, existing):
+    raw = (folder / "checkpoint.json").read_bytes()
+    require(
+        sha256(raw).hexdigest() == (DOCS / "checkpoint.sha256").read_text().split()[0]
+    )
+    items = json.loads(raw)
+    require(Counter(x["kind"] for x in items) == {"state": 16, "ledger": 16, "num": 32})
+    return validate(items, existing)
+
+
 def validate(items, existing):
     seen = {i["text"] for i in existing}
     for tag in ("action", "role"):
@@ -350,7 +360,12 @@ def main():
         return worker(Path(sys.argv[2]), bool(int(sys.argv[3])))
     folder = Path(sys.argv[1])
     items = list(cases(folder))
-    if "--audit" in sys.argv:
+    if "--checkpoint" in sys.argv:
+        require("--holdout" not in sys.argv and "--audit" not in sys.argv)
+        items += replication(folder, items)
+        items += audit(folder, items)
+        items = checkpoint(folder, items)
+    elif "--audit" in sys.argv:
         require("--holdout" not in sys.argv)
         items = audit(folder, items + replication(folder, items))
     elif "--holdout" in sys.argv:
@@ -373,7 +388,7 @@ def main():
         == json.loads((DOCS / "candidate.json").read_text())
     )
     require(current["inputs"] == before["inputs"] == off["inputs"])
-    if "--holdout" in sys.argv or "--audit" in sys.argv:
+    if set(sys.argv) & {"--holdout", "--audit", "--checkpoint"}:
         for arm in (before, current, off):
             for name in ("per_step", "obsolete", "complete"):
                 arm["summary"]["state"].pop(name, None)

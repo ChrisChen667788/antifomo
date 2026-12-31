@@ -56,7 +56,7 @@ def movements(r):
         ):
             if (
                 re.search(
-                    "分别|分为|第一笔|第[二三四五]笔|打了|打入|付清|付款|转来|汇来",
+                    "分别|分为|第一笔|第[二三四五]笔|打了|打入|付清|付款|转来|汇来|汇入|先付|原路退",
                     x.before + x.after,
                 )
                 and x.role == "other"
@@ -64,12 +64,36 @@ def movements(r):
                 x = replace(x, role="actual")
             if re.search("已退|退回|退还|冲销|退款|退给", x.before):
                 x = replace(x, role="actual")
+        if (
+            r.domain == "income"
+            and x.unit == "元"
+            and re.search("都应|合并|一起|应收总额", r.text)
+            and re.search("到期|欠款", x.before)
+            and not re.search("到账|收到|已", x.before)
+        ):
+            x = replace(x, role="target")
+        if (
+            r.domain == "goods"
+            and re.match("出库|发货", x.after)
+            and re.search("其余.{0,6}送达|全部送达|均已签收|均送达", r.text)
+        ):
+            x = replace(x, role="actual")
         if material:
             prev = material[-1]
+            if (
+                prev.unit == x.unit
+                and prev.role == "target"
+                and x.part == prev.part
+                and re.search("应收总额|承诺总量|合计目标", r.text)
+                and re.match("和|与|及", x.before)
+                and (x.role == "target" or "新增" in x.before)
+            ):
+                material[-1] = replace(prev, value=prev.value + x.value, after=x.after)
+                continue
             # Expand a pack into the dimension actually being counted.
             if (
                 x.unit != prev.unit
-                and prev.unit in ("箱", "盒", "组", "栋", "包", "袋")
+                and prev.unit in ("箱", "盒", "组", "栋", "包", "袋", "批")
                 and (
                     "每" + prev.unit in x.before
                     or re.match("(?:楼|店|人)?各", x.before)
@@ -148,6 +172,35 @@ def project(r):
         phase = next(iter(phases), None)
     if (
         r.domain == "goods"
+        and re.search("送达|签收", t)
+        and re.search("出库|发货", t)
+        and not any(
+            x.role != "target" and re.search("送达|签收", x.before + x.after)
+            for x in r.facts
+        )
+        and not re.search("全部送达|均已签收|均送达", t)
+    ):
+        raise Unresolved("delivery")
+    # A receipt, delivery or the start of testing proves no acceptance.
+    if (
+        r.domain == "goods"
+        and re.search("验收通过|通过验收|验收合格|合格数量", t)
+        and (
+            re.search("运抵|到货|签收|收到|送到|送达|检测|抵达", t)
+            and not any(
+                re.search(
+                    "通过验收|已验收|验收通过|验收合格|合格数|合格量|验收了",
+                    f.before + f.after,
+                )
+                and f.role != "target"
+                for f in r.facts
+            )
+            and not re.search("全部(?:合格|通过|验收)|均已通过|全数通过|全都合格", t)
+        )
+    ):
+        raise Unresolved("acceptance")
+    if (
+        r.domain == "goods"
         and re.search("未(通过|过)|验收中|验收失败|待质检|待验收|暂未验|尚未验", t)
         and re.search("交齐|验收|合格|达标", t)
     ):
@@ -166,6 +219,16 @@ def project(r):
             "银行.{0,6}处理中|还在处理|待银行确认|未入账|待清算|尚在审批|转账中|排队中|待入账|还没到账|划转中|还在路上|未到账",
             left + right,
         ):
+            continue
+        if (
+            re.search("其中|内含|含有", left)
+            and re.search("其他项目|其他客户|别的项目|其他订单", right)
+            and rows
+            and rows[-1].unit == f.unit
+            and rows[-1].role == "actual"
+        ):
+            require(f.value <= rows[-1].value)
+            rows[-1] = replace(rows[-1], value=rows[-1].value - f.value)
             continue
         if (
             re.search(
@@ -464,7 +527,9 @@ def derived(r):
                 phr = f.before + f.after
                 if re.search("取消|改到|改期|延期|撤销|推迟", phr):
                     total -= f.value
-                elif re.search("预约|原排|排了", phr) or re.search("加做|补做|加开|另做|新增", f.before):
+                elif re.search("预约|原排|排了", phr) or re.search(
+                    "加做|补做|加开|另做|新增", f.before
+                ):
                     total += f.value
                 elif "每" in f.before:
                     rate = re.search(rf"({N})(周|天|月|场|站|店)每\2", f.before)

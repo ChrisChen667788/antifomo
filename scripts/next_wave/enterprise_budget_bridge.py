@@ -590,6 +590,16 @@ def resolve(raw):
         return None
     if len(re.findall(_NUMBER, text)) < 2:
         return None
+    if (
+        re.search("含税|税后", text)
+        and re.search("不含税|未税|税前", text)
+        and not re.search(r"税率.{0,3}\d+(?:\.\d+)?%|税额.{0,3}\d+元", text)
+    ):
+        return dict(
+            _answer("partial"),
+            basis="税额口径不同",
+            clarify="请补充税额或统一为同一含税口径后再比较。",
+        ), ["税前税后不可直接比较。"]
     for pattern, code in _GAPS:
         if re.search(pattern, text):
             answer = _answer(code)

@@ -136,14 +136,14 @@ DOMAINS = {
     "throughput": r"每秒|吞吐量",
     "conversion": r"签约率|转化率|达成率|通过率",
     "loans": r"借走|借出|借用.{0,7}\d|归还|借了",
-    "points": r"服务包|扣点|(?<!盘)点数|服务点|次卡",
+    "points": r"服务包|扣点|(?<![盘实])点数|服务点|次卡",
     "stock": r"清点|盘出|库里|调入|调出|库存|结存|盘点|在库|在手|存货|期初|期末|盘库|账面|仓库.{0,8}入库|月初.{0,8}未结|工单.{0,8}新进|出入库|盘存|实盘|入库|出库|在账|账实",
     "invoice": r"应开|红票|红字|蓝票|蓝字",
     "income": r"回款|到账|实收|应收|收款|收回|收齐|进账|尾款|首款|收了|收到.{0,8}元|入账|收妥|回笼|落袋",
     "quote": r"报价|合同总额|合同金额|合同价",
     "coverage": r"去重|不同的|不同学员|签到",
     "effort": r"人时|人小时",
-    "goods": r"交货|交付|要交|应交|约定|承诺|验收|签收|收货|到货|发货|发出|迁移|履约|应发|订单|订购|订了|下单|合同|应到|应送|供货",
+    "goods": r"配送|交货|交付|送达|要交|应交|约定|承诺|验收|签收|收货|到货|发货|发出|迁移|履约|应发|订单|订购|订了|下单|合同|应到|应送|供货",
     "service": r"演示|接待|来电|接听|答疑|咨询时长|服务量|巡检|上门|巡查|工单|服务|巡维|维保|培训|支持|咨询|处理|应做|考核|工时|保养|巡检|检修|维护|走访|回访",
 }
 ASK = re.compile(
@@ -207,6 +207,10 @@ def norm(raw):
 
 
 def classify(before, after):
+    if re.search("要求|承诺|计划|应当|应在|必须|原定|约定", before) and not re.search(
+        "实际|已[经付完成]|完成了|结果|确认收到", before
+    ):
+        return "target"
     if SNAP.search(before) or re.search("实盘|盘点数|账面数", after):
         return "snapshot"
     if re.search(
@@ -312,6 +316,20 @@ def bind(raw):
         "入库|出库|领走|借出|发了|调[走出入]|原来有|收回|带了|[开收]工|开场", body
     ):
         domains.insert(0, "stock")
+    if (
+        re.search("送达|交付|签收", body)
+        and re.search("承诺|约定|计划|合同|应交", body)
+        and not re.search("库存|盘[点存]|账存", body)
+        and "goods" in domains
+        and domains[0] == "stock"
+    ):
+        domains.insert(0, "goods")
+    if (
+        "stock" in domains
+        and re.search("账存|库存|结存|期初", body)
+        and re.search("盘点|清点|实点|盘存|实盘", body)
+    ):
+        domains.insert(0, "stock")
     if not domains:
         return None
     domain = domains[0]
@@ -394,7 +412,7 @@ def bind(raw):
     if (
         domain in ("goods", "service", "coverage", "stock")
         and re.search(
-            "(?<![收开完竣])工时|小时|人时|人天|班次|个半|分钟|开销|租金|借款", body
+            "(?<![收开完竣])工时|小时|人时|人天|个半|分钟|开销|租金|借款", body
         )
         and not re.search(
             "培训时长|答疑时长|服务时|服务量|共服务|约定服务|已服务|工单量|签收|出库|入库",
@@ -416,11 +434,24 @@ def bind(raw):
     if (
         domain == "coverage"
         and "service" in domains
-        and re.search("门店|客户数|商户", body)
+        and re.search("门店|客户数|商户|工单|办结", body)
     ):
         domain = "service"
     if domain == "coverage" and not re.search("去重|培训|签到人数|重复名单", body):
         return None
+    if (
+        domain == "service"
+        and not re.search("目标|约定|承诺|要求|应做|指标", body)
+        and not any(x.role == "target" for x in rows)
+        and re.search("预约", body)
+        and re.search("计划|改期|移至", body)
+    ):
+        rows = tuple(
+            Fact(x.part, x.value, x.unit, x.before, x.after, x.owner, "target", x.month)
+            if "预约" in x.before
+            else x
+            for x in rows
+        )
     if (
         domain in ("goods", "service")
         and not any(x.role == "target" for x in rows)

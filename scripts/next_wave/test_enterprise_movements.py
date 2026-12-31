@@ -77,20 +77,52 @@ def test_conflicts_cannot_assert_parity(question):
     assert compare(question).status == "ambiguous"
 
 
-def test_financial_scope_and_editor_control_are_separate():
+@pytest.mark.parametrize(
+    "question,expected",
+    [
+        (
+            "合同要求验收合格40台，供应商送达40台，现场开始检测，验收合格数达标了吗？",
+            "ambiguous",
+        ),
+        ("要求验收合格12台，送达12台，全部通过验收。合格数相同吗？", "equal"),
+        (
+            "合同应收300元，先到账300元，随后有20元原路退回，净回款和应收一样吗？",
+            "different",
+        ),
+        ("应收300元，首笔收了300元，另笔到账金额模糊。实际收齐了吗？", "ambiguous"),
+        ("库存台账50件，清点50件，另有退货尚未清点。实存和账面相等吗？", "ambiguous"),
+        (
+            "合同约定签收100件，第一批签收90件，其中5件随后退回。又签收15件，净签收量相符吗？",
+            "equal",
+        ),
+        (
+            "本周计划完成80次回访，实际拨出90次，其中10次无人接听，其余都完成。和计划相等吗？",
+            "equal",
+        ),
+        ("本周应收10000元，核准折让300元。收到9700元，净回款相符吗？", "equal"),
+        (
+            "约定连续两周每周培训10次，前一周合计完成12次，后一周合计完成8次，培训总次数相等吗？",
+            "equal",
+        ),
+        ("合同承诺当天送达50单，当日出库50单，是否送达数量符合承诺？", "ambiguous"),
+    ],
+)
+def test_completions_require_the_requested_stage(question, expected):
+    decision = compare(question)
+    assert decision and decision.status == expected
+
+
+def test_difference_has_physical_and_book_side():
+    q = "库存期初账上200件，今日出库5件。日终清点包装完好180件，另有零散货物13件，账面和实物总数相同吗？"
+    answer = compare(q)
+    assert (answer.target, answer.actual) == (193, 195)
+    assert "账面" in answer.summary()["basis"]
+
+
+def test_tax_bases_need_normalization():
     from enterprise_structured import route
 
-    for text in (
-        "展会的菜单预算3500，印刷付了3000，排版另付了500。两个组对排版费归属还没定，实际支出持平吗？",
-        "财务核对货物，预算5000，采购单合计5000，运输费600不清楚是否已包含，实际总支出持平吗？",
-    ):
-        answer = route(text)
-        assert "stable" not in answer["routes"]
-        assert answer["comparison"]["status"] == "ambiguous"
-        assert answer["guidance"]["question"]
-    assert (
-        route("给菜单按钮改名，提示语示例写‘预算500，实际付了500’可以吗？")[
-            "comparison"
-        ]["status"]
-        == "absent"
-    )
+    q = "批准含税预算8000元，实际未税结算8000元，未列税率。最终含税金额与预算一致吗？"
+    r = route(q)
+    assert r["comparison"]["status"] == "ambiguous"
+    assert "stable" not in r["routes"]

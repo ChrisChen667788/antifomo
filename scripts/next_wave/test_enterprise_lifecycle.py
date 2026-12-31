@@ -264,3 +264,40 @@ def test_activity_changes_and_distinct_deliverables(text, expected):
 def test_conditional_tasks_and_handover_decisions(text, expected):
     result = advance(text, seed(text), "交付")
     assert_consistent(text, result, expected)
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("原厂没给接口文档，联调没法继续。刚发来的只是截图。", "dependency"),
+        ("现场要等客户提供原件。刚收到的只是复印件，仍然开不了工。", "dependency"),
+        ("原厂没给接口文档，联调没法继续。刚发来了接口文档。", ""),
+        ("售前要估上线工作量。改由客户自行估算。", ""),
+        ("实施要估现场值守工时。今天测算工作转交给同组同事。", "estimate"),
+        ("现场要估人天，客户另要加合同外培训。估算改由甲方负责。", "scope"),
+        ("原厂还没给网络权限，部署停了。还得给出预计工时。", "dependency estimate"),
+        ("客户没给设计规范，制作停了。规范刚到。接下来想复用之前的模板。", "reuse"),
+        (
+            "客户想用老项目的演示环境。后来要求用新环境。还在等甲方给账号。",
+            "dependency",
+        ),
+        ("客户退回了交付文档，字段有误，文档尚未修改。", "rework"),
+        (
+            "客户答复原厂批准了账号。今天确认申请被驳回。拿不到账号无法部署。",
+            "dependency",
+        ),
+        ("验收被打回，要返工。复测已确认问题已解决。", ""),
+        ("我们需重做模块。客户刚确认复验通过的是另一批。", "rework"),
+        ("供应商没交数据，调试停了。客户撤回了合同外加项的要求。", "dependency"),
+        ("原厂没给密钥，部署暂停。收到的是手册，仍然无法开始。", "dependency"),
+        ("合同外培训要加，现场还要估人天。刚撤掉了测算要求，培训照旧。", "scope"),
+        ("项目要预估安装工时，甲方还没给接口。现在改由甲方自行测算。", "dependency"),
+        (
+            "客户退回交付的报告，要修复。资料还缺甲方提供的流水。刚收到全部流水。",
+            "rework",
+        ),
+    ],
+)
+def test_specific_prerequisite_and_owner(text, expected):
+    result = advance(text, seed(text), "交付")
+    assert_consistent(text, result, expected)

@@ -10,6 +10,8 @@ from enterprise_quantity import Unresolved
 from enterprise_scope_projection import derived, project
 
 PROMPTS = {
+    "delivery": "出库与送达是两个环节，请确认实际送达或签收的数量。",
+    "acceptance": "已运抵或开始检测还不能确认合格，请补充实际通过验收的数量。",
     "owner": "请指定同一个项目、仓位或订单，并确认各笔数量的归属。",
     "currency": "请先把两边按确认过的汇率换算成同一币种。",
     "range": "请提供确认后的单一数量或时间，暂不使用区间和估计数。",
@@ -21,7 +23,7 @@ PROMPTS = {
     "time": "请核实开始和结束时刻，跨日时写明日期。",
 }
 MISSING = re.compile(
-    "没告诉|没拍到|还在查|没登记|没有给出|没报数|未知数|说不清|尚不清|另有.{0,6}金额未|金额未定|空着|还在核|还没拆|尚待|还要等|要等.{0,6}查|没数|没分开|没有分开|数不出|没清点|洇掉|还没清|没统计|没有记录|约[0-9]+到|[0-9]到[0-9].{0,6}之间|缺失|不确定|看不清|不详|被遮|待定|不明|不清楚|暂缺|未知|待[核补查定]|无法确认|没标|没有写|没写|没记|未记|只写|只记|只报|不知|未提供|不全|没提供|无记录|还没说|不清晰|没说|未填|没填|没留|未给|没给|漏了|没报|未统计|未同步|未核|未确认|未登记|还没[查拿登核统对汇出确同收报录]|没[查拿登核统对汇出确同]到?|没拿到|找不到|未回传|还在核|没法|没发来|丢了|待查|还不知道|是否计入|未披露|待确认|有一笔.{0,5}在途|尚未明确|数额不|金额不|数量不|只有.{0,6}时间"
+    "没告诉|没拍到|还在查|没登记|没有给出|没报数|未知数|说不清|尚不清|另有.{0,6}金额未|金额未定|模糊|看不见|尚未清点|未盘点|没有盘点|未列各|没注明|未注明|空着|还在核|还没拆|尚待|还要等|要等.{0,6}查|没数|没分开|没有分开|数不出|没清点|洇掉|还没清|没统计|没有记录|约[0-9]+到|[0-9]到[0-9].{0,6}之间|缺失|不确定|看不清|不详|被遮|待定|不明|不清楚|暂缺|未知|待[核补查定]|无法确认|没标|没有写|没写|没记|未记|只写|只记|只报|不知|未提供|不全|没提供|无记录|还没说|不清晰|没说|未填|没填|没留|未给|没给|漏了|没报|未统计|未同步|未核|未确认|未登记|还没[查拿登核统对汇出确同收报录]|没[查拿登核统对汇出确同]到?|没拿到|找不到|未回传|还在核|没法|没发来|丢了|待查|还不知道|是否计入|未披露|待确认|有一笔.{0,5}在途|尚未明确|数额不|金额不|数量不|只有.{0,6}时间"
 )
 SKIP = re.compile(
     "不计入|不算在|不算本|不纳入|不含在|另一个|无关|另一个项目|别的项目|其他项目|另一单|上月已|去年已|另单|上期已|不计本|不在本|不作数|不参与|不列入|不计$|仅作参考|预计|拟于|将于|下月再|计划明天|计划下|尚未到账|未到账|没到账|待到账"
@@ -33,7 +35,7 @@ PLUS = re.compile(
     "入库|入仓|进货|退库|采购|转入|调入|归库|收货|补货|到货|退回仓|购入|新增|新进|退入|补入|退回.*入库|归还"
 )
 AMEND = re.compile(
-    "补充协议.{0,5}[加减增]|追加单.{0,5}[加增]|另加|加签|追加|增签|补签|增订|调增|调减|上调|下调|核减|取消|减免|减掉|追减|加订|增补|补订|追加订购|改为|调整为|变更为"
+    "补充协议.{0,5}[加减增]|追加单.{0,5}[加增]|另加|加签|折让|调高|调低|追加|增签|补签|增订|调增|调减|上调|下调|核减|取消|减免|减掉|追减|加订|增补|补订|追加订购|改为|调整为|变更为"
 )
 TOTAL = re.compile(
     "累计|总共|一共|净收|总计|合计|共计|共完成|总数|共收到|总实际|总量|共回款"
@@ -67,7 +69,7 @@ class Balance:
         return "equal" if self.target == self.actual else "different"
 
     def summary(self):
-        ask = PROMPTS.get(self.issue, "")
+        ask = PROMPTS.get(self.issue, PROMPTS["scope"] if self.issue else "")
         relation = (
             "未比较"
             if ask
@@ -79,6 +81,16 @@ class Balance:
                 else "两侧数量相等"
             )
         )
+        if (
+            self.domain == "stock"
+            and not ask
+            and self.method.startswith(("分别汇总实物", "按期初加"))
+        ):
+            relation = (
+                "账面与实盘相等"
+                if self.actual == self.target
+                else ("账面多于实盘" if self.actual > self.target else "账面少于实盘")
+            )
         return {
             "status": self.status,
             "scope": self.domain,
@@ -121,6 +133,27 @@ def specialized(r):
     def amounts(unit):
         return [a.value for a in x if a.unit == unit]
 
+    if d == "income":
+        cash = [a for a in x if a.unit == "元"]
+        if (
+            len(cash) == 3
+            and re.search("尾款|余款", t)
+            and re.search("抵货款|抵扣|抵价款", t)
+        ):
+            full, advance, rest = cash
+            check(
+                re.search("价款|总额|合同额|合同价", full.before)
+                and re.search("预付|定金|订金", advance.before)
+                and rest.role == "actual",
+                "scope",
+            )
+            check(not re.search("退|折|未抵|未付", t), "scope")
+            return (
+                full.value - advance.value,
+                rest.value,
+                "元",
+                "从总价扣抵约定的预付款，仅核对剩余应收。",
+            )
     if d == "time" and "点" not in t and ":" not in t:
         mins = [
             a.value
@@ -186,6 +219,52 @@ def specialized(r):
             )
 
 
+def posted_stock(facts, text):
+    """Split multi-bin counts at a physical census, retaining the book as the computed side."""
+    if len(facts) < 3 or not re.search("实点|盘点|清点|实盘|实物|货架|实存", text):
+        return None
+    if not re.search("账存|结账|台账|账上|系统显示|期初|账面", facts[0].before):
+        return None
+    if re.search(
+        "抽[查检]|上月盘点|其中|另算|包含|在途|重[复叠]|不含|不算|部分|尚未", text
+    ):
+        return None
+    total = facts[0].value
+    unit = facts[0].unit
+    counted = None
+    parts = re.split("[,。;!?、]", text)
+    last = facts[0].part
+    for f in facts[1:]:
+        gap = "".join(parts[last : f.part - 1]) + f.before
+        last = f.part
+        if (
+            re.search("实点|清点|实盘|盘点|一起数|货架|实存|实物", gap)
+            and counted is None
+        ):
+            counted = Fraction()
+        if f.unit != unit:
+            if f.unit == "个" and re.match("库区|仓位|仓库", f.after):
+                continue
+            return None
+        if counted is None:
+            if re.search("归还|入库|调入|收货入账|退回仓", gap):
+                total += f.value
+            elif re.search("领用|领走|调出|发货|发出|出库", gap):
+                total -= f.value
+            elif re.search("品|型号|库区", gap) and re.search(
+                "系统显示|台账", facts[0].before
+            ):
+                total += f.value
+            else:
+                return None
+        elif re.search("出库|入库|调[入出]|发货|领用|借出|总计|合计|总数", f.before):
+            return None
+        else:
+            counted += f.value
+    if counted is not None:
+        return counted, total, unit, "分别汇总实物清点和账簿收发，按同一时点比较账实。"
+
+
 def inventory(r):
     x = [
         a
@@ -194,6 +273,9 @@ def inventory(r):
         and a.unit not in ("天", "月", "元", "人", "站点", "批", "次")
     ]
     check(len(x) >= 2, "actual")
+    batches = posted_stock(x, r.text)
+    if batches:
+        return batches
     u = one(list({f.unit for f in x}), "unit")
     snapshots = [
         a
@@ -320,6 +402,16 @@ def aggregate(r):
         if i == j:
             continue
         phrase = a.before + a.after
+        if a.unit == unit and re.search(
+            "(?:改到|移至|移到|顺延至|延期到|延至|推迟到|调到)(?:下|次)|延期", a.after
+        ):
+            check(
+                re.search("同意|确认|批准|协商|改签|经商定", phrase)
+                and re.search("当天|本[周月季]|调整后|新计划|当[月周日]", t),
+                "scope",
+            )
+            target -= a.value
+            continue
         # A balance, a projection and a progress ratio describe the ledger.
         # None is another receipt. Apply even to lexically positive verbs.
         if re.search(
@@ -381,7 +473,9 @@ def aggregate(r):
         ):
             if re.search("改为|调整为|变更为", a.before):
                 target = value
-            elif re.search("调减|下调|核减|取消|减免|减掉|追减|协议.*减", a.before):
+            elif re.search(
+                "调减|下调|调低|折让|核减|取消|减免|减掉|追减|协议.*减", a.before
+            ):
                 target -= value
             else:
                 target += value
@@ -419,7 +513,7 @@ def aggregate(r):
             )
             and not (d == "service" and re.search("完成|办结|处理|结案", a.before))
         ) or re.match(
-            "(?:元)?(?:已|被|是)?(?:拒收|破损|不合格|无效|作废|红票|红字|退款|退回|重复|被拒收|两场|二场|退货)",
+            "(?:元)?(?:原路|随后|已|被|是|最终)?(?:无人接听|未接通|验收未过|次日才送达|到次日才|拒收|破损|不合格|无效|作废|红票|红字|退款|退回|重复|被拒收|两场|二场|退货)",
             a.after,
         ):
             check(actual is not None, "actual")
@@ -441,7 +535,12 @@ def aggregate(r):
             enumerating = True
             detail += value
             check(detail <= (raw_total if raw_total is not None else actual), "scope")
-        elif TOTAL.search(a.before):
+        elif TOTAL.search(a.before) and not (
+            i
+            and re.search("前|后|首|另|第", facts[i - 1].before)
+            and facts[i - 1].unit in ("周", "批", "天", "月")
+            and "累计" not in a.before
+        ):
             check(actual is None or actual <= value, "scope")
             net = bool(re.search("净[收额]|净到|净入|已扣", phrase))
             enumerating = False
