@@ -8,12 +8,92 @@ from unicodedata import normalize
 from enterprise_balance import _number
 from enterprise_frames import _OFF
 
-UNITS = (
-    "人小时 人时 人日 人天 工时 小时 分钟 个月 月 季度 天 秒 站点 服务点 积分 点数 工单 人次 "
-    "席位 账号 接口 门店 场次 百分点 次 台 件 只 个 人 名 位 笔 条 点 单 箱 包 套 份 本 组 "
-    "场 批 张 盏 辆 处 户 家 块 个案 项 站 间 吨 公斤 支 箱 张 节 课时 通 座 路 节点 算力卡 盘 卷 例 票 页 "
-    "元 美元 港元 欧元 万元 人民币 % 里程 公里 盒 瓶 套件"
-).split()
+UNITS = [
+    "人小时",
+    "人时",
+    "人日",
+    "人天",
+    "工时",
+    "小时",
+    "分钟",
+    "个月",
+    "月",
+    "季度",
+    "天",
+    "秒",
+    "站点",
+    "服务点",
+    "积分",
+    "点数",
+    "工单",
+    "人次",
+    "席位",
+    "账号",
+    "接口",
+    "门店",
+    "场次",
+    "百分点",
+    "次",
+    "台",
+    "件",
+    "只",
+    "个",
+    "人",
+    "名",
+    "位",
+    "笔",
+    "条",
+    "点",
+    "单",
+    "箱",
+    "包",
+    "套",
+    "份",
+    "本",
+    "组",
+    "场",
+    "批",
+    "张",
+    "盏",
+    "辆",
+    "处",
+    "户",
+    "家",
+    "块",
+    "个案",
+    "项",
+    "站",
+    "间",
+    "吨",
+    "公斤",
+    "支",
+    "箱",
+    "张",
+    "节",
+    "课时",
+    "通",
+    "座",
+    "路",
+    "节点",
+    "算力卡",
+    "盘",
+    "卷",
+    "例",
+    "票",
+    "页",
+    "元",
+    "美元",
+    "港元",
+    "欧元",
+    "万元",
+    "人民币",
+    "%",
+    "里程",
+    "公里",
+    "盒",
+    "瓶",
+    "套件",
+]
 UNIT = "|".join(sorted(set(UNITS), key=lambda u: (-len(u), u)))
 AMOUNT = re.compile(
     rf"(?<![.\d])(?P<num>\d+(?:\.\d+)?|[零一二三四五六七八九十百千万亿]+)(?P<scale>千|万|亿)?(?:个(?=站点|月|小时|工时|工单)|整(?=箱))?(?P<unit>{UNIT})"
@@ -36,7 +116,7 @@ ALIASES = {
 DOMAINS = {
     "time": r"首响|首次响应|响应时限|停机窗口",
     "throughput": r"每秒|吞吐量",
-    "conversion": r"签约率|转化率|达成率",
+    "conversion": r"签约率|转化率|达成率|通过率",
     "loans": r"借走|借出|借用.{0,7}\d|归还|借了",
     "points": r"服务包|扣点|点数|服务点|次卡",
     "stock": r"库存|结存|盘点|在库|在手|存货|期初|期末|盘库|账面|仓库.{0,8}入库|月初.{0,8}未结|工单.{0,8}新进|出入库|盘存",
@@ -130,8 +210,9 @@ def facts(body):
     owner = ""
     for part, clause in enumerate(re.split("[,。;!?、]", body), 1):
         matches = list(AMOUNT.finditer(clause))
+        start = 0
         for i, m in enumerate(matches):
-            before = clause[matches[i - 1].end() if i else 0 : m.start()]
+            before = clause[start : m.start()]
             after = clause[
                 m.end() : matches[i + 1].start() if i + 1 < len(matches) else None
             ]
@@ -139,12 +220,23 @@ def facts(body):
             if names:
                 owner = names[-1]
             raw = m["num"]
+            if before.endswith("第") and m["unit"] in (
+                "笔",
+                "单",
+                "批",
+                "次",
+                "场",
+                "个",
+                "组",
+            ):
+                continue
             if not raw[0].isdigit() and (
                 before.endswith(("第", "另", "同", "每", "其中"))
                 or raw == "一"
                 and m["unit"] in ("次", "笔", "个", "批", "场", "组", "家", "点", "单")
             ):
                 continue
+            start = m.end()
             val = (
                 _number(raw)
                 * {"千": 1000, "万": 10000, "亿": 10**8, None: 1}[m["scale"]]
@@ -219,6 +311,49 @@ def bind(raw):
     if not re.search(
         r"差|剩|还需|补几|达标|相符|相等|核对|对得上|一致|还欠|够|齐|收足|缺口|多了|少了|对上|超出|目标|对账|持平|相同|吻合|符合|满足|正好|刚好|偏[高低]",
         body,
+    ):
+        return None
+    # Leave payroll, cost allocation and effort formulas to the earlier journal.
+    if domain in ("income", "quote", "invoice") and not re.search(
+        "应收|回款|收回|合同[价金总款]|合同.{0,8}收|应开|蓝字|报价|收款目标|到账目标|开票目标|尾款.{0,8}到账|款项|催收|目标.{0,6}元",
+        body,
+    ):
+        return None
+    if (
+        domain in ("goods", "service", "coverage", "stock")
+        and re.search("工时|小时|人时|人天|班次|个半|分钟|开销|租金|借款", body)
+        and not re.search(
+            "服务时|服务量|共服务|约定服务|已服务|工单量|签收|出库|入库", body
+        )
+    ):
+        return None
+    if (
+        domain == "time"
+        and "点" not in body
+        and ":" not in body
+        and not re.search("首响|首次响应", body)
+    ):
+        return None
+    if domain == "effort" and not re.search("每人.{0,8}小时|开工时间", body):
+        return None
+    if domain == "conversion" and not any(x.unit == "%" for x in rows):
+        return None
+    if domain == "coverage" and not re.search("去重|培训|签到人数|重复名单", body):
+        return None
+    if (
+        domain in ("goods", "service")
+        and not any(x.role == "target" for x in rows)
+        and not re.search(
+            "应交|达标|交货|实收|签收|交齐|收齐|履约|达成|差额|目标|应完成", body
+        )
+    ):
+        return None
+    if (
+        domain in ("goods", "service")
+        and len(rows) < 2
+        and not re.search(
+            "差多少|相差|达标|交齐|一致|履约|达成|差额|目标|应完成|足够|持平|还差", body
+        )
     ):
         return None
     owners = {r.owner for r in rows if r.owner}

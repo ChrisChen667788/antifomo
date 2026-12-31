@@ -17,6 +17,7 @@ from enterprise_ledger_graph import assess
 from enterprise_library import clean
 from enterprise_purpose import meta_request
 from enterprise_quantity_flow import resolve
+from enterprise_reconciliation import integrate
 from enterprise_reliable import route as previous
 from enterprise_request_model import WORK, score
 from enterprise_vocabulary import matches
@@ -225,7 +226,15 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
     )
     if any(e["role"] == role and matches(e["phrase"], raw) for e in corrections):
         protect.update((*WORK, "stable"))
-    return reconcile(raw, result, role, protect=protect)
+    result = reconcile(raw, result, role, protect=protect)
+    human = {
+        k
+        for k, v in result["routes"].items()
+        if v in {"project", "reviewed", "selected"}
+    }
+    if any(e["role"] == role and matches(e["phrase"], raw) for e in corrections):
+        return result
+    return integrate(raw, result, human)
 
 
 def _route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=()):

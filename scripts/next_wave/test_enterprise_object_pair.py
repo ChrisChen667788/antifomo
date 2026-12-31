@@ -1,5 +1,6 @@
-from enterprise_object_pair import bind
 import pytest
+
+from enterprise_object_pair import bind
 
 
 @pytest.mark.parametrize(

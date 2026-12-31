@@ -21,6 +21,8 @@ ENGINE = sorted(
         f"enterprise_{n}.py"
         for n in (
             "structured",
+            "object_pair",
+            "reconciliation",
             "frames",
             "discourse",
             "quantity",
