@@ -305,6 +305,17 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
                 routes[label] = "learned"
             else:
                 predicted.append(label)
+    # Pooling a bill or computing savings isn't reuse of an existing asset.
+    if (
+        routes.get("reuse") not in ("project", "reviewed")
+        and re.search(
+            r"(?:共用|合用|共享).{0,6}(?:账号|账户|账单|额度)|省了?(?:几|多少)(?:个点|%|元|块)",
+            body,
+        )
+        and not re.search("复用|沿用|套用|拿来|省工|模板|脚本|组件", body)
+    ):
+        routes.pop("reuse", None)
+        predicted = [label for label in predicted if label != "reuse"]
     for step in result["segments"]:
         step["accepted"] = [k for k in step["accepted"] if k in routes]
 

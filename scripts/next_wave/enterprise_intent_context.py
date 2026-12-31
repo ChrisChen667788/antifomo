@@ -34,10 +34,13 @@ _DEFINITION = re.compile(
 # Controls and aggregate lookups often contain real cause names as values.
 # Identify the requested operation before matching the words in those names.
 _CONTROL = re.compile(
-    r"输入框|复选框|勾选框|选择框|单选框|下拉框|字段名|键盘挡|"
+    r"(?:问号|提示|帮助|状态)图标.{0,8}(?:挪|移动|改|隐藏|换)|输入框|复选框|勾选框|选择框|单选框|下拉框|字段名|键盘挡|"
     r"(?:这|那)(?:个字段|一栏|列|个开关)|(?:详情|登记|设置|审批)页(?:上|里|的)"
 )
 _AGGREGATE = re.compile(
+    r"(?:周报|月报|年报|报表|看板).{0,12}(?:拉|导|查|取|下载|筛).{0,35}(?:清单|列表|明细|排名|排行|台账)|"
+    r"(?:查到|查看|查一下|能查|统计).{0,36}(?:总数|排名|排行|单量|数量|有几[笔单个])|"
+    r"(?:单量|数量|金额)(?:排行|排名)|(?:工单|订单|商机|客户|项目)按.{1,8}(?:汇总|统计|分组)|"
     r"(?:查|看|筛选|统计|下载|汇总|导出).{0,34}"
     r"(?:次数|合同数|订单数|项目数|通过率|排行榜|对照表|统计图|趋势图|汇总表|项目名单)|"
     r"(?:按.{1,6}(?:汇总|分组|拆分)|订单|项目).{0,8}导出|"
@@ -144,7 +147,11 @@ def _kind(text):
     body = _QUOTE.sub("", text)
     if _NEGATIVE.search(body):
         return "unrelated"
-    if _DEFINITION.search(body):
+    if _DEFINITION.search(body) or (
+        len(_QUOTE.findall(text)) >= 2
+        and re.search("区别|怎么区分|差在哪|有何不同", body)
+        and not _EVENT.search(body)
+    ):
         return "definition"
     if not _EVENT.search(body):
         if _CONTROL.search(body):

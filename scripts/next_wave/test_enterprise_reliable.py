@@ -278,3 +278,44 @@ def test_no_unconfirmed_classifier_override_or_vector_budget_claim():
     assert (
         "stable" not in route("帮我看看其他情况有没有", model=always_stable)["routes"]
     )
+
+
+@pytest.mark.parametrize(
+    ("question", "kind"),
+    [
+        ("从年报导出实际成本和预算一样的清单", "report"),
+        ("哪里能查到等待客户回复的项目总数？", "report"),
+        ("导出上月各团队缺陷返工单量排名", "report"),
+        ("“二次验收”和“复验”有何不同？", "definition"),
+        ("“返工”旁边的帮助图标能挪到左侧吗", "field"),
+    ],
+)
+def test_request_takes_precedence_over_quoted_or_filtered_event(question, kind):
+    result = route(question, model=lambda _: pytest.fail("unnecessary vector lookup"))
+    assert result["guidance"]["kind"] == kind
+    assert not result["routes"] and result["comparison"]["status"] == "absent"
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "预算4万，申请单4万",
+        "批了七万，花了七万，财务仍在查重",
+        "两个项目共用一个账户，账单无法拆开，预算5万，实付5万",
+        "项目预算5万，实际支出5万，但可能重复报销",
+    ],
+)
+def test_unverified_amounts_require_resolution_even_when_numbers_match(question):
+    result = route(question)
+    assert result["guidance"]["question"]
+    assert result["comparison"]["status"] == "ambiguous"
+    assert not result["routes"]
+
+
+def test_query_intent_is_local_and_reconciled_bills_can_be_classified():
+    assert set(
+        route("从月报拉返工的项目列表，另外客户临时要求免费加一个接口")["routes"]
+    ) == {"scope"}
+    assert set(route("预算4万，申请单4万，已全部入账，最终支出4万")["routes"]) == {
+        "stable"
+    }

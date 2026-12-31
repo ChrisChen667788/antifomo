@@ -7,10 +7,17 @@ from enterprise_billing_math import reconcile
 from enterprise_budget_review import review
 
 _PENDING = re.compile(
-    r"(?:预付款?|预支|借款|备用金|押金|保证金|订金|定金|充值|预拨|预存|暂借|占款|预授权|预留款|垫付|挂账|发票金额|票面金额|合同价|意向价|订单金额|暂估价)"
+    r"(?:预付款?|预支|借款|备用金|押金|保证金|订金|定金|充值|预拨|预存|暂借|占款|预授权|预留款|垫付|挂账|发票金额|票面金额|合同价|意向价|订单金额|暂估价|报销申请|请款单|费用申请|申请单)"
 )
 _COMPLETE = re.compile(
     r"最终(?:结算|成本|支出|实耗)|实际(?:结算|花费|支出|耗用|消耗|成本)|结清|结算完|全额冲销|已冲抵|退清|完成核销|全部入账"
+)
+_UNVERIFIED = re.compile(
+    r"是否重复|可能重复|疑似重复|有无重复|重复(?:报销|计入|入账)待|"
+    r"(?:还在|仍在|正在|尚待|需要|尚需|仍需|待)(?:内部|财务|重新|逐笔)?(?:核账|对账|核重|查重|去重|查账|排重|核验账款)"
+)
+_UNALLOCATED = re.compile(
+    r"(?:共用|共享|合用|合并).{0,9}(?:账号|账户|账单|额度|合同|开票).{0,28}(?:无法区分|看不出|分不清|未分摊|无法拆|没分摊|未拆|未分配|尚未分|怎么分摊)"
 )
 _OPEN = re.compile(
     r"(?:未|没|没有|还没|尚待|尚未|还未|尚需|还要|仍待|仍需|待)(?:全部|最终|完成|正式|办理|办|完全|核实)?"
@@ -58,6 +65,10 @@ def settlement(raw, focus, prior, full):
         r"预算|结算|费用|工时|人天|实付|[0-9]元", body
     ):
         return balance
+    if _UNVERIFIED.search(body):
+        return _ask("明细仍待核账或去重", "请核实重复项，去重后的最终支出是多少？")
+    if _UNALLOCATED.search(body):
+        return _ask("多个项目合并计费", "请先确认本项目分摊的金额和计费期间。")
     if _OPEN.search(body) or (_PENDING.search(body) and not _COMPLETE.search(body)):
         return _ask(
             "存在暂付款或尚未核清的分项",
