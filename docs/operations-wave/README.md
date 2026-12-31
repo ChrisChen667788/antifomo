@@ -63,7 +63,7 @@ OUT="$(mktemp -d)"
 import json, enterprise_upgrade
 from test_enterprise_operations_upgrade import _field, _opts
 sample = _field()
-print(json.dumps(enterprise_upgrade.rehearse(sample, **_opts(sample))[1]))
+print(json.dumps(enterprise_upgrade.rehearse(sample, target_generation=10, **_opts(sample))[1]))
 PY
 "$P" "$N/enterprise_operations_check.py" --restoration "$OUT/recovery.json" "$OUT/spec.xml" "$OUT/team.xml" > "$OUT/targets.json"
 AF_BROWSER_GENERATION=9 node "$N/enterprise_operations_browser.mjs" "$OUT/growth"

@@ -97,13 +97,19 @@ def run(package, *, space, region, expected, direction, original=None):
     }
 
 
-def rehearse(package, *, space, region, expected):
+def rehearse(package, *, space, region, expected, target_generation=None):
     """Upgrade to the newest format and reverse every hop using independent receipts.
 
     Each station is validated in a separate SQLite file. Only the candidate at the
     top is returned, without replacing an existing partition or writing to production.
     """
     schemas = list(ops.SCHEMAS)
+    if target_generation is not None:
+        ensure(
+            type(target_generation) is int
+            and 6 <= target_generation <= 4 + len(schemas)
+        )
+        schemas = schemas[: target_generation - 4]
     ensure(isinstance(package, dict) and package.get("schema") in schemas[:-1])
     steps = len(schemas) - 1 - schemas.index(package["schema"])
     source = package
@@ -185,12 +191,18 @@ def main():
     for field in ("space", "region", "expected"):
         parser.add_argument("--" + field, required=True)
     parser.add_argument("--original")
+    parser.add_argument(
+        "--target-generation",
+        type=int,
+        help="Stop rehearsal at an older supported generation",
+    )
     args = parser.parse_args()
     try:
         ensure((args.direction == "rollback") == bool(args.original))
+        ensure(args.target_generation is None or args.direction == "rehearse")
         operation = rehearse if args.direction == "rehearse" else run
         extra = (
-            {}
+            {"target_generation": args.target_generation}
             if operation is rehearse
             else {"direction": args.direction, "original": args.original}
         )

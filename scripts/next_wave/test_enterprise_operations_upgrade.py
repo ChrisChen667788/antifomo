@@ -87,7 +87,7 @@ def test_1046_reader_pin_exact_shape_and_latest_records(tmp_path):
 def test_1047_rehearse_each_hop_and_refuse_loss(tmp_path):
     source = _field()
     before = ops.raw(source)
-    new, receipt = upgrade.rehearse(source, **_opts(source))
+    new, receipt = upgrade.rehearse(source, target_generation=10, **_opts(source))
     assert ops.raw(source) == before
     assert [x["objects"] for x in receipt["stations"]] == [24, 28, 32, 28, 24]
     assert all(x["attachments"] == 27 for x in receipt["stations"])
@@ -99,7 +99,7 @@ def test_1047_rehearse_each_hop_and_refuse_loss(tmp_path):
     with pytest.raises(ValueError):
         upgrade.rehearse(source, **(_opts(source) | {"expected": "0" * 64}))
     with pytest.raises(ValueError):
-        upgrade.rehearse(new, **_opts(new))
+        upgrade.rehearse(new, target_generation=10, **_opts(new))
     for generation, added in [
         (10, ("success", "actions")),
         (9, ("sourcing", "strategy")),

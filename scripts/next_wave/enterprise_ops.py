@@ -25,6 +25,8 @@ BID = (*EXTENDED, "pursuit", "response")
 FIELD = (*BID, "fulfil", "library")
 GROWTH = (*FIELD, "sourcing", "strategy")
 OPERATIONS = (*GROWTH, "success", "actions")
+EVALUATION = (*OPERATIONS, "mutual", "pilot")
+ASSURANCE = (*EVALUATION, "rollout", "outlook")
 SCHEMAS = {
     "af.partition.1": MODULES,
     "af.partition.2": EXTENDED,
@@ -32,6 +34,8 @@ SCHEMAS = {
     "af.partition.4": FIELD,
     "af.partition.5": GROWTH,
     "af.partition.6": OPERATIONS,
+    "af.partition.7": EVALUATION,
+    "af.partition.8": ASSURANCE,
 }
 MAX_JOBS = 200
 MAX_ATTEMPTS = 6

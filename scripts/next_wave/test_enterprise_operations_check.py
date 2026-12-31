@@ -10,7 +10,7 @@ def test_1049_version_map_restore_and_refusal(tmp_path):
     entries = check.contract()
     assert len(entries) == 100 and len({v["version"] for v in entries}) == 100
     package = _field()
-    _, receipt = migration.rehearse(package, **_opts(package))
+    _, receipt = migration.rehearse(package, target_generation=10, **_opts(package))
     check.check_restore(receipt)
     changed = deepcopy(receipt)
     changed["stations"][2]["objects"] -= 1
