@@ -88,3 +88,31 @@ def test_scoped_work_binds_to_its_own_event():
     ]
     assert close_effort("计划二十八个工时，实际也是二十八。")
     assert not close_effort("计划二十八个工时，实际也是二十八。另有加班工时未计入。")
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "算算返工的影响，项目全年预算18万元，只有末季度实际支出18万元，其他季度的数字没附。",
+        "返工后重新结算，原计划开发加测试15人日，只写开发实际用了15人日，没给测试投入。",
+        "交付报告要重做，甲项目预算12万元，乙项目实际12万元，能算相等吗？",
+        "预算一百小时，实际也花了一百小时，另有加班未入账。交付要返工。",
+        "同事明天能不能一起去露营，预算200块实际花了200块",
+    ],
+)
+def test_incomplete_or_private_is_not_stable(question):
+    result = route(question)
+    assert result["comparison"]["status"] != "equal"
+    assert "stable" not in result["routes"]
+
+
+def test_training_restricted_to_disclosed_sets():
+    from enterprise_structured import _weights
+
+    sources = _weights()["sources"]
+    assert {s.split("/")[0] for s in sources if "/" in s} == {
+        "first",
+        "second",
+        "third",
+    }
+    assert len([k for k in sources if "/" in k]) == 12

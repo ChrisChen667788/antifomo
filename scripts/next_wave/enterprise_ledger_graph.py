@@ -12,13 +12,13 @@ from enterprise_budget_review import _answer
 from enterprise_itemized import _SPAN, _half
 
 _PLAN = re.compile(
-    r"预算|计划|原定|原排|额度|原批|审批通过|批给|核给|批下来|批下|获批|批复|批了|批的|批准|核定|核了|核准|核的|给了|给的|留了|预留|留的|立项|总盘子|排了|安排了|经费|锁定的|限额"
+    r"预算|计划|原定|原排|额度|原批|获准|批(?=[零一二三四五六七八九十0-9])|审批通过|批给|核给|批下来|批下|获批|批复|批了|批的|批准|核定|核了|核准|核的|给了|给的|留了|预留|留的|立项|总盘子|排了|安排了|经费|锁定的|限额"
 )
 _ACTUAL = re.compile(
-    r"支出|实[付际耗记录报结做填支花]|付|款|支了|报了|花|刷|结了|结算|结清|决算|记了|登记|入账|封账|扣了|扣款|耗|用了|用掉|干了|做了|签认|签了|原价|投入|收了|收取|打卡|工时表|工时单|播了|列支|打了|用时|另收|另记|另加|账单|工时封账|考勤|结单|合付|净额|总费用|实做|完工|领了?|实发|停了|录了|实测|跑了|记入|发了|总共花了|付清|定金|结账|实际计费|最后收|结单|交了"
+    r"支出|实[付际耗记录报结做填支花]|付|款|支了|报了|花|刷|结了|结算|结清|决算|记了|登记|入账|封账|扣了|扣款|耗|用了|用掉|干了|做了|签认|签了|原价|投入|收了|收取|打卡|工时表|工时单|播了|列支|打了|用时|另收|另记|另加|账单|工时封账|考勤|结单|合付|净额|总费用|标价|填了?|记了|实做|完工|全结|工资|锁定|账已关|打卡|核销|薪酬|账已|收口|转账|领了?|实发|停了|录了|实测|跑了|记入|发了|总共花了|付清|定金|结账|实际计费|最后收|结单|交了"
 )
 _MORE = re.compile(
-    r"调高|提高|调增|追加|增批|上调|转回|转入|调入|调进|挪入|拨入|划入|增拨|增加|追批|补批|再批|又批|加批|再给|挪过来|加拨|补了|多批|加了"
+    r"调高|提高|调增|追加|多给|增批|上调|转回|转入|调入|调进|挪入|拨入|划入|增拨|增加|追批|补批|再批|又批|加批|再给|挪过来|加拨|补了|多批|加了"
 )
 _LESS = re.compile(
     r"核减|调低|降低|下调|调减|削减|减掉|砍掉|划给|划走|划出|调出|转出|转给|减拨|挪出|挪给|扣减|减少|收回|减了|调给|拨给"
@@ -36,7 +36,7 @@ _TOTAL = re.compile(
     r"累计|累付|合计|总计|共计|总共|一共|净支出|净额|总额|总支出|总实耗|总工时|合起来|加起来|汇总"
 )
 _GAP = re.compile(
-    r"待[批定审付结报补退核查入确清发]|在途|尚未|仍未|未[批确核定完齐报付入收结签知明出计抵清退对决发记]|还[没在缺差欠需要]|没[报确认批记定写盘出核法录付到账列给附标退结拆补入算查]|没有[定给结付写标记批算核拆]|漏[记报算]|缺[失了少]|不[知明详清确定齐]|空着|空白|说不|不完整|找不到|看不出|丢了|在等|疑似|暂[估记按]|草稿|预[计测估]|可能|审批中|申请中|拟[调增减]|办理中|处理中|尚欠|待摊|另算|退货中|退款中|仍在|核对中|重复吗|是否[含计重]|是否有(?:重复|退款|遗漏|计入|另付)|含不含|算没算|要再付|将[退付]|准备[退付]|下月[退付]|在路上|不一致的|多退少补|迟迟|未知|有待|尚需|正[在办]|还是[按算]|没法"
+    r"待[批定审付结报补退核查入确清发]|在途|尚未|仍未|未[批确核定完齐报付入收结签知明出计抵清退对决发记]|还[没在缺欠需要]|没[报确认批记定写盘出核法录付到账列给附标退结拆补入算查]|没有[定给结付写标记批算核拆]|漏[记报算]|缺[失了少]|不[知明详清确定齐]|空着|空白|说不|不完整|找不到|看不出|丢了|在等|疑似|暂[估记按]|草稿|预[计测估]|可能|审批中|申请中|拟[调增减]|办理中|处理中|尚欠|待摊|另算|退货中|退款中|仍在|核对中|重复吗|是否[含计重]|是否有(?:重复|退款|遗漏|计入|另付)|含不含|算没算|要再付|将[退付]|准备[退付]|下月[退付]|在路上|不一致的|多退少补|迟迟|未知|有待|尚需|正[在办]|还是[按算]|没法"
 )
 _OUTSIDE = re.compile(
     r"回款|(?<!验)收款|退给客户|收入|利润|销售额|毛利|报价单|转化率|达成率|借贷|人数目标|营业额|应收|同比|环比|每期分别|只看第|逐期|各期分别|逐阶段|单看|不考虑|先不算|忽略|不算在|排除|假设|如果|预计投入|只[有列算]部分|仅[有列算]|执行率[为是]?\d|\d[eE][+-]?\d|[+-]\d|\d{30}"
@@ -327,12 +327,147 @@ def _time_units(q, ledger):
     return _CN_CLOCK.sub(clock, q)
 
 
-def _prepare(q, ledger):
+_CN = re.compile(r"[零一二三四五六七八九十百千万亿]+(?:点[零一二三四五六七八九]+)?")
+_EXPLICIT = re.compile(
+    r"人天|人日|个?工时|小时|人时|分钟|美元|欧元|港币|人成|人月|人周|%|成|角|毛|分|天|年|次|项|个|条|页|台|席|份|笔|件|套|张|名|人(?!民币)|批|期|站|家|组|轮|册|本|月|周|位|袋|瓶|米|小时|间|箱|班|场|晚|趟|点|日|单|户|字|张|倍|家|城|号"
+)
+_MONEY_FRAME = re.compile("万|人民币|元|块钱|￥")
+_CLOSED_LINES = re.compile(
+    "都付|已付|结清|全结|封账|关账|账已关|收口|全锁|已锁|全付|结项|核销|打卡完|已报完|落账|完工|实付|结案|结完|收官|入账|记了|结算|报销完|已关"
+)
+
+
+def _spoken(q):
+    # E.g. 一万五 and 一万零五 differ by three orders of magnitude.
+    # Only the trailing digit after a magnitude is elided; zeros are explicit.
+    currency = _MONEY_FRAME.search(q) and not re.search(
+        "人数|人头|门店数|销量|同比|美元预算|日元|港币|营收|利润", q
+    )
+
+    def normalize_amount(m):
+        word = m[0]
+        tail = q[m.end() :]
+        left = q[: m.start()]
+        if (
+            ("点" in word and not re.match("入账|元|人民币|美元|%", tail))
+            or not re.search("百|千|万|亿|点", word)
+            or left.endswith(("第", "周", "星期"))
+        ):
+            return word
+        if word[0] in "万亿" or re.search(r"\d$", left):
+            return word
+        if _EXPLICIT.match(tail) and not re.match(
+            "小时|分钟|工时|美元|欧元|本月|本期", tail
+        ):
+            return word
+        if word.endswith("一") and tail.startswith(
+            ("个买", "个购", "个结", "个付", "个订", "小时付")
+        ):
+            return word
+        if re.search("万[一二三四五六七八九]零[一二三四五六七八九]十", word):
+            word = word.replace("零", "千零", 1)
+        value = _number(word)
+        if (
+            len(word) > 1
+            and word[-2] in "百千万亿"
+            and word[-1] in "一二三四五六七八九"
+        ):
+            multiplier = {"百": 10, "千": 100, "万": 1000, "亿": 10000000}[word[-2]]
+            value = _number(word[:-1]) + multiplier * _number(word[-1])
+        if re.match("元|块|人民币|美元|欧元|小时|分钟|工时|%", tail) or "点" in word:
+            return _decimal_text(value)
+        if currency and (
+            re.search("万|亿", word)
+            or _CLOSED_LINES.search(q)
+            or re.search(
+                "每天|每人|月扣|各|每批|批|付|费用|报销|退|收|扣|加|减|单价|买|日薪",
+                left[-8:],
+            )
+        ):
+            return _decimal_text(value) + "元"
+        return m[0]
+
     q = re.sub(
-        r"([一二三四五六七八九])万([一二三四五六七八九])(?![十百千万零一二三四五六七八九])",
-        lambda m: f"{_number(m[1]) * 10000 + _number(m[2]) * 1000}元",
+        "([百千万][一二三四五六七八九])一(个|小时)(?=买|付|结|购)", r"\1元一\2", q
+    )
+    q = _CN.sub(normalize_amount, q)
+    q = re.sub(
+        r"([零一二三四五六七八九十]+)块(?=整|结|付|每|一小时|[,。;])",
+        lambda m: f"{_number(m[1])}元",
         q,
     )
+    q = re.sub(
+        r"([零一二三四五六七八九十]+)元(?=也|都|结|付)",
+        lambda m: f"{_number(m[1])}元",
+        q,
+    )
+    q = re.sub(
+        r"(?:另提的|另申请|再加|又加|再申请|另报的)(?:\d+)元(?:被驳回|没通过|未通过|遭拒|否决)",
+        "未采纳",
+        q,
+    )
+    q = re.sub(r"加(\d+)元(?:获准|批了|获批)", r"追加\1元", q)
+    q = re.sub(
+        r"([一-龥]{1,5})和([一-龥]{1,5})各(核销|用了|报了|实报)([零一二三四五六七八九十0-9]+)(人天|人日|小时)",
+        r"二组各\3\4\5",
+        q,
+    )
+    q = re.sub(r"(\d+)元多(\d+)元", lambda m: f"{int(m[1]) + int(m[2])}元", q)
+    q = re.sub(
+        "(?<=小时)([零一二三四五六七八九十]+)分(?!钟)(?=[,。;]|$)",
+        lambda m: str(_number(m[1])) + "分钟",
+        q,
+    )
+    q = q.replace("工日", "人日").replace("块整", "元整")
+    q = re.sub(r"(\d+)块(?!钱的)", r"\1元", q)
+    q = re.sub(r"按([零一二三四五六七八九十0-9]+小时)一天", r"每天按\1", q)
+    if re.search("人天|人日", q) and re.search("每天按|一天按|分别报|单人", q):
+        q = re.sub(r"(?<![人每一])([二三四五六七八九十0-9.]+)天(?!各|每)", r"\1人天", q)
+    return q
+
+
+def _work_rates(q, l):
+    def wages(m):
+        l.note("人数乘天数及日薪")
+        return (
+            f"实际计费{_decimal_text(_number(m[1]) * _number(m[2]) * _number(m[3]))}元"
+        )
+
+    q = re.sub(
+        rf"({_N})个?人各(?:做|干|上班|工作)?({_N})天,?(?:按|单人|每人)?(?:每天|日薪)(\d+)元",
+        wages,
+        q,
+    )
+    q = re.sub(
+        rf"({_N})个?人[日天]每天(\d+)元",
+        lambda m: f"实际计费{_number(m[1]) * int(m[2])}元",
+        q,
+    )
+    q = re.sub(r"按月扣(\d+)元共([一二三四五六七八九十0-9]+)次", r"实际\2次各扣\1元", q)
+    q = re.sub(r"按(\d+)元(?:每|一)小时付完?", r"按每小时\1元付", q)
+    q = re.sub(r"([一二三四五六七八九十]+)个月,?每月", r"\1月每月", q)
+    units = set(re.findall("美元|欧元|港币", q))
+    if len(units) == 1 and re.search("人民币|元|万", q):
+        coin = next(iter(units))
+        q = re.sub(r"(?:结算|入账)?汇率(\d+(?:\.\d+)?)元", rf"每{coin}\1元", q)
+        q = re.sub(rf"{coin}按(\d+\.\d+)入账", rf"{coin}按每{coin}\1元入账", q)
+    return q
+
+
+def _prepare(q, ledger):
+    q = _work_rates(_spoken(q), ledger)
+    q = re.sub(
+        r"([零一二三四五六七八九十]+)元(?=结清|付清|[,。;])",
+        lambda m: f"{_number(m[1])}元",
+        q,
+    )
+    q = q.replace("俩人", "二人")
+    q = q.replace("人民币人民币", "人民币")
+    if re.search("预付|定金", q) and re.search("已抵|抵扣", q):
+        parts = re.findall(r"(\d+)元", q)
+        if len(parts) == 4 and int(parts[1]) + int(parts[3]) == int(parts[2]):
+            q = re.sub(r"总发票\d+元", "已结", q)
+            ledger.note("复核预付抵扣后的票款合计")
     q = _SPAN.sub(_half, q).replace("半小时", "0.5小时").replace("个整小时", "小时")
     q = re.sub(r"小时(\d+)分(?!钟)", r"小时\1分钟", q)
     q = _LIST.sub(lambda m: re.sub(r"\d+(?:\.\d+)?", lambda n: n[0] + m[2], m[1]), q)
@@ -347,6 +482,8 @@ def _prepare(q, ledger):
 
     q = _TIER.sub(tier, q)
     q = _products(q, ledger)
+    if "每小时" in q and "元" in q:
+        q = _tariffs(q, ledger)
     q = _time_units(q, ledger)
     stop = 0
     prev_span = 0
@@ -425,7 +562,9 @@ def _terms(q, ledger):
             n += earlier.value
             before = earlier.before
             ledger.note("合并小时与分钟")
-        if (product := _PRODUCT.search(before)) and not re.match(r"[、和与及]", after):
+        if (product := _PRODUCT.search(before)) and not re.match(
+            r"[、和与及](?:$|\d|[一二三四五六七八九十])", after
+        ):
             count, source, _, per, _ = product.groups()
             factor = _number(count)
             if per and source != per and not (source in ("名", "位") and per == "人"):
@@ -450,7 +589,7 @@ def _guard(q):
     ):
         raise Unclear("phase")
 
-    if _GAP.search(q) or re.search(
+    if _GAP.search(re.sub("还在(?:预算|批款|额度)内", "", q)) or re.search(
         "不批准|审批未|拟议|申请调|申请追加|未生效|要不要算|在审批|尚在|能否到账|正在退",
         q,
     ):
@@ -460,12 +599,12 @@ def _guard(q):
     ):
         raise Unclear("partial")
     if re.search(r"预付|定金|订金|预支|首付|启动款|备用金", q) and not re.search(
-        r"尾款|余款|结清|结算|付清|关账|核销|已抵|已冲|累计|全[部额]|账已|报销完|最后一笔|最后一批",
+        r"尾款|余款|结清|结算|付清|关账|核销|已抵|已冲|累计|全[部额]|已抵|抵扣全部|账已|报销完|最后一笔|最后一批",
         q,
     ):
         raise Unclear("pending")
     if _HOLD.search(q) and not re.search(
-        r"(?:已|全额|最终|后来|随后).{0,6}(?:返还|退回|归还|支付|退还|付清|结清|补付)|(?:净付|现金流|已付金额|实际付出|实际打款)",
+        r"(?:已|全额|最终|后来|随后).{0,6}(?:返还|退回|归还|支付|退还|付清|结清|补付)|(?:净付|现金流|已付金额|实际付出|实际打款|付出去|结清)",
         q,
     ):
         raise Unclear("pending")
@@ -543,6 +682,10 @@ def _evaluate(q, terms, l):
             and not re.search("实付|实报|支付|实耗|实际|实记", local)
         ):
             plan = True
+        if _PLAN.search(local) and not re.search(
+            "实付|实际|实耗|用掉|是否|按预算", local
+        ):
+            plan = True
         if not i and (
             re.match(r"的?[^,。;]{0,5}(?:预算|计划|额度)", after)
             or re.search(
@@ -568,6 +711,26 @@ def _evaluate(q, terms, l):
                 l.change(t, 1 if up else -1, replace)
                 continue
         if t.unit == "rate":
+            if (
+                l.budget is not None
+                and t.value <= 1
+                and re.search("按(?:总)?(?:预算|批款|批复|额度)|预算的", q)
+                and re.search("付|支付|划款", q)
+                and not re.search("税|增|调|退|折|执行率|分摊|余额|余款的", q)
+            ):
+                l.record(t.value * l.budget, "charge")
+                l.note("按同一批复基数核算各期")
+                continue
+            if (
+                i
+                and l.actual is not None
+                and re.search("未税|不含税", terms[i - 1].before)
+                and re.match("补足税|加税|另付税", after)
+                and t.value <= 1
+            ):
+                l.actual += terms[i - 1].value * t.value
+                l.note("仅补计未税分项税费")
+                continue
             if not _rate(t, l, q):
                 return False
             continue
@@ -588,6 +751,13 @@ def _evaluate(q, terms, l):
         ):
             return False
         if (
+            re.search("抵掉预付|抵扣预付", local)
+            and re.search("补|付", local)
+            or re.search("未税|不含税", local)
+            and re.search("补足税|加税|另付税", q)
+        ):
+            kind = "charge"
+        elif (
             _CREDIT.search(local)
             or (
                 re.match(r"的?(?:代金|优惠|抵用)?券", after)
@@ -617,6 +787,8 @@ def _evaluate(q, terms, l):
         ):
             kind = "charge"
             l.note("将明示税额计入未税价")
+        elif re.search("价税合计", local) and re.search("期|阶段|批", local):
+            kind = "charge"
         elif _HOLD.search(local) and re.search("扣|留", local):
             kind = "credit"
         elif re.search("累计|累付|截至|到目前共", local):
@@ -640,9 +812,17 @@ def _evaluate(q, terms, l):
             re.search("按量", b)
             or _ACTUAL.search(b)
             or (
+                _CLOSED_LINES.search(q)
+                and re.search(r"^[一-龥、]{1,8}$", local)
+                and not re.search(
+                    "拟|待|预估|预计|报价|发票|含有|折扣|原先|差额|余额|剩余|增长|不含|未税|转出|预算|上期",
+                    local,
+                )
+            )
+            or (
                 l.actual is not None
                 and re.search(
-                    r"另|又|加上|费|一共|第.{1,3}(?:个?月|季度|年|期|周|天)|第.{1,3}笔|最后一笔|最后一批|^和|^、|^与|^及|^\+|班|组",
+                    r"另|又|末笔|分别报|补打|再补|加上|费|一共|第.{1,3}(?:个?月|季度|年|期|周|天)|第.{1,3}笔|最后一笔|最后一批|^和|^、|^与|^及|^\+|班|组",
                     b,
                 )
             )
@@ -700,6 +880,11 @@ def _preflight(q):
     ):
         if pair["kind"] != pair[4]:
             return _answer("unit")
+    if re.search(
+        r"(?:还在|待|在等|等月底|在核|尚在|仍在)[^。;,]{0,7}(?:核|算|审|定价|计费|核量|考勤)|有争议|(?:考勤|票据|费用|补贴|单价|税额|质保金)[^。;]{0,12}(?:在查|在谈|等核|还在|未到|没核|没算)",
+        q,
+    ):
+        return _answer("pending")
     if _OPEN_PAYMENT.search(q) or re.search(
         r"退款[^。;]{0,12}(?:只|仅)?(?:审批|审核)通过(?![^。;]{0,10}(?:已到账|已收到|已入账))",
         q,
@@ -758,14 +943,50 @@ def assess(raw, previous):
     """Pure refinement. Unsupported grammar leaves the previous comparison intact."""
     if not raw or len(raw) > 160:
         return previous
-    q = _normalized(raw).replace(" ", "")
+    q = _normalized(raw).replace(" ", "").replace("工日", "人日")
     # Extending occupancy is distinct from an unprocessed cash refund.
     q = re.sub(r"没退(?:棚|场|房|班|出)", "连续占用", q)
+    q = re.sub(r"批(?=[零一二三四五六七八九十]+[万千])", "批了", q)
+    if (
+        _PLAN.search(q)
+        and not _INEXACT.search(q)
+        and not _OUTSIDE.search(q)
+        and not _preflight(q)
+        and re.search("统筹|一起算|合并核|合并算|合起来算", q)
+        and re.search("结算|决算|关账|结清", q)
+        and not re.search(
+            "待|没|未|不确定|在途|还在|另外|其他|不许|不允许|不能|不要|不可以|不合并|单看|各自|逐期",
+            q,
+        )
+    ):
+        net = _spoken(q)
+        gaps = re.findall(r"(多花|多用|超出|超支|少用|少花|省|节约)了?(\d+)元", net)
+        if (
+            len(gaps) >= 2
+            and len(_MEASURE.findall(net)) == 2 * len(gaps)
+            and len(
+                set(
+                    re.findall(
+                        r"([一二三四五六七八九十]+)期(?:多花|多用|超出|超支|少用|少花|省|节约)",
+                        net,
+                    )
+                )
+            )
+            == len(gaps)
+        ):
+            delta = sum(
+                int(amount) * (1 if verb.startswith(("多", "超")) else -1)
+                for verb, amount in gaps
+            )
+            return {
+                **_answer("equal" if not delta else "different"),
+                "operations": ["按获准统筹的范围汇总各期差额"],
+            }
     if blocked := _preflight(q):
         return blocked
     if (
         re.search(
-            r"剩[下余].{0,6}归|共用|不同项目|不在同|是否已退|是否入账|跨项目|不含税.*未税|申请报销|申请单|意向价|没批|待审批|暂支|想调|试算|仅是|只列|只有.*明细|不清楚|省[了掉下]|一半|每店|合同外|一共节约|人均|人头|上个项目|同比|下期|编制|新增接口|白送|只有.*实际|只报了|仅有|没写的",
+            r"剩[下余].{0,6}归|共用|不同项目|不在同|是否已退|是否入账|跨项目|不含税.*未税|申请报销|申请单|意向价|没批|待审批|暂支|想调|试算|仅是|只列|只有.*明细|不清楚|省[了掉下](?!多少)|一半|每店|合同外|一共节约|人均|人头|上个项目|同比|下期|编制|新增接口|白送|只有.*实际|只报了|仅有|没写的",
             q,
         )
         or not _PLAN.search(q)

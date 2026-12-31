@@ -243,3 +243,26 @@ def test_unpriced_lines_block_prior_equality(q):
 )
 def test_amount_with_incompatible_or_incomplete_basis(q):
     check(q, "ambiguous")
+
+
+@pytest.mark.parametrize(
+    "query,value",
+    [
+        ("预算{}元，已付一万八，运输六千四，合计已结清。", 24400),
+        ("核定{}元，实付三万八千四，后来退回一千零三，已结清。", 37397),
+        ("工时批了{}小时，开发填了十一小时半，验收填八小时三十分，工时已锁定。", 20),
+        ("总预算{}元，按总预算先付二成再付四成，最终补付八千，已结清。", 20000),
+        ("原批{}元，两人各做三天，单人每天一千二，工资都发完了。", 7200),
+        ("原批{}元，每小时六十元结了三百小时，另付二千三，整单已结清。", 20300),
+        ("原定{}人天，实际三个人各干了五天，已报完。", 15),
+    ],
+)
+def test_spoken_quantities(query, value):
+    check(query.format(value), "equal")
+    check(query.format(value + 1), "different")
+
+
+def test_separate_group_total_and_individual_durations():
+    check("计划二十小时，三个人各干了6、6、8小时，已结清。", "equal")
+    check("计划十八小时，三人各干了6小时，合计已结清。", "equal")
+    check("预算六万，首款三万，余款还在核价。", "ambiguous")

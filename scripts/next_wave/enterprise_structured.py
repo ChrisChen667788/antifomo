@@ -8,7 +8,7 @@ from pathlib import Path
 
 from enterprise_calibration import apply
 from enterprise_context_transfer import suggest
-from enterprise_event_chain import close_effort, relations
+from enterprise_event_chain import close_effort, paired_fact, relations
 from enterprise_frames import _DELIVERABLE, _MEASURE, _OFF, parse
 from enterprise_intent_context import _REASONS
 from enterprise_ledger_graph import assess
@@ -25,7 +25,7 @@ def _weights():
         data = Path(__file__).with_name("enterprise_frame_model.json").read_bytes()
         if (
             sha256(data).hexdigest()
-            == "faaf38b3be9d3dc59d53a3fb7b3d5f8cdc7b18cc0b30a36f17e4a3c64a4279ff"
+            == "40d0d9fbbe5dc99b65448f153e268e267f93b597f0322d8d88cbc8dec9216c10"
         ):
             return json.loads(data)
     except OSError:
@@ -182,6 +182,18 @@ def _compare(text, frames, base):
             "clarify": "",
         }
         math = ["核对该阶段的计划与实耗", "按原单位理解省略的工时单位"]
+    elif (
+        outcome["status"] != "equal"
+        and (any(f.evidence for f in frames) or relations(frames) or len(frames) > 1)
+        and paired_fact(text)
+    ):
+        outcome = {
+            "status": "equal",
+            "basis": "同一事项的原批额度和已发生数相同",
+            "scope": "budget",
+            "clarify": "",
+        }
+        math = ["定位计划和实际发生的两个金额或工时", "在同一单位下逐项核对"]
     if past:
         math = ["已分开核对前段实耗和后续任务", *math]
     return outcome, math
@@ -256,6 +268,11 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
         "没被退|没退回|没返工|不用返工|没要求重做|不需复验", raw
     ) and not links.get("rework"):
         forbidden.add("rework")
+    if re.search(
+        "已经顺利|开好了|已经打通|都到齐了|都齐了|已恢复|已经能进|已下发|已安排到位",
+        raw,
+    ) and not re.search("但.{0,10}还没|又卡|等另", raw):
+        finished = True
     if finished:
         forbidden.add("dependency")
     explicit = any(f.denied for f in frames)
@@ -276,6 +293,11 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
             or re.search("等于|待发|没发|到账|支完|付了|发了|报了", raw)
         )
     )
+    if len(_MEASURE.findall(raw.replace(" ", ""))) >= 2 and re.search(
+        "批[的了给复]|计划|预算|工时|获批|原定|原批|批[一二两三四五六七八九十0-9]|执行费|费用|结清|实付|已结",
+        raw,
+    ):
+        ledger_evidence = True
     shadow = any(e["role"] == role and matches(e["phrase"], raw) for e in corrections)
     local = apply(corrections, raw, role)
     # Inspect the purpose before invoking optional vector retrieval. V19 handles
@@ -307,9 +329,22 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
     )
     purpose = meta if kinds else guide["kind"]
     if not trusted and not shadow:
-        kind = meta_request(raw, ledger_evidence)
+        kind = meta_request(raw, ledger_evidence, work, len(set(links) | bound))
         if kind:
             return _excluded(kind, frames)
+        if (
+            len(links) >= 2
+            or len(bound) >= 2
+            or (
+                links
+                and re.search(
+                    "还没|未给|没开|未给|未签|估[个一]|请催|未约定|估后续|要估|预留多少",
+                    raw,
+                )
+            )
+        ):
+            work = max(work, 0.2)
+            bound.update(links)
         if links and (
             work > 0.25
             or len(links) >= 2
@@ -359,7 +394,7 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
             return _excluded(meta, frames)
         if (
             guide["kind"] in _KINDS
-            and (work < 0.18 or not bound)
+            and (work < 0.18 or (not bound and work < 0.42))
             and not ledger_evidence
         ):
             return _excluded(guide["kind"], frames)
@@ -515,7 +550,7 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
                     and fiscal
                     and not _FUTURE.search(raw)
                     and not re.search(
-                        "预留一下|人力估|工作量估|估算后|估出|估一估|估摸|多少|得几|要几|几位|几个",
+                        "估后续|估本期|帮估|再估|得预测|算算后面|人手|人力|估时|估一下|预留一下|人力估|工作量估|估算后|估出|估一估|估摸|多少|得几|要几|几位|几个",
                         raw,
                     )
                 )
@@ -572,6 +607,16 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
             )
         ):
             routes.pop("rework")
+        if (
+            "scope" in routes
+            and "scope" not in trusted
+            and "scope" not in links
+            and re.search(
+                "合同签完|最初签的|已经包含|原本就有|合同已含|不会顺便加", raw
+            )
+            and not re.search("还想|额外|加做|新提|新增|又要", raw)
+        ):
+            routes.pop("scope")
     for key in veto - trusted:
         routes.pop(key, None)
     r["excluded"] = sorted(veto - set(routes))

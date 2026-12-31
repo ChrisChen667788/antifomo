@@ -160,6 +160,23 @@ def train():
         rows.setdefault(q, [])
     for q, y in examples():
         rows.setdefault(q, y)
+    # Only the three disclosed cohorts. Future evaluation sets must never
+    # enter training through a glob, including when re-exporting this model.
+    for cohort in ("first", "second", "third"):
+        for group in ("ledger", "multi", "negative", "transfer"):
+            path = HERE / "structured_sets" / cohort / f"blind-{group}.json"
+            sources[f"{cohort}/{group}"] = sha256(path.read_bytes()).hexdigest()
+            for q, v in json.loads(path.read_text()).items():
+                if group == "multi":
+                    labels = v.split()
+                elif group == "transfer":
+                    labels = [v[1]] if v[1] else []
+                elif group == "negative":
+                    labels = []
+                else:
+                    labels = ["billing"]
+                assert q not in rows
+                rows[q] = labels
     vectorizer = TfidfVectorizer(analyzer=terms, min_df=3, sublinear_tf=True)
     x = vectorizer.fit_transform(rows)
     fitted = [

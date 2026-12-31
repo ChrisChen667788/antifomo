@@ -43,178 +43,107 @@ _WORK = re.compile(
 )
 
 
-def meta_request(text, ledger):
+_UI_ACTION = re.compile(
+    "单元格|换行|按键|组合键|鼠标|键盘|触控|拖动|拖到|滚动|按回车|光标|全屏|制表键|焦点|小箭头|浏览器|输入框|文本框|页面上|表头|必填框|勾选|附件控件|选项卡|版面|右键|右上|左上|编辑状态|侧栏|主题色|列宽|界面上|表单里|首选项|切换语言|对齐|个人偏好|点击|入口在哪|怎么打开|哪个入口|误触|首页|在哪配|怎么关掉|编辑框|设置成|显示不全|定位到|右侧栏|页面里|工具栏|那一列|提示语|滚轮|筛选器|导航条"
+)
+_COUNT = re.compile(
+    "汇总成|百分比|项目数|哪几[个家笔条]|统计一下|列出|导出.{0,18}(?:明细|名单|列表|记录)|有几[笔家条张]|占全部|排行|中位数|均值|最[高低多]|合计数|单量|总数|记录数|筛出|筛一下|按.{0,6}(?:分组|排序|统计|汇总)|各.{0,5}(?:占比|多少|数量)|哪些项目|分布|报表中|名单列表|比率|比例|占比|汇总表|报个数就|按月|按季度|按行业|按地区|每月.{0,10}金额"
+)
+_TERM = re.compile(
+    "字眼|释义|词义|名词|英文|英语|全称|缩写|别称|术语|概念(?!验证)|怎么区分|指的是|指代|词条|具体指|两种叫法|有什么差别|有何不同|同义|用法|等同|是什么意思|什么意思|怎么理解|通俗|词典|是一个意思|等价|指什么|单位还是|课程里|短语|含义|说的是什么|大白话|有啥区别|有何区别|描述什么|字面|是指|这个词|叫做|什么叫|这两种说法|指哪种"
+)
+_OFF_TASK = re.compile(
+    "我家|家里|家庭|生活费|个人预算|车票|周末去|天气|通勤|年夜饭|烘焙|营地|玩具|聚餐|早餐|晚饭|烤箱|冰棍|纸袋|球赛|山路|宠物猫|过年|球拍|拼图|自行车|跑步|手工课|徒步|骑车|种菜|钓鱼|衣服|面团|牛仔裤|毛线|羊毛|毛衣|衣柜|厨艺|花盆|爬山|生日|厨房|露营|背包|陶艺|剪纸|写首|绕口令|押韵|台词|唱歌|小说|段子|诗歌|俏皮话|写诗|笑话|游戏|桌游|数学题|练习题|教学账号|五笔|输入法|造句|笔画|拼音|改写成|翻成|算术题|模拟题|题目中|写作业|小朋友|小游戏|老师让|按键|个人消费|健身|做饭|旧物|手工制作|自驾|郊游|零花钱|买菜"
+)
+_REAL = re.compile(
+    "甲方|约定|原来只|只签|客户|业主|工厂|顾问|门店|项目|预算申请|工单|工程|费用|结算|工时单|试点|集成商|审批|实施|去年的|售前|服务团队|交付|现场|投标|招标|开工|验收|联调|上线|行业|工程师|超出合同|收尾|累计|人天|人日|生产环境|采购|测试库|信息科|网络组|原厂|厂商|签收|合同|供货商|签了|收工|核准|工作量|签字|供应商|投产|部署|劳务|售后|同事|开发|客户现场|团队|咨询|承诺|授权|服务商|公司|采购|校方|预留|交接|软件|合同额"
+)
+_LIVE = re.compile(
+    "明确要求|需要重|得重|重做.{0,7}(?:复测|再测|工作量)|修改后|验收失败|客户.{0,8}(?:要求|想|要做|还没|又|让|希望)|额外开发|开发一|我们交|原合同没|错[了位]|出错|上线后|字段映射|用错|漏掉|漏算|不在原|合同没|修复|没给|一直没开|未给|得修|交付后|没法|卡住|做不了|进不去|验收.{0,5}(?:没过|打回)|得花|要多少|多少工时|多少人天|预留多少|另行收费|沿用|还没发|联调.{0,7}等|发票还没|要估|报个工期|少开发|省[下了点去]|省得|白名单.{0,8}没"
+)
+
+
+def meta_request(text, ledger, margin=0, actions=0):
+    """Use the speech act, not a financial or workflow noun, as the gate.
+
+    A local margin is supporting evidence, never the source of a financial
+    decision. A second affirmative event can keep a mixed question live.
+    """
     body = normalize("NFKC", text).casefold()
     if re.search(
-        "五笔|拼音|打字|输入法|笔画|繁体|简体|字怎么写|字怎么打|同音字|押韵|对联|绕口令|反义词|近义词|字母缩写|读作|写首|别聊|不是聊|不聊|不讨论这些",
-        body,
-    ) and not re.search("客户|甲方|联调|验收失败", body):
-        return "unrelated"
-    if re.search(
-        "字段映射.{0,8}(?:反|错)|字段表.{0,12}没|字段名.{0,10}(?:能用|少写)|换.{0,8}字段.{0,8}就能|缩短了实施|预算.{0,10}一分不差|额外送",
-        body,
-    ):
-        return ""
-    # The form of the requested output matters more than the label a
-    # user happens to be viewing or quoting.
-    if re.search(
-        "我家|家里|家人|自家|俏皮话|晚餐|宠物|毛衣|球赛|烘焙|手作|奶茶|打牌|种植|花盆|比赛|钓鱼|登山|聚餐|话剧|戏剧|书法|剪纸|折纸|校服|相声|笑话|段子|绕口令|写首|造句|歌词|谜语|家常|晚饭|暑假|手工课|旧衣|生日|手办|厨艺|春节后|校园社团|喂猫",
-        body,
-    ) and not re.search(
-        "甲方|客户|合同|交付|服务记录|商机|售前|预算审批|软件|系统|上线|门店|行业|项目",
+        "算术题|这句话翻|造句|教学账号|按键组合|练习中文|别在纪要|模拟题|老师让|押韵|写首|绕口令|俏皮话|翻成英文|五笔|不聊",
         body,
     ):
         return "unrelated"
-    if re.search(
-        "哪(?:个|里|儿)菜单|复选框|下拉框|按回车|快捷键|按钮.{0,6}(?:不见|在哪里|点不了|点击|灰|哪|隐藏)|表头|怎么点|哪个入口|表单里|界面上|字段名|图标|字号|输入框|选项卡|按键|操作步骤|哪.{0,3}设置|在哪里点|提示语|菜单栏|换行|滚动条|控件.{0,8}(?:位置|灰|显示|隐藏)|复选项|哪个页面|怎么把.{0,10}列|折叠起来|拖到.{0,8}栏|筛选器|列宽|字段.{0,8}颜色|标签.{0,6}颜色|个人设置",
-        body,
-    ) and not re.search(
-        "上线后|交付后|客户.{0,8}(?:要|希望|想|新|提)|甲方要|合同没|验收.{0,10}失败|返工重|改错|工时|人天|多少人|重做|开发|测试.{0,5}出错|修复|白名单.{0,8}没|没给权限|接口还没|联调",
-        body,
-    ):
-        return "field"
-    if re.search(
-        "按.{0,8}(?:分组|排名|排序|归集)|哪些项目|哪几个项目|哪几单|哪个组|有多少[单笔张家]|(?:去年|今年|上季度|上月|月报|年报|各部门|上周|这个月).{0,30}(?:总额|占比|总数|合计数|多少笔|排名|最高|最低|次数|清单|趋势|排行|(?<![黑白])名单|汇总表|各有多少)|汇总.{0,6}(?:清单|名单|明细)|分别有几|单数|总笔数|各占|按.{0,5}统计|统计一下|明细表|导出.{0,20}(?:记录|清单|名单|列表|项目)|只[要看].{0,8}(?:数量|数字|统计|名单)|百分数|占比|一共多少单",
-        body,
-    ) and not re.search(
-        "原合同|没签过|合同没|开发|新增需求|算错|故障|客户.{0,8}(?:要求|想加)|重做|已经结清|实际.{0,6}元|批了.{0,8}元|得重|复验失败|工时估计|未给|还没给",
-        body,
-    ):
-        return "report"
-    # First identify requests that refer to UI labels or vocabulary. A
-    # concrete implementation order or defect takes precedence.
-    if re.search(
-        "教学账号|角色扮演|不聊|没在讨论|别聊|无关|不涉及.{0,8}(?:改动|合同|人天|业务|复用|返工)|不考虑这些|无须处理",
-        body,
-    ) and not re.search("但是|不过|还要|仍需|资料还|没给|未开通", body):
-        return "unrelated"
-    if not _DELIVERABLE.search(body) and not re.search(
-        "开发|重做|人天|重写|字段映射|字段表|模板改|少点|少做|可沿用|直接用|需求|客户要|客户想|甲方要|交付失败|做错|重新部署|没给|等不到|合同里|合同外|给我们|工作日|工时报|项目预算|误算|验收失败",
-        body,
-    ):
-        if re.search(
-            "文本框|输入法|换行|按回车|组合键|鼠标|触控|设置页|右上角|右下角|左上角|左下角|单元格|文件夹|编辑状态|个人偏好|切换语言|焦点|弹窗|弹出.{0,3}窗口|制表键|键盘|光标|浏览器|钉回|钉到|取消置顶|有个图标|双击|单击|多选框|复选框|下拉|拖拽|滚动条|滚轮|折叠|展开面板|页面上|页面中|按钮在哪|入口在哪|回到首页|字号|快捷键|灰色|加号|右键|多选|菜单栏|日期选择|弹出|跳转|左侧栏|隐藏列|改颜色|排序方式|勾选|状态栏|侧边栏|全屏|深色模式|浅色模式|撤销键|长按|字体|显示不全|选项卡|在哪设置|点哪个|哪里点|哪里改|调宽|设为默认|切中文|手机上怎么|输入框|怎么取消|怎么打开|怎么设置|编辑框",
-            body,
-        ):
-            return "field"
-        if re.search(
-            "两种叫法|通俗点|讲的是什么|指代|这两个说法|说的是什么|字面上|意思相同|意思一样|是否同义|相同概念|是同一个(?!数|金额|值)|是一个意思|是一个概念|等同|同义|中文怎么|对应的英文|英语里|英语怎么|翻成|专业名词|专业术语|是指什么|词语|缩写|英文名|哪些区别|有何区别|有啥区别|和.{1,10}的区别|如何定义|怎么区分|用大白话|不同含义|培训课(?!件)|课件里|课程里|分别描述|指什么|什么意思|用词|这个词|词条|短语|造句|读音|怎么念|词汇表|术语表|具体指|是不是指|该怎么理解|这里的.{0,12}是|(?:人月|人日|人天|工时|复用|依赖|增项|重测|估算|预算持平|返工)是.{1,10}还是",
-            body,
-        ):
-            return "definition"
-        if re.search(
-            "我家|我妈|我爸|家常|面团|晚饭|食物|花盆|冰棍|俏皮话|诗|押韵|歌词|绕口令|小说|幽默|故事|行程|拼图|羊毛|猫窝|衣柜|凉菜|打球|踢球|养鱼|缝纫|水杯|爬山|奶粉|烤箱|蛋糕|健身|小区|种菜|调料|瑜伽|积木|玩具|摄影|相机|比赛|冰箱|相声|唱歌|背单词|宠物猫|我想学|做菜|换季|衣裳|旧衣服|红包|婚纱|打游戏|模型飞机|键帽|旧瓶|纸袋|家人|打卡上班|复工|放假|节后|火车票|高铁票|回老家",
-            body,
-        ) and not re.search(
-            "客户|项目|工程|合同|交付|业务|系统|公司|联调|开发|部署|服务记录|权限|门店|工时|软件|售前|甲方|原厂",
-            body,
-        ):
-            return "unrelated"
-    if (
-        re.search("实际|预算|工时|批了|总额|支出|付了|批复|原定|计划", body)
+    figures = len(_MEASURE.findall(body.replace(" ", "")))
+    numbers = ledger or (
+        figures >= 2
         and re.search(
-            "是否|一样|相同|偏差|刚好|差额|差多少|持平|超出|一分|相等|超支|正好|用完",
-            body,
-        )
-        and len(_MEASURE.findall(body.replace(" ", ""))) >= 2
-        and not re.search(
-            "多少个|统计一下|名单|明细|项目数|报表里|哪几|筛选|筛出|术语|示例|举例|字段|我家|家庭",
-            body,
-        )
-    ):
-        return ""
-    if re.search(
-        "合同里没写|合同外|还没.{0,10}审批|未给.{0,6}权限|原厂.{0,8}没|一直没发|客户.{0,8}免费|验收.{0,6}(?:打回|没过)|不在.{0,6}合同|没签过|又加了|发生故障|得改完|得重新|要重做|得重做|想顺便|得修好|甲方.{0,8}要求",
-        body,
-    ) and not re.search("统计|演练|模拟|教学|解释|怎么理解|举例|例句|这句话", body):
-        return ""
-    # An operational drill with a real project bill is still a real bill.
-    if (
-        (
-            ledger
-            or re.search(
-                "原批|排了|批了|原先|预留|立项|结项|定了|预算|核了|批了|计划|实际|费用|实付|结算|原定|实耗",
-                body,
-            )
-        )
-        and _MEASURE.search(body.replace(" ", ""))
-        and not re.search(
-            "例句|假设|示例|虚构|模拟题|模板里|定义|术语|提示语|列名|字段设置|家里|我家|个人预算|家庭|报表里|有几家|多少[家条个]|明细|项目名单|统计表|举例",
-            body,
-        )
-    ):
-        return ""
-    if re.search("巡检剧本|演练(?:计划|工时)|真机演练", body):
-        return ""
-    if blocked(body) and (
-        not re.search("演练", body)
-        or re.search("做演练|演练设定|演练里|模拟|假设|扮演|演练题|虚构", body)
-    ):
-        return "unrelated"
-    genuine = bool(
-        _WORK.search(body)
-        or _DELIVERABLE.search(body)
-        or re.search(
-            "字段映射.{0,10}(?:错|反)|字段表.{0,8}没|名单.{0,8}没|没给.{0,8}名单|得等|等.{0,15}才能|要占多少人|得花几|做不了|没法|迟迟没|进不了|要花多久",
+            "原定|计划|批了|批的|预算|实耗|工时|实际|实付|费用|结算|支付|额度|核定|批复|批准|审批通过|花费|收尾|已结",
             body,
         )
     )
-    if (
-        re.search("上个?月|上周|去年|季度|上季|每个|分别|截至|明细|总数|总量", body)
-        and re.search(
-            "多少[个条家笔张份]|前几|排名|哪几|最多|总数|总量|(?:项目|客户|单位|部门)名单|分组|排序|按.{0,7}汇总",
-            body,
-        )
-        and not _DELIVERABLE.search(body)
-        and not re.search(
-            "得派|预留多少|还得几|单独开发|得干|约定外|做不了|还要几", body
-        )
-    ):
-        return "report"
-    if re.search(
-        "要.{0,4}多少.{0,5}(?:人天|工时|人日|人手|工程师|工作量)|得花|几个钟头|多少个钟头|按多少人天|少做|少配|套到|补丁|漏掉|做反了|还没发过来|不加预算|原本单卖|我[们方]交的|现场客户",
-        body,
-    ):
-        genuine = True
-    if (
-        not genuine
-        and _PRIVATE.search(body)
-        and not re.search(
-            "项目|开工(?!群|祝)|客户|甲方|合同|方案|医院|店|交付|软件|工程|工厂|我们交|验收|人天|人日",
+    if blocked(body) and not (
+        numbers
+        or re.search(
+            "巡检剧本|演练(?:筹备|工时|计划)|生产演练|演练预计|演练要安排|演练要几|白送.{0,6}演练",
             body,
         )
     ):
         return "unrelated"
-    if not genuine and _DEFINE.search(body):
-        return "definition"
-    if not genuine and _FIELD.search(body):
-        return "field"
-    if (
-        _REPORT.search(body)
-        and (
-            not genuine
-            or re.search("总数|总计|排名|统计一下|(?:项目|部门)名单|多少个项目", body)
-            and not _DELIVERABLE.search(body)
-        )
-        and not (
-            ledger
-            and _MEASURE.search(body)
-            and re.search(
-                "等于|持平|有差额|差多少|超支|对得上|用完|还有多少|相等|剩余", body
-            )
-            and not re.search("多少个|有几家|名单|清单|明细|排行", body)
-        )
-    ):
-        return "report"
-    if (
-        not genuine
-        and not ledger
-        and _OFF.search(body)
-        and re.search(
-            "依赖注入|循环依赖|编译依赖|依赖树|连接复用|多路复用|内存复用|端口复用|软件依赖|套接字|词典|教科书|试题|选择题|造句|成语|歌词|游戏|菜谱|减肥|天气|我家|家庭|生活费|孩子|儿子|女儿|家用|房贷|上下班",
+    ui = _FIELD.search(body) or _UI_ACTION.search(body)
+    word = _DEFINE.search(body) or _TERM.search(body)
+    report = _REPORT.search(body) or _COUNT.search(body)
+    domestic = _OFF_TASK.search(body) or _PRIVATE.search(body) or _OFF.search(body)
+    activity = _LIVE.search(body) or (actions >= 2 and _REAL.search(body))
+    operational = bool(
+        numbers
+        and not re.search(
+            "假设|例句|示例|指标里|表头|术语|提示语|要查|定义|统计表|列名|占比|报表里|总笔数|多少个项目|有哪些|筛选出|筛出|明细|我家|个人预算|家庭预算|家用",
             body,
         )
-        and not re.search("项目|甲方|合同|客户|验收|交付|工时|人天|开工|工程", body)
+    )
+    if re.search(
+        "健身房|户外|徒步|骑行|露营|家庭|个人出游|小朋友|做饭|自驾|我家|玩具|周末去|游戏里|年夜饭|买菜|零花钱|猫粮|菜市场|生日聚会|房租|周末聚餐|海钓|我自己的|私人开销|旅行",
+        body,
+    ) and not re.search(
+        "客户|门店|项目|接口|上线|系统|合同|甲方|软件|交付|工程师", body
     ):
+        return "unrelated"
+    if (
+        re.search(
+            "都有哪些|哪些单子|一共几单|数量是多少|占多大比例|一共多少条|有几家|有多少家|名单发|谁的.{0,6}最多|按部门列|哪几个项目|按行业汇总",
+            body,
+        )
+        and not activity
+    ):
+        return "report"
+    if operational:
+        return ""
+    if (activity and margin > 0.06) or (
+        margin > 0.42
+        and len(body) > 10
+        and not re.search(
+            "我家|家里|字段在哪|是啥意思|鼠标|词典|名词解释|筛选器|工具栏|提示语|点哪个|复选框|按钮在哪|日常生活|演练里",
+            body,
+        )
+    ):
+        return ""
+    if word and (not activity or margin < 0):
+        return "definition"
+    if ui and (not activity or margin < 0):
+        return "field"
+    if report and (not activity or margin < 0) and not (margin > 0.45 and actions):
+        return "report"
+    if domestic and not (_REAL.search(body) and (margin > 0.08 or activity)):
+        return "unrelated"
+    if (
+        len(body) > 10
+        and not actions
+        and margin < -0.12
+        and not (_WORK.search(body) or _DELIVERABLE.search(body))
+    ):
+        return "unrelated"
+    if margin < -0.3 and not ledger and len(body) > 9:
         return "unrelated"
     return ""
