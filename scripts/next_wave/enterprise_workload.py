@@ -115,7 +115,11 @@ def workload(raw):
             ):
                 return _issue("scope")
             hours *= count
-        elif term["unit"] in ("小时", "个小时"):
+        elif term["unit"] in ("小时", "个小时") and not (
+            side == "target"
+            and re.search("总工时|合计工时|总人时", text)
+            and not re.search("工期|窗口|时限|耗时|自然时|时长|历时", text)
+        ):
             return _issue("unit")
 
         if _TOTAL.search(context) and not term["count"]:

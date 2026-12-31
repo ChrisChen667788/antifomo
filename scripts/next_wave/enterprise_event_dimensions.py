@@ -9,7 +9,7 @@ NUMBER = r"[零一二三四五六七八九十百千万亿\d]+"
 # The unit of a modifier (sites, shifts, installments) is not the unit of
 # the amount it governs. Avoid interpreting an ordinal as a multiplier.
 DISTRIBUTION = re.compile(
-    rf"(?<!第)({NUMBER})(?:个)?(?:家|间|批|笔|期|班|天|组|处|个|所|座|趟|月|周|日)(?:[一-龥]{{0,7}}?)各(?!自|不|占|有不同)"
+    rf"(?<!第)({NUMBER})(?:个)?(?:条|家|间|批|笔|期|班|天|组|处|个|所|座|趟|月|周|日)(?:[一-龥]{{0,7}}?)各(?!自|不|占|有不同)"
 )
 RELATIVE = re.compile(
     rf"(?:的|按|收|付|交|要|为|做|占|取|算)(?:其中的?)?(?:一半|半数|({NUMBER})分之({NUMBER}))"
@@ -20,11 +20,17 @@ META = re.compile(
     r"(?:库区|分区|小组|班组|组|不同组|库房|仓库|门店|项目|人员|人|机房|终端|签收单|回执|回单|收据|账本|台账|账|部门|网点|区域|工厂|车间|批次|现场|服务点)"
 )
 RATE = re.compile(
-    r"(?:每|单)(台|件|套|箱|次|单|个|份)(?:按|收|计费|计|价格|定价|为|收取|价|应收|合同价)*$"
+    r"(?:每|单)(台|件|套|箱|次|单|个|份|吨|公斤)(?:按|收|计费|计|价格|定价|为|收取|价|应收|合同价)*$"
 )
 
 
 def metadata(fact):
+    if fact.unit in {"条", "个", "次"} and re.match(
+        "仓|线|生产线|季度|送抵|送达|发出", fact.after
+    ):
+        return True
+    if fact.unit == "季度" and not fact.before.endswith(("连续", "每", "为期")):
+        return True
     if fact.unit in {"份", "个", "张", "笔", "次", "单", "批", "组"} and AUX.match(
         fact.after
     ):
@@ -100,6 +106,16 @@ def factor(body, clause, previous, local, side):
     ):
         # No explicit number of entities: the rate cannot be the whole order.
         return None
+    if side == "baseline" and (
+        rate := re.search(
+            "每(?:个)?(车间|网点|站点|门店|团队|小组|部门|公司|分店|办事处|仓库|厂区)",
+            local,
+        )
+    ):
+        quantities = set(re.findall(rf"({NUMBER})个?{rate[1]}", body))
+        if len(quantities) != 1:
+            return None
+        parts.append(Fraction(_number(quantities.pop())))
     if side == "baseline":
         ratio = RELATIVE.search(local)
         if ratio is None and re.search("总价|总额|原定|总量", local):
@@ -115,6 +131,10 @@ def factor(body, clause, previous, local, side):
             periods = {
                 _number(m[1]) for m in HORIZON.finditer(body) if m[2] == cadence[1]
             }
+            if cadence[1] == "季度" and re.search(
+                "上半年|下半年|两个季度|二个季度", body
+            ):
+                periods.add(2)
             if len(periods) > 1:
                 return None
             if periods:
@@ -217,3 +237,40 @@ def unknown_evidence(clauses):
         ):
             return "scope"
     return ""
+
+
+# Evidence precedence applies before calendar, subtotal and amount solvers.
+# A payment instruction does not prove a credit. Another party's statement,
+# invoice or reservation is acceptable only as context.
+INSTRUCTION = re.compile(
+    r"(?:预约|申请|计划|拟|待)(?:[了的]?)(?:转账|付款|打款|划款)|(?:转账|付款|汇款|打款)(?:预约|申请|计划|指令)|转账排队|付款回单|汇款回执|转账截图|付款截图|转账凭证"
+)
+NOT_VERIFIED = re.compile(
+    r"没核实|没核对|没查实|尚未确认|没有核实|还没查到|没确认|没查到|待核验|未核实|待入账|还没核|未证实|待核对|未核对|对不上流水|未见到账|无法确认"
+)
+SPLIT_UNCLEAR = re.compile(
+    r"没按.{0,8}(?:分|拆)|没有.{0,6}(?:拆分|分开)|未拆分|未区分|没有分开|没单列|没留.{0,6}明细|没给.{0,6}明细|没法分|分不出|分不清|没分摊|没分列|没说各占|未列明各"
+)
+SETTLED = re.compile(
+    r"实(?:际)?(?:收|到[账款])|(?:银行|出纳|财务|已|确[认实])(?:确认|核实|查到|已|确实)?(?:进账|入账|到账)|查到(?:已)?到账"
+)
+
+
+def unresolved_scope(domain, parts):
+    if any(SPLIT_UNCLEAR.search(p) for p in parts):
+        return "allocation"
+    if domain != "income":
+        return ""
+    if not any(INSTRUCTION.search(p) for p in parts):
+        return ""
+    status = "bank"
+    for p in parts:
+        if NOT_VERIFIED.search(p) or INSTRUCTION.search(p):
+            status = "bank"
+        elif (
+            SETTLED.search(p)
+            and re.search(r"[零一二三四五六七八九十百万千亿\d]+(?:万|亿)?元", p)
+            and not re.search("未|没|预计|如果|假设|是否|不确定|尚待|待批", p)
+        ):
+            status = ""
+    return status

@@ -185,3 +185,23 @@ def test_independent_lots_cancellations_and_packets(text, target, actual):
 )
 def test_never_assume_no_overlap_or_an_empty_bin(text):
     assert compare(text).status == "ambiguous"
+
+
+@pytest.mark.parametrize(
+    "intent", ["付款预约", "预约转账", "转账截图", "汇款回执", "付款申请", "付款回单"]
+)
+def test_payment_intent_is_not_bank_evidence(intent):
+    prompt = f"应收2000元，客户发来{intent}2000元，银行还没核实。收齐了吗？"
+    outcome = search({"_generation": 20}, prompt, "销售")
+    assert outcome["comparison"]["status"] == "ambiguous"
+    assert "银行" in outcome["guidance"]["question"]
+    assert "stable" not in outcome["routes"]
+    paid = compare(prompt.replace("银行还没核实", "银行确认到账1500元"))
+    assert (paid.target, paid.actual) == (2000, 1500)
+
+
+def test_unallocated_quantity_never_proves_a_site_target():
+    result = compare(
+        "约定本月巡检30次，东区和西区合计完成30次，没按各区拆分。东区实际巡检量符合约定吗？"
+    )
+    assert result.issue == "allocation"

@@ -236,3 +236,25 @@ def test_fixed_but_pending_retest():
         "导出乱码已经修好了，可客户的测试环境还没恢复，复验只能等着，这个进度怎么报？"
     )
     assert_consistent(pending, route(pending), "dependency rework")
+
+
+@pytest.mark.parametrize("speaker,done", [("周工", True), ("沈工", False)])
+def test_only_estimator_can_settle_the_forecast(speaker, done):
+    text = f"请周工估一下上线需要多少人天。{speaker}已经报了数，客户还没提供测试账号。"
+    output = answer(text)
+    assert ("estimate" in output["routes"]) != done
+    assert "dependency" in output["routes"]
+
+
+def test_new_script_is_not_reuse_without_prior_asset():
+    text = "客户没给字段清单，接口对接受阻。请粗算一下转换脚本要写几个人日。"
+    result = answer(text)
+    assert "estimate" in result["routes"]
+    assert "reuse" not in result["routes"]
+
+
+def test_completion_and_verified_recurrence():
+    text = "服务人员确认同步故障已经修好。工单可以关了。"
+    assert "rework" not in answer(text)["routes"]
+    text += "回归又发现老问题，需要修掉。"
+    assert "rework" in answer(text)["routes"]

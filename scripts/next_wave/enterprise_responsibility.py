@@ -151,7 +151,7 @@ _NEGATED = re.compile(
 )
 _PAUSE = re.compile(
     life.WITHDRAW.pattern
-    + "|撤单|暂停|中止|终止|否决|搁下|先别做|先不做|先停|先算了|先放一放|不必再|不需要再|不用再|不用修|不用估|免掉|免了|豁免|弃用|停用"
+    + "|撤单|暂停|中止|终止|否决|搁下|先别做|先不做|先停|先算了|先放一放|不必再|不需要再|不用再|不用修|不用估|拿掉了|免掉|免了|豁免|弃用|停用"
 )
 _RESUME = re.compile(
     r"恢复(?!前|后再|原合同|原约定)|重启|重开|重提|重新(?:发|修|提|开|启动|下单|要求|安排|确认|申请|委托|加|启用|批准|授权)|"
@@ -363,6 +363,15 @@ def _reduce(book, q, part, role):
         book.recipient = None
     has_condition = _conditions(book, q, part, team, moved)
     labels = _labels(q)
+    if _BLANK.search(q) and "reuse" in book.duties:
+        book.accept(Event(part, "reuse", Action.CLOSE))
+    if _FIXED_TASK.search(q) and re.search("修|改完", q):
+        labels.add("rework")
+    if _COPY.search(q) and not re.search("不用|不再|不要|不能|不必", q):
+        labels.add("reuse")
+        book.changed.add("reuse")
+        if "变更说明" in q:
+            labels.discard("scope")
     # A completed repair still has an open verification task while the
     # retest is explicitly blocked. A later successful retest can close it.
     if (
@@ -543,9 +552,65 @@ def _alternatives(frames):
     return skip, decisions, pending
 
 
+_REPORT = re.compile(
+    r"(?:已(?:经)?|刚(?:刚)?)(?:报了数|报完|给了数|报出结果|提交了结果|给出结果)"
+)
+_BLANK = re.compile(
+    r"从(?:空白?表|空白页|空白文档|白纸|零).{0,5}(?:重[新填写]|开始|另写)"
+)
+_RECUR = re.compile(
+    r"(?:回归|复测|复验).{0,8}(?:又|仍).{0,6}(?:老问题|故障|漏|出错|异常)"
+)
+_NEW_WORK = re.compile(
+    r"(?:粗算|估|算一下|算下).{0,12}(?:脚本|方案|工具|代码).{0,5}(?:写|开发|制作|编写)"
+)
+_COPY = re.compile(
+    r"(?:照|按|依照|参照)(?:着)?(?:去年|上一?[期次届轮]|旧|原有|老项目).{0,14}(?:模板|底稿|范本|脚本|图纸)"
+)
+_FIXED_TASK = re.compile(
+    r"(?:问题|故障|错误|缺陷).{0,8}(?:改完了|修完了|修好了|已修复|已经修好)|(?:工单|故障).{0,4}(?:可[以]?关|已关闭|已结案)"
+)
+
+
+def _named_estimates(frames, result):
+    """A response from the estimator settles their forecast, not a vendor gate."""
+    updates = {}
+    owners = set()
+    for f in frames:
+        q = f.text
+        if _UNCONFIRMED.search(q) or life.SKIP.search(q):
+            continue
+        if "estimate" in _labels(q):
+            who = re.match(
+                r"(?:请|让|叫|由|安排)?([一-龥]{2,3}?)(?=负责|还得|估|算|测算|预估|核算)",
+                q,
+            )
+            if who:
+                owners.add(who[1])
+        elif len(owners) == 1 and q.startswith(tuple(owners)):
+            if _REPORT.search(q) and not re.search("未|没|不|暂估", q):
+                updates["estimate"] = life.Update((), "估算负责人已给出结果。")
+            elif re.search("还没给|还未报|尚未交|仍未给", q):
+                updates["estimate"] = life.Update((f.part,), "估算结果仍待提交。")
+                for label in ("dependency", "reuse"):
+                    if result["routes"].get(label) == "learned" and not any(
+                        label in other.evidence for other in frames
+                    ):
+                        updates[label] = life.Update((), "待交的是本方估算结果。")
+        if _REFORECAST.search(q):
+            updates.pop("estimate", None)
+    return updates
+
+
 def _status_cue(text):
     return bool(
         _EFFORT_REQUEST.search(text)
+        or _REPORT.search(text)
+        or _BLANK.search(text)
+        or _NEW_WORK.search(text)
+        or _COPY.search(text)
+        or _FIXED_TASK.search(text)
+        or re.search("到我手上|拿掉了", text)
         or _EFFORT_DONE.search(text)
         or _PAST_GAP.search(text)
         or (_REFORECAST.search(text) and _MISSED_EFFORT.search(text))
@@ -625,12 +690,33 @@ def apply_responsibility(raw, result, role, protect=()):
     """Apply confirmed changes only. A caller's role alone never narrows the query."""
     if (
         result["comparison"]["status"] != "absent"
+        and not (
+            _COPY.search(raw)
+            and re.search("重提|重新提出|加回", raw)
+            and not re.search(r"元|万|[0-9]", raw)
+        )
         and (
             not _HANDOVER.search(raw)
             or re.search(r"预算|费用|款|支出|实付|实耗|成本|金额|元|额度|\d", raw)
         )
     ) or len(result.get("events", ())) < 2:
         return result
+    if _RECUR.search(raw) and re.search("修掉|要修|得修|返修", raw):
+        frames = parse(raw)
+        if len(frames) == len(result["events"]) and not re.search(
+            "如果|假如|怎么点|字段名|举例|假设|演练设定|小说|并未发现", raw
+        ):
+            parts = tuple(f.part for f in frames if _RECUR.search(f.text))
+            tail = "，".join(f.text for f in frames[parts[-1] - 1 :]) if parts else ""
+            if re.search("修掉|要修|得修|返修", tail) and not re.search(
+                "修好|已解决|已修复|不必|不用|无需|没有|并未|不需要|已改完", tail
+            ):
+                return life.project(
+                    result,
+                    frames,
+                    protect,
+                    {"rework": life.Update(parts, "回归检查发现原问题仍待修正。")},
+                )
     if not (
         _HANDOVER.search(raw)
         or _TRANSFER.search(raw)
@@ -732,6 +818,29 @@ def apply_responsibility(raw, result, role, protect=()):
                 book.changed.add(label)
     updates = book.project(routes, focus)
     updates.update(_reconcile_evidence(result, frames, book, body))
+    if not focus:
+        updates.update(_named_estimates(frames, result))
+        if (
+            "reuse" in routes
+            and _NEW_WORK.search(body)
+            and not any("reuse" in f.evidence for f in frames)
+            and not re.search(
+                "复用|套用|沿用|拿来|照搬|底稿|模板|上次|现成|旧|原有", body
+            )
+        ):
+            updates["reuse"] = life.Update((), "新建工作的估算未提到沿用旧成果。")
+        if "工单" in body and re.search("已有|原有|原本|之前", body):
+            failed = tuple(
+                f.part
+                for f in frames
+                if re.search("又停了|又坏了|又断了|再次中断", f.text)
+            )
+            if (
+                failed
+                and re.search("等.{0,4}恢复|请.{0,4}修复|要修", body)
+                and not re.search("已恢复|已修好|修完|复测通过", body)
+            ):
+                updates["rework"] = life.Update(failed, "已有服务再次中断，仍需修复。")
     if (
         (focus or handover)
         and "scope" in routes
@@ -762,7 +871,7 @@ def apply_responsibility(raw, result, role, protect=()):
             tuple(d.part for d in repairs if d.active), "仍有未解决的交付问题。"
         )
     if (
-        (handover or focus)
+        (handover or focus or _TRANSFER.search(body) or _COPY.search(body))
         and "scope" in book.changed
         and "rework" in routes
         and not repairs

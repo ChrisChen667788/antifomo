@@ -24,7 +24,10 @@ _REPORT = re.compile(
     r"[,;].{0,18}(?:统计|汇总|列出|分组)"
 )
 _NONWORK = (
-    (r"小说|文学创作|写作练习|剧本|虚构故事", r"倒叙|插叙|叙事|伏笔|情节|文笔|主角|人物塑造|写法"),
+    (
+        r"小说|文学创作|写作练习|剧本|虚构故事",
+        r"倒叙|插叙|叙事|伏笔|情节|文笔|主角|人物塑造|写法",
+    ),
     (r"桌游|掷骰|骰子|扑克牌|打牌", r"概率|几率|点数|胜率|玩法"),
     (r"普通话|朗读|发音练习|语文课", r"读音|读第?几声|怎么读|声调|变调|拼音"),
     (r"练字|硬笔|毛笔|书法|楷书|行书", r"笔顺|笔画|起笔|收笔|顺序写|先写|怎么写"),
@@ -52,6 +55,15 @@ def _kind(raw, result):
         and result["guidance"]["kind"] in {"unrelated", "business", "uncertain"}
         and not re.search(r"不(?:要|用|必|需|想|是|查|看)|无需|别再", tail)
     ):
+        if re.search("口径|以什么为准|是从.+还是从", text) and re.search(
+            "弄明白|以什么为准|怎么算|还是从", text
+        ):
+            return "definition"
+        if re.search(
+            "系统里那个值|当前处理人|哪一栏|挂在谁名下|登记的.{1,8}叫什么|申请单上.+选的是",
+            tail,
+        ):
+            return "field"
         if _STORED_VALUE.search(tail):
             return "field"
         if _REPORT.search(tail):
@@ -81,7 +93,12 @@ def protect_boundary(raw, result):
         "events": events,
         "segments": [{**row, "accepted": []} for row in result["segments"]],
         "operations": [],
-        "comparison": {"basis": "", "scope": "unknown", "clarify": "", "status": "absent"},
+        "comparison": {
+            "basis": "",
+            "scope": "unknown",
+            "clarify": "",
+            "status": "absent",
+        },
         "fallback_blocked": True,
         "guidance": {
             "kind": kind,
