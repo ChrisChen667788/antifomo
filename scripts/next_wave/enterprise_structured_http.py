@@ -24,12 +24,11 @@ def replay(name):
         and os.getenv("AF_ORDER_ENABLED") != "1"
     )
     from app.main import app
+    from enterprise_app import VERSIONS, structured_app
     from fastapi.testclient import TestClient
     from pytest import MonkeyPatch
-    from test_r5_commercial_journey import migrated_team
-
-    from enterprise_app import VERSIONS, structured_app
     from test_enterprise_team import pack, session
+    from test_r5_commercial_journey import migrated_team
 
     cases = list(load(name))
     counts = Counter(row[0] for row in cases)

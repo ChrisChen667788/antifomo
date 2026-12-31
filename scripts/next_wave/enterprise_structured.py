@@ -8,6 +8,7 @@ from pathlib import Path
 
 from enterprise_calibration import apply
 from enterprise_context_transfer import suggest
+from enterprise_event_chain import close_effort, relations
 from enterprise_frames import _DELIVERABLE, _MEASURE, _OFF, parse
 from enterprise_intent_context import _REASONS
 from enterprise_ledger_graph import assess
@@ -169,6 +170,18 @@ def _compare(text, frames, base):
             "scope": "budget",
             "clarify": "",
         }
+    if (
+        outcome["status"] != "equal"
+        and close_effort(text)
+        and (any(f.evidence for f in frames) or relations(frames))
+    ):
+        outcome = {
+            "status": "equal",
+            "scope": "budget",
+            "basis": "同一阶段完工工时与原计划一致",
+            "clarify": "",
+        }
+        math = ["核对该阶段的计划与实耗", "按原单位理解省略的工时单位"]
     if past:
         math = ["已分开核对前段实耗和后续任务", *math]
     return outcome, math
@@ -201,6 +214,7 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
         elif re.search('[“「"]', raw):
             raw = "，".join(f.text for f in keep)
 
+    links = relations(frames)
     active = [f for f in frames if f.intent not in _KINDS]
     kinds = [f.intent for f in frames if f.intent in _KINDS]
     meta = next((x for x in kinds if x != "unrelated"), "unrelated")
@@ -234,6 +248,14 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
         "又卡|还没给|但.{0,10}还没|又得等", raw
     ):
         finished = True
+    if re.search("不缺|没被卡|没卡住|无需再等|不受影响", raw) and not re.search(
+        "没给|未给|没开|未开|又卡", raw
+    ):
+        finished = True
+    if re.search(
+        "没被退|没退回|没返工|不用返工|没要求重做|不需复验", raw
+    ) and not links.get("rework"):
+        forbidden.add("rework")
     if finished:
         forbidden.add("dependency")
     explicit = any(f.denied for f in frames)
@@ -288,6 +310,16 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
         kind = meta_request(raw, ledger_evidence)
         if kind:
             return _excluded(kind, frames)
+        if links and (
+            work > 0.25
+            or len(links) >= 2
+            or re.search(
+                "交付|客户|项目|对方|厂商|联调|供应|伙伴|设备商|原厂|合同|顾问|估时|要花|复盘|新活|额外工作",
+                raw,
+            )
+        ):
+            work = max(work, 0.21)
+            bound.update(links)
         if re.search(
             "字段映射.{0,10}(?:错|反)|字段表.{0,8}没|白名单.{0,8}没|要占多少人|预留多少人|得花几",
             raw,
@@ -360,7 +392,7 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
         math = []
     r.update(comparison=balance, operations=math)
     fiscal = bool(balance["status"] != "absent" or ledger_evidence)
-    if fiscal and not _FUTURE.search(q):
+    if fiscal and not _FUTURE.search(q) and "estimate" not in links:
         bound.discard("estimate")
 
     # Score both the whole request and each distinct event. Scores only
@@ -466,6 +498,80 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
             )
         ):
             routes.pop("dependency")
+    if not shadow:
+        for action in links:
+            if (
+                action == "scope"
+                and re.search("价格不动|另算钱|新活|免费加", raw)
+                and not re.search("不看|不查|忽略|没要求|合同内|已包含|没有新增", raw)
+            ):
+                veto.discard(action)
+            if (
+                action not in veto
+                and action in bound
+                and work > 0
+                and not (
+                    action == "estimate"
+                    and fiscal
+                    and not _FUTURE.search(raw)
+                    and not re.search(
+                        "预留一下|人力估|工作量估|估算后|估出|估一估|估摸|多少|得几|要几|几位|几个",
+                        raw,
+                    )
+                )
+            ):
+                routes.setdefault(action, "event")
+        if (
+            "dependency" in routes
+            and "dependency" not in trusted
+            and re.search("方案还没交|项目还没签|刚想|还没动手", raw)
+            and not re.search("等|一直|迟迟|没法|不让|卡住|没给", raw)
+        ):
+            routes.pop("dependency")
+        if (
+            "reuse" in routes
+            and "reuse" not in trusted
+            and "reuse" not in links
+            and not re.search(
+                "省|复用|沿用|利旧|旧|接着用|重复使用|套用|照搬|再利用|省去|节省|搬来|用现成|不重|用以前",
+                raw,
+            )
+            and re.search("签收的|修复|已交付|重新提|重交|验收失败|复验", raw)
+        ):
+            routes.pop("reuse")
+        if (
+            "scope" in routes
+            and "scope" not in trusted
+            and "scope" not in links
+            and "scope" not in bound
+            and "dependency" in routes
+            and not re.search(
+                "要求|合同|增加|报价|额外|免费|再加|追加|要我|顺带|增项|想要|白送|多做|范围|新提",
+                raw,
+            )
+        ):
+            routes.pop("scope")
+        if (
+            "estimate" in routes
+            and "estimate" not in trusted
+            and routes["estimate"] == "learned"
+            and not _FUTURE.search(raw)
+            and not links.get("estimate")
+            and re.search("排个顺序|先后|谁先|怎么处理", raw)
+        ):
+            routes.pop("estimate")
+        if (
+            "rework" in routes
+            and "rework" not in trusted
+            and "reuse" in routes
+            and "rework" not in links
+            and re.search("少干|省去|拿.{0,14}改一下就|少写|省得|不用重新", raw)
+            and not re.search(
+                "反馈|退回|错|反了|验收|缺陷|漏|修复|返工|返修|重新发|得重|出问题|有毛病|补丁|改完了|修好",
+                raw,
+            )
+        ):
+            routes.pop("rework")
     for key in veto - trusted:
         routes.pop(key, None)
     r["excluded"] = sorted(veto - set(routes))
@@ -518,6 +624,15 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
     if kinds and meta != "unrelated" and routes:
         guide["reason"] = "已略过操作或报表分句，保留业务事件。"
     r["events"] = [f.public(routes) for f in frames]
+    for row in r["events"]:
+        extra = [
+            k
+            for k, indices in links.items()
+            if row["part"] in indices and k in routes and k not in row["causes"]
+        ]
+        row["causes"].extend(extra)
+        if row["causes"]:
+            row["kind"] = "business"
     r["segments"] = [
         {
             "part": f.part,

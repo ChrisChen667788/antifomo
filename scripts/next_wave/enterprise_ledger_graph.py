@@ -12,22 +12,22 @@ from enterprise_budget_review import _answer
 from enterprise_itemized import _SPAN, _half
 
 _PLAN = re.compile(
-    r"预算|计划|原定|原排|额度|原批|核给|批下来|批下|获批|批复|批了|批的|批准|核定|核了|核准|核的|给了|给的|留了|预留|留的|立项|总盘子|排了|安排了|经费|锁定的|限额"
+    r"预算|计划|原定|原排|额度|原批|审批通过|批给|核给|批下来|批下|获批|批复|批了|批的|批准|核定|核了|核准|核的|给了|给的|留了|预留|留的|立项|总盘子|排了|安排了|经费|锁定的|限额"
 )
 _ACTUAL = re.compile(
     r"支出|实[付际耗记录报结做填支花]|付|款|支了|报了|花|刷|结了|结算|结清|决算|记了|登记|入账|封账|扣了|扣款|耗|用了|用掉|干了|做了|签认|签了|原价|投入|收了|收取|打卡|工时表|工时单|播了|列支|打了|用时|另收|另记|另加|账单|工时封账|考勤|结单|合付|净额|总费用|实做|完工|领了?|实发|停了|录了|实测|跑了|记入|发了|总共花了|付清|定金|结账|实际计费|最后收|结单|交了"
 )
 _MORE = re.compile(
-    r"调增|追加|增批|上调|转回|转入|调入|调进|挪入|拨入|划入|增拨|增加|追批|补批|再批|又批|加批|再给|挪过来|加拨|补了|多批|加了"
+    r"调高|提高|调增|追加|增批|上调|转回|转入|调入|调进|挪入|拨入|划入|增拨|增加|追批|补批|再批|又批|加批|再给|挪过来|加拨|补了|多批|加了"
 )
 _LESS = re.compile(
-    r"核减|下调|调减|削减|减掉|砍掉|划给|划走|划出|调出|转出|转给|减拨|挪出|挪给|扣减|减少|收回|减了|调给|拨给"
+    r"核减|调低|降低|下调|调减|削减|减掉|砍掉|划给|划走|划出|调出|转出|转给|减拨|挪出|挪给|扣减|减少|收回|减了|调给|拨给"
 )
 _RESET = re.compile(
     r"(?:调[整减增高低]?|改|降|升|提高|压缩|削减|改定|变更|修订|核减)(?:到|至|为|成)|重新核定|最终批复|最新批复|最后批了"
 )
 _CREDIT = re.compile(
-    r"退[还回了款费给票来掉]|退货|退差价|返款|返[还款现回]|优惠|减免|立减|折让|冲[销减回抵]|抵扣|拿回|剔除|去掉|多记|误挂|重复[计记]|退$|扣除|减去|折扣|减了|重复录"
+    r"退[还回了款费给票来掉]|退货|退差价|返款|返[还款现回]|优惠|减免|立减|折让|冲[销减回抵]|抵扣|抵掉|抵了|抵减|拿回|剔除|去掉|多记|误挂|重复[计记]|退$|扣除|减去|折扣|减了|重复录"
 )
 _INCLUDED = re.compile(
     r"其中|含有|已含|包含|包括|内含|里含|里面含|含了|已计入|算在|含(?:了)?(?:首付|定金|预付|运费|手续费)"
@@ -180,7 +180,73 @@ _RETURNED = re.compile(
 )
 
 
+# Quantities and rates carry independent scale factors. Reduce a matched pair
+# to the equivalent per-unit rate *before* lexical money extraction.
+_MULTIPLIER = {"": 1, "十": 10, "百": 100, "千": 1000, "万": 10000, "亿": 100000000}
+_VOLUME_UNIT = (
+    "条|页|件|套|个|张|次|瓶|米|份|块|册|本|笔|单|人次|字|行|分钟|小时|公里|公斤|兆|台"
+)
+_VOLUME = rf"(?P<count>\d+(?:\.\d+)?)(?P<scale>[十百千万亿]?)(?P<kind>{_VOLUME_UNIT})"
+_RATE_START = rf"每(?P<base>[十百千万亿]|\d+)?(?P<kind>{_VOLUME_UNIT})(?:按|收|结算|计费|计)?(?P<price>\d+(?:\.\d+)?)元"
+_RATE_END = _RATE_START.replace("(?P<kind>" + _VOLUME_UNIT + ")", "(?P=kind)")
+_AFTER_VOLUME = re.compile(
+    _VOLUME
+    + r"(?:结清|已付清|收取|计费|开票|实付|结算|按|全部|的|了|[,。;]){0,5}"
+    + _RATE_END
+)
+_BEFORE_VOLUME = re.compile(
+    _RATE_START
+    + r"(?:结清|收取|实付|实际|计费|已|结算|本期|数量|共|一共|账单上|账单|为|按|用了|了|[,。;]){1,7}"
+    + _VOLUME.replace("(?P<kind>" + _VOLUME_UNIT + ")", "(?P=kind)")
+)
+_COIN = re.compile(r"(\d+(?:\.\d+)?)(毛钱?|角钱?|分钱)(?!钟)")
+
+
+def _decimal_text(n):
+    # All factors have finite decimal expansions. Refuse repeating rates
+    # instead of rounding to cents (or comparing a fraction as two numbers).
+    n = Fraction(n)
+    for places in range(20):
+        if n.denominator == 1:
+            text = str(n.numerator).zfill(places + 1)
+            return text[:-places] + "." + text[-places:] if places else text
+        n *= 10
+    raise Unclear("unit")
+
+
+def _tariffs(q, ledger):
+    def line(m):
+        volume = _number(m["count"]) * _MULTIPLIER[m["scale"]]
+        base = m["base"] or ""
+        divisor = _number(base) if base.isdecimal() else _MULTIPLIER[base]
+        if divisor <= 0 or (
+            volume.denominator != 1
+            and m["kind"] not in ("米", "分钟", "小时", "公里", "公斤", "兆")
+        ):
+            raise Unclear("unit")
+        ledger.note("统一用量与单价的计费单位")
+        value = volume * _number(m["price"]) / divisor
+        return "实际计费" + _decimal_text(value) + "元"
+
+    def coins(m):
+        ledger.note("统一元角分")
+        return _decimal_text(_number(m[1]) / (100 if m[2][0] == "分" else 10)) + "元"
+
+    q = _COIN.sub(coins, q)
+    q = re.sub(
+        rf"(\d+(?:\.\d+)?)元(?:一|1)({_VOLUME_UNIT})(?=(?:结清|买了|支付|采购|付了|结了))",
+        r"每\2\1元",
+        q,
+    )
+    if not re.search(r"原价退|按原价|阶梯|打包|起步|不足|向上取整|进位", q):
+        q = _AFTER_VOLUME.sub(line, q)
+        q = _BEFORE_VOLUME.sub(line, q)
+    return q
+
+
 def _products(q, ledger):
+    q = _tariffs(q, ledger)
+
     if re.search("原价退|按原价", q):
         paid_back = re.search(
             "已(?:经)?到账|已退清|退回到账|结清|实际收到退款|已入账", q
@@ -394,7 +460,7 @@ def _guard(q):
     ):
         raise Unclear("partial")
     if re.search(r"预付|定金|订金|预支|首付|启动款|备用金", q) and not re.search(
-        r"尾款|余款|结清|结算|付清|核销|已抵|已冲|累计|全[部额]|账已|报销完|最后一笔|最后一批",
+        r"尾款|余款|结清|结算|付清|关账|核销|已抵|已冲|累计|全[部额]|账已|报销完|最后一笔|最后一批",
         q,
     ):
         raise Unclear("pending")
@@ -458,6 +524,11 @@ def _evaluate(q, terms, l):
         b = t.before
         local = re.split("[,。;]", b)[-1]
         after = re.split("[,。;]", t.after)[0]
+        if not i and _PLAN.search(local):
+            local = re.sub(
+                r"\d+个?[^,。;\d]{0,6}(?=一共|合计|总共|总价|共计)", "", local
+            )
+            b = re.sub(r"\d+个?[^,。;\d]{0,6}(?=一共|合计|总共|总价|共计)", "", b)
         if re.search(
             r"\d|每|各|单价|×|[*/]|(?<!\d)点半",
             b.replace("每天", "") if "实记" in b else b,
@@ -490,7 +561,8 @@ def _evaluate(q, terms, l):
                 if not replace and bool(up) == bool(down):
                     raise Unclear("plan")
                 if re.search(
-                    r"拟|建议|申请|待批|被拒|撤回|取消|作废|否决|驳回|没批", b + after
+                    r"拟|建议|申请|待批|被拒|撤回|取消(?![一二三四五六七八九十0-9]+(?:台|件|个|天|笔|套|张|次))|作废|否决|驳回|没批",
+                    b + after,
                 ):
                     raise Unclear("plan")
                 l.change(t, 1 if up else -1, replace)
@@ -502,7 +574,9 @@ def _evaluate(q, terms, l):
         if plan and not (i and re.match(r"的?(使用)?预算[,。]", b)):
             if l.budget is None:
                 l.budget = t.value
-            elif l.actual is None and re.search("合并|合着|总额|一并|整个项目", q):
+            elif l.actual is None and re.search(
+                "合并|合着|总额|一并|整个项目|合计|合起来|合在一起", q
+            ):
                 l.budget += t.value
                 l.note("合并同范围分项额度")
             else:
@@ -515,6 +589,10 @@ def _evaluate(q, terms, l):
             return False
         if (
             _CREDIT.search(local)
+            or (
+                re.match(r"的?(?:代金|优惠|抵用)?券", after)
+                and re.search("用|抵|扣", local)
+            )
             or re.match(
                 r"(?:(?:昨天|前天|今天|上周|当日|昨日|已|已经|的|也|原路)){0,3}(?:退回|退还|退款|返还|折让|已退)",
                 after,
@@ -528,6 +606,17 @@ def _evaluate(q, terms, l):
             or re.match(r"已(?:含|包含|计入|包括)在", after)
         ):
             kind = "part"
+        elif re.match(
+            "的?(?:尾款|余款|货款|定金|预付款)(?:已|也|都)?(?:付|结|交)", after
+        ):
+            kind = "charge"
+        elif (
+            re.search("税额|增值税", local)
+            and re.search("不含税|未税", q)
+            and re.search("(?<!不)含税", q)
+        ):
+            kind = "charge"
+            l.note("将明示税额计入未税价")
         elif _HOLD.search(local) and re.search("扣|留", local):
             kind = "credit"
         elif re.search("累计|累付|截至|到目前共", local):
@@ -536,6 +625,15 @@ def _evaluate(q, terms, l):
             l.actual is not None
             and _TOTAL.search(local)
             and not re.search("另|又|还有|额外|再付|补付|再花|另外", local)
+            and not (
+                local.endswith("一共")
+                and l.charges == 1
+                and re.fullmatch("[一-龥]{2,6}一共", local)
+                and not re.search(
+                    "最终|两笔|全部|总共|最终|合计|加起来|共计|最后|实际|实付|结账|总额",
+                    local,
+                )
+            )
         ):
             kind = "total"
         elif (
@@ -544,7 +642,7 @@ def _evaluate(q, terms, l):
             or (
                 l.actual is not None
                 and re.search(
-                    r"另|又|加上|费|第.{1,3}笔|最后一笔|最后一批|^和|^、|^与|^及|^\+|班|组",
+                    r"另|又|加上|费|一共|第.{1,3}(?:个?月|季度|年|期|周|天)|第.{1,3}笔|最后一笔|最后一批|^和|^、|^与|^及|^\+|班|组",
                     b,
                 )
             )
@@ -566,7 +664,7 @@ _OPEN_PAYMENT = re.compile(
     r"(?:到账|到帐|入账|进账|入帐|收回|收到|收齐|支付|付款|付清|打款|转账|退回|退还|退款|结清|结算|计入|算入|包含|记账|计费|算进|计进|扣款|汇款|退|付)"
     r"|(?:审批|申请|审核|退款|退费|退货|付款|支付|转账|汇款)(?:还)?(?:在途|处理中|进行中|申请中|审批中|中)"
     r"|(?:尾款|余款|退款|退费|手续费|运费|差旅费|服务费|税费|额外费用|支出)[^,。;?]{0,10}(?:未到|未清|没到|没收|另计|另算|待定|在路上|在途|不详|没算|未计|没计|尚欠|未含|不含|未包含)"
-    r"|(?:另计|另算|未计入|尚欠|未包含|不含|没算上|漏算|漏记)(?:的|了)?(?:运费|手续费|服务费|税费|差旅费|尾款|额外费用)"
+    r"|(?:另计|另算|未计入|尚欠|未含|未包含|不含|没算上|漏算|漏记)(?:的|了)?(?:运费|手续费|服务费|税费|差旅费|尾款|额外费用)"
 )
 _OWNER = re.compile(
     r"(我方|我们|本方|对方|客户|甲方|乙方|供应商|承包商|公司)(?:自己|自费|这边|的|项目|本期|本次|最终|实际|原|总|已|累计|净){0,4}(?=预算|计划|支出|实付|实耗|花了|支付|付了|付出|成本|费用|打款)"
@@ -587,6 +685,21 @@ def _preflight(q):
         q,
     ):
         return _answer("pending")
+    if re.search(
+        r"(?:数量|用量|合格率|时长|条数|件数|页数|人头|台数|家数|工时|时数|票据|耗时|定价|价格|费用|收费|款|余款|天数|增购|单价|尾款|结算)[^,。;]{0,9}(?:待定|未定|未知|未核|在谈|在查|不明确|没敲定|没最终|要等|得等|再定|才定|没齐|没核|没报|没给|待确认|还没|还在谈|没填|没定|没写|没出|尚未|还缺)"
+        r"|(?:待定|再定|等[^,。;]{1,12}才|尚不清楚|缺少|没填|未填|没登记|还在谈|没记录|还没报|尚未统计|没写|未知|没记|尚未确定|没核)[^,。;]{0,7}(?:条数|页数|用量|单价|数量|耗时|时长|收费|实际费用|费用|工时|合格率|天数|金额)"
+        r"|(?:批|部分|余下|剩下|尾款|材料|费用|发票|账单|单据|报销|工时|记录|订单|款项)[^。;]{0,10}(?:正在|尚在|还在|仍在|待)(?:质检|审核|核账|复核|验收|审价|定价|收货|清算|分摊|谈价|对账|计费)",
+        q,
+    ):
+        return _answer("pending")
+    # Check both labels even when they disagree. Otherwise a rejected
+    # product could accidentally fall back to the old unit-price comparison.
+    for pair in re.finditer(
+        rf"{_VOLUME},?(?:按)?每(?:[十百千万亿]|\d+)?({_VOLUME_UNIT})\d+(?:\.\d+)?(?:元|角|毛|分钱)",
+        q,
+    ):
+        if pair["kind"] != pair[4]:
+            return _answer("unit")
     if _OPEN_PAYMENT.search(q) or re.search(
         r"退款[^。;]{0,12}(?:只|仅)?(?:审批|审核)通过(?![^。;]{0,10}(?:已到账|已收到|已入账))",
         q,
@@ -678,6 +791,12 @@ def assess(raw, previous):
         if not _evaluate(q, terms, l):
             return previous
     except Unclear as err:
+        if (
+            err.args[0] == "sum"
+            and len(terms) >= 3
+            and re.search("合计|总计|累计|最终一共", q)
+        ):
+            return _answer("sum")
         if _INTERVAL.search(q) or _HOLD.search(q) or re.search("原价退|按原价", q):
             return _answer(err.args[0])
         if (

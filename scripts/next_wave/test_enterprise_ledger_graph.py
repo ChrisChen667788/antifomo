@@ -194,3 +194,52 @@ def test_quantity_order_and_duration(query, base):
 )
 def test_unknown_adjustment_prevents_final_net(q):
     check(q, "ambiguous")
+
+
+@pytest.mark.parametrize(
+    "query,base",
+    [
+        ("预算{}元，实际处理1.25万条，每千条4元，另付6元服务费，已结清。", 56),
+        ("核准{}元，按每百次3.5元结算，本期实际计费2500次，已扣清。", 87.5),
+        ("预算{}元，实际结了500页，每页4角，另有200页每页8分钱，都已付清。", 216),
+        ("预算{}元，实际按15元一个结清了30个账号。", 450),
+        ("预算{}元，账单原价900元，满减券抵掉45元，余款付清。", 855),
+        ("批给开发{}小时，开发3人各用8小时，另付验收工时5小时。", 29),
+        ("季度计划{}人日，第一个月实际用了5人日，第二个月6人日，第三个月7人日。", 18),
+        ("设备批了{}元，安装批了190元。采购实付450元，施工实付170元，只看合计。", 430),
+        ("含税预算{}元，最后不含税部分实付200元，税额12元，一起付清。", 212),
+    ],
+)
+def test_tariffs_and_scope(query, base):
+    check(query.format(base), "equal")
+    check(query.format(base + 0.01), "different")
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "原计划400元，实际发了500页，每页8毛，后续还有追加订单，合格页数尚未确定。",
+        "预算1000元，已付1000元，第二批还在质检，实际计费数量未知。",
+        "预算3000元，已付3000元，尾款得等客户复核后再定。",
+        "预算120工时，实际先用100工时，还有一张工单没填耗时。",
+        "预算100元，实付100元，增购数量没敲定。",
+        "预算100元，实付100元，抵扣券能抵多少还没定。",
+    ],
+)
+def test_unpriced_lines_block_prior_equality(q):
+    check(q, "ambiguous")
+    prior = {"status": "equal", "scope": "budget", "basis": "", "clarify": ""}
+    assert assess(q, prior)["status"] == "ambiguous"
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "预算100元，实际使用1万次，每千条10元，已结清。",
+        "预算100元，实际结了100页，每张1元，已付清。",
+        "预算100元，实际发了400张，每张0.25元，未含服务费。",
+        "预算100元，实际付款80元，最终一共100元。",
+    ],
+)
+def test_amount_with_incompatible_or_incomplete_basis(q):
+    check(q, "ambiguous")

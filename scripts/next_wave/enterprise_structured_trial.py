@@ -23,6 +23,7 @@ ENGINE = sorted(
             "structured",
             "frames",
             "purpose",
+            "event_chain",
             "ledger_graph",
             "context_transfer",
             "context_trial",

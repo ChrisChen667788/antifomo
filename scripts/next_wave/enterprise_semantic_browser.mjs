@@ -229,6 +229,26 @@ async function exercise(engine, width, theme, boot) {
       ]);
       assert.equal(multi.cards[0].cause, "rework");
       await record("multi");
+      if (generation === "20") {
+        const proof = detail.locator(".ff-events");
+        assert(multi.events.some((e) => e.actor === "external"));
+        await proof.locator("summary").focus();
+        await page.keyboard.press("Enter");
+        assert.equal(await proof.locator("li").count(), multi.events.length);
+        await record("events", detail.locator(".ff-results"));
+        await field("question").fill(
+          "原预算300元，正式下调10%，第一期支付了200元，第二期付清70元",
+        );
+        const settled = await read("查找经验");
+        assert.equal(settled.comparison.status, "equal");
+        await proof.locator("summary").click();
+        assert(settled.operations.length > 1);
+        assert.deepEqual(
+          await proof.locator(".ff-proof p").allTextContents(),
+          settled.operations,
+        );
+        await record("math", detail.locator(".ff-results"));
+      }
       await field("question").fill(
         "预算十万，实际花了十万，还得免费给两家店开权限",
       );
@@ -353,7 +373,7 @@ async function exercise(engine, width, theme, boot) {
       assert.equal(data.result.report.groups.length, 1);
       if (Number(generation) >= 19)
         assert.deepEqual(data.result.report.arms, {
-          baseline: "V" + (Number(generation)-1),
+          baseline: "V" + (Number(generation) - 1),
           candidate: "V" + generation,
         });
       assert.deepEqual(

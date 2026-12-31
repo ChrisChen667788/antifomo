@@ -24,6 +24,63 @@ const routes = {
   event: "事件与约束",
   balance: "数值与口径",
 };
+function eventSummary(result, state, types) {
+  const { events, operations = [] } = result;
+  const panel = node("details", undefined, "ff-events");
+  const names = {
+    prior: "此前",
+    next: "后续",
+    closed: "实际进展",
+    current: "",
+    external: "外部",
+    team: "团队",
+    unspecified: "",
+    terms: "约定范围",
+    cost: "预算与实耗",
+    access: "前置资源",
+    asset: "可用资产",
+    labor: "人力与时间",
+    acceptance: "质量与验收",
+    other: "",
+    reason: "原因",
+    consequence: "影响",
+    condition: "前提",
+    independent: "",
+  };
+  panel.append(
+    node(
+      "summary",
+      "判断依据 · " +
+        events.length +
+        " 个分句" +
+        (operations.length ? " · 含核算步骤" : ""),
+    ),
+  );
+  const rows = node("ol");
+  for (const ev of events) {
+    const row = node("li");
+    const parts = [ev.link, ev.period, ev.actor, ev.object]
+      .map((k) => names[k])
+      .filter(Boolean);
+    const tags = ev.causes.map((k) => state.causes[k]);
+    const skip =
+      (result.segments || []).find((s) => s.part === ev.part)?.excluded || [];
+    const title = tags.join("、") || types[ev.kind] || "补充信息";
+    row.append(node("strong", title));
+    if (skip.length)
+      parts.push("不计入" + skip.map((k) => state.causes[k]).join("、"));
+    if (parts.length) row.append(node("span", parts.join(" · ")));
+    rows.append(row);
+  }
+  panel.append(rows);
+  if (operations.length) {
+    const steps = node("div", undefined, "ff-proof");
+    steps.append(node("strong", "核算步骤"));
+    for (const step of operations) steps.append(node("p", step));
+    panel.append(steps);
+  }
+  return panel;
+}
 const hints = {
   unknown: "还不能判断原因。试着讲清谁在等什么，或直接选上方的分类。",
   no_evidence: "按当前分类未找到授权复盘。可调整分类后重查。",
@@ -214,7 +271,8 @@ export function render({ state: s, ctx, result: r }, ui, question = "") {
         if (guide.origin === "ledger") aside.append(ledgerPanel());
         panel.append(aside);
       }
-      if (r.segments.length) {
+      if (r.events?.length) panel.append(eventSummary(r, s, types));
+      else if (r.segments.length) {
         const detail = node("details");
         detail.append(
           node("summary", "分句判断 · " + r.segments.length + " 段"),

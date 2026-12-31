@@ -134,3 +134,42 @@ def test_negative_status_is_not_a_private_activity(role, q):
 
     assert not blocked(q)
     assert not suggest(peers(), q, role)
+
+
+@pytest.mark.parametrize(
+    ("q", "role"),
+    [
+        ("这家餐馆叫回炉，交付组几点见？", "交付"),
+        ("给客户签字之前想问问，走路到新大楼脚程几分钟？", "售前"),
+        ("开发同事定了聚餐地址，店名叫借旧底子，怎么走？", "服务"),
+        ("公司沙盘教学让同事分别扮甲方和销售，谈顺带开发的事", "销售"),
+    ],
+)
+def test_real_world_names_and_distances_cannot_be_inferred_from_role(q, role):
+    from enterprise_context_transfer import blocked
+
+    assert blocked(q)
+    assert not suggest(peers(), q, role)
+
+
+@pytest.mark.parametrize("phrase", ["不用从头写", "不必重新编", "无需再做一套"])
+def test_only_negating_new_work_can_support_reuse(phrase):
+    message = "巡检发现上次做的课件改两页就能用，" + phrase
+    assert suggest(peers(), message, "服务") == ["reuse"]
+    for negative in ["不用旧版", "没有照搬", "这类事不用查", "不要推送"]:
+        assert not suggest(peers(), message + "，" + negative, "服务")
+
+
+@pytest.mark.parametrize(
+    ("q", "role", "cause"),
+    [
+        ("交来的宣传片被要求下架重新剪，送审批次怎么填", "交付", "rework"),
+        ("对方没发材料，我们接不进生产网，会上怎么汇报进度", "交付", "dependency"),
+        ("报价前预估现场要投多少工时", "售前", "estimate"),
+        ("谈判时又要买断全部组件却要求价格不变", "销售", "scope"),
+        ("巡检发现有新要求，把老版的说明复制过来改几行就能发", "服务", "reuse"),
+    ],
+)
+def test_evidence_without_explicit_job_title(q, role, cause):
+    assert suggest(peers(), q, role) == [cause]
+    assert not suggest(peers()[:1], q, role)

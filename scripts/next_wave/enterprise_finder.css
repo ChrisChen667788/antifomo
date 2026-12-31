@@ -261,3 +261,52 @@
   padding-left: 1.3rem;
   margin: 0.45rem 0 0;
 }
+.ff-events {
+  border-top: 1px solid var(--stroke);
+  padding-block: 0.35rem;
+}
+.ff-events summary {
+  color: var(--signal);
+  font-weight: 600;
+  padding-block: 0.65rem;
+  cursor: pointer;
+}
+.ff-events summary:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+.ff-events ol {
+  margin: 0.25rem 0 0.75rem;
+  padding-inline-start: 1.8rem;
+}
+.ff-events li {
+  padding: 0.35rem 0.45rem;
+  line-height: 1.55;
+  border-inline-start: 2px solid var(--stroke);
+}
+.ff-events li::marker {
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.ff-events li span {
+  display: inline-block;
+  margin-inline-start: 0.65rem;
+  color: var(--soft);
+}
+.ff-proof {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius);
+  background: var(--tint);
+}
+@media (max-width: 36rem) {
+  .ff-events li span {
+    display: block;
+    margin: 0;
+  }
+  .ff-events summary {
+    min-height: 44px;
+  }
+}
