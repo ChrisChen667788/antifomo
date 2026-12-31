@@ -21,8 +21,24 @@ import { render as scope } from "./scope.js";
 import { render as estimate } from "./estimate.js";
 import { render as signoff } from "./signoff.js";
 import { render as variance } from "./variance.js";
+import { render as vocabulary } from "./vocabulary.js";
+import { render as finder } from "./finder.js";
+import { render as trace } from "./trace.js";
+import { render as briefing } from "./briefing.js";
 const $ = (id) => document.getElementById(id);
 const stages = {
+  vocabulary: [
+    "项目术语",
+    "把团队常说的词与业务原因对应，检查误命中后再核准。",
+    vocabulary,
+  ],
+  finder: ["找经验", "用工作中的说法提问，查看授权项目的整改经验。", finder],
+  trace: ["项目查证", "核对变更条目和有效凭据，固定交接依据。", trace],
+  briefing: [
+    "岗位交接",
+    "逐项核实依据，明确下一步工作，再由接收人确认。",
+    briefing,
+  ],
   scope: ["需求变更", "区分原范围与新增要求，确认本轮可报价条目。", scope],
   estimate: [
     "变更报价",
@@ -164,7 +180,7 @@ function reset() {
   show("");
   $("project").focus();
 }
-function renderPanel() {
+function renderPanel(question) {
   $("detail").replaceChildren();
   $("output").replaceChildren();
   $("advanced").replaceChildren();
@@ -191,7 +207,9 @@ function renderPanel() {
   $("rev").textContent = (ctx.readonly ? "只读 · " : "") + "修订 " + ctx.rev;
   $("intro").textContent = parts[moduleName][1];
   $("steps").replaceChildren();
-  const next = ctx.journey?.find((s) => !s.ready);
+  const next = ctx.journey?.find(
+    (s) => !s.ready && !["finder", "vocabulary"].includes(s.module),
+  );
   for (const [i, step] of (ctx.journey || []).entries()) {
     const b = button("", () => navigate(step.module));
     b.dataset.module = step.module;
@@ -228,7 +246,7 @@ function renderPanel() {
     ui.download("保存租户备份", "enterprise-backup.json", result.package);
     target = $("detail");
   }
-  parts[moduleName][2](view, ui);
+  parts[moduleName][2](view, ui, question);
   const a = el("details");
   a.append(el("summary", "高级操作与原始结果"));
   if (result && !result.package && !result.docx)
@@ -706,6 +724,8 @@ function submit(label, cmd) {
     idempotency_key: crypto.randomUUID(),
     cmd,
   };
+  if (moduleName === "finder" && ["query", "replay"].includes(cmd.action))
+    return request(moduleName, body);
   ask(
     label,
     view.ctx.title +
@@ -794,7 +814,11 @@ async function request(name, body, project = session?.project) {
     }
     view = next;
     retry = null;
-    renderPanel();
+    renderPanel(
+      name === "finder" && body?.cmd?.action === "query"
+        ? body.cmd.question
+        : undefined,
+    );
     show(
       body
         ? view.result?.replayed
@@ -804,7 +828,11 @@ async function request(name, body, project = session?.project) {
             : "已保存到项目修订 " + view.ctx.rev + "。"
         : "",
     );
-    if (body) $("notice").focus();
+    if (body)
+      (
+        (name === "finder" && document.querySelector(".ff-results")) ||
+        $("notice")
+      ).focus();
   } catch {
     if (handle !== controller || handle.signal.aborted) return;
     show("读取或提交中断，请核对连接。", true);

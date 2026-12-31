@@ -1,7 +1,9 @@
 """Live, account-specific handoffs. No client-provided stage decisions."""
 
 import enterprise_actions
+import enterprise_briefing
 import enterprise_estimate
+import enterprise_finder
 import enterprise_fulfil
 import enterprise_library
 import enterprise_mutual
@@ -15,7 +17,9 @@ import enterprise_signoff
 import enterprise_sourcing
 import enterprise_strategy
 import enterprise_success
+import enterprise_trace
 import enterprise_variance
+import enterprise_vocabulary
 from guarded import digest
 
 MODULES = {
@@ -24,6 +28,10 @@ MODULES = {
     "fulfil": enterprise_fulfil,
 }
 FIELD_LEVEL = {
+    "vocabulary": 15,
+    "finder": 15,
+    "trace": 16,
+    "briefing": 16,
     "scope": 13,
     "estimate": 13,
     "signoff": 14,
@@ -93,6 +101,10 @@ def linked(ctx, rows):
         ("estimate", enterprise_estimate),
         ("signoff", enterprise_signoff),
         ("variance", enterprise_variance),
+        ("vocabulary", enterprise_vocabulary),
+        ("finder", enterprise_finder),
+        ("trace", enterprise_trace),
+        ("briefing", enterprise_briefing),
     ):
         state = rows.get(name, (0, {}))[1]
         result["_" + name] = (
@@ -105,6 +117,10 @@ def linked(ctx, rows):
 
 
 HINTS = {
+    "vocabulary": "把团队常说的词与业务原因对应，检查误命中后再核准。",
+    "finder": "用工作中的说法提问，查看授权项目的整改经验。",
+    "trace": "核对变更条目和有效凭据，固定交接依据。",
+    "briefing": "逐项核实依据，明确下一步工作，再由接收人确认。",
     "scope": "区分原范围与新增要求，确认本轮可报价条目。",
     "estimate": "逐项估算投入，核对折让、授权与客户接受记录。",
     "signoff": "复查交付缺陷，逐项登记客户验收和实际成本。",
@@ -142,11 +158,18 @@ def _stages(live, rows):
         "estimate",
         "signoff",
         "variance",
+        "vocabulary",
+        "finder",
+        "trace",
+        "briefing",
     ):
         if FIELD_LEVEL[name] > live.get("_generation", 10):
             continue
         label = labels[name]
         revision, record = rows.get(name, (0, {}))
+        # Personal shortcuts are independent of shared project milestones.
+        if name == "finder":
+            revision = 0
         ref = live.get("_" + name)
         if name == "library":
             lesson = live["_fulfil"]
@@ -190,6 +213,10 @@ def _stages(live, rows):
                 ]
             ),
         }
+    if "finder" in stages:
+        stages["finder"].update(status="随时查找", started=False)
+        if not stages["vocabulary"]["ready"]:
+            stages["vocabulary"]["status"] = "按需维护"
     return stages
 
 

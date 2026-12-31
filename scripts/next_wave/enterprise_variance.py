@@ -286,6 +286,10 @@ def run(c, s, cmd):
     )
     ensure(not s or s["space_key"] == namespace(c))
     if action == "learn":
+        if c.get("_generation", 14) >= 15:
+            from enterprise_finder import search
+
+            return search(c, cmd["question"], cmd["role"])
         return learn(
             c.get("_lessons", {"projects": [], "limited": False}),
             cmd["question"],

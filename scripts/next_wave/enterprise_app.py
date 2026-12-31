@@ -8,12 +8,14 @@ from pathlib import Path
 from uuid import UUID
 
 import enterprise_actions
+import enterprise_briefing
 import enterprise_capacity
 import enterprise_coach
 import enterprise_commerce
 import enterprise_crm
 import enterprise_desk
 import enterprise_estimate
+import enterprise_finder
 import enterprise_fulfil
 import enterprise_library
 import enterprise_mutual
@@ -30,7 +32,9 @@ import enterprise_sourcing
 import enterprise_strategy
 import enterprise_success
 import enterprise_tools
+import enterprise_trace
 import enterprise_variance
+import enterprise_vocabulary
 from app.api.commercial_bidroom import DB, Actor, BidRoute, private
 from app.models.commercial_business import CommercialOpportunity
 from app.models.commercial_work_record import WorkRecord, WorkRecordRevision
@@ -54,6 +58,10 @@ ROOT = Path(__file__).resolve().parent
 PREFIX = "/api/commercial/opportunities/{oid}/enterprise"
 VALUE_ACTIONS = {"compare_period", "attest_period", "replay_radar"}
 MODULES = {
+    "vocabulary": enterprise_vocabulary,
+    "finder": enterprise_finder,
+    "trace": enterprise_trace,
+    "briefing": enterprise_briefing,
     "scope": enterprise_scope,
     "estimate": enterprise_estimate,
     "signoff": enterprise_signoff,
@@ -80,6 +88,10 @@ MODULES = {
     "library": enterprise_library,
 }
 FIELD_READS = {
+    "vocabulary": enterprise_vocabulary.READS,
+    "finder": enterprise_finder.READS,
+    "trace": enterprise_trace.READS,
+    "briefing": enterprise_briefing.READS,
     "scope": enterprise_scope.READS,
     "estimate": enterprise_estimate.READS,
     "signoff": enterprise_signoff.READS,
@@ -401,7 +413,16 @@ def view(module, ctx, records_by_kind, result=None, *, generation=6):
 
 
 def process(
-    db, actor, oid, region, module, change=None, *, generation=6, local_ranker=None
+    db,
+    actor,
+    oid,
+    region,
+    module,
+    change=None,
+    *,
+    generation=6,
+    local_ranker=None,
+    finder_model=None,
 ):
     if module not in MODULES or FIELD_LEVEL.get(module, 5) > generation:
         deny(404, "module_unknown")
@@ -412,7 +433,15 @@ def process(
         and change.cmd.get("action") in tuple(VALUE_ACTIONS)
     ):
         deny(403)
-    advisory = bool(
+    search = bool(
+        generation >= 15
+        and change
+        and (
+            (module == "finder" and change.cmd.get("action") in ("query", "replay"))
+            or (module == "variance" and change.cmd.get("action") == "learn")
+        )
+    )
+    advisory = search or bool(
         generation >= 10
         and change
         and (
@@ -439,7 +468,12 @@ def process(
         ctx["_ranker"] = local_ranker
         if change and change.cmd.get("action") == "meeting":
             ctx["_forecasts"] = portfolio(db, actor, opp, ctx, "outlook")
-    if module == "variance" and change and change.cmd.get("action") == "learn":
+    ctx["_finder_enabled"] = finder_model is not None
+    if search:
+        ctx["_finder_model"] = finder_model
+    if search or (
+        module == "variance" and change and change.cmd.get("action") == "learn"
+    ):
         ctx["_lessons"] = portfolio(db, actor, opp, ctx, "variance")
     if not change:
         return view(module, ctx, rows, generation=generation)
@@ -514,6 +548,7 @@ def process(
         current = partition(db, actor, fresh, live)
         live.update(
             _generation=generation,
+            _finder_enabled=finder_model is not None,
             _ranker=local_ranker,
             _peers=cross_sources(db, actor, live, current, None)
             if module == "library"
@@ -523,6 +558,14 @@ def process(
             live["basis"] != ctx["basis"]
             or live["_tickets"] != ctx["_tickets"]
             or current[module][0] != rev
+            or (
+                search
+                and (
+                    linked(live, current)["_vocabulary"]
+                    != linked(ctx, rows)["_vocabulary"]
+                    or portfolio(db, actor, fresh, live, "variance") != ctx["_lessons"]
+                )
+            )
             or (
                 module == "library"
                 and enterprise_library.pool(linked(live, current), current[module][1])
@@ -581,6 +624,10 @@ def process(
                     "_estimate",
                     "_signoff",
                     "_variance",
+                    "_vocabulary",
+                    "_finder",
+                    "_trace",
+                    "_briefing",
                     "_rollout_started",
                     "_linked_stages",
                     "_origin_pins",
@@ -614,6 +661,7 @@ def process(
         ctx = identity(db, actor, fresh, region)
         rows = partition(db, actor, fresh, ctx)
         ctx["_generation"] = generation
+        ctx["_finder_enabled"] = finder_model is not None
         if module == "actions":
             ctx["_portfolio"] = portfolio(db, actor, fresh, ctx)
         if module == "library":
@@ -633,6 +681,8 @@ VERSIONS = {
     12: "12.49.0-alpha.1",
     13: "13.49.0-alpha.1",
     14: "14.49.0-alpha.1",
+    15: "15.49.0-alpha.1",
+    16: "16.49.0-alpha.1",
 }
 
 
@@ -670,6 +720,24 @@ def resolution_app():
     return create_app(generation=14, local_ranker=configured())
 
 
+def retrieval_app():
+    from enterprise_finder_bge import local_model
+    from enterprise_order import configured
+
+    return create_app(
+        generation=15, local_ranker=configured(), finder_model=local_model()
+    )
+
+
+def briefing_app():
+    from enterprise_finder_bge import local_model
+    from enterprise_order import configured
+
+    return create_app(
+        generation=16, local_ranker=configured(), finder_model=local_model()
+    )
+
+
 def bid_app():
     return create_app(generation=7)
 
@@ -683,9 +751,15 @@ def commercial_app():
     return create_app(generation=5)
 
 
-def create_app(region=None, *, generation=6, spaces=None, local_ranker=None):
+def create_app(
+    region=None, *, generation=6, spaces=None, local_ranker=None, finder_model=None
+):
+    if finder_model is not None and (
+        generation not in (15, 16) or not callable(finder_model)
+    ):
+        raise ValueError("invalid_finder_model")
     if local_ranker is not None and (
-        generation not in (8, 10, 11, 12, 13, 14) or not callable(local_ranker)
+        generation not in (8, 10, 11, 12, 13, 14, 15, 16) or not callable(local_ranker)
     ):
         raise ValueError("invalid_local_ranker")
     if generation not in VERSIONS:
@@ -785,6 +859,7 @@ def create_app(region=None, *, generation=6, spaces=None, local_ranker=None):
                 change,
                 generation=generation,
                 local_ranker=local_ranker,
+                finder_model=finder_model,
             )
         except HTTPException as exc:
             return JSONResponse(

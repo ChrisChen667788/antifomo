@@ -1,0 +1,109 @@
+.briefing {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.briefing :is(button, input, textarea, select, summary) {
+  font: inherit;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+}
+.briefing p {
+  white-space: pre-wrap;
+}
+.briefing summary {
+  font-weight: 560;
+  scroll-margin-top: 12px;
+}
+.briefing details[open] > summary,
+.briefing button[aria-pressed="true"] {
+  color: var(--signal);
+}
+.briefing .bf-danger > summary,
+.briefing .bf-error {
+  color: var(--bad);
+}
+.briefing .bf-error:empty {
+  display: none;
+}
+.briefing .bf-row {
+  margin-top: 14px;
+  border-color: var(--stroke);
+}
+.briefing .bf-row > summary {
+  font-size: 1.06rem;
+  font-weight: 620;
+}
+.briefing .bf-log {
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--stroke);
+  margin-block: 12px;
+}
+.briefing .bf-info {
+  background: var(--tint);
+  padding: 10px 14px;
+  margin: 12px 0;
+  border-radius: 6px;
+  border-inline-start: 3px solid var(--signal);
+}
+.briefing .bf-info p {
+  color: var(--text);
+  margin: 0 0 4px;
+}
+.bf-form,
+.bf-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.bf-form label {
+  margin: 0;
+}
+.bf-form .bf-wide,
+.bf-form button {
+  grid-column: 1/-1;
+}
+.bf-form button {
+  justify-self: start;
+}
+.briefing progress {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--signal);
+}
+.bf-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.bf-list {
+  display: grid;
+  grid-template-columns: 3.1em 1fr;
+  gap: 6px;
+}
+.bf-stats dt,
+.bf-list dt {
+  color: var(--soft);
+  font-size: 0.93rem;
+}
+.bf-list dd,
+.bf-stats dd {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.bf-stats dd {
+  font-size: 1.36rem;
+  font-weight: 620;
+}
+@media (max-width: 600px) {
+  .bf-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .briefing .bf-form {
+    padding-inline: 0;
+  }
+  .briefing button {
+    margin-inline-end: 0;
+    width: 100%;
+  }
+}

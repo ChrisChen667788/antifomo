@@ -21,6 +21,10 @@ LABELS = {
     "library": "经验发布",
 }
 NEW_STAGES = {
+    "vocabulary": "项目术语",
+    "finder": "找经验",
+    "trace": "项目查证",
+    "briefing": "岗位交接",
     "scope": "需求变更",
     "estimate": "变更报价",
     "signoff": "变更验收",

@@ -86,6 +86,6 @@ def test_1447_v12_roundtrip_and_reject_edited_reversion():
             latest, **_opts(latest), direction="rollback", original=expected
         )
     assert ops.raw(latest) == before
-    for bad in [True, 5, 12, 17]:
+    for bad in [True, 5, 12, 5 + len(ops.SCHEMAS)]:
         with pytest.raises(ValueError):
             upgrade.rehearse(original, target_generation=bad, **_opts(original))

@@ -1,0 +1,109 @@
+.af-vocabulary {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.af-vocabulary [hidden] {
+  display: none;
+}
+.af-vocabulary .vocab-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin: 16px 0;
+  background: var(--stroke);
+}
+.af-vocabulary .vocab-metrics div {
+  padding: 10px 14px;
+  background: var(--bg);
+}
+.af-vocabulary .vocab-metrics strong {
+  display: block;
+  font-size: 1.3rem;
+  font-variant-numeric: tabular-nums;
+}
+.af-vocabulary .vocab-cause {
+  color: var(--signal);
+}
+.af-vocabulary .vocab-warning {
+  color: var(--bad);
+}
+.af-vocabulary .vocab-example {
+  background: var(--tint);
+  padding: 10px 14px;
+  margin: 12px 0;
+  border-inline-start: 3px solid var(--signal);
+  border-radius: 0 7px 7px 0;
+}
+.af-vocabulary .vocab-example p {
+  margin: 4px 0;
+}
+.af-vocabulary :is(details, select, input, form, textarea) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.af-vocabulary :is(summary, button) {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+}
+.af-vocabulary textarea {
+  font: inherit;
+  font-weight: 400;
+}
+.af-vocabulary .vocab-cases {
+  background: var(--bg);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin: 12px 0;
+}
+.af-vocabulary .vocab-cases details {
+  border-color: var(--stroke);
+}
+.af-vocabulary .vocab-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  padding-block: 4px;
+}
+.af-vocabulary .vocab-row span {
+  font-size: 0.94rem;
+}
+.af-vocabulary .vocab-entry > summary {
+  font-weight: 660;
+}
+.af-vocabulary .vocab-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.af-vocabulary .vocab-filters button {
+  margin: 0;
+  padding: 6px 14px;
+}
+.af-vocabulary .vocab-filters [aria-pressed="true"] {
+  color: var(--signal);
+  border-color: var(--signal);
+  background: var(--tint);
+}
+@media (max-width: 540px) {
+  .af-vocabulary details form {
+    padding-inline: 0;
+  }
+  .af-vocabulary .vocab-metrics div {
+    padding: 9px 7px;
+  }
+  .af-vocabulary .vocab-metrics small {
+    font-size: 0.83rem;
+  }
+  .af-vocabulary .vocab-cases {
+    padding: 10px;
+  }
+  .af-vocabulary .vocab-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

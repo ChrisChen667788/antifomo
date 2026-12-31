@@ -324,7 +324,9 @@ export function render({ ctx, state: s, result: r, examples }, ui) {
   }
   portfolio(box, s, ui, focus);
   box.append(node("h3", "当前项目 · " + ctx.title));
-  const unverified = s.stages.filter((x) => !x.ready);
+  const unverified = s.stages.filter(
+    (x) => !x.ready && !["finder", "vocabulary"].includes(x.module),
+  );
   if (unverified.length) {
     const next = unverified.find((x) => x.started) || unverified[0];
     const n = node("div", undefined, "af-hint");
@@ -333,7 +335,7 @@ export function render({ ctx, state: s, result: r, examples }, ui) {
       button("打开" + next.label, () => ui.open(next.module)),
     );
     box.append(n);
-  } else box.append(node("p", "七个流程均已核实，仍需跟进未办结行动。"));
+  } else box.append(node("p", "当前流程均已核实，仍需跟进未办结行动。"));
   for (const e of examples.filter(
     (x) => !x.cmd.id && (!ctx.readonly || x.cmd.action === "handover"),
   ))
