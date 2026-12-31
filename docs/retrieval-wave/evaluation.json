@@ -1,0 +1,3320 @@
+{
+  "synthetic": true,
+  "production_approved": false,
+  "engine": {
+    "enterprise_finder_language.py": "caae153c7e5f085a8c9fe17158c7daf6e115ffa8e25e0a917b054d199763d6a0",
+    "enterprise_finder_seeds.json": "03af06c79490e7100e315d56a118178e1265c8b2065823e2137233b7a034c27c",
+    "enterprise_finder_bge.py": "9dff8992de563c9059e755b5ab60691d4e6dfd8dc5a2795ad8ad9093606d24ea"
+  },
+  "build_seconds": 14.08,
+  "sets": {
+    "enterprise_variance_questions.json": {
+      "count": 36,
+      "sha256": "f0667c166794a1e7d5ca3069ea30966b7fdd85d988c49d705e9cbdcd3b8fc6bd",
+      "multi": 6,
+      "unrelated": 6,
+      "literal": {
+        "exact": 6,
+        "on_topic_exact": 0,
+        "multi_exact": 0,
+        "false_referrals": 0,
+        "abstained": 36,
+        "extra_labels": 0,
+        "missed_labels": 36,
+        "micro_f1": 0.0,
+        "timing_ms_p95": 0.0,
+        "model": {},
+        "errors": [
+          {
+            "n": 1,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 2,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 3,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 4,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 5,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 6,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 7,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 8,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 9,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 10,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 11,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 12,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 13,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 14,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 15,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 16,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 17,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 18,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 19,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 20,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 21,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 22,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 23,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 24,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 25,
+            "expected": [
+              "estimate",
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 26,
+            "expected": [
+              "dependency",
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 27,
+            "expected": [
+              "reuse",
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 28,
+            "expected": [
+              "dependency",
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 29,
+            "expected": [
+              "estimate",
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 30,
+            "expected": [
+              "rework",
+              "stable"
+            ],
+            "predicted": []
+          }
+        ]
+      },
+      "v14": {
+        "exact": 36,
+        "on_topic_exact": 30,
+        "multi_exact": 6,
+        "false_referrals": 0,
+        "abstained": 6,
+        "extra_labels": 0,
+        "missed_labels": 0,
+        "micro_f1": 1.0,
+        "timing_ms_p95": 0.12,
+        "model": {},
+        "errors": []
+      },
+      "local": {
+        "exact": 36,
+        "on_topic_exact": 30,
+        "multi_exact": 6,
+        "false_referrals": 0,
+        "abstained": 6,
+        "extra_labels": 0,
+        "missed_labels": 0,
+        "micro_f1": 1.0,
+        "timing_ms_p95": 0.17,
+        "model": {
+          "off": 36
+        },
+        "errors": []
+      },
+      "hybrid": {
+        "exact": 36,
+        "on_topic_exact": 30,
+        "multi_exact": 6,
+        "false_referrals": 0,
+        "abstained": 6,
+        "extra_labels": 0,
+        "missed_labels": 0,
+        "micro_f1": 1.0,
+        "timing_ms_p95": 0.15,
+        "model": {
+          "not_needed": 36
+        },
+        "errors": []
+      }
+    },
+    "enterprise_variance_holdout.json": {
+      "count": 64,
+      "sha256": "cfcee118064fda82597cab155d13b189113a581bf4c834934c82f892ee97c5cb",
+      "multi": 6,
+      "unrelated": 12,
+      "literal": {
+        "exact": 11,
+        "on_topic_exact": 0,
+        "multi_exact": 0,
+        "false_referrals": 1,
+        "abstained": 63,
+        "extra_labels": 1,
+        "missed_labels": 58,
+        "micro_f1": 0.0,
+        "timing_ms_p95": 0.0,
+        "model": {},
+        "errors": [
+          {
+            "n": 1,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 2,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 3,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 4,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 5,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 6,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 7,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 8,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 9,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 10,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 11,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 12,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 13,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 14,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 15,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 16,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 17,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 18,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 19,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 20,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 21,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 22,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 23,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 24,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 25,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 26,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 27,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 28,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 29,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 30,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 31,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 32,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 33,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 34,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 35,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 36,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 37,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 38,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 39,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 40,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 41,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 42,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 43,
+            "expected": [
+              "estimate",
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 44,
+            "expected": [
+              "dependency",
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 45,
+            "expected": [
+              "reuse",
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 46,
+            "expected": [
+              "estimate",
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 47,
+            "expected": [
+              "dependency",
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 48,
+            "expected": [
+              "scope",
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 49,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 50,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 51,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 52,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 55,
+            "expected": [],
+            "predicted": [
+              "dependency"
+            ]
+          }
+        ]
+      },
+      "v14": {
+        "exact": 63,
+        "on_topic_exact": 51,
+        "multi_exact": 5,
+        "false_referrals": 0,
+        "abstained": 12,
+        "extra_labels": 0,
+        "missed_labels": 1,
+        "micro_f1": 0.9913,
+        "timing_ms_p95": 0.08,
+        "model": {},
+        "errors": [
+          {
+            "n": 47,
+            "expected": [
+              "dependency",
+              "rework"
+            ],
+            "predicted": [
+              "dependency"
+            ]
+          }
+        ]
+      },
+      "local": {
+        "exact": 64,
+        "on_topic_exact": 52,
+        "multi_exact": 6,
+        "false_referrals": 0,
+        "abstained": 12,
+        "extra_labels": 0,
+        "missed_labels": 0,
+        "micro_f1": 1.0,
+        "timing_ms_p95": 0.11,
+        "model": {
+          "off": 64
+        },
+        "errors": []
+      },
+      "hybrid": {
+        "exact": 64,
+        "on_topic_exact": 52,
+        "multi_exact": 6,
+        "false_referrals": 0,
+        "abstained": 12,
+        "extra_labels": 0,
+        "missed_labels": 0,
+        "micro_f1": 1.0,
+        "timing_ms_p95": 127.12,
+        "model": {
+          "not_needed": 59,
+          "abstained": 5
+        },
+        "errors": []
+      }
+    },
+    "enterprise_variance_probe.json": {
+      "count": 60,
+      "sha256": "4ac96a8bb9f335827ecfe0f25a3d6902b6103279ebb7f1172981d4008cf01a2e",
+      "multi": 6,
+      "unrelated": 10,
+      "literal": {
+        "exact": 10,
+        "on_topic_exact": 0,
+        "multi_exact": 0,
+        "false_referrals": 0,
+        "abstained": 60,
+        "extra_labels": 0,
+        "missed_labels": 56,
+        "micro_f1": 0.0,
+        "timing_ms_p95": 0.0,
+        "model": {},
+        "errors": [
+          {
+            "n": 1,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 2,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 3,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 4,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 5,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 6,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 7,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 8,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 9,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 10,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 11,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 12,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 13,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 14,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 15,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 16,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 17,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 18,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 19,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 20,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 21,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 22,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 23,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 24,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 25,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 26,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 27,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 28,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 29,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 30,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 31,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 32,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 33,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 34,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 35,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 36,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 37,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 38,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 39,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 40,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 41,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 42,
+            "expected": [
+              "estimate",
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 43,
+            "expected": [
+              "dependency",
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 44,
+            "expected": [
+              "estimate",
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 45,
+            "expected": [
+              "rework",
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 46,
+            "expected": [
+              "dependency",
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 47,
+            "expected": [
+              "reuse",
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 48,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 49,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 50,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          }
+        ]
+      },
+      "v14": {
+        "exact": 32,
+        "on_topic_exact": 24,
+        "multi_exact": 4,
+        "false_referrals": 2,
+        "abstained": 31,
+        "extra_labels": 3,
+        "missed_labels": 26,
+        "micro_f1": 0.6742,
+        "timing_ms_p95": 0.08,
+        "model": {},
+        "errors": [
+          {
+            "n": 1,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 2,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 3,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 5,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 9,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 10,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 13,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 14,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 16,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 17,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 18,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 23,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 24,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 25,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 29,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 31,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 36,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 37,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 38,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 39,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 41,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 45,
+            "expected": [
+              "rework",
+              "scope"
+            ],
+            "predicted": [
+              "scope"
+            ]
+          },
+          {
+            "n": 46,
+            "expected": [
+              "dependency",
+              "estimate"
+            ],
+            "predicted": [
+              "estimate"
+            ]
+          },
+          {
+            "n": 48,
+            "expected": [
+              "rework"
+            ],
+            "predicted": [
+              "scope"
+            ]
+          },
+          {
+            "n": 49,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 50,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 54,
+            "expected": [],
+            "predicted": [
+              "stable"
+            ]
+          },
+          {
+            "n": 57,
+            "expected": [],
+            "predicted": [
+              "reuse"
+            ]
+          }
+        ]
+      },
+      "local": {
+        "exact": 59,
+        "on_topic_exact": 49,
+        "multi_exact": 6,
+        "false_referrals": 0,
+        "abstained": 11,
+        "extra_labels": 0,
+        "missed_labels": 1,
+        "micro_f1": 0.991,
+        "timing_ms_p95": 0.08,
+        "model": {
+          "off": 60
+        },
+        "errors": [
+          {
+            "n": 2,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          }
+        ]
+      },
+      "hybrid": {
+        "exact": 60,
+        "on_topic_exact": 50,
+        "multi_exact": 6,
+        "false_referrals": 0,
+        "abstained": 10,
+        "extra_labels": 0,
+        "missed_labels": 0,
+        "micro_f1": 1.0,
+        "timing_ms_p95": 123.33,
+        "model": {
+          "not_needed": 56,
+          "used": 1,
+          "abstained": 3
+        },
+        "errors": []
+      }
+    },
+    "enterprise_finder_sales.json": {
+      "count": 60,
+      "sha256": "8e8a565f45bfadbb2ad3ae28107cdbaa24b6a0d745beee8b90f092ad81d746e9",
+      "multi": 8,
+      "unrelated": 10,
+      "literal": {
+        "exact": 10,
+        "on_topic_exact": 0,
+        "multi_exact": 0,
+        "false_referrals": 0,
+        "abstained": 60,
+        "extra_labels": 0,
+        "missed_labels": 58,
+        "micro_f1": 0.0,
+        "timing_ms_p95": 0.0,
+        "model": {},
+        "errors": [
+          {
+            "n": 1,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 2,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 3,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 4,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 5,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 6,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 7,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 8,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 9,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 10,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 11,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 12,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 13,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 14,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 15,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 16,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 17,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 18,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 19,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 20,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 21,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 22,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 23,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 24,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 25,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 26,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 27,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 28,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 29,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 30,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 31,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 32,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 33,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 34,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 35,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 36,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 37,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 38,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 39,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 40,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 41,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 42,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 43,
+            "expected": [
+              "estimate",
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 44,
+            "expected": [
+              "dependency",
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 45,
+            "expected": [
+              "estimate",
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 46,
+            "expected": [
+              "rework",
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 47,
+            "expected": [
+              "dependency",
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 48,
+            "expected": [
+              "reuse",
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 49,
+            "expected": [
+              "dependency",
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 50,
+            "expected": [
+              "estimate",
+              "rework"
+            ],
+            "predicted": []
+          }
+        ]
+      },
+      "v14": {
+        "exact": 25,
+        "on_topic_exact": 16,
+        "multi_exact": 1,
+        "false_referrals": 1,
+        "abstained": 34,
+        "extra_labels": 5,
+        "missed_labels": 36,
+        "micro_f1": 0.5176,
+        "timing_ms_p95": 0.08,
+        "model": {},
+        "errors": [
+          {
+            "n": 1,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 2,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 4,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 5,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 7,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 8,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 12,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 13,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 14,
+            "expected": [
+              "rework"
+            ],
+            "predicted": [
+              "estimate"
+            ]
+          },
+          {
+            "n": 16,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 18,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 19,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 20,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 22,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 24,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 25,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 28,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 29,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 30,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 31,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 35,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 36,
+            "expected": [
+              "stable"
+            ],
+            "predicted": [
+              "estimate"
+            ]
+          },
+          {
+            "n": 37,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 38,
+            "expected": [
+              "stable"
+            ],
+            "predicted": [
+              "estimate"
+            ]
+          },
+          {
+            "n": 40,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 41,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 42,
+            "expected": [
+              "stable"
+            ],
+            "predicted": [
+              "estimate"
+            ]
+          },
+          {
+            "n": 44,
+            "expected": [
+              "dependency",
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 45,
+            "expected": [
+              "estimate",
+              "reuse"
+            ],
+            "predicted": [
+              "estimate"
+            ]
+          },
+          {
+            "n": 46,
+            "expected": [
+              "rework",
+              "scope"
+            ],
+            "predicted": [
+              "scope"
+            ]
+          },
+          {
+            "n": 47,
+            "expected": [
+              "dependency",
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 48,
+            "expected": [
+              "reuse",
+              "stable"
+            ],
+            "predicted": [
+              "reuse"
+            ]
+          },
+          {
+            "n": 49,
+            "expected": [
+              "dependency",
+              "scope"
+            ],
+            "predicted": [
+              "scope"
+            ]
+          },
+          {
+            "n": 50,
+            "expected": [
+              "estimate",
+              "rework"
+            ],
+            "predicted": [
+              "rework"
+            ]
+          },
+          {
+            "n": 57,
+            "expected": [],
+            "predicted": [
+              "reuse"
+            ]
+          }
+        ]
+      },
+      "local": {
+        "exact": 40,
+        "on_topic_exact": 31,
+        "multi_exact": 4,
+        "false_referrals": 1,
+        "abstained": 21,
+        "extra_labels": 5,
+        "missed_labels": 19,
+        "micro_f1": 0.7647,
+        "timing_ms_p95": 0.14,
+        "model": {
+          "off": 60
+        },
+        "errors": [
+          {
+            "n": 1,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 2,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 5,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 7,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 14,
+            "expected": [
+              "rework"
+            ],
+            "predicted": [
+              "estimate"
+            ]
+          },
+          {
+            "n": 16,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 19,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 20,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 22,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 24,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 25,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 35,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 36,
+            "expected": [
+              "stable"
+            ],
+            "predicted": [
+              "estimate"
+            ]
+          },
+          {
+            "n": 38,
+            "expected": [
+              "stable"
+            ],
+            "predicted": [
+              "estimate"
+            ]
+          },
+          {
+            "n": 40,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 45,
+            "expected": [
+              "estimate",
+              "reuse"
+            ],
+            "predicted": [
+              "reuse"
+            ]
+          },
+          {
+            "n": 46,
+            "expected": [
+              "rework",
+              "scope"
+            ],
+            "predicted": [
+              "dependency",
+              "scope"
+            ]
+          },
+          {
+            "n": 48,
+            "expected": [
+              "reuse",
+              "stable"
+            ],
+            "predicted": [
+              "reuse"
+            ]
+          },
+          {
+            "n": 50,
+            "expected": [
+              "estimate",
+              "rework"
+            ],
+            "predicted": [
+              "rework"
+            ]
+          },
+          {
+            "n": 57,
+            "expected": [],
+            "predicted": [
+              "reuse"
+            ]
+          }
+        ]
+      },
+      "hybrid": {
+        "exact": 48,
+        "on_topic_exact": 40,
+        "multi_exact": 4,
+        "false_referrals": 2,
+        "abstained": 10,
+        "extra_labels": 7,
+        "missed_labels": 10,
+        "micro_f1": 0.8496,
+        "timing_ms_p95": 135.7,
+        "model": {
+          "used": 12,
+          "not_needed": 40,
+          "abstained": 8
+        },
+        "errors": [
+          {
+            "n": 14,
+            "expected": [
+              "rework"
+            ],
+            "predicted": [
+              "estimate"
+            ]
+          },
+          {
+            "n": 20,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 22,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 36,
+            "expected": [
+              "stable"
+            ],
+            "predicted": [
+              "estimate"
+            ]
+          },
+          {
+            "n": 38,
+            "expected": [
+              "stable"
+            ],
+            "predicted": [
+              "estimate"
+            ]
+          },
+          {
+            "n": 40,
+            "expected": [
+              "stable"
+            ],
+            "predicted": [
+              "estimate"
+            ]
+          },
+          {
+            "n": 45,
+            "expected": [
+              "estimate",
+              "reuse"
+            ],
+            "predicted": [
+              "reuse"
+            ]
+          },
+          {
+            "n": 46,
+            "expected": [
+              "rework",
+              "scope"
+            ],
+            "predicted": [
+              "dependency",
+              "scope"
+            ]
+          },
+          {
+            "n": 48,
+            "expected": [
+              "reuse",
+              "stable"
+            ],
+            "predicted": [
+              "reuse"
+            ]
+          },
+          {
+            "n": 50,
+            "expected": [
+              "estimate",
+              "rework"
+            ],
+            "predicted": [
+              "rework"
+            ]
+          },
+          {
+            "n": 57,
+            "expected": [],
+            "predicted": [
+              "reuse"
+            ]
+          },
+          {
+            "n": 58,
+            "expected": [],
+            "predicted": [
+              "estimate"
+            ]
+          }
+        ]
+      }
+    },
+    "enterprise_finder_service.json": {
+      "count": 60,
+      "sha256": "7ec160040f3553583aa4b0a0353c336e245a032e7285b58f9923c90a3b467370",
+      "multi": 8,
+      "unrelated": 10,
+      "literal": {
+        "exact": 10,
+        "on_topic_exact": 0,
+        "multi_exact": 0,
+        "false_referrals": 0,
+        "abstained": 60,
+        "extra_labels": 0,
+        "missed_labels": 58,
+        "micro_f1": 0.0,
+        "timing_ms_p95": 0.0,
+        "model": {},
+        "errors": [
+          {
+            "n": 1,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 2,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 4,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 5,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 6,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 8,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 9,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 10,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 11,
+            "expected": [
+              "reuse",
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 12,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 14,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 15,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 16,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 17,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 18,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 19,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 20,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 21,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 23,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 24,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 25,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 26,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 27,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 29,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 30,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 31,
+            "expected": [
+              "estimate",
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 32,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 33,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 34,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 35,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 36,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 37,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 38,
+            "expected": [
+              "dependency",
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 39,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 40,
+            "expected": [
+              "rework",
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 41,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 42,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 43,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 44,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 47,
+            "expected": [
+              "dependency",
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 48,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 50,
+            "expected": [
+              "rework",
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 51,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 54,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 55,
+            "expected": [
+              "estimate",
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 56,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 57,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 58,
+            "expected": [
+              "dependency",
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 59,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 60,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          }
+        ]
+      },
+      "v14": {
+        "exact": 27,
+        "on_topic_exact": 17,
+        "multi_exact": 3,
+        "false_referrals": 0,
+        "abstained": 36,
+        "extra_labels": 3,
+        "missed_labels": 34,
+        "micro_f1": 0.5647,
+        "timing_ms_p95": 0.08,
+        "model": {},
+        "errors": [
+          {
+            "n": 2,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 4,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 6,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 8,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 9,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 10,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 11,
+            "expected": [
+              "reuse",
+              "stable"
+            ],
+            "predicted": [
+              "reuse"
+            ]
+          },
+          {
+            "n": 14,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 17,
+            "expected": [
+              "stable"
+            ],
+            "predicted": [
+              "estimate"
+            ]
+          },
+          {
+            "n": 19,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 20,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 21,
+            "expected": [
+              "stable"
+            ],
+            "predicted": [
+              "estimate"
+            ]
+          },
+          {
+            "n": 23,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 27,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 29,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 30,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 31,
+            "expected": [
+              "estimate",
+              "reuse"
+            ],
+            "predicted": [
+              "reuse"
+            ]
+          },
+          {
+            "n": 32,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 33,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 34,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 36,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 37,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 38,
+            "expected": [
+              "dependency",
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 39,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 42,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 44,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 48,
+            "expected": [
+              "stable"
+            ],
+            "predicted": [
+              "reuse"
+            ]
+          },
+          {
+            "n": 50,
+            "expected": [
+              "rework",
+              "scope"
+            ],
+            "predicted": [
+              "scope"
+            ]
+          },
+          {
+            "n": 54,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 57,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 58,
+            "expected": [
+              "dependency",
+              "rework"
+            ],
+            "predicted": [
+              "rework"
+            ]
+          },
+          {
+            "n": 59,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 60,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          }
+        ]
+      },
+      "local": {
+        "exact": 37,
+        "on_topic_exact": 27,
+        "multi_exact": 4,
+        "false_referrals": 0,
+        "abstained": 27,
+        "extra_labels": 3,
+        "missed_labels": 24,
+        "micro_f1": 0.7158,
+        "timing_ms_p95": 0.14,
+        "model": {
+          "off": 60
+        },
+        "errors": [
+          {
+            "n": 2,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 4,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 8,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 9,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 14,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 17,
+            "expected": [
+              "stable"
+            ],
+            "predicted": [
+              "estimate"
+            ]
+          },
+          {
+            "n": 20,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 21,
+            "expected": [
+              "stable"
+            ],
+            "predicted": [
+              "estimate"
+            ]
+          },
+          {
+            "n": 23,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 27,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 30,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 31,
+            "expected": [
+              "estimate",
+              "reuse"
+            ],
+            "predicted": [
+              "reuse"
+            ]
+          },
+          {
+            "n": 32,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 34,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 36,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 38,
+            "expected": [
+              "dependency",
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 39,
+            "expected": [
+              "rework"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 42,
+            "expected": [
+              "estimate"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 48,
+            "expected": [
+              "stable"
+            ],
+            "predicted": [
+              "reuse"
+            ]
+          },
+          {
+            "n": 50,
+            "expected": [
+              "rework",
+              "scope"
+            ],
+            "predicted": [
+              "scope"
+            ]
+          },
+          {
+            "n": 57,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 58,
+            "expected": [
+              "dependency",
+              "rework"
+            ],
+            "predicted": [
+              "rework"
+            ]
+          },
+          {
+            "n": 60,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          }
+        ]
+      },
+      "hybrid": {
+        "exact": 44,
+        "on_topic_exact": 36,
+        "multi_exact": 4,
+        "false_referrals": 2,
+        "abstained": 15,
+        "extra_labels": 5,
+        "missed_labels": 14,
+        "micro_f1": 0.8224,
+        "timing_ms_p95": 130.97,
+        "model": {
+          "not_needed": 39,
+          "used": 13,
+          "abstained": 8
+        },
+        "errors": [
+          {
+            "n": 2,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 9,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 17,
+            "expected": [
+              "stable"
+            ],
+            "predicted": [
+              "estimate"
+            ]
+          },
+          {
+            "n": 20,
+            "expected": [
+              "dependency"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 21,
+            "expected": [
+              "stable"
+            ],
+            "predicted": [
+              "estimate"
+            ]
+          },
+          {
+            "n": 27,
+            "expected": [
+              "scope"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 28,
+            "expected": [],
+            "predicted": [
+              "stable"
+            ]
+          },
+          {
+            "n": 30,
+            "expected": [
+              "reuse"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 31,
+            "expected": [
+              "estimate",
+              "reuse"
+            ],
+            "predicted": [
+              "reuse"
+            ]
+          },
+          {
+            "n": 32,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 38,
+            "expected": [
+              "dependency",
+              "scope"
+            ],
+            "predicted": [
+              "dependency"
+            ]
+          },
+          {
+            "n": 48,
+            "expected": [
+              "stable"
+            ],
+            "predicted": [
+              "reuse"
+            ]
+          },
+          {
+            "n": 50,
+            "expected": [
+              "rework",
+              "scope"
+            ],
+            "predicted": [
+              "scope"
+            ]
+          },
+          {
+            "n": 53,
+            "expected": [],
+            "predicted": [
+              "scope"
+            ]
+          },
+          {
+            "n": 57,
+            "expected": [
+              "stable"
+            ],
+            "predicted": []
+          },
+          {
+            "n": 58,
+            "expected": [
+              "dependency",
+              "rework"
+            ],
+            "predicted": [
+              "rework"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

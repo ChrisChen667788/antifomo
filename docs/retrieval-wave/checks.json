@@ -1,0 +1,332 @@
+{
+  "scope": "isolated synthetic",
+  "production_approved": false,
+  "contracts": [
+    "15.49.0-alpha.1",
+    "16.49.0-alpha.1"
+  ],
+  "base": "8ceaae885a8f67499e7d2cf9b0abd3b30861703b",
+  "implementation": "02a613ce333fe2d98b85157fc8f63728301eff57",
+  "targets": 100,
+  "suites": {
+    "test_enterprise_finder": 25,
+    "test_enterprise_vocabulary": 32,
+    "test_enterprise_trace": 29,
+    "test_enterprise_briefing": 23,
+    "test_enterprise_retrieval_check": 1,
+    "test_enterprise_retrieval_team": 3,
+    "test_enterprise_retrieval_upgrade": 2
+  },
+  "tests": 115,
+  "history": {
+    "tests": 2831,
+    "suites": 145,
+    "verified_targets": 591
+  },
+  "unified_commercial": {
+    "frontend": 1173,
+    "backend": 2794,
+    "excluded_files": 34,
+    "wechat": "deferred"
+  },
+  "browser": {
+    "v15-0": 10,
+    "v15-1": 12,
+    "v16-0": 14,
+    "v16-1": 18
+  },
+  "v14_browser": 14,
+  "postgres": {
+    "server": "postgres (PostgreSQL) 16.15",
+    "synthetic": true,
+    "enterprise_revisions": {
+      "enterprise_briefing": 20,
+      "enterprise_estimate": 8,
+      "enterprise_finder": 1,
+      "enterprise_scope": 15,
+      "enterprise_signoff": 23,
+      "enterprise_trace": 7,
+      "enterprise_variance": 5,
+      "enterprise_vocabulary": 5
+    },
+    "cold_copy_equal": true,
+    "multi_node": false,
+    "production_approved": false
+  },
+  "migration": {
+    "stations": [
+      {
+        "schema": "af.partition.10",
+        "digest": "e40d484cbecb3102d1ea4102e29b1276124610bb907d5cbe4c2a48183bf15611",
+        "projects": 2,
+        "objects": 48,
+        "attachments": 27
+      },
+      {
+        "schema": "af.partition.11",
+        "digest": "476eae629d1a2556c931fc06e26ad8734275a838989fef3b18c0dc15e51ebdca",
+        "projects": 2,
+        "objects": 52,
+        "attachments": 27
+      },
+      {
+        "schema": "af.partition.12",
+        "digest": "89bfd0f7c9c57ab1e0c25ddfb3ee3c029d5852f9333259dead12c91d15a78a41",
+        "projects": 2,
+        "objects": 56,
+        "attachments": 27
+      },
+      {
+        "schema": "af.partition.11",
+        "digest": "476eae629d1a2556c931fc06e26ad8734275a838989fef3b18c0dc15e51ebdca",
+        "projects": 2,
+        "objects": 52,
+        "attachments": 27
+      },
+      {
+        "schema": "af.partition.10",
+        "digest": "e40d484cbecb3102d1ea4102e29b1276124610bb907d5cbe4c2a48183bf15611",
+        "projects": 2,
+        "objects": 48,
+        "attachments": 27
+      }
+    ],
+    "digest": "89bfd0f7c9c57ab1e0c25ddfb3ee3c029d5852f9333259dead12c91d15a78a41",
+    "roundtrip": true,
+    "original_unchanged": true,
+    "activated": false,
+    "production_approved": false
+  },
+  "engine": {
+    "enterprise_finder_language.py": "caae153c7e5f085a8c9fe17158c7daf6e115ffa8e25e0a917b054d199763d6a0",
+    "enterprise_finder_seeds.json": "03af06c79490e7100e315d56a118178e1265c8b2065823e2137233b7a034c27c",
+    "enterprise_finder_bge.py": "9dff8992de563c9059e755b5ab60691d4e6dfd8dc5a2795ad8ad9093606d24ea"
+  },
+  "trial": {
+    "samples": 120,
+    "unrelated": 20,
+    "multi": 16,
+    "sets": {
+      "enterprise_finder_sales.json": "8e8a565f45bfadbb2ad3ae28107cdbaa24b6a0d745beee8b90f092ad81d746e9",
+      "enterprise_finder_service.json": "7ec160040f3553583aa4b0a0353c336e245a032e7285b58f9923c90a3b467370"
+    },
+    "results": {
+      "literal": {
+        "all": {
+          "exact": 20,
+          "on_topic_exact": 0,
+          "multi_exact": 0,
+          "false_referrals": 0,
+          "abstained": 120,
+          "extra_labels": 0,
+          "missed_labels": 116,
+          "micro_f1": 0.0
+        },
+        "labels": {
+          "dependency": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 20
+          },
+          "estimate": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 21
+          },
+          "reuse": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 18
+          },
+          "rework": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 20
+          },
+          "scope": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 20
+          },
+          "stable": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 17
+          }
+        }
+      },
+      "v14": {
+        "all": {
+          "exact": 52,
+          "on_topic_exact": 33,
+          "multi_exact": 4,
+          "false_referrals": 1,
+          "abstained": 70,
+          "extra_labels": 8,
+          "missed_labels": 70,
+          "micro_f1": 0.5412
+        },
+        "labels": {
+          "dependency": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 13
+          },
+          "estimate": {
+            "tp": 9,
+            "fp": 6,
+            "fn": 12
+          },
+          "reuse": {
+            "tp": 8,
+            "fp": 2,
+            "fn": 10
+          },
+          "rework": {
+            "tp": 9,
+            "fp": 0,
+            "fn": 11
+          },
+          "scope": {
+            "tp": 10,
+            "fp": 0,
+            "fn": 10
+          },
+          "stable": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 14
+          }
+        }
+      },
+      "local": {
+        "all": {
+          "exact": 77,
+          "on_topic_exact": 58,
+          "multi_exact": 8,
+          "false_referrals": 1,
+          "abstained": 48,
+          "extra_labels": 8,
+          "missed_labels": 43,
+          "micro_f1": 0.7411
+        },
+        "labels": {
+          "dependency": {
+            "tp": 12,
+            "fp": 1,
+            "fn": 8
+          },
+          "estimate": {
+            "tp": 12,
+            "fp": 5,
+            "fn": 9
+          },
+          "reuse": {
+            "tp": 14,
+            "fp": 2,
+            "fn": 4
+          },
+          "rework": {
+            "tp": 16,
+            "fp": 0,
+            "fn": 4
+          },
+          "scope": {
+            "tp": 11,
+            "fp": 0,
+            "fn": 9
+          },
+          "stable": {
+            "tp": 8,
+            "fp": 0,
+            "fn": 9
+          }
+        }
+      },
+      "hybrid": {
+        "all": {
+          "exact": 92,
+          "on_topic_exact": 76,
+          "multi_exact": 8,
+          "false_referrals": 4,
+          "abstained": 25,
+          "extra_labels": 12,
+          "missed_labels": 24,
+          "micro_f1": 0.8364
+        },
+        "labels": {
+          "dependency": {
+            "tp": 16,
+            "fp": 1,
+            "fn": 4
+          },
+          "estimate": {
+            "tp": 17,
+            "fp": 7,
+            "fn": 4
+          },
+          "reuse": {
+            "tp": 17,
+            "fp": 2,
+            "fn": 1
+          },
+          "rework": {
+            "tp": 17,
+            "fp": 0,
+            "fn": 3
+          },
+          "scope": {
+            "tp": 17,
+            "fp": 1,
+            "fn": 3
+          },
+          "stable": {
+            "tp": 8,
+            "fp": 1,
+            "fn": 9
+          }
+        }
+      }
+    },
+    "endpoint": [
+      {
+        "mode": "local",
+        "groups": {
+          "sales": {
+            "requests": 60,
+            "exact": 40,
+            "p95_ms": 19.46
+          },
+          "service": {
+            "requests": 60,
+            "exact": 37,
+            "p95_ms": 23.36
+          }
+        },
+        "read_only": true,
+        "same_predictions": true,
+        "synthetic": true,
+        "production_approved": false
+      },
+      {
+        "mode": "hybrid",
+        "groups": {
+          "sales": {
+            "requests": 60,
+            "exact": 48,
+            "p95_ms": 142.01
+          },
+          "service": {
+            "requests": 60,
+            "exact": 44,
+            "p95_ms": 139.93
+          }
+        },
+        "read_only": true,
+        "same_predictions": true,
+        "synthetic": true,
+        "production_approved": false
+      }
+    ]
+  }
+}

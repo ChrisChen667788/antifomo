@@ -4,6 +4,8 @@
 
 [已交付的重要更新](../CHANGELOG.md) · [当前能力和证据口径](../docs/current-product-status.md) · [历史规划归档](../docs/public-roadmap.archive.md)
 
+[第 601–700 项 · 口语检索、项目术语、依据查证与岗位交接](retrieval-wave/README.md)　V15、V16 独立候选，含 120 道新增合成检索题的对照结果。
+
 [第 501–600 项 · 需求变更、报价、验收与复盘](resolution-wave/README.md)　V13、V14 独立候选，使用合成项目验证。
 
 [第 401–500 项 · 客户计划、售前验证、分批上线与经营预测](assurance-wave/README.md)　V11、V12 独立候选，使用合成项目验证。
