@@ -237,3 +237,22 @@ def test_1724_read_only_discrepancy():
     old = out["comparison"]["baseline"]
     assert old["extra"] == ["reuse"] and old["missed"] == ["scope"]
     assert out["comparison"]["candidate"]["exact"]
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "工程质量看板的返工率能按车间导出吗",
+        "客户数据禁止跨客户复用，能打印保密条款吗",
+        "工时系统里只报了七个小时，能补报吗",
+        "管理界面里的等待审批字段显示什么颜色",
+        "年会抽奖送免费会员码，谁能领取",
+    ],
+)
+def test_administrative_discussion_does_not_trigger_retrieval(query):
+    assert not route(query, model=lambda _: pytest.fail())["routes"]
+
+
+def test_report_language_does_not_erase_followup():
+    q = "想看缺陷率统计表，顺便问原厂账号没给，还得再派几个人"
+    assert set(route(q)["routes"]) == {"dependency", "estimate"}

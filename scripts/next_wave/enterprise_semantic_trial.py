@@ -128,7 +128,8 @@ def main():
         for name in ("language.py", "seeds.json", "bge.py")
     ]
     files.extend(
-        HERE / f"enterprise_{x}.py" for x in ("balance", "reasoning", "variance")
+        HERE / f"enterprise_{x}.py"
+        for x in ("balance", "quantities", "reasoning", "variance")
     )
     print(
         json.dumps(

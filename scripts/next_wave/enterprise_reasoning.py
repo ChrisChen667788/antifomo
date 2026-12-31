@@ -14,6 +14,7 @@ from enterprise_finder_language import (
     sparse,
 )
 from enterprise_library import clean
+from enterprise_quantities import refine
 from enterprise_variance import CAUSES, TERMS
 from enterprise_vocabulary import matches
 from forecast_io import ensure
@@ -116,6 +117,58 @@ def clauses(raw):
     for old, new in POSITIVE:
         q = q.replace(old, new)
     return [c.strip() for c in BREAK.split(q) if c.strip()]
+
+
+# Differentiate the work being requested from nouns inside reports, product
+# features and policy text. Apply to individual clauses before aggregating.
+REFERENCES = {
+    "scope": re.compile(
+        r"满赠|赠品管理|赠品库存|会员码|优惠券|免费试用|免费版|免费[券码]|(?:没有|没|未)(?:多做|赠送|送|增加|加做)|促销|抽奖"
+    ),
+    "rework": re.compile(
+        r"(?:缺陷|返工|返修|报错|重测|复验|返厂)(?:率|占比|趋势|日期|字段|统计|看板|指标|数.{0,7}(?:是|为|等于)?[0零])|一次.{0,3}通过|(?:没|未|不)(?:要求|需要|涉及).{0,6}(?:修|复验|返工|整改)|输错.{0,4}密码|系统没问题"
+    ),
+    "estimate": re.compile(
+        r"填报|补报|报工(?!作量)|工时系统|实际工时|工时(?:表|单|统计)|工作量(?:统计|汇总|表)|花名册|实际(?:投入|来了|派了|到场).{0,3}几[人位个]|人力资源系统|员工工号|加班费"
+    ),
+    "dependency": re.compile(
+        r"等待(?:时间|时长|审批|状态|队列)|平均等待|排队时间|状态栏|审批记录|页面显示|(?:系统|菜单)里.{0,5}状态"
+    ),
+    "reuse": re.compile(
+        r"不允许|(?:没有|没|禁止|不得|不准|不可|不许).{0,6}(?:复用|用.*模板|沿用|共用|复制|套用)|被.{0,8}复用|租户隔离|保密条款|登录地址|数据泄露|知识库.{0,16}(?:最新|重名|版本)|(?:是否|有无|有没有)节省$"
+    ),
+}
+RELATIONAL = {
+    "scope": re.compile(
+        r"合同.{0,4}没(?:买|含|列)|(?:免费|白|额外|答应|承诺)?送(?:给)?(?:客户|甲方|对方).{0,9}(?:培训|上门|服务|部署|安装|接口)|(?:甲方|客户|对方).{0,5}又(?:让|要|要求加)|答应额外送"
+    ),
+    "dependency": re.compile(
+        r"等.{1,6}(?:方|厂|公司|部门|行).{0,6}(?:安排|发|给|开|授权|提交|恢复)|(?:那边|供应商|第三方).{0,14}(?:在审核|恢复了才|处理完才|迟迟不)|(?:客户|甲方).{0,8}先.{1,6}才能|催.{0,8}没收齐"
+    ),
+    "reuse": re.compile(
+        r"(?:上次|上个项目|上一期|原来|以前|原有|之前).{0,10}(?:模拟服务|mock|测试桩|脚手架|用例|校验控件)|省得.{0,6}再[写搭做]"
+    ),
+    "estimate": re.compile(
+        r"几(?:个)?工日|怎么估(?:人|工)|(?:[一二三四五六七八九十两俩半\d]+).{0,4}(?:人|位).{0,8}(?:天|周|月|小时|礼拜).{0,3}够不够"
+    ),
+    "rework": re.compile(r"刚修过|有毛病|回写错|跑回归|修好.{0,8}问题"),
+}
+ESTIMATE_ASK = re.compile(
+    r"算|估|够不够|要几|该配|要安排|需要多少|怎么排|要多少|该留|得派|能做完"
+)
+INFORMATIONAL = re.compile(
+    r"审批记录|用量查询|登录地址|申请入口|填报|报销单|批量导出|按.{1,5}排序|平均等待|看板|工号|员工编号|花名册|报表|统计表|数据隔离|保密条款|系统设置|产品菜单|字段|从头[搭做]|录入|签字页|改个颜色|在哪[儿里]?查|登记在哪|几版存档|在哪[儿里]?看|归档|最新发布|缺陷率|返工率"
+)
+
+
+def _context(part, found, rejected):
+    for key, rx in RELATIONAL.items():
+        if rx.search(part) and not NEGATE.search(part):
+            found.setdefault(key, "relation")
+    for key, rx in REFERENCES.items():
+        if rx.search(part) and not (key == "estimate" and ESTIMATE_ASK.search(part)):
+            found.pop(key, None)
+            rejected.add(key)
 
 
 def _candidates(clause):
@@ -262,7 +315,7 @@ def rank(q, model):
 
 def route(raw, entries=(), model=None, *, role="交付", corrections=()):
     parts = clauses(raw)
-    comparison = analyze(raw)
+    comparison = refine(raw, analyze(raw))
     chosen, excluded, steps = {}, set(), []
     relevant = []
     for i, part in enumerate(parts, 1):
@@ -272,6 +325,7 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=()):
             and not re.search("返工|复验|缺陷|合同外|新增需求", part)
         ):
             local = {}
+        _context(part, local, no)
         for word in entries:
             if matches(word["term"], part) and word["cause"] in CAUSES:
                 local[word["cause"]] = "project"
@@ -305,7 +359,8 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=()):
     excluded -= chosen.keys()
     text = "，".join(relevant)
     effort = bool(
-        DIRECT_EFFORT.search(text)
+        RELATIONAL["estimate"].search(text)
+        or DIRECT_EFFORT.search(text)
         or CAPACITY.search(text)
         or re.search(
             r"估时偏差|工时偏差|测算偏差|预估|effort estimate|低估|估错|漏算|人手|少估|工作量|怎么估|估工期|怎么算工|再派|人力评估|预留|工期偏差|几个人|多少工时|原来.{0,6}(?:只算|少算|报了)|\b(?:underestimate|estimate the effort|staffing)\b",
@@ -378,7 +433,10 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=()):
     ):
         chosen.pop("estimate")
     if result == "equal" and not (
-        effort and re.search(r"多少|几个|多久|how |要估|还需|几天|几人|几位|几周", text)
+        effort
+        and re.search(
+            r"多少|几个|多久|how |要估|还需|几天|几人|几位|几周|怎么估人|够不够", text
+        )
     ):
         chosen.pop("estimate", None)
     if (
@@ -392,6 +450,23 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=()):
         and chosen["dependency"] == "pattern"
     ):
         chosen.pop("dependency")
+    if (
+        chosen.get("estimate") not in (None, "project", "reviewed")
+        and not re.search(r"怎么估|预测|估错|低估|派几|要几|多少人天|怎么安排", text)
+        and re.search(r"工时系统|工时登记|工时填报|花名册", fold(raw))
+    ):
+        chosen.pop("estimate")
+    if (
+        "estimate" in chosen
+        and chosen["estimate"] != "project"
+        and chosen["estimate"] != "reviewed"
+        and result == "equal"
+        and not ESTIMATE_ASK.search(text)
+        and not re.search(
+            "低估|高估|预算偏|how many|人手|估算|几人|几个|多少|工作量", text
+        )
+    ):
+        chosen.pop("estimate")
     # Evidence for an amount or exact equality never comes from proximity.
     blocked = bool(
         excluded
@@ -402,6 +477,7 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=()):
         or NEG.search(text)
         or OTHER.search(text)
         or IRRELEVANT.search(fold(raw))
+        or INFORMATIONAL.search(fold(raw))
         or OTHER_TOPIC.search(fold(raw))
     )
     outcome = "off" if model is None else "not_needed"
