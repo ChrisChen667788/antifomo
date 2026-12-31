@@ -121,7 +121,7 @@ DOMAINS = {
     "points": r"服务包|扣点|点数|服务点|次卡",
     "stock": r"库存|结存|盘点|在库|在手|存货|期初|期末|盘库|账面|仓库.{0,8}入库|月初.{0,8}未结|工单.{0,8}新进|出入库|盘存",
     "invoice": r"应开|红票|红字|蓝票|蓝字",
-    "income": r"回款|到账|实收|应收|收款|收回|收齐|进账|尾款|首款|收了|收到.{0,8}元|入账|收妥",
+    "income": r"回款|到账|实收|应收|收款|收回|收齐|进账|尾款|首款|收了|收到.{0,8}元|入账|收妥|回笼|落袋",
     "quote": r"报价|合同总额|合同金额|合同价",
     "coverage": r"去重|不同的|不同学员|签到",
     "effort": r"人时|人小时",
@@ -172,6 +172,7 @@ class Fact:
     after: str
     owner: str
     role: str
+    month: str = ""
 
 
 @dataclass(frozen=True)
@@ -207,9 +208,11 @@ def classify(before, after):
 
 
 def facts(body):
-    owner = ""
+    owner = month = ""
     for part, clause in enumerate(re.split("[,。;!?、]", body), 1):
         matches = list(AMOUNT.finditer(clause))
+        if not matches and (names := ANCHOR.findall(clause)):
+            owner = names[-1]
         start = 0
         for i, m in enumerate(matches):
             before = clause[start : m.start()]
@@ -220,6 +223,13 @@ def facts(body):
             if names:
                 owner = names[-1]
             raw = m["num"]
+            if (
+                m["unit"] == "月"
+                and not m[0].endswith("个月")
+                and not re.search("连续|服务|满|为期|持续|共计|实际|时长", before)
+            ):
+                month = str(_number(raw))
+                continue
             if before.endswith("第") and m["unit"] in (
                 "笔",
                 "单",
@@ -253,6 +263,7 @@ def facts(body):
                 after,
                 owner,
                 classify(before, after),
+                month,
             )
 
 
@@ -315,7 +326,7 @@ def bind(raw):
         return None
     # Leave payroll, cost allocation and effort formulas to the earlier journal.
     if domain in ("income", "quote", "invoice") and not re.search(
-        "应收|回款|收回|合同[价金总款]|合同.{0,8}收|应开|蓝字|报价|收款目标|到账目标|开票目标|尾款.{0,8}到账|款项|催收|目标.{0,6}元",
+        "应收|回款|回笼|收回|合同[价金总款]|合同.{0,8}收|应开|蓝字|报价|收款目标|到账目标|开票目标|尾款.{0,8}到账|款项|催收|目标.{0,6}元",
         body,
     ):
         return None
@@ -368,6 +379,13 @@ def bind(raw):
             rows = tuple(x for x in rows if x.owner == selected[-1])
         else:
             issue = "owner"
+    months = {r.month for r in rows if r.month}
+    if len(months) > 1 and not re.search("季度|跨月|合计|全[年季]|所有月份", body):
+        scoped = {r.month for r in rows if r.role == "target" and r.month}
+        if len(scoped) == 1 and all(x.month for x in rows):
+            rows = tuple(x for x in rows if x.month in scoped)
+        else:
+            issue = "scope"
     if re.search("美元|欧元|港元|美金|港币|外币", body):
         issue = "currency"
     if re.search(r"[-−负]\d+|\d+[-~至]\d+|大约|估摸|约莫|[大约近]约?\d+左右", body):

@@ -120,7 +120,11 @@ def specialized(r):
         return [a.value for a in x if a.unit == unit]
 
     if d == "time" and "点" not in t and ":" not in t:
-        mins = amounts("分钟")
+        mins = [
+            a.value
+            for a in sorted(x, key=lambda a: a.role != "target")
+            if a.unit == "分钟"
+        ]
         check(len(mins) == 2, "time")
         return mins[0], mins[1], "分钟", "按相同响应口径核对分钟数。"
     if d == "time":
@@ -131,7 +135,8 @@ def specialized(r):
             )
         return (*periods, "分钟", "按日期计算时间跨度，与限定时长比较。")
     if d == "throughput":
-        volume = amounts("笔") or amounts("条")
+        ordered = sorted(x, key=lambda a: "每秒" not in a.before)
+        volume = [a.value for a in ordered if a.unit in ("笔", "条")]
         duration = one(amounts("秒") + [v * 60 for v in amounts("分钟")], "unit")
         check(duration and len(volume) == 2, "actual")
         return (
@@ -289,10 +294,30 @@ def aggregate(r):
     raw_total = None
     actual = None
     detail = Fraction()
+    enumerating = net = False
     for i, a in rows:
         if i == j:
             continue
         phrase = a.before + a.after
+        # A balance, a projection and a progress ratio describe the ledger.
+        # None is another receipt. Apply even to lexically positive verbs.
+        if re.search(
+            "未交|还没交|未发|未回|待付|待收|待交|还未|未做|未执行|未履|尚欠|还欠|剩余|还剩|余额|还差|缺口|待发|待完成|未做|仍欠|在途|未签收|未到账|未结算|未兑现|尚缺|还缺|未处理|缺少|未到|还要交|未收|待做|未完成|未付|未入账|未交付|尚未|未缴|未验|未送|未履行|还要补|待回款|预计|有望|下周将",
+            phrase,
+        ):
+            continue
+        if re.search(
+            "如果|计划将|一旦|假设|若是|假如|可能|待确定|也许|预计将|暂估|打算",
+            a.before,
+        ):
+            raise Unresolved("scope")
+        if a.unit == "%" and re.search(
+            "回款率|进度|达成率|完成率|占比|相当于|占到|约占|也就是|也即|即为|已达",
+            a.before,
+        ):
+            check(actual is None or actual == target * a.value / 100, "scope")
+            actual = target * a.value / 100
+            continue
         if a.unit == unit:
             value = rates(facts, i)
         elif (
@@ -315,6 +340,17 @@ def aggregate(r):
                 and a.unit not in ("元", "月", "天", "批", "场", "人", "站点")
             ):
                 raise Unresolved("unit")
+            continue
+        if (
+            re.search(
+                "改为|更正为|更正成|改成|调整为|重报为|纠正为|变更为|实为", a.before
+            )
+            and a.role == "actual"
+        ):
+            check(actual is not None, "scope")
+            actual = value
+            detail = Fraction()
+            enumerating = net = False
             continue
         if (
             d in ("goods", "service", "income", "quote")
@@ -349,6 +385,8 @@ def aggregate(r):
             phrase,
         ):
             continue
+        if net and re.search("已扣|已减|扣除后|已冲|含退款|已去掉", phrase):
+            continue
         if MINUS.search(a.before) or re.match(
             "(?:元)?(?:已|被|是)?(?:拒收|破损|不合格|无效|作废|红票|红字|退款|退回|重复|被拒收|两场|二场|退货)",
             a.after,
@@ -356,12 +394,26 @@ def aggregate(r):
             check(actual is not None, "actual")
             actual -= value
         elif (
-            PART.search(a.before) and actual is not None and not EXTRA.search(a.before)
+            (
+                PART.search(a.before)
+                or (
+                    enumerating
+                    and re.search(
+                        "首款|尾款|一期|二期|三期|首笔|第二笔|第三笔|首付|首期|次期|余款|第.批",
+                        a.before,
+                    )
+                )
+            )
+            and actual is not None
+            and not re.search("另|随后|又|补收|此外", a.before)
         ):
+            enumerating = True
             detail += value
             check(detail <= (raw_total if raw_total is not None else actual), "scope")
         elif TOTAL.search(a.before):
             check(actual is None or actual <= value, "scope")
+            net = bool(re.search("净[收额]|净到|净入|已扣", phrase))
+            enumerating = False
             actual = raw_total = value
             detail = Fraction()
         else:
@@ -379,6 +431,7 @@ def aggregate(r):
                 )
             ):
                 raise Unresolved("scope")
+            enumerating = False
             actual = (actual or Fraction()) + value
     check(actual is not None, "actual")
     return target, actual, unit, "把生效的目标与实际分开，按单位汇总并扣除冲减。"

@@ -8,6 +8,7 @@ from pathlib import Path
 
 from enterprise_budget_review import _answer
 from enterprise_calibration import apply
+from enterprise_chain_state import advance
 from enterprise_context_transfer import suggest
 from enterprise_discourse import dependency_open, reconcile
 from enterprise_event_chain import close_effort, paired_fact, relations, stated_parity
@@ -15,7 +16,6 @@ from enterprise_frames import _DELIVERABLE, _MEASURE, _OFF, parse
 from enterprise_intent_context import _REASONS
 from enterprise_ledger_graph import assess
 from enterprise_library import clean
-from enterprise_lifecycle import advance
 from enterprise_purpose import meta_request
 from enterprise_quantity_flow import resolve
 from enterprise_reconciliation import integrate
