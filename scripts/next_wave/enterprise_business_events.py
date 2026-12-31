@@ -13,6 +13,7 @@ from typing import Literal
 from enterprise_balance import _number
 from enterprise_event_dimensions import (
     INSTRUCTION,
+    SPLIT_UNCLEAR,
     factor,
     metadata,
     period,
@@ -895,6 +896,71 @@ def _conditions(clauses, stage):
     return "pending" if pending else ""
 
 
+def _service_partition(entries, clauses):
+    """Reconcile a named team's share only from a closed, disjoint partition."""
+    question = _question(clauses, entries)
+    requested = set(OWNER.findall(question))
+    if not requested or len(entries) < 3:
+        return None
+    top, total, *groups = entries
+    if not re.search("其中|分别", groups[0][1]) or not FINISHED.search(total[1]):
+        return None
+    if not re.search(
+        "全市|全区|全省|全国|全体|所有|合计|总计|一共|累计|共完成", total[1]
+    ):
+        return None
+    fail = Projection("service", "service", (), issue="allocation")
+    if (
+        len(requested) != 1
+        or set(OWNER.findall(top[1])) != requested
+        or not _goal(top[0].before)
+        or OWNER.search(total[1])
+        or any(r.unit != top[0].unit for r, _, _ in entries)
+        or len({r.month for r, _, _ in entries if r.month}) > 1
+        or len({period(c) for c in clauses if period(c)}) > 1
+        or any(
+            pattern.search(c)
+            for c in clauses
+            for pattern in (
+                DEBIT,
+                CHANGE,
+                NOT_DONE,
+                UNCERTAIN,
+                PENDING,
+                OPEN_ORDER,
+                DISPATCH,
+            )
+        )
+        or re.search(
+            "重叠|不含|交叉|未计|暂估|计划完成|预计|待核|待查", "".join(clauses[1:])
+        )
+    ):
+        return fail
+    by_owner = {}
+    for row, _, suffix in groups:
+        owners = OWNER.findall(row.before + suffix)
+        if len(owners) != 1 or owners[0] in by_owner:
+            return fail
+        # No implicit roll-up across divisions, floors and teams.
+        if owners[0][-1] != next(iter(requested))[-1]:
+            return fail
+        by_owner[owners[0]] = row
+    owner = next(iter(requested))
+    if (
+        owner not in by_owner
+        or sum(r.value for r in by_owner.values()) != total[0].value
+    ):
+        return fail
+    goal, observed = top[0], by_owner[owner]
+    events = (
+        Observation(goal.part, owner, "baseline", "service", goal.unit, goal.value),
+        Observation(
+            observed.part, owner, "evidence", "service", observed.unit, observed.value
+        ),
+    )
+    return Projection("service", "service", events, goal.value, observed.value)
+
+
 def project_events(raw):
     body = norm(raw).replace("帐", "账").replace("下一周", "下周")
     if (
@@ -925,12 +991,20 @@ def project_events(raw):
         )
         or not re.search(r"[一二三四五六七八九十百千万亿零\d]", body)
         or re.search(
-            "报表|明细表|菜单|折线图|表头|查一下.+记录|模拟题|是什么意思|举例|教学|什么意思|例子|演示文案|界面文案",
+            "明细表|菜单|折线图|表头|查一下.+记录|模拟题|是什么意思|举例|教学|什么意思|例子|演示文案|界面文案",
             body,
         )
     ):
         return None
     clauses = PARTS.split(body)
+    # A missing breakdown in a cited report is evidence of uncertainty.
+    # Continue to leave requests to generate or look up a report alone.
+    if "报表" in body and not (
+        re.search("实际|实收|实盘|实到", body)
+        and re.search("约定|承诺|应收|目标|计划", body)
+        and any(SPLIT_UNCLEAR.search(c) for c in clauses)
+    ):
+        return None
     entries = rate_basis(list(_partition(body)))
     if not entries:
         return None
@@ -1030,6 +1104,10 @@ def project_events(raw):
                     n - lost + restored,
                 )
         return Projection(domain, "service", (), issue="scope")
+    if domain == "service" and "其中" in body:
+        partition = _service_partition(entries, clauses)
+        if partition is not None:
+            return partition
     separate_dispatch = (
         domain == "service"
         and FINISHED.search(body)

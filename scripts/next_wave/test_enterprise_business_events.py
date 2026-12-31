@@ -250,3 +250,38 @@ def test_completion_subset_of_dispatch():
         "维修承诺完成40单，系统派单42单，其中32单已办结，10单待办。实际完成量与承诺一致吗？"
     )
     assert (value.stage, value.target, value.actual) == ("service", 40, 32)
+
+
+def test_reporting_gap_is_not_a_valid_team_count():
+    result = compare(
+        "承诺完成12单商户维修，商户和居民合计完成29单，报表未拆分。只看商户，实际维修数量与承诺相同吗？"
+    )
+    assert result.status == "ambiguous" and result.issue == "allocation"
+
+
+@pytest.mark.parametrize("parts", ["东区16单，西区15单", "西区15单，东区16单"])
+def test_partition_can_change_order_without_changing_owner(parts):
+    value = compare(
+        "东区维修计划完成17单，全市完成31单，其中"
+        + parts
+        + "。东区实际完成量和计划相符吗？"
+    )
+    assert (value.stage, value.target, value.actual) == ("service", 17, 16)
+
+
+@pytest.mark.parametrize(
+    "parts",
+    [
+        "东区16单，西区9单",
+        "西区15单，北区16单",
+        "东区16单，东区15单",
+        "东区16单，乙组15单",
+    ],
+)
+def test_never_replace_an_unresolved_share_with_total(parts):
+    value = compare(
+        "东区维修计划完成17单，全市完成31单，其中"
+        + parts
+        + "。东区实际完成量和计划相符吗？"
+    )
+    assert value.status == "ambiguous" and value.actual is None
