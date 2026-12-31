@@ -1,0 +1,441 @@
+"""Synthetic, local stage and inventory checks for V21. No sealed data access."""
+
+import pytest
+from enterprise_fulfillment21 import resolve
+from enterprise_reconciliation import compare
+
+
+def _check(text, stage, target, actual, unit):
+    result = resolve(text)
+    domain = "stock" if stage == "stock" else "goods"
+    assert result and not result.issue and result.domain == domain
+    assert (result.stage, result.target, result.actual) == (stage, target, actual)
+    assert result.events and all(
+        e.stage == stage and e.unit == unit and not e.assisted and e.certain
+        for e in result.events
+    )
+    value = compare(text)
+    assert (value.stage, value.target, value.actual, value.unit) == (
+        stage,
+        target,
+        actual,
+        unit,
+    )
+    assert value.status == ("equal" if target == actual else "different")
+    assert not value.summary()["clarify"]
+    return result
+
+
+def _issue(text, stage, reason):
+    result = resolve(text)
+    assert result and result.stage == stage and result.issue == reason
+    assert result.target is result.actual is None and not result.events
+    value = compare(text)
+    assert value.issue == reason and value.status == "ambiguous"
+    assert value.target is value.actual is None and value.summary()["clarify"]
+
+
+def test_2100_initial_plus_rework():
+    q = "订单应验收合格30台，初验通过24台，剩余6台返修，返修后复验通过5台。验收合格数达标吗？"
+    result = _check(q, "accepted", 30, 29, "台")
+    assert [e.part for e in result.events] == [1, 2, 4]
+
+
+def test_2101_inspected_balance():
+    q = "合同应验收通过40件，初验送检40件，其中7件未通过，其余均已合格。验收通过量一致吗？"
+    _check(q, "accepted", 40, 33, "件")
+    _issue(q.replace("其余均已合格。", "。"), "accepted", "accepted")
+
+
+def test_2102_retest_ceiling():
+    q = "订单要求通过验收30台，初验合格27台，初验不合格3台，返修复验通过5台。验收合格数对得上吗？"
+    _issue(q, "accepted", "scope")
+    _check(q.replace("5台", "3台"), "accepted", 30, 30, "台")
+
+
+def test_2103_audit_subset():
+    q = "合同要求验收通过60台，初验通过54台，其中抽检复验合格6台。验收通过量达标吗？"
+    _check(q, "accepted", 60, 54, "台")
+    _issue(q.replace("6台", "56台"), "accepted", "scope")
+
+
+def test_2104_final_override():
+    q = "目标验收合格100台，初验合格84台，返修后复验通过12台，终验复核确认合格93台。验收合格数够吗？"
+    result = _check(q, "accepted", 100, 93, "台")
+    assert [e.part for e in result.events] == [1, 4]
+
+
+def test_2105_initial_only():
+    q = "合同要求初验通过40台，初验合格36台，返修后4台复验通过。初验通过数够吗？"
+    _check(q, "accepted", 40, 36, "台")
+    _check(q.replace("初验通过数", "验收合格数"), "accepted", 40, 40, "台")
+
+
+def test_2106_retest_only():
+    q = "本次复验目标合格8件，初验通过42件，复验合格7件。复验通过数达标吗？"
+    result = _check(q, "accepted", 8, 7, "件")
+    assert [e.part for e in result.events] == [1, 3]
+
+
+def test_2107_conditional_result():
+    q = "约定验收通过20件，初验通过18件，另有2件附条件通过，仍需整改。验收通过数满足吗？"
+    _issue(q, "accepted", "pending")
+    _check(
+        q.replace("附条件通过，仍需整改", "整改后复验通过"), "accepted", 20, 20, "件"
+    )
+
+
+def test_2108_approval_revoked():
+    q = "订单验收目标12台，初验通过12台，后撤销验收结论2台。验收通过数相符吗？"
+    _check(q, "accepted", 12, 10, "台")
+    _issue(q.replace("结论2台", "结论13台"), "accepted", "scope")
+
+
+def test_2109_residual_failure():
+    q = "要求验收合格19台，初验通过11台，返修复验通过6台，另2台复验未通过。最终验收合格数对得上吗？"
+    _check(q, "accepted", 19, 17, "台")
+
+
+def test_2110_inspection_not_pass():
+    q = "订单验收目标35件，初验送检35件，复验送检9件。验收通过数达标吗？"
+    _issue(q, "accepted", "accepted")
+    _check(q.replace("初验送检", "初验通过"), "accepted", 35, 35, "件")
+
+
+def test_2111_unscoped_retest():
+    q = "订单要求验收合格50台，初验合格45台，复验合格5台。验收合格数够吗？"
+    _issue(q, "accepted", "scope")
+    _check(q.replace("复验合格", "返修复验合格"), "accepted", 50, 50, "台")
+
+
+def test_2112_preparation():
+    q = "要求发货35套，备货35套，已生成发货单35套，实际发出27套。发货数量达标吗？"
+    result = _check(q, "shipped", 35, 27, "套")
+    assert [e.part for e in result.events] == [1, 4]
+
+
+def test_2113_manifest_only():
+    q = "合同约定发货24箱，打印发货单24箱，仓库尚未发车。发货达标吗？"
+    _issue(q, "shipped", "shipped")
+    _check(q.replace("尚未发车", "已发出21箱"), "shipped", 24, 21, "箱")
+
+
+def test_2114_signed_form():
+    q = "合同要求通过验收18台，客户签收18台，已签收验收单18台。验收量达标吗？"
+    _issue(q, "accepted", "accepted")
+    _check(q.replace("已签收验收单18台", "初验通过16台"), "accepted", 18, 16, "台")
+
+
+def test_2115_transit_split():
+    q = "订单约定送达26箱，首批到货17箱，第二批到货通知6箱，仍在途，另3箱途中退回。送达数量相符吗？"
+    result = _check(q, "delivered", 26, 17, "箱")
+    assert [e.part for e in result.events] == [1, 2]
+
+
+def test_2116_replacement_unsigned():
+    q = "应签收24件，首批签收19件，补发5件尚未签收。签收量相符吗？"
+    _check(q, "signed", 24, 19, "件")
+    _check(
+        q.replace("签收量相符", "发货量相符").replace("应签收", "应发货"),
+        "shipped",
+        24,
+        5,
+        "件",
+    )
+
+
+def test_2117_planned_lot():
+    q = "订单要求发货100箱，首批发出70箱，第二批计划明天发货30箱。发货达标吗？"
+    _check(q, "shipped", 100, 70, "箱")
+
+
+def test_2118_stage_heading():
+    q = "订单要交32台，发货记录，首批20台，第二批12台。签收记录，首批17台，第二批10台。签收量达标吗？"
+    _check(q, "signed", 32, 27, "台")
+    _check(q.replace("签收量达标", "发货量达标"), "shipped", 32, 32, "台")
+
+
+def test_2119_multiple_goals():
+    q = "合同要求发货30台，要求签收25台，实际发货30台，签收24台。签收数达标吗？"
+    _check(q, "signed", 25, 24, "台")
+    _check(q.replace("签收数达标", "发货数达标"), "shipped", 30, 30, "台")
+
+
+def test_2120_cross_stage_correction():
+    q = "约定发货40件，实际发出40件，已送达35件，发货量更正为37件。发货量相符吗？"
+    result = _check(q, "shipped", 40, 37, "件")
+    assert result.events[-1].part == 4
+
+
+def test_2121_lot_correction():
+    q = "订单目标发货60件，第一批发出30件，第二批发出30件，第一批发货更正为28件。发货达标吗？"
+    result = _check(q, "shipped", 60, 58, "件")
+    assert {(e.installment, e.amount) for e in result.events[1:]} == {
+        ("1", 28),
+        ("2", 30),
+    }
+
+
+def test_2122_missing_lot():
+    q = "要求发货60件，第一批发货30件，第二批发货30件，第三批发货更正为23件。发货相符吗？"
+    _issue(q, "shipped", "allocation")
+    _check(q.replace("第三批", "第二批"), "shipped", 60, 53, "件")
+
+
+def test_2123_subtotal_conflict():
+    q = "约定发货50箱，首批发出20箱，尾批发出24箱，发货合计50箱。发货量够吗？"
+    _issue(q, "shipped", "scope")
+    _check(q.replace("合计50箱", "合计44箱"), "shipped", 50, 44, "箱")
+
+
+def test_2124_lot_replay():
+    q = "约定发货40箱，第一批发出20箱，第一批再次上报发出20箱。发货数相符吗？"
+    _check(q, "shipped", 40, 20, "箱")
+    _issue(q.replace("上报发出20箱", "上报发出19箱"), "shipped", "scope")
+
+
+def test_2125_amendment_cross_clause():
+    q = "合同要求发货50台，另要求签收35台，申请调减发货目标10台，变更已批准，首批发出40台。发货达标吗？"
+    _check(q, "shipped", 40, 40, "台")
+    _check(q.replace("已批准", "已否决"), "shipped", 50, 40, "台")
+
+
+def test_2126_other_pending():
+    q = "应发货38台，首批发出23台，第二批发出15台，签收记录，数量待核实。发货达标吗？"
+    _check(q, "shipped", 38, 38, "台")
+    _issue(q.replace("签收记录", "发货记录"), "shipped", "pending")
+
+
+def test_2127_pending_change():
+    q = "订单约定发货60台，调减发货目标10台，变更待授权，首批发出50台。发货达标吗？"
+    _issue(q, "shipped", "pending")
+    _check(q.replace("待授权", "已授权"), "shipped", 50, 50, "台")
+
+
+def test_2128_gross_receipt():
+    q = "应签收22台，客户已签收22台，之后退回3台。按原始签收量核对，达标吗？"
+    _check(q, "signed", 22, 22, "台")
+    _check(q.replace("原始签收", "净签收"), "signed", 22, 19, "台")
+
+
+def test_2129_net_receipt():
+    q = "约定签收30台，客户签收30台，已退货4台，换货补发4台，换货已签收3台，剩余1台未签收。净签收量达标吗？"
+    _check(q, "signed", 30, 29, "台")
+    _issue(q.replace("退货4台", "退货34台"), "signed", "scope")
+
+
+def test_2130_pending_return():
+    q = "约定签收14套，实签收14套，申请退货3套，是否退回尚在协商。净签收量足够吗？"
+    _issue(q, "signed", "pending")
+    _check(
+        q.replace("申请退货3套，是否退回尚在协商", "已退货3套"), "signed", 14, 11, "套"
+    )
+
+
+def test_2131_refused_excluded():
+    q = "签收目标24件，送达24件，客户已签收21件，另3件拒收。净签收数达标吗？"
+    _check(q, "signed", 24, 21, "件")
+
+
+def test_2132_group_expansion():
+    q = "甲组和乙组各应发货18件，甲组发货17件，乙组发货19件。两组合计发货数达标吗？"
+    result = _check(q, "shipped", 36, 36, "件")
+    assert [e.subject for e in result.events[:2]] == ["甲组", "乙组"]
+
+
+def test_2133_closed_partition():
+    q = "甲组应发货20台，全体发货合计45台，其中甲组19台，乙组26台。甲组发货达标吗？"
+    result = _check(q, "shipped", 20, 19, "台")
+    assert {e.subject for e in result.events} == {"甲组"}
+
+
+def test_2134_allocation_gap():
+    q = "甲组应发货20台，全体发货合计45台，其中甲组20台，乙组23台。甲组发货达标吗？"
+    _issue(q, "shipped", "allocation")
+    _check(q.replace("乙组23台", "乙组25台"), "shipped", 20, 20, "台")
+
+
+def test_2135_scoped_heading():
+    q = "东仓应发货50台，东仓，发货记录，首批25台，第二批23台。西仓，发货记录，首批25台。东仓发货达标吗？"
+    result = _check(q, "shipped", 50, 48, "台")
+    assert {e.subject for e in result.events} == {"东仓"}
+
+
+def test_2136_unrelated_unknown():
+    q = "东仓应发货15件，东仓首批发货15件，西仓发货数量不明。东仓发货量达标吗？"
+    _check(q, "shipped", 15, 15, "件")
+    _issue(q.replace("西仓", "东仓"), "shipped", "missing")
+
+
+def test_2137_transfer_total():
+    q = "东仓期初40台，西仓期初25台，从东仓调拨到西仓6台，东仓实盘34台，西仓实盘31台。全库合计账实相符吗？"
+    result = _check(q, "stock", 65, 65, "台")
+    assert [(e.subject, e.action) for e in result.events if e.side == "movement"] == [
+        ("东仓", "subtract"),
+        ("西仓", "add"),
+    ]
+
+
+def test_2138_transfer_out():
+    q = "东仓期初40台，西仓期初25台，从东仓调拨到西仓6台，东仓实盘33台，西仓实盘31台。东仓账实相符吗？"
+    result = _check(q, "stock", 33, 34, "台")
+    assert {e.subject for e in result.events} == {"东仓"}
+
+
+def test_2139_transfer_in():
+    q = "西仓期初20件，东仓调拨至西仓8件，西仓领用3件，西仓实盘25件。西仓账实相符吗？"
+    result = _check(q, "stock", 25, 25, "件")
+    assert [e.action for e in result.events if e.side == "movement"] == [
+        "add",
+        "subtract",
+    ]
+
+
+def test_2140_recount():
+    q = "账面结存60台，初盘59台，复盘确认60台。账实一致吗？"
+    _check(q, "stock", 60, 60, "台")
+    _issue(q.replace("复盘确认", "实盘"), "stock", "inventory")
+
+
+def test_2141_bin_recount():
+    q = "总账结存70件，北仓实盘30件，南仓实盘39件，北仓复盘确认31件。全库合计账实相符吗？"
+    result = _check(q, "stock", 70, 70, "件")
+    assert {e.subject: e.part for e in result.events if e.side == "count"} == {
+        "北仓": 4,
+        "南仓": 3,
+    }
+
+
+def test_2142_return_direction():
+    q = "仓库期初50件，客户退货入库7件，退还供应商3件，实盘53件。账实相符吗？"
+    result = _check(q, "stock", 53, 54, "件")
+    assert [e.action for e in result.events[1:-1]] == ["add", "subtract"]
+
+
+def test_2143_unposted_inbound():
+    q = "库存期初18件，退货入库2件，另3件退货在途尚未入库，实盘20件。账实一致吗？"
+    _check(q, "stock", 20, 20, "件")
+    _check(q.replace("在途尚未入库", "已入库"), "stock", 20, 23, "件")
+
+
+def test_2144_book_correction():
+    q = "期初库存60件，期初账面更正为57件，入库5件，实盘61件。账实一致吗？"
+    result = _check(q, "stock", 61, 62, "件")
+    assert [e.part for e in result.events] == [2, 3, 4]
+
+
+def test_2145_stale_count():
+    q = "今天账面20台，昨天实盘20台，今天复盘确认19台。今天账实一致吗？"
+    result = _check(q, "stock", 19, 20, "台")
+    assert result.events[-1].part == 3
+
+
+def test_2146_partition_total():
+    q = "总账结存40台，北仓实盘19台，南仓实盘20台，复核实盘合计39台。全库账实相符吗？"
+    _check(q, "stock", 39, 40, "台")
+    _issue(q.replace("合计39台", "合计40台"), "stock", "inventory")
+
+
+def test_2147_movement_revision():
+    q = "库存期初80件，出库20件，入库8件，出库更正为18件，实盘70件。账实相符吗？"
+    _check(q, "stock", 70, 70, "件")
+    _issue(q.replace("出库20件", "出库20件，出库1件"), "stock", "allocation")
+
+
+def test_2148_pending_movement():
+    q = "库存期初40件，盘亏核销申请3件，待授权，实盘37件。账实相符吗？"
+    _issue(q, "stock", "pending")
+    _check(q.replace("待授权", "已授权"), "stock", 37, 37, "件")
+
+
+def test_2149_incomplete_warehouse():
+    q = "南仓期初30台，北仓期初15台，南仓复盘确认45台。全库合计账实相符吗？"
+    _issue(q, "stock", "inventory")
+    _check(
+        q.replace("南仓复盘确认45台", "南仓复盘确认45台，北仓实盘0台"),
+        "stock",
+        45,
+        45,
+        "台",
+    )
+
+
+@pytest.mark.parametrize(
+    "note,question,reason",
+    [
+        ("第二批发出-10台", "发货", "range"),
+        ("第二批发出10箱", "发货", "unit"),
+        ("第二批发出10台", "首批发货", "allocation"),
+        ("第二批发出10台", "乙组发货", "owner"),
+        ("第二批发出10台", "发货和签收", "checkpoint"),
+        ("第二批发出10台打印机", "发货", "material"),
+        ("第二批发出约10台", "发货", "range"),
+    ],
+)
+def test_unproven_quantity_or_scope_can_never_complete_the_order(
+    note, question, reason
+):
+    _issue(
+        f"合同要求发货20台电脑，首批发出10台，{note}。{question}达标吗？",
+        "" if reason == "checkpoint" else "shipped",
+        reason,
+    )
+
+
+def test_local_correction_carries_forward_but_unrelated_orders_do_not():
+    _check(
+        "订单约定发货20台，首批发出20台，更正为19台，另一单发货1台。发货达标吗？",
+        "shipped",
+        20,
+        19,
+        "台",
+    )
+
+
+def test_resolved_retest_membership_follows_the_quantity():
+    base = "要求验收合格30件，初验合格25件，复验通过5件，"
+    _check(base + "已计入初验。验收通过数达标吗？", "accepted", 30, 25, "件")
+    _check(base + "未计入初验。验收通过数达标吗？", "accepted", 30, 30, "件")
+
+
+def test_inconsistent_audit_requires_release_decision():
+    _issue(
+        "订单要求验收合格30件，初验合格30件，其中3件复验失败。验收通过量达标吗？",
+        "accepted",
+        "pending",
+    )
+
+
+def test_failed_pool_recovery_and_recap_are_separate_records():
+    q = "订单要求验收合格30件，初验通过27件，初验失败3件，其中2件返修复验通过，验收通过合计29件。验收通过量达标吗？"
+    _check(q, "accepted", 30, 29, "件")
+    _issue(q.replace("合计29件", "合计30件"), "accepted", "scope")
+
+
+def test_cross_day_counts_are_not_a_single_snapshot():
+    _issue(
+        "库存期初20件，东仓昨天实盘10件，西仓今天复盘确认10件。全库账实相符吗？",
+        "stock",
+        "inventory",
+    )
+
+
+def test_unrelated_intents_and_specialized_solvers_are_not_intercepted():
+    assert resolve("发货单示例为100台，备货也是100台。发货字段是什么意思？") is None
+    assert resolve("预算20元，第一批发货支出20元。费用相符吗？") is None
+    assert (
+        resolve("订单约定首批发货120台的三分之一，已发40台。首批发货相符吗？") is None
+    )
+    assert resolve("订单要求发货5箱，每箱16台，首批发出80台。发货达标吗？") is None
+
+
+def test_workbench_does_not_disclose_lot_evidence():
+    import json
+
+    from enterprise_finder import search
+
+    q = "甲组要求发货76台，甲组首批发出71台，第二批发出5台，首批更正为69台。甲组发货相符吗？"
+    response = search({"_generation": 24}, q, "交付")
+    assert response["comparison"]["status"] == "different"
+    visible = json.dumps(response, ensure_ascii=False)
+    assert not any(term in visible for term in ["甲组", "76台", "71台", "69台"])

@@ -6,6 +6,7 @@ from fractions import Fraction
 
 from enterprise_business_events import LABEL, project_events
 from enterprise_fact_model import assist
+from enterprise_fulfillment21 import resolve as fulfill
 from enterprise_object_pair import META, bind
 from enterprise_quantity import Unresolved
 from enterprise_scope_projection import derived, project
@@ -627,7 +628,7 @@ def _resolve(raw):
     if effort is not None:
         target, actual, method, issue = effort
         return Balance("effort", target, actual, "人时", method, issue), False
-    event = project_events(raw)
+    event = fulfill(raw) or project_events(raw)
     if event is not None:
         method = {
             "goods": f"仅按{LABEL.get(event.stage, '指定环节')}凭证核对，同一批的其他环节不累加。",

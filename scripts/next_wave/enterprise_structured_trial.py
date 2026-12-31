@@ -24,6 +24,7 @@ ENGINE = sorted(
             "object_pair",
             "reconciliation",
             "lifecycle",
+            "fulfillment21",
             "business_events",
             "event_dimensions",
             "event_boundary",
