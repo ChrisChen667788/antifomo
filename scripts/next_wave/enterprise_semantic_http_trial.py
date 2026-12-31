@@ -29,6 +29,7 @@ def replay(report, model):
         "enterprise_finder_bge.py",
         "enterprise_balance.py",
         "enterprise_quantities.py",
+        "enterprise_itemized.py",
         "enterprise_reasoning.py",
         "enterprise_variance.py",
         "enterprise_finder_seeds.json",
@@ -55,7 +56,7 @@ def replay(report, model):
                 ("service", ("交付", "服务")),
                 ("challenge", ("服务", "售前")),
             ]:
-                source = HERE / f"enterprise_unseen_{group}.json"
+                source = HERE / f"enterprise_final_{group}.json"
                 ds = report["sets"][source.name]
                 cases = data(source)
                 ensure(

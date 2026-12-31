@@ -129,7 +129,7 @@ def main():
     ]
     files.extend(
         HERE / f"enterprise_{x}.py"
-        for x in ("balance", "quantities", "reasoning", "variance")
+        for x in ("balance", "quantities", "itemized", "reasoning", "variance")
     )
     print(
         json.dumps(

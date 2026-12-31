@@ -256,3 +256,29 @@ def test_administrative_discussion_does_not_trigger_retrieval(query):
 def test_report_language_does_not_erase_followup():
     q = "想看缺陷率统计表，顺便问原厂账号没给，还得再派几个人"
     assert set(route(q)["routes"]) == {"dependency", "estimate"}
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "研发这季一共用了十五人天，已登记完毕",
+        "客户没提加项，只是想查订单编号",
+        "这是软件依赖包的版本号，怎么查看",
+        "实际花了多少还没核对完，能写执行率百分之百吗",
+        "免费试用期结束后数据能保留多久",
+        "老方案不用了，谁能发我最新的会议纪要",
+        "报表里的连接复用率是什么意思",
+    ],
+)
+def test_distinguish_subject_from_wording(text):
+    assert not route(text)["routes"]
+
+
+def test_total_is_not_reuse():
+    assert route("这次一共用了3小时，复用旧代码省了时间")["routes"].get("reuse")
+
+
+def test_recovery_is_not_a_vendor_blocker():
+    assert set(route("客户反馈升级后文档打不开了，修复后怎么复验")["routes"]) == {
+        "rework"
+    }

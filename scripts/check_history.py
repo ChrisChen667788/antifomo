@@ -10,6 +10,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -108,6 +109,13 @@ def main():
     parser.add_argument(
         "--output", type=Path, help="New directory for the report and JUnit results"
     )
+    parser.add_argument(
+        "--jobs",
+        type=int,
+        default=1,
+        choices=range(1, 5),
+        help="Isolated pytest processes (default 1)",
+    )
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="af-history-") as tmp:
         folder = args.output.resolve() if args.output else Path(tmp) / "results"
@@ -150,24 +158,39 @@ def main():
             for d in ("next_wave", "next", "acceptance")
             for p in (ROOT / "scripts" / d).glob("test_*.py")
         )
-        subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "pytest",
-                "-q",
-                "--tb=short",
-                "-p",
-                "no:cacheprovider",
-                *map(str, files + acceptance()),
-                "-k",
-                "not wechat and not weixin",
-                "--junitxml=" + str(xml),
-            ],
-            cwd=ROOT,
-            env=env,
-            check=True,
-        )
+        suites = files + acceptance()
+
+        def run_group(index):
+            with tempfile.TemporaryDirectory(dir=tmp) as scratch:
+                result = Path(scratch) / "results.xml"
+                subprocess.run(
+                    [
+                        sys.executable,
+                        "-m",
+                        "pytest",
+                        "-q",
+                        "--tb=short",
+                        "-p",
+                        "no:cacheprovider",
+                        *map(str, suites[index :: args.jobs]),
+                        "-k",
+                        "not wechat and not weixin",
+                        "--junitxml=" + str(result),
+                    ],
+                    cwd=ROOT,
+                    env=dict(env, TMPDIR=scratch),
+                    check=True,
+                )
+                return ET.parse(result).getroot()
+
+        with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+            groups = list(pool.map(run_group, range(args.jobs)))
+        merged = ET.Element("testsuites")
+        for group in groups:
+            if group.tag != "testsuites" or not group.findall("testsuite"):
+                raise ValueError("Missing group tests")
+            merged.extend(list(group))
+        ET.ElementTree(merged).write(xml, encoding="utf-8", xml_declaration=True)
         report = check(xml)
         (folder / "summary.json").write_text(
             json.dumps(report, indent=2) + "\n", encoding="utf8"

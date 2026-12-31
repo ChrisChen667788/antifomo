@@ -25,7 +25,7 @@ def sample(folder, name):
         s,
         {"action": "confirm", "stamp": visible(peer, s)["stamp"], "consent": True},
     )
-    path = Path(__file__).with_name(f"enterprise_unseen_{name}.json")
+    path = Path(__file__).with_name(f"enterprise_final_{name}.json")
     questions = json.loads(path.read_text())
     folder.mkdir()
     stamp = visible(peer, s)["stamp"]
