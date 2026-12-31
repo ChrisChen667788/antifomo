@@ -163,10 +163,15 @@ export function render({ state: s, ctx, examples, result: r }, u) {
           ? "找到唯一匹配。"
           : "未匹配当前地区的核准词条。",
     );
-    if (r.matches.length)
+    const hints = r.matches.length ? [] : r.suggestions || [];
+    if (hints.length)
+      u.note(
+        "以下为近义提示。若本项目采用该说法，请将它加入同义词，交由另一位同事核准。",
+      );
+    if (r.matches.length || hints.length)
       u.table(
         ["原文", "译名", "来源", "适用范围"],
-        r.matches.map((t) => [
+        (r.matches.length ? r.matches : hints).map((t) => [
           t.original,
           t.translation,
           t.source_class,

@@ -68,6 +68,20 @@ jobs:
       - name: Scan tracked files for secrets
         run: npm run security:scan
 
+      - name: Check historical workflow repairs
+        env:
+          PYTHONPATH: backend:backend/tests:scripts:scripts/next_wave
+          DATABASE_URL: "sqlite://"
+          WECHAT_URL_SEARCH_ENABLED: "false"
+          PENDING_ITEM_RECOVERY_ENABLED: "false"
+          RESEARCH_JOB_WORKER_ENABLED: "false"
+        run: |
+          backend/.venv311/bin/python -m pytest -q --tb=short \
+            scripts/next_wave/test_legacy_repairs.py \
+            scripts/next_wave/test_enterprise_field_repairs.py \
+            scripts/next_wave/test_enterprise_operations_repairs.py \
+            scripts/next_wave/test_recall_focus.py
+
       - name: Prepare native database and office checks
         run: |
           backend/.venv311/bin/python -m pip check

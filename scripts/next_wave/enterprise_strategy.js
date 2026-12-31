@@ -353,6 +353,12 @@ export function render({ ctx, state: s, examples, result: r }, ui) {
       " 版",
   );
   append(lead, "small", "截止 " + s.due + " · 本页不发送客户消息");
+  if (s.expired)
+    append(
+      lead,
+      "p",
+      "项目已截止且无关联的应标签收记录。原推进意见仅供复盘，不能继续推进。",
+    );
   actions(lead, ["bind_bid", "coach", "brief"]);
   if (s.commitments.length) list(fold(lead, "已签收承诺"), s.commitments);
   if (s.intent) {

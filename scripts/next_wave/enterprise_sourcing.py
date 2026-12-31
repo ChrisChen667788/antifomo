@@ -103,7 +103,9 @@ def store(s, key, r, package, ctx):
     signature = digest(r)
     old = []
     if row:
-        if signature == row["version"]:
+        if signature == row["version"] or any(
+            signature == c["version"] for c in row.get("conflicts", [])
+        ):
             return "duplicate"
         previous = row["row"]
         if instant(previous["published"]) > instant(r["published"]):
@@ -113,9 +115,27 @@ def store(s, key, r, package, ctx):
             and r["stage"] != "closed"
         ):
             # No fabricated ordering for conflicting TED records published on the same day.
+            # Keep both page receipts for a later human comparison. Never expose
+            # an old approval as an actionable stamp once a conflict is known.
+            conflicts = row.setdefault("conflicts", [])
+            ensure(len(conflicts) < 40)
+            conflicts.append(
+                {
+                    "version": signature,
+                    "number": r["number"],
+                    "published": r["published"],
+                    "evidence": package["evidence"],
+                    "title": r["title"],
+                }
+            )
             row["collision"] = True
+            if row.get("approval"):
+                row["suspended_stamp"] = row["approval"]["stamp"]
             row["approval"] = None
             return "ambiguous"
+        prior_stamp = (row.get("approval") or {}).get("stamp") or row.get(
+            "suspended_stamp"
+        )
         old = [
             *row["history"],
             {
@@ -123,7 +143,9 @@ def store(s, key, r, package, ctx):
                 "number": previous["number"],
                 "published": previous["published"],
                 "evidence": row["evidence"],
-                "prior_release": bool(row.get("approval")),
+                "prior_release": bool(prior_stamp),
+                "prior_stamp": prior_stamp,
+                "conflicts": row.get("conflicts", []),
             },
         ]
     ensure(len(old) < 40 and (row or len(s["entries"]) < 240))
@@ -542,6 +564,8 @@ def visible(ctx, state):
                 "url": feed.address(data),
                 "evidence": item["evidence"],
                 "history": item["history"],
+                "conflicts": item.get("conflicts", []),
+                "suspended_stamp": item.get("suspended_stamp"),
                 "needs_renewal": not live(ctx, item["source_admin"], admin=True),
                 "status": eligible(ctx, s, item),
                 "ranking": decision,

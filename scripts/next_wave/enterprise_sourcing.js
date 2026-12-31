@@ -413,13 +413,31 @@ export function render({ ctx, state: s, result: r, examples }, ui) {
         quote,
       });
     });
+    const receipts = (target, versions, stamp) => {
+      if (stamp)
+        target.append(node("small", "历史核准摘要，仅供核对 · " + stamp));
+      for (const item of versions || [])
+        target.append(
+          node("p", "同日冲突 · " + item.number + " · " + item.title),
+          node("small", "原页摘要 · " + item.evidence),
+          node("small", "版本摘要 · " + item.version),
+        );
+    };
+    if (row.conflicts?.length)
+      receipts(
+        group(card, "待核对的同日公告 · " + row.conflicts.length),
+        row.conflicts,
+        row.suspended_stamp,
+      );
     if (row.history.length) {
       const history = group(card, "历史版本 · " + row.history.length);
-      for (const rev of row.history)
+      for (const rev of row.history) {
         history.append(
           node("p", rev.published + " · " + rev.number),
           node("small", rev.evidence),
         );
+        receipts(history, rev.conflicts, rev.prior_stamp);
+      }
     }
     if (row.mark) card.append(node("p", "标注意见　" + row.mark.note));
     const mark = find("label", row.id),

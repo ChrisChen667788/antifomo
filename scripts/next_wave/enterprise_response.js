@@ -897,14 +897,16 @@ export function render(view, ui) {
             n("summary", "", id + " · " + p.title),
             note("适用 " + p.lots.join("、")),
             !p.active
-              ? n("small", "rsp-alert", "尚未生效或登记人授权失效")
-              : n(
-                  "small",
-                  "",
-                  Date.parse(p.expires) < Date.parse(lot.due)
-                    ? "未覆盖当前标包截止"
-                    : "有效期覆盖当前标包截止",
-                ),
+              ? n("small", "rsp-alert", "尚未生效、已过期或登记人授权失效")
+              : !lot || !p.lots.includes(lid)
+                ? n("small", "", lot ? "不适用于当前标包" : "暂无在办标包")
+                : n(
+                    "small",
+                    "",
+                    Date.parse(p.expires) < Date.parse(lot.due)
+                      ? "未覆盖当前标包截止"
+                      : "有效期覆盖当前标包截止",
+                  ),
             note(when(p.valid_from) + " 至 " + when(p.expires)),
             n("small", "rsp-mono", p.receipt),
           ),

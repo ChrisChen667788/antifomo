@@ -356,7 +356,7 @@ export function render({ ctx, state: s, result: r, examples }, ui) {
           t.name,
           dueText(t),
           t.escalated ? "已登记升级" : "",
-          t.message,
+          t.message !== t.result ? t.message : "",
         ]
           .filter(Boolean)
           .join(" · "),
@@ -366,6 +366,7 @@ export function render({ ctx, state: s, result: r, examples }, ui) {
       item.append(
         node("p", "申请延期至 " + when(t.delay.due) + " · " + t.delay.reason),
       );
+    if (t.result) item.append(node("p", "办理说明 " + t.result));
     if (t.receipt) item.append(node("p", "待核凭证 " + t.receipt));
     item.append(button("查看" + t.module, () => ui.open(t.stage)));
     for (const e of examples.filter(

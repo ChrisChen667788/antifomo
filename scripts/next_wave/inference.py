@@ -118,6 +118,12 @@ def claims(data):
                 (not start or text[start - 1] in " \n\t:：(")
                 and (end == len(text) or text[end] in " \n\t;；。)")
             )
+            # A sign may be separated from the currency by whitespace. A debit
+            # in accounting parentheses must not become a positive extract.
+            before, after = text[:start].rstrip(), text[end:].lstrip()
+            signs = ("-", "−", "﹣", "－")
+            ensure(not before.endswith(signs) and not after.startswith(signs))
+            ensure(not (before.endswith(("(", "（")) and after.startswith((")", "）"))))
             state = "matched_excerpt_pending_approval"
         except (ValueError, TypeError, KeyError, StopIteration, AttributeError):
             pass

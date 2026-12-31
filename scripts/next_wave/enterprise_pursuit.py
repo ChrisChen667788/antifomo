@@ -511,7 +511,11 @@ def _offer(ctx, state):
         None,
     )
     if prior and (
-        prior.get("withdrawn") or prior["source_link"]["stamp"] == ref["stamp"]
+        prior.get("withdrawn")
+        or (
+            prior["source_link"]["stamp"] == ref["stamp"]
+            and (not source or current(prior)["epoch"] == source["epoch"])
+        )
     ):
         return None
     return {
@@ -937,9 +941,9 @@ def examples(ctx, state):
         return menu
     if admin and not r.get("source_link"):
         op(
-            "登记更正公告",
+            "登记更正公告" if r["trusted"] else "重新核对原公告",
             "amend",
-            notice={**notice, "published": ctx["now"]},
+            notice={**notice, "published": ctx["now"]} if r["trusted"] else notice,
             reason="",
             stamp=stamp,
         )

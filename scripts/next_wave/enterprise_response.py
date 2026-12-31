@@ -611,7 +611,9 @@ def apply(ctx, s, c):
             and actor == f["recipient"]["by"]
             and c["stamp"] == f["stamp"]
         )
-        f["accepted"] = {**stamp, "receipt": receipt(c["receipt"])}
+        proof = receipt(c["receipt"])
+        ensure(all(proof != sign["receipt"] for sign in f["signs"]))
+        f["accepted"] = {**stamp, "receipt": proof}
         return
     ensure(now < instant(s["source"]["due"]))
     if action == "release":
@@ -986,9 +988,11 @@ def visible(ctx, state):
         intact=intact(ctx, state),
     )
     for pid, proof in state["proofs"].items():
+        # New attachments require current validity. Existing signed lots keep
+        # their historical as-of-cutoff check in valid_proof().
         display["proofs"][pid]["active"] = live(ctx, proof) and instant(
             proof["valid_from"]
-        ) <= instant(ctx["now"])
+        ) <= instant(ctx["now"]) <= instant(proof["expires"])
     for lid, lot in state["lots"].items():
         visible_lot = display["lots"][lid]
         if lot.get("price"):
@@ -1080,6 +1084,7 @@ def examples(ctx, s):
             and up
             and up["owner"] == actor
             and up["id"] == s["source"]["id"]
+            and instant(up["due"]) > now
         ):
             add("重核上游资格", "renew", stamp=up["stamp"])
         elif not s["linked"] and (lead or actor in ctx["admins"]):

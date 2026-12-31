@@ -581,8 +581,13 @@ export function render({ ctx, state: s, result: r, examples: menu }, ui) {
       ui.download("保存本次历史核对", "pursuit-history.json", r);
     }
     show("amend", [
-      ["notice", "新公告，须保留采购主体、项目号和标包号"],
-      ["reason", "更正事项和来源说明"],
+      [
+        "notice",
+        row.trusted
+          ? "新公告，须保留采购主体、项目号和标包号"
+          : "重核原公告，保留原发布日期和原文",
+      ],
+      ["reason", row.trusted ? "更正事项和来源说明" : "来源重核依据"],
     ]);
     show(
       "withdraw",

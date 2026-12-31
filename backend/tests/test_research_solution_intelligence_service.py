@@ -14,7 +14,9 @@ from app.services import industry_skill_library
 from app.services.delivery.market_intelligence import build_market_intelligence_pack
 from app.services.industry_knowledge_rag import LocalContentUnit, LocalDocumentAnalysis
 from app.services.industry_skill_library import build_industry_skill_library
-from app.services.research_solution_intelligence_service import build_solution_delivery_pack
+from app.services.research_solution_intelligence_service import (
+    build_solution_delivery_pack,
+)
 
 
 def _report() -> ResearchReportResponse:
@@ -62,7 +64,7 @@ def _report() -> ResearchReportResponse:
                 source_tier="official",
             ),
         ],
-        generated_at=datetime.now(timezone.utc),
+        generated_at=datetime(2026, 12, 31, 18, tzinfo=timezone.utc),
     )
 
 
@@ -298,11 +300,10 @@ def test_solution_delivery_pack_passes_fixed_retrieval_scope_to_local_skill_cont
 
 
 def test_delivery_review_route_generates_strategy_isolated_artifacts(tmp_path, monkeypatch) -> None:
-    from fastapi.testclient import TestClient
-
     from app.api import research as research_api
     from app.main import app
     from app.schemas.research import ResearchIndustrySkillContextOut
+    from fastapi.testclient import TestClient
 
     report = _report().model_copy(
         update={

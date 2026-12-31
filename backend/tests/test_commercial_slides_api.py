@@ -8,12 +8,11 @@ from io import BytesIO
 from zipfile import ZipFile
 
 import pytest
-from fastapi.testclient import TestClient
-from test_r5_commercial_journey import sample_opportunity, team  # noqa: F401
-
 from app.api import commercial_slides as slides
 from app.services import commercial_slides_planner as planner
 from app.services import commercial_slides_provider as provider
+from fastapi.testclient import TestClient
+from test_r5_commercial_journey import sample_opportunity, team  # noqa: F401
 
 
 @pytest.fixture
@@ -247,7 +246,7 @@ def test_user_credential_requires_secure_request_and_explicit_consent(
     external_api, monkeypatch
 ):
     send, _, origin = external_api
-    origin["keys"] = ["fake-user-credential"]
+    origin["keys"] = ["example-rejected-key"]
     for bad in [
         cloud(external_consent=False),
         cloud(external_consent=1),
@@ -256,11 +255,11 @@ def test_user_credential_requires_secure_request_and_explicit_consent(
         cloud(provider_id="hosted"),
         cloud(provider_id="not-configured"),
         cloud(base_url="https://example.org/"),
-        cloud(api_key="fake-user-credential"),
+        cloud(api_key="example-rejected-key"),
         request(),
     ]:
         res = send("plan", **bad)
-        assert res.status_code == 422 and "fake-user-credential" not in res.text
+        assert res.status_code == 422 and "example-rejected-key" not in res.text
     assert (
         send(
             "plan", **{k: v for k, v in cloud().items() if k != "external_consent"}
@@ -271,14 +270,14 @@ def test_user_credential_requires_secure_request_and_explicit_consent(
     assert send("probe", provider_id="byo").status_code == 400
     assert send("plan", **cloud()).status_code == 400
     origin["base"] = "https://testserver"
-    origin["keys"] = ["fake-user-credential", "second-test-value"]
+    origin["keys"] = ["example-rejected-key", "second-test-value"]
     assert send("probe", provider_id="byo").status_code == 400
-    origin["keys"] = ["fake-user-credential"]
+    origin["keys"] = ["example-rejected-key"]
 
     def fake(profile, system, content, *, max_tokens):
         assert (
             profile.id == "byo"
-            and "fake-user-credential" not in system + content + repr(profile)
+            and "example-rejected-key" not in system + content + repr(profile)
         )
         if "challenge" in system:
             assert "试点" not in content and "门店" not in content
@@ -378,9 +377,8 @@ def test_rejected_single_page_recovers_from_source_only(external_api, monkeypatc
 
 
 def test_brand_and_proof_remain_project_bound(studio, monkeypatch):
-    from test_commercial_slides_brand import template
-
     from app.services import commercial_slides_proof as proof
+    from test_commercial_slides_brand import template
 
     send, revision = studio
     raw = base64.b64encode(template()).decode("ascii")

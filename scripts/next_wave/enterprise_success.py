@@ -127,6 +127,9 @@ def bridge(ctx, state):
     }
 
 
+MAX_SEATS = 10**6
+
+
 def _plan(c):
     ensure(2000 <= day(c["start"]).year <= 2199 and day(c["end"]).year <= 2200)
     span = duration(c)
@@ -136,7 +139,7 @@ def _plan(c):
         and c["currency"] in CURRENCIES
     )
     text(c["title"], 80)
-    number(c["seats"], 1, 10**6)
+    number(c["seats"], 1, MAX_SEATS)
     return {k: c[k] for k in PLAN.split()}
 
 
@@ -259,6 +262,7 @@ def _intervene(ctx, s, c):
         risks = diagnostic(ctx, s)
         ensure(
             c["risk"] in risks["risk"] + risks["gaps"]
+            and c["risk"] not in {"干预已逾期", "干预尚未复验"}
             and c["owner"] != s["roles"]["reviewer"]
         )
         ensure(
@@ -308,7 +312,7 @@ def _outlook(ctx, s, c):
     ensure(not report["gaps"])
     ensure(all(x["state"] == "closed" for x in s["actions"]))
     ensure(today(ctx) <= day(c["due"]) <= day(s["plan"]["end"]))
-    seats = number(c["seats"], 0, 2 * 10**6)
+    seats = number(c["seats"], 0, MAX_SEATS)
     existing = s["plan"]["seats"]
     mode = c["option"]
     if mode == "expand":
@@ -470,7 +474,10 @@ def _apply(ctx, s, c):
                 ),
                 "proof": c["proof"],
             }
-            ensure(s["proposal"]["annual_minor"] <= 10**12)
+            ensure(
+                s["proposal"]["annual_minor"] <= 10**12
+                and s["proposal"]["total"] <= MAX_SEATS
+            )
         elif name == "forecast":
             _outlook(ctx, s, c)
         else:

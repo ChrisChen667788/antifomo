@@ -315,9 +315,11 @@ function showCases(view, ui) {
       box.append(
         el("p", "待 " + who(offer.to) + " 接班。原班次继续负责。"),
         el("p", "影响　" + r.impact),
-        el("p", "承诺　" + offer.promise),
+        el("p", offer.promise ? "承诺　" + offer.promise : "交班承诺仅交接双方可见"),
         el("p", "更新　" + offer.update),
       );
+    if (!offer && r.status === "active" && r.shifts.at(-1)?.outcome === "revoked")
+      box.append(el("p", "接班授权已变更，原班次继续负责，可重新交班。"));
     for (const [k, x] of Object.entries(r.escalations))
       box.append(
         el(

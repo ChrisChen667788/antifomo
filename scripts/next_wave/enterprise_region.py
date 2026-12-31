@@ -16,7 +16,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 from forecast_io import ensure, instant
 from guarded import digest
 from lingua import Packet, benchmark, normalized, sample
-from lingua_days import amount, resolve, validate_pack, windows
+from lingua_days import amount, resolve, validate_pack, visible_text, windows
 from lingua_doc import make_doc
 
 
@@ -72,11 +72,6 @@ def _demo():
     return data
 
 
-def _visible_text(value):
-    # Invisible, combining-only and direction-control-only strings can pass str.strip().
-    return any(unicodedata.category(c)[0] in "LNPS" for c in value)
-
-
 def _packet(ctx, form):
     # Neither scope nor approval fingerprints are client assertions.
     rows = form["lines"]
@@ -100,7 +95,7 @@ def _packet(ctx, form):
         ensure(len({r.id for r in group}) == len(group))
     for line in data.lines:
         ensure(
-            line.content.strip()
+            visible_text(line.content)
             and not any(
                 unicodedata.category(c) in {"Cc", "Cf", "Cn", "Cs"}
                 for c in line.content
@@ -110,11 +105,11 @@ def _packet(ctx, form):
         ensure(t.region == data.customer.region and t.language == data.language)
         ensure(
             all(
-                _visible_text(normalized(v))
+                visible_text(normalized(v))
                 for v in (t.original, t.translation, *t.aliases)
             )
         )
-    ensure(all(_visible_text(k) for k in set(data.source) | set(data.translations)))
+    ensure(all(visible_text(k) for k in set(data.source) | set(data.translations)))
     ensure(
         len(data.terms) <= 100
         and len(data.questions) <= 100
@@ -124,7 +119,7 @@ def _packet(ctx, form):
     for q in data.questions:
         ensure(set(q.versions) == set(data.questions[0].versions))
         ensure(q.expected is None or any(q.expected == t.id for t in data.terms))
-        ensure(all(normalized(v) for v in q.versions.values()))
+        ensure(all(visible_text(normalized(v)) for v in q.versions.values()))
     return data
 
 
@@ -143,12 +138,6 @@ def _select(p):
 def _inspect(packet, confirmed=None):
     selected = _select(packet)
     pack = validate_pack(packet.source, packet.translations)
-    for key, original in packet.source.items():
-        if not _visible_text(original) or not _visible_text(
-            packet.translations.get(key, "")
-        ):
-            pack["issues"][key] = "missing"
-            pack["ready"] = False
     date = resolve(packet.date_text, confirmed)
     blockers = []
     if not pack["ready"]:
@@ -402,7 +391,21 @@ def run(ctx, state, cmd):
                 for v in (t.original, t.translation, *t.aliases)
             )
         ]
-        return {"matches": hits, "ambiguous": len(hits) > 1}
+        # Discovery hints never count as approved terminology or affect exports.
+        suggestions = []
+        if not hits and normalized(cmd["term"]) in {
+            "price request",
+            "quotation request",
+            "request for quote",
+        }:
+            suggestions = [
+                t.model_dump(exclude={"approved_digest"})
+                for t in data.terms
+                if t.scope == "procurement"
+                and "request for quotation"
+                in {normalized(x) for x in (t.original, t.translation, *t.aliases)}
+            ]
+        return {"matches": hits, "ambiguous": len(hits) > 1, "suggestions": suggestions}
     if action == "benchmark":
         fields()
         results = benchmark({t.id: t for t in data.terms}, data.questions)

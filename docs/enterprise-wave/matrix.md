@@ -27,16 +27,16 @@
 |128|5.27.0|跨币种折算审阅|汇率来源、时点、费用分离显示|保留汇率依据、来源时间和费用，不跨币种抵消|[专项](../../scripts/next_wave/test_enterprise_commerce.py#L242)|f33690a|
 |129|5.28.0|退款与冲正追溯|每笔冲正回链原始流水，合计不得超过原额|验证原流水、币种和累计冲正上限，拒绝错链|[专项](../../scripts/next_wave/test_enterprise_commerce.py#L257)|f33690a|
 |130|5.29.0|账期关账检查|关账前输出未确认、跨期及重复流水|汇总未确认、跨期、重复与余额异常，不执行关账|[专项](../../scripts/next_wave/test_enterprise_commerce.py#L280)|f33690a|
-|131|5.30.0|售前支持排期|技能和可用工时联合匹配，超时无人接单升级|按技能、负载和可用窗口匹配，由本人接单，超时显示升级|[专项](../../scripts/next_wave/test_enterprise_capacity.py#L53)|02f5ba3|
-|132|5.31.0|项目资源冲突|并行项目分配超过上限显示具体冲突时间|定位超额重叠的具体时间段，其他项目使用脱敏忙时|[专项](../../scripts/next_wave/test_enterprise_capacity.py#L75)|02f5ba3|
-|133|5.32.0|交付计划模拟|资源调整后对比基线工期和关键里程碑|调整资源后比较基线与里程碑，标记缺失的前置条件|[专项](../../scripts/next_wave/test_enterprise_capacity.py#L92)|02f5ba3|
-|134|5.33.0|服务成本归因|人日、差旅和外包成本均可追至项目及期间|按月追溯项目人工、差旅和外包费用，限制工时边界|[专项](../../scripts/next_wave/test_enterprise_capacity.py#L112)|02f5ba3|
-|135|5.34.0|变更毛利推演|独立比较原合同、待签变更和最终确认口径|独立核对变更依据，分开呈现未签与已确认的收益|[专项](../../scripts/next_wave/test_enterprise_capacity.py#L139)|02f5ba3|
-|136|5.35.0|客户成功健康度|分开呈现验收、故障和使用反馈依据|拆分验收、事件和反馈证据，独立复核后使用|[专项](../../scripts/next_wave/test_enterprise_capacity.py#L180)|02f5ba3|
-|137|5.36.0|续费协作分工|商务、服务和交付共享到期前责任清单|分配三岗责任，依据改变后必须重新确认|[专项](../../scripts/next_wave/test_enterprise_capacity.py#L195)|02f5ba3|
-|138|5.37.0|增购建议校验|仅基于已核业务缺口生成，排除未授权材料|核验缺口、有效期限与授权状态，撤权即停止推荐|[专项](../../scripts/next_wave/test_enterprise_capacity.py#L214)|02f5ba3|
-|139|5.38.0|组织收益对照|按相同规模和人员资历匹配试点项目|按规模与人员资历登记可比项目，防止覆盖配对。仅合成观测|[专项](../../scripts/next_wave/test_enterprise_capacity.py#L232)|02f5ba3|
-|140|5.39.0|收益敏感性分析|改变缺测及人工成本假设后展示上下界|缺测和工时成本变化下重算收益区间，不修改历史观测|[专项](../../scripts/next_wave/test_enterprise_capacity.py#L259)|02f5ba3|
+|131|5.30.0|售前支持排期|技能和可用工时联合匹配，超时无人接单升级|按技能、负载和可用窗口匹配，由本人接单，超时显示升级|[专项](../../scripts/next_wave/test_enterprise_capacity.py#L56)|02f5ba3|
+|132|5.31.0|项目资源冲突|并行项目分配超过上限显示具体冲突时间|定位超额重叠的具体时间段，其他项目使用脱敏忙时|[专项](../../scripts/next_wave/test_enterprise_capacity.py#L78)|02f5ba3|
+|133|5.32.0|交付计划模拟|资源调整后对比基线工期和关键里程碑|调整资源后比较基线与里程碑，标记缺失的前置条件|[专项](../../scripts/next_wave/test_enterprise_capacity.py#L95)|02f5ba3|
+|134|5.33.0|服务成本归因|人日、差旅和外包成本均可追至项目及期间|按月追溯项目人工、差旅和外包费用，限制工时边界|[专项](../../scripts/next_wave/test_enterprise_capacity.py#L115)|02f5ba3|
+|135|5.34.0|变更毛利推演|独立比较原合同、待签变更和最终确认口径|独立核对变更依据，分开呈现未签与已确认的收益|[专项](../../scripts/next_wave/test_enterprise_capacity.py#L142)|02f5ba3|
+|136|5.35.0|客户成功健康度|分开呈现验收、故障和使用反馈依据|拆分验收、事件和反馈证据，独立复核后使用|[专项](../../scripts/next_wave/test_enterprise_capacity.py#L183)|02f5ba3|
+|137|5.36.0|续费协作分工|商务、服务和交付共享到期前责任清单|分配三岗责任，依据改变后必须重新确认|[专项](../../scripts/next_wave/test_enterprise_capacity.py#L198)|02f5ba3|
+|138|5.37.0|增购建议校验|仅基于已核业务缺口生成，排除未授权材料|核验缺口、有效期限与授权状态，撤权即停止推荐|[专项](../../scripts/next_wave/test_enterprise_capacity.py#L217)|02f5ba3|
+|139|5.38.0|组织收益对照|按相同规模和人员资历匹配试点项目|按规模与人员资历登记可比项目，防止覆盖配对。仅合成观测|[专项](../../scripts/next_wave/test_enterprise_capacity.py#L235)|02f5ba3|
+|140|5.39.0|收益敏感性分析|改变缺测及人工成本假设后展示上下界|缺测和工时成本变化下重算收益区间，不修改历史观测|[专项](../../scripts/next_wave/test_enterprise_capacity.py#L262)|02f5ba3|
 |141|5.40.0|租户数据导出|每个导出包可独立核对来源和附件|核验授权空间的商机来源、五类候选记录及登记附件，不含主系统全库|[专项](../../scripts/next_wave/test_enterprise_ops.py#L90)|02f5ba3|
 |142|5.41.0|恢复时间演练|按数据规模记录恢复时长与实际缺口|写入新 SQLite 库并逐项回读，两轮均定位到预置差异|[专项](../../scripts/next_wave/test_enterprise_ops.py#L182)|02f5ba3|
 |143|5.42.0|分区只读切换|维护期间可查已授权资料，所有写入明确拒绝|项目分区切换为只读后，允许查询与演练，拦截候选业务变更|[专项](../../scripts/next_wave/test_enterprise_ops.py#L218)|02f5ba3|

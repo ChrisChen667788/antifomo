@@ -396,6 +396,11 @@ def bridge(ctx, state):
         "stamp": state["seal"],
         "title": state["title"],
         "owner": state["leader"]["by"],
+        # A past recommendation remains readable for win/loss review, but
+        # cannot authorize a live milestone without an accepted handover.
+        "expired": state["proposal"]["decision"] == "推进"
+        and not state["bid"]
+        and instant(ctx["now"]) >= instant(state["due"]),
         "decision": state["proposal"]["decision"],
         "summary": state["proposal"]["summary"],
     }
@@ -979,7 +984,8 @@ def visible(ctx, state):
     matrix = compare(ctx, s)
     decision = s.get("proposal", {}).get("decision", "推进")
     blockers = _gates(ctx, s, decision, matrix)
-    approved = bool(bridge(ctx, state))
+    handoff = bridge(ctx, state)
+    approved = bool(handoff)
     if s.get("approval") and not approved:
         blockers.append("复核身份或依据失效，须撤回重审")
     phase = "approved" if approved else "review" if s.get("seal") else "draft"
@@ -1017,6 +1023,7 @@ def visible(ctx, state):
         "blockers": blockers,
         "tasks": _tasks(ctx, s),
         "approved": approved,
+        "expired": bool(handoff and handoff["expired"]),
         "needs_reopen": bool(s.get("approval") and not approved),
         "round": s["epoch"],
         "demo": s["demo"],

@@ -16,7 +16,7 @@ from unittest.mock import patch
 from .client import PPTX, SlideClient, SlideError
 from .workspace import read, save
 
-TOKEN = "test-only-session-69b4"
+TOKEN = "example-local-token-only"
 KEY = "test-only-model-62bf"
 DECK = {
     "title": "Pilot",

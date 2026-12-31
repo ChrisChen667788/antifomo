@@ -113,7 +113,11 @@ def _available(ctx, s):
 
 
 def _start(ctx, s, c):
-    ensure(not s or set(s) == {"archive", "_scope"} and _scope(ctx) == s["_scope"])
+    ensure(
+        not s
+        or set(s) - {"_proofs"} == {"archive", "_scope"}
+        and _scope(ctx) == s["_scope"]
+    )
     actor = ctx["actor"]
     if c["action"] == "take":
         source = ctx.get("_response")
@@ -130,7 +134,7 @@ def _start(ctx, s, c):
     s.update(
         _scope=_scope(ctx),
         _pins={},
-        _proofs=[],
+        _proofs=s.get("_proofs", []),
         _source=digest(source) if c["action"] == "take" else None,
         title=_text(source["title"], 300),
         origin="response" if c["action"] == "take" else "independent",
@@ -383,12 +387,16 @@ def _resume(row, end, proof=None):
     row["status"] = "active"
 
 
-def _advance(s, now):
+def _advance(ctx, s, now):
     for r in s["cases"]:
         if r.get("waiting") and now >= instant(r["waiting"]["until"]):
             _resume(r, instant(r["waiting"]["until"]))
-        if r.get("offer") and now >= instant(r["offer"]["update"]):
-            r["shifts"].append({**r.pop("offer"), "outcome": "expired"})
+        offer = r.get("offer")
+        if offer:
+            expired = now >= instant(offer["update"])
+            if expired or offer["pin"] != _grant(ctx, offer["to"]):
+                outcome = "expired" if expired else "revoked"
+                r["shifts"].append({**r.pop("offer"), "outcome": outcome})
         times = deadlines(r, now)
         r.update(times)
         r["needs"] = [
@@ -674,15 +682,17 @@ def _execute(ctx, s, c):
             and not _available(ctx, s)
             and c["stamp"] == digest(s)
         )
+        # Keep the deduplication ledger, never the old case content.
+        proofs = s["_proofs"]
         s.clear()
-        s.update(archive=c["stamp"], _scope=_scope(ctx))
+        s.update(archive=c["stamp"], _scope=_scope(ctx), _proofs=proofs)
         return {"archived": True}
     if a in ("open", "take"):
         _start(ctx, s, c)
     else:
         ensure(_available(ctx, s))
         ensure(now >= instant(s["events"][-1]["at"]))
-        _advance(s, now)
+        _advance(ctx, s, now)
         if a in ("assign", "send", "return", "resend", "accept"):
             _pack(ctx, s, c)
         elif a in ("evidence", "inspect", "change", "vote", "verify"):
@@ -693,7 +703,7 @@ def _execute(ctx, s, c):
             _work(ctx, s, c)
     ensure(len(s["events"]) < 1200)
     s["events"].append({"at": ctx["now"], "by": ctx["actor"], "action": a})
-    _advance(s, now)
+    _advance(ctx, s, now)
     return {"action": a, "phase": s["phase"], "internal_only": True, "sent": False}
 
 
@@ -735,16 +745,16 @@ def visible(ctx, state):
             else None,
         }
     s = deepcopy(state)
-    _advance(s, instant(ctx["now"]))
+    _advance(ctx, s, instant(ctx["now"]))
     if "lesson" in s:
         s["lesson"]["reusable"] = bool(bridge(ctx, state))
     for field in ("_scope", "_source", "_pins", "_proofs"):
         del s[field]
     for r in s["cases"]:
-        for o in r["shifts"]:
-            o.pop("pin", None)
-        if "offer" in r:
-            r["offer"].pop("pin", None)
+        for o in [*r["shifts"], *([r["offer"]] if "offer" in r else [])]:
+            pin = o.pop("pin", None)
+            if actor != o["from"] and (actor != o["to"] or pin != _grant(ctx, actor)):
+                o.pop("promise", None)
     return s
 
 

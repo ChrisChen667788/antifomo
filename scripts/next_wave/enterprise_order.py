@@ -120,4 +120,15 @@ def configured():
 
 
 def order(pack, probe, *, circuit=None):
-    return rank_local(pack, probe, circuit=circuit)
+    def complete(payload):
+        response = probe(payload)
+        # V10 offers a reorder, not a shortlist. Validate inside the worker
+        # so an incomplete reply also enters normal fallback and cooldown.
+        ensure(
+            type(response) is dict
+            and type(response.get("selection")) is list
+            and len(response["selection"]) == len(pack["citations"])
+        )
+        return response
+
+    return rank_local(pack, complete if probe is not None else None, circuit=circuit)

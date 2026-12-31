@@ -91,13 +91,18 @@ def assess(vol, row, docs, grants, now):
     )
     issues = []
     for pid in matched:
-        doc = docs[pid]
+        doc = docs.get(pid)
+        if doc is None:
+            issues.append("missing_proof")
+            continue
         grant = grants.get((vol["id"], row["ref"], pid))
         if (
             doc.get("revoked")
+            or not isinstance(doc.get("lots"), list)
             or vol["lot"] not in doc["lots"]
-            or any(vol[k] != doc[k] for k in ("issuer", "bidder", "product"))
-            or (vol["delegated"] and not doc["delegate"])
+            or any(vol[k] != doc.get(k) for k in ("issuer", "bidder", "product"))
+            or type(vol.get("delegated")) is not bool
+            or (vol["delegated"] and doc.get("delegate") is not True)
         ):
             issues.append("proof_out_of_scope")
         elif not grant:

@@ -239,8 +239,13 @@ def local_id(scope, external):
 
 def pull(data):
     page = data.page
-    state = data.state or State(
-        scope=data.scope, cursor="start", seen={}, latest=[], checksum="0" * 64
+    # Stage the entire page separately. A rejected page must leave a usable checkpoint.
+    state = (
+        data.state.model_copy(deep=True)
+        if data.state
+        else State(
+            scope=data.scope, cursor="start", seen={}, latest=[], checksum="0" * 64
+        )
     )
     if data.state:
         ensure(state.checksum == digest(state.model_dump(exclude={"checksum"})))
@@ -248,15 +253,15 @@ def pull(data):
     rows = unique(state.latest)
     for item in rows.values():
         ensure(item.opportunity_id == local_id(data.scope, item.external_id))
-    for key, ids in data.issued.items():
-        state.issued[key] = list(dict.fromkeys([*state.issued.get(key, []), *ids]))
-    material_ids = [ref for ids in state.issued.values() for ref in ids]
-    ensure(len(material_ids) == len(set(material_ids)))
     ensure(state.cursor not in state.seen)
     fingerprint = digest(page.model_dump())
     changes = []
     if page.cursor in state.seen:
         ensure(state.seen[page.cursor] == fingerprint)
+        # Older checkpoints fingerprint only the page. Redelivery may omit
+        # attachments, but must never silently register new ones.
+        for key, ids in data.issued.items():
+            ensure(key in state.issued and set(ids) <= set(state.issued[key]))
         status = "replay"
     else:
         ensure(
@@ -290,10 +295,15 @@ def pull(data):
                     else "create",
                 }
             )
+        for key, ids in data.issued.items():
+            ensure(key in rows)
+            state.issued[key] = list(dict.fromkeys([*state.issued.get(key, []), *ids]))
         state.seen[page.cursor] = fingerprint
         state.cursor = page.after
         state.latest = list(rows.values())
         status = "advanced"
+    material_ids = [ref for ids in state.issued.values() for ref in ids]
+    ensure(len(material_ids) == len(set(material_ids)))
     state.checksum = digest(state.model_dump(exclude={"checksum"}))
     return {
         "status": status,

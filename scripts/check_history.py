@@ -1,0 +1,177 @@
+"""Run isolated historical workflows and verify the assertions behind the release matrix."""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+WAVE = ROOT / "scripts/next_wave"
+OPT_IN = (
+    "ENTERPRISE_TEST",
+    "AMENDMENT_EXPORT_TEST",
+    "ARCHIVE_EXPORT_TEST",
+    "CLAUSES_EXPORT_TEST",
+    "CRM_EXPORT_TEST",
+    "FORECAST_EXPORT_TEST",
+    "KICKOFF_EXPORT_TEST",
+    "PARTNER_EXPORT_TEST",
+    "PARTNER_FILES_TEST",
+    "REFERENCE_EXPORT_TEST",
+    "RUN_LOT_AUDIT_HTTP",
+    "TEST_CLONE_SCHEMA",
+)
+MATRICES = (
+    ("enterprise-wave/matrix", 110, 159),
+    ("enterprise-wave/final-matrix", 160, 200),
+    ("field-wave/matrix", 201, 300),
+    ("operations-wave/matrix", 301, 400),
+)
+
+
+def matrix(cases):
+    """Reject missing, moved or skipped test targets instead of counting headings."""
+    evidence = {}
+    definitions = {}
+    for doc, first, last in MATRICES:
+        source = (ROOT / "docs" / (doc + ".md")).read_text(encoding="utf8")
+        rows = re.findall(r"^\| *(\d+) *\|(.*)", source, re.MULTILINE)
+        if [int(i) for i, _ in rows] != list(range(first, last + 1)):
+            raise ValueError(f"Non-contiguous matrix {doc}")
+        for number, row in rows:
+            link = re.search(r"scripts/next_wave/(test_\w+)\.py#L(\d+)\)", row)
+            if not link:
+                raise ValueError(f"Missing test for {number}")
+            module, line = link.groups()
+            if module not in definitions:
+                tree = ast.parse((WAVE / (module + ".py")).read_text(encoding="utf8"))
+                definitions[module] = {
+                    fn.lineno: fn.name
+                    for fn in tree.body
+                    if isinstance(fn, ast.FunctionDef) and fn.name.startswith("test_")
+                }
+            name = definitions[module].get(int(line))
+            if (module, name) not in cases:
+                raise ValueError(
+                    f"Unverified test link at {doc} row {number}, {module}:{line}"
+                )
+            evidence[number] = f"{module}::{name}"
+    return evidence
+
+
+def check(suite):
+    tests = list(ET.parse(suite).iter("testcase"))
+    if not tests or any(
+        t.find(tag) is not None
+        for t in tests
+        for tag in ("failure", "error", "skipped")
+    ):
+        raise ValueError("Incomplete historical run")
+    ids = {(t.attrib["classname"], t.attrib["name"]) for t in tests}
+    if len(ids) != len(tests):
+        raise ValueError("Duplicated test identities")
+    cases = {(m.split(".")[-1], n.split("[")[0]) for m, n in ids}
+    files = {m for m, _ in cases}
+    required = {p.stem for p in WAVE.glob("test_*.py")} | {p.stem for p in acceptance()}
+    if required - files:
+        raise ValueError(f"Missing suites {sorted(required - files)}")
+    return {
+        "tests": len(tests),
+        "suites": len(files),
+        "matrix": matrix(cases),
+        "scope": "isolated synthetic workflows",
+        "production_approved": False,
+    }
+
+
+def acceptance():
+    # role_acceptance is a standalone CLI with a separate receipt.
+    return sorted(
+        p for p in WAVE.glob("*_acceptance.py") if p.name != "role_acceptance.py"
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--output", type=Path, help="New directory for the report and JUnit results"
+    )
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory(prefix="af-history-") as tmp:
+        folder = args.output.resolve() if args.output else Path(tmp) / "results"
+        folder.mkdir(parents=True, exist_ok=False)
+        xml = folder / "tests.xml"
+        sources = [
+            ROOT / s
+            for s in ("backend", "backend/tests", "scripts", "scripts/next_wave", ".")
+        ]
+        env = dict(
+            os.environ,
+            PYTHONPATH=os.pathsep.join(map(str, sources)),
+            DATABASE_URL="sqlite://",
+            PYTEST_ADDOPTS="",
+            WECHAT_AGENT_AUTO_START="false",
+            WECHAT_URL_SEARCH_ENABLED="false",
+            PENDING_ITEM_RECOVERY_ENABLED="false",
+            RESEARCH_JOB_WORKER_ENABLED="false",
+            COMMERCIAL_TEAM_MODE="false",
+            LANGSMITH_TRACING="false",
+            LANGCHAIN_TRACING_V2="false",
+            LLM_PROVIDER="mock",
+            STRATEGY_LLM_PROVIDER="mock",
+            HF_HUB_OFFLINE="1",
+            TRANSFORMERS_OFFLINE="1",
+            TMPDIR=tmp,
+            PYTHONDONTWRITEBYTECODE="1",
+        )
+        for key in (
+            "AF_R15_REAL_PDF",
+            "AF_LIVE_TED",
+            "AF_OFFICE_REPORT",
+            "AF_ORDER_ENABLED",
+            "COMMERCIAL_TEST_POSTGRES_URL",
+        ):
+            env.pop(key, None)
+        env.update({"AF_" + name: "1" for name in OPT_IN})
+        files = sorted(
+            p
+            for d in ("next_wave", "next", "acceptance")
+            for p in (ROOT / "scripts" / d).glob("test_*.py")
+        )
+        subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "pytest",
+                "-q",
+                "--tb=short",
+                "-p",
+                "no:cacheprovider",
+                *map(str, files + acceptance()),
+                "-k",
+                "not wechat and not weixin",
+                "--junitxml=" + str(xml),
+            ],
+            cwd=ROOT,
+            env=env,
+            check=True,
+        )
+        report = check(xml)
+        (folder / "summary.json").write_text(
+            json.dumps(report, indent=2) + "\n", encoding="utf8"
+        )
+        print(
+            f"{report['tests']} tests, {len(report['matrix'])} linked targets, isolated scope"
+        )
+
+
+if __name__ == "__main__":
+    main()

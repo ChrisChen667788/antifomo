@@ -15,15 +15,24 @@ ALIASES = (
     ("拒收", "不收", "打回来", "退回", "reject"),
     ("补件", "补材料", "缺文件", "缺材料", "补齐", "missing documents"),
     ("服务复验", "复验", "再测", "再试", "复测", "retest"),
+    ("首响", "首次响应", "first response"),
     ("客户确认", "客户点头", "甲方确认", "客户认可", "customer sign-off"),
-    ("关单", "结单", "关工单", "关闭工单", "close ticket"),
+    (
+        "关单",
+        "结单",
+        "关工单",
+        "关闭工单",
+        "close ticket",
+        "close the ticket",
+        "closing the ticket",
+    ),
     ("付款", "回款", "尾款", "打款", "payment"),
     ("投标", "应标", "标书", "tender", "proposal"),
     ("授权", "资质", "许可", "证明", "authorization"),
-    ("截止", "最晚", "来得及", "deadline"),
+    ("截止", "最晚", "来得及", "延期时间", "deadline"),
     ("决策人", "拍板", "决策链", "decision maker"),
     ("升级", "找谁处理", "上报", "escalate"),
-    ("报价", "多少钱", "折扣", "price"),
+    ("报价", "单价", "多少钱", "折扣", "price"),
 )
 CJK = re.compile(r"[\u3400-\u9fff]+|[a-z0-9]+")
 STOP = {
@@ -74,6 +83,22 @@ def concepts(text):
             for term in group
         )
     }
+
+
+def task_concepts(text):
+    """Give the requested action priority over a completed or prerequisite step."""
+    # Use only the last explicit time boundary. A bare comma may be a list.
+    clauses = re.split(
+        r"(?:之前|之后|以后|已齐|已交|(?:单|交|验|复|完|响|付|标|价|过)[前后]|"
+        r"\b(?:before|after)\b[^,，]{1,70}[,，])",
+        text,
+    )
+    tail = clauses[-1].strip(" ,，")
+    focused = concepts(tail) if len(clauses) > 1 else set()
+    # 检查/检验 alone can describe unrelated inspections. Require repair context.
+    if re.search(r"修(?:复|好|完)", text) and re.search(r"检验|检查|核验", tail):
+        focused.add("服务复验")
+    return focused
 
 
 def parse_query(raw):
@@ -132,7 +157,8 @@ def search(cards, query, role="通用", sector="", limit=5, *, literal=False):
     count = len(corpus)
     length = max(1, sum(sum(bag.values()) for _, _, bag in corpus) / count)
     words = terms(requested)
-    concepts_q = concepts(requested)
+    focus = task_concepts(requested) if not literal else set()
+    concepts_q = concepts(requested) | focus
     out = []
     for c, text, bag in corpus:
         phrase = requested in text
@@ -157,7 +183,9 @@ def search(cards, query, role="通用", sector="", limit=5, *, literal=False):
             / (bag[t] + 1.2 * (0.25 + 0.75 * sum(bag.values()) / length))
             for t in hit
         )
-        score = round(8 * phrase + 3 * len(related) + bm, 4)
+        # Reweight matched concepts only. Never expand the authorized corpus.
+        bonus = 4 if focus.intersection(related) else 0
+        score = round(8 * phrase + 3 * len(related) + bonus + bm, 4)
         out.append(
             {
                 **c,

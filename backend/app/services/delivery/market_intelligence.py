@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-from collections.abc import Iterable
-from datetime import datetime, timedelta, timezone
 import re
+from calendar import monthrange
+from collections.abc import Iterable
+from datetime import date, datetime, timezone
 
 from app.schemas.research import (
     ResearchMarketIntelligencePackOut,
@@ -12,7 +13,6 @@ from app.schemas.research import (
 )
 from app.services.content_extractor import normalize_text
 from app.services.research_rag_quality_service import build_retrieval_correction_profile
-
 
 _TENDER_TERMS = ("招标", "中标", "采购", "采购意向", "成交", "竞争性磋商", "公开招标", "公共资源", "预算", "标段")
 _TENDER_CLASSIFIER_TERMS = (
@@ -52,7 +52,10 @@ _TECH_PARAM_RE = re.compile(
     r"((?:≥|<=|>=|不低于|不少于|支持|具备|并发|时延|响应|准确率|吞吐|QPS|GPU|CPU|内存|存储|接口|API|SDK|国产化|信创|等保|私有化|多租户|SLA|可用性)[^。；;，,\n]{0,80})",
     flags=re.IGNORECASE,
 )
-_DATE_RE = re.compile(r"(20[2-3]\d)[年./-]?(0?[1-9]|1[0-2])?[月./-]?(0?[1-9]|[12]\d|3[01])?")
+_DATE_RE = re.compile(
+    r"(?<!\d)(20\d{2})(?:(?:年|[./-])(\d{1,2})(?:(?:月|[./-])(\d{1,2})日?)?月?"
+    r"|(\d{2})(\d{2}))?(?!\d)"
+)
 _AMOUNT_RE = re.compile(r"((?:预算|金额|中标价|成交价|投资|最高限价)[^。；;，,\n]{0,40}(?:万元|亿元|万|元))")
 _VENDOR_RE = re.compile(r"(?:中标(?:供应商|人|单位)?|成交(?:供应商|人|单位)?)[：: ]?([^。；;，,\n]{2,40})")
 _BUYER_RE = re.compile(r"(?:招标人|采购人|采购单位|项目业主|建设单位)[：: ]?([^。；;，,\n]{2,50})")
@@ -95,37 +98,42 @@ def _source_text(source: object) -> str:
     )
 
 
-def _window() -> tuple[datetime, datetime]:
-    end = datetime.now(timezone.utc)
-    return end - timedelta(days=365 * 3), end
+def _window(as_of: datetime | None = None) -> tuple[date, date]:
+    instant = as_of or datetime.now(timezone.utc)
+    if instant.tzinfo is None:
+        instant = instant.replace(tzinfo=timezone.utc)
+    end = instant.astimezone(timezone.utc).date()
+    start_year = end.year - 3
+    return end.replace(year=start_year, day=min(end.day, monthrange(start_year, end.month)[1])), end
 
 
-def _date_in_window(value: str, *, start: datetime, end: datetime) -> bool:
-    match = _DATE_RE.search(value)
-    if not match:
-        return True
-    year = int(match.group(1))
-    month = int(match.group(2) or 1)
-    day = int(match.group(3) or 1)
-    try:
-        found = datetime(year, month, day, tzinfo=timezone.utc)
-    except ValueError:
-        return True
-    return start <= found <= end
+def _period(value: str) -> tuple[date, date, str] | None:
+    # Sources can specify just a year or a month. Do not fabricate a publication day.
+    for match in _DATE_RE.finditer(value):
+        year = int(match[1])
+        month = match[2] or match[4]
+        day = match[3] or match[5]
+        if not month:
+            return date(year, 1, 1), date(year, 12, 31), str(year)
+        try:
+            first = date(year, int(month), int(day or 1))
+        except ValueError:
+            continue
+        if day:
+            return first, first, first.isoformat()
+        last = first.replace(day=monthrange(year, first.month)[1])
+        return first, last, first.isoformat()[:7]
+    return None
+
+
+def _date_in_window(value: str, *, start: date, end: date) -> bool:
+    period = _period(value)
+    return period is None or (period[0] <= end and period[1] >= start)
 
 
 def _extract_date(value: str) -> str:
-    match = _DATE_RE.search(value)
-    if not match:
-        return ""
-    year = match.group(1)
-    month = match.group(2)
-    day = match.group(3)
-    if month and day:
-        return f"{year}-{int(month):02d}-{int(day):02d}"
-    if month:
-        return f"{year}-{int(month):02d}"
-    return year
+    period = _period(value)
+    return period[2] if period else ""
 
 
 def _extract_parameters(value: str, *, limit: int = 8) -> list[str]:
@@ -280,7 +288,7 @@ def build_market_intelligence_pack(
     target_customer: str = "",
     vertical_scene: str = "",
 ) -> ResearchMarketIntelligencePackOut:
-    start, end = _window()
+    start, end = _window(getattr(report, "generated_at", None))
     tender_projects: list[ResearchTenderProjectOut] = []
     product_rows: dict[str, ResearchProductRequirementOut] = {}
     technical_rows: dict[str, ResearchProductRequirementOut] = {}
@@ -420,8 +428,8 @@ def build_market_intelligence_pack(
     )
     pack = ResearchMarketIntelligencePackOut(
         lookback_years=3,
-        window_start=start.date().isoformat(),
-        window_end=end.date().isoformat(),
+        window_start=start.isoformat(),
+        window_end=end.isoformat(),
         source_scope_summary=source_scope,
         source_support_score=correction_profile.relevance_score,
         validated_source_count=correction_profile.accepted_source_count,

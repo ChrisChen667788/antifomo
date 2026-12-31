@@ -190,9 +190,16 @@ def cash(data, files):
         plan["organization"] == statement["organization"] == organization
         and plan["account"] == statement["account"] == account
     )
-    counts = Counter(r["bank_reference"] for r in statement["rows"])
+    # Match the audit's ambiguity check, never case-fold for actual joins.
+    references = [
+        r["bank_reference"].casefold()
+        if isinstance(r, dict) and isinstance(r.get("bank_reference"), str)
+        else None
+        for r in statement["rows"]
+    ]
+    counts = Counter(references)
     duplicates = [
-        n for n, r in enumerate(statement["rows"], 1) if counts[r["bank_reference"]] > 1
+        n for n, ref in enumerate(references, 1) if ref is not None and counts[ref] > 1
     ]
     base = {
         "posted": False,
@@ -223,7 +230,8 @@ def cash(data, files):
     )
     if native["status"] != "review_required":
         return {**base, "status": "disputed", "balances": []}
-    positions = {row["receipt"]: n for n, row in enumerate(lines, 1)}
+    # Receipt numbers are unique within a project, not within a bank account.
+    positions = {(row["project"], row["receipt"]): n for n, row in enumerate(lines, 1)}
     rates = {
         r["bank_reference"]: r
         for r in json.loads(files.get("fx", b'{"rows":[]}'))["rows"]
@@ -233,7 +241,9 @@ def cash(data, files):
     for n, row in enumerate(lines, 1):
         key = tuple(row[k] for k in ("project", "contract", "phase", "currency"))
         ensure(key in totals)
-        reversal = positions[row["reverse"]] if row["reverse"] else None
+        reversal = (
+            positions[row["project"], row["reverse"]] if row.get("reverse") else None
+        )
         totals[key] += row["amount"] if reversal else -row["amount"]
         refs[key].append(n)
         rate = rates.get(row["bank_reference"])

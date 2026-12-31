@@ -90,6 +90,7 @@ def valid(ctx, card):
 
 
 def project(ctx, state):
+    ensure(ctx["_tickets"].get(ctx["actor"]))
     if not state:
         return
     ensure(state.get("scope") == digest([ctx["space"], ctx["region"], ctx["project"]]))
@@ -480,6 +481,11 @@ def _run(ctx, s, c):
             pack["stamp"] = digest(
                 [
                     pack["stamp"],
+                    ctx["actor"],
+                    ctx["_tickets"][ctx["actor"]],
+                    ctx["basis"],
+                    # Recheck both grants when an editor reuses a shared quote.
+                    [(hit["stamp"], authority(ctx, hit)) for hit in hits],
                     *[
                         c[k]
                         for k in (

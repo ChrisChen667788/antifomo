@@ -285,7 +285,10 @@ def amend(ctx, s, row, cmd, *, renewal=False):
     # two-person sign-off. Never revive any of its prior assignments or labels.
     ensure(
         instant(entry["data"]["published"]) > instant(prior["data"]["published"])
-        or (renewal and entry["data"] == prior["data"])
+        or (
+            (renewal or entry["epoch"] != prior["epoch"])
+            and entry["data"] == prior["data"]
+        )
     )
     delta = sorted(k for k in NOTICE_FIELDS if prior["data"][k] != entry["data"][k])
     entry.update(reason=text(cmd["reason"]), changed=delta, anchors={})

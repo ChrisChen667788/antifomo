@@ -2,6 +2,7 @@
 
 import json
 import re
+import unicodedata
 from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
@@ -119,11 +120,16 @@ def placeholders(text):
     return Counter(tokens), tuple(t for t in tokens if t.startswith("%"))
 
 
+def visible_text(value):
+    # Invisible, combining-only and direction-control-only strings can pass str.strip().
+    return any(unicodedata.category(c)[0] in "LNPS" for c in value)
+
+
 def validate_pack(base, translations):
     issues = {}
     for key, source in base.items():
         value = translations.get(key)
-        if not source.strip() or not value or not value.strip():
+        if not visible_text(source) or not value or not visible_text(value):
             issues[key] = "missing"
         elif placeholders(source) is None or placeholders(source) != placeholders(
             value

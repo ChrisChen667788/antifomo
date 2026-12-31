@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from forecast_io import Parser, load, run
-from lingua_days import amount, catalog, resolve, validate_pack, windows
+from lingua_days import amount, catalog, resolve, validate_pack, visible_text, windows
 from lingua_doc import make_doc
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -107,7 +107,7 @@ def benchmark(terms, questions):
     for key, t in terms.items():
         for raw in (t.original, t.translation, *t.aliases):
             word = normalized(raw)
-            if not word:
+            if not visible_text(word):
                 raise ValueError("empty_alias")
             index.setdefault(word, set()).add(key)
     results = {}
@@ -115,11 +115,13 @@ def benchmark(terms, questions):
         runs = []
         for q in questions:
             query = normalized(q.versions[lang])
+            if not visible_text(query):
+                raise ValueError("empty_query")
             keys = set()
             for word, ids in index.items():
                 if word not in query:
                     continue
-                if word.isascii() and word.isalnum():
+                if word.isascii() and word[0].isalnum() and word[-1].isalnum():
                     hit = re.search(
                         r"(?<![a-z0-9])" + re.escape(word) + r"(?![a-z0-9])", query
                     )
@@ -188,7 +190,9 @@ def review(data, out=None):
         blockers.append("date")
     if any(re.search(r"[{}]|%[sd]", line.content) for line in selected):
         blockers.append("unresolved_placeholder")
-    if not selected or not all(r.current() for r in selected):
+    if not selected or not all(
+        r.current() and visible_text(r.content) for r in selected
+    ):
         blockers.append("recipient_review")
     report = {
         "pack": pack,

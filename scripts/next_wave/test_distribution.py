@@ -119,3 +119,34 @@ def test_gallery_rewrite_is_idempotent():
     assert "FilePath=docs/media/rc11/evidence.png" in transformed
     assert dist.modelscope_gallery(transformed) == transformed
     assert "file/view/master/README.en.md" in transformed
+
+
+def test_gitcode_is_verified_independently(monkeypatch):
+    # A stale or unnamed fourth endpoint cannot inherit a passing AtomGit check.
+    monkeypatch.setattr(dist, "relationship", lambda base, head: "behind")
+    sites = {name: snapshot(A, branch) for name, (_, branch) in dist.HOSTS.items()}
+    assert set(sites) == {"github", "atomgit", "gitcode", "modelscope"}
+
+    def runner(cmd, *args):
+        if cmd == "rev-parse":
+            return A
+        name = next(key for key, (url, _) in dist.HOSTS.items() if url == args[1])
+        return "".join(
+            f"ref: {value}\tHEAD\n" if key == "default" else f"{value}\t{key}\n"
+            for key, value in sites[name].items()
+        )
+
+    original = dist.evaluate
+
+    def observe(base, name, remote):
+        return original(base, name, remote, lambda *_: {"aligned": True})
+
+    monkeypatch.setattr(dist, "evaluate", observe)
+    assert dist.check(A, runner)["aligned"]
+    sites["gitcode"] = snapshot(B)
+    report = dist.check(A, runner)
+    assert not report["aligned"]
+    assert report["sites"]["gitcode"]["state"] == "different_commit"
+    assert report["sites"]["atomgit"]["state"] == "aligned"
+    sites["gitcode"] = snapshot(A, "master")
+    assert dist.check(A, runner)["sites"]["gitcode"]["state"] == "ref_mismatch"

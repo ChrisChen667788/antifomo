@@ -17,6 +17,7 @@ HOSTS = {
         "https://www.modelscope.cn/models/haozi667788/antifomo.git",
         "master",
     ),
+    "gitcode": ("https://gitcode.com/ChrisChen667788/antifomo.git", "main"),
     "atomgit": ("https://atomgit.com/ChrisChen667788/antifomo.git", "main"),
 }
 # No blanket exception for the docs tree. Only these mirrors' presentation files differ.

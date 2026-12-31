@@ -56,7 +56,12 @@ def current(c, t):
     return (
         version(c, t["stage"]) == t["source"]
         and t["basis"] == c["basis"]
-        and all(c["_tickets"].get(who) == pin for who, pin in t["grants"].items())
+        and t["reviewer"] in c["admins"]
+        and t["owner"] not in c["admins"]
+        and all(
+            who in c["editors"] and pin and c["_tickets"].get(who) == pin
+            for who, pin in t["grants"].items()
+        )
     )
 
 
@@ -144,6 +149,19 @@ def project(c, s):
                 if participant
                 else ({"pending": True} if valid and t.get("delay") else None),
                 "message": t["events"][-1].get("message") if participant else None,
+                # Escalation may be newer than the submission under review.
+                "result": next(
+                    (
+                        event["message"]
+                        for event in reversed(t["events"])
+                        if event["cycle"] == t["cycle"]
+                        and event["action"] == "submit_work"
+                        and event.get("proof") == t["receipt"]
+                    ),
+                    None,
+                )
+                if participant and phase == "submitted"
+                else None,
                 "receipt": t.get("receipt")
                 if participant and phase == "submitted"
                 else None,
@@ -456,6 +474,8 @@ def examples(c, s):
         if reviewer and (phase == "submitted" or row["delay"]):
             for approve in (True, False):
                 if row["delay"]:
+                    if approve and instant(row["delay"]["due"]) <= instant(c["now"]):
+                        continue
                     add(
                         "同意延期" if approve else "驳回延期",
                         "settle",
