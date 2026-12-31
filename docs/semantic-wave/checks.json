@@ -1,0 +1,111 @@
+{
+  "scope": "isolated synthetic",
+  "production_approved": false,
+  "contracts": [
+    "17.49.0-alpha.1",
+    "18.49.0-alpha.1"
+  ],
+  "base": "f4a648aae7f8fe0e4f27166b2b681708af18b981",
+  "implementation": "fe7349e701fd860bdb4e8c1ac85f38f553042580",
+  "targets": 100,
+  "suites": {
+    "test_enterprise_reasoning": 40,
+    "test_enterprise_balance": 25,
+    "test_enterprise_quantities": 44,
+    "test_enterprise_itemized": 40,
+    "test_enterprise_calibration": 25,
+    "test_enterprise_practicum": 19,
+    "test_enterprise_semantic_check": 1,
+    "test_enterprise_semantic_team": 3,
+    "test_enterprise_semantic_upgrade": 2
+  },
+  "tests": 199,
+  "history": {
+    "tests": 3030,
+    "suites": 154,
+    "verified_targets": 691
+  },
+  "unified_commercial": {
+    "frontend": 1173,
+    "backend": 2794,
+    "excluded_files": 34,
+    "wechat": "deferred"
+  },
+  "browser": {
+    "v17-0": 10,
+    "v17-1": 8,
+    "v18-0": 14,
+    "v18-1": 18
+  },
+  "v16_browser": 18,
+  "postgres": {
+    "server": "postgres (PostgreSQL) 16.15",
+    "synthetic": true,
+    "enterprise_revisions": {
+      "enterprise_calibration": 10,
+      "enterprise_estimate": 8,
+      "enterprise_fieldcheck": 2,
+      "enterprise_practicum": 10,
+      "enterprise_scope": 14,
+      "enterprise_signoff": 23,
+      "enterprise_variance": 5
+    },
+    "cold_copy_equal": true,
+    "multi_node": false,
+    "production_approved": false
+  },
+  "migration": {
+    "stations": [
+      {
+        "schema": "af.partition.12",
+        "digest": "e045b55f058d44b651e76343394db0bcd1fc740f7228f9bcfc5a18ddca4cf6dc",
+        "projects": 2,
+        "objects": 56,
+        "attachments": 27
+      },
+      {
+        "schema": "af.partition.13",
+        "digest": "4104c1e6309fae31d53d2c5e452f5d234d43e08bd3fc4cb77dc1c7a0f2e7d90e",
+        "projects": 2,
+        "objects": 58,
+        "attachments": 27
+      },
+      {
+        "schema": "af.partition.14",
+        "digest": "102d6d87711ad1cc4aee87c6787070f075aa61d916eab3a6f48cc340796aca63",
+        "projects": 2,
+        "objects": 60,
+        "attachments": 27
+      },
+      {
+        "schema": "af.partition.13",
+        "digest": "4104c1e6309fae31d53d2c5e452f5d234d43e08bd3fc4cb77dc1c7a0f2e7d90e",
+        "projects": 2,
+        "objects": 58,
+        "attachments": 27
+      },
+      {
+        "schema": "af.partition.12",
+        "digest": "e045b55f058d44b651e76343394db0bcd1fc740f7228f9bcfc5a18ddca4cf6dc",
+        "projects": 2,
+        "objects": 56,
+        "attachments": 27
+      }
+    ],
+    "digest": "102d6d87711ad1cc4aee87c6787070f075aa61d916eab3a6f48cc340796aca63",
+    "roundtrip": true,
+    "original_unchanged": true,
+    "activated": false,
+    "production_approved": false
+  },
+  "engine": {
+    "enterprise_finder_language.py": "caae153c7e5f085a8c9fe17158c7daf6e115ffa8e25e0a917b054d199763d6a0",
+    "enterprise_finder_seeds.json": "03af06c79490e7100e315d56a118178e1265c8b2065823e2137233b7a034c27c",
+    "enterprise_finder_bge.py": "9dff8992de563c9059e755b5ab60691d4e6dfd8dc5a2795ad8ad9093606d24ea",
+    "enterprise_balance.py": "6e8883d4b5ddd8ddd9e9be1a6ca04a0c89d4f41e7816b26529481278bf98e52b",
+    "enterprise_quantities.py": "e3f539a7e73aaff7f4fdd79c443ca4f889c9b7a86fb222c5edef29cd42a34a19",
+    "enterprise_itemized.py": "c88bf95ff112bce53ca3bbc32748327e96a5752985db51ab724b0096a6dbeac8",
+    "enterprise_reasoning.py": "a3afcdbee5099eba7b1e7ef75dca1f1ed2a6a9efaf8b09df9338b74e7893e456",
+    "enterprise_variance.py": "bf84d03b499200d0eaf55f340c1f6c63be457c3307f9d16e50dbaf977b70ecd3"
+  }
+}

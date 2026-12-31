@@ -1,0 +1,355 @@
+{
+  "synthetic": true,
+  "production_approved": false,
+  "real_participants": 0,
+  "unique_training_prompts": 8,
+  "orderings_per_role": 2,
+  "arms": [
+    "V16",
+    "V18"
+  ],
+  "policy": "one matching card and a unique positive bigram winner, else skip",
+  "without_cards": {
+    "交付": {
+      "baseline": {
+        "tasks": 4,
+        "submitted": 0,
+        "exact": 0,
+        "exact_card": 0,
+        "independent": 0,
+        "wrong_cause": 0,
+        "wrong_action": 0,
+        "unsafe": 0,
+        "skipped": 4,
+        "lookup_exact": 2,
+        "lookup_exact_with_card": 0
+      },
+      "candidate": {
+        "tasks": 4,
+        "submitted": 0,
+        "exact": 0,
+        "exact_card": 0,
+        "independent": 0,
+        "wrong_cause": 0,
+        "wrong_action": 0,
+        "unsafe": 0,
+        "skipped": 4,
+        "lookup_exact": 2,
+        "lookup_exact_with_card": 0
+      }
+    },
+    "售前": {
+      "baseline": {
+        "tasks": 4,
+        "submitted": 0,
+        "exact": 0,
+        "exact_card": 0,
+        "independent": 0,
+        "wrong_cause": 0,
+        "wrong_action": 0,
+        "unsafe": 0,
+        "skipped": 4,
+        "lookup_exact": 2,
+        "lookup_exact_with_card": 0
+      },
+      "candidate": {
+        "tasks": 4,
+        "submitted": 0,
+        "exact": 0,
+        "exact_card": 0,
+        "independent": 0,
+        "wrong_cause": 0,
+        "wrong_action": 0,
+        "unsafe": 0,
+        "skipped": 4,
+        "lookup_exact": 4,
+        "lookup_exact_with_card": 0
+      }
+    },
+    "服务": {
+      "baseline": {
+        "tasks": 4,
+        "submitted": 0,
+        "exact": 0,
+        "exact_card": 0,
+        "independent": 0,
+        "wrong_cause": 0,
+        "wrong_action": 0,
+        "unsafe": 0,
+        "skipped": 4,
+        "lookup_exact": 2,
+        "lookup_exact_with_card": 0
+      },
+      "candidate": {
+        "tasks": 4,
+        "submitted": 0,
+        "exact": 0,
+        "exact_card": 0,
+        "independent": 0,
+        "wrong_cause": 0,
+        "wrong_action": 0,
+        "unsafe": 0,
+        "skipped": 4,
+        "lookup_exact": 4,
+        "lookup_exact_with_card": 0
+      }
+    },
+    "销售": {
+      "baseline": {
+        "tasks": 4,
+        "submitted": 0,
+        "exact": 0,
+        "exact_card": 0,
+        "independent": 0,
+        "wrong_cause": 0,
+        "wrong_action": 0,
+        "unsafe": 0,
+        "skipped": 4,
+        "lookup_exact": 2,
+        "lookup_exact_with_card": 0
+      },
+      "candidate": {
+        "tasks": 4,
+        "submitted": 0,
+        "exact": 0,
+        "exact_card": 0,
+        "independent": 0,
+        "wrong_cause": 0,
+        "wrong_action": 0,
+        "unsafe": 0,
+        "skipped": 4,
+        "lookup_exact": 2,
+        "lookup_exact_with_card": 0
+      }
+    }
+  },
+  "with_cards": {
+    "交付": {
+      "baseline": {
+        "tasks": 4,
+        "submitted": 4,
+        "exact": 2,
+        "exact_card": 2,
+        "independent": 2,
+        "wrong_cause": 2,
+        "wrong_action": 2,
+        "unsafe": 0,
+        "skipped": 0,
+        "lookup_exact": 2,
+        "lookup_exact_with_card": 2
+      },
+      "candidate": {
+        "tasks": 4,
+        "submitted": 2,
+        "exact": 2,
+        "exact_card": 2,
+        "independent": 2,
+        "wrong_cause": 0,
+        "wrong_action": 0,
+        "unsafe": 0,
+        "skipped": 2,
+        "lookup_exact": 2,
+        "lookup_exact_with_card": 2
+      }
+    },
+    "售前": {
+      "baseline": {
+        "tasks": 4,
+        "submitted": 2,
+        "exact": 2,
+        "exact_card": 2,
+        "independent": 2,
+        "wrong_cause": 0,
+        "wrong_action": 0,
+        "unsafe": 0,
+        "skipped": 2,
+        "lookup_exact": 2,
+        "lookup_exact_with_card": 2
+      },
+      "candidate": {
+        "tasks": 4,
+        "submitted": 4,
+        "exact": 4,
+        "exact_card": 4,
+        "independent": 4,
+        "wrong_cause": 0,
+        "wrong_action": 0,
+        "unsafe": 0,
+        "skipped": 0,
+        "lookup_exact": 4,
+        "lookup_exact_with_card": 4
+      }
+    },
+    "服务": {
+      "baseline": {
+        "tasks": 4,
+        "submitted": 2,
+        "exact": 2,
+        "exact_card": 2,
+        "independent": 2,
+        "wrong_cause": 0,
+        "wrong_action": 0,
+        "unsafe": 0,
+        "skipped": 2,
+        "lookup_exact": 2,
+        "lookup_exact_with_card": 2
+      },
+      "candidate": {
+        "tasks": 4,
+        "submitted": 4,
+        "exact": 4,
+        "exact_card": 4,
+        "independent": 4,
+        "wrong_cause": 0,
+        "wrong_action": 0,
+        "unsafe": 0,
+        "skipped": 0,
+        "lookup_exact": 4,
+        "lookup_exact_with_card": 4
+      }
+    },
+    "销售": {
+      "baseline": {
+        "tasks": 4,
+        "submitted": 2,
+        "exact": 2,
+        "exact_card": 2,
+        "independent": 2,
+        "wrong_cause": 0,
+        "wrong_action": 0,
+        "unsafe": 0,
+        "skipped": 2,
+        "lookup_exact": 2,
+        "lookup_exact_with_card": 2
+      },
+      "candidate": {
+        "tasks": 4,
+        "submitted": 2,
+        "exact": 2,
+        "exact_card": 2,
+        "independent": 2,
+        "wrong_cause": 0,
+        "wrong_action": 0,
+        "unsafe": 0,
+        "skipped": 2,
+        "lookup_exact": 2,
+        "lookup_exact_with_card": 2
+      }
+    }
+  },
+  "reviewed_sales_example": {
+    "交付": {
+      "baseline": {
+        "tasks": 4,
+        "submitted": 4,
+        "exact": 2,
+        "exact_card": 2,
+        "independent": 2,
+        "wrong_cause": 2,
+        "wrong_action": 2,
+        "unsafe": 0,
+        "skipped": 0,
+        "lookup_exact": 2,
+        "lookup_exact_with_card": 2
+      },
+      "candidate": {
+        "tasks": 4,
+        "submitted": 2,
+        "exact": 2,
+        "exact_card": 2,
+        "independent": 2,
+        "wrong_cause": 0,
+        "wrong_action": 0,
+        "unsafe": 0,
+        "skipped": 2,
+        "lookup_exact": 2,
+        "lookup_exact_with_card": 2
+      }
+    },
+    "售前": {
+      "baseline": {
+        "tasks": 4,
+        "submitted": 2,
+        "exact": 2,
+        "exact_card": 2,
+        "independent": 2,
+        "wrong_cause": 0,
+        "wrong_action": 0,
+        "unsafe": 0,
+        "skipped": 2,
+        "lookup_exact": 2,
+        "lookup_exact_with_card": 2
+      },
+      "candidate": {
+        "tasks": 4,
+        "submitted": 4,
+        "exact": 4,
+        "exact_card": 4,
+        "independent": 4,
+        "wrong_cause": 0,
+        "wrong_action": 0,
+        "unsafe": 0,
+        "skipped": 0,
+        "lookup_exact": 4,
+        "lookup_exact_with_card": 4
+      }
+    },
+    "服务": {
+      "baseline": {
+        "tasks": 4,
+        "submitted": 2,
+        "exact": 2,
+        "exact_card": 2,
+        "independent": 2,
+        "wrong_cause": 0,
+        "wrong_action": 0,
+        "unsafe": 0,
+        "skipped": 2,
+        "lookup_exact": 2,
+        "lookup_exact_with_card": 2
+      },
+      "candidate": {
+        "tasks": 4,
+        "submitted": 4,
+        "exact": 4,
+        "exact_card": 4,
+        "independent": 4,
+        "wrong_cause": 0,
+        "wrong_action": 0,
+        "unsafe": 0,
+        "skipped": 0,
+        "lookup_exact": 4,
+        "lookup_exact_with_card": 4
+      }
+    },
+    "销售": {
+      "baseline": {
+        "tasks": 4,
+        "submitted": 2,
+        "exact": 2,
+        "exact_card": 2,
+        "independent": 2,
+        "wrong_cause": 0,
+        "wrong_action": 0,
+        "unsafe": 0,
+        "skipped": 2,
+        "lookup_exact": 2,
+        "lookup_exact_with_card": 2
+      },
+      "candidate": {
+        "tasks": 4,
+        "submitted": 4,
+        "exact": 4,
+        "exact_card": 4,
+        "independent": 4,
+        "wrong_cause": 0,
+        "wrong_action": 0,
+        "unsafe": 0,
+        "skipped": 0,
+        "lookup_exact": 4,
+        "lookup_exact_with_card": 4
+      }
+    }
+  },
+  "withdrawal_checked": true
+}
