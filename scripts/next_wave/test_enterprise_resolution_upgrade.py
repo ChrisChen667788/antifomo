@@ -61,7 +61,9 @@ def test_1446_new_modules_restore_data_and_are_mandatory(tmp_path):
 def test_1447_v12_roundtrip_and_reject_edited_reversion():
     original = v12()
     before = ops.raw(original)
-    latest, receipt = upgrade.rehearse(original, **_opts(original))
+    latest, receipt = upgrade.rehearse(
+        original, target_generation=14, **_opts(original)
+    )
     assert before == ops.raw(original)
     assert [r["objects"] for r in receipt["stations"]] == [40, 44, 48, 44, 40]
     assert receipt["stations"] == receipt["stations"][::-1]
@@ -84,6 +86,6 @@ def test_1447_v12_roundtrip_and_reject_edited_reversion():
             latest, **_opts(latest), direction="rollback", original=expected
         )
     assert ops.raw(latest) == before
-    for bad in [True, 5, 12, 15]:
+    for bad in [True, 5, 12, 17]:
         with pytest.raises(ValueError):
             upgrade.rehearse(original, target_generation=bad, **_opts(original))

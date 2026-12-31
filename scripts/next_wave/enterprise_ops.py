@@ -29,6 +29,8 @@ EVALUATION = (*OPERATIONS, "mutual", "pilot")
 ASSURANCE = (*EVALUATION, "rollout", "outlook")
 PRICING = (*ASSURANCE, "scope", "estimate")
 RESOLUTION = (*PRICING, "signoff", "variance")
+RETRIEVAL = (*RESOLUTION, "vocabulary", "finder")
+BRIEFING = (*RETRIEVAL, "trace", "briefing")
 SCHEMAS = {
     "af.partition.1": MODULES,
     "af.partition.2": EXTENDED,
@@ -40,6 +42,8 @@ SCHEMAS = {
     "af.partition.8": ASSURANCE,
     "af.partition.9": PRICING,
     "af.partition.10": RESOLUTION,
+    "af.partition.11": RETRIEVAL,
+    "af.partition.12": BRIEFING,
 }
 MAX_JOBS = 200
 MAX_ATTEMPTS = 6
