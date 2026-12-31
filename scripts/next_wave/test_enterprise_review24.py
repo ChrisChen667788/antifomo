@@ -544,3 +544,34 @@ def test_required_input_and_quoted_concepts():
     boundary("能在录入页加一栏“临时责任人”吗？", "field")
     boundary("新人想知道“经销”和“直销”有何区别？", "definition")
     assert purpose("客户要求给下拉框加一栏，怎么估算人天？") is None
+
+
+@pytest.mark.parametrize(
+    "text,status",
+    [
+        (
+            "订单要求发货40台，实际已发走33台，还有7台打完包等提货。发货数和要求一致吗？",
+            "different",
+        ),
+        ("本周应发40台，33台已发，另有7台打包后已发出。发货量一致吗？", "equal"),
+        (
+            "订单要求发货40台，实际已发走33台，7台仍在库房。发货数和要求一致吗？",
+            "different",
+        ),
+        ("订单要求发出40台，40台都打好了包还在仓库。发货量达标吗？", "ambiguous"),
+    ],
+)
+def test_dispatch_requires_transfer(text, status):
+    from enterprise_reconciliation import compare
+
+    answer = compare(text)
+    assert answer.status == status
+    assert answer.stage == "shipped"
+    if status == "different":
+        assert answer.actual == 33 and answer.target == 40
+    assert guided(text)["comparison"]["status"] == status
+
+
+def test_counting_reopened_orders_and_active_repair():
+    boundary("这个月有多少张工单关闭后重新开了？同一张只计一次。", "report")
+    assert purpose("有多少工单要重新开？去重之后谁来修复？") is None

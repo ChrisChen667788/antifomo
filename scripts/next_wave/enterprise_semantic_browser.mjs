@@ -56,7 +56,7 @@ async function exercise(engine, width, theme, boot) {
     async function settled(response) {
       assert.equal(response.status(), 200, step);
       const contract = response.headers()["x-af-contract"];
-      if (generation === "20") assert.equal(contract, "24.49.0-alpha.4");
+      if (generation === "20") assert.equal(contract, "24.49.0-alpha.5");
       else assert(contract?.startsWith(generation + "."));
       await page.waitForFunction(
         () =>

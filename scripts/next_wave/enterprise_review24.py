@@ -47,6 +47,19 @@ def purpose(raw):
         return "field"
     if _LIVE.search(text):
         return None
+    # Retrospective deduplication asks for a count, even when the filter
+    # describes an active verb such as re-opening or withdrawing an order.
+    if (
+        re.search(
+            r"多少(?:个|张|笔|条|份)?(?:工单|订单|项目|合同|申请|商机)|(?:工单|订单|项目|合同|商机).{0,12}多少(?:张|个|份|笔)",
+            text,
+        )
+        and re.search(
+            r"去重|不重复|不重算|只(?:计|算)一[次个份张笔]|每[笔张个份]计一", text
+        )
+        and not re.search("谁来|怎么修|怎么改|重做|帮我解决|如何处理|怎么办|还需", text)
+    ):
+        return "report"
     if _FIELD.search(text) and _VISUAL.search(text):
         return "field"
     if re.search(

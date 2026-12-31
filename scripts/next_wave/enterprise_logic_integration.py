@@ -13,8 +13,8 @@ def parity():
 
     folder = event.DOCS / "questions"
     rows = event.load(folder, sorted(f.name for f in folder.glob("*.json")))
-    rows += questions() + questions(True)
-    if len(rows) != 732 or len({q["text"] for q in rows}) != len(rows):
+    rows += questions() + questions(True) + questions(audit=True)
+    if len(rows) != 828 or len({q["text"] for q in rows}) != len(rows):
         raise ValueError("Cohort drift")
     inputs = [
         (q["kind"], pos, q["text"], q["role"], q["gold"]) for pos, q in enumerate(rows)
