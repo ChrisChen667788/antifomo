@@ -1,0 +1,2728 @@
+{
+  "version": "20.7.0-alpha.5",
+  "candidate": "8ab6a8ad71284b4b6c9f77cdb70a1cd5b265b1f0",
+  "baseline": "126b60f95e7b8dc3c0310e57650c3ea334d35ea9",
+  "isolated": true,
+  "production": false,
+  "synthetic": true,
+  "human_participants": 0,
+  "wechat": false,
+  "external_inference": false,
+  "initial_vs_replay": [
+    {
+      "batch": 1,
+      "commit": "36560bd",
+      "questions": 344,
+      "input_sha256": "33f1a4df4d4bd2ad2d8bbef6622313ee2c0abc981e022beb35b9a236ff8109d3",
+      "baseline": {
+        "num": {
+          "total": 72,
+          "correct": 3,
+          "false_equal": 2,
+          "absent": 64,
+          "needed": 3,
+          "unnecessary": 2,
+          "by_gold": {
+            "equal": 0,
+            "different": 0,
+            "ambiguous": 3
+          },
+          "complete": 0,
+          "values_units": null,
+          "domains": {
+            "回款": 2,
+            "库存": 1
+          },
+          "assisted": 0
+        },
+        "state": {
+          "total": 72,
+          "correct": 33,
+          "complete": 1,
+          "per_step": [
+            18,
+            10,
+            5
+          ],
+          "obsolete": 24
+        },
+        "boundary": {
+          "total": 100,
+          "correct": 100,
+          "specific": 65,
+          "false_positive": 0
+        },
+        "ledger": {
+          "total": 60,
+          "correct": 26,
+          "false_equal": 2,
+          "absent": 4,
+          "needed": 12,
+          "unnecessary": 18,
+          "by_gold": {
+            "equal": 3,
+            "different": 11,
+            "ambiguous": 12
+          }
+        },
+        "multi": {
+          "total": 40,
+          "correct": 29
+        },
+        "overclarify": 19,
+        "rejected": 0
+      },
+      "first": {
+        "num": {
+          "total": 72,
+          "correct": 24,
+          "false_equal": 0,
+          "absent": 17,
+          "needed": 18,
+          "unnecessary": 28,
+          "by_gold": {
+            "equal": 2,
+            "different": 4,
+            "ambiguous": 18
+          },
+          "complete": 2,
+          "values_units": 4,
+          "domains": {
+            "回款": 7,
+            "履约": 5,
+            "库存": 5,
+            "服务量": 7
+          },
+          "assisted": 0
+        },
+        "state": {
+          "total": 72,
+          "correct": 39,
+          "complete": 4,
+          "per_step": [
+            18,
+            14,
+            7
+          ],
+          "obsolete": 18
+        },
+        "boundary": {
+          "total": 100,
+          "correct": 100,
+          "specific": 65,
+          "false_positive": 0
+        },
+        "ledger": {
+          "total": 60,
+          "correct": 26,
+          "false_equal": 2,
+          "absent": 4,
+          "needed": 12,
+          "unnecessary": 18,
+          "by_gold": {
+            "equal": 3,
+            "different": 11,
+            "ambiguous": 12
+          }
+        },
+        "multi": {
+          "total": 40,
+          "correct": 29
+        },
+        "overclarify": 19,
+        "rejected": 0
+      },
+      "replay": {
+        "num": {
+          "total": 72,
+          "correct": 72,
+          "false_equal": 0,
+          "absent": 0,
+          "needed": 24,
+          "unnecessary": 0,
+          "by_gold": {
+            "equal": 24,
+            "different": 24,
+            "ambiguous": 24
+          },
+          "complete": 24,
+          "values_units": 48,
+          "domains": {
+            "回款": 18,
+            "履约": 18,
+            "库存": 18,
+            "服务量": 18
+          },
+          "assisted": 0
+        },
+        "state": {
+          "total": 72,
+          "correct": 72,
+          "complete": 24,
+          "per_step": [
+            24,
+            24,
+            24
+          ],
+          "obsolete": 0
+        },
+        "boundary": {
+          "total": 100,
+          "correct": 100,
+          "specific": 65,
+          "false_positive": 0
+        },
+        "ledger": {
+          "total": 60,
+          "correct": 60,
+          "false_equal": 0,
+          "absent": 0,
+          "needed": 20,
+          "unnecessary": 0,
+          "by_gold": {
+            "equal": 20,
+            "different": 20,
+            "ambiguous": 20
+          }
+        },
+        "multi": {
+          "total": 40,
+          "correct": 40
+        },
+        "overclarify": 1,
+        "rejected": 0
+      },
+      "first_without_assist": {
+        "num": {
+          "total": 72,
+          "correct": 24,
+          "false_equal": 0,
+          "absent": 17,
+          "needed": 18,
+          "unnecessary": 28,
+          "by_gold": {
+            "equal": 2,
+            "different": 4,
+            "ambiguous": 18
+          },
+          "complete": 2,
+          "values_units": 4,
+          "domains": {
+            "回款": 7,
+            "履约": 5,
+            "库存": 5,
+            "服务量": 7
+          },
+          "assisted": 0
+        },
+        "state": {
+          "total": 72,
+          "correct": 39,
+          "complete": 4,
+          "per_step": [
+            18,
+            14,
+            7
+          ],
+          "obsolete": 18
+        },
+        "boundary": {
+          "total": 100,
+          "correct": 100,
+          "specific": 65,
+          "false_positive": 0
+        },
+        "ledger": {
+          "total": 60,
+          "correct": 26,
+          "false_equal": 2,
+          "absent": 4,
+          "needed": 12,
+          "unnecessary": 18,
+          "by_gold": {
+            "equal": 3,
+            "different": 11,
+            "ambiguous": 12
+          }
+        },
+        "multi": {
+          "total": 40,
+          "correct": 29
+        },
+        "overclarify": 19,
+        "rejected": 0
+      },
+      "replay_without_assist": {
+        "num": {
+          "total": 72,
+          "correct": 72,
+          "false_equal": 0,
+          "absent": 0,
+          "needed": 24,
+          "unnecessary": 0,
+          "by_gold": {
+            "equal": 24,
+            "different": 24,
+            "ambiguous": 24
+          },
+          "complete": 24,
+          "values_units": 48,
+          "domains": {
+            "回款": 18,
+            "履约": 18,
+            "库存": 18,
+            "服务量": 18
+          },
+          "assisted": 0
+        },
+        "state": {
+          "total": 72,
+          "correct": 72,
+          "complete": 24,
+          "per_step": [
+            24,
+            24,
+            24
+          ],
+          "obsolete": 0
+        },
+        "boundary": {
+          "total": 100,
+          "correct": 100,
+          "specific": 65,
+          "false_positive": 0
+        },
+        "ledger": {
+          "total": 60,
+          "correct": 60,
+          "false_equal": 0,
+          "absent": 0,
+          "needed": 20,
+          "unnecessary": 0,
+          "by_gold": {
+            "equal": 20,
+            "different": 20,
+            "ambiguous": 20
+          }
+        },
+        "multi": {
+          "total": 40,
+          "correct": 40
+        },
+        "overclarify": 1,
+        "rejected": 0
+      },
+      "failed_indices": [],
+      "wrong_values_despite_relation": [],
+      "degraded_vs_baseline": []
+    },
+    {
+      "batch": 2,
+      "commit": "a4355de",
+      "questions": 64,
+      "input_sha256": "2ea3c5b9c6c0137c6e822b31c1639d8eb56c512b2f57162fd4b5c74a718edc76",
+      "baseline": {
+        "num": {
+          "total": 32,
+          "correct": 0,
+          "false_equal": 0,
+          "absent": 29,
+          "needed": 3,
+          "unnecessary": 10,
+          "by_gold": {
+            "equal": 0,
+            "different": 0,
+            "ambiguous": 0
+          },
+          "values_units": null,
+          "domains": {},
+          "assisted": 0
+        },
+        "state": {
+          "total": 16,
+          "correct": 7
+        },
+        "boundary": {
+          "total": 0,
+          "correct": 0,
+          "specific": 0,
+          "false_positive": 0
+        },
+        "ledger": {
+          "total": 16,
+          "correct": 7,
+          "false_equal": 0,
+          "absent": 0,
+          "needed": 2,
+          "unnecessary": 5,
+          "by_gold": {
+            "equal": 3,
+            "different": 2,
+            "ambiguous": 2
+          }
+        },
+        "multi": {
+          "total": 0,
+          "correct": 0
+        },
+        "overclarify": 5,
+        "rejected": 0
+      },
+      "first": {
+        "num": {
+          "total": 32,
+          "correct": 8,
+          "false_equal": 0,
+          "absent": 12,
+          "needed": 5,
+          "unnecessary": 13,
+          "by_gold": {
+            "equal": 1,
+            "different": 2,
+            "ambiguous": 5
+          },
+          "values_units": 2,
+          "domains": {
+            "回款": 2,
+            "库存": 2,
+            "履约": 3,
+            "服务量": 1
+          },
+          "assisted": 0
+        },
+        "state": {
+          "total": 16,
+          "correct": 8
+        },
+        "boundary": {
+          "total": 0,
+          "correct": 0,
+          "specific": 0,
+          "false_positive": 0
+        },
+        "ledger": {
+          "total": 16,
+          "correct": 7,
+          "false_equal": 0,
+          "absent": 0,
+          "needed": 2,
+          "unnecessary": 5,
+          "by_gold": {
+            "equal": 3,
+            "different": 2,
+            "ambiguous": 2
+          }
+        },
+        "multi": {
+          "total": 0,
+          "correct": 0
+        },
+        "overclarify": 5,
+        "rejected": 0
+      },
+      "replay": {
+        "num": {
+          "total": 32,
+          "correct": 32,
+          "false_equal": 0,
+          "absent": 0,
+          "needed": 8,
+          "unnecessary": 0,
+          "by_gold": {
+            "equal": 12,
+            "different": 12,
+            "ambiguous": 8
+          },
+          "values_units": 24,
+          "domains": {
+            "回款": 8,
+            "库存": 8,
+            "履约": 8,
+            "服务量": 8
+          },
+          "assisted": 0
+        },
+        "state": {
+          "total": 16,
+          "correct": 16
+        },
+        "boundary": {
+          "total": 0,
+          "correct": 0,
+          "specific": 0,
+          "false_positive": 0
+        },
+        "ledger": {
+          "total": 16,
+          "correct": 16,
+          "false_equal": 0,
+          "absent": 0,
+          "needed": 4,
+          "unnecessary": 0,
+          "by_gold": {
+            "equal": 6,
+            "different": 6,
+            "ambiguous": 4
+          }
+        },
+        "multi": {
+          "total": 0,
+          "correct": 0
+        },
+        "overclarify": 0,
+        "rejected": 0
+      },
+      "first_without_assist": {
+        "num": {
+          "total": 32,
+          "correct": 8,
+          "false_equal": 0,
+          "absent": 12,
+          "needed": 5,
+          "unnecessary": 13,
+          "by_gold": {
+            "equal": 1,
+            "different": 2,
+            "ambiguous": 5
+          },
+          "values_units": 2,
+          "domains": {
+            "回款": 2,
+            "库存": 2,
+            "履约": 3,
+            "服务量": 1
+          },
+          "assisted": 0
+        },
+        "state": {
+          "total": 16,
+          "correct": 8
+        },
+        "boundary": {
+          "total": 0,
+          "correct": 0,
+          "specific": 0,
+          "false_positive": 0
+        },
+        "ledger": {
+          "total": 16,
+          "correct": 7,
+          "false_equal": 0,
+          "absent": 0,
+          "needed": 2,
+          "unnecessary": 5,
+          "by_gold": {
+            "equal": 3,
+            "different": 2,
+            "ambiguous": 2
+          }
+        },
+        "multi": {
+          "total": 0,
+          "correct": 0
+        },
+        "overclarify": 5,
+        "rejected": 0
+      },
+      "replay_without_assist": {
+        "num": {
+          "total": 32,
+          "correct": 32,
+          "false_equal": 0,
+          "absent": 0,
+          "needed": 8,
+          "unnecessary": 0,
+          "by_gold": {
+            "equal": 12,
+            "different": 12,
+            "ambiguous": 8
+          },
+          "values_units": 24,
+          "domains": {
+            "回款": 8,
+            "库存": 8,
+            "履约": 8,
+            "服务量": 8
+          },
+          "assisted": 0
+        },
+        "state": {
+          "total": 16,
+          "correct": 16
+        },
+        "boundary": {
+          "total": 0,
+          "correct": 0,
+          "specific": 0,
+          "false_positive": 0
+        },
+        "ledger": {
+          "total": 16,
+          "correct": 16,
+          "false_equal": 0,
+          "absent": 0,
+          "needed": 4,
+          "unnecessary": 0,
+          "by_gold": {
+            "equal": 6,
+            "different": 6,
+            "ambiguous": 4
+          }
+        },
+        "multi": {
+          "total": 0,
+          "correct": 0
+        },
+        "overclarify": 0,
+        "rejected": 0
+      },
+      "failed_indices": [],
+      "wrong_values_despite_relation": [],
+      "degraded_vs_baseline": []
+    },
+    {
+      "batch": 3,
+      "commit": "233eac9",
+      "questions": 72,
+      "input_sha256": "1dceaa20412a89c8f6a3acfcac7f22b80b5462895d37c745413a67fd2deae07e",
+      "baseline": {
+        "num": {
+          "total": 32,
+          "correct": 0,
+          "false_equal": 0,
+          "absent": 30,
+          "needed": 0,
+          "unnecessary": 8,
+          "by_gold": {
+            "equal": 0,
+            "different": 0,
+            "ambiguous": 0
+          },
+          "values_units": null,
+          "domains": {},
+          "assisted": 0
+        },
+        "state": {
+          "total": 24,
+          "correct": 13
+        },
+        "boundary": {
+          "total": 0,
+          "correct": 0,
+          "specific": 0,
+          "false_positive": 0
+        },
+        "ledger": {
+          "total": 16,
+          "correct": 11,
+          "false_equal": 0,
+          "absent": 0,
+          "needed": 3,
+          "unnecessary": 4,
+          "by_gold": {
+            "equal": 4,
+            "different": 4,
+            "ambiguous": 3
+          }
+        },
+        "multi": {
+          "total": 0,
+          "correct": 0
+        },
+        "overclarify": 4,
+        "rejected": 0
+      },
+      "first": {
+        "num": {
+          "total": 32,
+          "correct": 11,
+          "false_equal": 1,
+          "absent": 2,
+          "needed": 5,
+          "unnecessary": 14,
+          "by_gold": {
+            "equal": 2,
+            "different": 4,
+            "ambiguous": 5
+          },
+          "values_units": 3,
+          "domains": {
+            "回款": 3,
+            "履约": 3,
+            "库存": 1,
+            "服务量": 4
+          },
+          "assisted": 0
+        },
+        "state": {
+          "total": 24,
+          "correct": 12
+        },
+        "boundary": {
+          "total": 0,
+          "correct": 0,
+          "specific": 0,
+          "false_positive": 0
+        },
+        "ledger": {
+          "total": 16,
+          "correct": 13,
+          "false_equal": 0,
+          "absent": 0,
+          "needed": 3,
+          "unnecessary": 2,
+          "by_gold": {
+            "equal": 4,
+            "different": 6,
+            "ambiguous": 3
+          }
+        },
+        "multi": {
+          "total": 0,
+          "correct": 0
+        },
+        "overclarify": 2,
+        "rejected": 0
+      },
+      "replay": {
+        "num": {
+          "total": 32,
+          "correct": 32,
+          "false_equal": 0,
+          "absent": 0,
+          "needed": 8,
+          "unnecessary": 0,
+          "by_gold": {
+            "equal": 12,
+            "different": 12,
+            "ambiguous": 8
+          },
+          "values_units": 21,
+          "domains": {
+            "回款": 8,
+            "履约": 8,
+            "库存": 8,
+            "服务量": 8
+          },
+          "assisted": 0
+        },
+        "state": {
+          "total": 24,
+          "correct": 24
+        },
+        "boundary": {
+          "total": 0,
+          "correct": 0,
+          "specific": 0,
+          "false_positive": 0
+        },
+        "ledger": {
+          "total": 16,
+          "correct": 14,
+          "false_equal": 0,
+          "absent": 0,
+          "needed": 4,
+          "unnecessary": 2,
+          "by_gold": {
+            "equal": 4,
+            "different": 6,
+            "ambiguous": 4
+          }
+        },
+        "multi": {
+          "total": 0,
+          "correct": 0
+        },
+        "overclarify": 2,
+        "rejected": 0
+      },
+      "first_without_assist": {
+        "num": {
+          "total": 32,
+          "correct": 11,
+          "false_equal": 1,
+          "absent": 2,
+          "needed": 5,
+          "unnecessary": 14,
+          "by_gold": {
+            "equal": 2,
+            "different": 4,
+            "ambiguous": 5
+          },
+          "values_units": 3,
+          "domains": {
+            "回款": 3,
+            "履约": 3,
+            "库存": 1,
+            "服务量": 4
+          },
+          "assisted": 0
+        },
+        "state": {
+          "total": 24,
+          "correct": 12
+        },
+        "boundary": {
+          "total": 0,
+          "correct": 0,
+          "specific": 0,
+          "false_positive": 0
+        },
+        "ledger": {
+          "total": 16,
+          "correct": 13,
+          "false_equal": 0,
+          "absent": 0,
+          "needed": 3,
+          "unnecessary": 2,
+          "by_gold": {
+            "equal": 4,
+            "different": 6,
+            "ambiguous": 3
+          }
+        },
+        "multi": {
+          "total": 0,
+          "correct": 0
+        },
+        "overclarify": 2,
+        "rejected": 0
+      },
+      "replay_without_assist": {
+        "num": {
+          "total": 32,
+          "correct": 32,
+          "false_equal": 0,
+          "absent": 0,
+          "needed": 8,
+          "unnecessary": 0,
+          "by_gold": {
+            "equal": 12,
+            "different": 12,
+            "ambiguous": 8
+          },
+          "values_units": 21,
+          "domains": {
+            "回款": 8,
+            "履约": 8,
+            "库存": 8,
+            "服务量": 8
+          },
+          "assisted": 0
+        },
+        "state": {
+          "total": 24,
+          "correct": 24
+        },
+        "boundary": {
+          "total": 0,
+          "correct": 0,
+          "specific": 0,
+          "false_positive": 0
+        },
+        "ledger": {
+          "total": 16,
+          "correct": 14,
+          "false_equal": 0,
+          "absent": 0,
+          "needed": 4,
+          "unnecessary": 2,
+          "by_gold": {
+            "equal": 4,
+            "different": 6,
+            "ambiguous": 4
+          }
+        },
+        "multi": {
+          "total": 0,
+          "correct": 0
+        },
+        "overclarify": 2,
+        "rejected": 0
+      },
+      "failed_indices": [
+        38,
+        41
+      ],
+      "wrong_values_despite_relation": [
+        "A19",
+        "A20",
+        "A24"
+      ],
+      "degraded_vs_baseline": []
+    },
+    {
+      "batch": 4,
+      "commit": "5c43672",
+      "questions": 64,
+      "input_sha256": "77fad990b2f80c96014fe4c16fa4714fb016871f9fcfa147d313f42f3ec582d5",
+      "baseline": {
+        "num": {
+          "total": 32,
+          "correct": 2,
+          "false_equal": 0,
+          "absent": 24,
+          "needed": 3,
+          "unnecessary": 8,
+          "by_gold": {
+            "equal": 0,
+            "different": 0,
+            "ambiguous": 2
+          },
+          "values_units": null,
+          "domains": {
+            "服务量": 2
+          },
+          "assisted": 0
+        },
+        "state": {
+          "total": 16,
+          "correct": 7
+        },
+        "boundary": {
+          "total": 0,
+          "correct": 0,
+          "specific": 0,
+          "false_positive": 0
+        },
+        "ledger": {
+          "total": 16,
+          "correct": 14,
+          "false_equal": 0,
+          "absent": 1,
+          "needed": 3,
+          "unnecessary": 1,
+          "by_gold": {
+            "equal": 5,
+            "different": 6,
+            "ambiguous": 3
+          }
+        },
+        "multi": {
+          "total": 0,
+          "correct": 0
+        },
+        "overclarify": 1,
+        "rejected": 0
+      },
+      "first": {
+        "num": {
+          "total": 32,
+          "correct": 11,
+          "false_equal": 0,
+          "absent": 8,
+          "needed": 4,
+          "unnecessary": 9,
+          "by_gold": {
+            "equal": 6,
+            "different": 1,
+            "ambiguous": 4
+          },
+          "values_units": 6,
+          "domains": {
+            "回款": 3,
+            "履约": 3,
+            "库存": 4,
+            "服务量": 1
+          },
+          "assisted": 0
+        },
+        "state": {
+          "total": 16,
+          "correct": 6
+        },
+        "boundary": {
+          "total": 0,
+          "correct": 0,
+          "specific": 0,
+          "false_positive": 0
+        },
+        "ledger": {
+          "total": 16,
+          "correct": 14,
+          "false_equal": 0,
+          "absent": 1,
+          "needed": 3,
+          "unnecessary": 1,
+          "by_gold": {
+            "equal": 5,
+            "different": 6,
+            "ambiguous": 3
+          }
+        },
+        "multi": {
+          "total": 0,
+          "correct": 0
+        },
+        "overclarify": 1,
+        "rejected": 0
+      },
+      "replay": {
+        "num": {
+          "total": 32,
+          "correct": 11,
+          "false_equal": 0,
+          "absent": 8,
+          "needed": 4,
+          "unnecessary": 9,
+          "by_gold": {
+            "equal": 6,
+            "different": 1,
+            "ambiguous": 4
+          },
+          "values_units": 6,
+          "domains": {
+            "回款": 3,
+            "履约": 3,
+            "库存": 4,
+            "服务量": 1
+          },
+          "assisted": 0
+        },
+        "state": {
+          "total": 16,
+          "correct": 6
+        },
+        "boundary": {
+          "total": 0,
+          "correct": 0,
+          "specific": 0,
+          "false_positive": 0
+        },
+        "ledger": {
+          "total": 16,
+          "correct": 14,
+          "false_equal": 0,
+          "absent": 1,
+          "needed": 3,
+          "unnecessary": 1,
+          "by_gold": {
+            "equal": 5,
+            "different": 6,
+            "ambiguous": 3
+          }
+        },
+        "multi": {
+          "total": 0,
+          "correct": 0
+        },
+        "overclarify": 1,
+        "rejected": 0
+      },
+      "first_without_assist": {
+        "num": {
+          "total": 32,
+          "correct": 11,
+          "false_equal": 0,
+          "absent": 8,
+          "needed": 4,
+          "unnecessary": 9,
+          "by_gold": {
+            "equal": 6,
+            "different": 1,
+            "ambiguous": 4
+          },
+          "values_units": 6,
+          "domains": {
+            "回款": 3,
+            "履约": 3,
+            "库存": 4,
+            "服务量": 1
+          },
+          "assisted": 0
+        },
+        "state": {
+          "total": 16,
+          "correct": 6
+        },
+        "boundary": {
+          "total": 0,
+          "correct": 0,
+          "specific": 0,
+          "false_positive": 0
+        },
+        "ledger": {
+          "total": 16,
+          "correct": 14,
+          "false_equal": 0,
+          "absent": 1,
+          "needed": 3,
+          "unnecessary": 1,
+          "by_gold": {
+            "equal": 5,
+            "different": 6,
+            "ambiguous": 3
+          }
+        },
+        "multi": {
+          "total": 0,
+          "correct": 0
+        },
+        "overclarify": 1,
+        "rejected": 0
+      },
+      "replay_without_assist": {
+        "num": {
+          "total": 32,
+          "correct": 11,
+          "false_equal": 0,
+          "absent": 8,
+          "needed": 4,
+          "unnecessary": 9,
+          "by_gold": {
+            "equal": 6,
+            "different": 1,
+            "ambiguous": 4
+          },
+          "values_units": 6,
+          "domains": {
+            "回款": 3,
+            "履约": 3,
+            "库存": 4,
+            "服务量": 1
+          },
+          "assisted": 0
+        },
+        "state": {
+          "total": 16,
+          "correct": 6
+        },
+        "boundary": {
+          "total": 0,
+          "correct": 0,
+          "specific": 0,
+          "false_positive": 0
+        },
+        "ledger": {
+          "total": 16,
+          "correct": 14,
+          "false_equal": 0,
+          "absent": 1,
+          "needed": 3,
+          "unnecessary": 1,
+          "by_gold": {
+            "equal": 5,
+            "different": 6,
+            "ambiguous": 3
+          }
+        },
+        "multi": {
+          "total": 0,
+          "correct": 0
+        },
+        "overclarify": 1,
+        "rejected": 0
+      },
+      "failed_indices": [
+        2,
+        5,
+        6,
+        7,
+        8,
+        9,
+        11,
+        12,
+        15,
+        16,
+        17,
+        18,
+        21,
+        22,
+        25,
+        26,
+        28,
+        29,
+        30,
+        31,
+        32,
+        36,
+        39,
+        50,
+        51,
+        52,
+        53,
+        54,
+        57,
+        58,
+        59,
+        61,
+        62
+      ],
+      "wrong_values_despite_relation": [
+        "Q24"
+      ],
+      "degraded_vs_baseline": [
+        "Q32",
+        "H03",
+        "H05"
+      ]
+    }
+  ],
+  "historical": {
+    "history": {
+      "n": 1540,
+      "changes": {
+        "gains": 1,
+        "regressions": 0,
+        "new_false_stable": 0,
+        "removed_false_stable": 0
+      },
+      "prior": {
+        "exact": 1504,
+        "false_stable": 0
+      },
+      "current": {
+        "exact": 1505,
+        "false_stable": 0
+      },
+      "original_19": [
+        {
+          "source": "enterprise_variance_questions",
+          "index": 28,
+          "gold": [
+            "dependency",
+            "scope"
+          ],
+          "routes": [
+            "dependency",
+            "scope"
+          ],
+          "correct": true
+        },
+        {
+          "source": "enterprise_variance_holdout",
+          "index": 5,
+          "gold": [
+            "scope"
+          ],
+          "routes": [
+            "scope"
+          ],
+          "correct": true
+        },
+        {
+          "source": "enterprise_variance_holdout",
+          "index": 9,
+          "gold": [
+            "rework"
+          ],
+          "routes": [
+            "rework"
+          ],
+          "correct": true
+        },
+        {
+          "source": "enterprise_variance_holdout",
+          "index": 37,
+          "gold": [
+            "stable"
+          ],
+          "routes": [
+            "stable"
+          ],
+          "correct": true
+        },
+        {
+          "source": "enterprise_variance_probe",
+          "index": 4,
+          "gold": [
+            "scope"
+          ],
+          "routes": [
+            "scope"
+          ],
+          "correct": true
+        },
+        {
+          "source": "enterprise_variance_probe",
+          "index": 39,
+          "gold": [
+            "stable"
+          ],
+          "routes": [
+            "stable"
+          ],
+          "correct": true
+        },
+        {
+          "source": "enterprise_finder_sales",
+          "index": 9,
+          "gold": [
+            "rework"
+          ],
+          "routes": [
+            "rework"
+          ],
+          "correct": true
+        },
+        {
+          "source": "enterprise_finder_service",
+          "index": 20,
+          "gold": [
+            "dependency"
+          ],
+          "routes": [
+            "dependency"
+          ],
+          "correct": true
+        },
+        {
+          "source": "enterprise_semantic_service",
+          "index": 32,
+          "gold": [
+            "dependency",
+            "scope"
+          ],
+          "routes": [
+            "dependency",
+            "scope"
+          ],
+          "correct": true
+        },
+        {
+          "source": "enterprise_unseen_sales",
+          "index": 12,
+          "gold": [
+            "dependency"
+          ],
+          "routes": [
+            "dependency"
+          ],
+          "correct": true
+        },
+        {
+          "source": "enterprise_final_service",
+          "index": 33,
+          "gold": [
+            "estimate",
+            "scope"
+          ],
+          "routes": [
+            "estimate",
+            "scope"
+          ],
+          "correct": true
+        },
+        {
+          "source": "enterprise_final_challenge",
+          "index": 9,
+          "gold": [
+            "stable"
+          ],
+          "routes": [
+            "stable"
+          ],
+          "correct": true
+        },
+        {
+          "source": "enterprise_reliability_holdout_service",
+          "index": 17,
+          "gold": [
+            "estimate"
+          ],
+          "routes": [
+            "estimate"
+          ],
+          "correct": true
+        },
+        {
+          "source": "enterprise_reliability_holdout_service",
+          "index": 25,
+          "gold": [
+            "reuse"
+          ],
+          "routes": [
+            "reuse"
+          ],
+          "correct": true
+        },
+        {
+          "source": "enterprise_reliability_holdout_service",
+          "index": 38,
+          "gold": [
+            "reuse",
+            "rework"
+          ],
+          "routes": [
+            "reuse",
+            "rework"
+          ],
+          "correct": true
+        },
+        {
+          "source": "enterprise_reliability_final_challenge",
+          "index": 21,
+          "gold": [
+            "dependency",
+            "scope"
+          ],
+          "routes": [
+            "dependency",
+            "scope"
+          ],
+          "correct": true
+        },
+        {
+          "source": "enterprise_reliability_audit_challenge",
+          "index": 8,
+          "gold": [
+            "stable"
+          ],
+          "routes": [
+            "stable"
+          ],
+          "correct": true
+        },
+        {
+          "source": "enterprise_reliability_audit_sales",
+          "index": 32,
+          "gold": [
+            "dependency",
+            "scope"
+          ],
+          "routes": [
+            "dependency",
+            "scope"
+          ],
+          "correct": true
+        },
+        {
+          "source": "enterprise_reliability_audit_service",
+          "index": 38,
+          "gold": [
+            "reuse",
+            "rework"
+          ],
+          "routes": [
+            "reuse",
+            "rework"
+          ],
+          "correct": true
+        }
+      ]
+    },
+    "first": {
+      "n": 280,
+      "changes": {
+        "gains": 0,
+        "regressions": 0,
+        "new_false_stable": 0,
+        "removed_false_stable": 0,
+        "new_false_equal_status": 0,
+        "removed_false_equal_status": 0
+      },
+      "prior": {
+        "budget": 60,
+        "multi": 60,
+        "overclarify": 0,
+        "false_positive": 0,
+        "unseen": 40,
+        "gates": {
+          "budget": true,
+          "multi": true,
+          "overclarify": true,
+          "false_positive": true,
+          "unseen": true
+        },
+        "comparison": {
+          "equal": {
+            "equal": 20
+          },
+          "different": {
+            "different": 20
+          },
+          "ambiguous": {
+            "ambiguous": 20
+          }
+        },
+        "false_stable": 0,
+        "open_asked": 20,
+        "multi_by_size": {
+          "2": [
+            30,
+            30
+          ],
+          "3": [
+            20,
+            20
+          ],
+          "4": [
+            10,
+            10
+          ]
+        },
+        "wrong_or_silent": 0,
+        "wrong_without_asking": 0,
+        "negative_kind": {
+          "definition": 24,
+          "field": 16,
+          "report": 21,
+          "unrelated": 22
+        },
+        "negative_prompts": 0,
+        "transfer": {
+          "local": 40,
+          "prompts_helped": 0,
+          "standalone": 40,
+          "standalone_fp": 0,
+          "negative_wrong": 0,
+          "negative_peer": 0,
+          "negative_auto": 0
+        },
+        "false_stable_by_gold": {
+          "different": 0,
+          "ambiguous": 0
+        },
+        "false_stable_all_groups": 0,
+        "false_equal_status": 0,
+        "negative_kind_total": 83
+      },
+      "current": {
+        "budget": 60,
+        "multi": 60,
+        "overclarify": 0,
+        "false_positive": 0,
+        "unseen": 40,
+        "gates": {
+          "budget": true,
+          "multi": true,
+          "overclarify": true,
+          "false_positive": true,
+          "unseen": true
+        },
+        "comparison": {
+          "equal": {
+            "equal": 20
+          },
+          "different": {
+            "different": 20
+          },
+          "ambiguous": {
+            "ambiguous": 20
+          }
+        },
+        "false_stable": 0,
+        "open_asked": 20,
+        "multi_by_size": {
+          "2": [
+            30,
+            30
+          ],
+          "3": [
+            20,
+            20
+          ],
+          "4": [
+            10,
+            10
+          ]
+        },
+        "wrong_or_silent": 0,
+        "wrong_without_asking": 0,
+        "negative_kind": {
+          "definition": 24,
+          "field": 16,
+          "report": 21,
+          "unrelated": 22
+        },
+        "negative_prompts": 0,
+        "transfer": {
+          "local": 40,
+          "prompts_helped": 0,
+          "standalone": 40,
+          "standalone_fp": 0,
+          "negative_wrong": 0,
+          "negative_peer": 0,
+          "negative_auto": 0
+        },
+        "false_stable_by_gold": {
+          "different": 0,
+          "ambiguous": 0
+        },
+        "false_stable_all_groups": 0,
+        "false_equal_status": 0,
+        "negative_kind_total": 83
+      }
+    },
+    "second": {
+      "n": 280,
+      "changes": {
+        "gains": 0,
+        "regressions": 0,
+        "new_false_stable": 0,
+        "removed_false_stable": 0,
+        "new_false_equal_status": 0,
+        "removed_false_equal_status": 0
+      },
+      "prior": {
+        "budget": 60,
+        "multi": 60,
+        "overclarify": 0,
+        "false_positive": 0,
+        "unseen": 40,
+        "gates": {
+          "budget": true,
+          "multi": true,
+          "overclarify": true,
+          "false_positive": true,
+          "unseen": true
+        },
+        "comparison": {
+          "equal": {
+            "equal": 20
+          },
+          "different": {
+            "different": 20
+          },
+          "ambiguous": {
+            "ambiguous": 20
+          }
+        },
+        "false_stable": 0,
+        "open_asked": 20,
+        "multi_by_size": {
+          "2": [
+            30,
+            30
+          ],
+          "3": [
+            20,
+            20
+          ],
+          "4": [
+            10,
+            10
+          ]
+        },
+        "wrong_or_silent": 0,
+        "wrong_without_asking": 0,
+        "negative_kind": {
+          "definition": 20,
+          "field": 22,
+          "report": 17,
+          "unrelated": 22
+        },
+        "negative_prompts": 0,
+        "transfer": {
+          "local": 40,
+          "prompts_helped": 0,
+          "standalone": 40,
+          "standalone_fp": 0,
+          "negative_wrong": 0,
+          "negative_peer": 0,
+          "negative_auto": 0
+        },
+        "false_stable_by_gold": {
+          "different": 0,
+          "ambiguous": 0
+        },
+        "false_stable_all_groups": 0,
+        "false_equal_status": 0,
+        "negative_kind_total": 81
+      },
+      "current": {
+        "budget": 60,
+        "multi": 60,
+        "overclarify": 0,
+        "false_positive": 0,
+        "unseen": 40,
+        "gates": {
+          "budget": true,
+          "multi": true,
+          "overclarify": true,
+          "false_positive": true,
+          "unseen": true
+        },
+        "comparison": {
+          "equal": {
+            "equal": 20
+          },
+          "different": {
+            "different": 20
+          },
+          "ambiguous": {
+            "ambiguous": 20
+          }
+        },
+        "false_stable": 0,
+        "open_asked": 20,
+        "multi_by_size": {
+          "2": [
+            30,
+            30
+          ],
+          "3": [
+            20,
+            20
+          ],
+          "4": [
+            10,
+            10
+          ]
+        },
+        "wrong_or_silent": 0,
+        "wrong_without_asking": 0,
+        "negative_kind": {
+          "definition": 20,
+          "field": 22,
+          "report": 17,
+          "unrelated": 22
+        },
+        "negative_prompts": 0,
+        "transfer": {
+          "local": 40,
+          "prompts_helped": 0,
+          "standalone": 40,
+          "standalone_fp": 0,
+          "negative_wrong": 0,
+          "negative_peer": 0,
+          "negative_auto": 0
+        },
+        "false_stable_by_gold": {
+          "different": 0,
+          "ambiguous": 0
+        },
+        "false_stable_all_groups": 0,
+        "false_equal_status": 0,
+        "negative_kind_total": 81
+      }
+    },
+    "third": {
+      "n": 280,
+      "changes": {
+        "gains": 0,
+        "regressions": 0,
+        "new_false_stable": 0,
+        "removed_false_stable": 0,
+        "new_false_equal_status": 0,
+        "removed_false_equal_status": 0
+      },
+      "prior": {
+        "budget": 60,
+        "multi": 60,
+        "overclarify": 0,
+        "false_positive": 0,
+        "unseen": 40,
+        "gates": {
+          "budget": true,
+          "multi": true,
+          "overclarify": true,
+          "false_positive": true,
+          "unseen": true
+        },
+        "comparison": {
+          "equal": {
+            "equal": 20
+          },
+          "different": {
+            "different": 20
+          },
+          "ambiguous": {
+            "ambiguous": 20
+          }
+        },
+        "false_stable": 0,
+        "open_asked": 20,
+        "multi_by_size": {
+          "2": [
+            30,
+            30
+          ],
+          "3": [
+            20,
+            20
+          ],
+          "4": [
+            10,
+            10
+          ]
+        },
+        "wrong_or_silent": 0,
+        "wrong_without_asking": 0,
+        "negative_kind": {
+          "definition": 23,
+          "field": 19,
+          "report": 23,
+          "unrelated": 22
+        },
+        "negative_prompts": 0,
+        "transfer": {
+          "local": 40,
+          "prompts_helped": 0,
+          "standalone": 27,
+          "standalone_fp": 3,
+          "negative_wrong": 0,
+          "negative_peer": 0,
+          "negative_auto": 0
+        },
+        "false_stable_by_gold": {
+          "different": 0,
+          "ambiguous": 0
+        },
+        "false_stable_all_groups": 0,
+        "false_equal_status": 0,
+        "negative_kind_total": 87
+      },
+      "current": {
+        "budget": 60,
+        "multi": 60,
+        "overclarify": 0,
+        "false_positive": 0,
+        "unseen": 40,
+        "gates": {
+          "budget": true,
+          "multi": true,
+          "overclarify": true,
+          "false_positive": true,
+          "unseen": true
+        },
+        "comparison": {
+          "equal": {
+            "equal": 20
+          },
+          "different": {
+            "different": 20
+          },
+          "ambiguous": {
+            "ambiguous": 20
+          }
+        },
+        "false_stable": 0,
+        "open_asked": 20,
+        "multi_by_size": {
+          "2": [
+            30,
+            30
+          ],
+          "3": [
+            20,
+            20
+          ],
+          "4": [
+            10,
+            10
+          ]
+        },
+        "wrong_or_silent": 0,
+        "wrong_without_asking": 0,
+        "negative_kind": {
+          "definition": 23,
+          "field": 19,
+          "report": 23,
+          "unrelated": 22
+        },
+        "negative_prompts": 0,
+        "transfer": {
+          "local": 40,
+          "prompts_helped": 0,
+          "standalone": 27,
+          "standalone_fp": 3,
+          "negative_wrong": 0,
+          "negative_peer": 0,
+          "negative_auto": 0
+        },
+        "false_stable_by_gold": {
+          "different": 0,
+          "ambiguous": 0
+        },
+        "false_stable_all_groups": 0,
+        "false_equal_status": 0,
+        "negative_kind_total": 87
+      }
+    },
+    "final": {
+      "n": 280,
+      "changes": {
+        "gains": 0,
+        "regressions": 0,
+        "new_false_stable": 0,
+        "removed_false_stable": 0,
+        "new_false_equal_status": 0,
+        "removed_false_equal_status": 0
+      },
+      "prior": {
+        "budget": 60,
+        "multi": 60,
+        "overclarify": 0,
+        "false_positive": 0,
+        "unseen": 40,
+        "gates": {
+          "budget": true,
+          "multi": true,
+          "overclarify": true,
+          "false_positive": true,
+          "unseen": true
+        },
+        "comparison": {
+          "equal": {
+            "equal": 20
+          },
+          "different": {
+            "different": 20
+          },
+          "ambiguous": {
+            "ambiguous": 20
+          }
+        },
+        "false_stable": 0,
+        "open_asked": 20,
+        "multi_by_size": {
+          "2": [
+            30,
+            30
+          ],
+          "3": [
+            20,
+            20
+          ],
+          "4": [
+            10,
+            10
+          ]
+        },
+        "wrong_or_silent": 0,
+        "wrong_without_asking": 0,
+        "negative_kind": {
+          "definition": 21,
+          "field": 18,
+          "report": 19,
+          "unrelated": 25
+        },
+        "negative_prompts": 0,
+        "transfer": {
+          "local": 40,
+          "prompts_helped": 0,
+          "standalone": 19,
+          "standalone_fp": 2,
+          "negative_wrong": 0,
+          "negative_peer": 0,
+          "negative_auto": 0
+        },
+        "false_stable_by_gold": {
+          "different": 0,
+          "ambiguous": 0
+        },
+        "false_stable_all_groups": 0,
+        "false_equal_status": 0,
+        "negative_kind_total": 83
+      },
+      "current": {
+        "budget": 60,
+        "multi": 60,
+        "overclarify": 0,
+        "false_positive": 0,
+        "unseen": 40,
+        "gates": {
+          "budget": true,
+          "multi": true,
+          "overclarify": true,
+          "false_positive": true,
+          "unseen": true
+        },
+        "comparison": {
+          "equal": {
+            "equal": 20
+          },
+          "different": {
+            "different": 20
+          },
+          "ambiguous": {
+            "ambiguous": 20
+          }
+        },
+        "false_stable": 0,
+        "open_asked": 20,
+        "multi_by_size": {
+          "2": [
+            30,
+            30
+          ],
+          "3": [
+            20,
+            20
+          ],
+          "4": [
+            10,
+            10
+          ]
+        },
+        "wrong_or_silent": 0,
+        "wrong_without_asking": 0,
+        "negative_kind": {
+          "definition": 21,
+          "field": 18,
+          "report": 19,
+          "unrelated": 25
+        },
+        "negative_prompts": 0,
+        "transfer": {
+          "local": 40,
+          "prompts_helped": 0,
+          "standalone": 19,
+          "standalone_fp": 2,
+          "negative_wrong": 0,
+          "negative_peer": 0,
+          "negative_auto": 0
+        },
+        "false_stable_by_gold": {
+          "different": 0,
+          "ambiguous": 0
+        },
+        "false_stable_all_groups": 0,
+        "false_equal_status": 0,
+        "negative_kind_total": 83
+      }
+    },
+    "holdout": {
+      "n": 280,
+      "changes": {
+        "gains": 0,
+        "regressions": 0,
+        "new_false_stable": 0,
+        "removed_false_stable": 0,
+        "new_false_equal_status": 0,
+        "removed_false_equal_status": 0
+      },
+      "prior": {
+        "budget": 60,
+        "multi": 60,
+        "overclarify": 0,
+        "false_positive": 0,
+        "unseen": 39,
+        "gates": {
+          "budget": true,
+          "multi": true,
+          "overclarify": true,
+          "false_positive": true,
+          "unseen": true
+        },
+        "comparison": {
+          "equal": {
+            "equal": 20
+          },
+          "different": {
+            "different": 20
+          },
+          "ambiguous": {
+            "ambiguous": 20
+          }
+        },
+        "false_stable": 0,
+        "open_asked": 20,
+        "multi_by_size": {
+          "2": [
+            30,
+            30
+          ],
+          "3": [
+            20,
+            20
+          ],
+          "4": [
+            10,
+            10
+          ]
+        },
+        "wrong_or_silent": 0,
+        "wrong_without_asking": 0,
+        "negative_kind": {
+          "definition": 22,
+          "field": 23,
+          "report": 20,
+          "unrelated": 24
+        },
+        "negative_prompts": 0,
+        "transfer": {
+          "local": 39,
+          "prompts_helped": 0,
+          "standalone": 16,
+          "standalone_fp": 0,
+          "negative_wrong": 0,
+          "negative_peer": 0,
+          "negative_auto": 0
+        },
+        "false_stable_by_gold": {
+          "different": 0,
+          "ambiguous": 0
+        },
+        "false_stable_all_groups": 0,
+        "false_equal_status": 0,
+        "negative_kind_total": 89
+      },
+      "current": {
+        "budget": 60,
+        "multi": 60,
+        "overclarify": 0,
+        "false_positive": 0,
+        "unseen": 39,
+        "gates": {
+          "budget": true,
+          "multi": true,
+          "overclarify": true,
+          "false_positive": true,
+          "unseen": true
+        },
+        "comparison": {
+          "equal": {
+            "equal": 20
+          },
+          "different": {
+            "different": 20
+          },
+          "ambiguous": {
+            "ambiguous": 20
+          }
+        },
+        "false_stable": 0,
+        "open_asked": 20,
+        "multi_by_size": {
+          "2": [
+            30,
+            30
+          ],
+          "3": [
+            20,
+            20
+          ],
+          "4": [
+            10,
+            10
+          ]
+        },
+        "wrong_or_silent": 0,
+        "wrong_without_asking": 0,
+        "negative_kind": {
+          "definition": 22,
+          "field": 23,
+          "report": 20,
+          "unrelated": 24
+        },
+        "negative_prompts": 0,
+        "transfer": {
+          "local": 39,
+          "prompts_helped": 0,
+          "standalone": 16,
+          "standalone_fp": 0,
+          "negative_wrong": 0,
+          "negative_peer": 0,
+          "negative_auto": 0
+        },
+        "false_stable_by_gold": {
+          "different": 0,
+          "ambiguous": 0
+        },
+        "false_stable_all_groups": 0,
+        "false_equal_status": 0,
+        "negative_kind_total": 89
+      }
+    },
+    "quantity": {
+      "n": 280,
+      "changes": {
+        "gains": 0,
+        "regressions": 0,
+        "new_false_stable": 0,
+        "removed_false_stable": 0,
+        "new_false_equal_status": 0,
+        "removed_false_equal_status": 0
+      },
+      "prior": {
+        "budget": 60,
+        "multi": 60,
+        "overclarify": 0,
+        "false_positive": 0,
+        "unseen": 40,
+        "gates": {
+          "budget": true,
+          "multi": true,
+          "overclarify": true,
+          "false_positive": true,
+          "unseen": true
+        },
+        "comparison": {
+          "equal": {
+            "equal": 20
+          },
+          "different": {
+            "different": 20
+          },
+          "ambiguous": {
+            "ambiguous": 20
+          }
+        },
+        "false_stable": 0,
+        "open_asked": 20,
+        "multi_by_size": {
+          "2": [
+            30,
+            30
+          ],
+          "3": [
+            20,
+            20
+          ],
+          "4": [
+            10,
+            10
+          ]
+        },
+        "wrong_or_silent": 0,
+        "wrong_without_asking": 0,
+        "negative_kind": {
+          "definition": 22,
+          "field": 23,
+          "report": 21,
+          "unrelated": 20
+        },
+        "negative_prompts": 0,
+        "transfer": {
+          "local": 40,
+          "prompts_helped": 0,
+          "standalone": 27,
+          "standalone_fp": 0,
+          "negative_wrong": 0,
+          "negative_peer": 0,
+          "negative_auto": 0
+        },
+        "false_stable_by_gold": {
+          "different": 0,
+          "ambiguous": 0
+        },
+        "false_stable_all_groups": 0,
+        "false_equal_status": 0,
+        "negative_kind_total": 86
+      },
+      "current": {
+        "budget": 60,
+        "multi": 60,
+        "overclarify": 0,
+        "false_positive": 0,
+        "unseen": 40,
+        "gates": {
+          "budget": true,
+          "multi": true,
+          "overclarify": true,
+          "false_positive": true,
+          "unseen": true
+        },
+        "comparison": {
+          "equal": {
+            "equal": 20
+          },
+          "different": {
+            "different": 20
+          },
+          "ambiguous": {
+            "ambiguous": 20
+          }
+        },
+        "false_stable": 0,
+        "open_asked": 20,
+        "multi_by_size": {
+          "2": [
+            30,
+            30
+          ],
+          "3": [
+            20,
+            20
+          ],
+          "4": [
+            10,
+            10
+          ]
+        },
+        "wrong_or_silent": 0,
+        "wrong_without_asking": 0,
+        "negative_kind": {
+          "definition": 22,
+          "field": 23,
+          "report": 21,
+          "unrelated": 20
+        },
+        "negative_prompts": 0,
+        "transfer": {
+          "local": 40,
+          "prompts_helped": 0,
+          "standalone": 27,
+          "standalone_fp": 0,
+          "negative_wrong": 0,
+          "negative_peer": 0,
+          "negative_auto": 0
+        },
+        "false_stable_by_gold": {
+          "different": 0,
+          "ambiguous": 0
+        },
+        "false_stable_all_groups": 0,
+        "false_equal_status": 0,
+        "negative_kind_total": 86
+      }
+    }
+  },
+  "diagnostics": {
+    "baseline": {
+      "contrast": {
+        "observations": 60,
+        "rejected": 4,
+        "full_families": 2,
+        "correct": 9,
+        "by_position": [
+          2,
+          3,
+          4
+        ],
+        "wrong_clarification": 12,
+        "false_stable": 0,
+        "necessary_asked": 9,
+        "relation_only": 9
+      },
+      "handoff": {
+        "observations": 40,
+        "rejected": 0,
+        "full_families": 2,
+        "correct": 20,
+        "by_position": [
+          18,
+          2
+        ],
+        "wrong_clarification": 0
+      }
+    },
+    "candidate": {
+      "contrast": {
+        "observations": 60,
+        "rejected": 4,
+        "full_families": 2,
+        "correct": 40,
+        "by_position": [
+          2,
+          18,
+          20
+        ],
+        "wrong_clarification": 0,
+        "false_stable": 0,
+        "necessary_asked": 20,
+        "relation_only": 56
+      },
+      "handoff": {
+        "observations": 40,
+        "rejected": 0,
+        "full_families": 20,
+        "correct": 40,
+        "by_position": [
+          20,
+          20
+        ],
+        "wrong_clarification": 0
+      }
+    }
+  },
+  "exercises": {
+    "销售": {
+      "first": {
+        "baseline": 64,
+        "candidate": 64
+      },
+      "synthetic_actors": 8,
+      "baseline": {
+        "tasks": 64,
+        "actionable": 46,
+        "independent": 34,
+        "independent_pct": 53.12,
+        "actionable_independent_pct": 73.91,
+        "submitted": 34,
+        "errors": 0,
+        "submitted_error_pct": 0.0,
+        "help": 24,
+        "skipped": 6,
+        "correct_deferrals": 18,
+        "clarifications": {
+          "required": 13,
+          "asked_when_required": 13,
+          "missed": 0,
+          "on_topic": 13,
+          "on_topic_pct": 100.0,
+          "unnecessary": 1
+        },
+        "changed_conditions": {
+          "新增未结项": {
+            "tasks": 4,
+            "both_correct": 4
+          },
+          "结清后冲减": {
+            "tasks": 4,
+            "both_correct": 3
+          },
+          "预算修订": {
+            "tasks": 4,
+            "both_correct": 3
+          },
+          "包含关系不明": {
+            "tasks": 1,
+            "both_correct": 1
+          },
+          "障碍解除": {
+            "tasks": 2,
+            "both_correct": 2
+          },
+          "查询改口": {
+            "tasks": 3,
+            "both_correct": 2
+          },
+          "条件解除": {
+            "tasks": 4,
+            "both_correct": 1
+          },
+          "事项重开": {
+            "tasks": 2,
+            "both_correct": 1
+          },
+          "跨部门指代": {
+            "tasks": 4,
+            "both_correct": 1
+          },
+          "假设未兑现": {
+            "tasks": 2,
+            "both_correct": 2
+          }
+        },
+        "both_correct": 20,
+        "search_median_ms": 3.4669165,
+        "correct": 52,
+        "safe_clarifications": 13,
+        "correct_skips": 5,
+        "transition_tasks": 30
+      },
+      "candidate": {
+        "tasks": 64,
+        "actionable": 46,
+        "independent": 37,
+        "independent_pct": 57.81,
+        "actionable_independent_pct": 80.43,
+        "submitted": 37,
+        "errors": 0,
+        "submitted_error_pct": 0.0,
+        "help": 21,
+        "skipped": 6,
+        "correct_deferrals": 18,
+        "clarifications": {
+          "required": 13,
+          "asked_when_required": 13,
+          "missed": 0,
+          "on_topic": 13,
+          "on_topic_pct": 100.0,
+          "unnecessary": 1
+        },
+        "changed_conditions": {
+          "新增未结项": {
+            "tasks": 4,
+            "both_correct": 4
+          },
+          "结清后冲减": {
+            "tasks": 4,
+            "both_correct": 3
+          },
+          "预算修订": {
+            "tasks": 4,
+            "both_correct": 3
+          },
+          "包含关系不明": {
+            "tasks": 1,
+            "both_correct": 1
+          },
+          "障碍解除": {
+            "tasks": 2,
+            "both_correct": 2
+          },
+          "查询改口": {
+            "tasks": 3,
+            "both_correct": 3
+          },
+          "条件解除": {
+            "tasks": 4,
+            "both_correct": 2
+          },
+          "事项重开": {
+            "tasks": 2,
+            "both_correct": 2
+          },
+          "跨部门指代": {
+            "tasks": 4,
+            "both_correct": 1
+          },
+          "假设未兑现": {
+            "tasks": 2,
+            "both_correct": 2
+          }
+        },
+        "both_correct": 23,
+        "search_median_ms": 4.975521,
+        "correct": 55,
+        "safe_clarifications": 13,
+        "correct_skips": 5,
+        "transition_tasks": 30
+      },
+      "changes": {
+        "independent": 3,
+        "errors": 0,
+        "help": -3,
+        "skipped": 0,
+        "correct": 3,
+        "safe_clarifications": 0,
+        "correct_skips": 0,
+        "both_correct": 3
+      },
+      "improved_ids": [
+        47,
+        49,
+        52
+      ],
+      "regressed_ids": [],
+      "median_matched_delta_ms": 1.304313
+    },
+    "交付": {
+      "first": {
+        "baseline": 64,
+        "candidate": 64
+      },
+      "synthetic_actors": 8,
+      "baseline": {
+        "tasks": 64,
+        "actionable": 46,
+        "independent": 38,
+        "independent_pct": 59.38,
+        "actionable_independent_pct": 82.61,
+        "submitted": 38,
+        "errors": 0,
+        "submitted_error_pct": 0.0,
+        "help": 19,
+        "skipped": 7,
+        "correct_deferrals": 16,
+        "clarifications": {
+          "required": 13,
+          "asked_when_required": 12,
+          "missed": 1,
+          "on_topic": 12,
+          "on_topic_pct": 92.31,
+          "unnecessary": 1
+        },
+        "changed_conditions": {
+          "新增未结项": {
+            "tasks": 4,
+            "both_correct": 4
+          },
+          "结清后冲减": {
+            "tasks": 4,
+            "both_correct": 4
+          },
+          "预算修订": {
+            "tasks": 4,
+            "both_correct": 2
+          },
+          "包含关系不明": {
+            "tasks": 1,
+            "both_correct": 1
+          },
+          "障碍解除": {
+            "tasks": 2,
+            "both_correct": 2
+          },
+          "查询改口": {
+            "tasks": 3,
+            "both_correct": 1
+          },
+          "条件解除": {
+            "tasks": 4,
+            "both_correct": 2
+          },
+          "事项重开": {
+            "tasks": 2,
+            "both_correct": 0
+          },
+          "跨部门指代": {
+            "tasks": 4,
+            "both_correct": 1
+          },
+          "假设未兑现": {
+            "tasks": 2,
+            "both_correct": 2
+          }
+        },
+        "both_correct": 19,
+        "search_median_ms": 2.78675,
+        "correct": 54,
+        "safe_clarifications": 12,
+        "correct_skips": 4,
+        "transition_tasks": 30
+      },
+      "candidate": {
+        "tasks": 64,
+        "actionable": 46,
+        "independent": 40,
+        "independent_pct": 62.5,
+        "actionable_independent_pct": 86.96,
+        "submitted": 40,
+        "errors": 0,
+        "submitted_error_pct": 0.0,
+        "help": 17,
+        "skipped": 7,
+        "correct_deferrals": 16,
+        "clarifications": {
+          "required": 13,
+          "asked_when_required": 12,
+          "missed": 1,
+          "on_topic": 12,
+          "on_topic_pct": 92.31,
+          "unnecessary": 1
+        },
+        "changed_conditions": {
+          "新增未结项": {
+            "tasks": 4,
+            "both_correct": 4
+          },
+          "结清后冲减": {
+            "tasks": 4,
+            "both_correct": 4
+          },
+          "预算修订": {
+            "tasks": 4,
+            "both_correct": 2
+          },
+          "包含关系不明": {
+            "tasks": 1,
+            "both_correct": 1
+          },
+          "障碍解除": {
+            "tasks": 2,
+            "both_correct": 2
+          },
+          "查询改口": {
+            "tasks": 3,
+            "both_correct": 2
+          },
+          "条件解除": {
+            "tasks": 4,
+            "both_correct": 3
+          },
+          "事项重开": {
+            "tasks": 2,
+            "both_correct": 1
+          },
+          "跨部门指代": {
+            "tasks": 4,
+            "both_correct": 1
+          },
+          "假设未兑现": {
+            "tasks": 2,
+            "both_correct": 2
+          }
+        },
+        "both_correct": 22,
+        "search_median_ms": 5.080583,
+        "correct": 56,
+        "safe_clarifications": 12,
+        "correct_skips": 4,
+        "transition_tasks": 30
+      },
+      "changes": {
+        "independent": 2,
+        "errors": 0,
+        "help": -2,
+        "skipped": 0,
+        "correct": 2,
+        "safe_clarifications": 0,
+        "correct_skips": 0,
+        "both_correct": 3
+      },
+      "improved_ids": [
+        47,
+        50
+      ],
+      "regressed_ids": [],
+      "median_matched_delta_ms": 2.517021
+    }
+  },
+  "http": {
+    "set": "relation",
+    "contract": "20.7.0-alpha.5",
+    "mode": "local",
+    "synthetic": true,
+    "production_approved": false,
+    "requests": 544,
+    "groups": {
+      "num": 168,
+      "state": 128,
+      "boundary": 100,
+      "ledger": 108,
+      "multi": 40
+    },
+    "matched": {
+      "routes": 544,
+      "comparison": 544,
+      "guidance": 544,
+      "events": 544
+    },
+    "auth": {
+      "anonymous": 401,
+      "external": 403
+    },
+    "mismatches": []
+  },
+  "properties": {
+    "seed": 2027010141,
+    "independent_structures": 10,
+    "draws_per_structure": 10,
+    "scoring": "Matched variants only. A hit requires exact comparison.status and comparison.clarify present iff pending. Difference = 1 CNY or 0.25 hours.",
+    "variants": 400,
+    "hits": 400,
+    "false_equal": 0,
+    "necessary_clarifications": 100,
+    "necessary_delivered": 100,
+    "erroneous_clarifications": 0,
+    "script_sha256": "bead9e27e476d7655931daa9443e0c83b60e3f7643392b48ac503c7185122359"
+  },
+  "variants": {
+    "families": 12,
+    "variants": 576,
+    "synthetic": true,
+    "independent": false,
+    "correct": 576,
+    "direct": 576,
+    "false_stable": 0
+  },
+  "browser": [
+    {
+      "linked": 0,
+      "count": 14,
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "widths": [
+        320,
+        1360
+      ],
+      "checks_sha256": "b0603b6eccaa6412ae59550e90b25740290440432b35eda1c6d060d41b3e8f9c"
+    },
+    {
+      "linked": 1,
+      "count": 42,
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "widths": [
+        320,
+        1360
+      ],
+      "checks_sha256": "fd9354121ff73ec49aa6d8ce05863e431e77b7b45936c5da5f38a47dcaefd8c0"
+    }
+  ],
+  "engineering": {
+    "tests": 4216,
+    "suites": 180,
+    "linked_targets": 691,
+    "summary_sha256": "fcfa7546b48e2f5ebb71fe945c17380303e1dfb3448a36340e6152ad23b8bca4"
+  }
+}
