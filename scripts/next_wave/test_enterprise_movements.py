@@ -126,3 +126,23 @@ def test_tax_bases_need_normalization():
     r = route(q)
     assert r["comparison"]["status"] == "ambiguous"
     assert "stable" not in r["routes"]
+
+
+@pytest.mark.parametrize(
+    "sentence,expected",
+    [
+        (
+            "含税预算10600元，不含税款10000元，另付税款600元，实际总支出与预算相等吗？",
+            "equal",
+        ),
+        ("含税预算21000元，实际付清不含税2万元再加6%的税。跟预算持平吗？", "different"),
+        (
+            "含税预算21000元，实际不含税款21000元。没有税额，最终含税实际与预算相等吗？",
+            "ambiguous",
+        ),
+    ],
+)
+def test_separate_tax_line_and_explicit_rate(sentence, expected):
+    from enterprise_structured import route
+
+    assert route(sentence)["comparison"]["status"] == expected

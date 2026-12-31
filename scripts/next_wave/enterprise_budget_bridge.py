@@ -591,9 +591,13 @@ def resolve(raw):
     if len(re.findall(_NUMBER, text)) < 2:
         return None
     if (
-        re.search("含税|税后", text)
+        re.search("(?<!不)含税|税后", text)
         and re.search("不含税|未税|税前", text)
-        and not re.search(r"税率.{0,3}\d+(?:\.\d+)?%|税额.{0,3}\d+元", text)
+        and not re.search(
+            r"税率.{0,3}[零一二三四五六七八九十百点\d]+(?:\.\d+)?%|(?<!含)税[款额](?:为|是|共|计)?[零一二三四五六七八九十百千万亿\d]"
+            r"|(?:百分之[零一二三四五六七八九十百点\d.]+|[零一二三四五六七八九十百点\d]+(?:\.\d+)?%)(?:的|加|补足|计|增值|另加|为)?税",
+            text,
+        )
     ):
         return dict(
             _answer("partial"),

@@ -301,3 +301,16 @@ def test_conditional_tasks_and_handover_decisions(text, expected):
 def test_specific_prerequisite_and_owner(text, expected):
     result = advance(text, seed(text), "交付")
     assert_consistent(text, result, expected)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "客户原来取消了免费加场的要求，我们在等供应商确认名单。供应商已发名单，客户再次要求免费增加两次演练。",
+        "甲方先撤回无偿加装一台的要求，施工一直在等入场许可。入场许可批下来了，甲方重新提出无偿加装。",
+    ],
+)
+def test_explicit_renewal_after_distinct_input_arrives(text):
+    from enterprise_structured import route
+
+    assert_consistent(text, route(text), "scope")

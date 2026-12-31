@@ -33,7 +33,7 @@ TOPIC = {
 }
 OWNER = re.compile(PARTY + "|设备商|服务商|网络组|机房")
 ACCESS = re.compile(
-    r"日志|流水|清样|原件|底表|明细表|规范|专线|截图|手册|副本|复印件|接口说明|接口权限|接口文档|测试密钥|测试证书|账号|审批|素材|样图|作业票|编码表|样品|资质|放行|授权书|条码|扳手|底单|入场证|测试号|"
+    r"名单|施工证|入场许可|日志|流水|清样|原件|底表|明细表|规范|专线|截图|手册|副本|复印件|接口说明|接口权限|接口文档|测试密钥|测试证书|账号|审批|素材|样图|作业票|编码表|样品|资质|放行|授权书|条码|扳手|底单|入场证|测试号|"
     + RESOURCE
 )
 ASSETS = re.compile(
@@ -66,7 +66,7 @@ REPLACE = re.compile(
 )
 SUPPLIED = re.compile(
     r"(?:已(?:经)?|刚(?:刚|才)?|现在|今天|后来|都|终于|全部|全).{0,5}"
-    r"(?:给了|发了|交了|开了|批了|有了|到了|开好|拿到|收到|发来|补上|交齐|给齐|拿齐|发齐|交付|送达|补齐|提供|到手|获批|开通|恢复|下发|到位|放行|生效|解禁|打通|批准|办好|解锁|签收|收货)|"
+    r"(?:给了|发了|发出|发(?=名单|凭证|批文|文档|清单|原件)|交了|开了|批了|有了|到了|开好|拿到|收到|发来|补上|交齐|给齐|拿齐|发齐|交付|送达|补齐|提供|到手|获批|开通|恢复|下发|到位|放行|生效|解禁|打通|批准|办好|解锁|签收|收货)|"
     r"(?:刚到|已到)(?:了|手|齐|$)|(?:到手|到齐|收齐|开好|开通|补齐|给齐|交齐|发来|提供|放行|批下来|恢复|批准|办妥)了|"
     r"无需再?等|不用再?等|不再[等卡]|取消.{0,5}(?:依赖|限制)|不再依赖|不再受阻"
 )
@@ -692,6 +692,26 @@ def advance(raw, result, role, protect=()):
     frames = parse(raw)
     body = "，".join(f.text for f in frames)
     proposals = _proposals(frames, body)
+    # A renewed demand for free work is a fresh scope event. Its previous
+    # withdrawal does not supersede an explicit later request.
+    for f in frames:
+        if (
+            re.search("客户|甲方|业主|买方", f.text)
+            and re.search(
+                "(?:再次|重新|又|再度)(?:提出|要求|要|希望|申请).{0,6}(?:免费|无偿|不加价)",
+                f.text,
+            )
+            and not re.search(
+                "如果|假设|要是|不再|没有|取消|撤回|撤销|拒绝|举例|假如|可能|并未|未曾|不想",
+                f.text,
+            )
+            and any(
+                WITHDRAW.search(prev.text)
+                and re.search("免费|无偿|合同外|范围外|不加价", prev.text)
+                for prev in frames[: f.part - 1]
+            )
+        ):
+            proposals.setdefault(f.part, set()).add("scope")
     if not eligible(result, frames) and not (
         proposals
         and len(frames) == len(result["events"])
