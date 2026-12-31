@@ -4,7 +4,7 @@ import re
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
-from enterprise_business_events import LABEL, project_events
+from enterprise_business_events import LABEL, PREDICATE, project_events
 from enterprise_fact_model import assist
 from enterprise_fulfillment21 import resolve as fulfill
 from enterprise_object_pair import META, bind
@@ -650,7 +650,19 @@ def _calculate(raw):
         ), any(e.assisted for e in event.events)
     parsed = bind(raw)
     inferred = assist(parsed)
-    return solve(inferred), parsed != inferred
+    result = solve(inferred)
+    # A successful scalar comparison must not lose the requested checkpoint.
+    # Enrich the fallback only when the entire request has a single basis.
+    if result and not result.stage:
+        if result.domain == "stock":
+            result = replace(result, stage="stock")
+        elif result.domain == "goods":
+            stages = {m.lastgroup for m in PREDICATE.finditer(raw)}
+            if result.unit == "单" and re.search("完成|办结|完工", raw) and not stages:
+                result = replace(result, domain="service", stage="service")
+            elif len(stages) == 1 and result.unit in {"台", "套", "件", "箱", "辆"}:
+                result = replace(result, stage=next(iter(stages)))
+    return result, parsed != inferred
 
 
 # A later cancellation may contain no numeral. It can reverse the result even

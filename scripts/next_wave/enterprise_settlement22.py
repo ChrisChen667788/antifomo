@@ -59,6 +59,10 @@ def resolve(raw: str) -> Projection | None:
     off_context = (
         body.replace("推迟到", "推迟至").replace("车间", "").replace("翻译服务", "")
     )
+    # A translation *team* can be processing orders. Keep standalone
+    # translation prompts outside the transaction parser.
+    if "单" in body and "完成" in body:
+        off_context = re.sub(r"翻译(?=组|团队|部门|小组)", "语言", off_context)
     if re.search("应收|实收", body) and re.search("加收|另计|应另付", body):
         off_context = off_context.replace("加班费", "附加费")
     if (
@@ -106,7 +110,7 @@ def resolve(raw: str) -> Projection | None:
                 raise NeedEvidence("bank")
             raise Unsupported
         if unknown_evidence(clauses) or re.search(
-            "没(?:有)?确认|没(?:有)?核定|还在查(?:账|证)|尚未统计|未给|没给|没写|不清楚|找不到|未核|没核|未确认|不详|未知|没查到|没收到|未收到|没报|没传|模糊|拍漏|没登记|没告诉|没有记录|没记|未填|没填|未提供|没提供|还在核|还没回来",
+            "没拿到.{0,6}(?:数量|单量|汇总)|没(?:有)?确认|没(?:有)?核定|还在查(?:账|证)|尚未统计|未给|没给|没写|不清楚|找不到|未核|没核|未确认|不详|未知|没查到|没收到|未收到|没报|没传|模糊|拍漏|没登记|没告诉|没有记录|没记|未填|没填|未提供|没提供|还在核|还没回来",
             body,
         ):
             raise NeedEvidence("missing")

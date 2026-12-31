@@ -217,6 +217,36 @@ def review(raw, result, role):
         return result
     if not result["routes"] and not result.get("proof"):
         return result
+    # An approved budget can be background to a handoff. Similarly, a
+    # customer declining site access does not invalidate an approved budget.
+    balance = result["comparison"]
+    context = re.sub(
+        r"预算(?:已|已经)?(?:定了|敲定|批了|获批|确定|定下来了|批复了)",
+        "",
+        raw,
+    )
+    if (
+        result["routes"]
+        and balance["status"] == "ambiguous"
+        and balance["scope"] == "budget"
+        and not result.get("operations")
+        and (
+            context != raw
+            or re.search(r"(?:未|没有|不)批准(?:进|入|拍摄|开通|访问|施工)", raw)
+        )
+        and not re.search(
+            r"额度|款|预算|金额|支出|费用|实耗|花费|结算|付费|开销|报销|持平|元|\d万|超支|超了|还差|剩多少|[对核]账",
+            context,
+        )
+    ):
+        result["comparison"] = {
+            "basis": "",
+            "scope": "unknown",
+            "clarify": "",
+            "status": "absent",
+        }
+        if result["guidance"]["origin"] == "ledger":
+            result["guidance"].update(question="", origin="")
     from enterprise_obligations23 import trace
 
     tasks = handoff(

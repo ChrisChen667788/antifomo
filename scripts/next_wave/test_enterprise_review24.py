@@ -491,3 +491,49 @@ def test_previous_refund_with_receipt():
         "净回款目标为4800元，实际到账5000元，另外退款200元，已原路退回。净回款与目标对得上吗？"
     )
     assert r["comparison"]["status"] == "equal"
+
+
+def test_conditions_that_are_background_only():
+    for text in (
+        "预算已敲定，主管把演示交给我了，能否直接沿用以前的演示稿？",
+        "原定拍摄因客户未批准进厂无法进行，客户还要求免费做合同外的宣传片，怎么推进？",
+    ):
+        result = guided(text)
+        assert result["routes"] and result["comparison"]["status"] == "absent"
+        assert not result["guidance"]["question"]
+    assert (
+        guided("预算已敲定，额度三万，实际支出三万元，能否算持平？")["comparison"][
+            "status"
+        ]
+        != "absent"
+    )
+
+
+@pytest.mark.parametrize(
+    ("text", "stage", "status"),
+    [
+        ("上月承诺完成30单审核，实际完成32单。对得上吗？", "service", "different"),
+        (
+            "翻译组承诺完成100单校对，已完成80单，又做了一批但没拿到最终单量。总完成量对得上吗？",
+            "service",
+            "ambiguous",
+        ),
+        ("要求周三前发出20台仪表，实际已发货20台。发货量一致吗？", "shipped", "equal"),
+        (
+            "实盘有33件。期初账面34件，后来报废出库了一批，没写件数。账实相等吗？",
+            "stock",
+            "ambiguous",
+        ),
+    ],
+)
+def test_legacy_arithmetic_keeps_domain_proof(text, stage, status):
+    result = guided(text)
+    assert result["comparison"]["status"] == status
+    assert result["proof"]["stage"] == stage
+
+
+def test_required_future_repair_does_not_close_task():
+    r = guided(
+        "客户新增了合同之外的报名页面，沿用去年的模板还省了两天，结果入口配错了，刚发的页面都得撤下来改好再发。"
+    )
+    assert "rework" in r["routes"]

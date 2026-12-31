@@ -369,7 +369,7 @@ def _actions(q, book, moved):
         ):
             labels["rework"] = "resume"
         elif (life.ACCEPTED.search(q) or _FIXED.search(q)) and not re.search(
-            "未|没|还要|还得|请.{0,6}(?:修好|改好)|需要|修好后再|修完后再|要求|才能|才可|需修|请修|复验前",
+            "未|没|还要|还得|都得|仍须|必须|改好再|修好再|请.{0,6}(?:修好|改好)|需要|修好后再|修完后再|要求|才能|才可|需修|请修|复验前",
             q,
         ):
             labels["rework"] = "close"
