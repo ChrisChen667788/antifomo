@@ -4,6 +4,8 @@
 
 [已交付的重要更新](../CHANGELOG.md) · [当前能力和证据口径](../docs/current-product-status.md) · [历史规划归档](../docs/public-roadmap.archive.md)
 
+[第 501–600 项 · 需求变更、报价、验收与复盘](resolution-wave/README.md)　V13、V14 独立候选，使用合成项目验证。
+
 [第 401–500 项 · 客户计划、售前验证、分批上线与经营预测](assurance-wave/README.md)　V11、V12 独立候选，使用合成项目验证。
 
 ## 商业工作台的下一阶段

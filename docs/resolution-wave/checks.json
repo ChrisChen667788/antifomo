@@ -1,0 +1,176 @@
+{
+  "scope": "isolated",
+  "production_approved": false,
+  "contracts": [
+    "13.49.0-alpha.1",
+    "14.49.0-alpha.1"
+  ],
+  "base": "6c74aaa7eadff646ff3f9668f3af495b6f12a5a1",
+  "application_revision": "b09bcc1",
+  "modules": {
+    "test_enterprise_scope": 30,
+    "test_enterprise_estimate": 29,
+    "test_enterprise_signoff": 31,
+    "test_enterprise_variance": 23,
+    "test_enterprise_resolution_check": 1,
+    "test_enterprise_resolution_team": 3,
+    "test_enterprise_resolution_upgrade": 2
+  },
+  "targets": 100,
+  "history": {
+    "tests": 2716,
+    "suites": 138,
+    "linked": 491
+  },
+  "commercial": {
+    "status": "passed",
+    "frontend": {
+      "numTotalTests": 1173,
+      "numPassedTests": 1173,
+      "numFailedTests": 0,
+      "numPendingTests": 0
+    },
+    "backend": {
+      "name": "pytest",
+      "time": "423.27",
+      "tests": "2794",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0"
+    },
+    "policy": "WeChat-related tests deferred by user; no desktop or mouse automation"
+  },
+  "browser": {
+    "v13-0": 8,
+    "v13-1": 8,
+    "v14-0": 12,
+    "v14-1": 14
+  },
+  "compatibility_v12": 24,
+  "postgres": {
+    "server": "postgres (PostgreSQL) 16.15",
+    "synthetic": true,
+    "enterprise_revisions": {
+      "enterprise_estimate": 8,
+      "enterprise_mutual": 12,
+      "enterprise_pilot": 10,
+      "enterprise_rollout": 17,
+      "enterprise_scope": 14,
+      "enterprise_signoff": 23,
+      "enterprise_variance": 5
+    },
+    "cold_copy_equal": true,
+    "multi_node": false,
+    "production_approved": false
+  },
+  "restore": {
+    "stations": [
+      {
+        "schema": "af.partition.8",
+        "digest": "6985220c6d739ed91e088dd6fce3cb2868ceecfd2f070db64bebf7721d177046",
+        "projects": 2,
+        "objects": 40,
+        "attachments": 27
+      },
+      {
+        "schema": "af.partition.9",
+        "digest": "c2591b8bcf1eb258e0ddcf04da710fd48d73d17df22f447d2e778eda3ad41d23",
+        "projects": 2,
+        "objects": 44,
+        "attachments": 27
+      },
+      {
+        "schema": "af.partition.10",
+        "digest": "af44ec5fe266a497993a417218d7452f1cfe77cb9b6be055a3d9aeba67bcd16d",
+        "projects": 2,
+        "objects": 48,
+        "attachments": 27
+      },
+      {
+        "schema": "af.partition.9",
+        "digest": "c2591b8bcf1eb258e0ddcf04da710fd48d73d17df22f447d2e778eda3ad41d23",
+        "projects": 2,
+        "objects": 44,
+        "attachments": 27
+      },
+      {
+        "schema": "af.partition.8",
+        "digest": "6985220c6d739ed91e088dd6fce3cb2868ceecfd2f070db64bebf7721d177046",
+        "projects": 2,
+        "objects": 40,
+        "attachments": 27
+      }
+    ],
+    "digest": "af44ec5fe266a497993a417218d7452f1cfe77cb9b6be055a3d9aeba67bcd16d",
+    "roundtrip": true,
+    "original_unchanged": true,
+    "activated": false,
+    "production_approved": false
+  },
+  "language": {
+    "development": {
+      "literal": {
+        "exact": 16,
+        "wrong_labels": 0,
+        "missed_labels": 26,
+        "abstained": 30,
+        "correct_abstain": 10
+      },
+      "local": {
+        "exact": 35,
+        "wrong_labels": 0,
+        "missed_labels": 1,
+        "abstained": 11,
+        "correct_abstain": 10
+      }
+    },
+    "challenge": {
+      "literal": {
+        "exact": 6,
+        "wrong_labels": 0,
+        "missed_labels": 36,
+        "abstained": 36,
+        "correct_abstain": 6
+      },
+      "local": {
+        "exact": 36,
+        "wrong_labels": 0,
+        "missed_labels": 0,
+        "abstained": 6,
+        "correct_abstain": 6
+      }
+    },
+    "holdout": {
+      "literal": {
+        "exact": 11,
+        "wrong_labels": 1,
+        "missed_labels": 58,
+        "abstained": 63,
+        "correct_abstain": 11
+      },
+      "local": {
+        "exact": 63,
+        "wrong_labels": 0,
+        "missed_labels": 1,
+        "abstained": 12,
+        "correct_abstain": 12
+      }
+    },
+    "probe": {
+      "literal": {
+        "exact": 10,
+        "wrong_labels": 0,
+        "missed_labels": 56,
+        "abstained": 60,
+        "correct_abstain": 10
+      },
+      "local": {
+        "exact": 32,
+        "wrong_labels": 3,
+        "missed_labels": 26,
+        "abstained": 31,
+        "correct_abstain": 8
+      }
+    }
+  }
+}
