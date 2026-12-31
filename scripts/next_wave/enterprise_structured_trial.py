@@ -25,6 +25,7 @@ ENGINE = sorted(
             "discourse",
             "quantity",
             "quantity_flow",
+            "tariff_units",
             "purpose",
             "event_chain",
             "ledger_graph",

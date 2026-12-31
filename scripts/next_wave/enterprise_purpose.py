@@ -63,6 +63,16 @@ _LIVE = re.compile(
 )
 
 
+# Craft terms such as a borrowed sketch or a repair can be literal.
+# Require a personal context and material, and preserve commissioned jobs.
+_CRAFT = re.compile(
+    "釉色|上釉|陶杯|陶罐|陶瓷|拉坯|烧窑|木雕|刺绣|油画|国画|画框|装裱|水彩|书画|素描"
+)
+_PERSONAL = re.compile(
+    "家人|爷爷|奶奶|爸爸|妈妈|外公|外婆|家里|亲戚|我做的|我画的|自己|爱好|手作|业余|好看"
+)
+
+
 def meta_request(text, ledger, margin=0, actions=0):
     """Use the speech act, not a financial or workflow noun, as the gate.
 
@@ -70,6 +80,8 @@ def meta_request(text, ledger, margin=0, actions=0):
     decision. A second affirmative event can keep a mixed question live.
     """
     body = normalize("NFKC", text).casefold()
+    if _CRAFT.search(body) and _PERSONAL.search(body) and not _REAL.search(body):
+        return "unrelated"
     if re.search(
         "算术题|这句话翻|造句|教学账号|按键组合|练习中文|别在纪要|模拟题|老师让|押韵|写首|绕口令|俏皮话|翻成英文|五笔|不聊",
         body,

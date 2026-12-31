@@ -12,6 +12,7 @@ from enterprise_balance import _NUMBER, _normalized, _number
 from enterprise_budget_review import _answer
 from enterprise_ledger_graph import _preflight
 from enterprise_quantity import Book, Factor, Measure, Unresolved, product
+from enterprise_tariff_units import normalize_tariffs
 
 _UNITS = {
     "CNY": "元|人民币|块钱|块|rmb|cny|¥",
@@ -30,6 +31,7 @@ _UNITS = {
     "quarter": "个季度|季度|季",
     "year": "年",
     "staff": "个人|人|位|名",
+    "shift": "个白班|个班次|个早班|个晚班|个夜班|个中班|班次|白班|早班|晚班|夜班|中班|班",
     "seat": "个账号|个帐号|账号|帐号|个席位|席位|席|个许可|许可|个用户|用户",
     "ratio": "%",
 }
@@ -59,13 +61,13 @@ _EXCHANGE = re.compile(
     rf"(?P<b>\d+(?:\.\d+)?)(?P<y>{_COIN}|元|小时|工时)(?:人民币)?"
 )
 _PLAN = re.compile(
-    r"预算|核定|核准|定额|计划|批下|原批|批复|批了|批给|批的|额度|预留|上限|拨了|获批|已批|经费|总盘子|给的是|立项|排了"
+    r"预算|核定|核准|定额|计划|批下|原批|批复|批了|批给|批的|额度|预留|上限|拨了|获批|已批|经费|总盘子|给的是|立项|排了|准了|定了"
 )
 _DONE = re.compile(
-    r"实[耗际付款花投做结计报用]|支出|付[过清了款出]|花[掉去费了]|用[去掉了]|[已应]付|开支|结清|入账|结算|干了|报销|工时合计|消耗|核销|共付|共花|结项|做了|支付|投入|已录|账单|报账|登记|核报"
+    r"实[耗际付款花投做结计报用]|支出|付[过清了款出]|花[掉去费了]|用[去掉了]|[已应]付|开支|结清|入账|结算|干了|报销|工时合计|消耗|核销|共付|共花|结项|做了|支付|投入|结了|付出|打了|汇出|到账|已录|账单|报账|登记|核报"
 )
 _AMEND = re.compile(
-    "调[高低增减]到|(?:调整|更新|修订)[至为]|调增|上调|(?:批准|批复|正式|已批)增加|追加|加批|调减|下调|削减|调至|改批|调为|追批|增批|调高|调低|缩减|批增|砍掉"
+    "调[高低增减]到|(?:调整|更新|修订)[至为]|调增|上调|(?:批准|批复|正式|已批)增加|补批|追加|加批|调减|下调|削减|调至|改批|调为|追批|增批|调高|调低|缩减|批增|砍掉"
 )
 _SUB = re.compile(
     "已退|退(?:回)?差价|退还|返还|返款|退款|退回|退了|抵扣|扣除|冲减|红冲|减免|折让|不计工时|不算工时|休息"
@@ -82,7 +84,7 @@ _BOUND = re.compile(
     "不少于|不低于|不超过|至少|至多|上下|大约|差不多|好像|大概|不到|约为|预计|估计|预估|拟付|如果|假设|若是|尚需|预期|或许|可能|不一定|将[会要]|暂估|还要付|申请中|待批|尚未批|未获批|[~～≈<>]|[0-9]多[万千元]|[0-9]到[0-9]"
 )
 _WORDS = re.compile(
-    r"一共|一致|一样|一笔|一批|同一|一下|一并|一律|统一|单一|第[一二三四五六七八九十\d]+[次期批笔段季年轮]|[一二三四五六七八九十\d]+(?:笔|期|阶段|标段|月份|号)(?!每)"
+    r"核一下|查一下|看一下|一共|一致|一样|一笔|一批|同一|一下|一并|一律|统一|单一|第[一二三四五六七八九十\d]+[次期批笔段季年轮]|[一二三四五六七八九十\d]+(?:笔|期|阶段|标段|月份|号)(?!每)"
 )
 _PROJECT = re.compile(
     r"(?<![a-z])([甲乙丙丁a-z]|[a-z]\d+|\d+(?=号))号?(?:项目|工程|标包|标段|合同|订单|工单|门店|子项|公司)|(?:项目|工程|标包|标段|合同|订单|工单)([甲乙丙丁a-z]\d*|\d+)"
@@ -153,12 +155,30 @@ def _settled(text):
 
 
 def _coverage(text):
+    if re.search(
+        r"(?:全年|年度|年预算|季度预算|半年预算|全期|整年)", text
+    ) and re.search(
+        r"(?:只|仅)(?:有|算|覆盖|拿到|给出|计入|报|提供|涵盖|记录|统计).{0,5}(?:月|季|天|上半年|下半年)",
+        text,
+    ):
+        raise Unresolved("period")
+    if re.search(
+        r"(?:等|需|待|须|通过).{0,10}(?:批准|审批|签字|批复|审核|验收|确认).{0,6}(?:再付|再结|才付|支付|打款|拨付|才入账|才退|会退|入账)|(?:款|费|退款|金额).{0,5}(?:还在|尚待|等候|仍在)(?:审批|审核|核定|复核)",
+        text,
+    ):
+        raise Unresolved("pending")
+    if (
+        re.search("税前|不含税|未税", text)
+        and re.search("含税|税后", text.replace("不含税", ""))
+        and not re.search("税率|税额|税款|加税|补税|税金|%的?税", text)
+    ):
+        raise Unresolved("tax")
     cap = _RECURRING.search(text)
     if cap:
         months = {"月": 1, "季": 3, "年": 12}[cap[0].strip("每单按个")[0]]
         durations = re.findall(rf"({_NUMBER})个?(月|季度|年)", text[cap.end() :])
         if len(durations) == 1 and not re.search(
-            "按月|每月|逐月|每季|每年|折算|月均|合并预算", text[cap.end() :]
+            "按月|按季|按年|每月|逐月|每季|每年|折算|月均|合并预算", text[cap.end() :]
         ):
             count, period = durations[0]
             if _number(count) * {"月": 1, "季度": 3, "年": 12}[period] != months:
@@ -207,6 +227,16 @@ def _guard(text):
         "另一(?:个)?项目|其他项目|别的项目|不同项目|其他合同|跨项目混", text
     ):
         raise Unresolved("project")
+    if re.search(
+        r"(?:费用?|工时|账单|金额|尾款|记录|计费|赠金|抵扣)[^,。;]{0,10}(?:正等|还在等|等候|正在核|在核|没交|没提交|等.+才|尚待|要等)|(?:等|待).{1,8}(?:核准|确认|复核|核定)(?:后)?才(?:付|入账|结算)|(?:在核|核实中|还在算).{0,6}(?:抵|扣|费用|赠金|款项)",
+        text,
+    ):
+        raise Unresolved("pending")
+    if re.search(
+        "(?:明天|下月|下周|下期|[再方]可|以后|之后)才?(?:入账|出账|结清|结算|报价|核费|报账|能核对|知道费用)|等.{0,7}结算单|(?:[费款]|发票).{0,6}还没[报开付]",
+        text,
+    ):
+        raise Unresolved("pending")
     if re.search("只写|只给|只报|仅列|仅报", text) and re.search(
         "没给|缺少|漏报|未给", text
     ):
@@ -214,7 +244,10 @@ def _guard(text):
     periods = {
         p
         for c in _SPLIT.split(text)
-        if re.search(r"\d|[零一二三四五六七八九十百千万亿]", c)
+        if re.search(
+            r"(?:\d|[零一二三四五六七八九十百千万亿])(?:[万千百亿]?元|万|亿|个?小时|个?工时|人[天日]|分钟|美[金元]|港[币元]|欧元)",
+            c,
+        )
         for p in _PERIOD.findall(c)
     }
     total = re.search("合并|合计|累计|全年|年预算|总计|总额|总预算|整个项目", text)
@@ -329,10 +362,20 @@ def _exchange(m, rates):
     return "折算依据"
 
 
-def _component(block):
+def _component(block, target):
     factors = []
     for j, t in enumerate(block):
         dims = t.per
+        # Days per person describe a calendar duration for *each* employee.
+        # When the target is effort, retain the staff factor to derive
+        # person-days. Do not apply that rule to wages or to denominators.
+        if (
+            target in {"person-day", "person-month"}
+            and "staff" in dims
+            and any(p.value.unit == "staff" for p in block[:j])
+            and not any(p.value.unit in _CASH for p in block)
+        ):
+            dims = tuple(d for d in dims if d != "staff")
         if (
             j
             and not dims
@@ -361,7 +404,7 @@ def _reduce(terms, book):
             x = t.value
         else:
             try:
-                x = _component(pending)
+                x = _component(pending, book.plan.unit)
             except Unresolved:
                 continue
         if (
@@ -401,7 +444,7 @@ def _dimension(text, terms, book):
         cost
         and re.search(r"含税(?:总)?预算|按含税|预算含税", text)
         and re.search(r"不含税|未税|税前", text)
-        and not re.search("税率|税[额款金]|另付税|加税|补税", text)
+        and not re.search("税率|税[额款金]|另付税|加税|补税|%的?税", text)
     ):
         raise Unresolved("tax")
     if (
@@ -411,8 +454,10 @@ def _dimension(text, terms, book):
     ):
         raise Unresolved("tax")
     # An annual cap expressed as a total is not a quoted monthly price.
-    if re.search(r"(?:每月|月度|单月)(?:的)?(?:预算|额度)", text) and any(
-        t.value.unit == "month" and t.value.value != 1 for t in terms[1:]
+    if (
+        not re.search("按季|按年|折算|月均|合并预算", text)
+        and re.search(r"(?:每月|月度|单月)(?:的)?(?:预算|额度)", text)
+        and any(t.value.unit == "month" and t.value.value != 1 for t in terms[1:])
     ):
         raise Unresolved("period")
     for t in terms[1:]:
@@ -425,7 +470,7 @@ def _dimension(text, terms, book):
             raise Unresolved("unit")
 
 
-def _post(text, book, terms):
+def _post(text, book, terms, *, by_shift=False):
     part = False
     for i, t in enumerate(terms):
         pre, value = t.prefix, t.value
@@ -460,7 +505,10 @@ def _post(text, book, terms):
         ):
             return None
         if value.unit == "ratio":
-            if re.search("税率|加税|税费|另加|上浮|加收", pre) and book.actual:
+            if (
+                re.search("税率|加税|税费|另加|上浮|加收", pre)
+                or re.match("的?税", tail)
+            ) and book.actual:
                 if re.search("已含税|含税实付|实付含税", text):
                     return None
                 book.note("按计税基数另计税费或附加费。")
@@ -480,6 +528,13 @@ def _post(text, book, terms):
             else:
                 return None
         mode = _mode(pre, tail)
+        if (
+            mode == "total"
+            and re.search("实际合计|本段合计|另合计", pre)
+            and book.actual
+            and by_shift
+        ):
+            mode = "add"
         if mode == "part":
             part = True
         elif part and mode == "add" and not re.search("另|又|再|额外|追加", pre):
@@ -490,19 +545,142 @@ def _post(text, book, terms):
     return book.close(bool(re.search("全部明细|分别为|由.+组成|明细为|分项为", text)))
 
 
+def _joint_claim(text):
+    """One explicit amount shared by two labels is a claim, not a recomputation."""
+    if _BOUND.search(text) or re.search(
+        "未结|未批|不一致|未计入|未入账|待确认|另计|尚欠|没付|还差|超支|不含税|多个项目|未支付|没结|未到账|在途|不对|说是|否认|不等|误以为|其实|没批|只是|应该|待批|未付|没按|没能",
+        text,
+    ):
+        return None
+    span = rf"(?:{_NUMBER})[十百千万亿]?(?:个?工时|小时|人日|人天|万元?|元|美金|美元|千元|亿)"
+    joint = rf"(?:核准|原批|获批|批复|批准|预算|计划)(?:和|与|及|、)(?:实际(?:支出|工时|投入|支付)?|实耗|实付|实做)(?:都|均|一起|共同)(?:记了|为|是|算作|登记为|写了|用了|花了|花费){span}"
+    full = rf"(?:按|依照|依)(?:核准|获批|批复|原批|批准)(?:的)?{span}(?:整|全额|正好|如数|刚好)*(?:已)?(?:结清|付清|核销完成|用完)"
+    if not re.search(f"{joint}|{full}", text):
+        return None
+    if (
+        len(
+            [
+                t
+                for t in _extract(_WORDS.sub("·", text))
+                if t.value.unit in _RESULT | {"money", "ratio"}
+            ]
+        )
+        != 1
+    ):
+        return None
+    clause = next(
+        (c for c in _SPLIT.split(text) if re.search(f"{joint}|{full}", c)), text
+    )
+    if re.search("另[收付算加]|差[额了]|多花|补收|是否|能否", text) or re.search(
+        "退款(?!联调|接口|流程|页面)|还没|没有|不按|未按|能按|能否|吗", clause
+    ):
+        return None
+    if re.search(
+        "不属|无法核实|未核实|另有.{0,8}(?:费|账|退款|未|待)|不确定|并非|实际上没|假设|举例|没有按|没照|试着|如能|已经否定",
+        text,
+    ):
+        return None
+    return _answer("equal", basis="同一数额明确用于批准数和已结实耗"), [
+        "按明确共用的单一数额识别相符陈述，未独立复算金额。"
+    ]
+
+
+def _late_plan(text):
+    parts = _SPLIT.split(text)
+    bases = [
+        i
+        for i, p in enumerate(parts)
+        if _PLAN.search(p) and _ATOM.search(p) and not _DONE.search(p)
+    ]
+    if len(bases) != 1 or not bases[0] or _AMEND.search(text):
+        return None
+    i = bases[0]
+    if re.search("之前|起初|当时|原先|假如|口头|拟|待批|未批", parts[i]):
+        return None
+    return ",".join([parts[i], *parts[:i], *parts[i + 1 :]])
+
+
+def _business_units(text):
+    # The same staff count scopes a second explicitly distributive activity.
+    staff = re.findall(rf"({_NUMBER})(?:名|位|人)(?![天日时月])", text)
+    if len(staff) == 1 and re.search("每人|各自|每位", text):
+        text = re.sub(
+            rf"(?:又|还|再|另)各([^,;。]{{0,6}}?)({_NUMBER})次,?每次(?:用|需|耗时)?半天",
+            rf"另有{staff[0]}人每人\1\2次每次0.5天",
+            text,
+        )
+    # A count of exported rows is metadata unless priced or used as a rate.
+    text = re.sub(
+        rf"(?:导出|列出|分成|汇总)({_NUMBER})(?:组|条|笔|项)(?=实耗|支出|工时|付款|实际)",
+        "分列",
+        text,
+    )
+    text = re.sub(
+        rf"((?:{_NUMBER})(?:小时|工时|人日|人天))[^,。]{{0,3}}(?:重复登记|重复记录|重复填报|重复计入|多记).{{0,5}}(?:已剔除|已冲销|已扣除)",
+        r"扣除\1",
+        text,
+    )
+    # Explicit contract shares have a usable base only if contract and cap
+    # agree. Shares of an unknown balance are not independently additive.
+    contract = re.search(
+        rf"合同(?:总价|总额|金额)(?:为|是)?(({_NUMBER})[万千亿]?元?)", text
+    )
+    if contract and re.search("合同额的|按合同价", text):
+        amounts = _extract(text)
+        if (
+            len(amounts) > 1
+            and amounts[0].value == amounts[1].value
+            and _PLAN.search(amounts[1].prefix)
+        ):
+            text = text[amounts[0].end :]
+            text = re.sub(
+                r"([一二三四五六七八九\d])成",
+                lambda m: str(int(_number(m[1]) * 10)) + "%",
+                text,
+            )
+            text = re.sub(r"合同(?:总价|额|价)的?", "预算的", text)
+            text = re.sub(r"(?<=付)(?=\d+%)", "预算的", text)
+    return text
+
+
 def _compute(text):
+    text = re.sub(
+        r"给了(?=[零一二三四五六七八九十百千万亿\d.]+个?(?:人天|小时|工时|人日))",
+        "核定",
+        text,
+    )
     if not _PLAN.search(text) or not re.search(
         r"\d|[零一二三四五六七八九十百千万亿]", text
     ):
         return None
-    if not _DONE.search(text) or _META.search(text):
-        return None
-    rates = {}
-    text = _EXCHANGE.sub(lambda m: _exchange(m, rates), text)
-    if re.search("仅供|假定|示意|例如|引用|举例|这个例子", text):
+    if _META.search(text) or re.search("仅供|假定|示意|例如|引用|举例|这个例子", text):
         return None
     text = _settled(text)
     _coverage(text)
+    claim = _joint_claim(text)
+    if claim:
+        # Check every monetary clause, but a separate non-financial project
+        # (e.g. access for another client) does not share this comparison.
+        _guard(
+            "。".join(
+                c
+                for c in text.split("。")
+                if _PLAN.search(c)
+                or re.search(
+                    "金额|税|未结|支付|款项|费用|运费|工时|实耗|未报|另计|欠款|没结", c
+                )
+            )
+        )
+        return claim
+    if not _DONE.search(text):
+        return None
+    rates = {}
+    # A currency can be the denominator of an exchange rate, not a charge.
+    text = re.sub(
+        rf"每({_COIN})(?:折合?|兑|按|计|为)?(?=\d+(?:\.\d+)?元)", r"1\1折", text
+    )
+    text = _EXCHANGE.sub(lambda m: _exchange(m, rates), text)
+    text = normalize_tariffs(_business_units(text))
     _guard(text)
     if re.search("上午|下午|凌晨|夜里", text) and re.search(r"\d+点|:\d+", text):
         return None
@@ -525,12 +703,20 @@ def _compute(text):
     # No implicit rates for tiered pricing, ordinal time windows, invoices
     # or list prices. Those have a dedicated reader with their own bases.
     if re.search(
-        r"折(?!算依据|旧)|[:：]\d|半[天日小]|[天日个]半|[毛角]|分钱|减去|比(?:原|计划|预算)|免单|封顶|起步|超出部分|阶梯|档位|前\d+|剩余部分|[零一二三四五六七八九]万[一二三四五六七八九](?![千百十])|[/+\-]\d|不是|并非|不算这|不用付|假如|赠|白送|免费|发票|退票|[剔去]除|[增减]项|核减|取消|删掉|每[百千万]|第[一二三四五六七八九十\d]+(?:个?月|季度|天)",
+        r"折(?!算依据|旧)|[:：]\d|半[天日小]|[天日个]半|[毛角]|分钱|减去|比(?:原|计划|预算)(?!差几)|免单|封顶|起步|超出部分|阶梯|档位|前\d+|剩余部分|[零一二三四五六七八九]万[一二三四五六七八九](?![千百十])|[/+\-]\d|不是|并非|不算这|不用付|假如|赠|白送|免费|发票|退票|[剔去]除|[增减]项|核减|取消|删掉|每[百千万]|第[一二三四五六七八九十\d]+(?:个?月|季度|天)",
         text,
     ):
         return None
-    terms = _bind_units(_extract(_WORDS.sub("·", text)))
     text = _WORDS.sub("·", text)
+    raw = _extract(text)
+    # Reorder entire clauses only when there is one unambiguous late base
+    # and no intervening amendments. This keeps signs and suffixes local.
+    if raw and len(raw) > 1 and not _PLAN.search(raw[0].prefix):
+        reordered = _late_plan(text)
+        if reordered is not None:
+            text = reordered
+            raw = _extract(text)
+    terms = _bind_units(raw)
     if (
         len(terms) < 2
         or not _PLAN.search(terms[0].prefix)
@@ -624,13 +810,19 @@ def _compute(text):
         raise
     if any(t.value.unit not in _RESULT | {"ratio"} for t in postings):
         return None
-    if len(postings) > 1 and any(
-        re.search("合计|总计", t.prefix)
-        and re.search(r"[\u4e00-\u9fff]{2}合计", t.prefix)
-        for t in postings
+    if (
+        len(postings) > 1
+        and not any(t.value.unit == "shift" for t in terms)
+        and any(
+            re.search("合计|总计", t.prefix)
+            and re.search(r"[\u4e00-\u9fff]{2}合计", t.prefix)
+            for t in postings
+        )
     ):
         return None
-    status = _post(text, book, postings)
+    status = _post(
+        text, book, postings, by_shift=any(v.value.unit == "shift" for v in terms)
+    )
     if status:
         return _answer(status), book.steps
     return None

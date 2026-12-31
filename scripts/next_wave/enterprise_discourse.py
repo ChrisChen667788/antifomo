@@ -203,12 +203,30 @@ _TEST = re.compile(r"回归|重验|重测|复测|验收|复验|核验|验证|再
 _ORIGIN = re.compile(
     r"上回|上个|以前|现成|原有|去年|样板|老[版店]|旧[版店]|之前|配好|已有|先前|前期|现有|上次|做好的|当时"
 )
-_ASSET = re.compile(ASSET + r"|岗位权限|角色权限|配置项|样本|环境|场景|字典|脚本")
+_ASSET = re.compile(
+    ASSET
+    + r"|岗位权限|角色权限|配置项|样本|环境|场景|字典|脚本|成品|页面|菜单|版式|布局|图表|界面|母版|底稿"
+)
 _ADAPT = re.compile(
     r"复制过|拷贝到|整套复制|迁过去|照搬|沿用|拿来|套用|接着用|挪过去|复用"
 )
 _EFFORT = re.compile(
     r"(?:几|多少)(?:个|名|位)?(?:人|工程师|顾问|工作日|小时|工日|开发|同事|实施)|估.{0,7}(?:人力|工时|工作量|工期)"
+)
+_ADAPT_PART = re.compile(
+    r"(?:拿|用|调|把|借|搬|从).{0,18}(?:换|替换|改[成下动造一几]|挪|修改|调整|改[^错完])|"
+    r"(?:挪|搬|借|拷|抄).{0,8}(?:改|替换|改造)"
+)
+_FORECAST = re.compile(
+    r"(?:帮(?:忙|我)?|请|先|再|需要|得|要|麻烦).{0,5}(?:估一估|估一下|估算|估出|估下|估个|预估|评估|测算)"
+    r".{0,24}(?:用工量|人天|人日|工时|工作量|人手|人力|工期)"
+)
+_COVERAGE = re.compile(
+    r"(?:原本|本来|原来|原先|一直|早已|已经).{0,6}(?:在|属于|列入|写进|包含在).{0,5}(?:协议|合同|条款|原单|报价|清单|范围)"
+)
+_REJECT_USE = re.compile(
+    r"(?:别|不要|禁止|不能|不准|不让|不许|没有)(?:再|直接)?(?:拿来|搬来|复制|套用|借用|复用|照搬|使用|沿用)|"
+    r"(?:不适用|不适合|派不上用场|无法使用|用不了)"
 )
 _EN_SCOPE = re.compile(r"\b(?:out of|outside (?:the )?(?:agreed )?) ?scope\b")
 _EN_WAIT = re.compile(r"\b(?:blocked (?:on|by)|waiting (?:on|for)|dependent on)\b")
@@ -232,6 +250,12 @@ def _bindings(frames, purpose, gates):
             continue
         if _DISMISS.search(q):
             remove.update(k for k, pattern in _SKIP_CAUSE.items() if pattern.search(q))
+            continue
+        if _COVERAGE.search(q) and not re.search(
+            "不在|不是|是否|算不算|没有|另外|以外|之外|不属于", q
+        ):
+            remove.add("scope")
+            boundary = None
             continue
         if _BOUNDARY.search(q) and "scope" not in f.denied:
             boundary = f
@@ -278,7 +302,10 @@ def _bindings(frames, purpose, gates):
         ):
             if boundary and f.part - boundary.part <= 3:
                 add("scope", boundary, f)
-            elif _NO_CHARGE.search(q) and re.search("客户|甲方|业主|老板|采购", q):
+            elif _NO_CHARGE.search(q) and (
+                re.search("客户|甲方|业主|老板|采购", q)
+                or ("scope" in remove and "scope" in f.evidence)
+            ):
                 add("scope", f)
         if (
             _EN_SCOPE.search(q)
@@ -295,6 +322,10 @@ def _bindings(frames, purpose, gates):
             "scope" in f.evidence or _BOUNDARY.search(q)
         ):
             add("scope", f)
+        if _FORECAST.search(q) and not re.search(
+            "不用|别|无需|不必|不再|不需要|已估|本来|填报|写在|误差", q
+        ):
+            add("estimate", f)
         if purpose == "exercise" and _EFFORT.search(q):
             add("estimate", f)
         if _DEFECT.search(q) and not re.search(
@@ -303,10 +334,14 @@ def _bindings(frames, purpose, gates):
             defect = f
         if _ORIGIN.search(q) or re.search("旧(?:模板|脚本|方案|资料|代码|接口)", q):
             origin = f
+        reject_use = _REJECT_USE.search(q.replace("能不能", "能"))
+        if reject_use and (_ASSET.search(q) or origin):
+            remove.add("reuse")
+            origin = None
         if (
             origin
             and f.part - origin.part <= 2
-            and _ADAPT.search(q)
+            and (_ADAPT.search(q) or _ADAPT_PART.search(q))
             and _ASSET.search(origin.text + q)
             and not re.search(
                 "不准|不再|没有用|不能用|无法|不用旧|没采用|不允许|不让|放弃",
@@ -384,7 +419,17 @@ def reconcile(text, result, role, *, protect=()):
                 and re.search("字段映射|系统|交付|项目|验收|接口", body)
             )
             or (
-                "reuse" in evidence and re.search("租户|门店|部署|客户|现场|项目", body)
+                "reuse" in evidence
+                and (
+                    re.search("租户|门店|部署|客户|现场|项目", body)
+                    or (
+                        _ADAPT_PART.search(body)
+                        and re.search(
+                            "少[做搭写画建]|省得|免得|省.{0,4}(?:天|小时|工时|时间)",
+                            body,
+                        )
+                    )
+                )
             )
             or ("dependency" in evidence and _EFFECT.search(body))
         )
@@ -459,6 +504,53 @@ def reconcile(text, result, role, *, protect=()):
         )
     ):
         remove.add("dependency")
+    # Repairing an existing deliverable and adapting an asset do not add
+    # scope unless a separate agreement or request provides that evidence.
+    if (
+        routes.get("scope") in {"relation", "event", "learned"}
+        and "scope" not in evidence
+        and not re.search(
+            "合同|协议|约定|范围|未签|增项|变更|追加|额外|加做|新提|顺便|白送|免费|临时|又要|不加钱|另要|新增|加一|再加|多做|原单|新加|原价|之外|以外|另提|另加|多要|顺带",
+            body,
+        )
+        and (
+            (
+                "rework" in routes
+                and re.search("退回|打回|驳回", body)
+                and re.search("重新|复核|重提|再交|再送审", body)
+            )
+            or (
+                "reuse" in evidence
+                and _ADAPT_PART.search(body)
+                and re.search("省|少[搭画做建写]|免得", body)
+            )
+        )
+    ):
+        remove.add("scope")
+    # A script that cannot run for lack of access is the affected work,
+    # not evidence of using a prior asset.
+    if (
+        gates.active
+        and "reuse" not in evidence
+        and re.search(
+            "(?:脚本|程序|工具|系统|接口).{0,8}(?:没法|不能|无法|运行不了|跑不了|执行不了|跑不动)",
+            body,
+        )
+        and not (
+            _ORIGIN.search(body)
+            or _ADAPT.search(body)
+            or re.search("省|免得|利旧|老项目|旧的|已有", body)
+        )
+    ):
+        remove.add("reuse")
+    # Time saved by adapting an existing asset is not a staffing forecast.
+    if (
+        "reuse" in evidence
+        and routes.get("estimate") == "learned"
+        and re.search("省.{0,5}(?:周|小时|天|工时|人日)", body)
+        and not re.search("估|多少|多久|预留|人力|几个人|几天|还需|需要", body)
+    ):
+        remove.add("estimate")
     locked = set(protect) | set(result["excluded"])
     locked.update(
         k for k, v in routes.items() if v in {"project", "reviewed", "selected"}

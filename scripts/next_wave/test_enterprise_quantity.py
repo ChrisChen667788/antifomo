@@ -155,3 +155,31 @@ def test_independent_work_is_preserved(q, expected):
     r = actual(q)
     assert set(r["routes"]) == expected
     assert all(set(e["causes"]) <= expected for e in r["events"])
+
+
+@pytest.mark.parametrize(
+    ("text", "status"),
+    [
+        ("批准采购费100元，后来正式补批35元，实付135元。", "equal"),
+        ("批复1000元，口头提议补批22元，已付1022元。", "ambiguous"),
+        ("结算共三笔，实付2000元、400元、690元。预算是3100元。", "different"),
+        ("批了90人天，3人每人实际做30天。", "equal"),
+        ("项目准了200小时，三个早班每班7人各做8小时，另实际工作32小时。", "equal"),
+        (
+            "项目准了31小时，工时登记时发现原登记的34小时里有3小时重复记录，已扣除。",
+            "equal",
+        ),
+        ("预算100元，实际付款90元，另10元需仓库验收后再付。", "ambiguous"),
+        ("甲项目按原批的18万付清，另外还有一笔退款在途。", "ambiguous"),
+        ("项目预算100元，实际支付含税100元，税后预算和税前支出怎么比？", "ambiguous"),
+        ("年预算1200元，实际每月100元，数据只报了三个月。", "ambiguous"),
+        ("投标服务费预算1060元，实际未税1000元加6%的税全额付清。", "equal"),
+        ("采购预算1000元，实际费用1000元，另有发票下周才入账。", "ambiguous"),
+        ("已付咨询费85万元，获批总预算85万元。", "equal"),
+    ],
+)
+def test_reordered_evidence(text, status):
+    r = actual(text)
+    assert r["comparison"]["status"] == status
+    assert (status == "equal") == ("stable" in r["routes"])
+    assert (status == "ambiguous") == bool(r["guidance"]["question"])

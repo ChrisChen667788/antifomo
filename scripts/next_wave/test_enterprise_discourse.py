@@ -216,3 +216,39 @@ def test_reviewed_choices_and_access_survive_reconciliation():
 )
 def test_completion_does_not_clear_other_events(earlier, current, expected):
     check(earlier + current, expected)
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("去年留的版式挪过来改字体，省得从头设计。", "reuse"),
+        ("样板间的菜单从旧版拿过来改一改，少做两个页面。", "reuse"),
+        ("请估算搬机柜的用工量。", "estimate"),
+        ("抽检页面拿旧版改几个条件，能省一周。", "reuse"),
+        ("原厂没批接口权限，自动部署程序无法运行。", "dependency"),
+        ("旧脚本接着用能省工时。可是客户没开授权，脚本无法执行。", "reuse dependency"),
+        ("对方打回我们昨天交的验收材料，要求重新核对再送审。", "rework"),
+        (
+            "甲方打回了我们昨天的报表，要重新核对。后面还要免费加个合同外的功能。",
+            "scope rework",
+        ),
+        ("甲方说加安装培训，后来确认本来就列入合同了。", ""),
+        ("甲方说加安装培训，后来确认本来就列入合同了。现在又要免费加巡检。", "scope"),
+        ("客户本来就在合同里写明需要出两版。", ""),
+        ("上一轮的配置绝对别拿来用，模板也不适用。", ""),
+        ("旧模板不能用，沿用新项目里做好的底稿可以省几天。", "reuse"),
+        ("姐姐想自己手工做一个陶罐，再上一层釉需要返工吗？", ""),
+        ("我给爷爷的山水画装裱，能把旧画框复用一下吗？", ""),
+        ("客户的陶瓷展厅屏幕验收被打回，必须返工。", "rework"),
+        (
+            "客户让我们复用之前的图表，只要换数据。原厂没给账号，做不了。",
+            "reuse dependency",
+        ),
+        (
+            "请估算下个服务期维护工作量。上期交付的项目预算30万，实付30万。",
+            "estimate stable",
+        ),
+    ],
+)
+def test_distinguish_actions_from_incidental_objects(text, expected):
+    check(text, expected)
