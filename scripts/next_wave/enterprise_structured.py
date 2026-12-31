@@ -6,6 +6,7 @@ from functools import lru_cache
 from hashlib import sha256
 from pathlib import Path
 
+from enterprise_budget_bridge import resolve as bridge
 from enterprise_budget_review import _answer
 from enterprise_calibration import apply
 from enterprise_chain_state import advance
@@ -345,7 +346,7 @@ def _route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=
         and _MEASURE.search(raw)
     ):
         ledger_evidence = True
-    proof = resolve(raw)
+    proof = bridge(raw) or resolve(raw)
     if proof:
         ledger_evidence = True
     shadow = any(e["role"] == role and matches(e["phrase"], raw) for e in corrections)

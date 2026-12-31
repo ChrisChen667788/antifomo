@@ -284,10 +284,50 @@ def run(folder, items, disable=False):
     )
 
 
+def replication(folder, existing):
+    raw = (folder / "holdout.json").read_bytes()
+    require(
+        sha256(raw).hexdigest() == (DOCS / "replication.sha256").read_text().split()[0]
+    )
+    items = json.loads(raw)
+    require(Counter(x["kind"] for x in items) == {"state": 16, "ledger": 16, "num": 32})
+    seen = {i["text"] for i in existing}
+    from enterprise_quantity_pairs import questions
+    from enterprise_reliability_trial import data, old_sets
+
+    seen.update(
+        q
+        for file in [*old_sets(), *HERE.glob("enterprise_reliability_audit_*.json")]
+        for q in data(file)
+    )
+    seen.update(
+        q
+        for path in (HERE / "structured_sets").glob("*/blind-*.json")
+        for q in json.loads(path.read_text())
+    )
+    seen.update(q for tag in ("handoff", "contrast") for _, q, _, _ in questions(tag))
+    for i, x in enumerate(items):
+        require(x["text"] not in seen and 0 < len(x["text"]) <= 160)
+        seen.add(x["text"])
+        if x["kind"] == "state":
+            x["gold"] = sorted(x["gold"])
+            x["step"] = 1
+        else:
+            require(x["gold"] in ("equal", "different", "ambiguous"))
+            if x["kind"] == "num" and x["gold"] != "ambiguous":
+                require((x["gold"] == "equal") == (x["target"] == x["actual"]))
+        x["role"] = ROLES[i % 4]
+    require(len({x["group"] for x in items}) == len(items))
+    return items
+
+
 def main():
     if len(sys.argv) > 1 and sys.argv[1] == "worker":
         return worker(Path(sys.argv[2]), bool(int(sys.argv[3])))
-    items = list(cases(Path(sys.argv[1])))
+    folder = Path(sys.argv[1])
+    items = list(cases(folder))
+    if "--holdout" in sys.argv:
+        items = replication(folder, items)
     baseline = Path(os.environ["AF_BASE_PYTHONPATH"])
     expected = json.loads((DOCS / "baseline.json").read_text())
     require(
@@ -303,9 +343,14 @@ def main():
         before["stamp"] == expected
         and current["stamp"]
         == off["stamp"]
-        == json.loads((DOCS / "frozen.json").read_text())
+        == json.loads((DOCS / "candidate.json").read_text())
     )
     require(current["inputs"] == before["inputs"] == off["inputs"])
+    if "--holdout" in sys.argv:
+        for arm in (before, current, off):
+            for name in ("per_step", "obsolete", "complete"):
+                arm["summary"]["state"].pop(name, None)
+            arm["summary"]["num"].pop("complete", None)
     return {
         "synthetic": True,
         "people": 0,

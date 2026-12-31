@@ -7,6 +7,7 @@ from fractions import Fraction
 from enterprise_fact_model import assist
 from enterprise_object_pair import META, bind
 from enterprise_quantity import Unresolved
+from enterprise_scope_projection import derived, project
 
 PROMPTS = {
     "owner": "请指定同一个项目、仓位或订单，并确认各笔数量的归属。",
@@ -20,13 +21,13 @@ PROMPTS = {
     "time": "请核实开始和结束时刻，跨日时写明日期。",
 }
 MISSING = re.compile(
-    "缺失|不确定|看不清|不详|被遮|待定|不明|不清楚|暂缺|未知|待[核补查定]|无法确认|没标|没有写|没写|没记|未记|只写|只记|只报|不知|未提供|不全|没提供|无记录|还没说|不清晰|没说|未填|没填|没留|未给|没给|漏了|没报|未统计|未同步|未核|未确认|未登记|还没[查拿登核统对汇出确同收报录]|没[查拿登核统对汇出确同]到?|没拿到|找不到|未回传|还在核|没法|没发来|丢了|待查|还不知道|是否计入|未披露|待确认|有一笔.{0,5}在途|尚未明确|数额不|金额不|数量不|只有.{0,6}时间"
+    "空着|还在核|还没拆|尚待|还要等|要等.{0,6}查|没数|没分开|没有分开|数不出|没清点|洇掉|还没清|没统计|没有记录|约[0-9]+到|[0-9]到[0-9].{0,6}之间|缺失|不确定|看不清|不详|被遮|待定|不明|不清楚|暂缺|未知|待[核补查定]|无法确认|没标|没有写|没写|没记|未记|只写|只记|只报|不知|未提供|不全|没提供|无记录|还没说|不清晰|没说|未填|没填|没留|未给|没给|漏了|没报|未统计|未同步|未核|未确认|未登记|还没[查拿登核统对汇出确同收报录]|没[查拿登核统对汇出确同]到?|没拿到|找不到|未回传|还在核|没法|没发来|丢了|待查|还不知道|是否计入|未披露|待确认|有一笔.{0,5}在途|尚未明确|数额不|金额不|数量不|只有.{0,6}时间"
 )
 SKIP = re.compile(
     "不计入|不算在|不算本|不纳入|不含在|另一个|无关|另一个项目|别的项目|其他项目|另一单|上月已|去年已|另单|上期已|不计本|不在本|不作数|不参与|不列入|不计$|仅作参考|预计|拟于|将于|下月再|计划明天|计划下|尚未到账|未到账|没到账|待到账"
 )
 MINUS = re.compile(
-    "退[货款回还费掉单]|退款|冲[减销正回抵]|拒收|破损|不合格|无效|作废|取消|撤单|剔除|扣除|重复|红票|红字|返还|报废|损耗|返库|调出|转出|出库|领走|领用|发走|售出|减去|扣回|结单|办结|结案|出仓|消耗|盘亏|丢失|损坏|领出|发往"
+    "退[了货款回还费掉单]|退款|冲[减销正回抵]|拒收|破损|不合格|无效|作废|取消|撤单|剔除|扣除|重复|红票|红字|返还|报废|损耗|返库|调出|转出|出库|领走|领用|发走|售出|减去|扣回|结单|办结|结案|出仓|消耗|盘亏|丢失|损坏|领出|发往"
 )
 PLUS = re.compile(
     "入库|入仓|进货|退库|采购|转入|调入|归库|收货|补货|到货|退回仓|购入|新增|新进|退入|补入|退回.*入库|归还"
@@ -235,10 +236,17 @@ def inventory(r):
 
 def rates(facts, idx):
     x = facts[idx]
+    if (
+        idx
+        and re.match("各", x.before)
+        and facts[idx - 1].unit
+        in ("家", "车", "箱", "人", "个", "次", "站点", "场", "组")
+    ):
+        return x.value * facts[idx - 1].value
     if not re.search("每|单价", x.before):
         return x.value
     per = re.search(
-        r"每(?:个)?(人|箱|月|台|次|套|站点|站|天|批|场|件|户|家|季度|包|小时|组|门店|周)",
+        r"每(?:个)?(人|箱|月|台|次|套|站点|站|天|批|场|件|户|家|季度|包|小时|组|门店|周|车|趟)",
         x.before,
     )
     if not per:
@@ -250,7 +258,14 @@ def rates(facts, idx):
         or (per[1] == "站点" and f.unit == "个" and f.after.startswith("站点"))
     ]
     check(matches, "unit")
-    return matches[-1].value * x.value
+    item = matches[-1]
+    if per[1] == "车" and any(
+        "最后" in a.before and a.unit == "车" for a in facts[idx + 1 :]
+    ):
+        counts = [a for a in facts if a.unit == "车"]
+        if len(counts) >= 3:
+            check(counts[0].value == sum(a.value for a in counts[1:]), "scope")
+    return item.value * x.value
 
 
 def aggregate(r):
@@ -338,7 +353,8 @@ def aggregate(r):
                     ("每" + a.unit in b.before or "每个" + a.unit in b.before)
                     for b in facts[i + 1 :]
                 )
-                and a.unit not in ("元", "月", "天", "批", "场", "人", "站点")
+                and a.unit
+                not in ("元", "月", "天", "批", "场", "人", "站点", "周", "车", "趟")
             ):
                 raise Unresolved("unit")
             continue
@@ -388,7 +404,10 @@ def aggregate(r):
             continue
         if net and re.search("已扣|已减|扣除后|已冲|含退款|已去掉", phrase):
             continue
-        if MINUS.search(a.before) or re.match(
+        if (
+            MINUS.search(a.before)
+            and not (d == "service" and re.search("完成|办结|处理|结案", a.before))
+        ) or re.match(
             "(?:元)?(?:已|被|是)?(?:拒收|破损|不合格|无效|作废|红票|红字|退款|退回|重复|被拒收|两场|二场|退货)",
             a.after,
         ):
@@ -422,6 +441,22 @@ def aggregate(r):
                 a.role == "other"
                 and "每" not in a.before
                 and not (
+                    d == "service"
+                    and unit == "单"
+                    and "工单" in a.before
+                    and re.search("办结|完成|已结", t)
+                )
+                and not re.search(
+                    "装好|办结|签收|发出|答疑|履行|退回|发车|送验|实收|已交|实际|预约|培训|签到|刷卡|到款",
+                    phrase,
+                )
+                and not (
+                    not a.before
+                    and i > 0
+                    and facts[i - 1].unit == "小时"
+                    and unit == "分钟"
+                )
+                and not (
                     actual is not None
                     and a.before
                     in ("和", "及", "与", "以及", "加上", "另", "再", "还有")
@@ -446,7 +481,9 @@ def solve(r):
             raise Unresolved(r.issue)
         if MISSING.search(r.text):
             raise Unresolved("missing")
-        answer = specialized(r)
+        if r.domain not in ("time", "points", "conversion", "throughput", "effort"):
+            r = project(r)
+        answer = derived(r) or specialized(r)
         if not answer:
             answer = inventory(r) if r.domain == "stock" else aggregate(r)
         target, actual, unit, method = answer

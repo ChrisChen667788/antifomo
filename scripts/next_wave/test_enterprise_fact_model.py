@@ -1,9 +1,8 @@
 import json
 from collections import Counter
 
-import pytest
-
 import enterprise_reconciliation as calc
+import pytest
 from enterprise_fact_model import CAL, TRAIN, fit, predict
 from enterprise_finder import search
 

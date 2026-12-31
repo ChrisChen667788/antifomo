@@ -26,6 +26,8 @@ ENGINE = sorted(
             "lifecycle",
             "chain_state",
             "fact_model",
+            "scope_projection",
+            "budget_bridge",
             "frames",
             "discourse",
             "quantity",

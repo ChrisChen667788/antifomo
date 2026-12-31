@@ -3,7 +3,6 @@
 import json
 
 import pytest
-
 from enterprise_chain_state import advance
 from enterprise_structured import route
 from test_enterprise_lifecycle import assert_consistent, seed

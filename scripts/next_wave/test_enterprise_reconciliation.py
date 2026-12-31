@@ -2,7 +2,6 @@ import json
 from pathlib import Path
 
 import pytest
-
 from enterprise_finder import search
 from enterprise_reconciliation import compare
 

@@ -1,7 +1,6 @@
 """Counterexamples found during review, not unseen evaluation."""
 
 import pytest
-
 from enterprise_reconciliation import compare
 
 

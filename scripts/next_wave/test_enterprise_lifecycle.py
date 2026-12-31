@@ -4,7 +4,6 @@ import json
 from copy import deepcopy
 
 import pytest
-
 from enterprise_discourse import reconcile
 from enterprise_lifecycle import advance
 from enterprise_structured import _route
@@ -119,3 +118,69 @@ def test_preserve_unresolved_forecasts_and_negation(q, label):
     from enterprise_structured import route
 
     assert label in route(q)["routes"]
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        (
+            "原定只供一套纸质稿，甲方今天确认要补到各门店。设计稿里又把型号拼错了，得重新导出。",
+            "scope rework",
+        ),
+        ("客户想把合同中原定的远程验收改为逐家门店验收。", "scope"),
+        ("甲方想把原定的录播课程改成两期现场班。现在双方确认按原约定交付。", ""),
+        ("客户提出把原定合同里的在线支持改为上门培训。决定恢复在线支持。", ""),
+        ("上次交付的门票把日期印错了，得重新印一批。修好后已经通过复核。", ""),
+        (
+            "供应商还没确认人员名单，进场停了。名单已经确认，改问部署要多少人天。",
+            "estimate",
+        ),
+        ("项目还要估录入工作量，先别估了，等供应商发证书。", "dependency"),
+        ("工期得估多少人天？这轮不用报工时了。", ""),
+        ("开发和测试分别估一下，部署大概多少人天？", "estimate"),
+        (
+            "客户想加一套合同外的培训，如何估人天？如果取消这个需求，就不用估了。",
+            "scope estimate",
+        ),
+        ("合同只签制作画册，客户临时要求加赠海报。后来他们决定自己做了。", ""),
+        ("客户想免费加培训，培训需求撤回。后来又正式加回来了。", "scope"),
+        ("原厂没给脚本，暂时不能发布。", "dependency"),
+        ("可以把上回做的检查表用到原有的培训里省点事吗？", "reuse"),
+        ("想把旧的排版公式用到这次校对里省点人工。", "reuse"),
+        ("原厂没给条码，客户没发授权书。授权书已经签收，条码还没消息。", "dependency"),
+        (
+            "原厂没给条码，客户没发授权书。授权书已经签收，条码还没消息。条码刚补齐。",
+            "",
+        ),
+        ("客户要求把原定的培训扩到全国。预算五万，实际三万。", "scope"),
+        (
+            "客户要在合同外加送一份报告。这份报告已经取消了，想用原有的脚本省点手工制表。",
+            "reuse",
+        ),
+        ("帮我估一下翻译施工手册需要几个人？", "estimate"),
+        ("填单时把数量录错，必须重新导出。", "rework"),
+        ("测试时把接口地址写反了，得回去改。", "rework"),
+        (
+            "客户提出合同外需求，我们要估开发人天。先别估，等厂商发证书。",
+            "scope dependency",
+        ),
+        (
+            "客户要求加合同外的电子版。先别估工时。厂商还没开接口权限。",
+            "scope dependency",
+        ),
+        ("客户提出原来约定的一次验收改成分批验收。甲方说只是假设变更，暂时不改。", ""),
+        ("客户把合同预算调整为十万元，已付十万元。", "stable"),
+        (
+            "客户要求改变原定的交付范围，增加一个项目。原厂没给账号。",
+            "scope dependency",
+        ),
+        ("客户要求修改原合同范围，原本只做安装，现在扩展到培训。", "scope"),
+        (
+            "旧项目的营销素材想复用。另一个项目里的广告词写反了，设计图要重画。",
+            "reuse rework",
+        ),
+    ],
+)
+def test_activity_changes_and_distinct_deliverables(text, expected):
+    result = advance(text, seed(text), "交付")
+    assert_consistent(text, result, expected)

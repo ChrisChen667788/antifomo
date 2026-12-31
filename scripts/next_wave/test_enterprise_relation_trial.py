@@ -1,7 +1,6 @@
 """The harness is exercised on generated dummies, never on sealed questions."""
 
 import pytest
-
 from enterprise_relation_trial import score
 
 

@@ -14,7 +14,7 @@ from forecast_io import ensure
 FIELDS = ("routes", "comparison", "guidance", "events")
 
 
-def replay(name):
+def replay(name, *, inputs=None):
     ensure(
         os.getenv("AF_ENTERPRISE_TEST") == "1"
         and os.getenv("DATABASE_URL") == "sqlite://"
@@ -30,9 +30,9 @@ def replay(name):
     from test_enterprise_team import pack, session
     from test_r5_commercial_journey import migrated_team
 
-    cases = list(load(name))
+    cases = list(load(name)) if inputs is None else list(inputs)
     counts = Counter(row[0] for row in cases)
-    ensure(counts == BATCHES)
+    ensure(counts == BATCHES if inputs is None else bool(cases))
     matched = Counter()
     errors = []
     with (
@@ -100,8 +100,22 @@ def replay(name):
                 result = data.get("result", {})
                 if result.get("role") != role or result.get("cards") != []:
                     failures.append("role_or_cards")
-                for field in FIELDS:
-                    if field in result and result[field] == expected[field]:
+                for field in FIELDS + (
+                    ("operations", "transitions", "role_assisted")
+                    if inputs is not None
+                    else ()
+                ):
+                    if (
+                        field not in FIELDS
+                        and field not in expected
+                        and field not in result
+                    ):
+                        continue
+                    if (
+                        field in expected
+                        and field in result
+                        and result[field] == expected[field]
+                    ):
                         matched[field] += 1
                     else:
                         failures.append(field)

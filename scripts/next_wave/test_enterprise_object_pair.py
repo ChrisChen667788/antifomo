@@ -1,5 +1,4 @@
 import pytest
-
 from enterprise_object_pair import bind
 
 

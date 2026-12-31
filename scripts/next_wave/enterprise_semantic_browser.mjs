@@ -266,6 +266,40 @@ async function exercise(engine, width, theme, boot) {
         assert.equal(missing.guidance.origin, "ledger");
         assert(!missing.routes.stable);
         await record("billing-open", detail.locator(".ff-results"));
+        const result = detail.locator(".ff-results");
+        await field("question").fill(
+          "本月应收85000元，首笔到账52000元，第二笔到账33000元，后来退款3000元。核对回款和目标是否一致？",
+        );
+        const receipt = await read("查找经验");
+        assert.equal(receipt.comparison.scope, "income");
+        assert.equal(receipt.comparison.status, "different");
+        assert.match(await result.innerText(), /实际低于基准/);
+        assert(!receipt.routes.stable);
+        await proof.locator("summary").click();
+        await record("receipt", result);
+        await field("question").fill(
+          "应收8000元，第一笔到账6000元，第二笔金额还没确认。回款目标是否达标？",
+        );
+        const pending = await read("查找经验");
+        assert.equal(pending.comparison.status, "ambiguous");
+        assert.match(await result.innerText(), /请补充尚未确认/);
+        await record("unsettled", result);
+        await field("question").fill(
+          "合同应收3万元，资金已经回笼30000元，还差多少？",
+        );
+        const assisted = await read("查找经验");
+        assert.equal(assisted.role_assisted, true);
+        assert(!assisted.routes.stable);
+        await proof.locator("summary").click();
+        assert.match(await result.innerText(), /本地模型辅助/);
+        await record("assisted", result);
+        await field("question").fill(
+          "晴屿百货想让我们免费加个合同没写的跨店调班功能，已交的交班表又把夜班记重了。有没有跟客户谈清新增范围、把错表修好再验的经验？调班功能客户已经撤了，现在只想参考交班表怎么返工复验。",
+        );
+        const changed = await read("查找经验");
+        assert.deepEqual(Object.keys(changed.routes), ["rework"]);
+        assert.match(await result.locator(".ff-changes").innerText(), /撤回/);
+        await record("withdrawn", result);
       }
       await field("question").fill(
         "预算十万，实际花了十万，还得免费给两家店开权限",
