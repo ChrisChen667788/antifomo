@@ -325,3 +325,41 @@ def test_wrong_or_missing_multiplier(q):
     check(q, "ambiguous")
     prior = {"status": "equal", "scope": "budget", "basis": "", "clarify": ""}
     assert assess(q, prior)["status"] == "ambiguous"
+
+
+@pytest.mark.parametrize(
+    "query,value",
+    [
+        (
+            "原批{}元，已批变更中新增850元、取消250元，首款付1000元，尾款付500元，已结清。",
+            900,
+        ),
+        ("预算{}元，设备原价4600元，按八折付清，另付运输220元。", 3900),
+        (
+            "预算{}元，12家店每家500元，统一打七五折，另付不打折的安装费300元，全付清。",
+            4800,
+        ),
+        ("核了{}人时，实记4人各做3天，每天7.5小时，报告共13人时。", 103),
+        ("核准{}小时，实际6场每场三人各讲2小时，备课合计5小时。", 41),
+        ("预算{}元，合同价20000元，已付合同价的80%，尾款另付3000元，已结清。", 19000),
+        ("全年预算{}元，实际每月330元付满12个月，另付开通费100元，已结清。", 4060),
+    ],
+)
+def test_assigned_costs_and_billed_hours(query, value):
+    check(query.format(value), "equal")
+    check(query.format(value + 1), "different")
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "预算108小时，开发已确认61小时，交付确认47小时，另外一张工单还缺工时。",
+        "预算84人时，实施记录84人时，验收工单尚未补齐。",
+        "预算900元，实付900元，尾款还等对方核量。",
+        "预算900元，设备原价900元，折扣基数不明。",
+        "预算900元，实际900元，新增100元还在申请中。",
+    ],
+)
+def test_pending_veto_survives_legacy_equality(query):
+    prior = {"status": "equal", "scope": "budget", "basis": "", "clarify": ""}
+    assert assess(query, prior)["status"] == "ambiguous"

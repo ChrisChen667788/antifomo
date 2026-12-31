@@ -138,3 +138,20 @@ def test_explicit_claim_is_labelled():
     )
     assert "stable" in r["routes"]
     assert any("未独立复算" in step for step in r["operations"])
+
+
+def test_factual_negative_is_different_from_question():
+    earlier = "验收失败得重新来。"
+    assert set(route(earlier + "能不能用以前的测试脚本来做？")["routes"]) == {
+        "rework",
+        "reuse",
+    }
+    assert "reuse" not in route(earlier + "以前的测试脚本不能用，不能复用。")["routes"]
+
+
+def test_missing_labor_never_settles():
+    text = "工时预算72小时，开发确认32小时，测试确认40小时，部署还有一张工单缺工时。现在总数跟批准的一样吗？"
+    r = route(text)
+    assert r["comparison"]["status"] == "ambiguous"
+    assert "stable" not in r["routes"]
+    assert r["guidance"]["question"]

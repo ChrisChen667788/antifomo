@@ -196,7 +196,7 @@ def _compare(text, frames, base):
         math = ["定位计划和实际发生的两个金额或工时", "在同一单位下逐项核对"]
     elif (
         outcome["status"] in {"ambiguous", "absent"}
-        and (any(f.evidence for f in frames) or relations(frames))
+        and len(frames) > 1
         and stated_parity(text)
     ):
         outcome = {
@@ -671,6 +671,33 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
             )
             and not re.search(
                 "催|还没|不给|等着|卡住|没法|发不出|停工|没开|没发|没给|缺少|没到|不来|未给|批不下|不能进|卡着|连不上|还在等|迟迟",
+                raw,
+            )
+        ):
+            routes.pop("dependency")
+        if (
+            "reuse" in links
+            and "reuse" not in local["remove"]
+            and not re.search(
+                "忽略|不查|不用|(?<!能)不能复用|没法用|(?<!能)不能用|不复用|不沿用|没用上|不再|不算|不需要",
+                raw,
+            )
+            and re.search(
+                "能不能用以前|能不能用旧|能接着用|挪过去用|留给.{0,6}用|可否用|继续套用|拿来省",
+                raw,
+            )
+        ):
+            veto.discard("reuse")
+            routes.setdefault("reuse", "event")
+        if (
+            "dependency" in routes
+            and "dependency" not in trusted
+            and "dependency" not in links
+            and re.search(
+                "合同没[写含包]|原本没[写含包]|范围没包|之前没包|原先没包", raw
+            )
+            and not re.search(
+                "没给|没发|没开|没批|不让|还在等|被卡|停了|没法|不给|迟迟|卡着|还缺|未给",
                 raw,
             )
         ):

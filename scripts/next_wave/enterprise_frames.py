@@ -182,7 +182,9 @@ def parse(raw):
         )
         obj = next((k for k, r in _OBJECTS if r.search(q)), "other")
         found = {k for k, r in PATTERNS.items() if r.search(q)}
-        denied = {k for k, r in _LOCAL_NEG.items() if r.search(q)}
+        # “能不能用” asks for an assessment, while “不能用” rejects it.
+        polarity = re.sub("能不能|可不可以|是否可以", "可以", q)
+        denied = {k for k, r in _LOCAL_NEG.items() if r.search(polarity)}
         if _IN_SCOPE.search(q) and not re.search("另|又|算不算|吗|是否|外", q):
             denied.add("scope")
         if _IGNORED.search(q) and not re.search(
