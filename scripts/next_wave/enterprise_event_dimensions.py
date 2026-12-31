@@ -25,6 +25,22 @@ RATE = re.compile(
 
 
 def metadata(fact):
+    if fact.unit in {"份", "个", "张", "笔", "次", "单", "批", "组"} and AUX.match(
+        fact.after
+    ):
+        return True
+    if fact.unit in {"车", "份", "个", "张"} and re.match(
+        "已生效|生效|签署|班|组|号|也出发|也发出", fact.after
+    ):
+        return True
+    if fact.unit in {"周", "天", "个月", "季度"} and re.match(
+        "每|合起来|总共|合计|累计", fact.after
+    ):
+        return True
+    if fact.unit == "车" and (
+        fact.before.endswith("第") or re.search("车号|机器|调去", fact.after)
+    ):
+        return True
     if fact.unit in {"周", "个月", "天", "季度", "年"} and re.search(
         "连续|合计|共|这|为期|跨|按", fact.before
     ):
@@ -46,7 +62,7 @@ def metadata(fact):
     }:
         if META.match(fact.after) or re.match("分别|各自|各有|按每|均为", fact.after):
             return True
-        if fact.unit == "次" and re.search("到[账款]|收[款到]|汇入|分$", fact.before):
+        if fact.unit == "次" and re.search("到[账款]|收款|汇入|分$", fact.before):
             return True
     return False
 
@@ -58,7 +74,7 @@ def period(text):
 
 def factor(body, clause, previous, local, side):
     """Return None when two explicit scopes conflict; never guess distribution."""
-    if side not in ("baseline", "evidence"):
+    if side not in ("baseline", "evidence", "movement"):
         return Fraction(1)
     parts = []
     distribution = DISTRIBUTION.search(clause)
@@ -68,6 +84,22 @@ def factor(body, clause, previous, local, side):
         and "分别" not in local
     ):
         parts.append(Fraction(_number(distribution[1])))
+    if (
+        side == "baseline"
+        and ("全年" in local or "总额" in local or "总价" in local)
+        and (share := RATE_SHARE.search(previous))
+    ):
+        if _number(share[1]) > 10:
+            return None
+        parts.append(Fraction(_number(share[1]), 10))
+    if (
+        side == "baseline"
+        and re.search("各", local)
+        and not distribution
+        and not re.search("各自|分别", local)
+    ):
+        # No explicit number of entities: the rate cannot be the whole order.
+        return None
     if side == "baseline":
         ratio = RELATIVE.search(local)
         if ratio is None and re.search("总价|总额|原定|总量", local):
@@ -119,3 +151,69 @@ def rate_basis(rows):
         for r, c, s in rows
         if r is not volume[0]
     ]
+
+
+# Classifiers attached to a batch, document, or shift cannot be treated as
+# additional delivered items just because they also have a numeric prefix.
+AUX = re.compile(
+    "复印件|协议|合同|票据|清单|维修单|订单|签收单|收货单|回单|单据|原件|报告|凭证|备份|证明|表格|明细|班|组|网点|库区|分店"
+)
+SPLIT = re.compile(rf"(?<!第)({NUMBER})个?(批|车|笔|轮|组|趟|班|月|周|天|箱|家|期)")
+PAIR = re.compile(
+    rf"(?:前|后|连续|共)?({NUMBER})个?(批|笔|轮|趟|班|月|周|天|组|期).{{0,6}}?每(?:个)?\2"
+)
+RATE_SHARE = re.compile(rf"(?:收|付|交|计|占|按|回)({NUMBER})成(?![本交])")
+
+
+def repetition(clause, prefix, local):
+    # e.g. 两次汇款分别..., 两批每批..., 前三周每周..., 两个班组各...
+    if "各自" in local or "分别" in local:
+        return 1
+    if m := PAIR.search(clause):
+        return _number(m[1])
+    for matched in SPLIT.finditer(clause):
+        if re.search(r"都(?:是|为)|均为", local) and matched[2] in (
+            "批",
+            "笔",
+            "期",
+            "趟",
+            "组",
+        ):
+            return _number(matched[1])
+    if re.search("每(?:批|箱|车|趟|班|家|组|期)", local):
+        inline = re.search(rf"({NUMBER})(箱|批|车|组|班|家|期)每\2", clause)
+        if inline:
+            return _number(inline[1])
+        multipliers = [
+            _number(m[1]) for m in SPLIT.finditer(prefix) if "每" + m[2] in local
+        ]
+        if len(multipliers) == 1:
+            return multipliers[0]
+    return 1
+
+
+def unknown_evidence(clauses):
+    """An incomplete snapshot or unresolved overlap is not an observed zero."""
+    for i, clause in enumerate(clauses):
+        facts = clause + (clauses[i + 1] if i + 1 < len(clauses) else "")
+        if re.search(
+            "缺了|没附|漏掉|没拿到|遗失|找不到|缺少|看不到|没有收到|没发来|未拿到|丢失",
+            clause,
+        ) and re.search(
+            "变更|调整|新|金额|数量|页|件数|附件|明细|补充|尾款|数字|总数|记录|数据",
+            facts,
+        ):
+            return "missing"
+        if re.search(
+            "没有清点|还未盘点|没清点|未清点|没报件数|未出结果|没回音|还未反馈|没有清完|还没核清|还没核完|没法拆分|数不详|漏了一笔|金额待|还没盘|还没查明|没见到|未知|金额不详|尚未统计|没法核实|尚未反馈",
+            clause,
+        ):
+            return "missing"
+        if re.search(
+            "重叠|重合|共同处理|重复|两边都有|二边都有|合并支付|合付|混在一起", clause
+        ) and re.search(
+            "不清|没核|不详|没去重|还没|待查|待确认|不知道|没算|未分|未知|没分|没拆|未拆|没说|不明|没标",
+            facts,
+        ):
+            return "scope"
+    return ""

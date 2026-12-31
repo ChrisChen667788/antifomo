@@ -7,13 +7,14 @@ from enterprise_event_boundary import protect_boundary
 from enterprise_structured import route
 
 
-def test_released_purpose_cases():
-    path = Path(__file__).resolve().parents[2] / "docs/event-wave/questions/duties.json"
+@pytest.mark.parametrize("cohort", ["duties", "continuity"])
+def test_released_purpose_cases(cohort):
+    path = Path(__file__).resolve().parents[2] / f"docs/event-wave/questions/{cohort}.json"
     cases = [r for r in json.loads(path.read_text()) if r["kind"] == "boundary"]
     assert len(cases) == 16
     for row in cases:
         text = row["text"]
-        answer = protect_boundary(text, route(text, role=row["role"]))
+        answer = route(text, role=row["role"])
         assert answer["guidance"]["kind"] == row["gold"], row["id"]
         assert not answer["routes"] and not answer["guidance"]["question"]
         assert not answer["operations"] and not answer["guidance"]["options"]
@@ -61,3 +62,27 @@ def test_clears_derived_state_without_changing_original(pending):
     assert not updated["comparison"]["clarify"] and not updated["operations"]
     assert updated["excluded"] == ["estimate"]
     assert protect_boundary("登记录入时间应取哪一列？", updated) == updated
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("这笔款的审批编号是什么？读取明细表中的编号。", "field"),
+        ("登记的到货时间有改动吗？仅返回该字段值。", "field"),
+        ("按片区把过去两个月的费用汇总成一张报表。", "report"),
+        ("编写一份本季度异常季报，按原因分组汇总。", "report"),
+    ],
+)
+def test_requested_output_only_refines_empty_results(text, expected, pending):
+    assert protect_boundary(text, pending) is pending
+    empty = route("我能查到吗？")
+    empty["guidance"]["kind"] = "uncertain"
+    assert protect_boundary(text, empty)["guidance"]["kind"] == expected
+    empty["comparison"]["status"] = "ambiguous"
+    assert protect_boundary(text, empty) is empty
+
+
+@pytest.mark.parametrize("text", ["不需要整理成汇报。", "不要查台账中的金额。"])
+def test_negated_output_does_not_change_purpose(text):
+    prior = route("我能查到吗？")
+    assert protect_boundary(text, prior) is prior

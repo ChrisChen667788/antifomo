@@ -143,3 +143,45 @@ def test_dimensions_bound_before_adding(text, target, actual):
 )
 def test_no_blind_addition_of_uncertain_counts(text):
     assert compare(text).status == "ambiguous"
+
+
+@pytest.mark.parametrize(
+    "text,target,actual",
+    [
+        (
+            "周初账存70件，购入的三箱每箱8件已入库，领用20件。期末盘点74件，和库存相符吗？",
+            74,
+            74,
+        ),
+        (
+            "维修班计划办结70单，白班完成38单，夜班完成34单，其中2单重复。实际去重后和计划一致吗？",
+            70,
+            70,
+        ),
+        (
+            "本期保养计划要求完成10次，共收到14次，其中4次由客户撤销，其他全部完成。与计划是否一致？",
+            10,
+            10,
+        ),
+        (
+            "合同要求本周发运40台，打包完40台，仓库已经发出三批，每批12台。实际发货量是否够了？",
+            40,
+            36,
+        ),
+    ],
+)
+def test_independent_lots_cancellations_and_packets(text, target, actual):
+    result = compare(text)
+    assert result and (result.target, result.actual) == (target, actual), result
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "第一组完成巡检30次，第二组做完10次，任务要求40次。两组有重叠，没核实重叠数。实际巡检达标吗？",
+        "客户应收款3万元，到账3万元，后来签的变更单缺了写金额的那页。和最终应收一致吗？",
+        "本月账面库存20件，北仓实盘20件，南仓没有清点。总数相符吗？",
+    ],
+)
+def test_never_assume_no_overlap_or_an_empty_bin(text):
+    assert compare(text).status == "ambiguous"

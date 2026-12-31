@@ -43,7 +43,7 @@ def load(root, names):
         rel.require(sha256(data).hexdigest() == seals[name])
         batch = json.loads(data)
         rel.require(len(batch) == 48)
-        if name in ("duties.json", "continuity.json"):
+        if name in ("duties.json", "continuity.json", "novel.json"):
             rel.require(
                 Counter(x["kind"] for x in batch) == {"state": 32, "boundary": 16}
             )
@@ -161,14 +161,24 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--baseline", type=Path, required=True)
     cli.add_argument("--questions", type=Path, default=DOCS / "questions")
-    cli.add_argument("--batch", choices=("first", "second", "all"), required=True)
+    cli.add_argument(
+        "--batch", choices=("first", "second", "third", "all"), required=True
+    )
     cli.add_argument("--output", type=Path, required=True)
     args = cli.parse_args()
     rel.require(args.baseline.resolve() != HERE)
     names = {
         "first": ["amounts.json", "duties.json"],
         "second": ["verify.json", "continuity.json"],
-        "all": ["amounts.json", "duties.json", "verify.json", "continuity.json"],
+        "third": ["fresh.json", "novel.json"],
+        "all": [
+            "amounts.json",
+            "duties.json",
+            "verify.json",
+            "continuity.json",
+            "fresh.json",
+            "novel.json",
+        ],
     }[args.batch]
     rows = load(args.questions, names)
     before = collect(args.baseline, rows)

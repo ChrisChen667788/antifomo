@@ -178,3 +178,61 @@ def test_exclusive_branches_need_a_confirmed_outcome(outcome, expected):
         + "。交付还负责哪些事？"
     )
     assert_consistent(text, answer(text), expected)
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        (
+            "售前需要算出三个城市采用统一部署方式后的总工时。另一名同事要复用旧方案。两件事怎么跟？",
+            "estimate reuse",
+        ),
+        (
+            "现场技术员已经完成巡检人力测算。验收准备转给服务组，厂商还没交白名单。",
+            "dependency",
+        ),
+        ("销售提交前发现人天漏了驻点培训，要重新核算。工时测算转给售前。", "estimate"),
+        (
+            "原来的工时漏了培训，需要重新估算。客户验收还发现有报表错列要求返工。",
+            "estimate rework",
+        ),
+        ("售前收到了原先缺的资料。工期测算改由交付组负责。", "estimate"),
+        (
+            "售前收到了原先缺的资料，客户那边还有证书没给。交班还有什么事？",
+            "dependency",
+        ),
+        (
+            "售前还没收到此前缺的测试账号。工时估算还需继续。接班还要做什么？",
+            "dependency estimate",
+        ),
+        ("旧版导出错误已修复。甲方又要求免费加合同外的批注功能。怎么答复？", "scope"),
+        (
+            "旧版导出错误已修复。复验时又报错了，必须返工。甲方又要求免费加合同外功能。",
+            "scope rework",
+        ),
+    ],
+)
+def test_status_is_bound_to_the_correct_work(text, expected):
+    assert_consistent(text, answer(text), expected)
+
+
+@pytest.mark.parametrize(
+    "source, expected",
+    [("learned", False), ("project", True), ("selected", True), ("reviewed", True)],
+)
+def test_a_transfer_is_not_evidence_for_an_extra_deliverable(source, expected):
+    text = "客户没给授权文件，预估联调人天的任务转给售前。还有什么待办？"
+    result = advance(text, seed(text), "售前")
+    result["routes"]["scope"] = source
+    out = apply_responsibility(text, result, "售前")
+    assert ("scope" in out["routes"]) is expected
+    assert {"estimate", "dependency"} <= out["routes"].keys()
+
+
+def test_fixed_but_pending_retest():
+    from enterprise_structured import route
+
+    pending = (
+        "导出乱码已经修好了，可客户的测试环境还没恢复，复验只能等着，这个进度怎么报？"
+    )
+    assert_consistent(pending, route(pending), "dependency rework")

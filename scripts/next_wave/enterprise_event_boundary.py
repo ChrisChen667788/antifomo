@@ -10,6 +10,19 @@ _FIELD = re.compile(
     r"(?:哪一?(?:个|项)?字段(?:名|名称)?|哪一?(?:列|栏))(?:里|中|下|上)?(?:查到|找到|查看|读取)?$|"
     r"(?:字段|列|栏)的?(?:名|名称|标题)?(?:(?:是|叫)(?:什么|啥)|怎么写|如何命名)$"
 )
+# The requested output distinguishes one stored value from a grouped report.
+# These weaker clues only refine a result without a task or a ledger comparison.
+_STORED_VALUE = re.compile(
+    r"(?:只|仅)(?:需|要|查|看|返回|读取|显示|提供)[^,;。!?]{0,10}(?:原值|原始值|字段值?)$|"
+    r"(?:查|读取|查看)[^,;。!?]{0,8}(?:台账|系统|档案|登记表|明细表)(?:里|中|上)?的?"
+    r"(?:日期|时间|编号|状态|金额|姓名|负责人)$"
+)
+_REPORT = re.compile(
+    r"(?:汇总|整理|编写|生成|制作|输出)(?:成|为)?(?:一[份张])?(?:统计|项目|进度|业务)?"
+    r"(?:汇报|报表|报告|统计表)$|"
+    r"(?:出|做|制作|生成|提供|编写)(?:一[份张])?[^,;。!?]{0,12}(?:日报|周报|月报|季报|年报|报表)"
+    r"[,;].{0,18}(?:统计|汇总|列出|分组)"
+)
 _NONWORK = (
     (r"小说|文学创作|写作练习|剧本|虚构故事", r"倒叙|插叙|叙事|伏笔|情节|文笔|主角|人物塑造|写法"),
     (r"桌游|掷骰|骰子|扑克牌|打牌", r"概率|几率|点数|胜率|玩法"),
@@ -26,13 +39,23 @@ _MIXED = re.compile(
 _HUMAN = {"project", "reviewed", "selected", "manual"}
 
 
-def _kind(raw):
+def _kind(raw, result):
     text = re.sub(r"\s+", "", normalize("NFKC", raw)).rstrip("。!?.呢吗呀啊")
     if _MIXED.search(text):
         return None
     tail = re.split(r"[。;!?]", text)[-1]
     if _FIELD.search(tail) and not re.search(r"不(?:是问|查|看|问)|别问|不用管", tail):
         return "field"
+    if (
+        not result["routes"]
+        and result["comparison"]["status"] == "absent"
+        and result["guidance"]["kind"] in {"unrelated", "business", "uncertain"}
+        and not re.search(r"不(?:要|用|必|需|想|是|查|看)|无需|别再", tail)
+    ):
+        if _STORED_VALUE.search(tail):
+            return "field"
+        if _REPORT.search(tail):
+            return "report"
     if re.search(r"怎么|如何|几|多少|什么|哪|为啥|为何|请教", tail) and any(
         re.search(topic, text) and re.search(ask, tail) for topic, ask in _NONWORK
     ):
@@ -44,7 +67,7 @@ def protect_boundary(raw, result):
     """Apply a final purpose guard after integration, preserving explicit overrides."""
     if _HUMAN.intersection(result["routes"].values()):
         return result
-    kind = _kind(raw)
+    kind = _kind(raw, result)
     if not kind:
         return result
 

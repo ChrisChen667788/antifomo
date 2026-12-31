@@ -167,7 +167,7 @@ _FINISHED = re.compile(
     r"|(?:修好|修完|改好|修复|改完|更正|整改完)了|无需(?:再)?(?:返工|复验|修)"
 )
 _HANDOVER = re.compile(
-    "交接|交班|接班|下一班|接手|待办|待跟进|职责|当前任务|分工|还要跟|还负责|还得做|哪些(?:事|工作|任务|安排|需求|问题|职责|情况)|还剩什么|还要做什么"
+    "交接|交班|接班|下一班|接手|待办|待跟进|职责|当前任务|分工|还要跟|还负责|还得做|哪些(?:事|工作|任务|安排|需求|问题|职责|情况)|还剩什么|还要做什么|[两三几]件事|[两三几]项任务"
 )
 
 
@@ -245,6 +245,23 @@ def _owner(q, role):
 
 _STAFFING = re.compile(
     r"(?:报出|报一下|上报|给出|还须报|估算|测算|核算|预估|评估|要算|算出|报个|需要|所需).{0,9}(?:人数|几人|人手|人力|人员数量)"
+)
+_EFFORT_REQUEST = re.compile(
+    r"(?:要|需|须|还得|负责|请|帮忙|安排).{0,6}(?:算出|估出|核算|估算|测算|报出|估一估).{0,18}(?:工时|人天|人日|工作量|人时)"
+)
+_EFFORT_DONE = re.compile(
+    r"(?:已(?:经)?|刚|确认)(?:完成|做完|结束|交完|提交)了?.{0,10}(?:测算|估算|估工|人力评估)|"
+    r"(?:测算|估算|估工|人力评估)(?:任务|结果|工作)?(?:已(?:经)?|刚|确认)(?:完成|出炉|交付|提交|结束|做完)"
+)
+_MISSED_EFFORT = re.compile(
+    r"(?:工时|人天|工作量|估算|测算).{0,6}(?:漏|少算|没算)|漏估|漏算"
+)
+_REFORECAST = re.compile(r"重估|重新(?:核算|测算|估|算)|补估|再估|再算一遍")
+_REPAIR_DONE = re.compile(
+    r"(?:已(?:经)?|刚|确认)(?:修复|修好|修完|改完|更正|修正|解决)(?!方案|计划|时间|费用|安排)"
+)
+_PAST_GAP = re.compile(
+    r"(?:已(?:经)?|刚)?(?:拿到|收到|收齐|拿齐|取得|拿回)了?(?:原先|此前|之前|先前|原来|上次|一直|前几天).{0,6}(?:缺|欠|未到|没到|没给|没发)"
 )
 _REUSE_PRIOR = re.compile(
     r"(?:直接|仍|还|指定|照旧|继续|须|要|要求|拿|使用|决定|确认|就|可以|来)(?:使)?用(?:了|的)?(?:第?[一二三]期|上(?:一)?(?:期|轮|回|次|批|季|届|年|版|个项目)|原来|以往|以前|去年|老项目|旧版|原有)"
@@ -346,6 +363,14 @@ def _reduce(book, q, part, role):
         book.recipient = None
     has_condition = _conditions(book, q, part, team, moved)
     labels = _labels(q)
+    # A completed repair still has an open verification task while the
+    # retest is explicitly blocked. A later successful retest can close it.
+    if (
+        "rework" in book.duties
+        and re.search("复[验测].{0,5}(?:等|排队|没做|做不了|被卡)|等待复[验测]", q)
+        and not re.search("不[必用]|无需|通过", q)
+    ):
+        book.accept(Event(part, "rework", Action.RESUME, team))
     if "rework" in book.duties and re.search("修[图表]|改错|更正|补正|修订", q):
         labels.add("rework")
     explicit = set(labels)
@@ -375,6 +400,16 @@ def _reduce(book, q, part, role):
             return
     paused = bool(_PAUSE.search(q))
     resume = bool(_RESUME.search(q))
+    if (
+        "rework" in book.duties
+        and re.search(
+            "复发|(?:又|仍然|再次|还是|依旧|仍).{0,5}(?:报错|出错|失败|没过|未通过|出现问题|掉线|被退回|不合格)|必须返工",
+            q,
+        )
+        and not re.search("没有|并未|未再|不再|未曾", q)
+    ):
+        labels.add("rework")
+        resume = True
     # Restarting the project does not in itself reinstate every cancelled
     # subtask. A later directive can explicitly resume a particular one.
     if not labels and re.search(
@@ -440,8 +475,8 @@ def _reduce(book, q, part, role):
                 "没|未|待|还要|还需|再验|要复|要求|请|需要|通知|安排|责令", q
             )
             or label == "estimate"
-            and life.DONE_EFFORT.search(q)
-            and not re.search("未|没|还要|还需", q)
+            and (life.DONE_EFFORT.search(q) or _EFFORT_DONE.search(q))
+            and not re.search("未|没|还要|还需|仍要|怎么|如何|之前|以前|待确认", q)
         )
         if (
             closed
@@ -460,7 +495,11 @@ def _reduce(book, q, part, role):
             "不再|不用|无需|并非|不必|不需|没要求|没有要求", q
         ):
             book.accept(Event(part, label, Action.START, team))
-        if (label == "estimate" and _STAFFING.search(q)) or team == Owner.EXTERNAL:
+        if (
+            label == "estimate"
+            and (_STAFFING.search(q) or _EFFORT_REQUEST.search(q))
+            and not re.search("无需|不用|不需要|不必|不要|不再|不想|不用再", q)
+        ) or team == Owner.EXTERNAL:
             book.changed.add(label)
     book.recent = labels
 
@@ -504,6 +543,84 @@ def _alternatives(frames):
     return skip, decisions, pending
 
 
+def _status_cue(text):
+    return bool(
+        _EFFORT_REQUEST.search(text)
+        or _EFFORT_DONE.search(text)
+        or _PAST_GAP.search(text)
+        or (_REFORECAST.search(text) and _MISSED_EFFORT.search(text))
+        or (_REPAIR_DONE.search(text) and _RESUME.search(text))
+    )
+
+
+def _reconcile_evidence(result, frames, book, body):
+    """Resolve conflicts between confirmed actions and inferred labels."""
+    updates = {}
+    routes = result["routes"]
+    evidence = {
+        label: [
+            f
+            for f, row in zip(frames, result["events"], strict=True)
+            if label in row["causes"] or label in f.evidence
+        ]
+        for label in ("dependency", "rework", "scope")
+    }
+    # Mentions of a previously missing resource can be embedded in a receipt.
+    # Require all dependency evidence to be settled, even if another supplier
+    # never specified an item that could be bound to a Condition.
+    if (
+        "dependency" in routes
+        and evidence["dependency"]
+        and all(
+            _PAST_GAP.search(f.text)
+            and not _UNCONFIRMED.search(f.text)
+            and not chain._CONDITIONAL.search(f.text)
+            and not re.search(
+                "尚未|未能|还没|没(?:有)?(?:拿到|收到)|未(?:拿到|收到)|部分|仅|还差|仍缺|不全|才[能可]|等拿到|等收到|拿到.{0,8}后|收到.{0,8}后",
+                f.text,
+            )
+            for f in evidence["dependency"]
+        )
+        and not any(d.active for d in book.duties.get("dependency", []))
+    ):
+        updates["dependency"] = life.Update((), "此前缺少的材料已收到。")
+    # An omitted line in an estimate calls for a new estimate. A separate
+    # faulty deliverable or a request to repair it must survive this check.
+    if (
+        "rework" in routes
+        and "estimate" in routes
+        and _REFORECAST.search(body)
+        and _MISSED_EFFORT.search(body)
+        and evidence["rework"]
+        and all(
+            life.LABOR.search(f.text) or _REFORECAST.search(f.text)
+            for f in evidence["rework"]
+        )
+        and not re.search(
+            "报错|不合格|验收失败|错误|返工|修复|返修|错了|被退回|交付件|打回", body
+        )
+        and not book.duties.get("rework")
+    ):
+        updates["rework"] = life.Update((), "漏项属于工作量估算，未发现交付错误。")
+    # A change of owner alone is not an expansion of scope. Only discard
+    # model-only suggestions when independent work has direct evidence.
+    if (
+        routes.get("scope") == "learned"
+        and not evidence["scope"]
+        and any(
+            label in routes and label != "scope" for f in frames for label in f.evidence
+        )
+        and _TRANSFER.search(body)
+        and "scope" not in book.duties
+        and not re.search(
+            "合同|原定|约定|范围|白送|白拿|赠送|免费|无偿|额外|追加|增补|加做|变更|要求|另加",
+            body,
+        )
+    ):
+        updates["scope"] = life.Update((), "工作改派没有增加交付范围。")
+    return updates
+
+
 def apply_responsibility(raw, result, role, protect=()):
     """Apply confirmed changes only. A caller's role alone never narrows the query."""
     if (
@@ -517,6 +634,7 @@ def apply_responsibility(raw, result, role, protect=()):
     if not (
         _HANDOVER.search(raw)
         or _TRANSFER.search(raw)
+        or _status_cue(raw)
         or _PAUSE.search(raw)
         or _TEAM.search(raw)
         or re.search("拿到|已齐|已收|寄到|到齐", raw)
@@ -552,6 +670,7 @@ def apply_responsibility(raw, result, role, protect=()):
             _PAUSE.search(body)
             and _RESUME.search(body)
             or _TRANSFER.search(body)
+            or _status_cue(body)
             or re.search("拿到|已齐|已收|寄到|到齐", body)
         )
     ):
@@ -589,6 +708,18 @@ def apply_responsibility(raw, result, role, protect=()):
     routes = set(result["routes"])
     # A transfer may concern just one of several departments. When asked
     # for the complete handover, retain other explicitly assigned open work.
+    if (
+        handover
+        and not focus
+        and _TRANSFER.search(body)
+        and "dependency" not in routes
+        and "dependency" not in result["excluded"]
+        and any(d.active and d.condition for d in book.duties.get("dependency", []))
+        and not re.search(
+            "已解决|无需再等|不再等|不用再等|不再依赖|已经开工|改用", body
+        )
+    ):
+        book.changed.add("dependency")
     if handover and not focus and book.changed:
         for label, duties in book.duties.items():
             if (
@@ -600,6 +731,7 @@ def apply_responsibility(raw, result, role, protect=()):
             ):
                 book.changed.add(label)
     updates = book.project(routes, focus)
+    updates.update(_reconcile_evidence(result, frames, book, body))
     if (
         (focus or handover)
         and "scope" in routes

@@ -83,7 +83,16 @@ def check(suite):
     ids = {(t.attrib["classname"], t.attrib["name"]) for t in tests}
     if len(ids) != len(tests):
         raise ValueError("Duplicated test identities")
-    cases = {(m.split(".")[-1], n.split("[")[0]) for m, n in ids}
+
+    # A JUnit classname may name a pytest module or a unittest class within
+    # that module. Keep the full identity for duplicate detection above.
+    def module(classname):
+        parts = classname.split(".")
+        return next(
+            (part for part in reversed(parts) if part.startswith("test_")), parts[-1]
+        )
+
+    cases = {(module(m), n.split("[")[0]) for m, n in ids}
     files = {m for m, _ in cases}
     required = {p.stem for p in WAVE.glob("test_*.py")} | {p.stem for p in acceptance()}
     if required - files:
