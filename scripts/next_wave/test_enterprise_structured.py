@@ -116,3 +116,25 @@ def test_training_restricted_to_disclosed_sets():
         "third",
     }
     assert len([k for k in sources if "/" in k]) == 12
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "客户还想加一个合同外需求，计划30小时实际用了37小时，客户说刚好一样。",
+        "工单退回。项目预算30万，实付32万，口头说相等。",
+        "验收退回，项目预算五千元，费用五千，尚有未报销发票。",
+    ],
+)
+def test_words_do_not_override_numbers_or_gaps(text):
+    r = route(text)
+    assert r["comparison"]["status"] in ("different", "ambiguous")
+    assert "stable" not in r["routes"]
+
+
+def test_explicit_claim_is_labelled():
+    r = route(
+        "财务确认上期已付金额和批下来的预算分毫不差。本期还差云厂商的资源配额，机器现在起不来。"
+    )
+    assert "stable" in r["routes"]
+    assert any("未独立复算" in step for step in r["operations"])

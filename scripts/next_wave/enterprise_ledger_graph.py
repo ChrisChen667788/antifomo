@@ -46,7 +46,7 @@ _HOLD = re.compile(
 )
 _FEE = r"运费|手续费|服务费|税款|税费|附加费|差旅|邮费|尾款|杂费|费用|其他支出"
 _N = rf"(?:{_NUMBER})"
-_UNIT = r"万美元|万欧元|万港元|万港币|万元|万块|美元|欧元|港币|港元|人民币|元|块(?!怎么|如何|要|钱的)|个?人[日天周]|个?小时|个?工时|人时|分钟|个?(?:实例|设备|机器|机时|计费)小时|%|成|万(?![件张条人次份单台新英日])"
+_UNIT = r"万美元|万欧元|万港元|万港币|万新元|万元|万块|美元|欧元|新元|加元|澳元|日元|泰铢|英镑|瑞郎|韩元|港币|港元|人民币|元|块(?!怎么|如何|要|钱的|加|合|一[起共]|分别)|个?人[日天周]|个?小时|个?工时|人时|分钟|个?(?:实例|设备|机器|机时|计费)小时|%|成|万(?![件张条人次份单台新英日])"
 _MEASURE = re.compile(rf"({_N})({_UNIT})")
 _LIST = re.compile(
     r"(\d+(?:\.\d+)?(?:[和、及与]\d+(?:\.\d+)?)+)(个?小时|工时|分钟|人[天时日]|元|美元|欧元|万[元]?)"
@@ -68,7 +68,7 @@ _TIER = re.compile(
     rf"(?:首|前|起步)({_N})(小时|公里|件|天|次)[^\d,。]{{0,7}}({_N})元[,。]?(?:超|续|之[外后])[^\d,。]{{0,7}}每\2[^\d,。]{{0,4}}({_N})元[,。][^\d,。]{{0,9}}({_N})\2"
 )
 _FX = re.compile(
-    r"(?:每|(?<![\d.])1)(美元|欧元|港币|港元)(?:按|兑换|折合|折|兑|=)?(\d+(?:\.\d+)?)元(?:人民币)?"
+    r"(?:每|(?<![\d.])1)(美元|欧元|新元|加元|澳元|日元|泰铢|英镑|瑞郎|韩元|港币|港元)(?:按|兑换|折合|折|兑|=)?(\d+(?:\.\d+)?)元(?:人民币)?"
 )
 _SCALE = {
     "万元": 10000,
@@ -329,7 +329,7 @@ def _time_units(q, ledger):
 
 _CN = re.compile(r"[零一二三四五六七八九十百千万亿]+(?:点[零一二三四五六七八九]+)?")
 _EXPLICIT = re.compile(
-    r"人天|人日|个?工时|小时|人时|分钟|美元|欧元|港币|人成|人月|人周|%|成|角|毛|分|天|年|次|项|个|条|页|台|席|份|笔|件|套|张|名|人(?!民币)|批|期|站|家|组|轮|册|本|月|周|位|袋|瓶|米|小时|间|箱|班|场|晚|趟|点|日|单|户|字|张|倍|家|城|号"
+    r"人天|人日|个?工时|小时|人时|分钟|美元|欧元|新元|加元|澳元|日元|泰铢|英镑|瑞郎|韩元|港币|人成|人月|人周|%|成|角|毛|分|天|年|次|项|个|条|页|台|席|份|笔|件|套|张|名|人(?!民币)|批|期|站|家|组|轮|册|本|月|周|位|袋|瓶|米|小时|间|箱|班|场|晚|趟|点|日|单|户|字|张|倍|家|城|号"
 )
 _MONEY_FRAME = re.compile("万|人民币|元|块钱|￥")
 _CLOSED_LINES = re.compile(
@@ -446,7 +446,7 @@ def _work_rates(q, l):
     q = re.sub(r"按月扣(\d+)元共([一二三四五六七八九十0-9]+)次", r"实际\2次各扣\1元", q)
     q = re.sub(r"按(\d+)元(?:每|一)小时付完?", r"按每小时\1元付", q)
     q = re.sub(r"([一二三四五六七八九十]+)个月,?每月", r"\1月每月", q)
-    units = set(re.findall("美元|欧元|港币", q))
+    units = set(re.findall("美元|欧元|新元|加元|澳元|日元|泰铢|英镑|瑞郎|韩元|港币", q))
     if len(units) == 1 and re.search("人民币|元|万", q):
         coin = next(iter(units))
         q = re.sub(r"(?:结算|入账)?汇率(\d+(?:\.\d+)?)元", rf"每{coin}\1元", q)
@@ -454,7 +454,196 @@ def _work_rates(q, l):
     return q
 
 
+# A standard hour is not an elapsed hour. Attach the weight to the shift
+# before converting; every rule must match a measured shift and vice versa.
+_SHIFT_NAME = r"(?:白班|夜班|日班|早班|中班|晚班|周末|工作日|节假日)"
+_WEIGHT = re.compile(
+    rf"({_SHIFT_NAME})(?:按|每)?(?:"
+    rf"(?:实际时长|实际工时|照实|原时长|原时数|原数|实计)(?:算|计)?"
+    rf"|({_N})倍(?:折算|算|计)?"
+    rf"|(?:一|1)小时(?:折合|折|算|计)({_N})个?小时)"
+)
+_SHIFT_HOURS = re.compile(
+    rf"({_SHIFT_NAME})(?:实际|出勤|工作|值守|干了|做了|用了|实记|记录|实报|报了|加班|时长|共|合计|为|是){{0,4}}({_N})个?小时"
+)
+
+
+def _weighted_hours(q, ledger):
+    q = q.replace("白天", "白班").replace("夜间", "夜班")
+    q = _SPAN.sub(_half, q)
+    rates = {}
+    seen = set()
+    for rule in _WEIGHT.finditer(q):
+        tag = rule[1]
+        factor = _number(rule[2] or rule[3] or "1")
+        if tag in rates or factor <= 0:
+            raise Unclear("unit")
+        rates[tag] = factor
+    if not rates:
+        raise Unclear("unit")
+
+    def shift(m):
+        tag = m[1]
+        if tag not in rates or tag in seen:
+            raise Unclear("unit")
+        seen.add(tag)
+        return "实际折合" + _decimal_text(_number(m[2]) * rates[tag]) + "小时"
+
+    q = _SHIFT_HOURS.sub(shift, _WEIGHT.sub("", q))
+    if set(rates) != seen or re.search(_SHIFT_NAME, q):
+        raise Unclear("unit")
+    ledger.note("分别按各班次倍率折成标准工时")
+    return q.replace("标准工时", "小时")
+
+
+# Usage and tariff slots have matching dimension labels, even if the
+# invoice declares prices after all quantities or reverses their order.
+_CHANNEL = r"(?:输入|输出|请求|响应|上行|下行|读入|写出)"
+_METER = r"(?:词元|tokens?|字符|字节|条|次|页)"
+_LOAD = re.compile(
+    rf"({_CHANNEL})(?:实际|计费|用了|用量|共|为|是|合计){{0,4}}({_N})([万亿]?)个?({_METER})"
+)
+_PRICE_PER = re.compile(rf"每({_N})({_METER})?(?:费用|收|按|计费|单价)?({_N})元")
+_NAMED_PER = re.compile(
+    rf"(?:每({_N})({_METER})?)?({_CHANNEL})(?:每({_N})({_METER})?)?(?:收|按|费用|单价)?({_N})元"
+)
+
+
+def _metered(q, ledger):
+    # Keep fixed charges in place; only consume the matched usage and rates.
+    volumes = list(_LOAD.finditer(q))
+    if not volumes and not re.search(_CHANNEL, q):
+        q, n = re.subn(rf"({_N})[万亿]?个?(?:词元|tokens?)", lambda m: "请求" + m[0], q)
+        if n != 1:
+            raise Unclear("unit")
+        volumes = list(_LOAD.finditer(q))
+    if not volumes or len({m[4] for m in volumes}) != 1:
+        raise Unclear("unit")
+    unit = volumes[0][4]
+    amounts = {}
+    for m in volumes:
+        if m[1] in amounts:
+            raise Unclear("unit")
+        count = _number(m[2]) * _MULTIPLIER[m[3]]
+        if count.denominator != 1:
+            raise Unclear("unit")
+        amounts[m[1]] = count
+    last = None
+
+    def price(m):
+        nonlocal last
+        denom = m[1] or m[4] or last
+        label = m[3]
+        if label not in amounts or not denom or (m[2] or m[5] or unit) != unit:
+            raise Unclear("unit")
+        divisor = _number(denom)
+        if divisor <= 0:
+            raise Unclear("unit")
+        last = denom
+        paid = amounts.pop(label) * _number(m[6]) / divisor
+        return "实际计费" + _decimal_text(paid) + "元"
+
+    # A local rate immediately after its quantity inherits that channel.
+    def consumer(m):
+        following = q[m.end() :].lstrip(",、")
+        return m[1] if _PRICE_PER.match(following) else ""
+
+    q = _LOAD.sub(consumer, q)
+    q = re.sub(rf"({_CHANNEL})[,、](?=每)", r"\1", q)
+    q = _NAMED_PER.sub(price, q)
+    if amounts or re.search(_CHANNEL, q):
+        raise Unclear("unit")
+    ledger.note("各类用量除以计费基数再乘对应单价")
+    return q
+
+
+_COMPOUND = re.compile(
+    rf"({_N})(张卡|台机|台|人|个账号|套|张|个)[,、]?(?:各|每(?P<resource>张卡|张|台机|台|人|个账号|套|个))"
+    rf"(?:跑了?|用了?|使用|租用|工作|开了|工作了|共|运行了?)?({_N})个?(小时|分钟|天|月)[,、]?"
+    rf"(?:账单|结算|按|单价|计费){{0,4}}每(张卡|卡|台机|台|人|个账号|套|张|个)每(小时|分钟|天|月)({_N})元"
+)
+_QUARTER = re.compile(
+    rf"(?:前({_N})个?|第({_N})(?:季度)?(?:到|至)第?({_N}))季(?:度)?每季(?:度)?(?:实际|实付|付了?|扣了?|结算|支付){{0,3}}({_N})元"
+)
+
+
+def _expanded_rates(q, ledger):
+    if "标准工时" in q and re.search("夜班|夜间|倍|班|倍率|系数", q):
+        q = _weighted_hours(q, ledger)
+    if re.search(
+        rf"(?:词元|tokens?)|{_CHANNEL}.{{0,9}}{_METER}.{{0,6}}每(?:千|万|百万)", q
+    ):
+        q = _metered(q, ledger)
+
+    def compound(m):
+        count, source, per, duration, unit, billed, bill_unit, price = m.groups()
+        if (
+            (per and source != per and not (source == "张卡" and per == "张"))
+            or (source != billed and not (source == "张卡" and billed == "卡"))
+            or unit != bill_unit
+            or _number(count).denominator != 1
+        ):
+            raise Unclear("unit")
+        ledger.note("资源数乘单份用时和对应费率")
+        return (
+            "实际计费"
+            + _decimal_text(_number(count) * _number(duration) * _number(price))
+            + "元"
+        )
+
+    q = _COMPOUND.sub(compound, q)
+    if re.search(r"每(?:张卡|卡|台|人|套|个账号)每(?:分钟|小时|天|月)\d", q):
+        raise Unclear("unit")
+
+    def recurring(m):
+        months = _number(m["months"])
+        if months.denominator != 1 or months <= 0 or ("全年" in q and months != 12):
+            raise Unclear("partial")
+        ledger.note("按明确账期数乘月费")
+        return "实际计费" + _decimal_text(months * _number(m["price"])) + "元"
+
+    q = re.sub(
+        r"每月(?:收费|扣|收|单价|结算)?(?P<price>\d+(?:\.\d+)?)元,?(?:实际|最终|结算|付清|已经|订阅|已|共|用了|支付|一共){1,5}(?P<months>\d+)个月",
+        recurring,
+        q,
+    )
+
+    def quarters(m):
+        first = 1 if m[1] else _number(m[2])
+        last = _number(m[1] or m[3])
+        if not 1 <= first <= last <= 4:
+            raise Unclear("unit")
+        other = [
+            _number(k)
+            for k in re.findall(
+                rf"第({_N})季度(?:实付|支付|结清|付了|扣了)", q[m.end() :]
+            )
+        ]
+        if any(first <= k <= last or k > 4 for k in other) or len(other) != len(
+            set(other)
+        ):
+            raise Unclear("sum")
+        if re.search("全年|年度|年预算", q) and last - first + 1 + len(other) != 4:
+            raise Unclear("partial")
+        ledger.note("按不重叠的结算季度汇总")
+        return "实际计费" + _decimal_text((last - first + 1) * _number(m[4])) + "元"
+
+    q = _QUARTER.sub(quarters, q)
+
+    def daily(m):
+        ledger.note("已结人日乘日单价")
+        return "实际计费" + _decimal_text(_number(m[1]) * _number(m[2])) + "元"
+
+    q = re.sub(
+        rf"({_N})个?人[日天][、,]?(?:一(?:个)?人[日天]|每(?:个?人)?[天日])(?:结算|按|单价)?({_N})元",
+        daily,
+        q,
+    )
+    return q
+
+
 def _prepare(q, ledger):
+    q = _expanded_rates(q, ledger)
     q = _work_rates(_spoken(q), ledger)
     q = re.sub(
         r"([零一二三四五六七八九十]+)元(?=结清|付清|[,。;])",
@@ -546,7 +735,7 @@ def _terms(q, ledger):
         u = m[2].removeprefix("个")
         if u.endswith("小时") and u != "小时":
             u = "小时"
-        if u in ("万美元", "万欧元", "万港元", "万港币"):
+        if u in ("万美元", "万欧元", "万港元", "万港币", "万新元"):
             unit = _LABEL.get(u[1:], u[1:])
         else:
             unit = _LABEL.get(u, u)
@@ -604,7 +793,7 @@ def _guard(q):
     ):
         raise Unclear("pending")
     if _HOLD.search(q) and not re.search(
-        r"(?:已|全额|最终|后来|随后).{0,6}(?:返还|退回|归还|支付|退还|付清|结清|补付)|(?:净付|现金流|已付金额|实际付出|实际打款|付出去|结清)",
+        r"(?:已|全额|最终|后来|随后).{0,6}(?:返还|退回|归还|支付|退还|付清|结清|补付)|(?:净付|现金流|已付金额|实际付出|实际打款|付出去|结清|付清|支付完毕|实付完毕)",
         q,
     ):
         raise Unclear("pending")
@@ -652,7 +841,7 @@ def _evaluate(q, terms, l):
     if (
         re.search(r"未税|不含税|税前", q)
         and re.search(r"(?<!不)含税|价税合计|税后", q)
-        and not re.search("税率|税额|税款|增值税", q)
+        and not re.search("税率|税额|税款|增值税|%的?税|%加税", q)
     ):
         raise Unclear("unit")
     if not _ACTUAL.search(q) and not re.search(
@@ -725,7 +914,7 @@ def _evaluate(q, terms, l):
                 i
                 and l.actual is not None
                 and re.search("未税|不含税", terms[i - 1].before)
-                and re.match("补足税|加税|另付税", after)
+                and re.match("补足税|加税|另付税|的?税", after)
                 and t.value <= 1
             ):
                 l.actual += terms[i - 1].value * t.value
@@ -754,7 +943,7 @@ def _evaluate(q, terms, l):
             re.search("抵掉预付|抵扣预付", local)
             and re.search("补|付", local)
             or re.search("未税|不含税", local)
-            and re.search("补足税|加税|另付税", q)
+            and re.search("补足税|加税|另付税|%的?税", q)
         ):
             kind = "charge"
         elif (
@@ -858,7 +1047,17 @@ _PERIOD = re.compile(
 
 
 def _preflight(q):
-    if not _PLAN.search(q) or not _MEASURE.search(q):
+    if not _PLAN.search(q):
+        return None
+    if re.search("标准工时", q) and re.search(
+        "没给|未知|未定|没定|不清楚|不确定|不详|没说明|没提供|未提供|还没核", q
+    ):
+        return _answer("unit")
+    if re.search(
+        r"\d+(?:新币|越南盾|卢比|卢布|马币|林吉特|法郎|披索|比索|台币|瑞典克朗)", q
+    ):
+        return _answer("unit")
+    if not _MEASURE.search(q):
         return None
     if re.search(
         r"(?:金额|追加|抵扣|折扣|抵多少|代金券|抵用券|优惠|折算|单价|票据|尾款|另结|另计|另收|用量|税率|汇率|计租|计费|费用|工时|到账|核销|退款|已交|报销|退货|价格|结款|还需|结算价|结算单|加急|录时|待命|班次|收费|时长)[^。;]{0,18}(?:看不清|还没|待定|得看|还得|没写|没报|没定|没核|没说|没结|没出|未结|明天才|缺了|没拿到|不确定|还在等|在谈|未核|不详|不知道|另算|没有定|没填|待确认|没显示|没标|未计|不清楚|还要等|要等)|(?:不知|没说|未定|还没确定)[^。;]{0,8}(?:几个人|几小时|几天|多久|单价|汇率|税率|计费|多少)",
@@ -885,6 +1084,16 @@ def _preflight(q):
         q,
     ):
         return _answer("pending")
+    if "质保金" in q:
+        guarantee = re.split("[,。;?!]", q)
+        related = [part for part in guarantee if "质保金" in part]
+        if not re.search(
+            "付款|已付|又付|付清|已结|补付|也付|支付|实付|付掉|付了|结清|打款|退还|退回",
+            ",".join(related),
+        ) and not re.search(
+            "净付|现金流|已付金额|实际付出|实际打款|全部结清|均已付", q
+        ):
+            return _answer("pending")
     if _OPEN_PAYMENT.search(q) or re.search(
         r"退款[^。;]{0,12}(?:只|仅)?(?:审批|审核)通过(?![^。;]{0,10}(?:已到账|已收到|已入账))",
         q,
@@ -1001,17 +1210,29 @@ def assess(raw, previous):
         or not _MEASURE.search(q)
     ):
         return previous
+    dimensional = bool(
+        re.search(
+            "标准工时|每(?:张卡|卡|台|人|个账号|套)每|每季|词元|美元|欧元|新元|加元|日元|英镑|韩元|澳元|泰铢|瑞郎|港币|按每人天|小时单价|税率|不含税",
+            q,
+        )
+    )
     l = Ledger()
     terms = []
     try:
         q = _prepare(q, l)
         terms = _terms(q, l)
         if not terms or re.search(r"\d", terms[-1].after):
-            return previous
+            return _answer("unit") if dimensional else previous
         _guard(q)
         if not _evaluate(q, terms, l):
-            return previous
+            return (
+                _answer("unit")
+                if dimensional and previous["status"] not in ("ambiguous",)
+                else previous
+            )
     except Unclear as err:
+        if dimensional:
+            return _answer(err.args[0])
         if (
             err.args[0] == "sum"
             and len(terms) >= 3

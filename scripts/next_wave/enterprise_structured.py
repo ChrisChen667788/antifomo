@@ -8,7 +8,7 @@ from pathlib import Path
 
 from enterprise_calibration import apply
 from enterprise_context_transfer import suggest
-from enterprise_event_chain import close_effort, paired_fact, relations
+from enterprise_event_chain import close_effort, paired_fact, relations, stated_parity
 from enterprise_frames import _DELIVERABLE, _MEASURE, _OFF, parse
 from enterprise_intent_context import _REASONS
 from enterprise_ledger_graph import assess
@@ -194,6 +194,18 @@ def _compare(text, frames, base):
             "clarify": "",
         }
         math = ["定位计划和实际发生的两个金额或工时", "在同一单位下逐项核对"]
+    elif (
+        outcome["status"] in {"ambiguous", "absent"}
+        and (any(f.evidence for f in frames) or relations(frames))
+        and stated_parity(text)
+    ):
+        outcome = {
+            "status": "equal",
+            "basis": "已结事项明确描述为与计划相符",
+            "scope": "budget",
+            "clarify": "",
+        }
+        math = ["识别已结事项的计划与实际", "按提问中的一致性说明归类，未独立复算金额"]
     if past:
         math = ["已分开核对前段实耗和后续任务", *math]
     return outcome, math
@@ -296,6 +308,12 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
     if len(_MEASURE.findall(raw.replace(" ", ""))) >= 2 and re.search(
         "批[的了给复]|计划|预算|工时|获批|原定|原批|批[一二两三四五六七八九十0-9]|执行费|费用|结清|实付|已结",
         raw,
+    ):
+        ledger_evidence = True
+    if (
+        re.search("汇率|折算|折合人民币", raw)
+        and re.search("实付|实收|实际|费用|已付", raw)
+        and _MEASURE.search(raw)
     ):
         ledger_evidence = True
     shadow = any(e["role"] == role and matches(e["phrase"], raw) for e in corrections)
@@ -550,7 +568,7 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
                     and fiscal
                     and not _FUTURE.search(raw)
                     and not re.search(
-                        "估后续|估本期|帮估|再估|得预测|算算后面|人手|人力|估时|估一下|预留一下|人力估|工作量估|估算后|估出|估一估|估摸|多少|得几|要几|几位|几个",
+                        "先估|估后续|估本期|帮估|再估|得预测|算算后面|人手|人力|估时|估一下|预留一下|人力估|工作量估|估算后|估出|估一估|估摸|多少|得几|要几|几位|几个",
                         raw,
                     )
                 )
@@ -617,6 +635,46 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
             and not re.search("还想|额外|加做|新提|新增|又要", raw)
         ):
             routes.pop("scope")
+        # A system artifact containing 'permissions' is not a blocked approval.
+        if (
+            "dependency" in routes
+            and "dependency" not in trusted
+            and "dependency" not in links
+            and not re.search(
+                "没|未|不给|不批|不肯|被卡|缺|催|还在|要等|得等|等到|卡|迟迟|停了|阻|等着|不来|等.{0,10}给|得靠|取决|不让|有赖|不开放|等.{0,10}开|无法|没法",
+                raw,
+            )
+            and re.search(
+                "矩阵|旧版|权限表|权限清单|白名单页面|白名单功能|白名单配置|字段名|改名|权限模板|直接用|改角色|权限模块",
+                raw,
+            )
+        ):
+            routes.pop("dependency")
+        if (
+            "scope" in routes
+            and "scope" not in trusted
+            and "scope" not in links
+            and "rework" in routes
+            and re.search("漏|错误|补做|补齐|缺陷", raw)
+            and not re.search(
+                "合同|追加|额外|扩展|另外要|又想|白送|另加|范围|赠送|新增|免费加|多做|加一",
+                raw,
+            )
+        ):
+            routes.pop("scope")
+        if (
+            "dependency" in routes
+            and "dependency" not in trusted
+            and re.search(
+                "没签的|原先没包含|合同里没包含|原来没写|没有包含|没列在|没约定|没谈过",
+                raw,
+            )
+            and not re.search(
+                "催|还没|不给|等着|卡住|没法|发不出|停工|没开|没发|没给|缺少|没到|不来|未给|批不下|不能进|卡着|连不上|还在等|迟迟",
+                raw,
+            )
+        ):
+            routes.pop("dependency")
     for key in veto - trusted:
         routes.pop(key, None)
     r["excluded"] = sorted(veto - set(routes))

@@ -83,6 +83,11 @@ def meta_request(text, ledger, margin=0, actions=0):
             body,
         )
     )
+    if re.search(
+        "没实际项目|角色扮演|模拟.{0,8}练习|只是(?:演示|演习|培训|演戏)|虚构案例|演练中|培训.{0,7}(?:扮演|演一|假设)|例句.{0,10}(?:改写|翻译)|纯属假设|不是真的|没有实际|没有真实|照讲义",
+        body,
+    ):
+        return "unrelated"
     if blocked(body) and not (
         numbers
         or re.search(
@@ -118,7 +123,16 @@ def meta_request(text, ledger, margin=0, actions=0):
         and not activity
     ):
         return "report"
-    if operational:
+    if re.search(
+        "孩子|作业题|输入法|中文输入|挪到.{0,7}键|测试.{0,5}打字|打出这些字|小学数学|家长会|排队买|打游戏|旅游攻略|假期|暑假|寒假|假期去|猫咪|洗衣机|手工制作",
+        body,
+    ) and not re.search("甲方|客户|项目|合同|交付|软件|方案|供应商", body):
+        return "unrelated"
+    if operational or (
+        re.search("汇率|折合人民币|兑换", body)
+        and re.search("实付|实收|实际|住宿|费用|已付", body)
+        and figures
+    ):
         return ""
     if (activity and margin > 0.06) or (
         margin > 0.42
