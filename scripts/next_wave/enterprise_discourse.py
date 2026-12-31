@@ -489,9 +489,11 @@ def reconcile(text, result, role, *, protect=()):
         remove.add("scope")
     if (
         re.search(
-            "(?:只查|只看|只关心|改查).{0,14}(?:漏估|低估|工时估算|人力测算)", body
+            r"(?:只查|只看|只关心|改查)[^。!?！？;；]{0,14}(?:漏估|低估|工时估算|人力测算)",
+            text,
         )
         and routes.get("rework") == "learned"
+        and not re.search("返工|重做|打回|重算|修复|返修|重新", text)
     ):
         remove.add("rework")
     if (

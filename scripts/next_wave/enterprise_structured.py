@@ -6,6 +6,7 @@ from functools import lru_cache
 from hashlib import sha256
 from pathlib import Path
 
+from enterprise_budget_review import _answer
 from enterprise_calibration import apply
 from enterprise_context_transfer import suggest
 from enterprise_discourse import dependency_open, reconcile
@@ -468,6 +469,21 @@ def _route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=
         }
         math = []
     r.update(comparison=balance, operations=math)
+    # An incomplete estimate is not a request to compare against realized
+    # costs. Preserve any actual, open or budget-specific second intent.
+    if (
+        balance == _answer("partial")
+        and "estimate" in routes
+        and re.search("漏估|漏算|低估|少算|忘了算|没算上", raw)
+        and re.search("预估|估计|估算|人力|预排|排期", raw)
+        and not re.search(
+            "实[际耗付做报]|[支付]出|入账|结算|已[付花]|未[报付结]|预算|持平|差额|对账|完工|报销|开票",
+            raw,
+        )
+    ):
+        balance = _ABSENT.copy()
+        r.update(comparison=balance, operations=[])
+        ledger_evidence = False
     fiscal = bool(balance["status"] != "absent" or ledger_evidence)
     if fiscal and not _FUTURE.search(q) and "estimate" not in links:
         bound.discard("estimate")

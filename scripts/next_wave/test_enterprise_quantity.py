@@ -183,3 +183,29 @@ def test_reordered_evidence(text, status):
     assert r["comparison"]["status"] == status
     assert (status == "equal") == ("stable" in r["routes"])
     assert (status == "ambiguous") == bool(r["guidance"]["question"])
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "原先预估三天搞定割接，漏算了数据回灌的工时。",
+        "灾备从冷备升级到双活，回退演练要排多少人天？",
+        "先别看追加需求，只查漏估的人力成本和工时。",
+    ],
+)
+def test_estimate_without_a_reconciliation_request(question):
+    r = actual(question)
+    assert "estimate" in r["routes"] and "stable" not in r["routes"]
+    assert r["comparison"]["status"] == "absent"
+
+
+def test_do_not_discard_realized_costs_when_estimate_was_wrong():
+    r = actual(
+        "原来预估人力时漏算了巡检。批准预算500元，实际支出500元，还有差旅费没报。"
+    )
+    assert "stable" not in r["routes"] and r["comparison"]["status"] == "ambiguous"
+
+
+def test_rehearsal_example_stays_out_of_real_work():
+    r = actual("课堂角色扮演的练习题，回退演练要排多少人天？帮忙把题干翻译成英文。")
+    assert not r["routes"]
