@@ -12,7 +12,7 @@ def test_1249_evidence_must_be_complete_and_current(tmp_path):
     assert len(rows) == len({r["case"] for r in rows}) == 100
     assert check.matrix(rows) == (check.DOCS / "matrix.md").read_text()
     start = v10()
-    _, receipt = migration.rehearse(start, **_opts(start))
+    _, receipt = migration.rehearse(start, target_generation=12, **_opts(start))
     check.check_restore(receipt)
     broken = deepcopy(receipt)
     broken["stations"][2]["objects"] -= 1

@@ -27,6 +27,8 @@ GROWTH = (*FIELD, "sourcing", "strategy")
 OPERATIONS = (*GROWTH, "success", "actions")
 EVALUATION = (*OPERATIONS, "mutual", "pilot")
 ASSURANCE = (*EVALUATION, "rollout", "outlook")
+PRICING = (*ASSURANCE, "scope", "estimate")
+RESOLUTION = (*PRICING, "signoff", "variance")
 SCHEMAS = {
     "af.partition.1": MODULES,
     "af.partition.2": EXTENDED,
@@ -36,6 +38,8 @@ SCHEMAS = {
     "af.partition.6": OPERATIONS,
     "af.partition.7": EVALUATION,
     "af.partition.8": ASSURANCE,
+    "af.partition.9": PRICING,
+    "af.partition.10": RESOLUTION,
 }
 MAX_JOBS = 200
 MAX_ATTEMPTS = 6

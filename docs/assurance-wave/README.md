@@ -73,7 +73,7 @@ import json, enterprise_upgrade
 from test_enterprise_assurance_upgrade import v10
 from test_enterprise_operations_upgrade import _opts
 start = v10()
-print(json.dumps(enterprise_upgrade.rehearse(start, **_opts(start))[1]))
+print(json.dumps(enterprise_upgrade.rehearse(start, target_generation=12, **_opts(start))[1]))
 PY
 "$P" "$N/enterprise_assurance_check.py" --restoration "$OUT/restore.json" "$OUT/tests.xml" > "$OUT/targets.json"
 for generation in 11 12; do
