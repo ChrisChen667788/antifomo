@@ -1,0 +1,94 @@
+.roll-section {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.roll-section :is(input, textarea, select, button) {
+  max-width: 100%;
+  min-width: 0;
+  font: inherit;
+}
+.roll-section button {
+  min-height: 44px;
+  font-weight: 550;
+}
+.roll-section summary {
+  min-height: 44px;
+}
+.roll-section details[open] > summary {
+  color: var(--signal);
+}
+.roll-section p {
+  white-space: pre-wrap;
+}
+.roll-section .roll-bad,
+.roll-section .roll-danger > summary,
+.roll-section button.roll-danger {
+  color: var(--bad);
+}
+.roll-section .roll-bad:empty {
+  display: none;
+}
+.roll-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  align-items: end;
+  gap: 12px;
+}
+.roll-form label {
+  margin: 0;
+}
+.roll-form button {
+  justify-self: start;
+}
+.roll-form .roll-wide,
+.roll-form button {
+  grid-column: 1/-1;
+}
+.roll-section.roll-batch > details {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.roll-batch > details > summary {
+  font-size: 1.075rem;
+  font-weight: 610;
+}
+.roll-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+  gap: 12px;
+  margin: 18px 0 6px;
+}
+.roll-metrics dd {
+  font-size: 1.35rem;
+  margin: 0;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.roll-metrics dt {
+  font-size: 0.93rem;
+  color: var(--soft);
+}
+.roll-section progress {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--signal);
+}
+.roll-origin {
+  padding: 12px 14px;
+  border-inline-start: 3px solid var(--signal);
+  background: var(--tint);
+  border-radius: 4px;
+}
+.roll-archive {
+  padding: 4px 10px;
+}
+@media (max-width: 480px) {
+  .roll-metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .roll-section button {
+    width: 100%;
+    margin-right: 0;
+  }
+}
