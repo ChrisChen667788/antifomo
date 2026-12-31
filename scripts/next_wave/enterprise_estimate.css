@@ -1,0 +1,93 @@
+.estimate-panel {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.estimate-panel h3,
+.estimate-panel h4 {
+  font-size: 1rem;
+  margin: 10px 0 6px;
+}
+.estimate-panel summary,
+.estimate-panel button {
+  min-height: 44px;
+  max-width: 100%;
+}
+.estimate-panel summary {
+  border-radius: 6px;
+  padding-inline: 6px;
+}
+.estimate-panel details[open] > summary,
+.estimate-panel .est-status {
+  color: var(--signal);
+  font-weight: 650;
+}
+.estimate-panel .est-risk {
+  color: var(--bad);
+}
+.estimate-panel .est-risk:empty {
+  display: none;
+}
+.estimate-panel .est-grid,
+.estimate-panel .est-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+.estimate-panel .est-grid label {
+  align-content: start;
+  margin: 0;
+}
+.estimate-panel .est-wide {
+  grid-column: 1/-1;
+}
+.estimate-panel .est-stats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 164px), 1fr));
+  gap: 8px;
+}
+.estimate-panel .est-stats > div {
+  min-width: 0;
+  border-radius: 8px;
+  background: var(--bg);
+  padding: 10px 12px;
+}
+.estimate-panel .est-stats > div:first-child {
+  background: var(--tint);
+}
+.estimate-panel .est-stats strong {
+  font-size: 1.12rem;
+  margin: 0;
+}
+.estimate-panel .est-scenario {
+  border-left: 3px solid var(--signal);
+  padding-left: 14px;
+}
+.estimate-panel .est-item {
+  border-top: 1px solid var(--line);
+  padding-block: 6px;
+}
+.estimate-panel .est-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 6px 12px;
+  align-items: baseline;
+  padding-block: 5px;
+}
+@media (max-width: 560px) {
+  .estimate-panel .est-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .estimate-panel .est-stats > div {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 8px;
+    padding: 8px 10px;
+  }
+  .estimate-panel .est-grid input,
+  .estimate-panel .est-grid select {
+    font-size: 16px;
+  }
+}
