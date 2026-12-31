@@ -4,6 +4,8 @@
 
 [已交付的重要更新](../CHANGELOG.md) · [当前能力和证据口径](../docs/current-product-status.md) · [历史规划归档](../docs/public-roadmap.archive.md)
 
+[第 401–500 项 · 客户计划、售前验证、分批上线与经营预测](assurance-wave/README.md)　V11、V12 独立候选，使用合成项目验证。
+
 ## 商业工作台的下一阶段
 
 [200 项候选版本与验证记录](next/README.md)从商业化团队的一笔业务出发。销售找回临期标包，售前能定位未核证据，经理可提前判断会签缺人，交付和服务能核对接班、责任与续约依据。

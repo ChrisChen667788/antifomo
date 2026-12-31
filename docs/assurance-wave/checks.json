@@ -1,0 +1,232 @@
+{
+  "targets": {
+    "first": 401,
+    "last": 500,
+    "covered_by_tests": 100,
+    "modules": {
+      "mutual": 25,
+      "pilot": 25,
+      "rollout": 25,
+      "outlook": 25
+    }
+  },
+  "contracts": [
+    "11.49.0-alpha.1",
+    "12.49.0-alpha.1"
+  ],
+  "default_app": "3.0.0-rc.12",
+  "local_only": true,
+  "production_approved": false,
+  "synthetic": true,
+  "specialist_tests": {
+    "passed": 131,
+    "included_in_history": true
+  },
+  "history": {
+    "passed": 2597,
+    "suites": 131,
+    "verified_links": 391,
+    "first": 110,
+    "last": 500
+  },
+  "browser": {
+    "V11_V12": 66,
+    "V10": 16,
+    "by_session": {
+      "v11-0": {
+        "chromium": 5,
+        "webkit": 5
+      },
+      "v11-1": {
+        "chromium": 7,
+        "webkit": 7
+      },
+      "v12-0": {
+        "chromium": 9,
+        "webkit": 9
+      },
+      "v12-1": {
+        "chromium": 12,
+        "webkit": 12
+      },
+      "v10-1": {
+        "chromium": 8,
+        "webkit": 8
+      }
+    },
+    "widths": [
+      1360,
+      320
+    ],
+    "page_overflow": 0,
+    "broken_metric_values_v11_v12": 0,
+    "physical_device": false
+  },
+  "backup": {
+    "stations": [
+      {
+        "schema": "af.partition.6",
+        "digest": "3799658f432f472ee4d47f3e2e613d09b22b769d48dab758f43c6b6a312031aa",
+        "projects": 2,
+        "objects": 32,
+        "attachments": 27
+      },
+      {
+        "schema": "af.partition.7",
+        "digest": "413c99f6acfa92f478343fe27c640ac241a53de16aa05818a8de87e8f0c9fffa",
+        "projects": 2,
+        "objects": 36,
+        "attachments": 27
+      },
+      {
+        "schema": "af.partition.8",
+        "digest": "955b2e0bfd5e1196641576b341b19799755d7273b3382c928181bae1dde5a9f0",
+        "projects": 2,
+        "objects": 40,
+        "attachments": 27
+      },
+      {
+        "schema": "af.partition.7",
+        "digest": "413c99f6acfa92f478343fe27c640ac241a53de16aa05818a8de87e8f0c9fffa",
+        "projects": 2,
+        "objects": 36,
+        "attachments": 27
+      },
+      {
+        "schema": "af.partition.6",
+        "digest": "3799658f432f472ee4d47f3e2e613d09b22b769d48dab758f43c6b6a312031aa",
+        "projects": 2,
+        "objects": 32,
+        "attachments": 27
+      }
+    ],
+    "digest": "955b2e0bfd5e1196641576b341b19799755d7273b3382c928181bae1dde5a9f0",
+    "roundtrip": true,
+    "original_unchanged": true,
+    "activated": false,
+    "production_approved": false
+  },
+  "postgres": {
+    "server": "postgres (PostgreSQL) 16.15",
+    "synthetic": true,
+    "enterprise_revisions": {
+      "enterprise_mutual": 12,
+      "enterprise_outlook": 2,
+      "enterprise_pilot": 10,
+      "enterprise_rollout": 17
+    },
+    "cold_copy_equal": true,
+    "multi_node": false,
+    "production_approved": false
+  },
+  "model": {
+    "interactive": {
+      "fixture": "b84e7c8d746c74ec13257744da57f83a7c9128768d5b507fc409a84c29fed224",
+      "synthetic": true,
+      "rule_hits": 12,
+      "abstained": 2,
+      "eligible": 12,
+      "valid_pairs": 0,
+      "inconsistent": 0,
+      "matched": 0,
+      "consistent_wrong": 0,
+      "fallback": {
+        "timeout": 1,
+        "cooldown": 11
+      },
+      "max_wait_ms": 2000,
+      "deadline_seconds": 2,
+      "auto_enabled": false,
+      "engine": "qwen3.5:0.8b"
+    },
+    "final-model": {
+      "fixture": "b84e7c8d746c74ec13257744da57f83a7c9128768d5b507fc409a84c29fed224",
+      "synthetic": true,
+      "rule_hits": 12,
+      "abstained": 2,
+      "eligible": 12,
+      "valid_pairs": 12,
+      "inconsistent": 12,
+      "matched": 0,
+      "consistent_wrong": 0,
+      "fallback": {
+        "position_sensitive": 12
+      },
+      "max_wait_ms": 14494,
+      "deadline_seconds": 35,
+      "auto_enabled": false,
+      "engine": "qwen3.5:0.8b"
+    },
+    "final-interactive": {
+      "fixture": "b84e7c8d746c74ec13257744da57f83a7c9128768d5b507fc409a84c29fed224",
+      "synthetic": true,
+      "rule_hits": 12,
+      "abstained": 2,
+      "eligible": 12,
+      "valid_pairs": 12,
+      "inconsistent": 12,
+      "matched": 0,
+      "consistent_wrong": 0,
+      "fallback": {
+        "position_sensitive": 12
+      },
+      "max_wait_ms": 1269,
+      "deadline_seconds": 2,
+      "auto_enabled": false,
+      "engine": "qwen3.5:0.8b"
+    }
+  },
+  "deferred": [
+    "WeChat / official accounts / desktop collector",
+    "real customer approvals, production CRM, payments and human ROI",
+    "multi-node recovery, operational rollout and live SLA",
+    "physical mobile, native browser and screen reader"
+  ],
+  "commercial": {
+    "frontend": {
+      "numTotalTests": 1173,
+      "numPassedTests": 1173,
+      "numFailedTests": 0,
+      "numPendingTests": 0
+    },
+    "backend": {
+      "tests": 2794,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "steps": [
+      [
+        "npm",
+        "run",
+        "lint"
+      ],
+      [
+        "npx",
+        "vitest",
+        "run"
+      ],
+      [
+        "npm",
+        "run",
+        "competitive:monitor:test"
+      ],
+      [
+        "node",
+        "--test",
+        "scripts/public_url_guard.test.mjs"
+      ],
+      [
+        "npm",
+        "run",
+        "build"
+      ],
+      [
+        "backend/.venv311/bin/python",
+        "-m",
+        "pytest"
+      ]
+    ],
+    "excluded_files": 34
+  }
+}

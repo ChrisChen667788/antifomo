@@ -2,6 +2,8 @@
 
 **3.0.0-rc.12 · 统一候选版**　[产品首页](../README.md) · [上版实机图集](media/rc11/gallery.md) · [本版核验](releases/3.0.0-rc.12.md)
 
+[第 401–500 项 · 客户计划、售前验证、分批上线与经营预测](assurance-wave/README.md)　V11、V12 独立候选，使用合成项目验证。
+
 [第 301–400 项 · 订阅雷达、竞标策略、客户成功与项目行动台](operations-wave/README.md)
 
 [第 201–300 项 · 商机、应标、履约与经验库候选](field-wave/README.md)
