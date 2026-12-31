@@ -53,6 +53,22 @@ def resolve(raw: str) -> Projection | None:
         or re.search("达到约定|核下完成|够了吗|齐吗|能核实|对得上|收的数", body)
     ):
         return None
+    # An obsolete estimate is only context when the question explicitly
+    # compares a later, jointly confirmed price against actual receipts.
+    if (
+        "预算" in body
+        and re.search("实收|实到|到账", body)
+        and re.search(
+            "双方.{0,8}(?:应付总价|结算价|应收金额).{0,4}(?:确认|确定|核定)", body
+        )
+        and re.search("实收.{0,7}(?:确认|最终|最后|结算)", body)
+        and not re.search("未|没|待|预计|可能|计划|拟|申请|说|称|追加|调整预算", body)
+    ):
+        body = re.sub(
+            r"(^|[,。;])(?:最初|原先|起初|原始|先前)预算(?:是|为)?[一二三四五六七八九十百千万零.0-9]+元(?=[,。;])",
+            r"\1",
+            body,
+        )
     # "推迟到" describes a change of date, not an employee being late.
     # An unpriced charge on the client bill still prevents reconciliation
     # when its label is also used in payroll.
@@ -80,6 +96,8 @@ def resolve(raw: str) -> Projection | None:
         clauses = PARTS.split(body)
         if unit == "元":
             cash.check_charges(clauses)
+            if cash.certified_zero(ledger, rows, clauses, body):
+                return ledger.result()
         else:
             work.check_basis(rows, clauses, question)
         if unit != "元" and re.search(
@@ -122,6 +140,8 @@ def resolve(raw: str) -> Projection | None:
             work.settle(ledger, rows, body, question)
         return ledger.result()
     except Unsupported:
+        if unit == "元" and cash._REVERSE.search(body):
+            return ledger.result("bank")
         return None
     except NeedEvidence as exc:
         return ledger.result(exc.args[0])

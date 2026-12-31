@@ -6,14 +6,20 @@ from dataclasses import replace
 
 from enterprise_balance import _number
 from enterprise_event_dimensions import NUMBER
-from enterprise_settlement22_ledger import NeedEvidence, Unsupported, require, select
+from enterprise_settlement22_ledger import (
+    NeedEvidence,
+    Unsupported,
+    read,
+    require,
+    select,
+)
 
 _GOAL = re.compile(
     "承诺|目标|答应|约定|原定|合同要求|应做|应完成|计划完成|要求.{0,8}(?:完成|办结|完工)|"
-    "要做|要办结|按约要|必须|约好"
+    "应享受|应享有|要做|要办结|按约要|必须|约好"
 )
 _DONE = re.compile(
-    "完成|办结|完工|处理完|做完|修完|办完|装完|已解决|成功|结案|已处理|执行完"
+    "完成|办结|完工|处理完|做完|修完|办完|装完|修好|已解决|成功|结案|已处理|执行完"
 )
 _OPEN = re.compile(
     r"待(?:派|办|料|处理|备件|配件|维修|安装)|(?:没|未)(?:结|修完|完|办|派|分派|取|处理|执行)|"
@@ -105,7 +111,12 @@ def _amendments(rows, goal, question, ledger):
             continue
         text = row.text
         moved = _MOVED.search(text) and re.search("下[周月季]|下个[月季]|下期", text)
-        if not (revised and (_ADD.search(text) or _REDUCE.search(text) or moved)):
+        reset = re.search(
+            "(?:目标|承诺量|次数|单量).{0,3}(?:调为|调整为|改为|改成|变更为)#", text
+        )
+        if not (
+            revised and (_ADD.search(text) or _REDUCE.search(text) or moved or reset)
+        ):
             remaining.append(row)
             continue
         if re.search(
@@ -122,7 +133,11 @@ def _amendments(rows, goal, question, ledger):
             "本[周月季期]|当[周月季期]|这[周月季期]", goal.text + question
         ):
             raise NeedEvidence("scope")
-        ledger.write(row, "baseline", "add" if _ADD.search(text) else "subtract")
+        ledger.write(
+            row,
+            "baseline",
+            "set" if reset else "add" if _ADD.search(text) else "subtract",
+        )
     return remaining
 
 
@@ -172,6 +187,126 @@ def _combined_targets(ledger, rows, body, question):
     return True
 
 
+def _visit_remainder(ledger, rows, body, question):
+    """Convert visits into service units only with an explicit closed partition."""
+    if not re.search("另算|不计入|另计|不算", body) or not re.search(
+        "上门|出勤|到场", body
+    ):
+        return False
+    separate = re.search(r"([一-龥]{2,6})(?:另算|另计|不计入|不算)", body)
+    visits = [
+        r
+        for r in rows
+        if re.search("上门|出勤|到场", r.text)
+        and re.search("共|合计|一共|总计", r.text)
+        and not _GOAL.search(r.text)
+    ]
+    excluded = [r for r in rows if re.search("只做|仅做|只处理|仅处理|专做", r.text)]
+    if not (visits and excluded):
+        return False
+    require(
+        len(visits) == len(excluded) == 1 and separate and ledger.unit == "次", "scope"
+    )
+    target = [r for r in rows if _GOAL.search(r.text)]
+    require(
+        len(target) == 1
+        and not re.search(
+            "计划|排了|预约|未|没|预计|拟|可能|待定|[?]其余",
+            visits[0].text + excluded[0].text,
+        ),
+        "scope",
+    )
+    activity = re.split("只做|仅做|只处理|仅处理|专做", excluded[0].text)[-1].rstrip(
+        "#"
+    )
+    require(
+        activity
+        and activity in separate[1]
+        and activity not in target[0].text
+        and "其中" in excluded[0].text,
+        "allocation",
+    )
+    rates = [
+        r
+        for r in rows
+        if re.search(
+            "(?:其余|剩下|其他|余下).{0,4}每次(?:都|均|已|完成|做了)*#", r.text
+        )
+    ]
+    require(
+        len(rates) == 1
+        and len(rows) == 4
+        and not re.search("计划|将|未|预计|拟|可能|待|吗|能否", rates[0].text),
+        "actual",
+    )
+    rate = rates[0]
+    label = rate.text.split("#")[-1]
+    require(
+        label and label in target[0].text and label in question and rate.value > 0,
+        "scope",
+    )
+    ledger.write(target[0], "baseline")
+    ledger.write(visits[0].scaled(rate.value))
+    ledger.write(excluded[0].scaled(rate.value), action="subtract")
+    return True
+
+
+def _completed_records(ledger, rows, body):
+    """Count de-duplicated records only under a one-record-one-job mapping."""
+    if ledger.unit != "单" or not re.search("条(?:已)?(?:完成|完工|办结)记录", body):
+        return False
+    if not re.search("重复|重传|去重", body):
+        return False
+    records, _ = read(body, "条")
+    records = [r for r in records if not re.search("每#.{0,4}对应", r.text)]
+    targets = [r for r in rows if _GOAL.search(r.text)]
+    mappings = [
+        r for r in rows if re.search("每一?条.{0,4}对应#(?:独立|已|完工|完成)", r.text)
+    ]
+    require(
+        len(rows) == 2
+        and len(targets) == len(mappings) == 1
+        and mappings[0].value == 1,
+        "unit",
+    )
+    require(
+        len(records) == 2
+        and "记录" in records[0].text
+        and re.search("重复|重传", records[1].text)
+        and not re.search(
+            "预计|未|没|可能|不一定|疑似|没有|待查|各自|计划|其中只有", body
+        ),
+        "scope",
+    )
+    ledger.write(targets[0], "baseline")
+    ledger.write(records[0])
+    ledger.write(records[1], action="subtract")
+    return True
+
+
+def _channel_scope(rows, body, question):
+    """A requested in-person count excludes remote interactions only on explicit scope."""
+    onsite = "现场|到场|上门"
+    if not (
+        re.search(onsite, question)
+        and re.search("线上|视频|远程", body)
+        and re.search("(?:线上|视频|远程).{0,6}(?:不计入|另计|另算|不算)", body)
+    ):
+        return rows
+    kept = []
+    for row in rows:
+        if re.search("线上|视频|远程", row.text):
+            require(not re.search("现场|上门|合计|其中|包含", row.text), "allocation")
+            continue
+        if re.search(
+            "(?:实际|实做|确认)(?:现场|上门|到场)", row.text
+        ) and not _GOAL.search(row.text):
+            row = replace(row, text=row.text + "完成")
+        kept.append(row)
+    require(kept, "actual")
+    return kept
+
+
 def _classify(row):
     t = row.text
     if re.search(
@@ -194,7 +329,7 @@ def _classify(row):
         return "moved"
     if _OPEN.search(t):
         return "open"
-    if re.search("失败|未成功", t):
+    if re.search("失败|未成功|无人接听|未接通|中途挂断|未接听|拒接", t):
         return "failed"
     if "关闭" in t:
         return "closed"
@@ -211,7 +346,7 @@ def _classify(row):
             and not re.search("前.{1,4}月|上半|下半|前.{1,4}周", t)
             else "done"
         )
-    if re.search("执行|尝试", t):
+    if re.search("执行|尝试|拨出|拨打", t):
         return "attempted"
     if _INTAKE.search(t):
         return "intake"
@@ -359,11 +494,19 @@ def settle(ledger, rows, body, question):
         and not re.search("实际|已|记录|清单", rows[0].text)
     ):
         rows[0] = replace(rows[0], text=rows[0].heading + rows[0].text)
+    if _completed_records(ledger, rows, body):
+        return
+    if ledger.unit == "次" and re.search("拨打|拨出", body):
+        rows = [
+            r
+            for r in rows
+            if not (r.value == 1 and re.search("才算#|才计入#|算作#", r.text))
+        ]
     if not any(_GOAL.search(r.text) for r in rows):
         raise Unsupported
     if re.search(
         "重复|重合|重叠|交叉|共同处理|去重|只看周末|只算周末|每周|每天|连续|工作日|上周|上月|调低|追加|移到|移出|改到|顺延|调高|累计完成率",
-        body,
+        re.sub("没有重复|互不重复|不重复", "", body),
     ):
         raise Unsupported
     if re.search(
@@ -374,12 +517,21 @@ def settle(ledger, rows, body, question):
     rows = select(rows, question, _GOAL)
     if any(row.value.denominator != 1 for row in rows):
         raise NeedEvidence("unit")
+    if _visit_remainder(ledger, rows, body, question):
+        return
+    rows = _channel_scope(rows, body, question)
     rows, sites = _dimension(rows, body, question)
     if _combined_targets(ledger, rows, body, question):
         return
     if not sites and any(re.search("每家|每个|各(?!自)", row.text) for row in rows):
         raise Unsupported
     goals = [r for r in rows if _GOAL.search(r.text)]
+    if (
+        len(goals) == 2
+        and re.search("(?:调为|调整为|改为|改成|变更为)#", goals[1].text)
+        and re.search("调整后|变更后|新约定|新目标", question)
+    ):
+        goals = goals[:1]
     if len(goals) != 1:
         raise Unsupported
     goal = goals[0]

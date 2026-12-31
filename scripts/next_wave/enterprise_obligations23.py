@@ -431,7 +431,189 @@ def _actions(q, book, moved):
     return {k: action for k in sorted(referred)}
 
 
-def _read(frames, focus, role):
+# A prior reference plus a concrete new use is evidence of reuse. A plain
+# mention of a historic document, including a delivered one, is insufficient.
+_PRIOR = re.compile(
+    r"去年|往年|前年|去年底|上(?:个|回|次|一|届|月|周|期)|以前|此前|之前|老(?:客户|厂|店|项目)|原来的"
+)
+_MATERIAL = re.compile(
+    r"视频|片段|录像|录屏|版式|讲稿|发言稿|话术|图片|素材|文案|课件|手册|"
+    r"图纸|底图|模板|示例|样例|案例|图表|那[一本份段节页张套]|那一[段节页张套]"
+)
+_ADOPT = re.compile(
+    r"照着|照.{1,9}那|拿来|搬来|剪(?:辑|个|成)|剪出|放进|插入|并入|调入|改编|"
+    r"直接用|作为底|当(?:作)?底|引用|采用|继续用|加进|嵌入|套进"
+)
+_LAYOUT = re.compile(
+    r"(?:版式|格式|结构|样式|排版|布局).{0,5}(?:照|参照|按).{1,12}(?:那|上回|上次|旧|原来)"
+)
+_FEE_REQUEST = re.compile(
+    r"(?:运费|运输费|租金|人工费|服务费|使用费|年费|单价|报价|总价|费用|成本)"
+    r".{0,7}(?:多少钱|多少|几块|几元|给.{0,3}个数|报个价)|"
+    r"(?:另收|多收|还要收|另付|多付|要价|收费|加收).{0,4}多少钱|"
+    r"(?:给我|请报|算下|说说|报一下).{0,8}(?:费用|成本|总价|单价|运费)"
+)
+_DELIVERY_TIME = re.compile(
+    r"(?:几点|多久|几天|多长时间|最早|最快|什么时候|何时).{0,7}"
+    r"(?:能|可以|才能).{0,8}(?:交|发|送|改完|出稿|上线|完工|做完|修好|装完)"
+)
+_CHANGE_BASE = re.compile(
+    r"(?:原单|合同|协议|服务|订单|范围|套餐|原定).{0,8}只(?:签|做|管|包|含|有|提供|出)|"
+    r"(?:维保|服务包|协议|订单|原单|已签|签的).{0,8}(?:没有|没含|没写|不含|未含|没列|不包)|"
+    r"(?:之前|原来|当初|原先).{0,5}(?:没签|没约定)"
+)
+_EXTRA_WORK = re.compile(
+    r"(?:还|也|另|又).{0,5}(?:要我们|要咱们|派人|得做|要做|要求|加回|要加|要提供|再做|办一|上门|来约)|"
+    r"(?:再|重新|又).{0,12}(?:提了?回|加回|恢复|拍板|约课|约培训|要求)|"
+    r"(?:撤回|撤掉|取消).{0,12}(?:提了?回|加回|恢复|照做|又要)"
+)
+_BAD_PRODUCT = re.compile(
+    r"漏掉|漏写|漏填|漏了|少写|少填|少印|遗漏|写反|写错|印错|弄颠倒|算了两次|算了两遍|发错|交错的"
+)
+_CORRECT_PRODUCT = re.compile(
+    r"更正|补进|补回|补录|补写|补上|订正|改好|重新发|重发|修正|得重算|换了|换好|已替换"
+)
+_PERSIST = re.compile(
+    r"(?:还是|依旧|依然|仍然|仍|又).{0,6}(?:不严|不对|不亮|不通|不好用|失灵|打不开|关不了|开不了|坏|报错|漏打|漏水|失败|停机|闪退)"
+)
+_PERMISSION_GATE = re.compile(
+    r"(?:先|得|等|要|需)(?:等)?(?:物业|园区|甲方|客户|主办方|管理处|业主|场方).{0,5}"
+    r"(?:批|开|出|发|办|给|确认|核准).{0,12}(?:许可|证|准入|审批|场地|权限|授权|通行|批文)"
+)
+_PENDING_RIGHTS = re.compile(
+    r"(?:权限|授权|版权|许可|使用权|访问权|下载权).{0,8}(?:没|未|还缺|不批|不放开|不开放|待批|待确认)"
+)
+_ACCESS_BARRIER = re.compile(
+    r"(?:物业|园区|商场|客户|甲方|业主|厂区|房东|场方).{0,10}"
+    r"(?:没|未|不肯|不让|拒绝).{0,12}(?:打开|解锁|放行|送电|通电|开放|开门|开锁|开通|放开)"
+)
+_CLOSED_TICKET = re.compile(
+    r"(?:报修单|维修单|返修单|工单|故障单)(?:已|已经|刚|刚刚)(?:结(?:案|单|束)?|关闭|办完|销单)了?(?:$|(?=[，。；,.!！]))"
+)
+_CONTEXT_CUE = re.compile(
+    "|".join(
+        rx.pattern
+        for rx in (
+            _FEE_REQUEST,
+            _DELIVERY_TIME,
+            _MATERIAL,
+            _CHANGE_BASE,
+            _BAD_PRODUCT,
+            _ACCESS_BARRIER,
+            _PERMISSION_GATE,
+            _PENDING_RIGHTS,
+            _CLOSED_TICKET,
+            _PERSIST,
+            _FAULT,
+        )
+    )
+)
+
+
+def _linked(frames):
+    """Bind a statement to nearby evidence; return only the operative clause.
+
+    Lookahead is used for corroboration (e.g. signed receipt). The transition is
+    replayed in normal clause order so a subsequent withdrawal can still win.
+    """
+    linked = {}
+
+    def mark(part, label, action):
+        linked.setdefault(part, {})[label] = action
+
+    for i, f in enumerate(frames):
+        q = f.text
+        if (
+            _PENDING.search(q)
+            or life.SKIP.search(q)
+            or resp._NEGATED.search(q)
+            or re.search(
+                "没要求|未要求|没让|没有要求|不需要|不打算|不用再?|不想|无需|无须|不必",
+                q,
+            )
+        ):
+            continue
+        earlier = [x.text for x in frames[max(0, i - 3) : i]]
+        later = [x.text for x in frames[i + 1 : i + 4]]
+        old = "，".join(earlier)
+        tail = "，".join(later)
+        if _FEE_REQUEST.search(q) and not re.search(
+            "已付|实付|结清|历史|已收|实际|去年花|已报销|已花", q
+        ):
+            mark(f.part, "estimate", "resume")
+        if _DELIVERY_TIME.search(q) and (
+            _FIX.search(old) or _BAD_PRODUCT.search(old) or _CORRECT_PRODUCT.search(old)
+        ):
+            mark(f.part, "estimate", "resume")
+        if (
+            _EXTRA_WORK.search(q)
+            and _CHANGE_BASE.search(old + "，" + q + "，" + "，".join(later[:1]))
+            and (
+                not _CLOSE.search(q)
+                or re.search("(?:撤回|撤掉|取消).{0,12}(?:提了?回|加回|恢复|又要)", q)
+            )
+        ):
+            mark(f.part, "scope", "resume")
+        if re.search(
+            "(?:都得|都需|必须|仍需|仍须|全都要).{0,5}(?:改好|修好|修复|修完|重做)", q
+        ) and _FAULT.search(old):
+            mark(f.part, "rework", "resume")
+        reuse = _LAYOUT.search(q) or (
+            _MATERIAL.search(q)
+            and _PRIOR.search(q)
+            and (
+                _ADOPT.search(q)
+                or (
+                    re.search("能用|可用|能拿|有用", q)
+                    and _ADOPT.search("，".join(later[:1]))
+                )
+            )
+        )
+        if reuse and not (
+            _CLOSE.search(q)
+            or re.search(
+                "不能用|不可用|用不了|不能照|不照|不再用|不采用|不参考|已交|已完成|已使用",
+                q,
+            )
+        ):
+            mark(f.part, "reuse", "resume")
+        if (
+            _BAD_PRODUCT.search(q)
+            and _CORRECT_PRODUCT.search(tail)
+            and not _FIXED.search(q)
+        ):
+            mark(f.part, "rework", "start")
+        if _CORRECT_PRODUCT.search(q) and _BAD_PRODUCT.search(old + q):
+            if re.search("换了|已换好|已替换|已补上", q) and re.search(
+                "刚签收|已签收|签收了|验收通过|复核通过", tail
+            ):
+                mark(f.part, "rework", "close")
+            elif re.search("请|麻烦|得|要|补进|补写", q) and not _FIXED.search(q):
+                mark(f.part, "rework", "resume")
+        if _PERSIST.search(q) and _FIXED.search(old + q):
+            mark(f.part, "rework", "resume")
+        if _CLOSED_TICKET.search(q) and not re.search(
+            "如果|以为|据说|不是|并非|误以为|以为", q
+        ):
+            mark(f.part, "rework", "close")
+        if _PERMISSION_GATE.search(q) and re.search(
+            "才能|才可|方可|才让|才准|否则|没法|无法|还没", q + tail
+        ):
+            mark(f.part, "dependency", "start")
+        if (
+            _PENDING_RIGHTS.search(q)
+            and _MATERIAL.search(old)
+            and re.search("授权|版权|许可|使用权|访问权", q)
+        ):
+            mark(f.part, "dependency", "start")
+        if _ACCESS_BARRIER.search(q) and re.search(
+            "卡住|卡在|进不去|无法|启动不了|不能|没法|受阻|开不了|被挡", q + tail
+        ):
+            mark(f.part, "dependency", "start")
+    return linked
+
+
+def _read(frames, focus, role, linked):
     book = Register()
     explicit = set()
     context_owner = None
@@ -446,9 +628,7 @@ def _read(frames, focus, role):
         if consequence or conditional or life.SKIP.search(text):
             continue
         # Conjuncts may give a different disposition to each task in one frame.
-        for i, q in enumerate(_MIXED.split(text)):
-            if not q:
-                continue
+        for i, q in enumerate(filter(None, _MIXED.split(text))):
             move = _MOVE.search(q)
             if (
                 resp._NEGATED.search(q)
@@ -489,7 +669,25 @@ def _read(frames, focus, role):
                 owner = context_owner
             if owner or moved or not i:
                 context_owner = owner
+            evidence = linked.get(f.part, {}) if i == 0 else {}
             cond = _condition(book, q, f.part, owner, moved)
+            if "dependency" in evidence:
+                if not cond:
+                    supplier = chain._SUPPLIER.search(q)
+                    resource = _RESOURCE.search(q)
+                    subject = (
+                        resource[0] if resource else (chain._items(q) or ["access"])[-1]
+                    )
+                    cond = book.apply(
+                        "dependency",
+                        "start",
+                        f.part,
+                        owner,
+                        subject,
+                        supplier=supplier[0] if supplier else "",
+                        condition="access",
+                    )
+                book.changed.add("dependency")
             if cond and not (
                 _FIX.search(q)
                 or _PRICE.search(q)
@@ -499,6 +697,22 @@ def _read(frames, focus, role):
                 book.recent = cond
                 continue
             labels = _actions(q, book, moved)
+            # Temporary lack of permission delays use. It only cancels the
+            # reuse plan if a subsequent instruction explicitly abandons it.
+            if (
+                labels.get("reuse") == "close"
+                and re.search("暂时|目前|眼下|现在还|一时", q)
+                and re.search("用不了|不能用|不能复用|没法用|无法用", q)
+                and not _CLOSE.search(q)
+                and any(t.status == "waiting" for t in book.find("dependency"))
+            ):
+                labels.pop("reuse")
+            for k, transition in evidence.items():
+                if k == "dependency" or moved and transition == "resume":
+                    continue
+                labels[k] = transition
+                book.changed.add(k)
+                explicit.add(k)
             if re.search("任选|二选一|其中一项|其中之一", q):
                 group = [t for t in book.recent if t.condition]
                 if len(group) > 1:
@@ -564,8 +778,9 @@ def _read(frames, focus, role):
     return book, explicit
 
 
-def _context(raw, role):
-    frames = parse(raw)
+def _context(raw, role, frames=None, linked=None):
+    if frames is None:
+        frames = parse(raw)
     if not frames or _AMBIGUOUS.search(raw):
         return frames, set(), Register(), set()
     focus = resp._focus(raw, frames, role)
@@ -578,7 +793,9 @@ def _context(raw, role):
         teams = {_team(m[0]) for m in _TEAM.finditer(frames[-1].text)}
         if teams:
             focus = teams
-    book, explicit = _read(frames, focus, role)
+    book, explicit = _read(
+        frames, focus, role, _linked(frames) if linked is None else linked
+    )
     return frames, focus, book, explicit
 
 
@@ -665,8 +882,36 @@ def _project_only(raw, result):
 def refine(raw, result, role, protect=()):
     """Apply narrow handover updates, retaining overrides, focus and ledgers."""
     forecast = _project_only(raw, result)
+    contextual = (
+        _CONTEXT_CUE.search(raw)
+        and not (_META.search(raw) or _AMBIGUOUS.search(raw))
+        and len(result.get("events", ())) >= 2
+    )
+    frames = parse(raw) if contextual else None
+    linked = _linked(frames) if frames else {}
+    if (
+        linked
+        and result["comparison"]["status"] == "ambiguous"
+        and result["comparison"]["scope"] == "budget"
+        and not (
+            _LEDGER.search(raw)
+            or result.get("operations")
+            or re.search(
+                "暂付|余款|欠款|尾款|未报|未付|退款|花了|付了|支付|还差|开销|出账", raw
+            )
+        )
+    ):
+        forecast = any(
+            labels.keys() & {"estimate", "reuse", "scope"} for labels in linked.values()
+        )
     compound = bool(
-        (_FIX.search(raw) and _REUSE.search(raw) and _FAULT.search(raw))
+        any("estimate" in x for x in linked.values())
+        or (
+            _HANDOFF.search(raw)
+            and any("reuse" in x for x in linked.values())
+            and any("dependency" in x for x in linked.values())
+        )
+        or (_FIX.search(raw) and _REUSE.search(raw) and _FAULT.search(raw))
         or (_FETCH_ASSET.search(raw) and _HANDOFF.search(raw))
         or (_PRICE.search(raw) and re.search("多少钱|核算|要估算|估一下", raw))
     ) and not _META.search(raw)
@@ -712,6 +957,7 @@ def refine(raw, result, role, protect=()):
             re.search("原来|以前|之前|此前|当时|原先|先前", raw)
             and re.search("收到|到齐|已拿到|收齐", raw)
         )
+        or linked
         or compound
         or _DECLINE_ASSET.search(raw)
         or _MOVE.search(raw)
@@ -729,7 +975,7 @@ def refine(raw, result, role, protect=()):
         )
     ):
         return result
-    frames, focus, book, explicit = _context(raw, role)
+    frames, focus, book, explicit = _context(raw, role, frames, linked)
     if not book.tasks or len(frames) != len(result["events"]):
         return result
     price_only = bool("estimate" in explicit and re.search("只问.{0,26}多少钱", raw))
@@ -859,7 +1105,47 @@ def refine(raw, result, role, protect=()):
             changes["rework"] = life.Update(
                 (), "缺少的是定位异常所需资料，尚无修复指令。"
             )
-    if forecast and not locked and "estimate" in changes:
+    if (
+        "scope" in changes
+        and "dependency" not in labels
+        and _CHANGE_BASE.search(raw)
+        and re.search("签的|协议|原单|订单", raw)
+        and not (
+            chain._WAIT.search(raw)
+            or _WAIT.search(raw)
+            or _REVOKED.search(raw)
+            or re.search("才能|才可|方可|等待|卡在|阻塞|无法|受阻", raw)
+        )
+    ):
+        if result["routes"].get("dependency") in {"learned", "event", "relation"}:
+            changes["dependency"] = life.Update(
+                (), "原约定未含此项，未发现独立的外部阻塞。"
+            )
+        if (
+            result["routes"].get("rework") == "learned"
+            and "rework" not in labels
+            and re.search("补齐了|已(?:经)?补齐|补录.{0,4}已完成", raw)
+        ):
+            changes["rework"] = life.Update((), "资料已补齐，未发现返修要求。")
+    if (
+        "rework" in changes
+        and "reuse" not in labels
+        and _BAD_PRODUCT.search(raw)
+        and _CORRECT_PRODUCT.search(raw)
+        and not life.TOPIC["reuse"].search(raw)
+        and re.search("别再|不用再|不必再|不要再", raw)
+    ):
+        changes["reuse"] = life.Update((), "更正交付材料，未要求沿用已有成果。")
+    if (
+        "estimate" in changes
+        and "scope" not in labels
+        and result["routes"].get("scope") == "learned"
+        and _FEE_REQUEST.search(raw)
+        and re.search("(?:报的价|报价|原价|原方案).{0,5}(?:作废|取消|撤销|无效)", raw)
+        and not re.search("合同外|免费|不另付|额外|新增|多做|另加|另签|变更", raw)
+    ):
+        changes["scope"] = life.Update((), "重新计价没有独立的扩项请求。")
+    if forecast and not locked and ("estimate" in changes or linked and changes):
         result["comparison"] = {
             "basis": "",
             "scope": "unknown",

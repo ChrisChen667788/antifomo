@@ -55,6 +55,7 @@ _NEGATED = re.compile(
     "(?:还没|尚未|并未|未|没|没有|不曾|未曾)(?:能|正式|实际)?(?:发|签|送|到|验|通过|入库|出库|收|调拨)"
 )
 _ADVANCED = re.compile(
+    "质检|车分别|批分别|趟分别|回单.{0,5}分别签|(?:批|车|趟),?各|已驶离|合计应收到|其余已(?:送|放|到|运)|"
     "复核|初验|复验|初检|复检|首验|首检|复测|重验|终验|撤销验收|附条件|发货单|验收单|"
     "到货通知|发货通知|发运单|待发|备货|未发货|未签收|签收记录|发货记录|送达记录|验收记录|"
     "首批|尾批|第.{1,3}批|重新上报|再次上报|原始签收|净签收|换货|退货|各应|全体|"
@@ -62,6 +63,7 @@ _ADVANCED = re.compile(
     rf"{_SHIFT}|回单.{{0,6}}签收|分期验收|期独立验收|期合计通过|(?:追加|变更|调整|增订)前|(?:每期|各期|分期).{{0,10}}(?:附件|附表|明细|清单)"
 )
 _STOCK_ADVANCED = re.compile(
+    "销账|卖出|售出|寄存|代管|预留|拒收|整箱|搬到|移到|全仓数|楼点|层点|"
     "调拨|初盘|复盘|复点|重盘|重数|复核|退货|退还供应商|核销|更正|修正|改报|未入库|未出库|"
     "盘点表|盘点单|出库单|入库单|调拨单|(?:货柜|货架|柜子|库位|仓位|柜|架)分别|个区.{0,6}(?:全部|所有)|个数相|盘出来|零件[仓库]"
 )
@@ -69,13 +71,13 @@ _BOOK = re.compile(
     "期初|期末|账存|账面|账载|账上|库存|台账|总账|结存|结账|系统显示|开仓|开账"
 )
 _COUNT = re.compile(
-    "初盘|实盘|清点|实物|盘点|盘出|数出|数到|实点|实存|实有|点数|现场数"
+    "初盘|实盘|清点|实物|盘点|盘出|数出|数到|数了|点到|实点|实存|实有|点数|现场数"
 )
 _RECOUNT = re.compile("复盘|复点|重盘|重新清点|重新盘点|重数")
 _TRANSFER = re.compile("调拨|转移至|调往|转往")
 _IN = re.compile("入库|入仓|收回|调入|转入|归还|归库|退库|进货|补进|补入")
 _OUT = re.compile(
-    "退(?:给|还|回)(?:供|原厂)|退货给|出库|出仓|发走|发出|领用|领走|调出|转出|报废|核销|外借|借出"
+    "退(?:给|还|回)(?:供|原厂)|退货给|出库|出仓|发走|发出|领用|领走|调出|转出|报废|核销|外借|借出|销账|卖出|售出"
 )
 _ALL = re.compile(
     "合计|全库|所有仓|全体|全仓|汇总|合并|总计|一起算|一共|加起来|两组|二组"
@@ -92,8 +94,8 @@ _RETURN = re.compile("退货|退回|退掉|退还|退了|被退|退运")
 _TRANSIT = re.compile("途中|在途|在路上|运输中")
 _SUPPLEMENT = re.compile("补发|补寄|补送|换货|返修|整改|返工|修复|重做|重发")
 _DEFER = re.compile(
-    "分之|半数|一半|每[批箱个车人套组天周月]|折算|换算|分别签|库区分别|分别有|[元吨%]|小时|分钟|人天|人日|单价|预算|"
-    "截至|截止|时限|上周|下周|上月|下月|可售|预留|目标库存|库存目标|样机|按期|按时|"
+    "分之|半数|一半|每[批箱个车人套组天周月]|折算|换算|库区分别|分别有|[元吨%]|小时|分钟|人天|人日|单价|预算|"
+    "截至|截止(?!时)|时限|上周|下周|上月|下月|可售|目标库存|库存目标|样机|按期|按时|"
     "什么意思|教学|报表|示例|举例|模拟|怎么写|手册|文案|定义|演示|检索|查找|记录查询"
 )
 
@@ -107,9 +109,15 @@ def _stages(text):
     # Keep the verb intact; consuming just 签 after 回单 leaves a spurious
     # second predicate 收了 (delivery).
     text = re.sub("回单(?=.{0,6}签收)", "", text)
-    return {m.lastgroup for m in PREDICATE.finditer(text)} | (
-        {"accepted"} if _ROUND.search(text) else set()
-    )
+    text = re.sub("收货员|送货员|发货员|验收员", "", text)
+    stages = {m.lastgroup for m in PREDICATE.finditer(text)}
+    if _ROUND.search(text) or re.search("质检.{0,5}(通过|合格)", text):
+        stages.add("accepted")
+    if re.search("送来|已到.{1,6}(?:仓|库|店)|放进.{1,6}(?:仓|库|店)", text):
+        stages.add("delivered")
+    if re.search("签了(?!约)|签收", text):
+        stages.add("signed")
+    return stages
 
 
 def _stage(text):
@@ -416,7 +424,7 @@ def _inspection(rows, question, clauses):
             inspected
             and not initial
             and re.search(
-                "其余(?:均|都|全部|全都)(?:已)?(?:合格|通过)",
+                "其余(?:均|都|全部|全都)?(?:已)?(?:合格|通过)",
                 "".join(
                     clauses[
                         max(r.fact.part for r in group) - 1 : max(
@@ -533,6 +541,45 @@ def _material(row):
     return ""
 
 
+def _arrival_difference(rows, clauses):
+    """Only a closed, explicitly delivered remainder can be inferred.
+    The absence of a receipt alone is never evidence of delivery."""
+    sources = [r for r in rows if not r.goal and r.stage == "shipped"]
+    pending = [r for r in rows if not r.goal and _TRANSIT.search(r.text)]
+    if len(sources) != 1 or len(pending) != 1:
+        return []
+    source, rest = sources[0], pending[0]
+    if rest.fact.part >= len(clauses):
+        return []
+    release = clauses[rest.fact.part]
+    if not re.match(
+        "其余(?:均|都|全部)?已(?:经)?(?:送到|送达|运到|放进|入库|到货|抵达)", release
+    ):
+        return []
+    _require(
+        source.owner == rest.owner
+        and source.fact.part <= rest.fact.part <= source.fact.part + 1
+        and (_PART.search(rest.text) or re.search("里还|中还", rest.text))
+        and _confirmed(source)
+        and _confirmed(rest)
+        and not _NEGATED.search(source.text)
+        and not _PREPARE.search(source.text)
+        and not _UNSETTLED.search(release)
+        and not re.search("计划|准备|预计|未确认|假如|可能|疑似", source.text + release)
+        and not re.search("退回|退货|退运|损坏|丢失", "".join(clauses))
+        and rest.fact.value <= source.fact.value,
+        "delivery",
+    )
+    _require(
+        len({d for c in clauses for d in re.findall("周[一二三四五六日天]", c)}) <= 1,
+        "time",
+    )
+    return [
+        replace(source, stage="delivered").event("evidence"),
+        replace(rest, stage="delivered").event("evidence", "subtract"),
+    ]
+
+
 def _goods(rows, stage, question, clauses):
     focus = _focus(question, rows)
     _scope(clauses, rows, focus, stage)
@@ -556,8 +603,18 @@ def _goods(rows, stage, question, clauses):
             and focus not in OWNER.findall(row.text)
         ):
             continue
+        if stage == "accepted" and not row.goal and re.search("送检|送验", row.text):
+            _require(
+                not re.search(
+                    "未送|没送|待送|拟送|准备送|计划|明天|尚未|申请|预计", row.text
+                ),
+                "pending",
+            )
+            row = replace(row, stage="accepted")
         if row.stage and row.stage != stage:
-            _require(row.stage != "multiple", "checkpoint")
+            _require(
+                row.stage != "multiple" or stage not in _stages(row.text), "checkpoint"
+            )
             continue
         if row.goal or _ADJUST.search(row.text):
             if re.search(rf"少发|少交|少送|{_SHIFT}", row.text):
@@ -589,6 +646,10 @@ def _goods(rows, stage, question, clauses):
                 or "拒收" in row.text
             ):
                 continue
+            if stage != "accepted" and re.search(
+                "通过.{0,6}(?:测试|检测|检查)", row.text
+            ):
+                continue
             if stage == "accepted" and re.search("返修|整改|待检", row.text):
                 continue
             if (
@@ -618,7 +679,23 @@ def _goods(rows, stage, question, clauses):
         evidence = _inspection(actual, question, clauses)
     else:
         evidence = _shipments(actual, stage, question)
+    if stage == "delivered" and not evidence:
+        relevant = [
+            r
+            for r in rows
+            if (not focus or r.owner == focus)
+            and (not requested_lot or r.lot == requested_lot)
+        ]
+        evidence = _arrival_difference(relevant, clauses)
     _require(evidence, stage)
+    if stage == "delivered" and (
+        sites := re.search(rf"({_NUMBER})家(?:分店|门店).{{0,6}}合计", "".join(clauses))
+    ):
+        _require(
+            len({e.subject for e in evidence if e.subject and e.subject != "分店"})
+            == _number(sites[1]),
+            "allocation",
+        )
     owners = {e.subject for e in baseline if e.subject}
     if len(owners) > 1:
         _require(owners == {e.subject for e in evidence}, "allocation")
@@ -627,9 +704,13 @@ def _goods(rows, stage, question, clauses):
 
 _NUMBER = r"[零一二三四五六七八九十百0-9]+"
 _PHASE = re.compile(rf"第?({_NUMBER})期")
-_SPLIT = re.compile(rf"分(?:成)?({_NUMBER})(车|批|趟)")
+_SPLIT = re.compile(rf"(?:分(?:成)?)?({_NUMBER})(车|批|趟|张回单|份回单)")
 _BIN_LIST = re.compile(rf"({_NUMBER})个(货柜|货架|柜子|库位|仓位|柜|架)分别")
 _CLOSED_ZONES = re.compile(rf"({_NUMBER})个区.{{0,6}}(?:全部|所有)")
+_ONLY_ZONES = re.compile(rf"(?:只|就|仅)(?:有|这|有这)?({_NUMBER})个区")
+_ONLY_FLOORS = re.compile(rf"(?:所有|全部|全仓).{{0,10}}(?:这|共)({_NUMBER})层")
+_PACKS = re.compile("整箱|整件箱|封箱")
+_RESERVE = re.compile("仍在库|还在库|未出库|未扣账|没扣|未扣减")
 _DAMAGED = re.compile(
     "糊了|模糊|洇了|泡坏|损毁|损坏|撕掉|缺页|缺失|找不到|[没未]找到|遗失|看不清|辨认不出|[未没]交|没报|未报|还没到|不详|未知"
 )
@@ -639,14 +720,106 @@ def _structural(fact):
     # A bin count, number of dispatches or the two sides of a question
     # describes the shape of the evidence, not the quantity of goods.
     return (
-        fact.unit == "个"
+        fact.unit == "家"
+        and re.match("(?:分店|门店).{0,6}合计", fact.after)
+        or fact.unit == "轮"
+        and fact.before.endswith(("下", "这", "上", "本"))
+        or fact.unit == "个"
+        and fact.after.startswith("区")
+        and re.search("只|仅|就", fact.before)
+        or fact.unit == "车"
+        and re.search("驶离|离仓|已发车", fact.after)
+        or fact.unit == "个"
         and re.match(
             "数(?:量)?(?:相|对|一|吻合|是否|能)|区.{0,6}(?:全部|所有)|(?:货柜|货架|柜子|库位|仓位|柜|架)分别",
             fact.after,
         )
         or fact.unit in {"车", "趟", "批"}
-        and fact.before.endswith(("分", "分成"))
+        and (fact.before.endswith(("分", "分成")) or fact.after.startswith("分别"))
     )
+
+
+def _scaled_items(rows, clauses, stock, packed):
+    """Reduce an explicit multiplicity to a single base-unit quantity.
+    Counted cartons require separate loose-piece evidence, never a rate
+    attached to a shipment, a target, or a movement in book stock."""
+    result = []
+    for i, row in enumerate(rows):
+        if packed and row.fact.unit == "箱":
+            _require(
+                _PACKS.search(row.text)
+                and _confirmed(row)
+                and i + 1 < len(rows)
+                and not _BOOK.search(row.text)
+                and not _IN.search(row.text)
+                and not _OUT.search(row.text),
+                "unit",
+            )
+            continue
+        if packed and "每箱" in row.text:
+            _require(
+                i > 0
+                and rows[i - 1].fact.unit == "箱"
+                and row.fact.unit != "箱"
+                and _confirmed(row)
+                and row.fact.part - rows[i - 1].fact.part <= 1
+                and not re.search(
+                    "预计|约|待|最多|至少|上限|容量|规格|计划|理论|可装|拟装", row.text
+                ),
+                "unit",
+            )
+            cartons = rows[i - 1]
+            _require(
+                cartons.fact.value > 0
+                and cartons.fact.value % 1 == 0
+                and row.fact.value > 0,
+                "unit",
+            )
+            row = replace(
+                row,
+                text="实盘" + row.text,
+                lot="整箱",
+                fact=replace(row.fact, value=cartons.fact.value * row.fact.value),
+            )
+        if not stock and row.fact.unit in {"车", "批", "趟"}:
+            _require(
+                i + 1 < len(rows)
+                and rows[i + 1].fact.before.startswith("各")
+                and row.stage in {"shipped", "signed", "delivered"}
+                and not row.goal
+                and _confirmed(row)
+                and not _NEGATED.search(row.text)
+                and not re.search("计划|约|准备|打算|预计", row.text)
+                and row.fact.value > 0
+                and row.fact.value % 1 == 0,
+                "pending",
+            )
+            continue
+        if not stock and i > 0 and rows[i - 1].fact.unit in {"车", "批", "趟"}:
+            count = rows[i - 1]
+            _require(
+                row.fact.part - count.fact.part <= 1
+                and row.owner == count.owner
+                and row.stage in ("", count.stage),
+                "allocation",
+            )
+            row = replace(
+                row,
+                stage=count.stage,
+                fact=replace(row.fact, value=count.fact.value * row.fact.value),
+            )
+        result.append(row)
+    if packed:
+        _require(
+            sum(r.fact.unit == "箱" for r in rows) == 1
+            and sum("每箱" in r.text for r in rows) == 1
+            and any("散" in r.text and _COUNT.search(r.text) for r in rows)
+            and not re.search(
+                "不含|不计|未计|已含|没拆|抽检|抽样|未拆|不算|另算", "".join(clauses)
+            ),
+            "scope",
+        )
+    return result
 
 
 def _expand_lists(rows, clauses, stock):
@@ -709,6 +882,12 @@ def _phase_records(rows, stage, question, body):
 def _incomplete(body, stock, question):
     """An old order, a missing allocation schedule or an illegible
     movement slip cannot serve as evidence for a complete comparison."""
+    if (
+        not stock
+        and re.search(rf"{_NUMBER}车(?:已|已经)?(?:驶离|离仓|发车)", body)
+        and not re.search(r"每车|分别|车.{0,8}[0-9]+(?:件|台|套)", body)
+    ):
+        raise Unresolved("missing")
     if stock:
         if re.search(
             "盘点表|盘点单|清单|出库单|入库单|调拨单|实盘数", body
@@ -738,13 +917,64 @@ def _inventory(rows, question, clauses):
     book, moves, physical = [], [], {}
     control = None
     dates = set()
-    zones = _CLOSED_ZONES.search("".join(clauses))
+    report = ",".join(clauses)
+    zones = _CLOSED_ZONES.search(report) or _ONLY_ZONES.search(report)
+    floors = _ONLY_FLOORS.search(report)
     named = set()
+    excluded = []
     for r in rows:
         text = r.text
+        next_clause = clauses[r.fact.part] if r.fact.part < len(clauses) else ""
+        if "预留" in text and _RESERVE.search(text + next_clause):
+            _require(
+                _confirmed(r)
+                and not _BOOK.search(text)
+                and not _COUNT.search(text)
+                and (not _OUT.search(text) or "未出库" in text),
+                "inventory",
+            )
+            continue
+        if re.search("拒收|拒签", text) and re.search(
+            "未入库|没有入库|没入库", text + next_clause
+        ):
+            continue
+        if re.search("寄存|代管", text):
+            _require(
+                _PART.search(text)
+                and "自有" in question
+                and re.search("他人|别家|代管|外单位|客户|他家", text)
+                and _confirmed(r),
+                "inventory",
+            )
+            excluded.append(r.event("count", "subtract"))
+            continue
+        if floors and re.search("搬到|移到|转到", text):
+            _require(
+                _ALL.search(question)
+                and re.search("没发生出入库|无出入库|未出库|库内|不影响库存", report),
+                "inventory",
+            )
+            continue
+        if floors and (
+            floor := re.search(rf"({_NUMBER})(?:楼|层)(?:点到|清点|数到|实盘|有)", text)
+        ):
+            _require(
+                not re.search("预计|暂估|大约|待核|不确定|未清点|没清点", text),
+                "inventory",
+            )
+            label = "楼" + str(_number(floor[1]))
+            _require(label not in named, "inventory")
+            named.add(label)
+            r = replace(r, lot=label)
+            text = "实盘" + text
+        if "销账" in text:
+            _require(
+                not re.search("尚未|没有|未销|待销|准备|计划|拟|没销", text), "pending"
+            )
         if zones and (
             zone := re.fullmatch(
-                r"([一-龥A-Z]{1,8}区)(?:有|存|放|共|为|实盘|数出)", text
+                r"([一-龥A-Z]{1,8}区)(?:有|存|放|共|为|实盘|数出)",
+                re.sub(r"^.*(?:盘点表|盘点|实盘)(?:上|记载|写明)?", "", text),
             )
         ):
             _require(
@@ -819,8 +1049,10 @@ def _inventory(rows, question, clauses):
                 book.append(event)
         else:
             raise Unresolved("inventory")
-    if zones:
-        _require(len(named) == len(physical) == _number(zones[1]), "inventory")
+    if zones or floors:
+        _require(
+            len(named) == len(physical) == _number((zones or floors)[1]), "inventory"
+        )
     _require(book and (physical or control), "inventory")
     counts = list(physical.values()) or [control]
     if physical and control:
@@ -836,6 +1068,14 @@ def _inventory(rows, question, clauses):
             )
     else:
         _require(not focus, "owner")
+    if excluded:
+        _require(
+            len(counts) == len(excluded) == 1
+            and counts[0].part < excluded[0].part
+            and counts[0].amount >= excluded[0].amount,
+            "inventory",
+        )
+        counts += excluded
     return book + moves + counts, _total(counts), _total(book + moves)
 
 
@@ -844,9 +1084,20 @@ def resolve(raw):
     Ordinary and conversion questions retain their original solver."""
     body = norm(raw).replace("帐", "账")
     body = re.sub("下一(?=批|期)", "下", body)
+    packed = (
+        "每箱" in body
+        and _PACKS.search(body)
+        and "散" in body
+        and _BOOK.search(body)
+        and _COUNT.search(body)
+    )
     if (
         BLOCK.search(body)
-        or _DEFER.search(body)
+        or _DEFER.search(body.replace("每箱", "") if packed else body)
+        or "分别签" in body
+        and not re.search("回单.{0,5}分别签", body)
+        or "预留" in body
+        and not _RESERVE.search(body)
         or not (ASK.search(body) or ASK_MORE.search(body))
     ):
         return None
@@ -868,7 +1119,11 @@ def resolve(raw):
         and not metadata(r)
         and not (r.unit in {"组", "批"} and _ALL.match(r.after))
     ]
-    if not atoms or any(a.unit not in _UNITS for a in atoms):
+    repeat = bool(not stock and re.search("(?:批|车|趟),?各", body))
+    if not atoms or any(
+        a.unit not in _UNITS and not (repeat and a.unit in {"批", "车", "趟"})
+        for a in atoms
+    ):
         return None
     parts = PARTS.split(body)
     last = atoms[-1].part
@@ -901,6 +1156,9 @@ def resolve(raw):
             return None
     try:
         _incomplete(body, stock, q)
+        if packed or repeat:
+            rows = _scaled_items(rows, clauses, stock, packed)
+            atoms = [r.fact for r in rows]
         rows = _expand_lists(rows, clauses, stock)
         rows = _phase_records(rows, stage, q, body)
         _require(len({a.unit for a in atoms}) == 1, "unit")

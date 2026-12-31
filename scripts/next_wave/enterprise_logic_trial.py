@@ -15,10 +15,13 @@ ROOT = Path(__file__).resolve().parents[2] / "docs/logic-wave"
 UNITS = {"income": {"元"}, "stock": {"件"}, "goods": {"台"}, "service": {"次", "单"}}
 
 
-def questions(confirm=False):
+def questions(confirm=False, *, audit=False):
+    require(not (confirm and audit))
     lock = "confirm.sha256" if confirm else "seal.sha256"
     prefix = "final" if confirm else "new"
-    size = 4 if confirm else 6
+    if audit:
+        lock, prefix = "audit.sha256", "audit"
+    size = 4 if confirm or audit else 6
     seals = {
         f: h for h, f in [row.split() for row in (ROOT / lock).read_text().splitlines()]
     }
@@ -27,7 +30,9 @@ def questions(confirm=False):
         event.DOCS / "questions",
         sorted(f.name for f in (event.DOCS / "questions").glob("*.json")),
     )
-    initial = questions() if confirm else []
+    initial = questions() if confirm or audit else []
+    if audit:
+        initial.extend(questions(True))
     previous.extend(initial)
     seen = {q["text"] for q in previous + list(event.previous())}
     rows = []
@@ -84,7 +89,7 @@ def questions(confirm=False):
     )
     require(
         Counter(min(2, len(r["gold"])) for r in rows if r["kind"] == "state")
-        == ({0: 4, 1: 12, 2: 16} if confirm else {0: 8, 1: 20, 2: 20})
+        == ({0: 4, 1: 12, 2: 16} if confirm or audit else {0: 8, 1: 20, 2: 20})
     )
     split(
         [r for data in reference().values() for r in data],
@@ -97,9 +102,9 @@ def strict(row):
     return row["pass"] and row.get("values", True) and row.get("kind_match", True)
 
 
-def run(baseline, candidate, confirm=False):
+def run(baseline, candidate, confirm=False, *, audit=False):
     require(baseline.resolve() != candidate.resolve())
-    rows = questions(confirm)
+    rows = questions(confirm, audit=audit)
     arms = {}
     for name, folder in [("baseline", baseline), ("candidate", candidate)]:
         a = event.collect(folder, rows)
@@ -142,8 +147,11 @@ if __name__ == "__main__":
         "--confirm", action="store_true", help="Use second sealed cohort"
     )
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument(
+        "--audit", action="store_true", help="Use the last independent cohort"
+    )
     args = parser.parse_args()
-    result = run(args.baseline, args.candidate, args.confirm)
+    result = run(args.baseline, args.candidate, args.confirm, audit=args.audit)
     with args.out.open("x") as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
     for name in ("baseline", "candidate"):

@@ -584,3 +584,84 @@ def test_approval_precondition_is_not_a_grant():
 def test_requested_signoff_is_not_a_signed_repair():
     text = "服务组负责登录故障。需要改好并签字。"
     assert states(text, "rework") == [("服务", "active")]
+
+
+def test_reinstated_request_is_not_undone_by_quoted_history():
+    text = "原先资料已经补齐。甲方把上周撤掉的巡检又提了回来，签的协议里没有这一项。"
+    check(text, "scope")
+    check(text + "客户随后正式撤回巡检加项。交接还有哪些任务？", "")
+
+
+def test_replacement_delivery_terms_trigger_fresh_quote():
+    text = "客户认可原合同的总数量。原来报的价作废，改成送到三个站点，运输费要多少？"
+    check(text, "estimate")
+    assert tasks(text, "estimate")[-1]["status"] == "active"
+
+
+def test_deadline_for_correction_is_a_separate_estimate():
+    text = "上次提交的验收函把编号写反了。请把它更正后重发，最快几天能交新版？"
+    out = check(text, "rework estimate")
+    assert "estimate" in out["events"][-1]["causes"]
+
+
+def test_gate_survives_new_scope_inference():
+    text = "原单只包大厅。客户现在还要我们布置地下车库，需要物业先批进场许可，获批才能施工。"
+    check(text, "scope dependency")
+    assert tasks(text, "dependency")[0]["condition"] == "access"
+
+
+def test_reuse_is_a_waiting_task_while_permission_is_pending():
+    text = "售前要把去年拍摄的视频放进明天的方案。厂商的授权还没批，暂时用不了。"
+    check(text, "reuse dependency")
+    assert states(text, "reuse") == [("售前", "active")]
+    check(text + "主管决定取消复用。交班还剩什么？", "dependency")
+
+
+def test_prior_version_is_not_adoption_without_current_intent():
+    assert not tasks("去年项目的视频还在共享盘里。销售要重新报价。", "reuse")
+    assert not tasks("上个月的视频现在不能用。需要另找素材。", "reuse")
+    assert tasks("上次培训的录像还能用，从中剪出一版供新人参考。", "reuse")
+
+
+def test_omission_repair_can_reuse_an_existing_section():
+    text = "上次提交的安装手册遗漏关机步骤。把上期那一节拿来，调整后补进新手册。"
+    check(text, "reuse rework")
+
+
+def test_ticket_closure_must_be_a_statement():
+    check("返修的显示器交还用户，用户已经试过，维修单已关闭。", "")
+    pending = "销售要修复现场故障。如果维修单已关闭，就结束。"
+    assert states(pending, "rework") == [("销售", "active")]
+
+
+def test_delivered_document_correction_is_distinct_from_money_movement():
+    text = (
+        "客户收到的结算通知少写了一位数。款项已到账，不用再汇款。请把通知更正后重发。"
+    )
+    check(text, "rework")
+
+
+def test_same_defect_present_after_attempted_repair():
+    text = "刚修好的打印机依旧打不开，得回去修好。物业还没批进场许可，现场进不去。"
+    check(text, "dependency rework")
+    assert tasks(text, "rework")[0]["status"] == "active"
+
+
+def test_access_is_outstanding_despite_unrelated_arrival():
+    text = "安装人员都已经到齐，但园区还没把机房打开，进不去安装。"
+    check(text, "dependency")
+    assert tasks(text, "dependency")[0]["condition"] == "access"
+
+
+def test_signoff_does_not_close_still_required_changes():
+    text = "服务组负责登录故障，服务组负责打印故障。两个问题都得改好。交接有哪些待办？"
+    assert all(t["status"] == "active" for t in tasks(text, "rework"))
+    check(text, "rework")
+
+
+def test_pending_permission_can_be_satisfied_after_asset_selection():
+    text = "要把去年演示的视频放进本期课件。授权函还没下来，暂时用不了。"
+    check(text + "交接还需跟进哪些事情？", "reuse dependency")
+    done = text + "授权函已经收到。交接还需跟进哪些事情？"
+    assert tasks(done, "dependency")[0]["status"] == "satisfied"
+    check(done, "reuse")

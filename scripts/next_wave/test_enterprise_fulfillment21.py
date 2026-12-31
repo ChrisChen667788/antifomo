@@ -518,3 +518,108 @@ def test_named_zones_must_close_with_distinct_names():
     _check(q, "stock", 55, 55, "件")
     _issue(q.replace("返修区", "成品区"), "stock", "inventory")
     _issue(q.replace("两个区", "三个区"), "stock", "inventory")
+
+
+def test_sale_and_posted_customer_return_affect_book_only():
+    _check(
+        "开门时账面82套，已售出17套，有3套退回并入库。实盘69套。账实对得上吗？",
+        "stock",
+        69,
+        68,
+        "套",
+    )
+
+
+def test_unposted_reservation_and_refused_delivery_are_no_movements():
+    q = "仓库期初24台，出库5台，预留3台仍在库内，送来8台已拒收，未入库。全仓清点19台。账实一致吗？"
+    _check(q, "stock", 19, 19, "台")
+
+
+def test_physical_custody_reduces_only_the_included_third_party_share():
+    q = "自有库存账面80件，仓库实盘92件，其中11件是替客户寄存的。自有实盘和账面相符吗？"
+    result = _check(q, "stock", 81, 80, "件")
+    assert result.events[-1].side == "count" and result.events[-1].action == "subtract"
+    _issue(q.replace("其中", "另有"), "stock", "inventory")
+    _issue(q.replace("11件", "110件"), "stock", "inventory")
+
+
+def test_floor_counts_cover_the_declared_space():
+    q = "库存期初53套，库内把8套从二楼搬到三楼。二楼实盘28套，三楼实盘25套，全部货在这两层。全仓账实相符吗？"
+    _check(q, "stock", 53, 53, "套")
+    _issue(q.replace("这两层", "这三层"), "stock", "inventory")
+
+
+def test_zone_count_at_end_must_match_disjoint_detail():
+    q = "台账结存65件，盘点表上东区有25件，西区有38件，只有两个区。实盘合计与账面相符吗？"
+    _check(q, "stock", 63, 65, "件")
+    _issue(q.replace("西区", "东区"), "stock", "inventory")
+
+
+def test_carton_capacity_cannot_replace_actual_content():
+    q = "盘点整箱5箱，每箱实装16件，散件另数到4件。期末账面86件。账实相符吗？"
+    _check(q, "stock", 84, 86, "件")
+    _issue(q.replace("实装", "最多装"), "stock", "unit")
+    _issue(q.replace("实装", "容量"), "stock", "unit")
+
+
+def test_loss_not_posted_is_not_a_book_deduction():
+    q = "账面库存74台，报损销毁4台已销账，实盘70台。账实相符吗？"
+    _check(q, "stock", 70, 70, "台")
+    _issue(q.replace("已销账", "尚未销账"), "stock", "pending")
+
+
+def test_remaining_delivered_requires_explicit_proof():
+    q = "要求送达41套，实际发出44套，其中6套还在途，其余已送达，客户签了33套。送达量相符吗？"
+    _check(q, "delivered", 41, 38, "套")
+    _issue(q.replace("6套", "46套"), "delivered", "delivery")
+    _issue(q.replace("其余已送达", "其余已送达但尚未确认"), "delivered", "pending")
+
+
+def test_signed_storage_and_delivered_counts_cannot_be_reused_as_approval():
+    q = "要求验收通过30套，现场收到并签收31套，质检通过26套，返修复验通过3套。验收合格量够吗？"
+    _check(q, "accepted", 30, 29, "套")
+
+
+def test_screened_rejects_and_future_retest_do_not_amend_current_pass_count():
+    q = "合同要求验收通过40件，43件已签收并送检，其中5件不合格，其余通过，下一轮复检。验收通过数一致吗？"
+    _check(q, "accepted", 40, 38, "件")
+    _issue(q.replace("其余通过，", ""), "accepted", "accepted")
+
+
+def test_signed_manifest_list_requires_one_count_per_document():
+    q = "要求签收41箱，送来42箱，两张回单上分别签了21箱和19箱。签收量相符吗？"
+    _check(q, "signed", 41, 40, "箱")
+    _issue(q.replace("两张", "三张"), "signed", "allocation")
+
+
+def test_dispatch_multiplicity_is_anchored_to_confirmed_checkpoint():
+    q = "订单要求发货60件，已打包60件，实际发走三批，各19件。发货量达标吗？"
+    _check(q, "shipped", 60, 57, "件")
+    _issue(q.replace("实际发走", "计划发走"), "shipped", "pending")
+
+
+def test_disjoint_transport_list_and_approved_amendment():
+    q = "原订单要发28件，已生效的追加单增加3件，两车分别发出19件和12件，其中26件已到客户仓。发货量与订单一致吗？"
+    _check(q, "shipped", 31, 31, "件")
+
+
+def test_store_cardinality_blocks_a_missing_delivery_breakdown():
+    q = "两家门店合计应收到30件，东店收到18件，西店收到12件，另有2件运输途中。合计送达量达标吗？"
+    _check(q, "delivered", 30, 30, "件")
+    _issue(q.replace("两家", "三家"), "delivered", "allocation")
+
+
+def test_missing_truck_load_must_block_matching_partial_dispatch():
+    _issue(
+        "订单应发货57件，已发走57件，另外一车已驶离，装货数量没记。发货达标吗？",
+        "shipped",
+        "missing",
+    )
+
+
+def test_future_inspection_cannot_establish_a_passed_remainder():
+    _issue(
+        "订单验收目标21件，计划送检25件，其中4件不合格，其余通过。验收通过量达标吗？",
+        "accepted",
+        "pending",
+    )

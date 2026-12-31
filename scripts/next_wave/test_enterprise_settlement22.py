@@ -625,3 +625,159 @@ def test_draft_cannot_reduce_original_obligation():
         "本月巡检原定8次，新协议草案要求再加2次。本月完成10次。新协议目标达标了吗？",
         "pending",
     )
+
+
+def test_reversals_bind_to_the_named_credit_and_preserve_source():
+    base = "本周应收900元，先到账110元，又到账290元，再到账500元。"
+    for ref, net in (("首笔", 790), ("第2笔", 610), ("最后一笔", 400)):
+        p = exact(base + ref + "被银行全额冲正。净入账相符吗？", 900, net)
+        assert (p.events[-1].part, p.events[-1].action) == (5, "subtract")
+    exact(base + "第一笔全额冲回，第三笔也被全额冲回。实收一致吗？", 900, 290)
+
+
+def test_reversal_without_unique_amount_or_unambiguous_scope():
+    from enterprise_finder import search
+
+    base = "应收600元，到账260元，随后收到340元。"
+    for entry in (
+        "第二笔部分冲回",
+        "其中一笔全额冲回",
+        "第四笔全额冲回",
+        "第一笔申请全额冲回",
+        "首笔全额冲回，第一笔又全额冲回",
+    ):
+        text = base + entry + "。收齐了吗？"
+        ask(text, "bank")
+        output = search({"_generation": 20}, text, "销售")
+        assert output["comparison"]["status"] == "ambiguous"
+        assert output["guidance"]["question"]
+    ask(base + "其他项目第一笔全额冲正。实收和应收一样吗？", "allocation")
+
+
+def test_reversal_cannot_use_a_total_or_future_instruction_as_one_receipt():
+    ask("应收600元，银行合计入账600元。第二笔全额冲销。实收相符吗？", "bank")
+    ask("应收600元，预计明天到账300元，收到300元。第一笔全额冲销。实收相符吗？", "bank")
+
+
+def test_zero_only_when_bank_positively_reports_none():
+    exact(
+        "租金应收560元，客户约好后日付款，财务核实今天一分钱都没有收到。收齐了吗？",
+        560,
+        0,
+    )
+    ask("租金应收560元，客户说一分钱也没收到。收齐了吗？", "bank")
+    ask("租金应收560元，银行已到账10元，出纳核对一分钱也未收到。收齐了吗？", "bank")
+
+
+def test_signed_concession_replaces_price_context():
+    exact(
+        "设备原报价1200元，双方签署减价70元的补充协议，首付330元和余款800元都到账了。最终应收和净到账相符吗？",
+        1130,
+        1130,
+    )
+
+
+def test_current_terms_exclude_only_explicitly_pending_change():
+    exact(
+        "年费680元，合同中优惠80元已生效。客户申请再减40元，尚未生效。已净收560元。和当前生效价格相符吗？",
+        600,
+        560,
+    )
+    ask(
+        "年费680元，合同中优惠80元已生效。客户申请再减40元，尚未生效。已净收560元。和新价格相符吗？",
+        "pending",
+    )
+
+
+def test_channel_net_credit_requires_an_actual_posting():
+    body = "租金费800元、配送费50元，两项均应收。买方已付850元，收单方代扣12元"
+    exact(body + "后转入公司账户。净到账和应收一致吗？", 850, 838)
+    ask(body + "后预计转入公司账户。净到账和应收一致吗？", "bank")
+
+
+def test_settlement_statement_plus_confirmed_return():
+    exact(
+        "加工费结算单核定4700元，客户转来4900元，出纳已原路退回200元。净到账与结算单一致吗？",
+        4700,
+        4700,
+    )
+
+
+def test_income_scope_excludes_a_superseded_estimate():
+    exact(
+        "业主付两笔，3100元和700元均已入账。原先预算为4200元，双方把结算价确定为3900元。实收和最终结算价相符吗？",
+        3900,
+        3800,
+    )
+    assert (
+        ledger.resolve("原先预算为4300元，实际支出4000元。和原先预算相符吗？") is None
+    )
+
+
+def test_confirmed_billable_people_are_not_all_visitors():
+    exact(
+        "游学团按每人220元结算，最终确认收费15人，同车另有3人免票。两笔入账1800元和1500元。到账与应收相符吗？",
+        3300,
+        3300,
+    )
+
+
+def test_explicit_replacement_is_not_an_increment():
+    exact(
+        "维修班答应修完23单，双方书面确认将目标改为21单。上午修好12单，下午修好10单，工单互不重复。调整后达标吗？",
+        21,
+        22,
+        "单",
+    )
+    ask(
+        "维修班答应修完23单，客户提议将目标改为21单。已完成21单。调整后达标吗？",
+        "pending",
+    )
+
+
+def test_excluded_visits_require_an_attested_yield_on_remaining_visits():
+    base = "本年合同约定上门做20次清洁，检测另算。上门共12次，其中2次只做检测。"
+    exact(base + "其余每次完成两次清洁。实际清洁次数和合同相符吗？", 20, 20, "次")
+    ask(base + "实际清洁次数和合同相符吗？", "actual")
+    ask(base + "其余每次完成一次调试。实际清洁次数和合同相符吗？", "scope")
+    ask(
+        base.replace("2次只做", "14次只做")
+        + "其余每次完成一次清洁。实际清洁次数和合同相符吗？",
+        "scope",
+    )
+
+
+def test_report_count_requires_an_explicit_conversion_after_deduplication():
+    base = "本周有52条办结记录，其中7条重复提交。"
+    exact(
+        base
+        + "去重后每条对应一单独立完成的服务。维修团队承诺办结46单，实际完成数达标吗？",
+        46,
+        45,
+        "单",
+    )
+    ask(base + "维修团队承诺办结45单，实际完成量达标吗？", "unit")
+
+
+def test_in_person_scope_omits_other_channels():
+    exact(
+        "合同约定本月现场培训7次，远程培训另算。本月排了7次，实际现场培训6次，另开了1次视频课。现场培训次数达标吗？",
+        7,
+        6,
+        "次",
+    )
+
+
+def test_attempted_contacts_need_a_complete_partition():
+    base = "客服承诺回访17次，约定完成问卷才算一次，实际拨出26次，6次无人接听，4次中途挂断。"
+    exact(base + "剩下都完成了问卷。实际回访量达标吗？", 17, 16, "次")
+    ask(base + "实际回访量达标吗？", "actual")
+
+
+def test_cancelled_booking_is_not_a_debit_against_confirmed_service():
+    exact(
+        "客户应享受9次护理。月初完成5次，中间1次预约取消，月底已完成4次。实际服务次数相符吗？",
+        9,
+        9,
+        "次",
+    )

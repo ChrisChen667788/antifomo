@@ -537,3 +537,10 @@ def test_required_future_repair_does_not_close_task():
         "客户新增了合同之外的报名页面，沿用去年的模板还省了两天，结果入口配错了，刚发的页面都得撤下来改好再发。"
     )
     assert "rework" in r["routes"]
+
+
+def test_required_input_and_quoted_concepts():
+    boundary("如何把服务登记页的电话框设成必填？", "field")
+    boundary("能在录入页加一栏“临时责任人”吗？", "field")
+    boundary("新人想知道“经销”和“直销”有何区别？", "definition")
+    assert purpose("客户要求给下拉框加一栏，怎么估算人天？") is None

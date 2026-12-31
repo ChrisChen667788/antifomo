@@ -78,6 +78,7 @@ class Balance:
     method: str = ""
     issue: str = ""
     stage: str = ""
+    debits: tuple[int, ...] = ()
 
     @property
     def status(self):
@@ -647,6 +648,11 @@ def _calculate(raw):
             method,
             event.issue,
             event.stage,
+            tuple(
+                e.part
+                for e in event.events
+                if e.side == "evidence" and e.action == "subtract"
+            ),
         ), any(e.assisted for e in event.events)
     parsed = bind(raw)
     inferred = assist(parsed)
@@ -654,8 +660,13 @@ def _calculate(raw):
     # A successful scalar comparison must not lose the requested checkpoint.
     # Enrich the fallback only when the entire request has a single basis.
     if result and not result.stage:
-        if result.domain == "stock":
-            result = replace(result, stage="stock")
+        if result.domain in {"stock", "service", "income"}:
+            result = replace(
+                result,
+                stage={"stock": "stock", "service": "service", "income": "receipt"}[
+                    result.domain
+                ],
+            )
         elif result.domain == "goods":
             stages = {m.lastgroup for m in PREDICATE.finditer(raw)}
             if result.unit == "单" and re.search("完成|办结|完工", raw) and not stages:
@@ -669,7 +680,7 @@ def _calculate(raw):
 # though a numeric parser has no new row to fold. Only infer zero when the
 # entire confirmed amount, at the chosen stage, was explicitly reversed.
 _REVERSE = {
-    "income": r"退款|退清|退还|退回款项|原路退回|冲正",
+    "income": r"退款|退清|退还|退回款项|原路退回|冲正|冲回|冲销|退汇|整笔退回|全额退回",
     "accepted": r"撤销验收|取消验收|撤回验收|验收(?:结论)?(?:被)?(?:撤销|撤回|作废)",
     "signed": r"撤销签收|签收(?:单)?(?:被)?作废",
     "service": r"重开|重新打开|撤销结单|撤销办结|撤销完工",
@@ -688,6 +699,19 @@ def _resolve(raw):
     for pos, clause in enumerate(parts):
         if not re.search(pattern, clause):
             continue
+        # Reversing one identified credit must not reset the entire balance.
+        # Require a matching debit event, even for the scalar fallback path.
+        if (
+            key == "income"
+            and re.search(r"第[一二三四五六七八九十百0-9]+笔|首笔|最后一笔", clause)
+            and re.search("冲正|冲回|冲销|退汇|整笔退回|全额退回", clause)
+            and "元" not in clause
+        ):
+            if pos + 1 in value.debits:
+                continue
+            return replace(
+                value, target=None, actual=None, method="", issue="reversal"
+            ), False
         if not pos or re.search(
             r"(?:并未|未曾|没有|未发生|未实际|未办理|尚未|不含|之前|之前已扣除)", clause
         ):
