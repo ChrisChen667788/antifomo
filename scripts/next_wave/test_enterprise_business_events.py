@@ -205,3 +205,18 @@ def test_unallocated_quantity_never_proves_a_site_target():
         "约定本月巡检30次，东区和西区合计完成30次，没按各区拆分。东区实际巡检量符合约定吗？"
     )
     assert result.issue == "allocation"
+
+
+def test_a_second_receipt_pending_verification_cannot_be_counted_as_zero():
+    pending = "租金应收9000元，流水确认到账4000元，另一笔银行还在查是否到账。"
+    assert compare(pending + "收入对得上吗？").issue == "bank"
+    resolved = compare(pending + "银行确认到账5000元。收入对得上吗？")
+    assert resolved.status == "equal"
+
+
+def test_weekend_scope_filter_rejects_undated_work():
+    base = "约好周末做完20单清洗，周六完成12单，周日完成7单，"
+    q = "只看周末，完成数对得上吗？"
+    value = compare(base + "周一补做了1单。" + q)
+    assert (value.target, value.actual) == (20, 19)
+    assert compare(base + "又完成1单。" + q).status == "ambiguous"

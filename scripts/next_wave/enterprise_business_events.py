@@ -20,6 +20,7 @@ from enterprise_event_dimensions import (
     repetition,
     unknown_evidence,
     unresolved_scope,
+    workweek_scope,
 )
 from enterprise_fact_model import predict
 from enterprise_frames import _OFF
@@ -1029,6 +1030,10 @@ def project_events(raw):
     def abstain(reason):
         return replace(result, issue=reason)
 
+    if domain == "service":
+        events, reason = workweek_scope(events, clauses, question)
+        if reason:
+            return abstain(reason)
     if domain == "goods" and not stage:
         return abstain("checkpoint")
     subjects = {e.subject for e in events if e.subject}

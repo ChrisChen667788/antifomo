@@ -882,4 +882,19 @@ def apply_responsibility(raw, result, role, protect=()):
         )
     ):
         updates["rework"] = life.Update((), "重新提出要求未涉及交付错误。")
+    if not focus and "rework" in routes:
+        # The fix and its verification are different transitions. Closing the
+        # former cannot erase a still-blocked test or a request to plan it.
+        pending_retest = tuple(
+            f.part
+            for f in frames
+            if re.search(
+                r"(?:才能|方能|没法|无法|还不能|尚未|还没).{0,3}复[测验]|(?:用|拿)什么.{0,6}(?:回归|复[测验])",
+                f.text,
+            )
+        )
+        if pending_retest and not re.search(
+            "复[测验].{0,3}(?:通过|合格|已完成)|回归通过|不再复[测验]", body
+        ):
+            updates["rework"] = life.Update(pending_retest, "修复后的复测尚未完成。")
     return life.project(result, frames, protect, updates)

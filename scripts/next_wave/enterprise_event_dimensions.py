@@ -261,6 +261,24 @@ def unresolved_scope(domain, parts):
         return "allocation"
     if domain != "income":
         return ""
+    for i, part in enumerate(parts):
+        # A pending tranche is not a zero receipt. Only a subsequent
+        # bank-confirmed amount can resolve it, not a repeated instruction.
+        if (
+            re.search(
+                "是否(?:已经|已)?(?:到账|入账|进账)|(?:银行|出纳|财务).{0,5}(?:还在查|待查|待核|在核实|在核对|正查)|还在查.{0,6}款",
+                part,
+            )
+            and re.search("一笔|这笔|银行|出纳|财务|款项", part)
+            and not re.search("确认到账|实际到账", part)
+        ) and not any(
+            SETTLED.search(later)
+            and re.search(r"[零一二三四五六七八九十百万千亿\d]+元", later)
+            and not NOT_VERIFIED.search(later)
+            and not re.search("另|又|首笔|其他|下笔|下一笔|尚未|没有|是否|未", later)
+            for later in parts[i + 1 :]
+        ):
+            return "bank"
     if not any(INSTRUCTION.search(p) for p in parts):
         return ""
     status = "bank"
@@ -274,3 +292,36 @@ def unresolved_scope(domain, parts):
         ):
             status = ""
     return status
+
+
+_WEEK_LABEL = re.compile(r"(?:周|星期|礼拜)([一二三四五六日天])")
+_DAY_NO = {v: k for k, v in enumerate("一二三四五六日", 1)}
+_DAY_NO["天"] = 7
+
+
+def workweek_scope(events, clauses, question):
+    """Constrain explicitly scoped counts. Don't infer a workday calendar.
+
+    Relative holidays and real trading calendars require confirmation.
+    A weekend belongs to the ISO week in the user's question. Never turn
+    a mixed or undated amount into a known zero.
+    """
+    if not re.search("周末|星期六和星期日|周六和周日", question):
+        return events, ""
+    if re.search("补班|调休|跨周|法定假期|上周末|下周末|隔周", question):
+        return events, "time"
+    kept = []
+    for e in events:
+        if e.side != "evidence":
+            kept.append(e)
+            continue
+        text = clauses[e.part - 1]
+        days = {_DAY_NO[m] for m in _WEEK_LABEL.findall(text)}
+        if len(days) > 1 or re.search("上周|下周|隔周|跨周", text):
+            return events, "scope"
+        if days and max(days) < 6:
+            continue
+        if not days and "周末" not in text:
+            return events, "scope"
+        kept.append(e)
+    return tuple(kept), ""

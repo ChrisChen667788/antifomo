@@ -258,3 +258,17 @@ def test_completion_and_verified_recurrence():
     assert "rework" not in answer(text)["routes"]
     text += "回归又发现老问题，需要修掉。"
     assert "rework" in answer(text)["routes"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "对账接口的漏单问题修完了，要等支付公司给回放数据才能复测，工单现在该放在哪个状态？",
+        "对账差一分钱那个问题改完了，可银行没回传测试流水，财务这边还没法复验，谁去追？",
+        "学生选课一到整点就闪退，这个故障修完了该拿什么场景回归？",
+    ],
+)
+def test_retest_is_still_open(text):
+    from enterprise_structured import route
+
+    assert "rework" in route(text)["routes"]
