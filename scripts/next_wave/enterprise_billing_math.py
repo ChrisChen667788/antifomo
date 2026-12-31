@@ -40,8 +40,10 @@ def _result(plan, actual, basis):
 def _tokens(q):
     fields = defaultdict(list)
     order = []
+    durations = 0
 
     def capture(m):
+        nonlocal durations
         value = _exact(m)
         unit = value.unit
         if not unit and (m["scale"] in ("万", "亿") or m["num"].endswith(("万", "亿"))):
@@ -51,11 +53,24 @@ def _tokens(q):
             # consumed only by a matching frequency or clock equation.
             return m[0]
         code = _MARK.get(unit, "?") if not value.per else "?"
+        if (
+            code == "H"
+            and order
+            and order[-1] == "H"
+            and m["unit"] == "分钟"
+            and q[: m.start()].endswith("小时")
+        ):
+            if value.amount >= 1:
+                order.append("?")
+                return "<?>"
+            fields["H"][-1] += Fraction(value.amount)
+            durations += 1
+            return ""
         fields[code].append(Fraction(value.amount))
         order.append(code)
         return "<" + code + ">"
 
-    return _MEASURE.sub(capture, q), "".join(order), fields
+    return _MEASURE.sub(capture, q), "".join(order), fields, durations
 
 
 def _price_lines(q, money):
@@ -91,6 +106,38 @@ def _price_lines(q, money):
 
 def _cash(q, order, f):
     cash = f["C"]
+    if (
+        order in {"CUUUC", "CEEEC"}
+        and re.search(
+            r"(?:预算|额度|核定|给的是|给了|原批)[^<]{0,5}<C>[^<]*(?:实付|付款|支付)分别(?:为|是)?<([UE])>[和及、]<\1>[^<]*按<\1>(?:折|兑)?<C>",
+            q,
+        )
+        and re.search("入账|结清|已付清", q)
+        and re.search("没有别的费用|无其他费用|无手续费|免手续费", q)
+        and not re.search("另收|不同汇率|分别按|退款|含税|未税|退回", q)
+    ):
+        a, b, base = f[order[1]]
+        if base == 1 and cash[1] > 0:
+            return _result(cash[0], (a + b) * cash[1], "按同一入账汇率折算两笔已付外币")
+    if (
+        order == "CCP"
+        and re.search(
+            r"预算按含税[^<]*<C>[^<]*结算[^<]*不含税<C>[^<]*税率(?:为|是)?<P>", q
+        )
+        and re.search(r"价税合计.{0,4}(?:全付|付清|已入账)", q)
+        and not re.search("抵扣|减免|附加税|不同税率|部分", q)
+        and 0 <= f["P"][0] <= 100
+    ):
+        return _result(
+            cash[0], cash[1] * (100 + f["P"][0]) / 100, "按明示税率核对价税合计"
+        )
+    if (
+        q.split("<C>")[0].endswith("总盘子")
+        and re.search("付清|已结算", q)
+        and set(order) == {"C"}
+        and not re.search("优惠|折扣|退款|未税|返还|不含税|抵扣|含运费", q)
+    ):
+        return _price_lines(q, cash)
     if (
         order == "CPC"
         and re.search(
@@ -260,6 +307,157 @@ def _effort(q, order, f):
     return None
 
 
+# Certain classes of ledger have more than two amounts. Admit only fully
+# consumed lists. A stated subtotal, another currency, a partial invoice or
+# an unallocated expense must never silently become an independent line.
+_COMPLEX = re.compile(
+    r"其中|小计|另含|包含|不含|收入|利润|回款|报价|含税|未税|税率|抵扣|折扣|退款|返款|退回|"
+    r"未定|待批|待办|未通过|仅|部分|申请|多算|重复|上期|去年|汇率|尾款|[×*/]|每月|每年|"
+    r"各自|分别是每|折让|补偿|返还|减免|从未|没有付|没有花|没花|已撤回|未生效|未批准|未执行|否决|不包括|差额为|结余为|取消|作废|待审|拟|估计|估算|原价|单价|利率|节省|目标|预计|预估"
+)
+_BOOKED = re.compile(
+    r"最终账单|结清|关账|结账|结算|账都封了|封账|都已付|全部入账|全部报齐|全部签认|已完结|关项|已付清"
+)
+_INCREASE = re.compile(r"(?:调增|追加|上调|转回|转入|增批|增加|追批|补批)(?:了)?$")
+_DECREASE = re.compile(r"(?:调减|核减|下调|削减|转出|划走|扣减|减少)(?:了)?$")
+
+
+def _lines(q, order, f, clock_parts):
+    if re.search(
+        r"人均|均摊|少算|漏算|再减|剩下|仍需|正在|未批|尚无|作废|只看第|仅核对|按阶段|分阶段|分别看|逐阶段",
+        q,
+    ):
+        return None
+    if _COMPLEX.search(q) or re.search(
+        r"\d+(?![\d.])(?!(?:组|笔|批|场|次|期|单)各)", q
+    ):
+        return None
+    # Record hours and minutes as a single duration. Reject a mixed list
+    # without clear addends or with invalid minute values.
+    if (
+        order == "HHH"
+        and clock_parts == 3
+        and re.search(
+            rf"{_PLAN}[^<]{{0,6}}<H>[^<]*(?:打卡|实际|实记|实耗|签退|已完工)[^<]*<H>[^<]+<H>",
+            q,
+        )
+    ):
+        if not re.search(
+            "合计|总计|各|总共|每|扣除|调整|调减|调增|剩余|余额|差额|还余|省下|未用|少用|超支|扣完后|减去|节余|多用|节约",
+            q.split("<H>", 1)[1],
+        ):
+            return _result(f["H"][0], sum(f["H"][1:]), "按两段实际用时合并核对")
+    if order.startswith("HDH") and set(order[2:]) == {"H"} and _BOOKED.search(q):
+        if re.search(
+            rf"(?:每天|一天|每人日|每人天)(?:折|算|按|计|折合)<H>[^<]*{_PLAN}[^<]*<D>[^<]*(?:实记|实报|实耗|实际)",
+            q,
+        ):
+            hours = f["H"]
+            if 0 < hours[0] <= 24 and not re.search(
+                "合计|总计|每|各|小计", q.split("<D>")[1]
+            ):
+                return _result(
+                    f["D"][0] * hours[0],
+                    sum(hours[1:]),
+                    "按明示日工时换算并合并实报明细",
+                )
+    if len(set(order)) != 1 or order[0] not in "CHD":
+        return None
+    unit = order[0]
+    amounts = f[unit]
+    links = q.split("<" + unit + ">")
+    if not re.search(_PLAN + "|原排|原计划|最新批复|原来", links[0]):
+        return None
+    # A single fully settled unit price paid identically several times.
+    if len(amounts) == 2 and re.search("最终|实付|结清|已完结|全部入账|实际|已结算", q):
+        times = re.search(
+            rf"({_NUMBER})(?:组|笔|批|次|场|期|单)各(?:支付|花费|记|付|用|花|报)(?:了)?$",
+            links[1],
+        )
+        if (
+            times
+            and not re.search("每|各", links[0])
+            and not re.search("合计|总计", links[1])
+        ):
+            n = _number(times[1])
+            if 1 <= n <= 10000 and n.denominator == 1:
+                return _result(amounts[0], n * amounts[1], "按相同的逐笔实耗乘已结笔数")
+    if (
+        not _BOOKED.search(q)
+        or len(amounts) < 3
+        or re.search(
+            "每|各|小计|合计|总计|转为|调至|调整到|调整为", q.rsplit("<", 1)[0]
+        )
+    ):
+        return None
+    # Budget amendments are signed deltas and must precede all actuals.
+    split = 1
+    plan = amounts[0]
+    while split < len(amounts):
+        link = links[split]
+        if _INCREASE.search(link) or _DECREASE.search(link):
+            if re.search("没|否|拒|撤销|未|不准|申请|建议|打算|如果|假设", link):
+                return None
+            if not re.search(
+                "正式|批复|获批|批准|转出|转入|转回|调增|调减|核减|追批|增批",
+                link + links[0],
+            ):
+                return None
+            plan += amounts[split] * (1 if _INCREASE.search(link) else -1)
+        elif re.search(r"(?:预算|计划|额度)(?:是|为)?$", link) and re.search(
+            "整体|合着|一并|一共|合并|总额", q
+        ):
+            plan += amounts[split]
+        elif (
+            split == 1
+            and re.search(
+                r"(?:分项|原计划|计划分别|原预算|计划第[一二三四五六]期)", links[0]
+            )
+            and link.startswith("、")
+            and re.fullmatch(r"、[\u4e00-\u9fff]{0,6}", link)
+        ):
+            if re.search(
+                "实际|结算|实付|使用|耗用|用了|花了|投入|实耗|支出", link
+            ) or not re.search(r"整体|一共|合并|总额|整个", q):
+                return None
+            plan += amounts[split]
+        else:
+            break
+        split += 1
+    if split == 1 or split >= len(amounts) or plan < 0:
+        return None
+    if not re.search(
+        r"实[付际耗]|支付|结账|最终账单|封账|账都封了|结算|实报|结清|支出|花了|用了",
+        links[split],
+    ):
+        return None
+    for link in links[split + 1 : -1]:
+        if not re.fullmatch(
+            r"(?:、|和|及|,|另)[\u4e00-\u9fff]{0,8}", link
+        ) or re.search(
+            "计划|预算|还余|剩余|余额|节余|调整|超|少|增|差额|冲销|折让|减|退|扣|已付",
+            link,
+        ):
+            return None
+    return _result(
+        plan, sum(amounts[split:]), "统一计划分项与已生效的增减，按结算明细核对"
+    )
+
+
+def _expand_units(q):
+    # No scale inheritance. In particular never interpret “2和3万元” as 5元.
+    def span(match):
+        return match[1] + re.sub(
+            r"(\d+(?:\.\d+)?)", lambda n: n[0] + match[3], match[2]
+        )
+
+    return re.sub(
+        r"((?:实付|付款|扣款|支付|实际|实耗|实记)(?:依次|分别)(?:为|是|记了|签了|用掉|花了|花费)?)(\d+(?:\.\d+)?(?:[、和及]\d+(?:\.\d+)?)+)(小时|工时|人天|人日|美元|欧元|元)",
+        span,
+        q,
+    )
+
+
 def reconcile(raw: str) -> dict | None:
     """Return only a solved comparison. The ordinary review handles abstentions."""
     if not raw or len(raw) > 512:
@@ -273,6 +471,8 @@ def reconcile(raw: str) -> dict | None:
     ):
         return None
     q = _prepare(q)
+    if re.search(r"\d+小时(?:[6-9]\d|\d{3,})分", q):
+        return None
     q = re.sub(r"小时(\d+)分(?!钟)", r"小时\1分钟", q)
     # A trailing unit is shared only by an explicit list of account charges.
     q = re.sub(
@@ -282,10 +482,13 @@ def reconcile(raw: str) -> dict | None:
     )
     # Separate the currency name from its rate to the local currency.
     q = re.sub(r"每(美元|欧元)(?=\d)", r"每\1兑", q)
-    tokens, order, fields = _tokens(q)
+    tokens, order, fields, durations = _tokens(_expand_units(q))
     tokens = tokens.replace("兑<C>", "<C>")
     if "?" in order or len(order) < 2:
         return None
+    solved = _lines(tokens, order, fields, durations)
+    if solved:
+        return solved
     if "C" in order:
         return _cash(tokens, order, fields)
     return _effort(tokens, order, fields)

@@ -68,3 +68,69 @@ def test_contrasting_equations(question, correct, off):
 )
 def test_decline_incomplete_or_unrelated_equations(question):
     assert reconcile(question) is None
+
+
+@pytest.mark.parametrize(
+    "text,correct,off",
+    [
+        ("原预算{}元，正式调增30元，最终账单研发140元、测试170元", 280, 280.01),
+        ("计划{}元，先转出40元，后转回10元，关账实际支出110元、90元", 230, 231),
+        ("按计划第一期{}小时、第二期4小时，整个项目已结算，实际分别记了2和8小时", 6, 7),
+        ("物料预算{}元、安装预算200元，一并结算，实付450元、150元，已付清", 400, 401),
+        ("原计划4小时{}分，最后实际上午2小时10分、下午2小时40分", 50, 51),
+        ("一天按8小时，计划{}人日，实记24小时、实报8小时，全部签认", 4, 4.2),
+        (
+            "预算人民币{}元，实际支付分别为20和30美元，按1美元折7.2元人民币入账，无手续费",
+            360,
+            360.01,
+        ),
+        ("预算{}元，最终4笔各付100元", 400, 399.99),
+        (
+            "预算按含税考核，批了{}元，结算不含税100元，税率6%，价税合计已付清",
+            106,
+            105.99,
+        ),
+        ("总盘子{}元，甲组2天每天100元、乙组1天每天400元，已付清", 600, 601),
+    ],
+)
+def test_closed_line_items_and_minimal_changes(text, correct, off):
+    from enterprise_reliable import route
+
+    for number, status in [(correct, "equal"), (off, "different")]:
+        q = text.format(number)
+        solved = reconcile(q)
+        assert solved and solved["status"] == status, q
+        answer = route(q)
+        assert answer["comparison"]["status"] == status, q
+        assert ("stable" in answer["routes"]) == (status == "equal"), q
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "原预算280元，申请调增30元，最终账单研发140元、测试170元",
+        "原预算280元，调增30元未批准，最终账单研发140元、测试170元",
+        "预算人民币360元，实际支付分别为20和30美元，按10美元折7.2元人民币入账，无手续费",
+        "原计划4小时70分，最后实际上午2小时40分、下午2小时30分",
+        "一天按8小时，计划4人日，实记24小时、合计实报8小时，全部签认",
+        "预算400元，预计4笔各付100元",
+        "计划80元，先转出20元，已结算支出60元，另收服务费",
+    ],
+)
+def test_no_partial_arithmetic(text):
+    assert reconcile(text) is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "一天按8小时，计划4人日，实记24小时、合计实报8小时，全部签认",
+        "预算80元，最终实付80元，另收服务费",
+    ],
+)
+def test_declined_equation_cannot_be_restored_by_fallback(text):
+    from enterprise_reliable import route
+
+    result = route(text)
+    assert result["comparison"]["status"] == "ambiguous"
+    assert "stable" not in result["routes"] and result["guidance"]["question"]

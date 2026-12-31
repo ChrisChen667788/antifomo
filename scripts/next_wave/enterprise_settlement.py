@@ -37,7 +37,7 @@ _PRICE = re.compile(r"含税|价税合计|税后")
 _NET = re.compile(r"未税|不含税|税前|净价|税外")
 _TAXES = re.compile(r"(?:另付|加上|再加|补交|另交).{0,4}(?:税费|税款|增值税)|另付税款")
 _BASIS = re.compile(
-    r"预算|结算|额度|批复|核算|账单|花完|支出|实际|成本|计划|实付|工时|差额|持平|开销|budget|spend|expense"
+    r"预算|结算|额度|总盘子|批复|核算|账单|花完|支出|实际|成本|计划|实付|工时|差额|持平|开销|budget|spend|expense"
 )
 _PERIOD = re.compile(
     r"(?:总额|全年|一整年|全项目|整个项目|两期|所有阶段|全部阶段|全周期|全套|合计|全程)"
@@ -65,6 +65,16 @@ def settlement(raw, focus, prior, full):
         r"预算|结算|费用|工时|人天|实付|[0-9]元", body
     ):
         return balance
+    if re.search(
+        r"(?:另收|另付|还需支付|另外收取)(?:服务费|手续费|费用|税费|运费|差旅费)(?![为共计是约]?\d)(?:[。，,、;；!?？！]|$)",
+        body,
+    ):
+        return _ask("还有未列明的费用", "请补充另收的金额，确认是否已计入最终支出。")
+    if re.search(
+        r"(?:实记|实报|登记|记了)\d+(?:\.\d+)?(?:工时|小时|人日|人天).{0,14}(?:合计|总计)(?:实记|实报|登记|记了)",
+        body,
+    ):
+        return _ask("明细和累计值可能重叠", "请分别确认分项和不重复的最终合计。")
     if _UNVERIFIED.search(body):
         return _ask("明细仍待核账或去重", "请核实重复项，去重后的最终支出是多少？")
     if _UNALLOCATED.search(body):
