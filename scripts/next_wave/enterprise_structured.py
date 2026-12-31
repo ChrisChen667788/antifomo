@@ -12,6 +12,7 @@ from enterprise_frames import _DELIVERABLE, _MEASURE, _OFF, parse
 from enterprise_intent_context import _REASONS
 from enterprise_ledger_graph import assess
 from enterprise_library import clean
+from enterprise_purpose import meta_request
 from enterprise_reliable import route as previous
 from enterprise_request_model import WORK, score
 from enterprise_vocabulary import matches
@@ -51,7 +52,7 @@ _UNSAFE = re.compile(
     r"超过|少于|节余|剩余|剩下|少了|多了|只付|只花|仅|不含|另外|调增|调减|追加|另计|另算|还要|漏记|欠|超出|还差|暂估|核账|未|没报|还没|不够|还欠|差了|是否|是不是|[?？]|预计|计划要|估计|大概|差不多|约为|如果|暂时|上限|下限|最多|更改|改为"
 )
 _FUTURE = re.compile(
-    r"还得|预计|再做|大概|还需|要多少|要几|多久|估算|预计|估个|估下|估一|打算|得派|得投|得花|要派|要投|算下.{0,5}人|工期|多少人|多少工|多少天|几个人|几天|几人|估估|粗算|估时|安排几|得多少|预估|漏估|低估|高估"
+    r"还得|预计|再做|大概|还需|要多少|要几|多久|怎么估|估算|预计|估个|估下|估一|打算|得派|得投|得花|要派|要投|算下.{0,5}人|工期|多少人|多少工|多少天|几个人|几天|几人|估估|粗算|估时|安排几|得多少|预估|漏估|低估|高估"
 )
 _ASSET = re.compile(
     "省时|省工|省去|省下|省了|节省|复用|沿用|拿来|套用|直接用|照搬|借用|少做|少写|不必重|已有|旧的|现成|上个项目"
@@ -111,6 +112,40 @@ def _periods(frames):
 
 def _compare(text, frames, base):
     past = _periods(frames)
+    if not past:
+        m = re.search(
+            r"[。；;]|，[但可后]|，(?:第二|下一|下个|期间|我们|对方|客户|后续|原厂)",
+            text,
+        )
+        if m:
+            prefix, suffix = text[: m.start()], text[m.start() :]
+            if (
+                _BASE.search(prefix)
+                and _FINAL.search(prefix)
+                and _MEASURE.search(prefix)
+                and (
+                    _WORK.search(suffix)
+                    or any(f.evidence for f in frames if f.text in suffix)
+                )
+                and not (
+                    _MEASURE.search(
+                        re.sub(
+                            "块(?=展签|板|屏|布|牌|玻璃|硬盘|显卡|电池|芯片|区域)",
+                            "件",
+                            suffix,
+                        )
+                    )
+                    or re.search(
+                        "金额|实付|花了|付了|预算|实耗|结算|支出|计划|入账|花费|费用|计费",
+                        suffix,
+                    )
+                    or re.search(
+                        "款|另算|调整|发票|待退|尾数|漏记|没报|开票|尚未结|补贴|报销|退款",
+                        suffix,
+                    )
+                )
+            ):
+                past = prefix
     if past:
         closed = previous(past)["comparison"]
         base = closed if closed["status"] != "absent" else base
@@ -135,7 +170,7 @@ def _compare(text, frames, base):
             "clarify": "",
         }
     if past:
-        math = ["已将上期实耗与下期估算分开", *math]
+        math = ["已分开核对前段实耗和后续任务", *math]
     return outcome, math
 
 
@@ -175,7 +210,7 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
     finished = False
     for f in frames:
         if re.search(
-            "不用再等|不用等了|无需再等|不再等|已解除|已经放行|已解决|不再受阻|都已开通",
+            "不用再等|不用等了|无需再等|不再等|已解除|已经放行|已解决|不再受阻|都已开通|后来(?:已|已经)?开通|现在(?:已经)?可以(?:联调|开工|进场)|刚(?:刚)?拿到了|已经(?:到位|开通|批下来了)",
             f.text,
         ):
             finished = True
@@ -195,6 +230,10 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
         "不查返工|不看返工", raw
     ):
         forbidden.discard("rework")
+    if re.search("没什么.{0,8}卡|照常施工|不再受阻", raw) and not re.search(
+        "又卡|还没给|但.{0,10}还没|又得等", raw
+    ):
+        finished = True
     if finished:
         forbidden.add("dependency")
     explicit = any(f.denied for f in frames)
@@ -209,7 +248,11 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
     ledger_evidence = bool(
         _MEASURE.search(raw)
         and _COST.search(raw)
-        and (_FINAL.search(raw) or _OPEN.search(raw))
+        and (
+            _FINAL.search(raw)
+            or _OPEN.search(raw)
+            or re.search("等于|待发|没发|到账|支完|付了|发了|报了", raw)
+        )
     )
     shadow = any(e["role"] == role and matches(e["phrase"], raw) for e in corrections)
     local = apply(corrections, raw, role)
@@ -220,6 +263,17 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
     routes = r["routes"]
     trusted = {k for k, v in routes.items() if v in ("project", "reviewed")}
     veto = forbidden | set(local["remove"]) | set(r["excluded"])
+    if (
+        not shadow
+        and re.search("没按|写错|装反|做错|印反|颠倒|刻错|有误|配错|弄错", raw)
+        and re.search("换|拆|重做|改正|修复|修正|重跑|重测|重新|再做", raw)
+        and not re.search(
+            "不必|不用|无需|不要|没错|不查|不看|忽略|别查|省了|省去|避免", raw
+        )
+    ):
+        veto.discard("rework")
+        bound.add("rework")
+        routes.setdefault("rework", "event")
     bookkeeping = bool(
         ledger_evidence or r["comparison"]["status"] in ("equal", "different")
     )
@@ -231,6 +285,25 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
     )
     purpose = meta if kinds else guide["kind"]
     if not trusted and not shadow:
+        kind = meta_request(raw, ledger_evidence)
+        if kind:
+            return _excluded(kind, frames)
+        if re.search(
+            "字段映射.{0,10}(?:错|反)|字段表.{0,8}没|白名单.{0,8}没|要占多少人|预留多少人|得花几",
+            raw,
+        ):
+            work = max(work, 0.25)
+        if ledger_evidence and (
+            _BASE.search(raw) or re.search("批了|金额|总额|核准", raw)
+        ):
+            bookkeeping = True
+        if (
+            not ledger_evidence
+            and not bound
+            and re.search("归类|算哪|哪个类|属于|归哪|哪一栏|哪一项|怎么记", raw)
+            and _WORK.search(raw)
+        ):
+            work = max(work, 0.19)
         if (
             not ledger_evidence
             and asks_report
@@ -352,6 +425,47 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
         routes["stable"] = "balance"
     else:
         routes.pop("stable", None)
+    # A correction addresses a defect. Adapting an existing asset without
+    # any failure is reuse; avoided effort is not an incident.
+    if not shadow and not trusted:
+        if (
+            "reuse" in routes
+            and "rework" in routes
+            and "reuse" not in bound
+            and not _ASSET.search(raw)
+            and re.search("复验|重测|测试失败|修复|打回|重新提交|重做", raw)
+        ):
+            routes.pop("reuse")
+        if (
+            "reuse" in routes
+            and not re.search(
+                "复用|沿用|借用|省|节约|少[花写用]|旧|模板|套用|现成|利旧|照搬|接着用|继续用",
+                raw,
+            )
+            and re.search("复制品|退回|打回|退下|再走一遍|重走", raw)
+        ):
+            routes.pop("reuse")
+        if (
+            "rework" in routes
+            and "reuse" in routes
+            and not re.search(
+                "错|退回|返修|返工|打回|故障|失败|不合格|坏|漏|重测|复验|复测|驳回|没过|缺陷|颠倒",
+                raw,
+            )
+            and re.search(
+                "省.{0,6}重|翻了个新|接着用|换.{0,6}继续用|不用重|免得重", raw
+            )
+        ):
+            routes.pop("rework")
+        if (
+            "estimate" in routes
+            and "dependency" in routes
+            and re.search("方案还没定|还没开工|还没定方案", raw)
+            and not re.search(
+                "等|卡|依赖|审批|对方|阻|不给|尚未提供|不来|没给|没开通", raw
+            )
+        ):
+            routes.pop("dependency")
     for key in veto - trusted:
         routes.pop(key, None)
     r["excluded"] = sorted(veto - set(routes))

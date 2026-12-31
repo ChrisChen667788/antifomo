@@ -22,6 +22,7 @@ ENGINE = sorted(
         for n in (
             "structured",
             "frames",
+            "purpose",
             "ledger_graph",
             "context_transfer",
             "context_trial",

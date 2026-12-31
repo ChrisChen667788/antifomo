@@ -150,3 +150,47 @@ def test_preflight_vetoes_even_previous_equality(query):
 )
 def test_preflight_respects_same_scope_and_settlement(query):
     check(query, "equal")
+
+
+@pytest.mark.parametrize(
+    "query,base",
+    [
+        (
+            "项目预算{}元，实际买了45盒又补了15盒，每盒2.5元，另付配送费9元，已结清。",
+            159,
+        ),
+        (
+            "本季核了{}元，先按每件8元买了25件。后来发现四件损坏，按原价退掉，退款已经到账。另付运费12元。",
+            180,
+        ),
+        ("这周批了{}元，实际按每米18元结了50米，单独付了安装费89元。", 989),
+        ("预算{}小时，上午从八点到十一点三十分，下午从一点半到四点，分开计时。", 6),
+        ("预算{}人天，实际两组分别安排，3位师傅各干2天半，2位师傅各干3天。", 13.5),
+        (
+            "批准{}个实例小时，两批机器分别计量，第一阶段3台各跑了8小时，第二阶段2台各跑了6小时，累计实耗。",
+            36,
+        ),
+        (
+            "场地批了{}小时，实际第一场上午8点用到下午1点半，第二场上午8点用到下午2点。",
+            11.5,
+        ),
+        ("补助预算{}元，实际6人各领35元，3位各领10元，已经发完。", 240),
+    ],
+)
+def test_quantity_order_and_duration(query, base):
+    check(query.format(base), "equal")
+    check(query.format(base + 0.1), "different")
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "原料费预算90元，实际按每件9元买了10件，其中两件按原价退掉，退款还没到账。",
+        "预算72元，实际按每件9元买了10件，其中两套按原价退掉，退款已到账。",
+        "项目预算92元，采购实际花了92元，优惠券抵扣多少还没定。",
+        "预算88元，先结了88元，尾款得看验收结果。",
+        "预算200元，前期支出200元，运输按用量另结，还没收到单价。",
+    ],
+)
+def test_unknown_adjustment_prevents_final_net(q):
+    check(q, "ambiguous")

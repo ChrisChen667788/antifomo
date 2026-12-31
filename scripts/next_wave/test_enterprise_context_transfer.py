@@ -85,3 +85,52 @@ def test_negative_outside_anchor_prevents_expansion_without_copying_sample():
     data[0]["entries"][0] = entry
     assert not suggest(data, "交付回炉冷却", role)
     assert suggest(data, term, role) == ["rework"]
+
+
+@pytest.mark.parametrize(
+    ("role", "question", "cause"),
+    [
+        ("交付", "竣工验收被拒收，钢梁得重新焊过", "rework"),
+        ("交付", "发版流程还得等法务审完才能动", "dependency"),
+        ("销售", "客户原先只买包装，现在让顺便拍短视频", "scope"),
+        ("售前", "投标前测算下驻场人数和天数", "estimate"),
+        ("服务", "服务部把去年那份培训资料改了两段就发给新员工", "reuse"),
+    ],
+)
+def test_condition_and_subsequent_action(role, question, cause):
+    from enterprise_context_transfer import blocked
+
+    assert not blocked(question)
+    assert suggest(peers(), question, role) == [cause]
+    assert not suggest(peers(), "我们来场演习。" + question, role)
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "做下角色扮演，客户要求顺手再加个发票功能",
+        "假期和朋友骑车走回头路怎么选路线",
+        "销售人员下班后顺路搭车去旅行",
+        "交付同事只写了“沙海”，能看出什么吗",
+    ],
+)
+def test_obvious_non_work_is_blocked_before_matching(q):
+    from enterprise_context_transfer import blocked
+
+    assert blocked(q)
+
+
+@pytest.mark.parametrize(
+    ("role", "q"),
+    [
+        ("交付", "项目要等批复的说法已撤销"),
+        ("售前", "项目只核对实际耗时，未曾估工"),
+        ("销售", "顺带做安装这项原本就在合同里"),
+        ("服务", "项目从零起草服务手册，未曾借旧底子"),
+    ],
+)
+def test_negative_status_is_not_a_private_activity(role, q):
+    from enterprise_context_transfer import blocked
+
+    assert not blocked(q)
+    assert not suggest(peers(), q, role)
