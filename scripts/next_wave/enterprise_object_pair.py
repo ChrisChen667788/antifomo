@@ -1,0 +1,240 @@
+"""Local commercial facts. Text spans, entity identifiers and values stay in process."""
+
+import re
+from dataclasses import dataclass
+from fractions import Fraction
+from unicodedata import normalize
+
+from enterprise_balance import _number
+from enterprise_frames import _OFF
+
+UNITS = (
+    "人小时 人时 人日 人天 工时 小时 分钟 个月 月 季度 天 秒 站点 服务点 积分 点数 工单 人次 "
+    "席位 账号 接口 门店 场次 百分点 次 台 件 只 个 人 名 位 笔 条 点 单 箱 包 套 份 本 组 "
+    "场 批 张 盏 辆 处 户 家 块 个案 项 站 间 吨 公斤 支 箱 张 节 课时 通 座 路 节点 算力卡 盘 卷 例 票 页 "
+    "元 美元 港元 欧元 万元 人民币 % 里程 公里 盒 瓶 套件"
+).split()
+UNIT = "|".join(sorted(set(UNITS), key=lambda u: (-len(u), u)))
+AMOUNT = re.compile(
+    rf"(?<![.\d])(?P<num>\d+(?:\.\d+)?|[零一二三四五六七八九十百千万亿]+)(?P<scale>千|万|亿)?(?:个(?=站点|月|小时|工时|工单)|整(?=箱))?(?P<unit>{UNIT})"
+)
+ALIASES = {
+    "名": "人",
+    "位": "人",
+    "块": "元",
+    "人民币": "元",
+    "积分": "点",
+    "点数": "点",
+    "服务点": "点",
+    "工单": "单",
+    "人小时": "人时",
+    "工时": "人时",
+    "人天": "人日",
+    "个月": "月",
+    "场次": "场",
+}
+DOMAINS = {
+    "time": r"首响|首次响应|响应时限|停机窗口",
+    "throughput": r"每秒|吞吐量",
+    "conversion": r"签约率|转化率|达成率",
+    "loans": r"借走|借出|借用.{0,7}\d|归还|借了",
+    "points": r"服务包|扣点|点数|服务点|次卡",
+    "stock": r"库存|结存|盘点|在库|在手|存货|期初|期末|盘库|账面|仓库.{0,8}入库|月初.{0,8}未结|工单.{0,8}新进|出入库|盘存",
+    "invoice": r"应开|红票|红字|蓝票|蓝字",
+    "income": r"回款|到账|实收|应收|收款|收回|收齐|进账|尾款|首款|收了|收到.{0,8}元|入账|收妥",
+    "quote": r"报价|合同总额|合同金额|合同价",
+    "coverage": r"去重|不同的|不同学员|签到",
+    "effort": r"人时|人小时",
+    "goods": r"交货|交付|要交|应交|约定|承诺|验收|签收|收货|到货|发货|发出|迁移|履约|应发|订单|订购|订了|下单|合同|应到|应送|供货",
+    "service": r"服务量|巡检|上门|巡查|工单|服务|巡维|维保|培训|支持|咨询|处理|应做|考核|工时|保养|巡检|检修|维护|走访|回访",
+}
+ASK = re.compile(
+    "比较|相差|差[多少几额距异]|有差|差了|还差|偏差|缺[口几多]|还欠|剩[余多几]|还剩|还要补|是否|持平|相等|够不够|一致|对得上|对上|齐了|收足|还少|达标|达成|够吗|够了|多了|少了|多收|少收|抵平|一样|平了|平吗|够不|吻合|算平|满足|符合|超了|短了|缺了|还需|还缺|对不对|核对|超出|有没有差|核算|算算|相符|缺多少|少几|刚好|平账|对齐|齐没|齐不|还要交|相同|完成没|够没|正好|对账|还应"
+)
+BLOCK = re.compile(
+    "字段|按钮|菜单|定义|怎么解释|例句|改名|什么意思|是什么意思|下拉|筛选|导出|术语|报表查询|界面|图标|怎么填|走势图|教科书|试卷|练习题|词条"
+)
+TARGET = re.compile(
+    "目标|预算|核定|应收|应交|计划|要求|约定|应付|应开|合同|报价|承诺|借走|借出|借了|上限|下限|至少|须交|要交|原定|配额|标准|验收线|需交|订购|下单|订了|要做|应完成|应到|规定|指标|下限|封顶|签了|应发|应做|考核|应有|需做|应送|订货|总额|买了|批了|保底|定下|订下|基准"
+)
+ACTUAL = re.compile(
+    "实际|实收|实结|实测|实做|实发|实到|已[交收付开做签]|完成|成功|验收了|签收|发出|交付了|[到进入]账|归还|收到|收回|交了|做了|还了|共收|付了|结算|发了|已验收|回了|回款|收了|已做|缴了|累计|入库|出库|花了|达成|新进|结单|交齐"
+)
+SNAP = re.compile(
+    "盘点|盘出|盘库|盘存|实盘|清点|账面|账上|账载|月底报表|期末记录|系统显示|系统记|台账|账本|账存|盘到|数出|实存"
+)
+ANCHOR = re.compile(
+    r"(?:[A-Z甲乙丙丁东西南北][区仓库站店厂组单]|[A-Z甲乙丙丁](?:项目|合同|订单|标包|客户|仓库)|(?:项目|合同|订单|标包|客户|仓库)[甲乙丙丁A-Z]\d*)"
+)
+META = {
+    "time": "服务时限",
+    "stock": "结存核对",
+    "goods": "履约数量",
+    "invoice": "票面净额",
+    "loans": "借还数量",
+    "points": "服务额度",
+    "income": "应收与实收",
+    "quote": "报价与结算",
+    "coverage": "去重覆盖",
+    "effort": "投入工时",
+    "service": "服务量",
+    "throughput": "吞吐量",
+    "conversion": "转化率",
+}
+
+
+@dataclass(frozen=True)
+class Fact:
+    part: int
+    value: Fraction
+    unit: str
+    before: str
+    after: str
+    owner: str
+    role: str
+
+
+@dataclass(frozen=True)
+class Relation:
+    text: str
+    domain: str
+    facts: tuple[Fact, ...]
+    issue: str = ""
+
+
+def norm(raw):
+    body = normalize("NFKC", raw).replace("两", "二")
+    return re.sub(r"(?<=\d),(?=\d{3}(?:\D|$))", "", re.sub(r"\s|@", "", body))
+
+
+def classify(before, after):
+    if SNAP.search(before) or re.search("实盘|盘点数|账面数", after):
+        return "snapshot"
+    if re.search(
+        "期初|上期结转|开账|月初|开盘|原有|初始|开仓|早上有|上月结存|起初", before
+    ):
+        return "opening"
+    cues = [
+        (m.start(), r)
+        for p, r in [(ACTUAL, "actual"), (TARGET, "target")]
+        for m in p.finditer(before)
+    ]
+    if cues:
+        return max(cues)[1]
+    if re.match("到账|实收|入库|已收|已交|已签收|已完成", after):
+        return "actual"
+    return "other"
+
+
+def facts(body):
+    owner = ""
+    for part, clause in enumerate(re.split("[,。;!?、]", body), 1):
+        matches = list(AMOUNT.finditer(clause))
+        for i, m in enumerate(matches):
+            before = clause[matches[i - 1].end() if i else 0 : m.start()]
+            after = clause[
+                m.end() : matches[i + 1].start() if i + 1 < len(matches) else None
+            ]
+            names = ANCHOR.findall(before)
+            if names:
+                owner = names[-1]
+            raw = m["num"]
+            if not raw[0].isdigit() and (
+                before.endswith(("第", "另", "同", "每", "其中"))
+                or raw == "一"
+                and m["unit"] in ("次", "笔", "个", "批", "场", "组", "家", "点", "单")
+            ):
+                continue
+            val = (
+                _number(raw)
+                * {"千": 1000, "万": 10000, "亿": 10**8, None: 1}[m["scale"]]
+            )
+            unit = m["unit"]
+            if unit == "万元":
+                val *= 10000
+                unit = "元"
+            yield Fact(
+                part,
+                val,
+                ALIASES.get(unit, unit),
+                before,
+                after,
+                owner,
+                classify(before, after),
+            )
+
+
+def bind(raw):
+    body = norm(raw)
+    if not ASK.search(body) or BLOCK.search(body) or _OFF.search(body):
+        return None
+    domains = [d for d, p in DOMAINS.items() if re.search(p, body)]
+    if not domains:
+        return None
+    domain = domains[0]
+    rows = tuple(facts(body))
+    if not rows:
+        return None
+    cash = any(x.unit == "元" for x in rows)
+    if (
+        cash
+        and ("income" in domains or "quote" in domains)
+        and domain not in ("invoice", "stock")
+    ):
+        domain = "income" if "income" in domains else "quote"
+    if not cash and domain in ("income", "quote", "invoice"):
+        domain = next(
+            (d for d in domains if d not in ("income", "quote", "invoice")), None
+        )
+        if not domain:
+            return None
+    if (
+        domain == "goods"
+        and "service" in domains
+        and re.search("巡检|上门|服务|巡查|维保|回访|工单|维护", body)
+        and any(r.unit in ("次", "小时", "单", "场", "项", "人时") for r in rows)
+    ):
+        domain = "service"
+    if (
+        domain == "stock"
+        and not any(x.role in ("snapshot", "opening") for x in rows)
+        and not re.search("库存|入库|出库", body)
+    ):
+        domain = next((d for d in domains if d != "stock"), "stock")
+    if re.search(
+        "预算|实耗|人天|人日|成本|支出|实付|经费|报销|工时费|花费|实际花|花了", body
+    ) and not re.search("应收|回款|实收|应开票|库存|首响|报价.{0,22}结算", body):
+        return None
+    if domain in ("goods", "service") and (
+        cash
+        or not any(
+            x.unit not in ("天", "月", "小时", "人", "分钟", "人时", "人日", "秒", "%")
+            for x in rows
+        )
+        and not re.search(
+            "服务量|培训|服务时长|服务时数|服务工时|服务小时|工单量", body
+        )
+    ):
+        return None
+    if not re.search(
+        r"差|剩|还需|补几|达标|相符|相等|核对|对得上|一致|还欠|够|齐|收足|缺口|多了|少了|对上|超出|目标|对账|持平|相同|吻合|符合|满足|正好|刚好|偏[高低]",
+        body,
+    ):
+        return None
+    owners = {r.owner for r in rows if r.owner}
+    issue = ""
+    if len(owners) > 1:
+        selected = ANCHOR.findall(re.split("[,。;!?]", body.rstrip("!?。"))[-1])
+        if (
+            len(set(selected)) == 1
+            and selected[-1] in owners
+            and all(x.owner for x in rows)
+        ):
+            rows = tuple(x for x in rows if x.owner == selected[-1])
+        else:
+            issue = "owner"
+    if re.search("美元|欧元|港元|美金|港币|外币", body):
+        issue = "currency"
+    if re.search(r"[-−负]\d+|\d+[-~至]\d+|大约|估摸|约莫|[大约近]约?\d+左右", body):
+        issue = "range"
+    return Relation(body, domain, rows, issue)
