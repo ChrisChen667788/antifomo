@@ -3,8 +3,12 @@
 import enterprise_actions
 import enterprise_fulfil
 import enterprise_library
+import enterprise_mutual
+import enterprise_outlook
+import enterprise_pilot
 import enterprise_pursuit
 import enterprise_response
+import enterprise_rollout
 import enterprise_sourcing
 import enterprise_strategy
 import enterprise_success
@@ -24,6 +28,10 @@ FIELD_LEVEL = {
     "sourcing": 9,
     "success": 10,
     "actions": 10,
+    "mutual": 11,
+    "pilot": 11,
+    "rollout": 12,
+    "outlook": 12,
 }
 
 
@@ -56,11 +64,33 @@ def linked(ctx, rows):
     result["_success"] = enterprise_success.bridge(
         result, rows.get("success", (0, {}))[1]
     )
+    # Independent pilots and standalone cutovers may coexist with a customer plan.
+    # An approved record counts as a chain only if it actually imports its parent.
+    result["_linked_stages"] = {
+        m: bool(rows.get(m, (0, {}))[1].get("source")) for m in ("pilot", "rollout")
+    }
+    result["_rollout_started"] = bool(rows.get("rollout", (0, {}))[0])
+    for name, mod in (
+        ("mutual", enterprise_mutual),
+        ("pilot", enterprise_pilot),
+        ("rollout", enterprise_rollout),
+        ("outlook", enterprise_outlook),
+    ):
+        state = rows.get(name, (0, {}))[1]
+        result["_" + name] = (
+            mod.bridge(result, state)
+            if state and ctx.get("_generation", 10) >= FIELD_LEVEL[name]
+            else None
+        )
     result["_milestones"] = _stages(result, rows)
     return result
 
 
 HINTS = {
+    "mutual": "核对双方行动与客户确认记录",
+    "pilot": "安排可复验的技术验证",
+    "rollout": "检查上线窗口与回滚条件",
+    "outlook": "复核预测及实际成交依据",
     "sourcing": "核对公告、有效期与转交依据",
     "pursuit": "确认标包、资格与跟进责任人",
     "strategy": "比较竞标方案并核准关键假设",
@@ -73,7 +103,23 @@ HINTS = {
 
 def _stages(live, rows):
     stages = {}
-    for name, label in enterprise_actions.LABELS.items():
+    labels = enterprise_actions.LABELS | enterprise_actions.NEW_STAGES
+    for name in (
+        "sourcing",
+        "pursuit",
+        "strategy",
+        "mutual",
+        "pilot",
+        "response",
+        "rollout",
+        "fulfil",
+        "success",
+        "library",
+        "outlook",
+    ):
+        if FIELD_LEVEL[name] > live.get("_generation", 10):
+            continue
+        label = labels[name]
         revision, record = rows.get(name, (0, {}))
         ref = live.get("_" + name)
         if name == "library":

@@ -8,8 +8,8 @@ from copy import deepcopy
 import enterprise_ops as ops
 import enterprise_upgrade as upgrade
 import pytest
-from test_enterprise_ops import context, reseal, verify
 from test_enterprise_operations_upgrade import _field, _items, _opts
+from test_enterprise_ops import context, reseal, verify
 
 
 def v10():

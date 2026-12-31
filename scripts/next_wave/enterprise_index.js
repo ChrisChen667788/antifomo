@@ -13,8 +13,28 @@ import { render as crm } from "./crm.js";
 import { render as commerce } from "./commerce.js";
 import { render as capacity } from "./capacity.js";
 
+import { render as mutual } from "./mutual.js";
+import { render as pilot } from "./pilot.js";
+import { render as rollout } from "./rollout.js";
+import { render as outlook } from "./outlook.js";
 const $ = (id) => document.getElementById(id);
 const stages = {
+  mutual: [
+    "客户计划",
+    "确认业务目标与双方分工，倒排决策前的关键路径。",
+    mutual,
+  ],
+  pilot: ["售前验证", "固定验收口径，记录每轮样本与验证结论。", pilot],
+  rollout: [
+    "分批上线",
+    "按批次检查就绪条件，记录观察结果、暂停和交接。",
+    rollout,
+  ],
+  outlook: [
+    "经营预测",
+    "把预测和实际结果分开复核，定位滑期及金额变化。",
+    outlook,
+  ],
   sourcing: [
     "订阅雷达",
     "核查公开公告的来源与更正，确认后交给商机负责人。",
@@ -171,6 +191,16 @@ function renderPanel() {
     if (entry.dataset.module === moduleName)
       entry.setAttribute("aria-current", "page");
     else entry.removeAttribute("aria-current");
+  }
+  // Reveal the selected stage after a form submit rebuilt the narrow scroll strip.
+  for (const region of [$("steps"), $("nav")]) {
+    const selected = region.querySelector('[aria-current="page"]');
+    if (selected && region.scrollWidth > region.clientWidth) {
+      const { left, right } = selected.getBoundingClientRect();
+      const bounds = region.getBoundingClientRect();
+      if (left < bounds.left || right > bounds.right)
+        region.scrollLeft += left - bounds.left - 4;
+    }
   }
   target = $("detail");
   if (result?.package) {
@@ -719,7 +749,7 @@ async function request(name, body, project = session?.project) {
     const next = await res.json();
     if (handle !== controller) return;
     const contract = res.headers.get("X-AF-Contract") || "";
-    const modern = contract.startsWith("10.");
+    const modern = Number.parseInt(contract, 10) >= 10;
     if (modern && !view && name === "crm" && !body) {
       busy = false;
       return request("actions");

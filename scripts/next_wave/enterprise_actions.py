@@ -20,6 +20,12 @@ LABELS = {
     "success": "客户成功",
     "library": "经验发布",
 }
+NEW_STAGES = {
+    "mutual": "客户计划",
+    "pilot": "售前验证",
+    "rollout": "分批上线",
+    "outlook": "经营预测",
+}
 PHASES = {
     "new": "待认领",
     "returned": "待改派",
@@ -54,7 +60,8 @@ def version(c, stage):
 
 def current(c, t):
     return (
-        version(c, t["stage"]) == t["source"]
+        t["stage"] in c["_milestones"]
+        and version(c, t["stage"]) == t["source"]
         and t["basis"] == c["basis"]
         and t["reviewer"] in c["admins"]
         and t["owner"] not in c["admins"]
@@ -105,6 +112,8 @@ def project(c, s):
     person(c, c["actor"])
     items = []
     for tid, t in s.get("tasks", {}).items():
+        if t["stage"] not in c["_milestones"]:
+            continue
         valid = current(c, t)
         phase = t["phase"] if valid or t["phase"] == "closed" else "stale"
         participant = valid and c["actor"] in (t["owner"], t["reviewer"])
@@ -134,7 +143,7 @@ def project(c, s):
                 "phase": phase,
                 "status": "待复核" if valid and t.get("delay") else PHASES[phase],
                 "stage": t["stage"],
-                "module": LABELS[t["stage"]],
+                "module": c["_milestones"][t["stage"]]["label"],
                 "owner": t["owner"] if valid else None,
                 "reviewer": reviewer,
                 "assigned": assigned,
@@ -276,7 +285,7 @@ def run(c, s, cmd):
     )
     if a == "delegate":
         stage = cmd["stage"]
-        ensure(stage in LABELS)
+        ensure(stage in c["_milestones"])
         stamp = version(c, stage)
         ensure(admin and stamp == cmd["stamp"] and len(tasks) < 150)
         title = clean(cmd["title"], 120)
@@ -297,6 +306,7 @@ def run(c, s, cmd):
         t = tasks[key]
         ensure(type(cmd["version"]) is int and cmd["version"] == t["version"])
         fresh = current(c, t)
+        ensure(t["stage"] in c["_milestones"])
         phase = t["phase"]
         if a == "history":
             ensure(fresh and who in (t["owner"], t["reviewer"]))

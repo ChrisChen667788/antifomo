@@ -15,10 +15,14 @@ import enterprise_crm
 import enterprise_desk
 import enterprise_fulfil
 import enterprise_library
+import enterprise_mutual
 import enterprise_ops as ops
+import enterprise_outlook
+import enterprise_pilot
 import enterprise_pursuit
 import enterprise_region
 import enterprise_response
+import enterprise_rollout
 import enterprise_sourcing
 import enterprise_strategy
 import enterprise_success
@@ -46,6 +50,10 @@ ROOT = Path(__file__).resolve().parent
 PREFIX = "/api/commercial/opportunities/{oid}/enterprise"
 VALUE_ACTIONS = {"compare_period", "attest_period", "replay_radar"}
 MODULES = {
+    "mutual": enterprise_mutual,
+    "pilot": enterprise_pilot,
+    "rollout": enterprise_rollout,
+    "outlook": enterprise_outlook,
     "crm": enterprise_crm,
     "commerce": enterprise_commerce,
     "capacity": enterprise_capacity,
@@ -64,6 +72,10 @@ MODULES = {
     "library": enterprise_library,
 }
 FIELD_READS = {
+    "mutual": enterprise_mutual.READS,
+    "pilot": enterprise_pilot.READS,
+    "rollout": enterprise_rollout.READS,
+    "outlook": enterprise_outlook.READS,
     "pursuit": {"brief", "window", "quality", "explain", "archive"},
     "response": enterprise_response.READS,
     "fulfil": set(),
@@ -275,14 +287,14 @@ def cross_sources(db, actor, ctx, rows, change):
     return peers
 
 
-def portfolio(db, actor, opp, ctx):
+def portfolio(db, actor, opp, ctx, module="actions"):
     """Limit displayed peers to authorized opportunities. Never write from this aggregate."""
     results = []
     ids = db.scalars(
         select(CommercialOpportunity.id)
         .join(WorkRecord, WorkRecord.opportunity_id == CommercialOpportunity.id)
         .where(
-            WorkRecord.kind == KINDS["actions"],
+            WorkRecord.kind == KINDS[module],
             WorkRecord.revision > 0,
             WorkRecord.space_id == opp.space_id,
             CommercialOpportunity.space_id == opp.space_id,
@@ -300,14 +312,22 @@ def portfolio(db, actor, opp, ctx):
                 raise
             continue
         data = partition(db, actor, peer, other)
-        if not data["actions"][0]:
+        other["_generation"] = ctx["_generation"]
+        if not data[module][0]:
+            continue
+        if module == "outlook":
+            if len(results) == 29:
+                return {"rows": results, "limited": True}
+            results.append(
+                enterprise_outlook.summary(linked(other, data), data[module][1])
+            )
             continue
         info = enterprise_actions.summary(linked(other, data), data["actions"][1])
         if info["tasks"]:
             if len(results) == 30:
                 return {"projects": results, "limited": True}
             results.append(info)
-    return {"projects": results, "limited": False}
+    return {"rows" if module == "outlook" else "projects": results, "limited": False}
 
 
 def contextual(module, ctx, rows):
@@ -375,10 +395,12 @@ def process(
     ):
         deny(403)
     advisory = bool(
-        generation == 10
-        and module == "library"
+        generation >= 10
         and change
-        and change.cmd.get("action") == "order_selected"
+        and (
+            (module == "library" and change.cmd.get("action") == "order_selected")
+            or (module == "outlook" and change.cmd.get("action") == "compare_signals")
+        )
     )
     if change and not advisory:
         opp = locked_opp(db, actor, oid)
@@ -395,6 +417,10 @@ def process(
     if module == "library":
         ctx["_ranker"] = local_ranker
         ctx["_peers"] = cross_sources(db, actor, ctx, rows, change)
+    if module == "outlook":
+        ctx["_ranker"] = local_ranker
+        if change and change.cmd.get("action") == "meeting":
+            ctx["_forecasts"] = portfolio(db, actor, opp, ctx, "outlook")
     if not change:
         return view(module, ctx, rows, generation=generation)
     rev, state = rows[module]
@@ -452,6 +478,9 @@ def process(
                 current=snap,
             )
     else:
+        if advisory:
+            # The projection consists of copied values. Never hold the read transaction while waiting.
+            db.rollback()
         result = MODULES[module].run(contextual(module, ctx, rows), next_state, cmd)
     if advisory:
         # The local worker may wait. Finish the read and verify the same evidence
@@ -466,14 +495,25 @@ def process(
         live.update(
             _generation=generation,
             _ranker=local_ranker,
-            _peers=cross_sources(db, actor, live, current, None),
+            _peers=cross_sources(db, actor, live, current, None)
+            if module == "library"
+            else [],
         )
         if (
             live["basis"] != ctx["basis"]
             or live["_tickets"] != ctx["_tickets"]
             or current[module][0] != rev
-            or enterprise_library.pool(linked(live, current), current[module][1])
-            != enterprise_library.pool(linked(ctx, rows), state)
+            or (
+                module == "library"
+                and enterprise_library.pool(linked(live, current), current[module][1])
+                != enterprise_library.pool(linked(ctx, rows), state)
+            )
+            or (
+                module == "outlook"
+                and not enterprise_outlook.same_signals(
+                    linked(live, current), current[module][1], cmd["stamp"]
+                )
+            )
         ):
             deny(409, "authority_changed")
         return view(module, live, current, result, generation=generation)
@@ -503,6 +543,7 @@ def process(
                 # records.write has already advanced this row's revision via CAS.
                 # Its new payload is not inserted until this callback returns.
                 live_rows[module] = (rev, previous)
+                live["_generation"] = generation
                 before = linked(ctx, rows)
                 current = linked(live, live_rows)
                 for upstream in (
@@ -512,6 +553,12 @@ def process(
                     "_sourcing",
                     "_strategy",
                     "_success",
+                    "_mutual",
+                    "_pilot",
+                    "_rollout",
+                    "_outlook",
+                    "_rollout_started",
+                    "_linked_stages",
                     "_origin_pins",
                     "_milestones",
                 ):
@@ -558,6 +605,8 @@ VERSIONS = {
     8: "8.49.0-alpha.1",
     9: "9.49.0-alpha.1",
     10: "10.49.0-alpha.1",
+    11: "11.49.0-alpha.1",
+    12: "12.49.0-alpha.1",
 }
 
 
@@ -569,6 +618,18 @@ def operations_app():
     from enterprise_order import configured
 
     return create_app(generation=10, local_ranker=configured())
+
+
+def evaluation_app():
+    from enterprise_order import configured
+
+    return create_app(generation=11, local_ranker=configured())
+
+
+def assurance_app():
+    from enterprise_order import configured
+
+    return create_app(generation=12, local_ranker=configured())
 
 
 def bid_app():
@@ -586,7 +647,7 @@ def commercial_app():
 
 def create_app(region=None, *, generation=6, spaces=None, local_ranker=None):
     if local_ranker is not None and (
-        generation not in (8, 10) or not callable(local_ranker)
+        generation not in (8, 10, 11, 12) or not callable(local_ranker)
     ):
         raise ValueError("invalid_local_ranker")
     if generation not in VERSIONS:
