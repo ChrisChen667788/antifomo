@@ -24,6 +24,7 @@ from enterprise_reconciliation import integrate
 from enterprise_reliable import route as previous
 from enterprise_request_model import WORK, score
 from enterprise_responsibility import apply_responsibility
+from enterprise_obligations23 import refine
 from enterprise_vocabulary import matches
 
 
@@ -241,6 +242,7 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
     result = apply_responsibility(
         raw, advance(raw, result, role, human), role, protect=human
     )
+    result = refine(raw, result, role, human)
     return protect_boundary(raw, integrate(raw, result, human))
 
 

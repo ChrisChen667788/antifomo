@@ -1,0 +1,698 @@
+"""Reconcile named work, assignments and external prerequisites within one request.
+
+This pass projects only confirmed changes or independently actionable work. It
+does not compare amounts, look up project state, or make a cross-turn assignment.
+"""
+
+import re
+
+import enterprise_chain_state as chain
+import enterprise_lifecycle as life
+import enterprise_responsibility as resp
+from enterprise_frames import parse
+from enterprise_library import clean
+from enterprise_obligations23_state import Register
+from enterprise_responsibility import Owner
+
+# These are object heads, not labels. A bare object mention cannot start work.
+_SUBJECT = re.compile(
+    r"(?:[a-z0-9甲乙丙丁一二三四]+号?|[东西南北]区)(?:工单|项目|站点|模块|仓|区|组|单)|"
+    r"(?:工单|缺陷|问题|任务|项目)[a-z0-9甲乙丙丁一二三四]+|"
+    r"周报|月报|短信|邮件|通知|巡检|上门|培训|演示|登录|注册|导出|导入|支付|同步|"
+    r"打印|迁移|部署|安装|测试|调试|联调|开发|运维|接口|看板|报表|工单|手册|模板|脚本|课件|清单|底稿|图纸"
+)
+_TEAM = re.compile(
+    r"直销组|渠道组|区域支持组|技术支持组|运维组|服务组|客服组|实施组|销售组|售前组|交付组|"
+    r"销售|商务|客户经理|售前|(?<![没未已需能要])交付(?!的(?:产品|版本)|物|件|后|给|过|了|量|完)|"
+    r"售后|客服|服务(?!商|器|费|合同|期|项|台账|包|清单|质量|标准|时长|内容|价格)"
+)
+_TEAMS = {
+    **resp._ALIASES,
+    "直销组": Owner.SALES,
+    "渠道组": Owner.SALES,
+    "区域支持组": Owner.SERVICE,
+    "技术支持组": Owner.SERVICE,
+}
+_MOVE = re.compile(resp._TRANSFER.pattern + "|交接给|转手给|转回|接替|交还给|归到")
+_DECLINE = re.compile(
+    r"没(?:有)?|并未|不曾|尚未|不再|并非|未能|未曾|拒绝|不要|不同意|不准|禁止|否认|没有必要"
+)
+_PENDING = re.compile(
+    r"如果|假如|假设|以后有预算|等有预算|若|一旦|除非|万一|可能会|拟(?:转|移|改|交)|考虑|打算|"
+    r"计划(?:把|转|改|交|由)|准备(?:把|转|改|交)|预计|待确认|尚未决定|是否|能否|要不要|会不会|了吗"
+)
+_HANDOFF = re.compile(
+    resp._HANDOVER.pattern + "|手上还有|还归谁|其余事项|目前谁|现在谁"
+)
+_ALL = re.compile(r"都|一并|一起|同时转|全部|各自|这[两三四]项|上述各项|整包")
+_REVERSE = re.compile(
+    r"(?:取消|收回|撤销|撤回|作废|推翻)(?:了|刚才|之前|原先|此前|上次|昨天|的|那次|这次)*"
+    r"(?:撤回|撤单|取消|暂停|停用|叫停|搁置|放弃|撤销)"
+)
+_REOPEN = re.compile(
+    r"再估|再算一次|重报|再报价|继续查|继续$|接着做|要补上|改回来|恢复|重开|重启|重提|重新(?:下单|确认|启用|提出|要求|申请|报价|测算|估算)|"
+    r"(?:还|仍|又|再度|再次|坚持|改口|照旧|继续).{0,8}(?:送|做|加|要|提|给|用|报|算|估|修)|"
+    r"加回|提了?回|拿回来|照做|照办|按原计划执行"
+)
+_CLOSE = re.compile(
+    resp._PAUSE.pattern
+    + r"|停了|先放下|不再需要|不必|不再(?:用|沿用|复用)|放一边|不要了|暂不考虑|先不报|不报价"
+)
+_SCOPE = re.compile(
+    r"合同(?:以|之)?外|合同.{0,4}(?:没|不|未)(?:有|含|包含|涵盖|约定|签|写)|"
+    r"范围外|不在.{0,6}范围|原.{0,5}(?:不含|没包)|增项|加项|新增需求|变更单|"
+    r"(?:免费|无偿|额外|临时|顺便).{0,5}(?:加|做|送|提供|扩)|白送|白拿|另加|追加|加做"
+)
+_COVERED = re.compile(
+    r"(?:按|照|恢复|回到|改回).{0,3}(?:原合同|原约定|原协议|原范围|合同内|合同只)|"
+    r"(?:翻|核|查|对照).{0,6}(?:验收清单|原合同|协议).{0,15}(?:原本就|本来就|已含|已列)|"
+    r"(?:确认|同意|决定|已经|双方已).{0,12}(?:另签付费|签了补充|另行付费|纳入原合同)|"
+    r"(?:合同|验收清单|原协议).{0,4}(?:原本就|本来就|已包含|已含|已明确|明确包含)"
+)
+_PRICE = re.compile(
+    r"(?:要|请|出|给|做|报|索取|申请|重新|恢复|取消|暂停|撤回|撤销|重启|叫停|接手|负责).{0,5}(?:报价|询价|估价)(?!单|表|模板|底稿|框架)|"
+    r"(?:报价|询价|估价)(?:的事|工作|请求|任务|安排|需求|申请|转|改由|恢复|撤回|取消|暂停|叫停|已经|仍需|交给)|"
+    r"(?:算|估|核|报(?!价)|查一下).{0,12}(?:总价|单价|价格|费用|报价|成本|服务费|运维费|实施费|年费|租金|价钱|价款)|"
+    r"(?:总价|单价|报价|价格|费用|服务费|运维费|成本).{0,6}(?:算给|算一下|估一下|核一下|报给|重新算|重算)"
+)
+_PRICE_DONE = re.compile(
+    r"(?:已(?:经)?|刚刚|刚才).{0,6}(?:报完|交了表|提交|报出|给出|发给|交稿|发出|发走|交完|发了报价|报了价)|"
+    r"(?:估算|测算|报价|询价|估价).{0,6}(?:已交|已发|已报|完成了|已定稿|已敲定|已完成|已提交)"
+)
+_NEXT_VERSION = re.compile(
+    r"(?:不再需要|不用|不要|无需|不必).{0,5}(?:第?[二三四2-4]版|新版|下一版|再报|再算|再估|重报|修改版)"
+)
+_LABOR = re.compile(
+    r"再估|再算一次|用工评估|工时|人天|测算|估算|人日|人手|工作量|人力|几个?人|多少人|重估|估工"
+)
+_COPY = re.compile(
+    r"(?:参照|按照|按|照|拿|用|套|调取|借用|沿用|复用|参考|套用).{0,5}"
+    r"(?:去年|上[一期次回轮届个]|前[一期次回轮届]|原有|老项目|旧|以往|此前).{0,18}"
+    r"(?:表|文档|底稿|清单|课件|图纸|案例|脚本|组件|模块|方案|模板|手册|话术|插图|格式|模型|设计稿)"
+)
+_REUSE = re.compile(r"复用|套用|沿用|利旧|借用|照搬|用回|改用旧|启用旧|套回")
+_FIX = re.compile(
+    r"修复|修好|修掉|修完|修正|改好|改完|修补|负责修|得修|继续修|查漏|返工|返修|整改|纠错|复测|复验|排查并修"
+)
+_FAULT = re.compile(
+    r"报错|故障|缺陷|出错|有误|错误|乱码|漏[发迁导列项单]|重复(?:发|扣|打|计)|"
+    r"闪退|掉线|消失|不合格|超时|错位|错列|失败|少了.{0,3}[行列项]|[算发打记]两遍"
+)
+_FIXED = re.compile(
+    r"(?:已(?:经)?|刚(?:刚)?|确认|终于|全部|都|均).{0,5}(?:修好|修复|修完|修正|解决|改好|改完|补齐|关闭|关单|闭环|结案)|"
+    r"(?:修好|修复|解决|改完|修完|改好|补齐|关单)了|修复.{0,4}已(?:经)?上线|(?:工单|单子).{0,4}关了"
+)
+_RETEST = re.compile(
+    r"(?:待|要|得|还需|需要|没|未|等待|安排|无法|必须|继续).{0,4}(?:复[验测]|回归)|"
+    r"(?:复[验测]|回归).{0,6}(?:未|没|失败|排队|受阻|等|待|又|仍|卡)"
+)
+_RESOURCE = re.compile(
+    r"(?:校区|门店|机构|站点|设备|用户|网点|园区|学校|分支|账号)(?:数目|数量|数)|"
+    r"订单号|营业时段|开门时间|录屏|授权函|源表|课程目录|底稿|样音|电源|原始数据|日志|样本|门禁卡|口令|白名单"
+)
+_WAIT = re.compile(
+    r"等(?:待)?(?:客户|校方|甲方|厂家|供应商|原厂|对方|业主|园区|物业|外部|第三方)|"
+    r"没确认|未确认|还缺|仍缺|缺少|缺着|没接上|未接通|没批|未批|催交|未就绪|未开放|还在催|没拿到|没到|没收到"
+)
+_RECEIVED = re.compile(
+    r"已确认|已经确认|已齐|收齐|到齐|收全|已通|已开|已收到|拿到手|已生效|已下发|已发放|已获批|已补齐"
+)
+_REVOKED = re.compile(r"收回|失效|撤销授权|过期|封停|冻结|关停|撤销了?权限|被停用")
+_MIXED = re.compile(
+    r"、(?=修复|修正|核算|测算|估算|复用|沿用|返工|加做|增补)|并且|同时|还要|另请|(?=还需)|而且|以及|并(?=请|要|负责|估|修|重|沿用|复用|转|把)|但(?!是)"
+)
+_AMBIGUOUS = re.compile(
+    r"字段名|怎么填|哪里点|怎么点|下拉框|是什么意思|怎么翻译|举例|小说|演练设定|假想|假设场景|请统计|查询历史"
+)
+
+
+def _team(token):
+    return _TEAMS.get(token) or _TEAMS.get(token.removesuffix("组"))
+
+
+def _assignment(q, role):
+    move = _MOVE.search(q)
+    before = q[: move.start()] if move else q
+    source = _TEAM.search(before)
+    actor = _team(source[0]) if source else None
+    if move:
+        target = q[move.end() :].lstrip("了给由至到")
+        if re.match("我(?!们)", target):
+            return _team(role), actor, True
+        if re.match("客户(?!经理)|甲方|对方|第三方|外包商|业主", target):
+            return Owner.EXTERNAL, actor, True
+        recipient = _TEAM.search(target)
+        if recipient:
+            return _team(recipient[0]), actor, True
+        return None, None, True
+    if re.search(
+        r"(?:改由|由)?(?:客户|甲方|业主|对方)(?:自己|自行)(?:负责|做|修|估|处理|报价|计算|测算)",
+        q,
+    ):
+        return Owner.EXTERNAL, None, True
+    if re.search(r"我(?:来|负责|接手|接回)", q):
+        return _team(role), None, True
+    return actor, None, bool(actor and re.search(r"接手|接过|接回|接管|接办", q))
+
+
+def _category(item):
+    if re.search("许可|账号|权限|授权|密钥|口令|证书|环境|白名单|网络|通道|门禁", item):
+        return "access"
+    if re.search("时间|时段|审批|批复|签字|签章|盖章|排期|确认", item):
+        return "decision"
+    if re.search("数|表|样本|名单|日志|截图|录屏|订单号|样音", item):
+        return "data"
+    return "material"
+
+
+def _condition(book, q, part, owner, moved):
+    """Bind changes to issuer and material separately from the follow-up owner."""
+    suppliers = chain._names(q.replace("客户经理", ""), chain._SUPPLIER)
+    items = []
+    for phrase in re.split("和|与|及|、|或|以及", q):
+        special = _RESOURCE.search(phrase)
+        items.extend([special[0]] if special else chain._items(phrase))
+    items = list(dict.fromkeys(items))
+    if chain._INTERNAL.search(q):
+        return []
+    pending = chain._WAIT.search(q) or _WAIT.search(q)
+    revoked = _REVOKED.search(q)
+    settled = _RECEIVED.search(q) or chain._SUPPLY.search(q) or life.SUPPLIED.search(q)
+    bypass = chain._BYPASS.search(q)
+    if bypass:
+        action = "close"
+    elif revoked or pending:
+        action = "resume"
+    elif settled and not re.search(
+        "没|未|承诺|部分|只给|只收|一半|仅|不全|预计|明天|下周|答应|计划|到齐后|收到后|拿到后|才[能可]",
+        q,
+    ):
+        action = "satisfy"
+    elif moved and (items or re.search("催办|跟催|催收|催交", q)):
+        action = "transfer"
+    else:
+        return []
+    known = book.find("dependency")
+    if suppliers == ["对方"] and len({t.supplier for t in known}) == 1:
+        suppliers = [known[0].supplier]
+    if (
+        action == "resume"
+        and not revoked
+        and re.search("没要求|没有要求|没有在等|不用等|不缺|无需|不曾要求", q)
+    ):
+        return []
+    if not known and (not suppliers or not items or action != "resume"):
+        return []
+    if (
+        not items
+        and not suppliers
+        and not re.search(
+            "都|全部|一并|那份|该项|被收回|已收齐|再次失效|不再依赖|不用再等|不必再等",
+            q,
+        )
+    ):
+        return []
+    alternative = part if chain._EITHER.search(q) else 0
+    pairs = chain._pairs(suppliers or [""], items or [""])
+    touched = []
+    for supplier, item in pairs:
+        existing = book.find("dependency", item, supplier)
+        if not existing and not (item and supplier and action == "resume"):
+            continue
+        if action == "resume" and not existing:
+            action_here = "start"
+        else:
+            action_here = action
+        touched.extend(
+            book.apply(
+                "dependency",
+                action_here,
+                part,
+                owner,
+                item,
+                supplier=supplier,
+                condition=_category(item),
+                all_matching=bool(_ALL.search(q)),
+                alternative=alternative,
+            )
+        )
+    return touched
+
+
+def _subjects(q, label, book):
+    if label == "reuse":
+        heads = re.findall(
+            r"脚本|方案|课件|清单|底稿|图纸|文档|模板|手册|话术|插图|组件|案例", q
+        )
+    else:
+        heads = [s for s in _SUBJECT.findall(q) if s != "工单"]
+    named = [s for s in heads if book.find(label, s)]
+    if named and not re.search("另一个|另有|另一项", q):
+        return list(dict.fromkeys(named))
+    if len(heads) > 1 and re.search("和|以及|、|与", q):
+        return list(dict.fromkeys(heads))
+    return heads[:1] or [""]
+
+
+def _actions(q, book, moved):
+    """Classify each predicate independently. A price request can use an old asset."""
+    labels = {}
+    price = bool(_PRICE.search(q))
+    asset = bool(_COPY.search(q) or _REUSE.search(q))
+    labor = bool(_LABOR.search(q))
+    scope = bool(_SCOPE.search(q))
+    fix = bool(_FIX.search(q) or _FAULT.search(q))
+    undo = _REVERSE.search(q)
+    close, resume = _CLOSE.search(q), _REOPEN.search(q)
+    if moved and not close and not undo:
+        action = "transfer"
+    elif undo or (resume and (not close or resume.start() > close.start())):
+        action = "resume"
+    elif close:
+        action = "close"
+    else:
+        action = "start"
+    if scope:
+        labels["scope"] = action
+    if _COVERED.search(q) and (scope or book.find("scope")):
+        labels["scope"] = "close"
+    if asset:
+        labels["reuse"] = action
+    if (
+        (asset or book.find("reuse"))
+        and (
+            (life.REPLACE.search(q) and not re.search("省|免|避免", q))
+            or re.search("不用.{0,8}(?:旧|原有|上次)", q)
+        )
+        and not fix
+    ):
+        labels["reuse"] = "close"
+    if (
+        price
+        or labor
+        or (book.find("estimate") and re.search("报价|询价|估价", q) and not asset)
+    ):
+        labels["estimate"] = action
+        if _PRICE_DONE.search(q) and not re.search(
+            "尚未|没|未|还需|还要|交给.{0,5}(?:负责|估|核算|报价|处理)", q
+        ):
+            labels["estimate"] = "close"
+    if _NEXT_VERSION.search(q) and book.find("estimate") and not scope:
+        labels["estimate"] = "close"
+    if fix and not (labor and re.search("估.{0,6}修|修.{0,5}(?:人天|工时)", q)):
+        labels["rework"] = action
+    if fix or book.find("rework"):
+        if not moved and (
+            _RETEST.search(q)
+            or re.search(
+                "复发|又出错|再次报错|再次出现|重开工单|再验|再跑一次|第二次验收|如何回归|场景回归|做回归|复验时",
+                q,
+            )
+        ):
+            labels["rework"] = "resume"
+        elif (life.ACCEPTED.search(q) or _FIXED.search(q)) and not re.search(
+            "未|没|还要|还得|修好后再|修完后再|要求|才能|才可|需修|请修|复验前", q
+        ):
+            labels["rework"] = "close"
+    if labels:
+        return labels
+    if re.search(
+        "哪些|哪条|哪件|哪项|什么|怎么|原因|待办|吗$|还需不需要", q
+    ) or chain._WAIT.search(q):
+        return {}
+    if (
+        action == "close"
+        and not undo
+        and re.search(r"原型|方案|样稿|画面|培训|项目|列表|计划", q)
+        and not any(t.subject and t.subject in q for t in book.tasks)
+    ):
+        return {}
+    if re.search(r"恢复|重启|重新启动", q) and re.search(
+        "项目|系统|正常|联调|生产|施工|网络|环境|账号|授权|权限|线路|设备|业务|部署|演示",
+        q,
+    ):
+        return {}
+    if action == "start" or re.search("其余|其他|另外的|剩余|剩下|[两三四]件照办", q):
+        return {}
+    # An explicitly named object outranks the most recent unrelated task.
+    referred = {
+        task.label
+        for task in book.tasks
+        if task.subject and task.subject in q and not task.condition
+    }
+    if re.search(
+        "要求|需求|增补|加回|坚持.{0,5}送|提了?回|仍要免费|又.{0,4}提|改回来", q
+    ) and book.find("scope"):
+        referred = {"scope"}
+    if re.search("工单|报错|返场", q) and book.find("rework"):
+        referred = {"rework"}
+    if re.search("底稿|模板|脚本|手册|课件", q) and book.find("reuse"):
+        referred = {"reuse"}
+    if not referred:
+        if re.search("决定放弃|免掉重新", q) and not re.search("这项|那项|上述", q):
+            return {}
+        if (
+            moved
+            and re.search("把|将", q)
+            and not re.search("这项|该项|上述|它|这件|这两|整项|一并", q)
+        ):
+            return {}
+        if not (
+            undo
+            or moved
+            or re.search(
+                r"该|这|那|它|决定|通知|说|叫停|撤回|撤销|暂停|撤单|取消|照做|照办|仍要|继续|坚持|提了?回|又要|恢复|重启|不要了|补上",
+                q,
+            )
+        ):
+            return {}
+        referred = {t.label for t in book.recent if not t.condition}
+    if len(referred) != 1 and not _ALL.search(q):
+        return {}
+    return {k: action for k in sorted(referred)}
+
+
+def _read(frames, focus, role):
+    book = Register()
+    explicit = set()
+    context_owner = None
+    conditional = False
+    skip, _, _ = resp._alternatives(frames)
+    for f in frames:
+        text = f.text
+        if f.part in skip or (focus and f is frames[-1]) or f.intent == "definition":
+            continue
+        consequence = conditional and re.match("就|则|才|那|再|由", text)
+        conditional = bool(_PENDING.search(text))
+        if consequence or conditional or life.SKIP.search(text):
+            continue
+        # Conjuncts may give a different disposition to each task in one frame.
+        for i, q in enumerate(_MIXED.split(text)):
+            if not q:
+                continue
+            move = _MOVE.search(q)
+            if (
+                resp._NEGATED.search(q)
+                or (move and _DECLINE.search(q[: move.start()]))
+                or re.search(
+                    "(?:没有|并未|尚未|没|未)(?:再|正式|明确)?(?:要求|提出|批准|申请|授权|允许)(?:.{0,4})(?:报价|免费|复用|沿用|追加|重报)",
+                    q,
+                )
+            ):
+                continue
+            if re.search(
+                r"不(?:必|用|再|需要|要)(?:复用|沿用|套用|估算|修复|返工|报价)", q
+            ):
+                q = re.sub(
+                    r"不(?:必|用|再|需要|要)(?=复用|沿用|套用|估算|修复|返工|报价)",
+                    "取消",
+                    q,
+                )
+            owner, source, moved = _assignment(q, role)
+            if (
+                not owner
+                and not moved
+                and (i or re.match("并|还|请|需|要求|接着|同时", q))
+            ):
+                owner = context_owner
+            if owner or moved or not i:
+                context_owner = owner
+            cond = _condition(book, q, f.part, owner, moved)
+            if cond and not (
+                _FIX.search(q)
+                or _PRICE.search(q)
+                or _REUSE.search(q)
+                or _SCOPE.search(q)
+            ):
+                book.recent = cond
+                continue
+            labels = _actions(q, book, moved)
+            if re.search("任选|二选一|其中一项|其中之一", q):
+                group = [t for t in book.recent if t.condition]
+                if len(group) > 1:
+                    for t in group:
+                        t.alternative = f.part
+            touched = []
+            for label, action in labels.items():
+                if action == "transfer" and not owner:
+                    # An unrecognised personal name may indicate a repair assignment.
+                    # Keep it unassigned rather than exposing a name as a team.
+                    if book.find(label) and not (label == "rework" and _FIX.search(q)):
+                        continue
+                    action = "start"
+                subjects = _subjects(q, label, book)
+                if (
+                    label == "scope"
+                    and _COVERED.search(q)
+                    and len(book.find("scope")) == 1
+                ):
+                    subjects = [""]
+                parent = 0
+                if label == "estimate" and chain._BOUND.search(q):
+                    scopes = book.find("scope")
+                    if len(scopes) == 1:
+                        parent = scopes[0].origin
+                for subject in subjects:
+                    transition = action
+                    if (
+                        action == "start"
+                        and book.find(label, subject)
+                        and re.search(
+                            r"请|要求|指定|确认使用|坚持|决定采用|今天要|现在要", q
+                        )
+                    ):
+                        transition = "resume"
+                    changes = book.apply(
+                        label,
+                        transition,
+                        f.part,
+                        owner,
+                        subject,
+                        source=source,
+                        all_matching=bool(_ALL.search(q)),
+                        parent=parent,
+                    )
+                    touched.extend(changes)
+                    if changes and (
+                        (label == "estimate" and _PRICE.search(q))
+                        or (label == "reuse" and _COPY.search(q))
+                        or (label == "rework" and _FIX.search(q))
+                        or (label == "scope" and _SCOPE.search(q))
+                    ):
+                        explicit.add(label)
+            if touched or cond:
+                book.recent = touched + cond
+    return book, explicit
+
+
+def _context(raw, role):
+    frames = parse(raw)
+    if not frames or _AMBIGUOUS.search(raw):
+        return frames, set(), Register(), set()
+    focus = resp._focus(raw, frames, role)
+    if re.search("只看|只列|只问|仅看|仅列", raw):
+        teams = {_team(m[0]) for m in _TEAM.finditer(frames[-1].text)}
+        if teams:
+            focus = teams
+    book, explicit = _read(frames, focus, role)
+    return frames, focus, book, explicit
+
+
+def trace(raw, role="交付"):
+    """Fixed vocabulary and one-based clause positions only. No input fragments."""
+    clean(raw, 160)
+    _, focus, book, _ = _context(raw, role)
+    return [
+        task.public()
+        for task in book.tasks
+        if not focus or not task.owner or task.owner in focus
+    ][:32]
+
+
+def _repair_order(raw):
+    return bool(
+        _FAULT.search(raw)
+        and re.search(
+            "负责修|接手.{0,8}(?:排查|修)|请.{0,6}(?:修正|修复|修好)|要修|得修|要求修",
+            raw,
+        )
+    )
+
+
+def _phantom_dependencies(raw, result, frames):
+    """Suppress only unsupported waits, never a separate obligation for a supplier."""
+    if "dependency" not in result["routes"]:
+        return {}
+    pending = re.search("两边|双方|两人|同事|内部|两组|各自|都", raw) and re.search(
+        "没回我|没回复|等处理|等内部|待处理|没处理", raw
+    )
+    # The absence relates to contracted coverage, not a missing external document.
+    relevant = [
+        f.text
+        for f in frames
+        if f.text
+        and (
+            "dependency" in f.evidence
+            or "dependency" in result["events"][f.part - 1]["causes"]
+        )
+    ]
+    covered = relevant and all(
+        re.search(
+            "合同.{0,3}(?:没有|没写|未含|不含)|未提测|不(?:肯|愿|想).{0,3}(?:另付|付费|加价)",
+            q,
+        )
+        for q in relevant
+    )
+    if not (pending and result["routes"]["dependency"] == "learned" or covered):
+        return {}
+    if any(
+        chain._SUPPLIER.search(q)
+        and (chain._WAIT.search(q) or _WAIT.search(q) or _REVOKED.search(q))
+        for q in (f.text for f in frames)
+        if not re.search("合同.{0,3}(?:没有|没写|未含|不含)", q)
+    ) or re.search("外部依赖|上游|受阻|卡住|卡在|催办|得等|要等|还缺", raw):
+        return {}
+    return {"dependency": life.Update((), "未发现独立的外部前置条件。")}
+
+
+def refine(raw, result, role, protect=()):
+    """Apply narrow handover updates, retaining overrides, focus and ledgers."""
+    if (
+        len(result.get("events", ())) < 2
+        or result["comparison"]["status"] != "absent"
+        or (
+            result["guidance"]["kind"] not in {"business", "uncertain"}
+            and not (
+                result["guidance"]["kind"] in {"unrelated", "report"}
+                and ((_TEAM.search(raw) and _HANDOFF.search(raw)) or _repair_order(raw))
+                and not re.search(
+                    "下载|统计|次数|字段|趋势|数量报表|查表|哪里|图标|导出.{0,6}(?:表格|记录)",
+                    raw,
+                )
+                and (
+                    _PRICE.search(raw)
+                    or _REUSE.search(raw)
+                    or _FIX.search(raw)
+                    or _MOVE.search(raw)
+                    or _WAIT.search(raw)
+                )
+            )
+        )
+        or _AMBIGUOUS.search(raw)
+        or life.SKIP.search(raw)
+    ):
+        return result
+    if not (
+        _MOVE.search(raw)
+        or _HANDOFF.search(raw)
+        or _PRICE.search(raw)
+        or _CLOSE.search(raw)
+        or _FIXED.search(raw)
+        or _COVERED.search(raw)
+        or _REVOKED.search(raw)
+        or _REVERSE.search(raw)
+        or _repair_order(raw)
+        or (
+            result["routes"].get("dependency") == "learned"
+            and len(result["routes"]) >= 3
+        )
+    ):
+        return result
+    frames, focus, book, explicit = _context(raw, role)
+    if not book.tasks or len(frames) != len(result["events"]):
+        return result
+    if (life._focus_part(raw) or life.FOCUS.search(raw)) and not focus:
+        return result
+    if resp._alternatives(frames)[0]:
+        return result
+    locked = set(protect) | {
+        k
+        for k, v in result["routes"].items()
+        if v in {"manual", "selected", "project", "reviewed"}
+    }
+    changes = _phantom_dependencies(raw, result, frames)
+    if chain._ORDINAL.search(raw):
+        return life.project(result, frames, locked, changes)
+    labels = {t.label for t in book.tasks}
+    multi = len(labels) > 1
+    for label in sorted(labels - locked):
+        tasks = book.find(label)
+        active = [t for t in tasks if t.open_for(focus)]
+        assigned = any(t.owner is not None for t in tasks)
+        actionable = (
+            label in book.changed
+            or (focus and assigned)
+            or (label == "estimate" and label in explicit)
+            or (label == "rework" and _repair_order(raw))
+            or (
+                multi
+                and label in explicit
+                and (
+                    "estimate" in explicit
+                    or (
+                        "rework" in book.changed
+                        and label == "scope"
+                        and re.search("白送|免费|无偿", raw)
+                    )
+                )
+            )
+            or (multi and label == "dependency" and "estimate" in explicit)
+        )
+        if not actionable:
+            continue
+        if label == "dependency" and not active:
+            # Never settle an unbound supplier or an unrelated missing document.
+            unseen = {
+                f.part
+                for f in frames
+                if (chain._WAIT.search(f.text) or _WAIT.search(f.text))
+                and chain._SUPPLIER.search(f.text)
+            } - {t.origin for t in tasks}
+            if unseen:
+                continue
+        if active:
+            reason = "按当前经办岗位和未完成事项保留。"
+        elif focus:
+            reason = "该岗位目前没有这项待办。"
+        else:
+            reason = "已办结、撤回或改由外部承担。"
+        changes[label] = life.Update(tuple(sorted({t.part for t in active})), reason)
+    if (
+        (
+            "estimate" in explicit
+            or ("estimate" in book.changed and re.search("再估|再算一次|重估", raw))
+        )
+        and "scope" not in labels
+        and result["routes"].get("scope") in {"learned", "relation"}
+        and not re.search("赠送|白送|免费|不另付|约定|额外|范围|合同|新需求", raw)
+    ):
+        changes["scope"] = life.Update((), "询价本身不证明新增交付要求。")
+    if (
+        "estimate" in explicit
+        and "rework" not in labels
+        and result["routes"].get("rework") == "learned"
+        and not life.DEFECT.search(raw)
+    ):
+        changes["rework"] = life.Update((), "报价改版没有交付返修证据。")
+    if (
+        "estimate" in explicit
+        and "dependency" not in labels
+        and "dependency" in result["routes"]
+        and re.search("(?:撤销|取消|撤回).{0,4}(?:询价|报价)", raw)
+        and not re.search("等|卡住|催|阻塞|缺|未|没|权限|依赖", raw)
+    ):
+        changes["dependency"] = life.Update((), "撤销的是价格请求，未涉及外部材料。")
+    if (
+        result["routes"].get("rework") in {"relation", "learned"}
+        and "dependency" in labels
+        and not _FIX.search(raw)
+    ):
+        faults = [f.text for f in frames if _FAULT.search(f.text)]
+        if faults and all(
+            chain._SUPPLIER.search(q) and chain._WAIT.search(q) and _RESOURCE.search(q)
+            for q in faults
+        ):
+            changes["rework"] = life.Update(
+                (), "缺少的是定位异常所需资料，尚无修复指令。"
+            )
+    return life.project(result, frames, locked, changes)

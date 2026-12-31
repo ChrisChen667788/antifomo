@@ -29,6 +29,8 @@ ENGINE = sorted(
             "settlement22_cash",
             "settlement22_ledger",
             "settlement22_work",
+            "obligations23",
+            "obligations23_state",
             "business_events",
             "event_dimensions",
             "event_boundary",
