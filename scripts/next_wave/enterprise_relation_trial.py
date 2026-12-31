@@ -149,6 +149,7 @@ def worker(folder, disable=False):
             require(answer.summary() == result["comparison"])
             item.update(
                 scope=answer.domain,
+                stage=getattr(answer, "stage", ""),
                 unit=answer.unit,
                 actual=str(answer.actual),
                 target=str(answer.target),

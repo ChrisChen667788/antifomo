@@ -293,6 +293,25 @@ async function exercise(engine, width, theme, boot) {
         await proof.locator("summary").click();
         assert.match(await result.innerText(), /本地模型辅助/);
         await record("assisted", result);
+        for (const [step, expected, name] of [
+          ["发货", "equal", "dispatch"],
+          ["送达", "different", "arrival"],
+          ["签收", "different", "signature"],
+          ["验收", "ambiguous", "acceptance-missing"],
+        ]) {
+          await field("question").fill(
+            `订单要求交付80台，库房发货80台，物流送达78台，客户签收72台。实际${step}数量跟订单一致吗？`,
+          );
+          const stage = await read("查找经验");
+          assert.equal(stage.comparison.status, expected);
+          assert.equal(stage.comparison.scope, "goods");
+          assert(!stage.routes.stable);
+          assert((await result.innerText()).includes(step));
+          if (expected === "ambiguous") {
+            assert.match(stage.guidance.question, /验收/);
+          }
+          await record(name, result);
+        }
         await field("question").fill(
           "晴屿百货想让我们免费加个合同没写的跨店调班功能，已交的交班表又把夜班记重了。有没有跟客户谈清新增范围、把错表修好再验的经验？调班功能客户已经撤了，现在只想参考交班表怎么返工复验。",
         );

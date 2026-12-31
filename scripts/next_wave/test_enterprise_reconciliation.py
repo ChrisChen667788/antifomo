@@ -33,7 +33,7 @@ from enterprise_reconciliation import compare
         (
             "应交60台，第一批签收10台，累计签收55台，另补发3台，还差多少台？",
             60,
-            58,
+            55,  # Supplemental dispatch is not proof of receipt.
             "台",
         ),
         (

@@ -4,12 +4,22 @@ import re
 from dataclasses import dataclass
 from fractions import Fraction
 
+from enterprise_business_events import LABEL, project_events
 from enterprise_fact_model import assist
 from enterprise_object_pair import META, bind
 from enterprise_quantity import Unresolved
 from enterprise_scope_projection import derived, project
+from enterprise_workload import workload
 
 PROMPTS = {
+    "shipped": "请补充已发出的数量，备货不代表发货。",
+    "delivered": "请补充已送达的数量，发货记录不能证明送达。",
+    "signed": "请核实签收凭证上的数量，送达不代表签收。",
+    "accepted": "请确认通过验收的数量，签收记录不能替代验收。",
+    "inventory": "请分别提供账面结存和同一时点的实盘数。",
+    "pending": "还有未决条件。请确认变更是否生效、相关数量是否已核实。",
+    "material": "两侧物料名称不同，请确认同一品类或指定折算关系。",
+    "checkpoint": "本次按发货、送达、签收还是通过验收核对？请给出对应环节的数量。",
     "delivery": "出库与送达是两个环节，请确认实际送达或签收的数量。",
     "acceptance": "已运抵或开始检测还不能确认合格，请补充实际通过验收的数量。",
     "owner": "请指定同一个项目、仓位或订单，并确认各笔数量的归属。",
@@ -61,6 +71,7 @@ class Balance:
     unit: str = ""
     method: str = ""
     issue: str = ""
+    stage: str = ""
 
     @property
     def status(self):
@@ -94,7 +105,13 @@ class Balance:
         return {
             "status": self.status,
             "scope": self.domain,
-            "basis": META[self.domain] + " · " + relation,
+            "basis": (
+                LABEL[self.stage] + "数量"
+                if self.stage and self.domain == "goods"
+                else META[self.domain]
+            )
+            + " · "
+            + relation,
             "clarify": ask,
         }
 
@@ -603,17 +620,42 @@ def solve(r):
         return Balance(r.domain, issue=str(exc))
 
 
+def _resolve(raw):
+    effort = workload(raw)
+    if effort is not None:
+        target, actual, method, issue = effort
+        return Balance("effort", target, actual, "人时", method, issue), False
+    event = project_events(raw)
+    if event is not None:
+        method = {
+            "goods": f"仅按{LABEL.get(event.stage, '指定环节')}凭证核对，同一批的其他环节不累加。",
+            "service": "按生效的任务量核对实际完成数，扣除已标明的重复或撤销记录。",
+            "stock": "按期初加调入、减调出，与实际盘点独立核对。",
+            "income": "将应收变更和实际进账分开，按同一对象核对净收款。",
+        }[event.domain]
+        return Balance(
+            event.domain,
+            event.target,
+            event.actual,
+            event.events[0].unit if not event.issue else "",
+            method,
+            event.issue,
+            event.stage,
+        ), any(e.assisted for e in event.events)
+    parsed = bind(raw)
+    inferred = assist(parsed)
+    return solve(inferred), parsed != inferred
+
+
 def compare(raw):
-    return solve(assist(bind(raw)))
+    return _resolve(raw)[0]
 
 
 def integrate(raw, result, protect):
     """Only publish direction and proof kind. A matching count isn't cost parity."""
     if "stable" in protect:
         return result
-    parsed = bind(raw)
-    inferred = assist(parsed)
-    solved = solve(inferred)
+    solved, assisted = _resolve(raw)
     if solved is None:
         return result
     routes = result["routes"]
@@ -630,9 +672,9 @@ def integrate(raw, result, protect):
             routes.pop(key)
     result["excluded"] = [k for k in result["excluded"] if k not in routes]
     result["comparison"] = comparison
-    result["role_assisted"] = parsed != inferred
+    result["role_assisted"] = assisted
     result["operations"] = [solved.method] if solved.method else []
-    if parsed != inferred:
+    if assisted:
         result["operations"].insert(
             0, "本地模型辅助识别数量角色。请核实目标与实绩是否对应。"
         )

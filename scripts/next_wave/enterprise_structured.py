@@ -22,6 +22,7 @@ from enterprise_quantity_flow import resolve
 from enterprise_reconciliation import integrate
 from enterprise_reliable import route as previous
 from enterprise_request_model import WORK, score
+from enterprise_responsibility import apply_responsibility
 from enterprise_vocabulary import matches
 
 
@@ -236,7 +237,10 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
     }
     if any(e["role"] == role and matches(e["phrase"], raw) for e in corrections):
         return result
-    return integrate(raw, advance(raw, result, role, human), human)
+    result = apply_responsibility(
+        raw, advance(raw, result, role, human), role, protect=human
+    )
+    return integrate(raw, result, human)
 
 
 def _route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=()):
