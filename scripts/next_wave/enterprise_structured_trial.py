@@ -22,6 +22,9 @@ ENGINE = sorted(
         for n in (
             "structured",
             "frames",
+            "discourse",
+            "quantity",
+            "quantity_flow",
             "purpose",
             "event_chain",
             "ledger_graph",

@@ -75,6 +75,15 @@ def meta_request(text, ledger, margin=0, actions=0):
         body,
     ):
         return "unrelated"
+    # A data-centre lease is not a household rent request. Declared line
+    # items supply evidence, unlike requests to export a transaction list.
+    if ledger:
+        body = re.sub("机房租", "机柜租", body)
+        body = re.sub(
+            r"明细(?:为|包括|如下)(?=[^,。;]{0,12}(?:[0-9]|[一二三四五六七八九十]))",
+            "分项为",
+            body,
+        )
     figures = len(_MEASURE.findall(body.replace(" ", "")))
     numbers = ledger or (
         figures >= 2
@@ -161,3 +170,55 @@ def meta_request(text, ledger, margin=0, actions=0):
     if margin < -0.3 and not ledger and len(body) > 9:
         return "unrelated"
     return ""
+
+
+# In a retrospective, the object can be a **cause** even when phrased as
+# "which orders". A request for a count, breakdown, or field remains metadata.
+_CASE = re.compile(
+    r"(?:哪些|哪几|有没有|有无|找找|找出|找个|找一|有过|类似|有几).{0,35}"
+    r"(?:案例|例子|单子|项目|订单|工单|教训|经验|复盘)|(?:变更|增项).{0,9}有几[条项笔]"
+)
+_OUTCOME = re.compile(
+    r"因为|由于|导致|造成|拖累|影响|挤[掉占]|亏[损了的]|赔钱|利润|毛利|"
+    r"没收[钱费]|未收[钱费]|白[干做送]|未[付结]款|没有收[钱费]"
+)
+_META_ONLY = re.compile(
+    r"按.{0,6}(?:分组|排名|排序|统计|分类|汇总)|报个数|只要[个数条]|占比|总计|"
+    r"报表里|台账里|统计一下|记录数|明细|排行榜|导出.{0,8}(?:记录|清单|名单)|"
+    r"鼠标.{0,5}(?:右键|左键)|按钮.{0,6}(?:在哪|怎么点)|快捷键|改颜色|提示语|下拉|"
+    r"什么意思|怎么理解|词典|术语|名词解释|字面|举个例子解释|怎么翻译|怎么读|复选框|字段名|翻成|翻译成|"
+    r"角色扮演|假扮|模拟题|假设|课堂|讲义|练习题|(?<!有)没有实际|(?<!有)没有真实|没实际项目|"
+    r"情景剧|练话术|台词|排练|培训.{0,10}(?:扮|演|练)|演练.{0,9}(?:设定|假想|假装|情节)"
+)
+_EXERCISE = re.compile(
+    r"(?:救灾|灾备|容灾|备份|切换|故障|应急|恢复|安全|上线|生产|实战|迁移|攻防).{0,4}演练"
+)
+_CASE_PARITY = re.compile(
+    r"(?:实际(?:投入|花费|成本|工时|支出|用量)|实耗|决算)(?:与|同|跟|和)?"
+    r"(?:原计划|计划|预算|预计(?:成本|投入|工时|支出))(?:完全)?(?:一样|一致|持平|相同)|"
+    r"(?:实际(?:投入|花费|成本|工时|支出|用量)|实耗|决算)(?:刚好|正好|恰好)?等于"
+    r"(?:预计(?:成本|投入|工时|支出)|原计划|预算)"
+)
+
+
+def discourse_purpose(body):
+    """Return a purpose for binding predicates. This never computes a balance."""
+    if _META_ONLY.search(body):
+        return "skip"
+    if blocked(body) and not _EXERCISE.search(body):
+        return "skip"
+    if _CASE.search(body):
+        if (
+            _CASE_PARITY.search(body)
+            and not re.search(
+                r"\d|是否|是不是|未结|未付|未报|待核|(?<!有)没有|不查|别查|忽略|只看|\bnot\b",
+                body,
+            )
+            and not _MEASURE.search(body)
+        ):
+            return "parity_filter"
+        if _OUTCOME.search(body):
+            return "retrospective"
+    if _EXERCISE.search(body):
+        return "exercise"
+    return "ordinary"

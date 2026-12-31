@@ -248,6 +248,24 @@ async function exercise(engine, width, theme, boot) {
           settled.operations,
         );
         await record("math", detail.locator(".ff-results"));
+        const subscription =
+          "实施项目预算3600元，实际9个月每季度付1200元。";
+        await field("question").fill(subscription);
+        const recurring = await read("查找经验");
+        assert.equal(recurring.comparison.status, "equal");
+        assert.equal(recurring.routes.stable, "balance");
+        await proof.locator("summary").click();
+        assert.deepEqual(
+          await proof.locator(".ff-proof p").allTextContents(),
+          recurring.operations,
+        );
+        await record("billing", detail.locator(".ff-results"));
+        await field("question").fill(subscription + "另有服务费还没入账。");
+        const missing = await read("查找经验");
+        assert.equal(missing.comparison.status, "ambiguous");
+        assert.equal(missing.guidance.origin, "ledger");
+        assert(!missing.routes.stable);
+        await record("pending", detail.locator(".ff-results"));
       }
       await field("question").fill(
         "预算十万，实际花了十万，还得免费给两家店开权限",

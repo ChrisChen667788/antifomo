@@ -8,12 +8,14 @@ from pathlib import Path
 
 from enterprise_calibration import apply
 from enterprise_context_transfer import suggest
+from enterprise_discourse import dependency_open, reconcile
 from enterprise_event_chain import close_effort, paired_fact, relations, stated_parity
 from enterprise_frames import _DELIVERABLE, _MEASURE, _OFF, parse
 from enterprise_intent_context import _REASONS
 from enterprise_ledger_graph import assess
 from enterprise_library import clean
 from enterprise_purpose import meta_request
+from enterprise_quantity_flow import resolve
 from enterprise_reliable import route as previous
 from enterprise_request_model import WORK, score
 from enterprise_vocabulary import matches
@@ -212,6 +214,20 @@ def _compare(text, frames, base):
 
 
 def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=()):
+    result = _route(
+        raw, entries, model, role=role, corrections=corrections, peers=peers
+    )
+    # Preserve an explicit human decision even if discourse resolution disagrees.
+    protect = set(result["excluded"])
+    protect.update(
+        k for k, v in result["routes"].items() if v in {"project", "reviewed"}
+    )
+    if any(e["role"] == role and matches(e["phrase"], raw) for e in corrections):
+        protect.update((*WORK, "stable"))
+    return reconcile(raw, result, role, protect=protect)
+
+
+def _route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=()):
     clean(raw, 160)
     frames = parse(raw)
     # UI examples and quoted amounts are not ledger facts. A second live
@@ -285,6 +301,8 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
         raw,
     ) and not re.search("但.{0,10}还没|又卡|等另", raw):
         finished = True
+    if dependency_open(frames) is True:
+        finished = False
     if finished:
         forbidden.add("dependency")
     explicit = any(f.denied for f in frames)
@@ -315,6 +333,9 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
         and re.search("实付|实收|实际|费用|已付", raw)
         and _MEASURE.search(raw)
     ):
+        ledger_evidence = True
+    proof = resolve(raw)
+    if proof:
         ledger_evidence = True
     shadow = any(e["role"] == role and matches(e["phrase"], raw) for e in corrections)
     local = apply(corrections, raw, role)
@@ -431,9 +452,12 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
             and not any(_DELIVERABLE.search(f.text) for f in active)
         ):
             return _excluded("unrelated", frames)
-    balance, math = _compare(raw, frames, r["comparison"])
+    balance, math = proof or _compare(raw, frames, r["comparison"])
     if (
-        re.search("另计|另算|未计入|另付[^0-9。，]{0,6}费用[。，?？!]*$|尚未到账", raw)
+        not proof
+        and re.search(
+            "另计|另算|未计入|另付[^0-9。，]{0,6}费用[。，?？!]*$|尚未到账", raw
+        )
         and balance["status"] == "equal"
     ):
         balance = {
