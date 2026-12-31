@@ -439,3 +439,82 @@ def test_workbench_does_not_disclose_lot_evidence():
     assert response["comparison"]["status"] == "different"
     visible = json.dumps(response, ensure_ascii=False)
     assert not any(term in visible for term in ["甲组", "76台", "71台", "69台"])
+
+
+def test_unreadable_posting_is_not_a_zero_movement():
+    _issue(
+        "仓库期初27箱，实盘21箱，调拨单数量看不清。期末账实相符吗？", "stock", "missing"
+    )
+
+
+def test_partial_inventory_report_cannot_reconcile_all_bins():
+    _issue(
+        "台账有79套，北仓实盘79套，南仓的盘点单遗失。全库合计账实一致吗？",
+        "stock",
+        "missing",
+    )
+
+
+def test_outdated_revision_does_not_supply_a_new_threshold():
+    _issue(
+        "客户要求按调整后发货，只剩调整前的订单18套，已发出18套。发货和最新目标相符吗？",
+        "shipped",
+        "target",
+    )
+
+
+def test_aggregate_contract_does_not_define_the_individual_installment():
+    _issue(
+        "合同要求验收通过240件，各期目标见附表，附表遗失。本期通过验收70件。本期验收量够吗？",
+        "accepted",
+        "allocation",
+    )
+
+
+def test_approved_reduction_applies_to_the_goal_not_the_list_of_actuals():
+    q = "原计划发货95件，双方已同意少发8件，分三车发出，分别是37件和29件和20件。发货达标吗？"
+    value = _check(q, "shipped", 87, 86, "件")
+    assert [e.action for e in value.events] == ["add", "subtract", "add", "add", "add"]
+    _issue(q.replace("三车", "四车"), "shipped", "allocation")
+    _issue(q.replace("已同意", "不同意"), "shipped", "pending")
+
+
+def test_moved_quantity_impacts_current_batch_only_when_executed():
+    q = "合同本批要签收28箱，甲方将6箱移至了下一批，现场签收22箱。本批签收数相符吗？"
+    _check(q, "signed", 22, 22, "箱")
+    _issue(q.replace("移至了", "拟移至"), "signed", "pending")
+
+
+def test_stage_verb_on_a_receipt_stays_whole():
+    _check(
+        "工程要求签收17件，现场在回单中签收了15件。签收数对得上吗？",
+        "signed",
+        17,
+        15,
+        "件",
+    )
+
+
+def test_mixed_phase_order_requires_complete_pairing():
+    q = "一期要求验收合格19套，二期要求验收合格35套。分期验收，二期通过34套，一期通过19套。验收合计够吗？"
+    value = _check(q, "accepted", 54, 53, "套")
+    assert {e.installment for e in value.events} == {"期1", "期2"}
+    _issue(q.replace("二期通过", "三期通过"), "accepted", "allocation")
+
+
+def test_inventory_shape_counters_never_change_the_unit():
+    _check("盘点表记录实物87箱，台账87箱。两个数相等吗？", "stock", 87, 87, "箱")
+    _check("零件库账面19套，复点后实物18套。账实相符吗？", "stock", 18, 19, "套")
+
+
+def test_disjoint_rack_list_respects_arity_and_movement_direction():
+    q = "期初100件，领用5件，补入9件，清点三个货架分别数出33件和34件和36件。账实对得上吗？"
+    _check(q, "stock", 103, 104, "件")
+    _issue(q.replace("三个", "四个"), "stock", "allocation")
+
+
+def test_named_zones_must_close_with_distinct_names():
+    q = "库存期初80件，出库25件，现场盘点，成品区有45件，返修区有10件，两个区覆盖全部库存。账实对得上吗？"
+    _check(q, "stock", 55, 55, "件")
+    _issue(q.replace("返修区", "成品区"), "stock", "inventory")
+    _issue(q.replace("两个区", "三个区"), "stock", "inventory")

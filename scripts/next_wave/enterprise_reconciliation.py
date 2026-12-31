@@ -680,6 +680,20 @@ def _resolve(raw):
             r"(?:并未|未曾|没有|未发生|未实际|未办理|尚未|不含|之前|之前已扣除)", clause
         ):
             continue
+        # A short receipt confirmation can refer to the amount in the
+        # preceding clause. It is not a second, unquantified reversal.
+        if (
+            key == "income"
+            and re.fullmatch(
+                r"(?:现已|已经|已)(?:原路退回|退还|退款|冲正)(?:成功|完成)?",
+                clause.strip(),
+            )
+            and re.search(
+                r"(?:退款|退还|冲正).{0,6}[零一二三四五六七八九十百千万亿两\d]+元",
+                parts[pos - 1],
+            )
+        ):
+            continue
         fail = replace(value, target=None, actual=None, method="", issue="reversal")
         if re.search("驳回|拒绝|已撤销|已取消|未通过|待审批|申请中", clause):
             return fail, False

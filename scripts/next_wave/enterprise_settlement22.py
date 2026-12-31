@@ -18,7 +18,7 @@ _EXCLUDE = re.compile(
     r"(?:截止|截至).{0,6}\d+点|[0-9]月|[0-9]点|\d+(?:[~到至-])\d+|[+-]\d"
 )
 _MIXED = re.compile(
-    "没标各|没写各有|没附拆分|没写各付|没拆开|没法拆|未拆|没有拆分|未分摊|未单列|分摊还没|没说各|没按.{0,8}拆"
+    "(?:没(?:有)?|未|无|缺)(?:分区|各区|各组|分组|各店|分店|分项|分项目)(?:小计|明细|数量|单量|数据)|没标各|没写各有|没附拆分|没写各付|没拆开|没法拆|未拆|没有拆分|未分摊|未单列|分摊还没|没说各|没按.{0,8}拆"
 )
 _UNCERTAIN = re.compile(
     "可能|不确定|大概|大约|约为|估计|暂估|大致|左右|接近|差不多|尚不明确|待查|待核|未核实|还没核实|(?<![预约])约(?=\\d)"
@@ -53,10 +53,18 @@ def resolve(raw: str) -> Projection | None:
         or re.search("达到约定|核下完成|够了吗|齐吗|能核实|对得上|收的数", body)
     ):
         return None
+    # "推迟到" describes a change of date, not an employee being late.
+    # An unpriced charge on the client bill still prevents reconciliation
+    # when its label is also used in payroll.
+    off_context = (
+        body.replace("推迟到", "推迟至").replace("车间", "").replace("翻译服务", "")
+    )
+    if re.search("应收|实收", body) and re.search("加收|另计|应另付", body):
+        off_context = off_context.replace("加班费", "附加费")
     if (
         _EXCLUDE.search(body)
         or BLOCK.search(re.sub(r"完工字段(?=.{0,4}(?:没|未)同步)", "完工数据", body))
-        or _OFF.search(body.replace("车间", "").replace("翻译服务", ""))
+        or _OFF.search(off_context)
     ):
         return None
     unit = _domain(body)
@@ -66,6 +74,10 @@ def resolve(raw: str) -> Projection | None:
     try:
         rows, question = read(body, unit)
         clauses = PARTS.split(body)
+        if unit == "元":
+            cash.check_charges(clauses)
+        else:
+            work.check_basis(rows, clauses, question)
         if unit != "元" and re.search(
             r"(?:去重人数|覆盖人数|多少人|去重后.{0,8}人数)", body
         ):

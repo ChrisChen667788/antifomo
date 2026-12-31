@@ -519,3 +519,109 @@ def test_partially_unverified_instalment_even_if_previous_hits_target():
         item = search({"_generation": 20}, text, "销售")
         assert item["comparison"]["status"] == "ambiguous"
         assert item["guidance"]["question"] and not item["routes"].get("stable")
+
+
+def test_unpriced_bill_addition_beats_matching_base():
+    from enterprise_finder import search
+
+    for name in ("搬运费", "加班费"):
+        text = (
+            f"应收710元，另计{name}，金额等客户确认。银行入账710元。收款总额对得上吗？"
+        )
+        ask(text, "target")
+        response = search({"_generation": 20}, text, "销售")
+        assert response["comparison"]["status"] == "ambiguous"
+        assert response["guidance"]["question"] and "stable" not in response["routes"]
+
+
+def test_narrow_owner_cannot_use_an_aggregate_without_breakdown():
+    ask("南区承诺办结22单。全市合计完成22单。南区完工数达标吗？", "allocation")
+    ask(
+        "门店维修承诺办结22单，三个分店合计办结22单，没有分店小计。每店实际完成数相符吗？",
+        "allocation",
+    )
+
+
+def test_scheduled_only_differs_from_missing_record():
+    base = "客户约定做8次保养，已完成6次，另外2次预约。"
+    exact(base + "完成次数相符吗？", 8, 6, "次")
+    ask(base + "另两次未见完工凭证。完成次数相符吗？", "actual")
+
+
+def test_missing_monthly_quota_is_not_the_annual_target():
+    ask("年度合同约定完成80次维护，本月完成8次。本月完成量跟约定相同吗？", "target")
+    ask(
+        "本月完成12次培训，约定数量按月计划执行，计划未下达。实际完成数与约定一致吗？",
+        "target",
+    )
+
+
+def test_fee_line_count_independent_of_credit_count():
+    exact(
+        "本期收三项费用，材料应收420元、维护应收370元、保险应收150元。银行查到两次入账，分别是500元和390元。合计实收与应收总额一致吗？",
+        940,
+        890,
+    )
+    ask(
+        "本期收三项费用，材料应收420元、保险应收150元。实收570元。总额相符吗？",
+        "target",
+    )
+
+
+def test_effective_concession_and_outbound_reversal():
+    exact(
+        "本期应收1900元，按补充协议优惠120元，实际入账1920元后原路退回140元。收齐了吗？",
+        1780,
+        1780,
+    )
+    ask("本期应收1900元，申请优惠120元，实收1780元。收齐了吗？", "pending")
+
+
+def test_contract_cancellation_only_modifies_the_revised_quota():
+    body = "检修原约定完成21次，双方同意取消3次。第一阶段完成8次，第二阶段完成10次。"
+    exact(body + "调整后的目标达标了吗？", 18, 18, "次")
+    exact(body + "按原约定算，完成数达标吗？", 21, 18, "次")
+    ask(body.replace("双方同意", "客户提议") + "调整后的目标达标了吗？", "pending")
+
+
+def test_revised_service_frequency_is_an_increment():
+    exact(
+        "维护服务原定每月7次，补充协议要求每月再加3次。本月完成9次。是否达到新约定？",
+        10,
+        9,
+        "次",
+    )
+
+
+def test_deferred_quota_and_independent_group_cardinality():
+    base = "本月承诺办结32单，双方同意把2单推迟到下月。"
+    exact(
+        base + "本月三个小组分别办结10单、12单和9单。按调整后目标比较，办结量相符吗？",
+        30,
+        31,
+        "单",
+    )
+    ask(base + "三个小组分别办结10单和20单。按调整后的目标，办结量达标吗？", "missing")
+
+
+def test_aggregate_obligations_must_mention_both_categories():
+    base = "本周维护部承诺完成巡检17单、清洗10单。"
+    exact(base + "清洗已完成12单，巡检已完成14单。总单量和承诺相同吗？", 27, 26, "单")
+    ask(base + "清洗已完成12单，故障排查已完成15单。总单量和承诺相同吗？", "allocation")
+
+
+def test_branch_quota_can_be_reconciled_on_a_different_partition():
+    exact(
+        "培训承诺给总部办6次，给分公司合办9次。线上完成4次，线下完成11次。合起来的总次数达标吗？",
+        15,
+        15,
+        "次",
+    )
+
+
+def test_draft_cannot_reduce_original_obligation():
+    ask("应收2300元，按补充协议草案优惠300元，已到账2000元。收齐了吗？", "pending")
+    ask(
+        "本月巡检原定8次，新协议草案要求再加2次。本月完成10次。新协议目标达标了吗？",
+        "pending",
+    )

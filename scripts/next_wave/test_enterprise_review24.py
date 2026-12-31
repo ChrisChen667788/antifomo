@@ -473,3 +473,21 @@ def test_partial_or_unconfirmed_reversal(change):
 def test_transfer_is_not_approved(change):
     entry = guided("交付负责修复登录故障，" + change)["handoff"][0]
     assert entry["owner"] == "交付" and not entry["moved"]
+
+
+def test_report_and_record_edit_speech():
+    boundary("商机详情卡上的日期需要从周一改到周四。", "field")
+    boundary("请拉出三组上月平均接单用时。", "report")
+    for q in (
+        "导出的报表有乱码，要重做。",
+        "金额错位了，得重新生成明细。",
+        "清单里没有语音录入入口，客户希望加上。",
+    ):
+        assert purpose(q) is None
+
+
+def test_previous_refund_with_receipt():
+    r = guided(
+        "净回款目标为4800元，实际到账5000元，另外退款200元，已原路退回。净回款与目标对得上吗？"
+    )
+    assert r["comparison"]["status"] == "equal"

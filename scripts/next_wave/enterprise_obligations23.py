@@ -42,7 +42,8 @@ _PENDING = re.compile(
     r"计划(?:把|转|改|交|由)|准备(?:把|转|改|交)|预计|待确认|尚未决定|是否|能否|要不要|会不会|了吗"
 )
 _HANDOFF = re.compile(
-    resp._HANDOVER.pattern + "|手上还有|还归谁|其余事项|目前谁|现在谁"
+    resp._HANDOVER.pattern
+    + "|手上还有|还有哪[一几]?[件项条]|还归谁|其余事项|目前谁|现在谁"
 )
 _ALL = re.compile(r"都|一并|一起|同时转|全部|各自|这[两三四]项|上述各项|整包")
 _REVERSE = re.compile(
@@ -50,18 +51,18 @@ _REVERSE = re.compile(
     r"(?:撤回|撤单|取消|暂停|停用|叫停|搁置|放弃|撤销)"
 )
 _REOPEN = re.compile(
-    r"再估|再算一次|重报|再报价|继续查|继续$|接着做|要补上|改回来|恢复|重开|重启|重提|重新(?:下单|确认|启用|提出|要求|申请|报价|测算|估算)|"
+    r"再估|再算一次|重报|再报价|继续查|继续$|接着做|要补上|改回来|恢复|重开|重启|重提|重新(?:开[了启]?|下单|确认|启用|提出|要求|申请|报价|测算|估算)|"
     r"(?:还|仍|又|再度|再次|坚持|改口|照旧|继续).{0,8}(?:送|做|加|要|提|给|用|报|算|估|修)|"
     r"加回|提了?回|拿回来|照做|照办|按原计划执行"
 )
 _CLOSE = re.compile(
     resp._PAUSE.pattern
-    + r"|停了|先放下|不再需要|不必|不再(?:用|沿用|复用)|放一边|不要了|暂不考虑|先不报|不报价"
+    + r"|(?:已|刚|现已|只)撤(?:了|掉|消|$|(?=[，。；,.!！]))|不用算了|停了|先放下|不再需要|不必|不再(?:用|沿用|复用)|放一边|不要了|暂不考虑|先不报|不报价"
 )
 _SCOPE = re.compile(
     r"合同(?:以|之)?外|合同.{0,4}(?:没|不|未)(?:有|含|包含|涵盖|约定|签|写)|"
     r"范围外|不在.{0,6}范围|原.{0,5}(?:不含|没包)|增项|加项|新增需求|变更单|"
-    r"(?:免费|无偿|额外|临时|顺便).{0,5}(?:加|做|送|提供|扩)|白送|白拿|另加|追加|加做"
+    r"(?:免费|无偿|额外|临时|顺便).{0,5}(?:加|做|送|提供|扩)|白送|白拿|另加|追加|加做|新加.{0,10}(?:要求|需求)"
 )
 _COVERED = re.compile(
     r"(?:按|照|恢复|回到|改回).{0,3}(?:原合同|原约定|原协议|原范围|合同内|合同只)|"
@@ -70,9 +71,10 @@ _COVERED = re.compile(
     r"(?:合同|验收清单|原协议).{0,4}(?:原本就|本来就|已包含|已含|已明确|明确包含)"
 )
 _PRICE = re.compile(
-    r"(?:要|请|出|给|做|报|索取|申请|重新|恢复|取消|暂停|撤回|撤销|重启|叫停|接手|负责).{0,5}(?:报价|询价|估价)(?!单|表|模板|底稿|框架)|"
-    r"(?:报价|询价|估价)(?:的事|工作|请求|任务|安排|需求|申请|转|改由|恢复|撤回|取消|暂停|叫停|已经|仍需|交给)|"
-    r"(?:算|估|核|报(?!价)|查一下).{0,12}(?:总价|单价|价格|费用|报价|成本|服务费|运维费|实施费|年费|租金|价钱|价款)|"
+    r"(?:(?<!纪)要|请|出|给|做|报|索取|申请|重新|恢复|取消|暂停|撤回|撤销|重启|叫停|接手|负责).{0,5}(?:报价|询价|估价)(?!单|表|模板|底稿|框架|里|内|中|上|之外|以外|范围|清单|文件|条款|明细)|"
+    r"(?:扩到|增加到|升到|升级|扩容|扩展|增购).{0,14}(?:多花|多付|要|增加)?多少钱|(?:核算|算一下|估算|预估).{1,9}(?<!免)费(?:用|$)|"
+    r"(?:报价|询价|估价)(?:已发|的事|工作|请求|任务|安排|需求|申请|转|改由|恢复|撤回|取消|暂停|叫停|已经|仍需|交给)|"
+    r"(?:算|估|核|报(?!价)|查一下).{0,12}(?:总价|单价|价格|费用|报价(?![里内中上单表])|成本|服务费|运维费|实施费|年费|租金|价钱|价款)|"
     r"(?:总价|单价|报价|价格|费用|服务费|运维费|成本).{0,6}(?:算给|算一下|估一下|核一下|报给|重新算|重算)"
 )
 _PRICE_DONE = re.compile(
@@ -90,16 +92,27 @@ _COPY = re.compile(
     r"(?:去年|上[一期次回轮届个]|前[一期次回轮届]|原有|老项目|旧|以往|此前).{0,18}"
     r"(?:表|文档|底稿|清单|课件|图纸|案例|脚本|组件|模块|方案|模板|手册|话术|插图|格式|模型|设计稿)"
 )
-_REUSE = re.compile(r"复用|套用|沿用|利旧|借用|照搬|用回|改用旧|启用旧|套回")
+_FETCH_ASSET = re.compile(
+    r"(?:请|帮|能|麻烦|调|拿|找).{0,10}(?:之前|往年|上次|以前|老|原有|先前|项目).{0,15}"
+    r"(?:手册|模板|脚本|案例|清单|素材|成果图|课件|底稿|讲稿|讲标稿|架构图).{0,8}"
+    r"(?:拿来|找给|找来|找出|调来|调出|借来|取来|搬来|继续用|作为)"
+)
+_DECLINE_ASSET = re.compile(
+    r"不(?:再)?(?:借|用|参考|采用|调取).{0,4}(?:旧|原有|上次|前次|以前|往年|去年).{0,10}"
+    r"(?:样例|范本|示例|模板|清单|方案|材料|案例|手册|课件|脚本|文案|插图|图纸)"
+)
+_REUSE = re.compile(r"复用|套用|沿用|利旧|借用|照旧使?用|照搬|用回|改用旧|启用旧|套回")
 _FIX = re.compile(
-    r"修复|修好|修掉|修完|修正|改好|改完|修补|负责修|得修|继续修|查漏|返工|返修|整改|纠错|复测|复验|排查并修"
+    r"催修|要修|修一下|修复|修好|修掉|修完|修正|改好|改完|修补|负责修|得修|继续修|查漏|返工|返修|整改|纠错|复测|复验|排查并修"
 )
 _FAULT = re.compile(
-    r"报错|故障|缺陷|出错|有误|错误|乱码|漏[发迁导列项单]|重复(?:发|扣|打|计)|"
+    r"失灵|闪烁|标错|报错|故障|缺陷|出错|有误|错误|乱码|漏[发迁导列项单]|重复(?:发|扣|打|计)|"
     r"闪退|掉线|消失|不合格|超时|错位|错列|失败|少了.{0,3}[行列项]|[算发打记]两遍"
 )
 _FIXED = re.compile(
     r"(?:已(?:经)?|刚(?:刚)?|确认|终于|全部|都|均).{0,5}(?:修好|修复|修完|修正|解决|改好|改完|补齐|关闭|关单|闭环|结案)|"
+    r"(?:修好|修完|改好|改完|修正|补齐)(?:并|后|与|且|再)?(?:签字|签收|复核|验过|验证通过|回访确认)了?|"
+    r"(?:确认|同意|明确)(?:可以|允许|已|可)?(?:结单|关单|关闭工单)|"
     r"(?:修好|修复|解决|改完|修完|改好|补齐|关单)了|修复.{0,4}已(?:经)?上线|(?:工单|单子).{0,4}关了"
 )
 _RETEST = re.compile(
@@ -108,18 +121,18 @@ _RETEST = re.compile(
 )
 _RESOURCE = re.compile(
     r"(?:校区|门店|机构|站点|设备|用户|网点|园区|学校|分支|账号)(?:数目|数量|数)|"
-    r"订单号|营业时段|开门时间|录屏|授权函|源表|课程目录|底稿|样音|电源|原始数据|日志|样本|门禁卡|口令|白名单"
+    r"入场码|进场码|入场证|吊装手续|施工手续|盖章函|订单号|营业时段|开门时间|录屏|授权函|源表|课程目录|底稿|样音|电源|原始数据|日志|样本|门禁卡|口令|白名单"
 )
 _WAIT = re.compile(
     r"等(?:待)?(?:客户|校方|甲方|厂家|供应商|原厂|对方|业主|园区|物业|外部|第三方)|"
-    r"没确认|未确认|还缺|仍缺|缺少|缺着|没接上|未接通|没批|未批|催交|未就绪|未开放|还在催|没拿到|没到|没收到"
+    r"(?:未|没)把.{0,10}(?:发来|交给|发出|送来|寄来)|没送电|没确认|未确认|还缺|仍缺|缺少|缺着|没接上|未接通|没批|未批|催交|未就绪|未开放|还在催|没拿到|没到|没收到"
 )
 _RECEIVED = re.compile(
-    r"已确认|已经确认|已齐|收齐|到齐|收全|已通|已开|已收到|拿到手|已生效|已下发|已发放|已获批|已补齐"
+    r"(?:昨天|昨日|今天|刚刚|上周|当时|前天).{0,6}获批后|获批后.{0,10}已(?:经)?(?:结束|开始|完成|进场|施工)|已经获批|已确认|已经确认|已齐|收齐|到齐|收全|已通|已开|已收到|拿到手|已生效|已下发|已发放|已获批|已补齐"
 )
 _REVOKED = re.compile(r"收回|失效|撤销授权|过期|封停|冻结|关停|撤销了?权限|被停用")
 _MIXED = re.compile(
-    r"、(?=修复|修正|核算|测算|估算|复用|沿用|返工|加做|增补)|并且|同时|还要|另请|(?=还需)|而且|以及|并(?=请|要|负责|估|修|重|沿用|复用|转|把)|但(?!是)"
+    r"、(?=把|请|修复|修正|核算|测算|估算|复用|沿用|返工|加做|增补)|并且|同时|还要(?!多花|多付|多少钱)|另请|(?=还需)|而且|以及|并(?=请|要|负责|估|修|重|沿用|复用|转|把)|但(?!是)"
 )
 _AMBIGUOUS = re.compile(
     r"字段名|怎么填|哪里点|怎么点|下拉框|是什么意思|怎么翻译|举例|小说|演练设定|假想|假设场景|请统计|查询历史"
@@ -131,6 +144,13 @@ def _team(token):
 
 
 def _assignment(q, role):
+    # Delivery to a recipient describes the faulty product, not assignment
+    # of the later repair to that recipient.
+    if re.search(
+        r"(?:已(?:经)?|之前|早先|上次).{0,3}(?:交给|交付给|发给)(?:客户|甲方|业主|对方)的",
+        q,
+    ) and _FIX.search(q):
+        return None, None, False
     move = _MOVE.search(q)
     before = q[: move.start()] if move else q
     source = _TEAM.search(before)
@@ -168,6 +188,14 @@ def _category(item):
 def _condition(book, q, part, owner, moved):
     """Bind changes to issuer and material separately from the follow-up owner."""
     suppliers = chain._names(q.replace("客户经理", ""), chain._SUPPLIER)
+    if not suppliers:
+        suppliers = chain._names(
+            q, re.compile("房东|主办方|承办方|场地方|校务处|业委会|出租方|有关部门")
+        )
+    if len(suppliers) > 1 and re.search(
+        "客户(?:信息部|总部|分行)|业主(?:信息部|总部)", q
+    ):
+        suppliers = suppliers[:1]
     items = []
     for phrase in re.split("和|与|及|、|或|以及", q):
         special = _RESOURCE.search(phrase)
@@ -175,11 +203,25 @@ def _condition(book, q, part, owner, moved):
     items = list(dict.fromkeys(items))
     if chain._INTERNAL.search(q):
         return []
-    pending = chain._WAIT.search(q) or _WAIT.search(q)
+    pending = chain._WAIT.search(q) or _WAIT.search(q) or re.search("缺的|缺少的", q)
     revoked = _REVOKED.search(q)
     settled = _RECEIVED.search(q) or chain._SUPPLY.search(q) or life.SUPPLIED.search(q)
     bypass = chain._BYPASS.search(q)
-    if bypass:
+    # A retrospective sentence can contain both the former wait and the
+    # receipt. The wait is historical only when the receipt follows it.
+    historic = (
+        pending
+        and settled
+        and items
+        and pending.start() < settled.start()
+        and re.search("原来|以前|之前|此前|当时|原先|先前", q[: pending.start()])
+        and not re.search(
+            "还没|未|没有|预计|承诺|部分|一半|等到|明天", q[pending.end() :]
+        )
+    )
+    if historic:
+        action = "satisfy"
+    elif bypass:
         action = "close"
     elif revoked or pending:
         action = "resume"
@@ -201,13 +243,25 @@ def _condition(book, q, part, owner, moved):
         and re.search("没要求|没有要求|没有在等|不用等|不缺|无需|不曾要求", q)
     ):
         return []
+    if historic and not known:
+        for supplier, item in chain._pairs(suppliers or [""], items):
+            book.apply(
+                "dependency",
+                "start",
+                part,
+                owner,
+                item,
+                supplier=supplier,
+                condition=_category(item),
+            )
+        known = book.find("dependency")
     if not known and (not suppliers or not items or action != "resume"):
         return []
     if (
         not items
         and not suppliers
         and not re.search(
-            "都|全部|一并|那份|该项|被收回|已收齐|再次失效|不再依赖|不用再等|不必再等",
+            "都|全部|一并|那份|该项|获批后|被收回|已收齐|再次失效|不再依赖|不用再等|不必再等",
             q,
         )
     ):
@@ -258,7 +312,7 @@ def _actions(q, book, moved):
     """Classify each predicate independently. A price request can use an old asset."""
     labels = {}
     price = bool(_PRICE.search(q))
-    asset = bool(_COPY.search(q) or _REUSE.search(q))
+    asset = bool(_COPY.search(q) or _REUSE.search(q) or _FETCH_ASSET.search(q))
     labor = bool(_LABOR.search(q))
     scope = bool(_SCOPE.search(q))
     fix = bool(_FIX.search(q) or _FAULT.search(q))
@@ -278,6 +332,10 @@ def _actions(q, book, moved):
         labels["scope"] = "close"
     if asset:
         labels["reuse"] = action
+    if _DECLINE_ASSET.search(q):
+        labels["reuse"] = "close"
+    if "不用算了" in q and book.find("estimate"):
+        labels["estimate"] = "close"
     if (
         (asset or book.find("reuse"))
         and (
@@ -311,7 +369,8 @@ def _actions(q, book, moved):
         ):
             labels["rework"] = "resume"
         elif (life.ACCEPTED.search(q) or _FIXED.search(q)) and not re.search(
-            "未|没|还要|还得|修好后再|修完后再|要求|才能|才可|需修|请修|复验前", q
+            "未|没|还要|还得|请.{0,6}(?:修好|改好)|需要|修好后再|修完后再|要求|才能|才可|需修|请修|复验前",
+            q,
         ):
             labels["rework"] = "close"
     if labels:
@@ -402,7 +461,7 @@ def _read(frames, focus, role):
                             q,
                         )
                         or re.search(
-                            "未批|没批|拒绝|未获|不同意|不接受|没同意|待批|申请中|不通过|驳回|否决|待定|审批中|待确认",
+                            "未批|没批|拒绝|未获|不同意|不接受|没同意|待批|申请中|申请$|不通过|驳回|否决|待定|审批中|待确认",
                             q[move.end() :],
                         )
                     )
@@ -488,7 +547,14 @@ def _read(frames, focus, role):
                     touched.extend(changes)
                     if changes and (
                         (label == "estimate" and _PRICE.search(q))
-                        or (label == "reuse" and _COPY.search(q))
+                        or (
+                            label == "reuse"
+                            and (
+                                _COPY.search(q)
+                                or _REUSE.search(q)
+                                or _FETCH_ASSET.search(q)
+                            )
+                        )
                         or (label == "rework" and _FIX.search(q))
                         or (label == "scope" and _SCOPE.search(q))
                     ):
@@ -503,7 +569,12 @@ def _context(raw, role):
     if not frames or _AMBIGUOUS.search(raw):
         return frames, set(), Register(), set()
     focus = resp._focus(raw, frames, role)
-    if re.search("只看|只列|只问|仅看|仅列", raw):
+    # A final instruction may name an assignee without limiting the viewpoint.
+    if re.match(
+        "^(?:请|让|由|麻烦|安排).{0,6}(?:核算|报价|测算|估算)", frames[-1].text
+    ):
+        focus = set()
+    elif re.search("只看|只列|只问|仅看|仅列", raw):
         teams = {_team(m[0]) for m in _TEAM.finditer(frames[-1].text)}
         if teams:
             focus = teams
@@ -524,7 +595,8 @@ def trace(raw, role="交付"):
 
 def _repair_order(raw):
     return bool(
-        _FAULT.search(raw)
+        re.search(r"(?:请|麻烦|帮忙|安排|把).{0,24}(?:修复|修正|修好|修一下|修掉)", raw)
+        or _FAULT.search(raw)
         and re.search(
             "负责修|接手.{0,8}(?:排查|修)|请.{0,6}(?:修正|修复|修好)|要修|得修|要求修",
             raw,
@@ -568,13 +640,45 @@ def _phantom_dependencies(raw, result, frames):
     return {"dependency": life.Update((), "未发现独立的外部前置条件。")}
 
 
+_LEDGER = re.compile(
+    r"预算|实耗|实付|实支|实际|实收|到账|流水|支付|结算|报销|核销|超支|"
+    r"已付|已收款|入账|拨付|结清|持平|相等|一致|差额|开票|金额|批准额度|元|万元|[0-9]万"
+)
+_META = re.compile(
+    r"字段|按钮|列名|界面|下拉|在哪|查表|统计|报表导出设置|怎么填写|"
+    r"词义|定义|什么意思|怎么理解|造句|翻译|示例句|小说|练习题|按.{1,5}分组"
+)
+
+
+def _project_only(raw, result):
+    """Do not treat forecast-only requests as a budget comparison."""
+    comparison = result["comparison"]
+    return (
+        comparison["status"] == "ambiguous"
+        and comparison["scope"] == "budget"
+        and not result.get("operations")
+        and not _LEDGER.search(raw)
+        and (_PRICE.search(raw) or (_LABOR.search(raw) and _CLOSE.search(raw)))
+    )
+
+
 def refine(raw, result, role, protect=()):
     """Apply narrow handover updates, retaining overrides, focus and ledgers."""
+    forecast = _project_only(raw, result)
+    compound = bool(
+        (_FIX.search(raw) and _REUSE.search(raw) and _FAULT.search(raw))
+        or (_FETCH_ASSET.search(raw) and _HANDOFF.search(raw))
+        or (_PRICE.search(raw) and re.search("多少钱|核算|要估算|估一下", raw))
+    ) and not _META.search(raw)
     if (
         len(result.get("events", ())) < 2
-        or result["comparison"]["status"] != "absent"
+        or (result["comparison"]["status"] != "absent" and not forecast)
         or (
             result["guidance"]["kind"] not in {"business", "uncertain"}
+            and not (
+                compound
+                and result["guidance"]["kind"] in {"field", "report", "unrelated"}
+            )
             and not (
                 result["guidance"]["kind"] in {"unrelated", "report"}
                 and ((_TEAM.search(raw) and _HANDOFF.search(raw)) or _repair_order(raw))
@@ -592,11 +696,25 @@ def refine(raw, result, role, protect=()):
             )
         )
         or _AMBIGUOUS.search(raw)
-        or life.SKIP.search(raw)
+        or (
+            life.SKIP.search(raw)
+            and not (
+                _repair_order(raw)
+                and not any(
+                    life.SKIP.search(f.text) and _FIX.search(f.text) for f in parse(raw)
+                )
+            )
+        )
     ):
         return result
     if not (
-        _MOVE.search(raw)
+        (
+            re.search("原来|以前|之前|此前|当时|原先|先前", raw)
+            and re.search("收到|到齐|已拿到|收齐", raw)
+        )
+        or compound
+        or _DECLINE_ASSET.search(raw)
+        or _MOVE.search(raw)
         or _HANDOFF.search(raw)
         or _PRICE.search(raw)
         or _CLOSE.search(raw)
@@ -614,7 +732,12 @@ def refine(raw, result, role, protect=()):
     frames, focus, book, explicit = _context(raw, role)
     if not book.tasks or len(frames) != len(result["events"]):
         return result
-    if (life._focus_part(raw) or life.FOCUS.search(raw)) and not focus:
+    price_only = bool("estimate" in explicit and re.search("只问.{0,26}多少钱", raw))
+    if (
+        (life._focus_part(raw) or life.FOCUS.search(raw))
+        and not focus
+        and not price_only
+    ):
         return result
     if resp._alternatives(frames)[0]:
         return result
@@ -625,15 +748,34 @@ def refine(raw, result, role, protect=()):
     }
     changes = _phantom_dependencies(raw, result, frames)
     if chain._ORDINAL.search(raw):
+        for label in book.changed - locked:
+            rows = book.find(label)
+            if (
+                rows
+                and all(t.status == "closed" for t in rows)
+                and all(
+                    (
+                        _FIXED.search(frames[t.part - 1].text)
+                        if label == "rework"
+                        else label == "estimate"
+                        and "不用算了" in frames[t.part - 1].text
+                    )
+                    for t in rows
+                )
+            ):
+                changes[label] = life.Update((), "明确指明该项已办结或撤销。")
         return life.project(result, frames, locked, changes)
     labels = {t.label for t in book.tasks}
     multi = len(labels) > 1
     for label in sorted(labels - locked):
+        if price_only and label != "estimate" and label not in book.changed:
+            continue
         tasks = book.find(label)
         active = [t for t in tasks if t.open_for(focus)]
         assigned = any(t.owner is not None for t in tasks)
         actionable = (
             label in book.changed
+            or (compound and (label in explicit or label == "dependency"))
             or (focus and assigned)
             or (label == "estimate" and label in explicit)
             or (label == "rework" and _repair_order(raw))
@@ -676,7 +818,16 @@ def refine(raw, result, role, protect=()):
             or ("estimate" in book.changed and re.search("再估|再算一次|重估", raw))
         )
         and "scope" not in labels
-        and result["routes"].get("scope") in {"learned", "relation"}
+        and (
+            result["routes"].get("scope") in {"learned", "relation"}
+            or (
+                forecast
+                and result["routes"].get("scope") == "event"
+                and not any(
+                    "scope" in f.evidence and not _PRICE.search(f.text) for f in frames
+                )
+            )
+        )
         and not re.search("赠送|白送|免费|不另付|约定|额外|范围|合同|新需求", raw)
     ):
         changes["scope"] = life.Update((), "询价本身不证明新增交付要求。")
@@ -708,4 +859,13 @@ def refine(raw, result, role, protect=()):
             changes["rework"] = life.Update(
                 (), "缺少的是定位异常所需资料，尚无修复指令。"
             )
+    if forecast and not locked and "estimate" in changes:
+        result["comparison"] = {
+            "basis": "",
+            "scope": "unknown",
+            "clarify": "",
+            "status": "absent",
+        }
+        if result["guidance"]["origin"] == "ledger":
+            result["guidance"].update(origin="", question="")
     return life.project(result, frames, locked, changes)

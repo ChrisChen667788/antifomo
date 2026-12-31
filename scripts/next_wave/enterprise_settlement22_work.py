@@ -34,6 +34,144 @@ _WINDOW = re.compile(rf"({NUMBER})个?(?:月|季度|班次|周|天)(?:分别|依
 _LIST = re.compile(r"^(?:和|与|及)?#$")
 
 
+_NO_PROOF = re.compile(
+    "(?:没有|缺少|未见|没见到|没拿到|没提供|未提供|未附|缺)(?:实际|现场)?(?:执行|完工|完成|办结|履约|服务)(?:证明|记录|凭证|数据|回执)|"
+    "(?:执行|办结|完工|完成|服务)(?:证明|记录|凭证|数据|回执).{0,4}(?:还没|缺失|未提供|找不到|不全)"
+)
+_TEAM_LIST = re.compile(
+    rf"({NUMBER})个?(?:班组|小组|团队|组|班).{{0,4}}(?:各自|分别|依次)"
+)
+_ALL = re.compile("加起来|合起来|总单量|总次数|全部场次|合并|合计|总体|总共")
+_BINDING = re.compile(
+    "双方.{0,5}(?:同意|确认|签字)|批准|已生效|新协议|补充协议|合同变更"
+)
+_ADD = re.compile("再加|新增|加做|增补|调增")
+_REDUCE = re.compile("取消|减免|调减|核减")
+
+
+def check_basis(rows, clauses, question):
+    """Do not compare observations with an unsupported subject or time horizon."""
+    for clause in clauses:
+        if _NO_PROOF.search(clause):
+            raise NeedEvidence("actual")
+        if re.search("计划|安排表|目标|指标|排班|承诺量", clause) and re.search(
+            "没发|未发|没给|没收到|没寄|未提供|找不到|未下达|未收到|待定|缺失", clause
+        ):
+            raise NeedEvidence("target")
+    goals = [row for row in rows if _GOAL.search(row.text)]
+    if len(goals) != 1:
+        return
+    target = goals[0]
+    if target.owner and target.owner in question:
+        # A global total cannot stand in for the target branch unless an
+        # explicit breakdown follows. select() checks that breakdown.
+        combined = [
+            r
+            for r in rows
+            if r is not target
+            and re.search(
+                r"全市|全省|全区|全国|多(?:区|店|组)|[二三四五六七八九十2-9](?:个)?(?:区|店|组|分部|分店).{0,4}(?:合计|合在一起|合并)",
+                r.text,
+            )
+        ]
+        if combined and not any(
+            r.owner == target.owner and r is not target for r in rows
+        ):
+            raise NeedEvidence("allocation")
+    # A quarter total only establishes a monthly goal with an explicit
+    # allocation rule. Leave other cadence arithmetic to the specialist.
+    if (
+        re.search("整季|本季|季度|全年|年度", target.text)
+        and re.search(
+            "(?:本月|这个月|当月).{0,12}(?:计划|目标|约定|次数|完成)", question
+        )
+        and not re.search("每月|每个月|按月均分|等额|平均", target.text)
+    ):
+        raise NeedEvidence("target")
+
+
+def _amendments(rows, goal, question, ledger):
+    """Modify the obligation only on an agreed contractual change.
+
+    A cancellation or reschedule inside an observed batch belongs to the
+    work-order ledger unless the request explicitly uses the revised target.
+    """
+    revised = re.search(
+        "调整后|变更后|新协议|修改后|新目标|新约定|新计划|改后", question
+    )
+    remaining = []
+    for row in rows:
+        if row is goal:
+            continue
+        text = row.text
+        moved = _MOVED.search(text) and re.search("下[周月季]|下个[月季]|下期", text)
+        if not (revised and (_ADD.search(text) or _REDUCE.search(text) or moved)):
+            remaining.append(row)
+            continue
+        if re.search(
+            "未批|未签|未生效|待批|提议|拟|没同意|不同意|拟议|待确认|建议|驳回", text
+        ) or not _BINDING.search(text):
+            raise NeedEvidence("pending")
+        if _DONE.search(text) or row.part <= goal.part:
+            raise Unsupported
+        if re.search("预计|计划|商议|草案|待签|待审批|未获批|尚未|讨论中", text):
+            raise NeedEvidence("pending")
+        if _ADD.search(text) and (_REDUCE.search(text) or moved):
+            raise NeedEvidence("scope")
+        if moved and not re.search(
+            "本[周月季期]|当[周月季期]|这[周月季期]", goal.text + question
+        ):
+            raise NeedEvidence("scope")
+        ledger.write(row, "baseline", "add" if _ADD.search(text) else "subtract")
+    return remaining
+
+
+def _combined_targets(ledger, rows, body, question):
+    """Roll up adjacent promised categories when the speaker asks for all work."""
+    if not (_ALL.search(question) and _GOAL.search(rows[0].text) and len(rows) >= 3):
+        return False
+    # One obligation may enumerate categories without repeating its verb.
+    # Require both named categories to recur in actuals, or a combined
+    # branch quota explicitly described as shared by all branches.
+    first, second, *evidence = rows
+    combined = re.search("给.{1,8}(?:合办|合做|合计|共办)#$", second.text)
+    if combined and (
+        re.search("只看|只核|单看|仅看|仅算|只算", question)
+        or _DONE.search(second.text)
+    ):
+        raise NeedEvidence("allocation")
+    if not combined:
+        if "、" not in body or not re.fullmatch("[一-龥]{2,8}#", second.text):
+            return False
+        first_name = re.search("(?:办结|完成|处理完|做完)([一-龥]{2,8})#$", first.text)
+        if not first_name:
+            return False
+        names = (first_name[1], second.text[:-1])
+        require(
+            names[0] != names[1]
+            and all(sum(label in r.text for r in evidence) == 1 for label in names),
+            "allocation",
+        )
+        require(
+            all(sum(label in r.text for label in names) == 1 for r in evidence),
+            "allocation",
+        )
+    if any(
+        row.phase
+        or re.search("预计|拟|取消|其中|另单|每家|每个|退订|待定|预约|调整", row.text)
+        for row in rows
+    ):
+        raise Unsupported
+    if any(_classify(r) != "done" or _GOAL.search(r.text) for r in evidence):
+        raise Unsupported
+    require(len({r.text for r in evidence}) == len(evidence), "scope")
+    ledger.write(first, "baseline")
+    ledger.write(second, "baseline")
+    for row in evidence:
+        ledger.write(row)
+    return True
+
+
 def _classify(row):
     t = row.text
     if re.search(
@@ -117,8 +255,9 @@ def _evidence(rows, sites):
         if index < consumed:
             continue
         kind = _classify(row)
-        if kind in ("done", "total") and re.search("分别|依次", row.text):
-            window = _WINDOW.search(row.text)
+        team = _TEAM_LIST.search(row.text)
+        if kind in ("done", "total") and (team or re.search("分别|依次", row.text)):
+            window = team or _WINDOW.search(row.text)
             n = int(_number(window[1])) if window else sites
             if not n:
                 raise Unsupported
@@ -236,7 +375,9 @@ def settle(ledger, rows, body, question):
     if any(row.value.denominator != 1 for row in rows):
         raise NeedEvidence("unit")
     rows, sites = _dimension(rows, body, question)
-    if not sites and any(re.search("每家|每个|各", row.text) for row in rows):
+    if _combined_targets(ledger, rows, body, question):
+        return
+    if not sites and any(re.search("每家|每个|各(?!自)", row.text) for row in rows):
         raise Unsupported
     goals = [r for r in rows if _GOAL.search(r.text)]
     if len(goals) != 1:
@@ -253,11 +394,12 @@ def settle(ledger, rows, body, question):
         # In "承诺完成这批 N 单中的 M 单", N is a population, M is a target.
         population = goal
         goal = rows[1]
+        ledger.write(goal, "baseline")
         groups = _evidence(rows[2:], sites)
         groups["intake"].append(population)
     else:
-        groups = _evidence([r for r in rows if r is not goal], sites)
-    ledger.write(goal, "baseline")
+        ledger.write(goal, "baseline")
+        groups = _evidence(_amendments(rows, goal, question, ledger), sites)
     remainder = _REST.search(body)
     if remainder and re.match(
         "了?(?:吗|么|没有|没[?。]|情况|与否|是否|了吗)", body[remainder.end() :]

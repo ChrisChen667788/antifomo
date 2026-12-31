@@ -470,3 +470,117 @@ def test_refinement_does_not_touch_ledger_results():
     assert result["comparison"]["status"] != "absent"
     expected = deepcopy(result)
     assert refine(text, result, "交付") == expected
+
+
+def test_provided_equipment_does_not_transfer_repair():
+    text = "上次交给甲方的读卡器失灵得修，另一个项目还在等厂家提供测试证书。交接还有哪些任务？"
+    assert states(text, "rework") == [("未指定", "active")]
+    check(text, "rework dependency")
+    delegated = "交付负责登录故障，登录故障转给甲方自行修复。只看交付的待办。"
+    assert states(delegated.split("只看")[0], "rework") == [("外部", "external")]
+    check(delegated, "")
+
+
+def test_retroactive_receipt_cannot_close_another_supplier():
+    first = "原先要等的入场证已经收到了。"
+    assert states(first, "dependency") == [("未指定", "satisfied")]
+    check(first + "现在交班还有哪些任务？", "")
+    check(first + "另一个场地还卡在物业没发钥匙。交接还有哪些任务？", "dependency")
+    assert not any(
+        row["status"] == "satisfied"
+        for row in tasks("之前要等的授权函明天才会收到。", "dependency")
+    )
+
+
+def test_completed_work_confirms_approval_but_a_future_condition_does_not():
+    text = "实施组之前卡在机房入场证。"
+    assert states(text + "昨天获批后已经完工。", "dependency") == [
+        ("交付", "satisfied")
+    ]
+    assert states(text + "预计明天获批后才能开工。", "dependency") == [
+        ("交付", "waiting")
+    ]
+
+
+def test_ticket_closure_requires_confirmation_and_can_be_reopened():
+    first = "服务组负责登录故障，客户确认可以结单。"
+    assert states(first, "rework") == [("服务", "closed")]
+    again = first + "登录故障重新开了返修单。"
+    assert states(again, "rework") == [("服务", "active")]
+    check(again + "交班还要做什么？", "rework")
+    assert states("服务组负责登录故障，客户是否同意关单？", "rework") == [
+        ("服务", "active")
+    ]
+
+
+def test_signed_correction_closes_only_identified_defect():
+    text = "服务组负责同步故障，服务组负责打印故障。同步故障已经改好并签字了。"
+    assert states(text, "rework") == [("服务", "closed"), ("服务", "active")]
+    check(text + "交班还有哪些待办？", "rework")
+
+
+def test_price_intent_with_separate_external_blocker():
+    text = "售前要估算下期设备租赁的费用。这个月安装还卡在物业没批入场证。"
+    out = check(text, "estimate dependency")
+    assert out["comparison"]["status"] == "absent"
+    assert out["guidance"]["origin"] != "ledger"
+
+
+def test_price_of_increment_does_not_imply_unpaid_extension():
+    text = "客户今天只问从普通版升级到专业版还要多花多少钱。请销售核算增购费用。"
+    check(text, "estimate")
+
+
+def test_cancelled_extension_does_not_cancel_existing_repair():
+    text = "新加开机海报的要求取消了。麻烦把合同原本承诺的打印功能修好。"
+    assert states(text, "scope") == [("未指定", "closed")]
+    check(text, "rework")
+
+
+def test_declined_prior_artifact_does_not_hide_external_wait():
+    text = "本期部署不用去年的模板了。客户信息部还没把测试样本发来，交付现在没法继续。"
+    assert states(text, "reuse") == [("未指定", "closed")]
+    assert states(text, "dependency") == [("未指定", "waiting")]
+    check(text, "dependency")
+
+
+def test_unscoped_order_reference_cannot_remove_other_repair():
+    text = "售前负责核算安装人天，服务负责修复打印故障。前一条不用算了，后一条已修复并回访确认。"
+    check(text + "交班时还有哪些待办？", "")
+
+
+def test_requested_asset_is_distinct_from_a_quoted_field():
+    text = "交接本里写着“参考旧的设计”，请把上次项目的架构图拿来，继续用于本次提案。"
+    (row,) = tasks(text, "reuse")
+    assert (row["origin"], row["part"]) == (2, 3)
+    assert not trace("交接页写着“沿用历史脚本”，这个字段名是什么意思？")
+
+
+def test_parallel_repair_reuse_and_still_missing_material():
+    text = "售前要沿用上次的手册、把已经上线的演示页面闪退修好。演练还卡在主办方没给入场码。"
+    check(text, "reuse rework dependency")
+    assert tasks(text, "dependency")[0]["status"] == "waiting"
+
+
+def test_contract_terms_inside_previous_quote_are_not_a_pricing_task():
+    text = "客户要把报价中没有列过的上门培训一起做了。销售怎么跟进？"
+    assert not tasks(text, "estimate")
+    check(text, "scope")
+    combined = "会议纪要提醒不在报价里，客户要求免费加做。请沿用去年的提醒模板。"
+    assert not tasks(combined, "estimate")
+    check(combined, "scope reuse")
+
+
+def test_proposed_batch_transfer_cannot_override_original_assignments():
+    text = "交付组负责登录故障，服务组负责打印故障。两项修复都转给销售申请，尚未批准。"
+    assert states(text, "rework") == [("交付", "active"), ("服务", "active")]
+
+
+def test_approval_precondition_is_not_a_grant():
+    text = "交付等园区发入场证。获批后就施工。"
+    assert states(text, "dependency") == [("交付", "waiting")]
+
+
+def test_requested_signoff_is_not_a_signed_repair():
+    text = "服务组负责登录故障。需要改好并签字。"
+    assert states(text, "rework") == [("服务", "active")]

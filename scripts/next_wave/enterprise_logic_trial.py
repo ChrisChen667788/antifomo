@@ -1,4 +1,4 @@
-"""Replay the sealed 144 synthetic questions with two separate worker imports."""
+"""Replay the sealed synthetic questions with two separate worker imports."""
 
 import argparse
 import json
@@ -15,26 +15,28 @@ ROOT = Path(__file__).resolve().parents[2] / "docs/logic-wave"
 UNITS = {"income": {"元"}, "stock": {"件"}, "goods": {"台"}, "service": {"次", "单"}}
 
 
-def questions():
+def questions(confirm=False):
+    lock = "confirm.sha256" if confirm else "seal.sha256"
+    prefix = "final" if confirm else "new"
+    size = 4 if confirm else 6
     seals = {
-        f: h
-        for h, f in [
-            row.split() for row in (ROOT / "seal.sha256").read_text().splitlines()
-        ]
+        f: h for h, f in [row.split() for row in (ROOT / lock).read_text().splitlines()]
     }
-    require(set(seals) == {"new-num.json", "new-state.json"})
+    require(set(seals) == {f"{prefix}-num.json", f"{prefix}-state.json"})
     previous = event.load(
         event.DOCS / "questions",
         sorted(f.name for f in (event.DOCS / "questions").glob("*.json")),
     )
+    initial = questions() if confirm else []
+    previous.extend(initial)
     seen = {q["text"] for q in previous + list(event.previous())}
     rows = []
-    ids = set()
+    ids = {q["id"] for q in initial}
     for name, key in sorted(seals.items()):
         raw = (ROOT / "questions" / name).read_bytes()
         require(sha256(raw).hexdigest() == key)
         group = json.loads(raw)
-        require(len(group) == 72)
+        require(len(group) == size * 12)
         for i, r in enumerate(group):
             require(
                 r["text"] not in seen
@@ -74,19 +76,19 @@ def questions():
             rows.append(r)
     require(
         Counter((r["domain"], r["gold"]) for r in rows if r["kind"] == "num")
-        == {(k, g): 6 for k in UNITS for g in ("equal", "different", "ambiguous")}
+        == {(k, g): size for k in UNITS for g in ("equal", "different", "ambiguous")}
     )
     require(
         Counter(r["gold"] for r in rows if r["kind"] == "boundary")
-        == {k: 6 for k in ("field", "report", "definition", "unrelated")}
+        == {k: size for k in ("field", "report", "definition", "unrelated")}
     )
     require(
         Counter(min(2, len(r["gold"])) for r in rows if r["kind"] == "state")
-        == {0: 8, 1: 20, 2: 20}
+        == ({0: 4, 1: 12, 2: 16} if confirm else {0: 8, 1: 20, 2: 20})
     )
     split(
         [r for data in reference().values() for r in data],
-        [r for r in rows if r["kind"] == "num"],
+        [r for r in initial + rows if r["kind"] == "num"],
     )
     return rows
 
@@ -95,9 +97,9 @@ def strict(row):
     return row["pass"] and row.get("values", True) and row.get("kind_match", True)
 
 
-def run(baseline, candidate):
+def run(baseline, candidate, confirm=False):
     require(baseline.resolve() != candidate.resolve())
-    rows = questions()
+    rows = questions(confirm)
     arms = {}
     for name, folder in [("baseline", baseline), ("candidate", candidate)]:
         a = event.collect(folder, rows)
@@ -136,9 +138,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", type=Path, required=True)
     parser.add_argument("--candidate", type=Path, default=event.HERE)
+    parser.add_argument(
+        "--confirm", action="store_true", help="Use second sealed cohort"
+    )
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    result = run(args.baseline, args.candidate)
+    result = run(args.baseline, args.candidate, args.confirm)
     with args.out.open("x") as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
     for name in ("baseline", "candidate"):

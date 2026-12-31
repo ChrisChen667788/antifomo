@@ -28,9 +28,11 @@ from enterprise_quantity import Unresolved
 _UNITS = {"台", "件", "只", "套", "个", "箱", "辆", "份", "张", "块件"}
 _GOAL = re.compile(
     "应[交验发送签有到收]|要求|目标|须[交验发送签]|约定|承诺|需[交验发送签]|订购|订了|原定|"
-    "订单|合同|基准|考核|要交|要[验发送签]|下单|合约|标准"
+    "原计划|订单|合同|基准|考核|要交|要[验发送签]|下单|合约|标准"
 )
-_ADJUST = re.compile("调减|调增|核减|追加|加订|减订|增订|下调|上调")
+_SHIFT = r"(?:改|挪|推迟|顺延|调整|移)(?:到|至)了?下(?:一)?(?:批|期)"
+_REDUCTION = re.compile(rf"调减|核减|减订|下调|少发|少交|少送|{_SHIFT}")
+_ADJUST = re.compile(rf"调增|追加|加订|增订|上调|{_REDUCTION.pattern}")
 _CORRECT = re.compile("更正|纠正|修正|改报|改为|改成|调整为|变更为|勘误")
 _APPROVED = re.compile("已批准|已同意|已授权|已生效|已获批|正式通过|已签署")
 _REJECTED = re.compile("已否决|已驳回|申请撤回|申请已撤回|不予批准|仍按原")
@@ -56,18 +58,22 @@ _ADVANCED = re.compile(
     "复核|初验|复验|初检|复检|首验|首检|复测|重验|终验|撤销验收|附条件|发货单|验收单|"
     "到货通知|发货通知|发运单|待发|备货|未发货|未签收|签收记录|发货记录|送达记录|验收记录|"
     "首批|尾批|第.{1,3}批|重新上报|再次上报|原始签收|净签收|换货|退货|各应|全体|"
-    "签收目标|发货目标|验收目标|送达目标|调减|调增|更正|改报|出库单|面单"
+    "签收目标|发货目标|验收目标|送达目标|调减|调增|更正|改报|出库单|面单|少发|少交|少送|"
+    rf"{_SHIFT}|回单.{{0,6}}签收|分期验收|期独立验收|期合计通过|(?:追加|变更|调整|增订)前|(?:每期|各期|分期).{{0,10}}(?:附件|附表|明细|清单)"
 )
 _STOCK_ADVANCED = re.compile(
-    "调拨|初盘|复盘|复点|重盘|重数|复核|退货|退还供应商|核销|更正|修正|改报|未入库|未出库"
+    "调拨|初盘|复盘|复点|重盘|重数|复核|退货|退还供应商|核销|更正|修正|改报|未入库|未出库|"
+    "盘点表|盘点单|出库单|入库单|调拨单|(?:货柜|货架|柜子|库位|仓位|柜|架)分别|个区.{0,6}(?:全部|所有)|个数相|盘出来|零件[仓库]"
 )
 _BOOK = re.compile(
     "期初|期末|账存|账面|账载|账上|库存|台账|总账|结存|结账|系统显示|开仓|开账"
 )
-_COUNT = re.compile("初盘|实盘|清点|实物|盘点|实点|实存|实有|点数|现场数")
+_COUNT = re.compile(
+    "初盘|实盘|清点|实物|盘点|盘出|数出|数到|实点|实存|实有|点数|现场数"
+)
 _RECOUNT = re.compile("复盘|复点|重盘|重新清点|重新盘点|重数")
 _TRANSFER = re.compile("调拨|转移至|调往|转往")
-_IN = re.compile("入库|入仓|收回|调入|转入|归还|归库|退库|进货")
+_IN = re.compile("入库|入仓|收回|调入|转入|归还|归库|退库|进货|补进|补入")
 _OUT = re.compile(
     "退(?:给|还|回)(?:供|原厂)|退货给|出库|出仓|发走|发出|领用|领走|调出|转出|报废|核销|外借|借出"
 )
@@ -98,6 +104,9 @@ def _require(condition, reason="scope"):
 
 
 def _stages(text):
+    # Keep the verb intact; consuming just 签 after 回单 leaves a spurious
+    # second predicate 收了 (delivery).
+    text = re.sub("回单(?=.{0,6}签收)", "", text)
     return {m.lastgroup for m in PREDICATE.finditer(text)} | (
         {"accepted"} if _ROUND.search(text) else set()
     )
@@ -307,13 +316,22 @@ def _baseline(rows, focus):
         for name in names:
             if focus and name and name != focus:
                 continue
-            action = "subtract" if re.search("调减|核减|下调|减订", row.text) else "add"
+            action = "subtract" if _REDUCTION.search(row.text) else "add"
             e = replace(row.event("baseline", action), subject=name)
             if _CORRECT.search(row.text):
                 _correct(events, row, e)
             else:
                 if not _ADJUST.search(row.text):
-                    _require(not any(x.subject == name for x in events), "target")
+                    _require(
+                        not any(
+                            x.subject == name
+                            and (
+                                not row.lot.startswith("期") or x.installment == row.lot
+                            )
+                            for x in events
+                        ),
+                        "target",
+                    )
                 else:
                     _require(any(x.subject == name for x in events), "target")
                 events.append(e)
@@ -542,6 +560,26 @@ def _goods(rows, stage, question, clauses):
             _require(row.stage != "multiple", "checkpoint")
             continue
         if row.goal or _ADJUST.search(row.text):
+            if re.search(rf"少发|少交|少送|{_SHIFT}", row.text):
+                # An observed shortfall is not a change to the obligation.
+                _require(
+                    not re.search("下批|下期|跨期|全部批次", question), "allocation"
+                )
+                approved = re.search(
+                    "同意|批准|核准|确认|生效|已签", row.text + row.status
+                )
+                executed = (
+                    re.search(_SHIFT, row.text)
+                    and "了" in row.text
+                    and re.search("客户|买方|甲方|双方", row.text)
+                )
+                _require(
+                    (approved or executed)
+                    and not re.search(
+                        "不同意|未同意|未批准|打算|想要|如果|可能|未改|没有改", row.text
+                    ),
+                    "pending",
+                )
             goals.append(replace(row, stage=stage))
             continue
         if not row.stage:
@@ -587,6 +625,111 @@ def _goods(rows, stage, question, clauses):
     return baseline + evidence, _total(baseline), _total(evidence)
 
 
+_NUMBER = r"[零一二三四五六七八九十百0-9]+"
+_PHASE = re.compile(rf"第?({_NUMBER})期")
+_SPLIT = re.compile(rf"分(?:成)?({_NUMBER})(车|批|趟)")
+_BIN_LIST = re.compile(rf"({_NUMBER})个(货柜|货架|柜子|库位|仓位|柜|架)分别")
+_CLOSED_ZONES = re.compile(rf"({_NUMBER})个区.{{0,6}}(?:全部|所有)")
+_DAMAGED = re.compile(
+    "糊了|模糊|洇了|泡坏|损毁|损坏|撕掉|缺页|缺失|找不到|[没未]找到|遗失|看不清|辨认不出|[未没]交|没报|未报|还没到|不详|未知"
+)
+
+
+def _structural(fact):
+    # A bin count, number of dispatches or the two sides of a question
+    # describes the shape of the evidence, not the quantity of goods.
+    return (
+        fact.unit == "个"
+        and re.match(
+            "数(?:量)?(?:相|对|一|吻合|是否|能)|区.{0,6}(?:全部|所有)|(?:货柜|货架|柜子|库位|仓位|柜|架)分别",
+            fact.after,
+        )
+        or fact.unit in {"车", "趟", "批"}
+        and fact.before.endswith(("分", "分成"))
+    )
+
+
+def _expand_lists(rows, clauses, stock):
+    """Bind an explicit list to its declared cardinality and heading.
+    A naked conjunction may continue that list only within the same part."""
+    result = list(rows)
+    for i, clause in enumerate(clauses, 1):
+        match = _BIN_LIST.search(clause) if stock else _SPLIT.search(clause)
+        if not match:
+            continue
+        part = i
+        if not stock and "分别" not in clause:
+            if i >= len(clauses) or not clauses[i].startswith("分别"):
+                continue
+            part = i + 1
+        members = [j for j, r in enumerate(rows) if r.fact.part == part]
+        _require(len(members) == _number(match[1]), "allocation")
+        kind = "stock" if stock else _stage(clause)
+        _require(
+            kind
+            and kind != "multiple"
+            and not _NEGATED.search(clause)
+            and not _UNSETTLED.search(clause)
+            and not re.search("预计|计划|暂估|打算", clause),
+            "pending",
+        )
+        if stock:
+            _require(_COUNT.search(clause) or _RECOUNT.search(clause), "inventory")
+        for pos, j in enumerate(members, 1):
+            row = rows[j]
+            _require(not row.goal and row.stage in ("", kind), "allocation")
+            if stock:
+                _require(
+                    not _IN.search(row.text) and not _OUT.search(row.text), "inventory"
+                )
+                result[j] = replace(row, text="实盘" + row.text, lot=f"{match[2]}{pos}")
+            else:
+                result[j] = replace(row, stage=kind)
+    return result
+
+
+def _phase_records(rows, stage, question, body):
+    if stage != "accepted" or not re.search("期独立验收|期合计通过|分期验收", body):
+        return rows
+    _require(_ALL.search(question), "allocation")
+    tagged = []
+    for row in rows:
+        phase = _PHASE.search(row.text)
+        _require(phase and not row.lot and row.stage in ("", "accepted"), "allocation")
+        _require(row.stage or _SUCCESS.search(row.text), "checkpoint")
+        tagged.append(replace(row, lot="期" + str(_number(phase[1])), stage=stage))
+    goals = [r.lot for r in tagged if r.goal]
+    actual = [r.lot for r in tagged if not r.goal]
+    _require(
+        len(set(goals)) == len(goals) and sorted(goals) == sorted(actual), "allocation"
+    )
+    return tagged
+
+
+def _incomplete(body, stock, question):
+    """An old order, a missing allocation schedule or an illegible
+    movement slip cannot serve as evidence for a complete comparison."""
+    if stock:
+        if re.search(
+            "盘点表|盘点单|清单|出库单|入库单|调拨单|实盘数", body
+        ) and _DAMAGED.search(body):
+            raise Unresolved("missing")
+        return
+    if (
+        re.search("(?:追加|变更|调整|增订)前", body)
+        and re.search("只(?:有|找|看|查|剩)|仅有|仅能|仅剩|只拿到", body)
+        and re.search("最新|调整后|变更后|追加后|增订后", body)
+    ):
+        raise Unresolved("target")
+    if (
+        re.search("本期|这期|当期|第.+期", question)
+        and re.search("每期|各期|分期", body)
+        and re.search("附件|附表|明细|清单", body)
+        and _DAMAGED.search(body)
+    ):
+        raise Unresolved("allocation")
+
+
 def _inventory(rows, question, clauses):
     """Book and physical balances are independent. Transfers have two
     postings so projection to either warehouse and consolidation agree."""
@@ -595,8 +738,23 @@ def _inventory(rows, question, clauses):
     book, moves, physical = [], [], {}
     control = None
     dates = set()
+    zones = _CLOSED_ZONES.search("".join(clauses))
+    named = set()
     for r in rows:
         text = r.text
+        if zones and (
+            zone := re.fullmatch(
+                r"([一-龥A-Z]{1,8}区)(?:有|存|放|共|为|实盘|数出)", text
+            )
+        ):
+            _require(
+                any(_COUNT.search(c) for c in clauses[: r.fact.part])
+                and zone[1] not in named,
+                "inventory",
+            )
+            named.add(zone[1])
+            r = replace(r, lot=zone[1])
+            text = "实盘" + text
         if _TRANSFER.search(text):
             names = OWNER.findall(text)
             _require(
@@ -637,13 +795,14 @@ def _inventory(rows, question, clauses):
                 _require(control is None, "inventory")
                 control = r.event("count", "set")
             else:
+                key = (r.owner, r.lot) if r.lot else r.owner
                 _require(
-                    r.owner not in physical
+                    key not in physical
                     or _RECOUNT.search(text)
                     or _CORRECT.search(text),
                     "inventory",
                 )
-                physical[r.owner] = r.event("count", "set")
+                physical[key] = r.event("count", "set")
         elif _IN.search(text) or _OUT.search(text):
             _require(not (_IN.search(text) and _OUT.search(text)), "inventory")
             event = r.event("movement", "subtract" if _OUT.search(text) else "add")
@@ -660,6 +819,8 @@ def _inventory(rows, question, clauses):
                 book.append(event)
         else:
             raise Unresolved("inventory")
+    if zones:
+        _require(len(named) == len(physical) == _number(zones[1]), "inventory")
     _require(book and (physical or control), "inventory")
     counts = list(physical.values()) or [control]
     if physical and control:
@@ -682,6 +843,7 @@ def resolve(raw):
     """Return a projection only for an advanced, explicit comparison.
     Ordinary and conversion questions retain their original solver."""
     body = norm(raw).replace("帐", "账")
+    body = re.sub("下一(?=批|期)", "下", body)
     if (
         BLOCK.search(body)
         or _DEFER.search(body)
@@ -697,10 +859,14 @@ def resolve(raw):
         _GOAL.search(body) and (_ADVANCED.search(body) or len(_GOAL.findall(body)) > 1)
     ):
         return None
+    # Avoid reading the noun “零件库” as a zero-size transaction.
+    parsed = re.sub(r"零件(?=仓|库|区|柜|架)", "部件", body)
     atoms = [
         r
-        for r in facts(body)
-        if not metadata(r) and not (r.unit in {"组", "批"} and _ALL.match(r.after))
+        for r in facts(parsed)
+        if not _structural(r)
+        and not metadata(r)
+        and not (r.unit in {"组", "批"} and _ALL.match(r.after))
     ]
     if not atoms or any(a.unit not in _UNITS for a in atoms):
         return None
@@ -734,6 +900,9 @@ def resolve(raw):
         ):
             return None
     try:
+        _incomplete(body, stock, q)
+        rows = _expand_lists(rows, clauses, stock)
+        rows = _phase_records(rows, stage, q, body)
         _require(len({a.unit for a in atoms}) == 1, "unit")
         _require(all(a.value % 1 == 0 for a in atoms), "unit")
         _require(

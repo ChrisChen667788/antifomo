@@ -20,20 +20,67 @@ _FUTURE = re.compile(
     r"明天|明日|次日|下周|下个月|下月|预计|计划|将于|将到|将会|打算|拟退|承诺|预期|预定|拟于|有望|保证会|约好.{0,5}再付"
 )
 _DEBIT = re.compile(r"退款|原路退|退回|退了|退给|退还|冲正|冲回|退汇|冲销")
-_RELIEF = re.compile(r"下调|调低|减免|减收|少收|折让|调减|核减")
+_RELIEF = re.compile(r"下调|调低|减免|减收|少收|优惠|折让|调减|核减")
 _EXTRA = re.compile(r"另应加收|应另付|另计|加收|调高|调增|上调")
 _REPLACE = re.compile(r"改为|调整为|变更为|修正为|更正为|降至|调至")
 _APPROVED = re.compile(
-    r"双方|合同写明|已批准|确认生效|已生效|签字|签署|核准|同意|已获批|已通过|正式"
+    r"双方|合同写明|按(?:已签|已生效的?)?补充协议|已批准|确认生效|已生效|签字|签署|核准|同意|已获批|已通过|正式"
 )
 _PROPOSED = re.compile(r"申请|提议|要求|希望|拟|审批|待批|尚未批准|还没同意|协商中")
 _REJECTED = re.compile(r"驳回|否决|拒绝|撤回|维持原")
-_COUNT = re.compile(rf"(?<!第)({NUMBER})笔")
+_COUNT = re.compile(rf"(?<!第)({NUMBER})(?:笔|次(?=到[账款]|入账|进账))")
 _PART = re.compile(r"^(?:一笔|第.{1,3}笔|另(?:外)?一笔|分别(?:是|为)?|和|与|、|及)?#")
 _SAID = re.compile(r"(?:客户|对方|买方).{0,4}(?:说|称|表示|自述|声称)|据说|口头")
 _SKIP = re.compile(
     r"另单|单付|别单|不计入|单算|别的项目|其他项目|上一单|上期已|发票|开票"
 )
+
+
+def check_charges(clauses):
+    """A pending additive line invalidates even a fully settled base charge."""
+    for i, part in enumerate(clauses):
+        if (
+            "元" in part
+            or not _EXTRA.search(part)
+            or re.search("不再|无需|免收|取消|不计入|另单|其他项目", part)
+        ):
+            continue
+        context = "".join(clauses[i : i + 2])
+        if re.search(
+            "待定|另行核算|还要核|未定|待.{0,4}确认|等.{0,6}(?:核定|确认|报价)|金额不详|尚未定价|暂未定价|待报价",
+            context,
+        ) or (
+            re.search("加收|另计|另付", part)
+            and re.search("费(?:用)?$|款$", part)
+            and "元" not in context
+        ):
+            raise NeedEvidence("target")
+
+
+def _itemized(rows, question):
+    """Several explicitly billed lines can be added only for a total query."""
+    count = re.search(rf"({NUMBER})项(?:费|款|应收|收费)", rows[0].heading)
+    if not count or not re.search("总额|总计|合计|合起来|加起来|合并", question):
+        return False
+    due = [r for r in rows if _DUE.search(r.text)]
+    require(len(due) == _number(count[1]), "target")
+    labels = [r.text.split("应收")[0] for r in due]
+    require(
+        all(labels)
+        and len(set(labels)) == len(labels)
+        and all("应收" in r.text for r in due),
+        "scope",
+    )
+    require(
+        not any(
+            r.phase
+            or r.owner
+            or re.search("合计|总计|小计|其中|含|另单|原价|拟|预计", r.text)
+            for r in due
+        ),
+        "scope",
+    )
+    return True
 
 
 def _amend(row, clauses, ledger):
@@ -46,7 +93,8 @@ def _amend(row, clauses, ledger):
     if _REJECTED.search(decision):
         return
     if re.search(
-        "待批|未批|未获批|未生效|没同意|仍在审批|审批中|待确认|未确认", decision
+        "待批|未批|未获批|未生效|没同意|仍在审批|草案|待签|未签|商议|预计|拟定|审批中|待确认|未确认",
+        decision,
     ):
         raise NeedEvidence("pending")
     if _PROPOSED.search(local) and not _APPROVED.search(decision):
@@ -157,6 +205,7 @@ def settle(ledger, rows, clauses, body, question):
     if re.search("押金|保证金", body):
         raise Unsupported
     rows = select(rows, question, _DUE)
+    itemized = _itemized(rows, question)
     targets = 0
     net = False
     i = 0
@@ -219,7 +268,7 @@ def settle(ledger, rows, clauses, body, question):
                 and re.match("(?:和|与|另)?[^#]{1,6}(?:费|款)#$", local)
             )
         ):
-            if targets and _DUE.search(local):
+            if targets and _DUE.search(local) and not itemized:
                 raise Unsupported
             targets += 1
             ledger.write(_basis(row, body, question), "baseline")
