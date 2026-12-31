@@ -15,9 +15,9 @@ from enterprise_itemized import _SPAN, _half
 from enterprise_quantity import Book, Measure, Unresolved
 from enterprise_quantity_flow import _BOUND, _META, _coverage, _guard, _preflight
 
-_PLAN = re.compile(r"预算|额度|预留|原定|原批|核定|批[的了]|留了|给了|计划|报的是")
+_PLAN = re.compile(r"预算|额度|预留|原定|原批|核定|批[的了]|留了|给了|计划|报的是|排了")
 _SPENT = re.compile(
-    r"实[付款际耗做投]|给了|付清|收了钱|先付|另付|开支|支付|付了|已付|开销|支出|花了|用了|记了|做了|结算|结清|工时|工作|报销|花费|用时"
+    r"实[付款际耗做投]|给了|付清|收了钱|先付|另付|开支|支付|付了|已付|开销|支出|花[了去]|用了|记了|做了|结算|结清|工时|工作|报销|花费|用时"
 )
 _EXCLUDE = re.compile(
     r"美元|日元|欧元|港币|美金|港元|英镑|新币|汇率|折算|[a-z]{3}|[$€¥]|人员编制|回款|应收|实收|收入|利润|销售额|"
@@ -28,6 +28,27 @@ _EXCLUDE = re.compile(
 )
 # Partial evidence is sometimes hidden behind an apparent exact total.
 _GAPS = (
+    (
+        (
+            r"(?:没记|未记|漏记|没有记录|记不清|没写|未写|不知道)[^。;,]{0,8}(?:多久|多长时间|时长|工时|几小时|多少小时)"
+            r"|(?:工时|时长|耗时)[^。;,]{0,8}(?:没记|未记|漏记|缺失|不详|未知|没写|没找到)"
+        ),
+        "partial",
+    ),
+    (
+        (
+            r"(?:调减|调增|追加|加批|补批|削减|上调|下调|压缩)(?:了)?(?:预算|额度|工时|金额|数额)?"
+            r"[^。;\d一二三四五六七八九十百千万]{0,16}(?:没看|看不|没记|不清|不详|不知|未知|缺失|模糊|糊了|丢了|未填|没填|空白)"
+        ),
+        "plan",
+    ),
+    (
+        (
+            r"(?:是否|有没有|要不要)(?:已)?(?:计入|包括|包含|算入|纳入|算在)[^。;]{0,16}(?:未定|没定|不清|不明|没说|未知|没确认)"
+            r"|(?:不清楚|不知道|未明确|没确认|未确认)[^。;]{0,10}(?:是否|有没有|要不要)(?:计入|包括|包含|算入|纳入|算在)"
+        ),
+        "sum",
+    ),
     (r"四舍五入|取整后|舍入后", "partial"),
     (
         r"(?:几[成折块件箱台个份张套次]|多少[个件台份次]|[、或还]是.{0,4}[次张件箱台套]).{0,16}(?:不清|没说|没写|未列|找不到|不知道|漏了|没拿到|不详)",
@@ -45,11 +66,12 @@ _GAPS = (
 _COUNT = "个人|人|名|位|周|天|单|笔|箱|站|次|场|张|套|台|个|件|份|班|区|个月|辆"
 _ATOM = re.compile(
     rf"(?:(?P<den>{_NUMBER})分之)?(?P<num>{_NUMBER})(?P<scale>[千万亿])?"
-    rf"(?P<unit>个?小时|人时|工时|分钟|元|块钱?|%|成|折|{_COUNT})?"
+    rf"(?P<unit>个?小时|人时|工时|分钟|元|块钱?|%|成|折|人日|{_COUNT})?"
     rf"(?:(?<=小时)(?P<min>{_NUMBER})分钟?)?"
 )
-_INC = re.compile("上调|调增|增批|追加|补批|加了原|调高|增加")
-_DEC = re.compile("削[了减]|下调|调减|调低|砍[了掉]|转出|调走|减少")
+_INC = re.compile("上调|调增|增批|追加|补批|加了原|调高|增加|加批|又批|再批|追批")
+_DEC = re.compile("削[了减]|下调|调减|调低|砍[了掉]|转出|调走|减少|压缩|核减|缩减")
+_DAY_RATE = re.compile(rf"每个?人[日天](?:按|计|算|折合?)?({_NUMBER})个?小时")
 _REFUND = re.compile("退[还回了]|退款|返还|返利|拿回|退货|减了|扣除|冲减|补贴|赞助")
 _TIME = ("小时", "个小时", "人时", "工时", "分钟")
 
@@ -80,7 +102,7 @@ def _read(text):
         "·",
         text,
     )
-    text = re.sub(r"第[一二三四五六七八九十\d]+(?:轮|笔|期|批|次)", "该轮", text)
+    text = re.sub(r"第[一二三四五六七八九十\d]+(?:轮|笔|期|批|次|天)", "该轮", text)
     text = re.sub(
         r"一共|一次性|一起|一笔(?=\d)|一项|一下|一致|一样|一个数|同一|对一[下对]|一分不差|这[二三]项",
         "·",
@@ -173,14 +195,30 @@ def _products(items, notes):
         if not items:
             return None
         y = items[0]
+        if u in ("次", "笔") and x.before.endswith("分") and _SPENT.search(y.before):
+            # An enumerated list already contains all installments.
+            if x.n != len(items) or any(
+                not re.fullmatch("和|、|及|与", z.before) for z in items[1:]
+            ):
+                raise Unresolved("sum")
+            continue
         if re.search("分别|合计|共付|合起来", y.before):
+            if _PLAN.search(y.before):
+                return None
             if "分别" in y.before and x.n != len(items):
                 return None
             continue
         if "每" + u not in y.before and "各" not in y.before:
             return None
         items.pop(0)
-        if y.unit in ("个人", "名", "位", "人") and items and "每人" in items[0].before:
+        if (
+            _dimension(y.unit) == "人"
+            and y.n > 0
+            and y.n.denominator == 1
+            and items
+            and re.search("每人|各", items[0].before)
+            and not re.search("合计|共计|总共", items[0].before)
+        ):
             x = _Term(x.before, x.n * y.n, x.unit)
             y = items.pop(0)
         if y.unit not in ("", "hour", "CNY"):
@@ -191,9 +229,27 @@ def _products(items, notes):
     return result
 
 
-def _compute(text):
+def _compute(text, day_rate=None):
     notes = set()
+    if day_rate:
+        notes.add("按明确的每人日工时换算计划和调整量。")
+    grouped = re.search("预算总和|总预算|预算合计", text)
+    if grouped and "批预算" in text:
+        labels = re.findall(rf"第({_NUMBER})批预算", text)
+        expected = rf"(?:分成了?|分为)({_NUMBER})批|({_NUMBER})批(?=预算总和|预算合计)"
+        declared = [_number(a or b) for a, b in re.findall(expected, text)]
+        if labels and (
+            sorted(map(_number, labels)) != list(range(1, len(labels) + 1))
+            or any(count != len(labels) for count in declared)
+        ):
+            raise Unresolved("sum")
+        text = re.sub(expected, "", text)
     raw = list(_read(text))
+    if day_rate:
+        raw = [
+            _Term(t.before, t.n * day_rate, "hour") if t.unit == "人日" else t
+            for t in raw
+        ]
     if len(raw) < 3 or any(a.before.count("每") > 1 for a in raw):
         return None
     # Extra untyped terms can be narrative counts rather than money.
@@ -219,6 +275,30 @@ def _compute(text):
     terms = _products(raw, notes)
     if not terms or len(terms) < 2:
         return None
+    # The reported work may precede the authorization. Move only one
+    # unambiguous plan and its adjoining changes, never a mixed ledger.
+    if not _PLAN.search(terms[0].before) and all(t.unit == "hour" for t in terms):
+        plans = [
+            i for i, t in enumerate(terms) if re.search("计划|原批|预算|核定", t.before)
+        ]
+        if len(plans) == 1 and _SPENT.search(terms[0].before):
+            pos = plans[0]
+            if (
+                pos
+                and all(
+                    (_INC.search(t.before) or _DEC.search(t.before))
+                    and not _SPENT.search(t.before)
+                    for t in terms[pos + 1 :]
+                )
+                and not any(
+                    _REFUND.search(t.before)
+                    or _PLAN.search(t.before)
+                    or re.search("每人日|其中|包含|总计|小计", t.before)
+                    for t in terms[:pos]
+                )
+            ):
+                terms = terms[pos:] + terms[:pos]
+                notes.add("将先列出的实际投入与后列的计划、调额分开核对。")
     unit = terms[0].unit or "CNY"
     if unit not in ("hour", "CNY") or any(
         t.unit not in (unit, "ratio", "discount", "") for t in terms
@@ -232,6 +312,23 @@ def _compute(text):
     ):
         return None
     book = Book(Measure(first.n, unit))
+    if grouped and "批预算" in text and "该轮预算" in first.before:
+        while len(terms) > 2 and "该轮预算" in terms[1].before:
+            if terms[1].unit != unit:
+                return None
+            book.amend(Measure(terms.pop(1).n, unit), 1)
+            notes.add("按所问总额合并分批批复的预算。")
+    elif (
+        unit == "hour"
+        and len(terms) > 2
+        and re.fullmatch(r"[^,。;]{0,8}(?:和|及|与|、)", second.before)
+        and not _SPENT.search(second.before)
+        and not re.search("其中|包含|含|合计|分配|分给", second.before)
+        and second.unit == unit
+        and re.search("总人时|总工时|合计工时|整体用时", text)
+    ):
+        book.amend(Measure(terms.pop(1).n, unit), 1)
+        notes.add("按所问总工时合并并列的计划分项。")
     if re.search("预算分[为成]|预算拆[为成]", first.before):
         if not re.search("整体|合并|合起来|总预算", text):
             return None
@@ -265,7 +362,10 @@ def _compute(text):
             and (_DEC.search(b) or _INC.search(b))
             and not _SPENT.search(b)
         ):
-            if re.search("调[高低]到|调[增减]至|增[加至]到|减少到|削减至", b):
+            if re.search(
+                "调[高低增减][到至为]|增加到|减少到|削减至|(?:压缩|缩减|再批|又批|加批)[到至为]",
+                b,
+            ):
                 return None
             book.amend(
                 Measure(v, "ratio" if t.unit == "ratio" else unit),
@@ -469,6 +569,8 @@ def _direction(context):
 
 def resolve(raw):
     text = _normalized(raw).replace(" ", "")
+    # The act of comparing figures is not an outstanding approval.
+    text = re.sub("(?<![还仍尚正])在核对", "核对", text)
     if (
         not _PLAN.search(text)
         or _META.search(text)
@@ -519,12 +621,27 @@ def resolve(raw):
                 return answer
         except Unresolved:
             return None
+    day_rate = None
+    if re.search("人日|人天", text) and re.search(
+        "调减|减了|核减|加批|补批|追加", text
+    ):
+        rates = _DAY_RATE.findall(text)
+        if len(rates) != 1 or not 0 < _number(rates[0]) <= 24:
+            return None
+        day_rate = _number(rates[0])
+        text = _DAY_RATE.sub("", text)
+        text = re.sub("个?人[日天]", "人日", text)
+        text = re.sub(r"(?<![\d一二三四五六七八九十])半人日", "0.5人日", text)
+        text = re.sub(r"(取消|删去|移除)一个(?=环节|步骤|阶段|任务)", r"\1", text)
+        text = re.sub(
+            r"减了(?=(?:\d+(?:\.\d+)?|[一二三四五六七八九十]+)人日)", "调减", text
+        )
     if (
         _EXCLUDE.search(text)
         or _BOUND.search(text)
-        or re.search(
-            "每.+?价未|人日|人天|人月|点到|点干|[零一二三四五六七八九十]点钟", text
-        )
+        or re.search("每.+?价未|人月|点到|点干|[零一二三四五六七八九十]点钟", text)
+        or not day_rate
+        and re.search("人日|人天", text)
     ):
         return None
     try:
@@ -532,6 +649,6 @@ def resolve(raw):
         _guard(text)
         if _preflight(text):
             return None
-        return _compute(text)
+        return _compute(text, day_rate)
     except Unresolved:
         return None

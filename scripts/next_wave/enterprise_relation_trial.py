@@ -291,7 +291,31 @@ def replication(folder, existing):
     )
     items = json.loads(raw)
     require(Counter(x["kind"] for x in items) == {"state": 16, "ledger": 16, "num": 32})
+    return validate(items, existing)
+
+
+def audit(folder, existing):
+    items = []
+    for row in (DOCS / "audit.sha256").read_text().splitlines():
+        digest, name = row.split()
+        require(name in ("audit.json", "handover.json"))
+        raw = (folder / name).read_bytes()
+        require(sha256(raw).hexdigest() == digest)
+        items.extend(json.loads(raw))
+    require(Counter(x["kind"] for x in items) == {"state": 24, "ledger": 16, "num": 32})
+    return validate(items, existing)
+
+
+def validate(items, existing):
     seen = {i["text"] for i in existing}
+    for tag in ("action", "role"):
+        for tasks in json.loads(
+            (HERE / f"enterprise_{tag}_pairs.json").read_text()
+        ).values():
+            for row in tasks:
+                seen.add(row[0])
+                if len(row) > 2:
+                    seen.add(row[0] + row[2])
     from enterprise_quantity_pairs import questions
     from enterprise_reliability_trial import data, old_sets
 
@@ -326,7 +350,10 @@ def main():
         return worker(Path(sys.argv[2]), bool(int(sys.argv[3])))
     folder = Path(sys.argv[1])
     items = list(cases(folder))
-    if "--holdout" in sys.argv:
+    if "--audit" in sys.argv:
+        require("--holdout" not in sys.argv)
+        items = audit(folder, items + replication(folder, items))
+    elif "--holdout" in sys.argv:
         items = replication(folder, items)
     baseline = Path(os.environ["AF_BASE_PYTHONPATH"])
     expected = json.loads((DOCS / "baseline.json").read_text())
@@ -346,7 +373,7 @@ def main():
         == json.loads((DOCS / "candidate.json").read_text())
     )
     require(current["inputs"] == before["inputs"] == off["inputs"])
-    if "--holdout" in sys.argv:
+    if "--holdout" in sys.argv or "--audit" in sys.argv:
         for arm in (before, current, off):
             for name in ("per_step", "obsolete", "complete"):
                 arm["summary"]["state"].pop(name, None)

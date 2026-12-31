@@ -25,7 +25,7 @@ TOPIC = {
         "估算|估工|估计|补估|重估|漏估|人[手力天日月时]|工作量|工期|工时|排人|几个人|多少人"
     ),
     "reuse": re.compile(
-        "复用|套用|沿用|接着用|继续用|借用|照搬|利旧|用旧|拿旧|改用以前|旧版|旧模板|旧设计|用回|照旧用|仍用|用到原有"
+        "复用|套用|沿用|接着用|继续用|借用|照搬|利旧|用旧|拿旧|改用以前|旧版|旧模板|旧设计|直接套|用回|照旧用|仍用|用到原有"
     ),
     "rework": re.compile(
         "纠错|修错|返工|返修|修复|复验|复测|重测|打回|退回修改|缺陷|重验|验收失败|还要修|重[接印贴编译排填]|重新导出|[贴接画放写]反"
@@ -76,7 +76,7 @@ REVOKED = re.compile(
     "撤[回销掉了]|收回|失效|过期|关停|冻结|取消授权|封了|作废|被停|关了"
 )
 FOCUS = re.compile(
-    r"只(?:想|需|需要|用|要|打算)?(?:再|先)?(?:估|算算|跟进|问|查|看|谈|听|关注|考虑|关心|处理|保留|参考|了解|讨论|复盘|请教|找|剩)|仅(?:问|看|查|保留|剩)|改(?:问|查|看)"
+    r"只(?:想|需|需要|用|要|打算)?(?:再|先)?(?:估|算算|跟进|问|查|看|谈|听|关注|考虑|关心|处理|保留|参考|了解|讨论|复盘|请教|找|剩)|仅(?:需要|需|想)?(?:问|看|查|保留|剩|估|算)|改(?:问|查|看)"
 )
 SKIP = re.compile(
     "不看|不谈|不查|不问|别查|不关心|先放下|不用管|别管|跳过|忽略|先不考虑"
@@ -226,7 +226,20 @@ def _closed(q, seen, previous):
         )
         and (LABOR.search(q) or "估" in q or ("estimate" in previous and not topics(q)))
         or LABOR.search(q)
-        and re.search("撤掉|先放下|自己算|先搁置", q)
+        and re.search(
+            "撤掉|先放下|自己算|先搁置|取消.{0,5}(?:估算|测算|估工)|(?:估算|测算|估工).{0,4}取消",
+            q,
+        )
+        and not re.search("恢复|又提|重新启动", q)
+        or previous == {"estimate"}
+        and "scope" not in seen
+        and WITHDRAW.search(q)
+        and not (
+            topics(q)
+            or ACCESS.search(q)
+            or ASSETS.search(q)
+            or re.search("功能|要求|需求|申请|提议|上线|变更|会议|培训", q)
+        )
     ):
         closed["estimate"] = "已暂停或撤回估算请求。"
     if (
@@ -262,7 +275,12 @@ def _closed(q, seen, previous):
                 "加项|增项|扩项|需求|要求|功能|变更|追加|提议|不[加做]了|不用加",
                 q,
             )
-            or not (access or LABOR.search(q) or DEFECT.search(q) or "reuse" in closed)
+            or not (
+                access
+                or LABOR.search(q)
+                or DEFECT.search(q)
+                or closed.keys() & {"reuse", "estimate"}
+            )
         )
         and not re.search(
             "收回.{0,6}(?:账号|权限|证书)|撤销授权|取消审批|取消复验|取消验收", q
@@ -293,7 +311,7 @@ def _closed(q, seen, previous):
 def _open(q, seen, current):
     explicit = topics(q)
     if "scope" in seen and re.search(
-        "要[再加]|还是[得要]加|恢复.{0,6}(?:需求|要求)|再提|又提|坚持要|加回来|又改回来",
+        "要[再加]|还是[得要]加|恢复.{0,6}(?:需求|要求)|再提|又提|坚持要|加回来|又改回来|(?:又|再次|重新).{0,5}提(?:了)?出|恢复原要求",
         q,
     ):
         explicit.add("scope")
@@ -394,6 +412,10 @@ def _proposals(frames, body):
                 _OLD.search(q)
                 and _APPLY.search(q)
                 and _SAVING.search(q)
+                or re.search(
+                    "(?:确认|已决定|决定|后来).{0,4}(?:改用|沿用|切换到|复用|继续用).{0,5}(?:旧|已有|原有|现成)",
+                    q,
+                )
                 or re.search("旧项目|老项目|上个项目|现有项目|上个版本|先前项目", q)
                 and re.search(
                     "想(?:沿用|复用|借用|套用)|准备(?:复用|沿用)|打算(?:沿用|复用)", q
@@ -408,13 +430,29 @@ def _proposals(frames, body):
                 and re.search("几[个名位]?人|多少人|多少工时", q)
             ):
                 keys.add("estimate")
+            if (
+                LABOR.search(q)
+                and re.search("估算|测算|重算|预估|核算", q)
+                and re.search("交给|转给|移交|交由|由.{0,6}负责|转到.{0,5}手上", q)
+            ):
+                keys.add("estimate")
         if (
-            _CUSTOMER.search(q)
-            and ACCESS.search(q)
-            and re.search("仍未|还没|迟迟没|尚未", q)
+            (
+                _CUSTOMER.search(q)
+                and ACCESS.search(q)
+                or _CUSTOMER.search(previous)
+                and ACCESS.search(previous)
+                and re.search(
+                    "会给|承诺|答应|负责|要发|答复|提供|补交|送交|会交|发给|说给",
+                    previous,
+                )
+                and not re.search("我们|我方|我司|团队|自己", q)
+            )
+            and re.search("仍未|还没|迟迟没|尚未|仍然没|依旧没|还是没|依然没有|还未", q)
             and f.part < len(frames)
             and re.search(
-                "停着|停工|无法|没法|只能等|开不了|停了|卡住", frames[f.part].text
+                "停着|停工|无法|没法|只能等|开不了|停了|卡住|动不了|被迫延期|没开工|进不去",
+                frames[f.part].text,
             )
         ):
             keys.add("dependency")
@@ -423,6 +461,112 @@ def _proposals(frames, body):
             proposals[f.part] = keys
         previous = q
     return proposals
+
+
+# Conditional work differs from work already blocked by a missing resource.
+# Keep all independent assertions, even when the same action is hypothetical
+# elsewhere in the handover.
+_IF = re.compile(
+    "如果|只有|假如|假使|倘若|要是|一旦|只在|除非|若(?=客户|厂家|对方|甲方|业主|项目|验收|测试)"
+)
+_PENDING = re.compile(
+    "(?:还没|未|没有|没|尚无|待)(?:有)?(?:批准|同意|确认|通过|决定|出结果|结果|定下来|点头|答复|签字)"
+)
+_CONFIRMED = re.compile(
+    "(?:已(?:经)?|刚刚|后来|终于|正式).{0,4}(?:批准|同意|确认|通过|点头|签字|发生|失败)"
+)
+_GATE = re.compile(
+    "无法|没法|只能等|卡住|没给|没发|缺少|还缺|当前缺|缺.{0,8}(?:证书|账号|签字|权限|许可|密钥)|给不了|受阻|停着|停工|被迫|等.{0,7}(?:发|交|批|给|开)|动不了|进不去"
+)
+_LATER = re.compile(
+    "(?:以后|下期|有预算|有钱|有余力|等.{0,5}有空|下次|后续|明年).{0,9}(?:再谈|再考虑|再讨论|再决定|再说|再议)|暂不考虑|留待以后|等有.{0,8}再提"
+)
+
+
+def _conditional_changes(frames, routes):
+    conditional = set()
+    asserted = set()
+    uncertain = set()
+    inactive = set()
+    linked = False
+    triggered = False
+    pending = False
+    for f in frames:
+        q = f.text
+        if not q or f.intent == "definition":
+            linked = False
+            continue
+        possible = bool(_IF.search(q))
+        then = linked and bool(re.match("那就|就|才|则|到时|我们就|再", q))
+        linked = possible
+        here = (topics(q) | set(f.evidence)) & routes - set(f.denied) - {"dependency"}
+        if possible or then:
+            conditional.update(here)
+            if pending:
+                uncertain.update(here)
+            continue
+        if _LATER.search(q):
+            inactive.update(here)
+            continue
+        if _PENDING.search(q):
+            pending = True
+            uncertain.update(conditional)
+        elif _CONFIRMED.search(q):
+            pending = False
+            triggered |= bool(conditional)
+            uncertain.clear()
+        if not SKIP.search(q) and not WITHDRAW.search(q):
+            asserted.update(here)
+    changes = {
+        k: Update((), "已推迟讨论，暂不作为当前任务。") for k in inactive - asserted
+    }
+    for k in uncertain - asserted:
+        changes[k] = Update((), "尚未触发约定的执行条件。")
+    if (
+        (uncertain or triggered)
+        and "dependency" in routes
+        and not any(
+            _GATE.search(f.text)
+            or ACCESS.search(f.text)
+            and BLOCKED.search(f.text)
+            and not _PENDING.search(f.text)
+            for f in frames
+        )
+    ):
+        changes["dependency"] = Update((), "条件性安排没有单独的外部阻塞依据。")
+    return changes
+
+
+def _substituted(frames):
+    """Require both a matching substitute and proof that work has resumed."""
+    waiting = set()
+    switched = False
+    for f in frames:
+        q = f.text
+        if _IF.search(q) or SKIP.search(q):
+            continue
+        assets = set(ASSETS.findall(q))
+        if OWNER.search(q) and re.search("等|没发|没给|没交|未批|尚未|还缺", q):
+            waiting.update(assets)
+            switched = False
+        elif (
+            waiting & assets
+            and re.search("直接用|改用|替代|换用|沿用|复用|先用", q)
+            and not re.search("不能|不再|用不了|不可以", q)
+        ):
+            switched = True
+        if (
+            switched
+            and re.search(
+                "(?:已经|刚刚|已|现在).{0,7}(?:开工|开始|动工|恢复|开做|继续|用上)", q
+            )
+            and not re.search("不能|没|无法|还要等|计划", q)
+        ):
+            return not any(
+                _GATE.search(p.text) or BLOCKED.search(p.text) and ACCESS.search(p.text)
+                for p in frames[f.part :]
+            )
+    return False
 
 
 def advance(raw, result, role, protect=()):
@@ -521,8 +665,25 @@ def advance(raw, result, role, protect=()):
                 if gates and not re.search("无需再?等|不用再?等", q):
                     closed.pop("dependency")
             for k, reason in closed.items():
-                if k in routes or k in seen:
+                if k in routes or k in seen or k in hints:
                     changes[k] = Update((), reason)
+            if (
+                "estimate" in closed
+                and "scope" not in closed
+                and "scope" in seen
+                and "scope" in result["excluded"]
+                and "scope" not in changes
+                and not re.search("需求|增项|变更|加项", q)
+            ):
+                earlier = tuple(
+                    x.part
+                    for x in frames[: f.part - 1]
+                    if "scope" in x.evidence and not WITHDRAW.search(x.text)
+                )
+                if earlier:
+                    changes["scope"] = Update(
+                        earlier, "撤回的是估算任务，新增要求保留。"
+                    )
             for k in _open(q, seen, f) - closed.keys():
                 if k in changes or (
                     k in result["excluded"]
@@ -622,6 +783,23 @@ def advance(raw, result, role, protect=()):
         )
     ):
         changes["reuse"] = Update((), "历史交付记录未说明复用旧成果。")
+    if "dependency" in routes and "reuse" in routes and _substituted(frames):
+        changes["dependency"] = Update((), "已改用可用成果并开始工作。")
+    changes.update(_conditional_changes(frames, routes))
+    if (
+        "dependency" in routes
+        and re.search(
+            "(?:我们|我方|我司|团队).{0,4}(?:还没|未|尚未|没有)(?:有)?(?:提供|给|发|开|交|提交|上传)",
+            body,
+        )
+        and not any(
+            OWNER.search(f.text)
+            and BLOCKED.search(f.text)
+            and not re.search("我们|我方|我司|团队", f.text)
+            for f in frames
+        )
+    ):
+        changes["dependency"] = Update((), "当前待交付事项由本方负责。")
     if focus and focus <= len(frames):
         target = set()
         for f in frames[focus - 1 :]:

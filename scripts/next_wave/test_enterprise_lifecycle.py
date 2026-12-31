@@ -184,3 +184,83 @@ def test_preserve_unresolved_forecasts_and_negation(q, label):
 def test_activity_changes_and_distinct_deliverables(text, expected):
     result = advance(text, seed(text), "交付")
     assert_consistent(text, result, expected)
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        (
+            "客户还没发测试账号，联调卡着。原先交给我的工时估算，主管通知取消了。",
+            "dependency",
+        ),
+        (
+            "客户想要额外加一个合同外报表。工时估算交给我。主管决定取消报表。",
+            "estimate",
+        ),
+        ("客户临时想加一个合同外的说明页，后来取消了。今天对方再次正式提出。", "scope"),
+        ("原先撤回的合同外功能，刚才客户决定重新提出。", "scope"),
+        (
+            "合同外的培训已撤回。今天客户又提了出来。我们还要估部署人天。",
+            "scope estimate",
+        ),
+        (
+            "客户要求保留合同外培训。曾想试试老课件能不能直接套，试用后决定放弃。",
+            "scope",
+        ),
+        ("若客户批准才做返工，现在尚未批准。仍要估安装工时。", "estimate"),
+        ("如果客户同意，就复用以前的脚本。目前还没同意。现场还要估人天。", "estimate"),
+        (
+            "只有复验失败后才安排返修，目前还没出结果。客户想沿用上个项目的脚本。",
+            "reuse",
+        ),
+        ("客户说下期再讨论合同外功能，现在要估上线人天。", "estimate"),
+        (
+            "如果客户确认，就复用老课件。刚刚已经确认。还要估实施人天。",
+            "reuse estimate",
+        ),
+        (
+            "客户确认要返工旧系统。若客户批准才安排另一处返工，那里暂时还没批准。",
+            "rework",
+        ),
+        ("客户承诺提供测试证书。现在尚未提供。联调无法开始。", "dependency"),
+        ("客户承诺提供白名单。团队还没有给测试报告，联调无法开始。", ""),
+        ("客户之前答应发账号，到现在还是没提供。现场没法联调。", "dependency"),
+        (
+            "原先要等供应商交新版脚本。现在改用上个项目的脚本，我们已经用它开工了。",
+            "reuse",
+        ),
+        (
+            "原先要等供应商交新版脚本。现在改用上个项目的脚本，我们已经用它开工了。但是客户还没发密码，远程登录卡住。",
+            "reuse dependency",
+        ),
+        (
+            "原来等客户发接口文档，后来确认改用旧文档。还没真正开工。",
+            "reuse dependency",
+        ),
+        (
+            "如果老板同意就要重新估算工作量。还没同意。客户现在要加合同外的文案。",
+            "scope",
+        ),
+        ("当前缺供应商的密钥。若客户同意才安排返工，客户还没同意。", "dependency"),
+        (
+            "原厂没给账号，客户没有批准具体改造。如果客户批准，就复用上一次的模板。",
+            "dependency",
+        ),
+        ("客户还没有确认是否重做。现在仅需要估一下现场所需人天。", "estimate"),
+        (
+            "客户要求新增的合同外培训还要做。原来要算实施工时，昨天主管取消了这项估算。",
+            "scope",
+        ),
+        (
+            "上次提过的合同外报表先搁置，下次再讨论。眼下还在等原厂发密钥。",
+            "dependency",
+        ),
+        (
+            "原厂没给密钥，我们没法上线。假如客户同意才安排返修，客户还没确认。",
+            "dependency",
+        ),
+    ],
+)
+def test_conditional_tasks_and_handover_decisions(text, expected):
+    result = advance(text, seed(text), "交付")
+    assert_consistent(text, result, expected)

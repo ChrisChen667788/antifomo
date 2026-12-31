@@ -242,10 +242,26 @@ def route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=(
 def _route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=()):
     clean(raw, 160)
     frames = parse(raw)
+    # Distinguish a cost-bearing deliverable (including a printed menu)
+    # from a quoted example or a request to configure or export a report.
+    posted_cost = (
+        re.search(r"(?:实际|已经|已|另|还)?(?:付了|支出|花了|总支出|支付|花费)", raw)
+        and re.search("批了|核准|预算|拨款", raw)
+        and len(re.findall(r"\d+(?:\.\d+)?", raw)) >= 2
+        and not re.search(
+            '示例|样例|举例|定义|术语|字段|列名|按钮|导出|筛选|图表|查询|下载|统计|下拉|[“「"]',
+            raw,
+        )
+    )
     # UI examples and quoted amounts are not ledger facts. A second live
     # event must survive removing those clauses, without inheriting amounts.
-    if any(f.intent in ("field", "definition", "report") for f in frames) and re.search(
-        "字段|提示语|按钮|改名|选项|字体|改成|文字|颜色|定义|术语|图标|列名|菜单", raw
+    if (
+        not posted_cost
+        and any(f.intent in ("field", "definition", "report") for f in frames)
+        and re.search(
+            "字段|提示语|按钮|改名|选项|字体|改成|文字|颜色|定义|术语|图标|列名|菜单",
+            raw,
+        )
     ):
         keep = [f for f in frames if f.intent in ("business", "uncertain") and f.text]
         if not keep or not any(
@@ -349,6 +365,18 @@ def _route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=
     proof = bridge(raw) or resolve(raw)
     if proof:
         ledger_evidence = True
+        if (
+            posted_cost
+            and proof[0]["status"] == "ambiguous"
+            and re.search("包含|计入|归属|含不含|[没未]定", raw)
+        ):
+            proof = (
+                dict(
+                    proof[0],
+                    clarify="请确认待核的费用归属哪个项目，以及是否已计入合计。",
+                ),
+                proof[1],
+            )
     shadow = any(e["role"] == role and matches(e["phrase"], raw) for e in corrections)
     local = apply(corrections, raw, role)
     # Inspect the purpose before invoking optional vector retrieval. V19 handles
@@ -381,7 +409,20 @@ def _route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=
     purpose = meta if kinds else guide["kind"]
     if not trusted and not shadow:
         kind = meta_request(raw, ledger_evidence, work, len(set(links) | bound))
-        if kind:
+        cost_query = (
+            posted_cost
+            and proof
+            and (
+                kind in ("field", "report")
+                or (
+                    kind == "unrelated"
+                    and proof[0]["status"] == "ambiguous"
+                    and re.search("财务|核准|审批|报销|采购单", raw)
+                    and re.search("实际|总支出|对账|对平", raw)
+                )
+            )
+        )
+        if kind and not cost_query:
             return _excluded(kind, frames)
         if (
             len(links) >= 2
@@ -479,6 +520,13 @@ def _route(raw, entries=(), model=None, *, role="交付", corrections=(), peers=
             "clarify": "请核对未计入的费用或尚未到账的款项。",
         }
         math = []
+    if (
+        not proof
+        and balance["status"] == "ambiguous"
+        and re.search("(?:以后|等到|将来|等|未来)有(?:了)?预算再", raw)
+        and not re.search(r"\d|实际支出|实付|到账|实耗|核对预算|核算预算", raw)
+    ):
+        balance, math, ledger_evidence = _ABSENT.copy(), [], False
     r.update(comparison=balance, operations=math)
     # An incomplete estimate is not a request to compare against realized
     # costs. Preserve any actual, open or budget-specific second intent.

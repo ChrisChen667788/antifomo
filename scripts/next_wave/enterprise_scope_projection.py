@@ -13,7 +13,7 @@ from enterprise_quantity import Unresolved
 
 EXPLICIT = re.compile("目标|约定|至少|指标|承诺|要求|应收|应交|应到|应发|应完成|考核线")
 NOT_FINAL = re.compile(
-    "下周还|下周会|下周再|下月[再会才]|还会付|原本想|留作|备品|备用机|备机|另留|备了|备好|计划外|不入账|另算|不纳入|不算在|另计|不计入|不计算|不予计|只作参考"
+    "下周还|下周会|下周再|下月[再会才]|还会付|原本想|留作|备品|备件|备用机|单算|分开算|另收不计|另行结|单独结|备机|另留|备了|备好|计划外|不入账|另算|不纳入|不算在|另计|不计入|不计算|不予计|只作参考"
 )
 SHORTFALL = re.compile(
     "待检|待质检|不合格|扣掉|预留|锁定|已占用|冻结|不能出售|已占|库存损耗|损坏|失效"
@@ -36,6 +36,94 @@ def _time(f):
     if hour == 12 and re.search("凌晨", f.before):
         hour = 0
     return hour * 60 + mins
+
+
+def movements(r):
+    """Normalize units and infer event roles from contiguous itemized lists only."""
+    rows = list(r.facts)
+    units = {x.unit for x in rows}
+    if r.domain not in ("goods", "stock", "service", "income"):
+        return r
+    material = []
+    for x in rows:
+        for large, small in (("公里", "米"), ("吨", "公斤")):
+            if x.unit == large and small in units:
+                x = replace(x, value=x.value * 1000, unit=small)
+        if (
+            x.unit == "元"
+            and r.domain == "income"
+            and re.search("应收|实收|净回款|收齐", r.text)
+        ):
+            if (
+                re.search(
+                    "分别|分为|第一笔|第[二三四五]笔|打了|打入|付清|付款|转来|汇来",
+                    x.before + x.after,
+                )
+                and x.role == "other"
+            ):
+                x = replace(x, role="actual")
+            if re.search("已退|退回|退还|冲销|退款|退给", x.before):
+                x = replace(x, role="actual")
+        if material:
+            prev = material[-1]
+            # Expand a pack into the dimension actually being counted.
+            if (
+                x.unit != prev.unit
+                and prev.unit in ("箱", "盒", "组", "栋", "包", "袋")
+                and (
+                    "每" + prev.unit in x.before
+                    or re.match("(?:楼|店|人)?各", x.before)
+                )
+                and prev.role in ("target", "opening", "actual")
+                and r.domain != "income"
+            ):
+                material[-1] = replace(
+                    prev, value=prev.value * x.value, unit=x.unit, after=x.after
+                )
+                continue
+            if (
+                x.role == "other"
+                and x.unit == prev.unit
+                and prev.role in ("actual", "target")
+                and (
+                    re.fullmatch("和|及|与|以及|加上|另加|", x.before)
+                    or (
+                        prev.role == "target"
+                        and re.match("加上", x.before)
+                        and re.search("合并|加起来|合计", r.text)
+                    )
+                    or re.search("课和|批和|场和|单和|台和", x.before)
+                )
+                and x.part - prev.part <= 1
+            ):
+                if (
+                    prev.role == "target"
+                    and re.search("合并|加起来|合计", r.text)
+                    and not re.search("到账|实收|已交|实到", x.after)
+                ):
+                    material[-1] = replace(
+                        prev, value=prev.value + x.value, after=x.after
+                    )
+                    continue
+                if prev.role == "actual":
+                    x = replace(x, role="actual")
+        if (
+            r.domain in ("goods", "service")
+            and x.role == "other"
+            and re.search(
+                "分别|写着?|数量为|领到|跑了|开通|完成|开了|参加|巡了|接待|关了|完工|装完|装了|交接|记录|半月|上午|下午|全天|做完|上门|发了|办了|看了|加做|处理|受理|办理|发放|签收|登记|来访|接了",
+                x.before,
+            )
+        ):
+            x = replace(x, role="actual")
+        if (
+            r.domain == "stock"
+            and re.search("还剩|剩下|点完|结余|数完|数到|清点", x.before)
+            and x.role != "opening"
+        ):
+            x = replace(x, role="snapshot")
+        material.append(x)
+    return replace(r, facts=tuple(material))
 
 
 def project(r):
@@ -81,11 +169,23 @@ def project(r):
             continue
         if (
             re.search(
-                "上[一1]单|上笔合同|另[一1]单|别的订单|上一订单|其他客户|其他项目", left
+                "上[一1]单|上笔合同|另[一1]单|别的订单|上一订单|其他客户|其他项目",
+                left + right,
             )
             and f.role != "target"
         ):
             continue
+        if r.domain == "service" and re.search("只[看算]|仅[算看]|只统计", t):
+            selected = re.findall(
+                "(?:只[算看]|仅[算看]|只统计)(上门|远程|线上|线下|电话|回访|巡检|安装)",
+                t,
+            )
+            if (
+                len(selected) == 1
+                and selected[0] not in left + right
+                and re.search("上门|远程|线上|线下|电话|回访|巡检|安装", left + right)
+            ):
+                continue
         if f.unit == "点" and r.domain not in ("points", "time"):
             if re.search("截止|截至|为止|最迟", left) or right.startswith("前"):
                 cutoff = _time(f)
@@ -136,13 +236,36 @@ def project(r):
             continue
         rows.append(f)
     require(rows)
-    return replace(r, facts=tuple(rows))
+    return movements(replace(r, facts=tuple(rows)))
 
 
 def derived(r):
     """Constrained identities for totals, subsets, targets derived from baselines and net stock."""
     t = r.text
     if r.domain == "income":
+        # A fee per unit and an observed count establish a receivable, never a payment.
+        bills = [x for x in r.facts if x.unit == "元"]
+        rates = [x for x in bills if re.search("每[场件次台套人项天]", x.before)]
+        if (
+            len(bills) == 2
+            and len(rates) == 1
+            and "应收" in t
+            and not any(x.role == "target" for x in bills)
+        ):
+            price = rates[0]
+            payment = next(x for x in bills if x != price)
+            counts = [x.value for x in r.facts if "每" + x.unit in price.before]
+            require(
+                len(counts) == 1
+                and payment.role == "actual"
+                and not re.search("折扣|免单|折让|退回|退款", t)
+            )
+            return (
+                price.value * counts[0],
+                payment.value,
+                "元",
+                "按约定单价乘确认的数量，和实收款核对。",
+            )
         # A named subset of targets can only be reconciled to a larger receipt
         # if the complementary amount is explicit and the groups don't overlap.
         if re.search("只合并|仅合并|只看其中|只算其中", t):
@@ -289,6 +412,22 @@ def derived(r):
                     raise Unresolved("scope")
             return target, total, unit, "汇总仓位，范围内调拨对总量的净影响为零。"
     if r.domain in ("goods", "service"):
+        if (
+            len(rest) == 3
+            and re.search(
+                "重复|共同|都去过|重合|两边都有|二边都有",
+                rest[-1].before + rest[-1].after,
+            )
+            and re.search("去重|不同|实际覆盖|不重复", t)
+        ):
+            a, b, overlap = (f.value for f in rest)
+            require(0 <= overlap <= min(a, b))
+            return (
+                target,
+                a + b - overlap,
+                unit,
+                "合并两组实绩，只扣一次明确重叠的数量。",
+            )
         if unit == "人次" and re.search("每.{0,8}记一人次|一人一次|按人次", t):
             people = [a for a in r.facts if a.unit == "人"]
             exclude = re.findall(r"([\u4e00-\u9fa5]{2})(?:乘车|出席|参加)?不计", t)
@@ -325,7 +464,7 @@ def derived(r):
                 phr = f.before + f.after
                 if re.search("取消|改到|改期|延期|撤销|推迟", phr):
                     total -= f.value
-                elif re.search("预约|原排|排了", phr):
+                elif re.search("预约|原排|排了", phr) or re.search("加做|补做|加开|另做|新增", f.before):
                     total += f.value
                 elif "每" in f.before:
                     rate = re.search(rf"({N})(周|天|月|场|站|店)每\2", f.before)

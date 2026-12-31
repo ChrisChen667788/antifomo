@@ -76,3 +76,74 @@ def test_protocol(text, expected):
 def test_bridge_may_not_prove_unsupported_equality(text):
     x = resolve(text)
     assert not x or x[0]["status"] != "equal"
+
+
+@pytest.mark.parametrize(
+    "ledger,total",
+    [
+        (
+            "审图实际用了三人各两小时，制表用了九十分钟。原计划{}人时，正式加批2人时。",
+            "5.5",
+        ),
+        (
+            "外勤用了四个人各三小时，内勤用了45分钟。原计划{}小时，后来压缩了1小时。",
+            "13.75",
+        ),
+        (
+            "值班排了{}人时。前三天每天两人各做五小时，第四天单独做了90分钟。实际跟排班一样吗？",
+            "31.5",
+        ),
+        (
+            "我在核对年度印刷费。先批了{}元，再批了350元。制版花去420元，印刷付了510元，已退回30元。",
+            "550",
+        ),
+        (
+            "预算给了{}人日，削减了半个人日。每人日按7.5小时，实际用了10小时和5小时。",
+            "2.5",
+        ),
+        (
+            "预算{}人时校对和2人时排版。实际用了五小时，补做了三小时。总工时有差吗？",
+            "6",
+        ),
+        (
+            "费用分为两批，第一批预算{}元，第二批预算200元。实际分两次支付350元和50元。核对总预算。",
+            "200",
+        ),
+    ],
+)
+def test_amended_ledger_changes_with_plan(ledger, total):
+    for plan, expected in ((total, "equal"), (str(float(total) + 1), "different")):
+        text = ledger.format(plan)
+        proof = resolve(text)
+        assert proof and proof[0]["status"] == expected, proof
+        assert plan not in json.dumps(proof, ensure_ascii=False)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "计划20人时，追加了额度，没看到审批数字。实际用了16小时和4小时。",
+        "原预算4000元，调减金额那栏模糊了。实际付了3600元。",
+        "计划六小时，实地用了六小时，另有一组没记工作时长。",
+        "预算300元，实际花了250元，运费50元是否计入还没定。",
+    ],
+)
+def test_unresolved_basis_blocks_numeric_comparison(text):
+    answer, _ = resolve(text)
+    assert answer["status"] == "ambiguous"
+    assert answer["clarify"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "预算10人时，两天每天两人合计做了五小时，实际工时相等吗？",
+        "原预算6人日，调减了半个人日。实际用了44小时。每人日折几小时还没定。",
+        "预算分成三批，第一批预算100元，第二批预算150元，实际付了250元，跟总预算相等吗？",
+        "原批100元，申请加批50元。实际付了150元。",
+        "实耗三小时，另用了五小时，原计划10小时，压缩至2小时。",
+    ],
+)
+def test_unsupported_or_partial_amendment_cannot_prove_equality(text):
+    proof = resolve(text)
+    assert not proof or proof[0]["status"] != "equal"
