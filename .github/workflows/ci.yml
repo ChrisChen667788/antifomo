@@ -80,13 +80,16 @@ jobs:
             scripts/next_wave/test_legacy_repairs.py \
             scripts/next_wave/test_enterprise_field_repairs.py \
             scripts/next_wave/test_enterprise_operations_repairs.py \
-            scripts/next_wave/test_recall_focus.py
+            scripts/next_wave/test_recall_focus.py \
+            scripts/next_wave/test_pagination.py \
+            scripts/next_wave/test_enterprise_pagination.py \
+            scripts/next_wave/test_repair_word_outline.py
 
       - name: Prepare native database and office checks
         run: |
           backend/.venv311/bin/python -m pip check
           sudo apt-get update -qq
-          sudo apt-get install -y libreoffice-writer fonts-noto-cjk poppler-utils fontconfig postgresql
+          sudo apt-get install -y libreoffice-writer libreoffice-impress fonts-noto-cjk poppler-utils fontconfig postgresql
           echo "ANTIFOMO_TEST_PG_BIN=$(pg_config --bindir)" >> "$GITHUB_ENV"
 
       - name: Run commercial regression

@@ -102,3 +102,60 @@ def test_641_a_valid_font_subset_does_not_mask_an_unembedded_subset():
         table = f"name type encoding emb sub uni object ID\n---\n{a}\n{b}\n"
         assert office.font_match(table, ["Calibri"]) == [1]
     assert office.font_match(f"name\n---\n{valid}\n", ["Calibr"]) == [1]
+
+
+@pytest.mark.parametrize(
+    ("mark", "printed", "duplicate", "expected"),
+    [
+        (2, 2, False, []),
+        (None, 2, False, ["bookmark_count"]),
+        (1, 2, False, ["bookmark_page"]),
+        (2, 1, False, ["printed_page"]),
+        (2, 2, True, ["index_count"]),
+    ],
+)
+def test_641_layout_checks_printed_page_and_pdf_outline_independently(
+    monkeypatch, mark, printed, duplicate, expected
+):
+    """A page layout can recover rows, but it must never supply a bookmark."""
+    import io
+    from types import SimpleNamespace
+
+    from pypdf import PdfWriter
+
+    doc = sample(1)
+    title, paragraphs = office.sections(doc)[0]
+    writer = PdfWriter()
+    writer.add_blank_page(500, 800)
+    writer.add_blank_page(500, 800)
+    if mark is not None:
+        writer.add_outline_item(title, mark - 1)
+    buffer = io.BytesIO()
+    writer.write(buffer)
+    pdf = buffer.getvalue()
+    toc = f"{title}....{printed}\n" * (2 if duplicate else 1)
+    body = "\n".join([title, *paragraphs, "2"])
+    rendered = f"目录\n{toc}1\f{body}\f"
+    fonts = "name\n---\nAAAAAA+MicrosoftYaHei TrueType WinAnsi yes yes yes 1 0"
+    calls = []
+
+    def probe(args, **kwargs):
+        assert kwargs["input"] == pdf
+        calls.append(args[0])
+        return SimpleNamespace(
+            stdout=(fonts if args[0] == "pdffonts" else rendered).encode()
+        )
+
+    monkeypatch.setattr(office.subprocess, "run", probe)
+    result = office.inspect("b" * 40, doc, [("word", "16", pdf)], ["Microsoft YaHei"])
+    export = result["exports"][0]
+    assert calls.count("pdftotext") == 1
+    assert export["toc"] == {"H001": 2}
+    assert export["body"]["heading_order"] and export["body"]["paragraphs"] == 16
+    assert not export["body"]["affected_sections"]
+    assert bool(result["receipt"]["documents"]) == (not expected)
+    assert result["repeatable_checks_passed"] == (not expected)
+    if expected:
+        assert export["issues"][0]["issues"] == expected
+    assert title not in str(result)
+    assert result["production_approved"] is False

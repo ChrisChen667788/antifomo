@@ -10,6 +10,7 @@ import re
 import subprocess
 import sys
 from contextlib import redirect_stderr
+from functools import lru_cache
 from xml.etree.ElementTree import ParseError
 from zipfile import BadZipFile, ZipFile
 
@@ -63,9 +64,7 @@ def font_match(table, fonts):
 
 
 def compare(rows, text, page_count):
-    ensure(0 < len(text) <= 12000000)
-    pages = text.removesuffix("\f").split("\f")
-    ensure(len(pages) == page_count)
+    pages = pagination.layout_pages(text, page_count)
     bad_footers = []
     expected = {h: i for i, (h, _) in enumerate(rows)}
     around = [[] for _ in rows]
@@ -111,21 +110,26 @@ def inspect(candidate, source, files, fonts):
         1 <= len(fonts) <= 10
         and all(isinstance(n, str) and n.strip() and len(n) <= 120 for n in fonts)
     )
-    out = pagination.examine(candidate, source, files)
+
+    def probe(args, content):
+        return subprocess.run(
+            [*args, "-"],
+            input=content,
+            capture_output=True,
+            timeout=180,
+            check=True,
+        ).stdout.decode()
+
+    @lru_cache(maxsize=3)
+    def render(pdf):
+        # Use the same physical pages for printed TOC, headings, body and footer.
+        return probe(["pdftotext", "-layout", "-"], pdf)
+
+    out = pagination.examine(candidate, source, files, render)
     rows = sections(source)
     allowed = set()
     for scan, (_, _, pdf) in zip(out["exports"], files, strict=True):
-
-        def probe(args, content):
-            return subprocess.run(
-                [*args, "-"],
-                input=content,
-                capture_output=True,
-                timeout=180,
-                check=True,
-            ).stdout.decode()
-
-        rendered = probe(["pdftotext", "-layout", "-"], pdf)
+        rendered = render(pdf)
         fontlist = probe(["pdffonts"], pdf)
         body = compare(rows, rendered, scan["pages"])
         misses = font_match(fontlist, fonts)

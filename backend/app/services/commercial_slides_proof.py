@@ -53,6 +53,10 @@ class _Unavailable(Exception):
     pass
 
 
+class _ImpressFailure(_Unavailable):
+    """The PPTX conversion failed before Poppler was invoked."""
+
+
 def _check(condition):
     if not condition:
         raise _Unavailable
@@ -433,29 +437,34 @@ def _render(deck, tools, deadline, en, *, format_trial=None, lossless=False):
     ):
         root = Path(folder).resolve()
         (root / "review.pptx").write_bytes(payload)
-        _run(
-            [
-                tools.office,
-                "-env:UserInstallation=" + (root / "profile").as_uri(),
-                "--headless",
-                "--norestore",
-                "--nodefault",
-                "--nofirststartwizard",
-                "--convert-to",
-                "pdf",
-                "--outdir",
-                str(root),
-                "review.pptx",
-            ],
-            root,
-            deadline,
-        )
-        pdf = root / "review.pdf"
-        _check(
-            pdf.is_file()
-            and not pdf.is_symlink()
-            and 0 < pdf.stat().st_size <= 48 * 1024 * 1024
-        )
+        # A Writer-only installation can provide soffice and return success
+        # without loading the presentation or emitting a PDF.
+        try:
+            _run(
+                [
+                    tools.office,
+                    "-env:UserInstallation=" + (root / "profile").as_uri(),
+                    "--headless",
+                    "--norestore",
+                    "--nodefault",
+                    "--nofirststartwizard",
+                    "--convert-to",
+                    "pdf:impress_pdf_Export",
+                    "--outdir",
+                    str(root),
+                    "review.pptx",
+                ],
+                root,
+                deadline,
+            )
+            pdf = root / "review.pdf"
+            _check(
+                pdf.is_file()
+                and not pdf.is_symlink()
+                and 0 < pdf.stat().st_size <= 48 * 1024 * 1024
+            )
+        except (OSError, _Unavailable) as exc:
+            raise _ImpressFailure from exc
         _run([tools.words, "-bbox", "review.pdf", "words.xml"], root, deadline)
         doc = fromstring(_read(root / "words.xml", 8 * 1024 * 1024))
         records = list(doc.iter(_NS + "page"))
@@ -587,8 +596,8 @@ def proof(deck: dict, lang: str = "zh") -> dict:
         tools = _tools()
     except (OSError, ValueError, _Unavailable):
         return failure(
-            "服务器需要 LibreOffice 和 Poppler，仍可手动预览。",
-            "LibreOffice and Poppler are required. Manual preview is still available.",
+            "服务器需要 LibreOffice Impress 和 Poppler，仍可手动预览。",
+            "LibreOffice Impress and Poppler are required. Manual preview is still available.",
         )
     if not _SLOT.acquire(blocking=False):
         return failure(
@@ -635,6 +644,11 @@ def proof(deck: dict, lang: str = "zh") -> dict:
             "pages": pages,
             "changed": [p["index"] for p in pages if p["layout"] != p["proposed"]],
         }
+    except _ImpressFailure:
+        return failure(
+            "演示文稿未能转换为 PDF，请检查服务器的 LibreOffice Impress 组件和导出环境。",
+            "Could not convert the presentation to PDF. Check LibreOffice Impress and the export environment.",
+        )
     except _RENDER_ERRORS:
         return failure(
             "无法完成逐页渲染，请核对文字容量与渲染环境后重试。",

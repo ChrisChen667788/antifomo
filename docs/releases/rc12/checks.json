@@ -211,5 +211,14 @@
     "release_observed": true,
     "long_term_verified": false,
     "automatic_use": false
+  },
+  "follow_up": {
+    "office_matrix": "native-office.json",
+    "new_cases": {
+      "pagination": 7,
+      "derived_outline": 18,
+      "impress": 3
+    },
+    "workflow_scope": "follow-up suites overlap earlier tests"
   }
 }

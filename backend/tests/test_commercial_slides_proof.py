@@ -2,6 +2,7 @@
 
 import base64
 import json
+import os
 import subprocess
 from copy import deepcopy
 from io import BytesIO
@@ -240,11 +241,36 @@ def test_body_hierarchy_rendered_text_coverage_and_collisions():
     assert proof._overlaps([(0, 0, 75, 24), (0, 20, 75, 45), (75, 20, 121, 45)]) == 0
 
 
+@pytest.mark.parametrize("failure", ["no_output", "empty", "process_error"])
+def test_missing_impress_fails_before_poppler(stub_tools, monkeypatch, failure):
+    calls = []
+
+    def convert(args, root, deadline):
+        calls.append(args[0])
+        assert args[args.index("--convert-to") + 1] == "pdf:impress_pdf_Export"
+        if failure == "empty":
+            (root / "review.pdf").touch()
+        elif failure == "process_error":
+            raise OSError("PRIVATE_PATH")
+
+    monkeypatch.setattr(proof, "_run", convert)
+    for language in ("zh", "en"):
+        result = proof.proof(_deck(), language)
+        assert not result["available"] and not result["pages"] and not result["changed"]
+        assert "LibreOffice Impress" in result["message"] and "PDF" in result["message"]
+        assert "PRIVATE" not in result["message"]
+    assert calls == ["office", "office"]
+
+
 def test_real_office_rehearsal():
     try:
         proof._tools()
     except proof._Unavailable:
-        pytest.skip("Install LibreOffice and Poppler for a local renderer check")
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            pytest.fail("GitHub CI requires LibreOffice Impress and Poppler")
+        pytest.skip(
+            "Install LibreOffice Impress and Poppler for a local renderer check"
+        )
     deck = _deck()
     original = deepcopy(deck)
     report = proof.proof(deck)

@@ -1,0 +1,80 @@
+{
+  "scope": "synthetic text-only tender",
+  "source_sha256": "aac5cb505d9da85e38b42920461c489884c3fd07261a73260a698ecc50a1b54f",
+  "required_font": "Microsoft YaHei",
+  "production_approved": false,
+  "visual_spot_pages": [
+    1,
+    5,
+    124
+  ],
+  "native": [
+    {
+      "engine": "Microsoft Word",
+      "version": "16.118.1",
+      "sha256": "1f9f953501d1660effc3a2db2064333cd360fb4217fe16d8eb8f88ba21936f42",
+      "pages": 124,
+      "chapters": 120,
+      "paragraphs": 1920,
+      "body_differences": 0,
+      "bad_footers": [],
+      "printed_toc_matches": true,
+      "issues": {
+        "bookmark_count": 120
+      },
+      "required_font_found": true,
+      "bookmarks": 0,
+      "verified": false
+    },
+    {
+      "engine": "WPS",
+      "version": "12.1.30324",
+      "sha256": "b4ccca97570df054f19d6f4318ff2d2c8fb185648e2d577c3f5e9afcfb44f269",
+      "pages": 124,
+      "chapters": 120,
+      "paragraphs": 1920,
+      "body_differences": 0,
+      "bad_footers": [],
+      "printed_toc_matches": true,
+      "issues": {},
+      "required_font_found": false,
+      "bookmarks": 120,
+      "verified": false
+    },
+    {
+      "engine": "LibreOffice",
+      "version": "26.8.0.0.alpha0",
+      "sha256": "15b9ad3cc59372c98d5c0179c7270a16a14fb7cca0db35841573ddb05710e821",
+      "pages": 124,
+      "chapters": 120,
+      "paragraphs": 1920,
+      "body_differences": 0,
+      "bad_footers": [],
+      "printed_toc_matches": true,
+      "issues": {},
+      "required_font_found": true,
+      "bookmarks": 120,
+      "verified": true
+    }
+  ],
+  "derived_copy": {
+    "kind": "word-outline-v1",
+    "word_version_operator_supplied": "16.118.1",
+    "docx_sha256": "aac5cb505d9da85e38b42920461c489884c3fd07261a73260a698ecc50a1b54f",
+    "native_sha256": "1f9f953501d1660effc3a2db2064333cd360fb4217fe16d8eb8f88ba21936f42",
+    "derived_sha256": "1f1cdc2f279dbdb15b7459a5df281d9ae02b2b49a4011c3db792a966259a2880",
+    "pages": 124,
+    "bookmarks_added": 120,
+    "paragraphs": 1920,
+    "font": "Microsoft YaHei",
+    "page_content_unchanged": true,
+    "derived_verified": true,
+    "native_passed": false,
+    "native_issues": [
+      "bookmark_count"
+    ],
+    "production_approved": false,
+    "manual_review_required": true,
+    "pdftoppm_96dpi_same_render_sha256": "345650f55d0858fe5e5ff8d741f359e579dfdb8e2f830b82d6b099173ca3d0a0"
+  }
+}

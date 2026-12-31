@@ -36,4 +36,26 @@ V=$("$P" -c 'import json,sys;print(json.load(open(sys.argv[1]))["version"])' "$D
 
 合成标书由 LibreOfficeDev 26.8.0.0.alpha0 实际导出。124 页 A4 含 4 页目录，120 个标题从第 5 页至第 124 页。目录印刷页、书签、正文标题均对齐。1,920 段正文按章顺序核对无差异，124 个页脚连续，PDF 中检测到带 Unicode 映射的嵌入字体 Microsoft YaHei。[回归用例](../../scripts/next_wave/test_enterprise_pagination.py)另检查丢段、增段、顺序变化、页码错误及缺失字体时剔除不合格的导出。
 
-本次没有获准的客户原件、Microsoft Word 与 WPS 同源导出，仍缺跨办公软件生产验收。
+## 2026-12-31 同源复测
+
+三份原生导出使用同一份合成 DOCX。逐份核对文件摘要、全部印刷页、正文和页脚，另抽看各自第 1、5、124 页。[结果及摘要](../releases/rc12/native-office.json)保留原件和派生件的区别。普通文本提取曾将 Quartz 生成的一整页合并成一行，引发目录和标题缺失误报。现按页面视觉布局读行，PDF 书签仍从实际目标读取。
+
+| 原始导出 | 标题和印刷目录 | 正文和页脚 | 书签 | 要求的字体 |
+|---|---|---|---|---|
+| Microsoft Word 16.118.1 本地另存 PDF | 120/120 | 1,920 段和 124 页一致 | 0/120 | 通过 |
+| WPS 12.1.30324 本地输出 PDF，勾选标题样式书签 | 120/120 | 同上 | 120/120 | 替换为 FZYAYH 和 Calibri，未检出 Microsoft YaHei |
+| LibreOfficeDev 26.8.0.0.alpha0 历史导出 | 120/120 | 同上 | 120/120 | 通过 |
+
+**交付建议**　WPS 导出前先核对模板字体在目标机器和当前应用内可用，导出后使用 `pdffonts` 检查实际嵌入的字体。未解决字体替换前，优先选通过检查的输出并复核排版。Word 应先检查导出方式是否保留按标题生成的书签。不要将没有书签的原生导出用于可点击目录的验收。
+
+对已核准、无签章的简单纯文本材料，若 Word 导出的唯一问题是全部书签缺失，可选用本地工具按印刷目录和真实正文页生成阅读副本。传入未占用的输出路径，旁边会生成同名 JSON 回执。
+
+```sh
+PYTHONPATH=backend:scripts:scripts/next_wave backend/.venv311/bin/python \
+  scripts/next_wave/repair_word_outline.py fixture.docx word.pdf reading-copy.pdf \
+  --trusted-word-version 16.118.1 --font "Microsoft YaHei"
+```
+
+工具拒绝带签名、表单、部分已有书签、复杂内容或其他检查不通过的文件。只支持受限的文档结构。此次副本补入 120 个书签，目标为第 5 至 124 页。与原生导出的逐页内容流、页面尺寸和 96 dpi 全页渲染摘要一致。副本带有派生标记，原生验收程序拒绝该标记。保留原件和两份摘要，供复核时比对。
+
+这份测试标书没有跨页表格、图表或签章。真实客户材料、完整视觉审查和生产兼容性仍待验证。

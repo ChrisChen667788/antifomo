@@ -29,7 +29,10 @@ def docx(*names):
 def reader(pages, marks):
     return SimpleNamespace(
         is_encrypted=False,
-        pages=[SimpleNamespace(extract_text=lambda txt=x: txt) for x in pages],
+        metadata=None,
+        pages=[
+            SimpleNamespace(extract_text=lambda txt=x, **kwargs: txt) for x in pages
+        ],
         outline=[[SimpleNamespace(title=k, location=v) for k, v in marks]],
         get_destination_page_number=lambda n: n.location - 1,
     )
@@ -129,3 +132,24 @@ def test_link_rejected_and_cli_on_malformed_file(tmp_path):
         and not result.stderr
         and b"company-private" not in result.stdout
     )
+
+
+def test_single_line_plain_extraction_uses_page_layout_for_visual_rows():
+    pdf = reader(["", ""], [("价格", 2)])
+
+    def extract(layout):
+        def text(extraction_mode="plain"):
+            return layout if extraction_mode == "layout" else layout.replace("\n", " ")
+
+        return text
+
+    pdf.pages[0].extract_text = extract("目录\n价格····2")
+    pdf.pages[1].extract_text = extract("价格\n正文")
+    report = inspect_pdf(pdf, ["价格"])
+    assert not report["issues"] and report["toc"] == {"H001": 2}
+
+
+def test_layout_page_count_must_agree_with_pdf():
+    pdf = reader(["", ""], [("价格", 2)])
+    with pytest.raises(ValueError):
+        inspect_pdf(pdf, ["价格"], rendered="价格····2\f价格\fextra\f")

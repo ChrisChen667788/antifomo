@@ -79,7 +79,16 @@ def entries(reader):
     return walk(reader.outline)
 
 
-def inspect_pdf(reader, names):
+def layout_pages(rendered, count):
+    # pdftotext terminates the last page with one form feed. Keep blank pages
+    # in the middle: discarding them changes the physical destination numbers.
+    ensure(0 < len(rendered) <= 12_000_000)
+    pages = rendered.removesuffix("\f").split("\f")
+    ensure(len(pages) == count)
+    return pages
+
+
+def inspect_pdf(reader, names, *, rendered=None):
     ensure(not reader.is_encrypted and 0 < len(reader.pages) <= 5000)
     expected = set(names)
     printed, body, marks = (defaultdict(list) for _ in range(3))
@@ -87,8 +96,16 @@ def inspect_pdf(reader, names):
         if text in expected:
             marks[text].append(page)
     budget = 12_000_000
+    # Quartz can encode one text run per page in stream order. Read the
+    # visual rows instead. Destinations always come from the actual outline.
+    layout = layout_pages(rendered, len(reader.pages)) if rendered is not None else None
     for number, page in enumerate(reader.pages, 1):
-        text = page.extract_text()
+        if layout is not None:
+            text = layout[number - 1]
+        elif isinstance(page, dict) and "/Contents" not in page:
+            text = ""
+        else:
+            text = page.extract_text(extraction_mode="layout")
         budget -= len(text)
         ensure(budget >= 0)
         for line in text.splitlines():
@@ -144,7 +161,7 @@ def inspect_pdf(reader, names):
     }
 
 
-def examine(candidate, source, files):
+def examine(candidate, source, files, render=None):
     names = headings(source)
     docs = []
     used = set()
@@ -162,7 +179,12 @@ def examine(candidate, source, files):
         proof = sha256(data).hexdigest()
         ensure(proof not in used)
         used.add(proof)
-        check = inspect_pdf(PdfReader(io.BytesIO(data)), names)
+        reader = PdfReader(io.BytesIO(data))
+        ensure(not reader.is_encrypted and 0 < len(reader.pages) <= 5000)
+        # A re-indexed copy may be useful to the reader, but cannot attest
+        # to the native exporter. Never let our own derivatives enter the matrix.
+        ensure("/AntiFOMODerivative" not in (reader.metadata or {}))
+        check = inspect_pdf(reader, names, rendered=render(data) if render else None)
         scans.append({"engine": engine, **check})
         if not check["issues"]:
             docs.append(

@@ -61,7 +61,7 @@
 | 序号 | 开发目标 | 原验收要求 | 已实现与验证范围 | 定位 |
 |---:|---|---|---|---|
 | 191 | [6.40.0 · 离线端到端验收](offline.md) | 断开模型、外网和可选记忆后核心链路仍可办理 | 禁网新环境安装 79 项依赖，首访重试仅一条指派，七步业务通过 | [实现](../../scripts/next_wave/enterprise_offline.py) · [用例](../../scripts/next_wave/test_enterprise_checks.py#L11) |
-| 192 | [6.41.0 · 真实文档兼容矩阵](pagination.md) | 同一长标书核查各办公软件分页和目录 | 124 页、120 章、1920 段一致，故意改坏一段能定位。待 Word、WPS | [实现](../../scripts/next_wave/enterprise_pagination.py) · [用例](../../scripts/next_wave/test_enterprise_pagination.py#L8) |
+| 192 | [6.41.0 · 真实文档兼容矩阵](pagination.md) | 同一长标书核查各办公软件分页和目录 | 124 页、120 章、1920 段一致，故意改坏一段能定位。原生 Word 缺书签，WPS 替换字体 | [实现](../../scripts/next_wave/enterprise_pagination.py) · [用例](../../scripts/next_wave/test_enterprise_pagination.py#L8) |
 | 193 | [6.42.0 · 移动设备矩阵](devices.md) | 实体手机、桌面 Safari 与系统读屏分别保留证据 | 校验证明绑定与缺件，8 项离线模拟，待三台原生设备实测 | [实现](../../scripts/next_wave/enterprise_devices.py) · [用例](../../scripts/next_wave/test_enterprise_devices.py#L80) |
 | 194 | [6.43.0 · 高并发租户隔离](final.md) | 跨企业同编号项目交叉读写不得串数据 | 本地四进程八连接，256 次跨租户读和 256 次写均被阻止 | [实现](../../scripts/next_wave/enterprise_checks.py) · [用例](../../scripts/next_wave/test_enterprise_checks.py#L90) |
 | 195 | [6.44.0 · 数据库长事务回归](final.md) | 连续 1200 笔写入后重连核对明细和版本 | 600 页连续 1200 笔提交零失败，独立重开确认版本 1212、通过页数 600 | [实现](../../scripts/next_wave/enterprise_checks.py) · [用例](../../scripts/next_wave/test_enterprise_checks.py#L98) |
