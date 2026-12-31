@@ -1,0 +1,730 @@
+{
+  "synthetic": true,
+  "real_participants": 0,
+  "organizational_roi": null,
+  "production_approved": false,
+  "engine_snapshots": {
+    "general_blind": "b919a74",
+    "ledger_blind": "48ec79e",
+    "regression": "e8ce522"
+  },
+  "questions": {
+    "enterprise_reliability_audit_challenge.json": "47282a9179e675104cbf62d23258a810023cd9123e9feff5be78d2a35ac3f759",
+    "enterprise_reliability_audit_sales.json": "aee71dd0accf42564fedce7bb5af31e79afce400183ebf4534c9860a2f744490",
+    "enterprise_reliability_audit_service.json": "d0cbd3907b84904e5563493d382179bf0f2f477448189356df856aa976e6e069"
+  },
+  "ledger_sha256": "ec2654b92cb5b8097eea33e502ef1be402965b77dc87fb3c7611422b72bd4d0d",
+  "development_replay": {
+    "count": 1360,
+    "multi": 304,
+    "negative": 408,
+    "stable": 287,
+    "v18": {
+      "exact": 1034,
+      "positive_exact": 740,
+      "false_referrals": 114,
+      "negative_prompts": 0,
+      "positive_blank": 123,
+      "multi_exact": 227,
+      "stable_tp": 183,
+      "stable_fp": 17,
+      "clarifications": 0,
+      "exact_with_prompt": 0
+    },
+    "local": {
+      "exact": 1279,
+      "positive_exact": 884,
+      "false_referrals": 13,
+      "negative_prompts": 5,
+      "positive_blank": 43,
+      "multi_exact": 283,
+      "stable_tp": 246,
+      "stable_fp": 0,
+      "clarifications": 179,
+      "exact_with_prompt": 143
+    }
+  },
+  "general_independent_alpha4": {
+    "synthetic": true,
+    "production_approved": false,
+    "automated_only": true,
+    "strata": {
+      "business": {
+        "n": 120,
+        "automatic_exact": 79,
+        "kind": {
+          "business": 111,
+          "uncertain": 8,
+          "field": 1
+        },
+        "balance": {
+          "absent": 80,
+          "different": 10,
+          "equal": 19,
+          "ambiguous": 11
+        },
+        "ask": 12,
+        "false_stable": 0
+      },
+      "definition": {
+        "n": 10,
+        "automatic_exact": 9,
+        "kind": {
+          "definition": 8,
+          "business": 2
+        },
+        "balance": {
+          "absent": 9,
+          "ambiguous": 1
+        },
+        "ask": 1,
+        "false_stable": 0
+      },
+      "different": {
+        "n": 5,
+        "automatic_exact": 4,
+        "kind": {
+          "business": 5
+        },
+        "balance": {
+          "ambiguous": 1,
+          "different": 4
+        },
+        "ask": 1,
+        "false_stable": 0
+      },
+      "field": {
+        "n": 10,
+        "automatic_exact": 9,
+        "kind": {
+          "field": 8,
+          "business": 2
+        },
+        "balance": {
+          "absent": 10
+        },
+        "ask": 0,
+        "false_stable": 0
+      },
+      "incompatible": {
+        "n": 10,
+        "automatic_exact": 9,
+        "kind": {
+          "business": 8,
+          "uncertain": 1,
+          "report": 1
+        },
+        "balance": {
+          "ambiguous": 6,
+          "absent": 2,
+          "different": 2
+        },
+        "ask": 6,
+        "false_stable": 0
+      },
+      "non_cost": {
+        "n": 5,
+        "automatic_exact": 5,
+        "kind": {
+          "uncertain": 2,
+          "unrelated": 1,
+          "business": 2
+        },
+        "balance": {
+          "absent": 5
+        },
+        "ask": 3,
+        "false_stable": 0
+      },
+      "pending": {
+        "n": 10,
+        "automatic_exact": 9,
+        "kind": {
+          "business": 10
+        },
+        "balance": {
+          "ambiguous": 8,
+          "equal": 1,
+          "absent": 1
+        },
+        "ask": 8,
+        "false_stable": 1
+      },
+      "report": {
+        "n": 10,
+        "automatic_exact": 6,
+        "kind": {
+          "report": 6,
+          "business": 4
+        },
+        "balance": {
+          "absent": 9,
+          "equal": 1
+        },
+        "ask": 0,
+        "false_stable": 1
+      }
+    },
+    "groups": {
+      "销售与售前": {
+        "exact": 50,
+        "positive_exact": 36,
+        "multi_exact": 10,
+        "false_referrals": 1,
+        "stable_tp": 8,
+        "stable_fp": 0,
+        "positive_blank": 5,
+        "clarifications": 0,
+        "old_exact": 31
+      },
+      "交付与服务": {
+        "exact": 46,
+        "positive_exact": 36,
+        "multi_exact": 13,
+        "false_referrals": 5,
+        "stable_tp": 8,
+        "stable_fp": 1,
+        "positive_blank": 6,
+        "clarifications": 5,
+        "old_exact": 31
+      },
+      "项目经营与核算": {
+        "exact": 34,
+        "positive_exact": 7,
+        "multi_exact": 6,
+        "false_referrals": 3,
+        "stable_tp": 3,
+        "stable_fp": 1,
+        "positive_blank": 15,
+        "clarifications": 26,
+        "old_exact": 29
+      }
+    },
+    "paired": {
+      "corrected": 42,
+      "regressed": 3,
+      "options": {
+        "shown": 2,
+        "intended_among_options": 2,
+        "unrelated": 0
+      },
+      "hybrid_options": {
+        "shown": 2,
+        "intended_among_options": 2,
+        "unrelated": 0
+      }
+    },
+    "totals": {
+      "count": 180,
+      "multi": 45,
+      "negative": 60,
+      "stable": 42,
+      "v18": {
+        "exact": 91,
+        "positive_exact": 61,
+        "false_referrals": 30,
+        "negative_prompts": 0,
+        "positive_blank": 36,
+        "multi_exact": 23,
+        "stable_tp": 17,
+        "stable_fp": 6,
+        "clarifications": 0,
+        "exact_with_prompt": 0
+      },
+      "local": {
+        "exact": 130,
+        "positive_exact": 79,
+        "false_referrals": 9,
+        "negative_prompts": 0,
+        "positive_blank": 26,
+        "multi_exact": 29,
+        "stable_tp": 19,
+        "stable_fp": 2,
+        "clarifications": 31,
+        "exact_with_prompt": 19
+      },
+      "v18_hybrid": {
+        "exact": 96,
+        "positive_exact": 66,
+        "false_referrals": 30,
+        "negative_prompts": 0,
+        "positive_blank": 31,
+        "multi_exact": 23,
+        "stable_tp": 17,
+        "stable_fp": 6,
+        "clarifications": 0,
+        "exact_with_prompt": 0
+      },
+      "hybrid": {
+        "exact": 130,
+        "positive_exact": 79,
+        "false_referrals": 9,
+        "negative_prompts": 0,
+        "positive_blank": 26,
+        "multi_exact": 29,
+        "stable_tp": 19,
+        "stable_fp": 2,
+        "clarifications": 31,
+        "exact_with_prompt": 19
+      }
+    }
+  },
+  "general_regression_alpha7": {
+    "synthetic": true,
+    "production_approved": false,
+    "automated_only": true,
+    "strata": {
+      "business": {
+        "n": 120,
+        "automatic_exact": 89,
+        "kind": {
+          "business": 112,
+          "uncertain": 7,
+          "field": 1
+        },
+        "balance": {
+          "absent": 79,
+          "different": 6,
+          "equal": 29,
+          "ambiguous": 6
+        },
+        "ask": 6,
+        "false_stable": 0
+      },
+      "definition": {
+        "n": 10,
+        "automatic_exact": 10,
+        "kind": {
+          "definition": 9,
+          "business": 1
+        },
+        "balance": {
+          "absent": 9,
+          "ambiguous": 1
+        },
+        "ask": 1,
+        "false_stable": 0
+      },
+      "different": {
+        "n": 5,
+        "automatic_exact": 5,
+        "kind": {
+          "business": 5
+        },
+        "balance": {
+          "ambiguous": 1,
+          "different": 4
+        },
+        "ask": 1,
+        "false_stable": 0
+      },
+      "field": {
+        "n": 10,
+        "automatic_exact": 10,
+        "kind": {
+          "field": 9,
+          "business": 1
+        },
+        "balance": {
+          "absent": 10
+        },
+        "ask": 0,
+        "false_stable": 0
+      },
+      "incompatible": {
+        "n": 10,
+        "automatic_exact": 10,
+        "kind": {
+          "business": 8,
+          "uncertain": 1,
+          "report": 1
+        },
+        "balance": {
+          "ambiguous": 7,
+          "absent": 1,
+          "different": 2
+        },
+        "ask": 7,
+        "false_stable": 0
+      },
+      "non_cost": {
+        "n": 5,
+        "automatic_exact": 5,
+        "kind": {
+          "uncertain": 2,
+          "unrelated": 1,
+          "business": 2
+        },
+        "balance": {
+          "absent": 5
+        },
+        "ask": 3,
+        "false_stable": 0
+      },
+      "pending": {
+        "n": 10,
+        "automatic_exact": 10,
+        "kind": {
+          "business": 10
+        },
+        "balance": {
+          "ambiguous": 9,
+          "absent": 1
+        },
+        "ask": 9,
+        "false_stable": 0
+      },
+      "report": {
+        "n": 10,
+        "automatic_exact": 10,
+        "kind": {
+          "report": 10
+        },
+        "balance": {
+          "absent": 10
+        },
+        "ask": 0,
+        "false_stable": 0
+      }
+    },
+    "groups": {
+      "销售与售前": {
+        "exact": 51,
+        "positive_exact": 36,
+        "multi_exact": 10,
+        "false_referrals": 0,
+        "stable_tp": 8,
+        "stable_fp": 0,
+        "positive_blank": 5,
+        "clarifications": 0,
+        "old_exact": 31
+      },
+      "交付与服务": {
+        "exact": 51,
+        "positive_exact": 36,
+        "multi_exact": 13,
+        "false_referrals": 0,
+        "stable_tp": 8,
+        "stable_fp": 0,
+        "positive_blank": 6,
+        "clarifications": 5,
+        "old_exact": 31
+      },
+      "项目经营与核算": {
+        "exact": 47,
+        "positive_exact": 17,
+        "multi_exact": 7,
+        "false_referrals": 0,
+        "stable_tp": 13,
+        "stable_fp": 0,
+        "positive_blank": 6,
+        "clarifications": 22,
+        "old_exact": 29
+      }
+    },
+    "paired": {
+      "corrected": 60,
+      "regressed": 2,
+      "options": {
+        "shown": 2,
+        "intended_among_options": 2,
+        "unrelated": 0
+      },
+      "hybrid_options": {
+        "shown": 2,
+        "intended_among_options": 2,
+        "unrelated": 0
+      }
+    },
+    "totals": {
+      "count": 180,
+      "multi": 45,
+      "negative": 60,
+      "stable": 42,
+      "v18": {
+        "exact": 91,
+        "positive_exact": 61,
+        "false_referrals": 30,
+        "negative_prompts": 0,
+        "positive_blank": 36,
+        "multi_exact": 23,
+        "stable_tp": 17,
+        "stable_fp": 6,
+        "clarifications": 0,
+        "exact_with_prompt": 0
+      },
+      "local": {
+        "exact": 149,
+        "positive_exact": 89,
+        "false_referrals": 0,
+        "negative_prompts": 0,
+        "positive_blank": 17,
+        "multi_exact": 30,
+        "stable_tp": 29,
+        "stable_fp": 0,
+        "clarifications": 27,
+        "exact_with_prompt": 21
+      },
+      "v18_hybrid": {
+        "exact": 96,
+        "positive_exact": 66,
+        "false_referrals": 30,
+        "negative_prompts": 0,
+        "positive_blank": 31,
+        "multi_exact": 23,
+        "stable_tp": 17,
+        "stable_fp": 6,
+        "clarifications": 0,
+        "exact_with_prompt": 0
+      },
+      "hybrid": {
+        "exact": 149,
+        "positive_exact": 89,
+        "false_referrals": 0,
+        "negative_prompts": 0,
+        "positive_blank": 17,
+        "multi_exact": 30,
+        "stable_tp": 29,
+        "stable_fp": 0,
+        "clarifications": 27,
+        "exact_with_prompt": 21
+      }
+    }
+  },
+  "ledger_independent_alpha6": {
+    "v18": {
+      "exact": 25,
+      "matrix": {
+        "ambiguous": {
+          "ambiguous": 18,
+          "different": 2
+        },
+        "different": {
+          "different": 4,
+          "ambiguous": 16
+        },
+        "equal": {
+          "equal": 3,
+          "ambiguous": 16,
+          "different": 1
+        }
+      },
+      "stable_tp": 3,
+      "stable_fp": 0,
+      "ambiguous_with_prompt": 0
+    },
+    "v19": {
+      "exact": 30,
+      "matrix": {
+        "ambiguous": {
+          "ambiguous": 18,
+          "different": 2
+        },
+        "different": {
+          "different": 8,
+          "ambiguous": 12
+        },
+        "equal": {
+          "equal": 4,
+          "ambiguous": 12,
+          "different": 4
+        }
+      },
+      "stable_tp": 4,
+      "stable_fp": 0,
+      "ambiguous_with_prompt": 18
+    }
+  },
+  "ledger_regression_alpha7": {
+    "v18": {
+      "exact": 25,
+      "matrix": {
+        "ambiguous": {
+          "ambiguous": 18,
+          "different": 2
+        },
+        "different": {
+          "different": 4,
+          "ambiguous": 16
+        },
+        "equal": {
+          "equal": 3,
+          "ambiguous": 16,
+          "different": 1
+        }
+      },
+      "stable_tp": 3,
+      "stable_fp": 0,
+      "ambiguous_with_prompt": 0
+    },
+    "v19": {
+      "exact": 44,
+      "matrix": {
+        "ambiguous": {
+          "ambiguous": 20
+        },
+        "different": {
+          "different": 12,
+          "ambiguous": 8
+        },
+        "equal": {
+          "equal": 12,
+          "ambiguous": 8
+        }
+      },
+      "stable_tp": 12,
+      "stable_fp": 0,
+      "ambiguous_with_prompt": 20
+    }
+  },
+  "four_project_simulation": {
+    "full": {
+      "cases": 32,
+      "positives": 12,
+      "correct_prompt": 10,
+      "wrong_prompt": 0,
+      "unrecognized": 2,
+      "cards_before_confirmation": 0,
+      "cards_if_confirmed": 10,
+      "wrong_cards_if_confirmed": 0,
+      "no_evidence_if_confirmed": 0,
+      "by_kind": {
+        "new_sentence": {
+          "correct_prompt": 8
+        },
+        "exception": {
+          "no_prompt": 4
+        },
+        "other_role": {
+          "no_prompt": 4
+        },
+        "negated": {
+          "no_prompt": 4
+        },
+        "definition": {
+          "no_prompt": 4
+        },
+        "homonym": {
+          "no_prompt": 4
+        },
+        "two_aliases": {
+          "correct_prompt": 2
+        },
+        "untaught": {
+          "no_prompt": 2
+        }
+      }
+    },
+    "partial": {
+      "cases": 32,
+      "positives": 12,
+      "correct_prompt": 10,
+      "wrong_prompt": 0,
+      "unrecognized": 2,
+      "cards_before_confirmation": 0,
+      "cards_if_confirmed": 5,
+      "wrong_cards_if_confirmed": 0,
+      "no_evidence_if_confirmed": 5,
+      "by_kind": {
+        "new_sentence": {
+          "correct_prompt": 8
+        },
+        "exception": {
+          "no_prompt": 4
+        },
+        "other_role": {
+          "no_prompt": 4
+        },
+        "negated": {
+          "no_prompt": 4
+        },
+        "definition": {
+          "no_prompt": 4
+        },
+        "homonym": {
+          "no_prompt": 4
+        },
+        "two_aliases": {
+          "correct_prompt": 2
+        },
+        "untaught": {
+          "no_prompt": 2
+        }
+      }
+    }
+  },
+  "http_regression": {
+    "http-ready": {
+      "mode": "local",
+      "groups": {
+        "sales": {
+          "requests": 60,
+          "exact": 51,
+          "p95_ms": 85.18
+        },
+        "service": {
+          "requests": 60,
+          "exact": 51,
+          "p95_ms": 103.35
+        },
+        "challenge": {
+          "requests": 60,
+          "exact": 47,
+          "p95_ms": 80.93
+        }
+      },
+      "read_only": true,
+      "same_predictions": true,
+      "synthetic": true,
+      "production_approved": false
+    },
+    "http-ready-bge": {
+      "mode": "hybrid",
+      "groups": {
+        "sales": {
+          "requests": 60,
+          "exact": 51,
+          "p95_ms": 78.89
+        },
+        "service": {
+          "requests": 60,
+          "exact": 51,
+          "p95_ms": 77.36
+        },
+        "challenge": {
+          "requests": 60,
+          "exact": 47,
+          "p95_ms": 58.32
+        }
+      },
+      "read_only": true,
+      "same_predictions": true,
+      "synthetic": true,
+      "production_approved": false
+    }
+  },
+  "gates": {
+    "focused_tests": 322,
+    "historical_tests": 3352,
+    "mapped_targets": 691,
+    "browser_screens": 40,
+    "commercial_baseline": {
+      "status": "passed",
+      "backend": {
+        "name": "pytest",
+        "time": "1055.338",
+        "tests": "2794",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0"
+      },
+      "frontend": {
+        "numTotalTests": 1173,
+        "numPassedTests": 1173,
+        "numFailedTests": 0,
+        "numPendingTests": 0
+      },
+      "policy": "WeChat-related tests deferred by user; no desktop or mouse automation"
+    }
+  }
+}

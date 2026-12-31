@@ -1,5 +1,7 @@
 # 预算复核与误差分析
 
+以下内容记录基础复核器的开发过程。V19 最终入口还会调用 [结算检查](../../scripts/next_wave/enterprise_settlement.py) 和 [分项计算](../../scripts/next_wave/enterprise_billing_math.py)，配套 [60 道三种结算状态对照题](../../scripts/next_wave/enterprise_ledger_contrasts.json)。最终结果见[独立评测与同题回归](README.md)。
+
 调用方把原文与旧路由返回的 comparison 传给 enterprise_budget_review.review。仅在 scope 为 budget 且 status 为 equal 时提供持平证据。outside 表示人数、门店数、转化率、同比等其他指标，unknown 表示没有足够的预算线索。这两类均返回 absent，其他业务意图由路由独立判断。ambiguous 附带澄清问题，其余返回空字符串。说明和提问仅从固定文案中选取，不带客户文本、金额或中间计算值。
 
 ## 判定口径
