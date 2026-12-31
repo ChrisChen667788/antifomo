@@ -150,3 +150,34 @@
     min-height: 44px;
   }
 }
+
+.ff-details {
+  display: grid;
+  gap: 0.6rem;
+  background: var(--panel);
+  border-radius: var(--radius);
+  border: 1px solid var(--stroke);
+  padding: 0.9rem;
+}
+.ff-details details {
+  background: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.ff-details details p {
+  color: var(--soft);
+  margin-top: 0.35rem;
+}
+.ff-details summary {
+  cursor: pointer;
+  min-height: 2.4rem;
+  display: list-item;
+  padding: 0.4rem 0;
+}
+.ff-balance {
+  background: var(--tint);
+  color: var(--signal);
+  border-radius: 6px;
+  padding: 0.6rem 0.8rem;
+}

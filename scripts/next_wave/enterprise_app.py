@@ -9,12 +9,14 @@ from uuid import UUID
 
 import enterprise_actions
 import enterprise_briefing
+import enterprise_calibration
 import enterprise_capacity
 import enterprise_coach
 import enterprise_commerce
 import enterprise_crm
 import enterprise_desk
 import enterprise_estimate
+import enterprise_fieldcheck
 import enterprise_finder
 import enterprise_fulfil
 import enterprise_library
@@ -22,6 +24,7 @@ import enterprise_mutual
 import enterprise_ops as ops
 import enterprise_outlook
 import enterprise_pilot
+import enterprise_practicum
 import enterprise_pursuit
 import enterprise_region
 import enterprise_response
@@ -58,6 +61,9 @@ ROOT = Path(__file__).resolve().parent
 PREFIX = "/api/commercial/opportunities/{oid}/enterprise"
 VALUE_ACTIONS = {"compare_period", "attest_period", "replay_radar"}
 MODULES = {
+    "fieldcheck": enterprise_fieldcheck,
+    "calibration": enterprise_calibration,
+    "practicum": enterprise_practicum,
     "vocabulary": enterprise_vocabulary,
     "finder": enterprise_finder,
     "trace": enterprise_trace,
@@ -88,6 +94,9 @@ MODULES = {
     "library": enterprise_library,
 }
 FIELD_READS = {
+    "fieldcheck": enterprise_fieldcheck.READS,
+    "calibration": enterprise_calibration.READS,
+    "practicum": enterprise_practicum.READS,
     "vocabulary": enterprise_vocabulary.READS,
     "finder": enterprise_finder.READS,
     "trace": enterprise_trace.READS,
@@ -266,8 +275,9 @@ def collect(db, actor, opp, ctx, generation):
         state = partition(db, actor, unit, current)
         # Individual training histories never belong to an operations backup.
         state.pop("coach")
+        state.pop("practicum")
         for k, level in FIELD_LEVEL.items():
-            if generation < level:
+            if generation < level and k in state:
                 if state[k][0]:
                     deny(409, "requires_newer_reader")
                 del state[k]
@@ -437,7 +447,9 @@ def process(
         generation >= 15
         and change
         and (
-            (module == "finder" and change.cmd.get("action") in ("query", "replay"))
+            (module == "fieldcheck" and change.cmd.get("action") == "compare")
+            or (module == "practicum" and change.cmd.get("action") == "lookup")
+            or (module == "finder" and change.cmd.get("action") in ("query", "replay"))
             or (module == "variance" and change.cmd.get("action") == "learn")
         )
     )
@@ -535,7 +547,19 @@ def process(
         if advisory:
             # The projection consists of copied values. Never hold the read transaction while waiting.
             db.rollback()
-        result = MODULES[module].run(contextual(module, ctx, rows), next_state, cmd)
+        context = contextual(module, ctx, rows)
+        if search and module in ("fieldcheck", "practicum"):
+
+            def practice_search(arm, question, role):
+                if arm not in ("baseline", "candidate"):
+                    deny(422, "invalid_arm")
+                source = (
+                    context if arm == "candidate" else dict(context, _generation=16)
+                )
+                return enterprise_finder.search(source, question, role)
+
+            context["_practice_search"] = practice_search
+        result = MODULES[module].run(context, next_state, cmd)
     if advisory:
         # The local worker may wait. Finish the read and verify the same evidence
         # under a new transaction before returning any citations.
@@ -563,6 +587,13 @@ def process(
                 and (
                     linked(live, current)["_vocabulary"]
                     != linked(ctx, rows)["_vocabulary"]
+                    or linked(live, current)["_calibration"]
+                    != linked(ctx, rows)["_calibration"]
+                    or (
+                        module == "fieldcheck"
+                        and enterprise_fieldcheck.phase(live, current[module][1])
+                        != "open"
+                    )
                     or portfolio(db, actor, fresh, live, "variance") != ctx["_lessons"]
                 )
             )
@@ -628,6 +659,7 @@ def process(
                     "_finder",
                     "_trace",
                     "_briefing",
+                    "_calibration",
                     "_rollout_started",
                     "_linked_stages",
                     "_origin_pins",
@@ -683,6 +715,8 @@ VERSIONS = {
     14: "14.49.0-alpha.1",
     15: "15.49.0-alpha.1",
     16: "16.49.0-alpha.1",
+    17: "17.49.0-alpha.1",
+    18: "18.49.0-alpha.1",
 }
 
 
@@ -738,6 +772,24 @@ def briefing_app():
     )
 
 
+def semantic_app():
+    from enterprise_finder_bge import local_model
+    from enterprise_order import configured
+
+    return create_app(
+        generation=17, local_ranker=configured(), finder_model=local_model()
+    )
+
+
+def learning_app():
+    from enterprise_finder_bge import local_model
+    from enterprise_order import configured
+
+    return create_app(
+        generation=18, local_ranker=configured(), finder_model=local_model()
+    )
+
+
 def bid_app():
     return create_app(generation=7)
 
@@ -755,11 +807,12 @@ def create_app(
     region=None, *, generation=6, spaces=None, local_ranker=None, finder_model=None
 ):
     if finder_model is not None and (
-        generation not in (15, 16) or not callable(finder_model)
+        generation not in (15, 16, 17, 18) or not callable(finder_model)
     ):
         raise ValueError("invalid_finder_model")
     if local_ranker is not None and (
-        generation not in (8, 10, 11, 12, 13, 14, 15, 16) or not callable(local_ranker)
+        generation not in (8, 10, 11, 12, 13, 14, 15, 16, 17, 18)
+        or not callable(local_ranker)
     ):
         raise ValueError("invalid_local_ranker")
     if generation not in VERSIONS:

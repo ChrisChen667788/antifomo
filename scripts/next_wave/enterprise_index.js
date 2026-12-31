@@ -1,3 +1,6 @@
+import { render as fieldcheck } from "./fieldcheck.js";
+import { render as calibration } from "./calibration.js";
+import { render as practicum } from "./practicum.js";
 import { render as sourcing } from "./sourcing.js";
 import { render as success } from "./success.js";
 import { render as strategy } from "./strategy.js";
@@ -27,6 +30,13 @@ import { render as trace } from "./trace.js";
 import { render as briefing } from "./briefing.js";
 const $ = (id) => document.getElementById(id);
 const stages = {
+  fieldcheck: ["同题检验", "先给出正确分类，再比较两代检索。", fieldcheck],
+  calibration: ["反馈学习", "检查修订样本和反例，先试用再启用。", calibration],
+  practicum: [
+    "新人试用",
+    "用相同任务比较两种检索，分别记录独立作答与用时。",
+    practicum,
+  ],
   vocabulary: [
     "项目术语",
     "把团队常说的词与业务原因对应，检查误命中后再核准。",
@@ -208,7 +218,15 @@ function renderPanel(question) {
   $("intro").textContent = parts[moduleName][1];
   $("steps").replaceChildren();
   const next = ctx.journey?.find(
-    (s) => !s.ready && !["finder", "vocabulary"].includes(s.module),
+    (s) =>
+      !s.ready &&
+      ![
+        "finder",
+        "vocabulary",
+        "fieldcheck",
+        "calibration",
+        "practicum",
+      ].includes(s.module),
   );
   for (const [i, step] of (ctx.journey || []).entries()) {
     const b = button("", () => navigate(step.module));

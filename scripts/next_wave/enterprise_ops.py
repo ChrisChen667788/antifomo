@@ -31,6 +31,8 @@ PRICING = (*ASSURANCE, "scope", "estimate")
 RESOLUTION = (*PRICING, "signoff", "variance")
 RETRIEVAL = (*RESOLUTION, "vocabulary", "finder")
 BRIEFING = (*RETRIEVAL, "trace", "briefing")
+SEMANTIC = (*BRIEFING, "fieldcheck")
+LEARNING = (*SEMANTIC, "calibration")
 SCHEMAS = {
     "af.partition.1": MODULES,
     "af.partition.2": EXTENDED,
@@ -44,6 +46,8 @@ SCHEMAS = {
     "af.partition.10": RESOLUTION,
     "af.partition.11": RETRIEVAL,
     "af.partition.12": BRIEFING,
+    "af.partition.13": SEMANTIC,
+    "af.partition.14": LEARNING,
 }
 MAX_JOBS = 200
 MAX_ATTEMPTS = 6

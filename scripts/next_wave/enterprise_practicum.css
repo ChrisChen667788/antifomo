@@ -1,0 +1,142 @@
+.af-practicum {
+  font-variant-numeric: tabular-nums;
+}
+.af-practicum h3,
+.af-practicum h4 {
+  line-height: 1.5;
+  margin: 1.15rem 0 0.45rem;
+}
+.af-practicum h4 {
+  font-size: 1rem;
+}
+.af-practicum progress {
+  display: block;
+  width: 100%;
+  height: 0.55rem;
+  accent-color: var(--signal);
+}
+.af-practicum .practice-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--line);
+}
+.af-practicum .practice-line button {
+  margin-right: 0;
+}
+.af-practicum .practice-check {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+.af-practicum .practice-check input {
+  flex: 0 0 auto;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--signal);
+}
+.af-practicum .practice-check span {
+  min-width: 0;
+}
+.af-practicum .practice-invite,
+.af-practicum .practice-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.af-practicum .practice-invite {
+  align-items: end;
+}
+.af-practicum .practice-invite label,
+.af-practicum .practice-invite button {
+  margin: 0;
+}
+.af-practicum .practice-invite button {
+  min-height: 47px;
+}
+.af-practicum .practice-question {
+  margin: 0.4rem 0 1.2rem;
+  font-size: clamp(1.12rem, 2vw, 1.42rem);
+  max-width: 32em;
+  text-wrap: pretty;
+}
+.af-practicum .practice-answer {
+  max-width: 42rem;
+  margin: 1rem 0;
+}
+.af-practicum .practice-answer label:has(select) {
+  display: block;
+}
+.af-practicum select {
+  appearance: none;
+  min-height: 44px;
+  padding-right: 2rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    right 17px top 50%,
+    right 12px top 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  margin-top: 0.4rem;
+}
+.af-practicum .practice-output,
+.af-practicum .practice-arm {
+  background: var(--bg);
+  border-radius: var(--radius);
+  padding: clamp(0.8rem, 2vw, 1.2rem);
+  min-width: 0;
+}
+.af-practicum .practice-output {
+  background: var(--tint);
+}
+.af-practicum .practice-time,
+.af-practicum .practice-diff,
+.af-practicum .practice-arm strong {
+  color: var(--signal);
+}
+.af-practicum .practice-warning {
+  color: var(--bad);
+}
+.af-practicum .practice-group {
+  padding-top: 0.5rem;
+  margin-top: 0.8rem;
+  border-top: 1px solid var(--stroke);
+}
+.af-practicum .practice-arm dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.55rem 0.7rem;
+  font-size: 0.92rem;
+  margin: 0.9rem 0 0;
+}
+.af-practicum .practice-arm dt {
+  color: var(--soft);
+}
+.af-practicum .practice-arm dd {
+  text-align: right;
+  margin: 0;
+}
+
+@media (min-width: 620px) {
+  .af-practicum .practice-answer select + small {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .af-practicum select {
+    appearance: auto;
+    background-image: none;
+  }
+}

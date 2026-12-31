@@ -18,6 +18,9 @@ const routes = {
   semantic: "本地向量",
   project: "项目术语",
   selected: "手动选择",
+  reviewed: "已复核反馈",
+  relation: "业务关系",
+  balance: "数值与口径",
 };
 const hints = {
   unknown: "还不能判断原因。试着讲清谁在等什么，或直接选上方的分类。",
@@ -144,6 +147,53 @@ export function render({ state: s, ctx, result: r }, ui, question = "") {
       node("span", r.cards.length + " 类可参考", "ff-muted"),
     );
     out.append(title);
+    if (s.semantic && r.segments) {
+      const panel = node("div", undefined, "ff-details");
+      const diagnosis = node(
+        "h3",
+        r.matched.length
+          ? "已识别 " + r.matched.join("、")
+          : "暂时无法确定分类",
+      );
+      panel.append(diagnosis);
+      if (r.comparison?.status && r.comparison.status !== "absent") {
+        const title = {
+          equal: "持平",
+          different: "存在差额",
+          ambiguous: "口径待确认",
+        }[r.comparison.status];
+        panel.append(
+          node("p", title + " · " + r.comparison.basis, "ff-balance"),
+        );
+      }
+      if (r.segments.length) {
+        const detail = node("details");
+        detail.append(
+          node("summary", "分句判断 · " + r.segments.length + " 段"),
+        );
+        for (const { part, accepted, excluded } of r.segments) {
+          const reason = [
+            ...accepted.map(
+              (k) => s.causes[k] + "（" + routes[r.routes[k]] + "）",
+            ),
+            ...excluded.map((k) => "不计入" + s.causes[k]),
+          ];
+          detail.append(
+            node(
+              "p",
+              "第 " +
+                part +
+                " 段　" +
+                (reason.join("，") || "没有单独确定分类"),
+            ),
+          );
+        }
+        panel.append(detail);
+      }
+      if (s.learning)
+        panel.append(button("反馈分类问题", () => ui.open("calibration")));
+      out.append(panel);
+    }
     if (r.excluded.length)
       out.append(
         node(
@@ -244,6 +294,8 @@ export function render({ state: s, ctx, result: r }, ui, question = "") {
   const links = node("div", undefined, "ff-row");
   links.append(button("管理项目术语", () => ui.open("vocabulary")));
   if (s.trace) links.append(button("核对项目依据", () => ui.open("trace")));
+  if (s.semantic) links.append(button("同题检验", () => ui.open("fieldcheck")));
+  if (s.learning) links.append(button("新人试用", () => ui.open("practicum")));
   root.append(list, links);
   ui.mount(root);
 }

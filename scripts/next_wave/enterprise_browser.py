@@ -44,7 +44,9 @@ def serve():
             team = next(data)
             url, auth = session(team)
             if os.getenv("AF_BROWSER_LINKED") == "1":
-                if os.getenv("AF_BROWSER_GENERATION") in ("15", "16"):
+                if os.getenv("AF_BROWSER_GENERATION") in ("17", "18"):
+                    from test_enterprise_semantic_team import exercise
+                elif os.getenv("AF_BROWSER_GENERATION") in ("15", "16"):
                     from test_enterprise_retrieval_team import exercise
                 elif os.getenv("AF_BROWSER_GENERATION") in ("13", "14"):
                     from test_enterprise_resolution_team import exercise

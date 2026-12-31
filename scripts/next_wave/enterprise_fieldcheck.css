@@ -1,0 +1,100 @@
+.af-field,
+.af-field form {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.af-field {
+  max-width: 52rem;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.af-field :is(h2, h3, p, label) {
+  margin: 0;
+}
+.fc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.fc-header span,
+.fc-help {
+  color: var(--soft);
+  font-size: 0.92rem;
+}
+.af-field form,
+.fc-board article {
+  background: var(--panel);
+  border: 1px solid var(--stroke);
+  padding: 1rem;
+  border-radius: var(--radius);
+}
+.af-field form:has(.fc-close) {
+  background: none;
+  padding: 0;
+  border: 0;
+}
+.af-field .fc-close,
+.fc-warn {
+  color: var(--bad);
+}
+.af-field :is(input, textarea, select, button) {
+  min-width: 0;
+  min-height: 44px;
+  max-width: 100%;
+}
+.af-field button {
+  justify-self: start;
+}
+.fc-grid,
+.fc-board,
+.af-field fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: 0.8rem;
+}
+.af-field fieldset {
+  border: 1px solid var(--stroke);
+  min-width: 0;
+  margin: 0;
+  border-radius: var(--radius);
+}
+.af-field label.fc-tick {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+.af-field .fc-tick input {
+  margin: 0;
+  flex: 0 0 1.1rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  min-height: 0;
+  accent-color: var(--signal);
+}
+.af-field .fc-tick:has(:disabled) {
+  opacity: 0.65;
+}
+.fc-board article {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+.fc-pass {
+  color: var(--signal);
+}
+@media (max-width: 560px) {
+  .af-field :is(select, textarea) {
+    font-size: 1rem;
+  }
+  .af-field button {
+    width: 100%;
+  }
+  .af-field form {
+    padding: 0.8rem;
+  }
+}

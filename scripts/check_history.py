@@ -37,6 +37,7 @@ MATRICES = (
     ("assurance-wave/matrix", 401, 500),
     ("resolution-wave/matrix", 501, 600),
     ("retrieval-wave/matrix", 601, 700),
+    ("semantic-wave/matrix", 701, 800),
 )
 
 

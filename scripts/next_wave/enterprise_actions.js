@@ -325,7 +325,15 @@ export function render({ ctx, state: s, result: r, examples }, ui) {
   portfolio(box, s, ui, focus);
   box.append(node("h3", "当前项目 · " + ctx.title));
   const unverified = s.stages.filter(
-    (x) => !x.ready && !["finder", "vocabulary"].includes(x.module),
+    (x) =>
+      !x.ready &&
+      ![
+        "finder",
+        "vocabulary",
+        "fieldcheck",
+        "calibration",
+        "practicum",
+      ].includes(x.module),
   );
   if (unverified.length) {
     const next = unverified.find((x) => x.started) || unverified[0];

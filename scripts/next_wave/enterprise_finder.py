@@ -43,7 +43,18 @@ def search(c, question, role, selected=None, outcome="全部结果"):
         }
     else:
         entries = (c.get("_vocabulary") or {}).get("entries", [])
-        result = classify(question, entries, c.get("_finder_model"))
+        if c.get("_generation", 16) >= 17:
+            from enterprise_reasoning import route
+
+            result = route(
+                question,
+                entries,
+                c.get("_finder_model"),
+                role=role,
+                corrections=(c.get("_calibration") or {}).get("entries", []),
+            )
+        else:
+            result = classify(question, entries, c.get("_finder_model"))
     pool = c.get("_lessons", {"projects": [], "limited": False})
     rows = pool["projects"]
     ensure(
@@ -165,6 +176,8 @@ def visible(c, s):
         "roles": list(ROLES),
         "causes": {k: v[0] for k, v in CAUSES.items()},
         "outcomes": list(OUTCOMES),
+        "semantic": c.get("_generation", 16) >= 17,
+        "learning": c.get("_generation", 16) >= 18,
         "terms": len((c.get("_vocabulary") or {}).get("entries", [])),
         "enabled": bool(c.get("_finder_enabled")),
         "trace": c.get("_generation", 15) >= 16,

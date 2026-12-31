@@ -2,13 +2,16 @@
 
 import enterprise_actions
 import enterprise_briefing
+import enterprise_calibration
 import enterprise_estimate
+import enterprise_fieldcheck
 import enterprise_finder
 import enterprise_fulfil
 import enterprise_library
 import enterprise_mutual
 import enterprise_outlook
 import enterprise_pilot
+import enterprise_practicum
 import enterprise_pursuit
 import enterprise_response
 import enterprise_rollout
@@ -28,6 +31,9 @@ MODULES = {
     "fulfil": enterprise_fulfil,
 }
 FIELD_LEVEL = {
+    "fieldcheck": 17,
+    "calibration": 18,
+    "practicum": 18,
     "vocabulary": 15,
     "finder": 15,
     "trace": 16,
@@ -105,6 +111,9 @@ def linked(ctx, rows):
         ("finder", enterprise_finder),
         ("trace", enterprise_trace),
         ("briefing", enterprise_briefing),
+        ("fieldcheck", enterprise_fieldcheck),
+        ("calibration", enterprise_calibration),
+        ("practicum", enterprise_practicum),
     ):
         state = rows.get(name, (0, {}))[1]
         result["_" + name] = (
@@ -117,6 +126,9 @@ def linked(ctx, rows):
 
 
 HINTS = {
+    "fieldcheck": "先给出正确分类，再比较两代检索。",
+    "calibration": "检查修订样本和反例，先试用再启用。",
+    "practicum": "用相同任务比较两种检索，分别记录独立作答与用时。",
     "vocabulary": "把团队常说的词与业务原因对应，检查误命中后再核准。",
     "finder": "用工作中的说法提问，查看授权项目的整改经验。",
     "trace": "核对变更条目和有效凭据，固定交接依据。",
@@ -162,13 +174,16 @@ def _stages(live, rows):
         "finder",
         "trace",
         "briefing",
+        "fieldcheck",
+        "calibration",
+        "practicum",
     ):
         if FIELD_LEVEL[name] > live.get("_generation", 10):
             continue
         label = labels[name]
         revision, record = rows.get(name, (0, {}))
         # Personal shortcuts are independent of shared project milestones.
-        if name == "finder":
+        if name in ("finder", "practicum", "fieldcheck"):
             revision = 0
         ref = live.get("_" + name)
         if name == "library":
@@ -217,6 +232,9 @@ def _stages(live, rows):
         stages["finder"].update(status="随时查找", started=False)
         if not stages["vocabulary"]["ready"]:
             stages["vocabulary"]["status"] = "按需维护"
+    for name in ("fieldcheck", "calibration", "practicum"):
+        if name in stages and not stages[name]["ready"]:
+            stages[name].update(status="按需使用", started=False)
     return stages
 
 

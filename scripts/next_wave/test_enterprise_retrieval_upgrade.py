@@ -61,7 +61,9 @@ def test_1646_new_modules_restore_data_and_are_mandatory(tmp_path):
 def test_1647_v14_roundtrip_and_reject_edited_reversion():
     original = v14()
     before = ops.raw(original)
-    latest, receipt = upgrade.rehearse(original, **_opts(original))
+    latest, receipt = upgrade.rehearse(
+        original, target_generation=16, **_opts(original)
+    )
     assert before == ops.raw(original)
     assert [r["objects"] for r in receipt["stations"]] == [48, 52, 56, 52, 48]
     assert receipt["stations"] == receipt["stations"][::-1]

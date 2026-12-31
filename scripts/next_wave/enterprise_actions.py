@@ -21,6 +21,9 @@ LABELS = {
     "library": "经验发布",
 }
 NEW_STAGES = {
+    "fieldcheck": "同题检验",
+    "calibration": "反馈学习",
+    "practicum": "新人试用",
     "vocabulary": "项目术语",
     "finder": "找经验",
     "trace": "项目查证",
