@@ -86,20 +86,24 @@ def refs(text):
 
 
 GALLERY = "docs/media/rc11/gallery.md"
+LOGIC_GALLERY = "docs/media/logic-24/gallery.md"
+GALLERIES = frozenset((GALLERY, LOGIC_GALLERY))
 MODEL_PAGE = "https://modelscope.cn/models/haozi667788/antifomo"
 
 
-def modelscope_gallery(markdown: str) -> str:
+def modelscope_gallery(markdown: str, gallery: str = GALLERY) -> str:
     """ModelScope resolves images from repository root even in nested Markdown."""
+    if gallery not in GALLERIES:
+        raise ValueError("unknown_gallery")
 
     def resolve(match):
         url = match[1]
         if url.startswith(("#", "/")) or ":" in url:
             return match[0]
-        path = posixpath.normpath(posixpath.join(posixpath.dirname(GALLERY), url))
+        path = posixpath.normpath(posixpath.join(posixpath.dirname(gallery), url))
         if path.startswith("../") or path == "..":
             raise ValueError("gallery_link_outside_repository")
-        if path.endswith(".md"):
+        if path.partition("#")[0].endswith(".md"):
             return f"]({MODEL_PAGE}/file/view/master/{path})"
         return (
             "](https://modelscope.cn/api/v1/models/haozi667788/antifomo/"
@@ -109,15 +113,17 @@ def modelscope_gallery(markdown: str) -> str:
     return re.sub(r"\]\(([^)\s]+)\)", resolve, markdown)
 
 
-def gallery_matches(base, mirror, root):
+def gallery_matches(base, mirror, root, gallery=GALLERY):
     # No wildcard media exception. Only a deterministic URL rewrite is valid.
+    if gallery not in GALLERIES:
+        return False
     for rev in (base, mirror):
-        entry = git("ls-tree", rev, "--", GALLERY, root=root)
+        entry = git("ls-tree", rev, "--", gallery, root=root)
         if not entry.startswith("100644 blob "):
             return False
-    before = git("show", f"{base}:{GALLERY}", root=root)
-    after = git("show", f"{mirror}:{GALLERY}", root=root)
-    return modelscope_gallery(before) == after
+    before = git("show", f"{base}:{gallery}", root=root)
+    after = git("show", f"{mirror}:{gallery}", root=root)
+    return modelscope_gallery(before, gallery) == after
 
 
 def compare(base, mirror, root=ROOT):
@@ -136,8 +142,9 @@ def compare(base, mirror, root=ROOT):
     )
     changed = set(diff.split("\0")) - {""}
     presentation = changed & ADAPTED
-    if GALLERY in changed and gallery_matches(base, mirror, root):
-        presentation.add(GALLERY)
+    for gallery in sorted(changed & GALLERIES):
+        if gallery_matches(base, mirror, root, gallery):
+            presentation.add(gallery)
     version = json.loads(git("show", base + ":package.json", root=root))["version"]
     return {
         "version": version,

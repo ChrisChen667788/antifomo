@@ -1,0 +1,158 @@
+{
+  "scope": "enterprise_finder.search, generation 20, empty project, offline, warm",
+  "excludes": [
+    "startup",
+    "HTTP",
+    "browser",
+    "database",
+    "external models",
+    "human time"
+  ],
+  "synthetic": true,
+  "production": false,
+  "human_participants": 0,
+  "source_commits": {
+    "baseline": "0246fd503fe7ab9ca06f58a5c2ff57dd29ab9c45",
+    "candidate": "aaac3365d37f0ebb002f540ba6ac10db41748d6d"
+  },
+  "environment": {
+    "cpu": "Apple M1 Max",
+    "logical_cpus": 10,
+    "arch": "arm64",
+    "system": "Darwin",
+    "kernel": "27.3.0",
+    "python": "3.11.2",
+    "implementation": "CPython",
+    "processes": 1,
+    "concurrent_queries": 1,
+    "cpu_pinned": false,
+    "gc": true
+  },
+  "inputs": {
+    "unique": 828,
+    "by_kind": {
+      "num": 420,
+      "state": 272,
+      "boundary": 136
+    },
+    "cohorts": [
+      [
+        "event-wave",
+        "seal",
+        492
+      ],
+      [
+        "logic-wave",
+        "seal",
+        144
+      ],
+      [
+        "logic-wave",
+        "confirm",
+        96
+      ],
+      [
+        "logic-wave",
+        "audit",
+        96
+      ]
+    ],
+    "sha256": "210c5d113f7515f4f76ab90f5cc4297bf81df9c54a7490e3a5cf916621c9436a"
+  },
+  "method": {
+    "clock": "perf_counter_ns",
+    "p95": "nearest rank",
+    "pooling": "all timed calls, including rejections, no outlier trimming",
+    "warmup_full_passes_per_arm": 1,
+    "warmup_seed": 2413,
+    "timed_full_passes_per_arm": 4,
+    "A": "baseline",
+    "B": "candidate",
+    "order": "paired blocks; same seeded shuffle in both arms of each round"
+  },
+  "stable_outputs": {
+    "baseline": {
+      "sha256": "353b476da84a608e190a119a581f366b545d97ae4a5a9689c18d0abf89326b81",
+      "rejections": 0
+    },
+    "candidate": {
+      "sha256": "c3a73c54b0d25eab31f01dde5da5efd507c83582f651029793194b71139cd405",
+      "rejections": 0
+    }
+  },
+  "rounds": [
+    {
+      "order": "AB",
+      "seed": 2414,
+      "baseline": {
+        "n": 828,
+        "median_ms": 5.374792,
+        "p95_ms": 13.822292
+      },
+      "candidate": {
+        "n": 828,
+        "median_ms": 9.021417,
+        "p95_ms": 37.2035
+      }
+    },
+    {
+      "order": "BA",
+      "seed": 2415,
+      "candidate": {
+        "n": 828,
+        "median_ms": 9.243896,
+        "p95_ms": 40.82575
+      },
+      "baseline": {
+        "n": 828,
+        "median_ms": 6.231562,
+        "p95_ms": 31.350375
+      }
+    },
+    {
+      "order": "BA",
+      "seed": 2416,
+      "candidate": {
+        "n": 828,
+        "median_ms": 9.195666,
+        "p95_ms": 53.714125
+      },
+      "baseline": {
+        "n": 828,
+        "median_ms": 6.589376,
+        "p95_ms": 22.687375
+      }
+    },
+    {
+      "order": "AB",
+      "seed": 2417,
+      "baseline": {
+        "n": 828,
+        "median_ms": 8.051229,
+        "p95_ms": 42.682708
+      },
+      "candidate": {
+        "n": 828,
+        "median_ms": 10.017125,
+        "p95_ms": 45.143459
+      }
+    }
+  ],
+  "pooled": {
+    "baseline": {
+      "n": 3312,
+      "median_ms": 6.438104,
+      "p95_ms": 28.588958
+    },
+    "candidate": {
+      "n": 3312,
+      "median_ms": 9.366938,
+      "p95_ms": 43.748584
+    }
+  },
+  "candidate_latency_change_percent": {
+    "median_ms": 45.49,
+    "p95_ms": 53.03
+  },
+  "samples_sha256": "4d9a3d4db434cb95806391b54b0ba328231392b40d2e6d65e2b09c62f2df98bd"
+}

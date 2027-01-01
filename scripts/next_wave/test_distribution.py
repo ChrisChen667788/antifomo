@@ -121,6 +121,80 @@ def test_gallery_rewrite_is_idempotent():
     assert "file/view/master/README.en.md" in transformed
 
 
+def test_logic_gallery_is_an_exact_rewrite_only(tmp_path: Path):
+    def run(*args):
+        return subprocess.check_output(["git", *args], cwd=tmp_path).decode().strip()
+
+    def stage(path, content):
+        target = tmp_path / path
+        target.parent.mkdir(exist_ok=True, parents=True)
+        target.write_text(content, encoding="utf8")
+        run("add", "--", path)
+
+    def compare():
+        return dist.compare(base, run("write-tree"), tmp_path)
+
+    gallery = "docs/media/logic-24/gallery.md"
+    assert dist.GALLERIES == {dist.GALLERY, gallery}
+    assert dist.GALLERIES.isdisjoint(dist.ADAPTED)
+    text = (
+        "[Guide](../../logic-wave/README.md#trial) "
+        "[![Review](./payment.gif)](payment.mp4) ![Result](verified.png) "
+        "[Capture](../../../scripts/next_wave/capture_release.mjs) "
+        "[Top](#start) [Web](https://example.org)"
+    )
+    raw = (
+        "https://modelscope.cn/api/v1/models/haozi667788/antifomo/"
+        "repo?Revision=master&FilePath="
+    )
+    media = raw + "docs/media/logic-24/"
+    expected = (
+        "[Guide](https://modelscope.cn/models/haozi667788/antifomo/file/view/"
+        "master/docs/logic-wave/README.md#trial) "
+        f"[![Review]({media}payment.gif)]({media}payment.mp4) "
+        f"![Result]({media}verified.png) "
+        f"[Capture]({raw}scripts/next_wave/capture_release.mjs) "
+        "[Top](#start) [Web](https://example.org)"
+    )
+    assert dist.modelscope_gallery(text, gallery) == expected
+    assert dist.modelscope_gallery(expected, gallery) == expected
+    run("init", "-q")
+    stage("package.json", '{"version":"3.0.0-rc.12"}')
+    stage(dist.GALLERY, "![Proof](proof.png)")
+    legacy = run("write-tree")
+    stage(gallery, text)
+    base = run("write-tree")
+    stage(dist.GALLERY, dist.modelscope_gallery("![Proof](proof.png)"))
+    stage(gallery, expected)
+    assert compare() == {
+        "version": "3.0.0-rc.12",
+        "presentation_changes": 2,
+        "unexpected_changes": 0,
+        "aligned": True,
+    }
+    # The mirror may not add a gallery absent from its GitHub source.
+    assert not dist.compare(legacy, run("write-tree"), tmp_path)["aligned"]
+    for altered in (
+        expected + "\n",
+        expected.replace("verified.png", "another.png"),
+        expected.replace("logic-24/", "rc11/"),
+        expected.replace("payment.mp4", "handoff.mp4"),
+        expected.replace("master", "main"),
+        expected.replace("[Guide]", "[Edited]"),
+    ):
+        stage(gallery, altered)
+        assert compare()["unexpected_changes"] == 1
+    stage(gallery, expected)
+    run("update-index", "--chmod=+x", gallery)
+    assert not compare()["aligned"]
+    run("update-index", "--chmod=-x", gallery)
+    assert compare()["aligned"]
+    stage("docs/media/logic-25/gallery.md", expected)
+    assert compare()["unexpected_changes"] == 1
+    run("rm", "-qf", "--cached", "docs/media/logic-25/gallery.md", gallery)
+    assert not compare()["aligned"]
+
+
 def test_gitcode_is_verified_independently(monkeypatch):
     # A stale or unnamed fourth endpoint cannot inherit a passing AtomGit check.
     monkeypatch.setattr(dist, "relationship", lambda base, head: "behind")

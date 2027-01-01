@@ -4,6 +4,26 @@
 
 Sales finds a tender. A sales engineer checks eligibility. Delivery needs to know exactly what was promised. Anti-FOMO keeps **source clauses, owners and acceptance evidence** in one project record so the next person can pick up the work.
 
+<!-- logic24:start -->
+
+[**Watch the 39-second demo**](./docs/media/logic-24/review.mp4) · [46 browser captures](./docs/media/logic-24/gallery.md) · [Try the isolated console](./docs/structured-wave/README.md#复现) · [Measured results](./docs/logic-wave/README.md)
+
+**The customer signed for 80 units. How many actually passed acceptance?** A delivery lead checks two acceptance records. Only 75 + 3 units are accounted for. The team now knows which gap to investigate before asking for final sign-off.
+
+[![A delivery lead checks two records against an order for 80. The evidence covers 78.](./docs/media/logic-24/acceptance.gif)](./docs/media/logic-24/review.mp4)
+
+The new **evidence review console** (`24.49.0-alpha.5`, `/console`) runs separately from the main workspace (`3.0.0-rc.12`, `/commercial`). The film uses real Chromium captures, synthetic data and edited timing. Source records and approval stay with your team.
+
+| Team question | What the console helps you check |
+| --- | --- |
+| Can sales count the second payment? | [Ask for the missing amount](./docs/media/logic-24/bank.png) before drawing a conclusion. |
+| Who owns access, extra training and retesting? | [Review the three roles](./docs/media/logic-24/owners.png) against the original note and [filter the remaining check](./docs/media/logic-24/remaining.png). |
+| The total matches. Did both stages stay on budget? | [See the offsetting differences](./docs/media/logic-24/chromium-ledger.png) and verify each stage separately. |
+
+### Explore the main workspace
+
+<!-- logic24:end -->
+
 [Run locally](#quick-start) · [18 screenshots](./docs/media/rc11/gallery.md) · [76-second film](#film) · [Sample deliverables](#outputs) · [Benchmarks](#performance)
 
 [![Search Lot 02, inspect the training clause and export a citation](./docs/media/rc11/source-en.gif)](./docs/media/rc11/evidence.png)
@@ -242,6 +262,16 @@ Payment changes go back to finance and schedule changes to delivery. Other valid
 
 </details>
 
+<!-- logic24:start -->
+
+### Has the second payment cleared?
+
+[![CNY 8,000 due, 6,000 received, one amount unconfirmed. Open the evidence panel.](./docs/media/logic-24/payment.gif)](./docs/media/logic-24/payment.mp4)
+
+**Sales review · isolated console.** The second amount is unknown, so a final shortfall would be premature. In [a separate example](./docs/media/logic-24/chromium-receipt.png), two confirmed payments total CNY 85,000. A CNY 3,000 refund brings net receipts to CNY 82,000. Both examples use typed information. Check the actual bank statement before updating your forecast.
+
+<!-- logic24:end -->
+
 <a id="outputs"></a>
 
 ## Open the actual deliverables
@@ -315,6 +345,16 @@ In Classic, a local tool reads the opportunity revision and another finds clause
 
 </details>
 
+<!-- logic24:start -->
+
+### How does a new hire pick up the handoff?
+
+[![Check the presales and sales items. Filter the list to see the outstanding delivery check.](./docs/media/logic-24/handoff.gif)](./docs/media/logic-24/handoff.mp4)
+
+**Isolated console.** Presales follows up with the vendor, sales checks the requested training against the contract, and delivery confirms the retest criteria. Checking two items narrows the list to one. These are reading marks only. No one gets reassigned and no ticket closes.
+
+<!-- logic24:end -->
+
 <a id="partner"></a>
 
 ## Partners · Can two lots share the same files?
@@ -346,7 +386,27 @@ The local playbook is on by default. Thanks to [MemOS](https://github.com/MemTen
 
 ## Performance and reliability · What has been measured?
 
-**Current candidate**　1,079 frontend and 2,348 backend tests passed. Four additional tests passed in their required environments. The WebKit desktop radar timed out once after a clean restore. All 28 scenarios passed on rerun, followed by five successful repetitions. The first timeout remains unexplained.
+<!-- logic24:start -->
+
+### Isolated console · quality and cost
+
+| What was measured | V20.13 | V24 candidate |
+| --- | ---: | ---: |
+| Strict matches on 492 historical questions | 412 | **463** |
+| Unnecessary questions on 168 explicit cases | 40 | **17** |
+| All active handoff labels correct on 160 historical cases | 140 | **160** |
+| Third fresh batch, first attempt | 54/96 | **54/96** (α4) |
+| Local search latency, median / P95 | 6.44 / 28.59 ms | **9.37 / 43.75 ms** (α5) |
+
+Historical replay improved. The third independent batch was flat on first exposure. After the team saw the questions, α5 scored 56/96 on replay. **Local search took longer in all four rounds.** An Apple M1 Max ran 828 synthetic questions per round, one request at a time, with a warm process and an empty project. The timings exclude HTTP, database, browser and human work.
+
+[Quality and limits](./docs/logic-wave/README.md) · [Benchmark receipt](./docs/logic-wave/finder24.json) · [Raw timings](./docs/logic-wave/timings.json) · [How to reproduce](./scripts/benchmark_finder24.py)
+
+### Main workspace · earlier application snapshot
+
+<!-- logic24:end -->
+
+**3.0.0-rc.11**　1,079 frontend and 2,348 backend tests passed. Four additional tests passed in their required environments. The WebKit desktop radar timed out once after a clean restore. All 28 scenarios passed on rerun, followed by five successful repetitions. The first timeout remains unexplained.
 
 [Application test summary](./docs/native-wave/rc11-checks.json) · [Reproduction notes](./docs/native-wave/verification.md) · [Isolated services](./docs/native-wave/profiles.md)
 

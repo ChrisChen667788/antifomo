@@ -4,6 +4,8 @@
 
 [已交付的重要更新](../CHANGELOG.md) · [当前能力和证据口径](../docs/current-product-status.md) · [历史规划归档](../docs/public-roadmap.archive.md)
 
+[第 801–1000 项 · 履约阶段、回款净额、责任转移和凭证核验](logic-wave/README.md)　V21–V24 已进入独立工作台，仍需提升跨项目数量推理、降低长尾延迟，并用获授权的真实提问和同岗任务验证效果。
+
 [第 701–800 项 · 多意图检索、分项核算、组织纠偏与新人试用](semantic-wave/README.md)　V17、V18 独立候选，公开三轮合成对照和未验收边界。
 
 [第 601–700 项 · 口语检索、项目术语、依据查证与岗位交接](retrieval-wave/README.md)　V15、V16 独立候选，含 120 道新增合成检索题的对照结果。

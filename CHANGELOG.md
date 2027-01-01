@@ -1,5 +1,15 @@
 # Anti-FOMO · 重要更新 / Release highlights
 
+## 24.49.0-alpha.5 · 业务核对工作台 / Evidence review · 2027-01-01
+
+日常产品 `3.0.0-rc.12` 保持原入口。独立 `/console` 提供候选流程。[看 39 秒实机演示](docs/media/logic-24/review.mp4) · [浏览 46 张原图](docs/media/logic-24/gallery.md)
+
+- **交付**分开核对发货、送达、签收与验收。用匿名凭证复算差额，改动明细后旧结论失效。
+- **销售与售前**区分已到账、预约转账、退款和冲正。合同外要求与预算结论分开核对，金额不清时索取明细。
+- **接班人**能按分句核对岗位和有效事项，区分撤回、恢复与移交。清单不触发实际派单。
+- [合成评测](docs/logic-wave/README.md)中，历史 492 题严格命中 412→463，第三批独立首测 54/96 持平。空项目本地检索 [P95 从 28.59 增至 43.75 毫秒](docs/logic-wave/finder24.json)。生产 CRM、真实到账、真人新人效率与 ROI 仍待验证。
+- Since the previous source snapshot, [customer planning and rollout](docs/assurance-wave/README.md), [change control](docs/resolution-wave/README.md), [experience search](docs/retrieval-wave/README.md), [multi-intent review](docs/semantic-wave/README.md) and [evidence checks](docs/logic-wave/README.md) cover 600 mapped engineering objectives. The main application version stays unchanged.
+
 ## 3.0.0-rc.12　历史兼容性与跨阶段复核 · 2026-12-31
 
 - 招采回查按报告日和日历年判断。跨闰年及仅提供年份或月份的公告可保留原始精度。
